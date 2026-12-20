@@ -153,7 +153,8 @@ fun TodayScreen(
                     val n = planned.indexOfFirst { it.isToday } + 1
                     SessionCard(
                         state, n.takeIf { it > 0 } to planned.size, onStartSession, onOverview, log.doneToday,
-                        quiet = log.draft != null, added = nextSession.size,
+                        quiet = log.draft != null,
+                        added = nextSession.count { a -> info.lines.none { it.exercise.id == a.id } },
                     )
                 }
             }

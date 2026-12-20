@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -71,7 +73,9 @@ class NavigationTest {
     @Test fun addedMovesShowOnToday() {
         app()
         rule.onNodeWithText("Library").performClick()
-        rule.onNodeWithContentDescription("Bodyweight squat", substring = true).performClick()
+        // A move that today's suggested session doesn't already have.
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasContentDescription("Goblet squat", substring = true))
+        rule.onNodeWithContentDescription("Goblet squat", substring = true).performClick()
         rule.onNodeWithText("Add to my next workout").performClick()
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Today").performClick()
