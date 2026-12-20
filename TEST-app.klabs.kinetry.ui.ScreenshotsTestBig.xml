@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestBig" tests="65" skipped="0" failures="0" errors="0" timestamp="2026-12-20T23:34:22.304Z" hostname="runnervmee2he" time="67.853">
+  <properties/>
+  <testcase name="startPlan" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="24.213"/>
+  <testcase name="detailAdded" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="1.568"/>
+  <testcase name="settingsMotion" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="1.385"/>
+  <testcase name="progressTables" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="1.235"/>
+  <testcase name="todayNext" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.997"/>
+  <testcase name="todayRest" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.652"/>
+  <testcase name="playerStrength" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="1.036"/>
+  <testcase name="progressVolume" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.904"/>
+  <testcase name="firstRunPractise" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.693"/>
+  <testcase name="planBuilderNew" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="1.567"/>
+  <testcase name="detailYogaCues" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="1.229"/>
+  <testcase name="detailYoga" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.767"/>
+  <testcase name="progress" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.51"/>
+  <testcase name="playerStrengthTable" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.532"/>
+  <testcase name="settingsLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.591"/>
+  <testcase name="libraryYoga" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="1.037"/>
+  <testcase name="sessionDetail" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.61"/>
+  <testcase name="detailScrolled" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.783"/>
+  <testcase name="firstRunWelcome" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.452"/>
+  <testcase name="moreApps" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.797"/>
+  <testcase name="progressMinutesTable" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.891"/>
+  <testcase name="firstRunBasics" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.498"/>
+  <testcase name="firstRunCamera" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.511"/>
+  <testcase name="planDetail" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.377"/>
+  <testcase name="detailYogaHow" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.557"/>
+  <testcase name="plans" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.494"/>
+  <testcase name="today" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.459"/>
+  <testcase name="library" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.723"/>
+  <testcase name="licenceReader" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.56"/>
+  <testcase name="detailStrengthCues" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.636"/>
+  <testcase name="cameraSetupLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="1.061"/>
+  <testcase name="finishSummary" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.964"/>
+  <testcase name="settingsData" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.563"/>
+  <testcase name="settingsRest" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.925"/>
+  <testcase name="todayScrolled" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.615"/>
+  <testcase name="progressE1rm" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.592"/>
+  <testcase name="progressYear" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.437"/>
+  <testcase name="progressLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.685"/>
+  <testcase name="planDetailWeeks" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.715"/>
+  <testcase name="licences" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.346"/>
+  <testcase name="todayNoPlan" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.588"/>
+  <testcase name="plansActive" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.473"/>
+  <testcase name="libraryNoResults" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.726"/>
+  <testcase name="libraryFilters" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.74"/>
+  <testcase name="plansCustom" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.443"/>
+  <testcase name="progressTop" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.602"/>
+  <testcase name="licencesLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.414"/>
+  <testcase name="sessionUpperLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.316"/>
+  <testcase name="playerInterval" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.576"/>
+  <testcase name="detailStrengthHow" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.561"/>
+  <testcase name="settings" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.537"/>
+  <testcase name="detailHistoryData" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.863"/>
+  <testcase name="todayHistoryLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.448"/>
+  <testcase name="todayHistory" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.402"/>
+  <testcase name="libraryFiltered" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.756"/>
+  <testcase name="detailStrength" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.565"/>
+  <testcase name="settingsCamera" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.587"/>
+  <testcase name="planBuilder" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.611"/>
+  <testcase name="settingsDelete" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.736"/>
+  <testcase name="session" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.473"/>
+  <testcase name="detailHistory" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.356"/>
+  <testcase name="cameraSetup" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.313"/>
+  <testcase name="playerHold" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.381"/>
+  <testcase name="playerRest" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.473"/>
+  <testcase name="settingsImport" classname="app.klabs.kinetry.ui.ScreenshotsTestBig" time="0.7"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
