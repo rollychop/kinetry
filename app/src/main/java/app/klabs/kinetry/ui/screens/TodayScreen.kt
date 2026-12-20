@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -361,7 +362,7 @@ fun DisciplineTile(
             DisciplineMarker(d, color = dc.onContainer)
             Text(disciplineLabel(d), style = Kt.type.titleS, color = dc.onContainer, modifier = Modifier.weight(1f))
             if (selected == true) {
-                Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = dc.onContainer, modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.Check, null, tint = dc.onContainer, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -396,7 +397,7 @@ fun DisciplineRowTile(d: Discipline, selected: Boolean? = null, onClick: () -> U
         }
         DisciplineMarker(d, color = dc.onContainer)
         Text(disciplineLabel(d), style = Kt.type.titleS, color = dc.onContainer, modifier = Modifier.weight(1f))
-        if (selected == true) Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = dc.onContainer)
+        if (selected == true) Icon(Icons.Filled.Check, null, tint = dc.onContainer)
     }
 }
 
