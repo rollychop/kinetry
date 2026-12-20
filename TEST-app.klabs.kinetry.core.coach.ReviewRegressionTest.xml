@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.ReviewRegressionTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-20T18:09:58.809Z" hostname="runnervmee2he" time="0.437">
+  <properties/>
+  <testcase name="standingUpDuringABridgeSetIsNotReady" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.005"/>
+  <testcase name="aFrameStallNeverCountsAsHoldTime" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.0"/>
+  <testcase name="counterAbandonsAfterAStallEvenWhenTheNextFrameIsValid" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.001"/>
+  <testcase name="lungeLabelsTheFrontLegWhenTurnedRound" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.013"/>
+  <testcase name="sessionIgnoresDuplicateAndLateFrames" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.005"/>
+  <testcase name="lungeBackKneeCueFiresWhenTheBackLegIsTheNearOne" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.003"/>
+  <testcase name="graceIsOneSecond" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.001"/>
+  <testcase name="wristsOutOfTheFrameAreAFramingProblemForJacks" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.0"/>
+  <testcase name="looksGoodIsNotSpokenAfterEveryCorrection" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.012"/>
+  <testcase name="builtInCoachesCheckKindViewAndVariant" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.005"/>
+  <testcase name="hiddenWristsNeverShowLooksGoodAndSayKeepInView" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.004"/>
+  <testcase name="aFrameStallMidRepAbandonsIt" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.005"/>
+  <testcase name="walkingPastTheCameraNeverCountsNoRepsOrSpeaks" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.151"/>
+  <testcase name="lungeCountsBothLegsWithTheFarSideBarelyVisible" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.076"/>
+  <testcase name="forearmPlankWithStraightArmsAsksForForearms" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.003"/>
+  <testcase name="repsBySideIsStableBetweenCounts" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.005"/>
+  <testcase name="deepSquatsWithFlatHeelsNeverSayKeepHeelsDown" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.033"/>
+  <testcase name="brieflyBetterMirrorDoesNotFlipTheSide" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.003"/>
+  <testcase name="yogaHoldSplitsTimePerWorkingSide" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.006"/>
+  <testcase name="bendingTheArmsWhileStandingIsNotAPushUp" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.006"/>
+  <testcase name="jumpingJacksCountAt65To80RepsPerMinute" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
