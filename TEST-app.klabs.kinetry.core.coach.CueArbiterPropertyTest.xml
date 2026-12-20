@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-20T23:04:44.321Z" hostname="runnervmee2he" time="1.566">
+  <properties/>
+  <testcase name="shownCountsIsASnapshot" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.093"/>
+  <testcase name="twoFaultsAlternatingEvery200msNeverShowOrSpeak" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.021"/>
+  <testcase name="looksGoodIsNeverShownWhileNotTracking" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.002"/>
+  <testcase name="randomInputKeepsEveryRule" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="1.369"/>
+  <testcase name="looksGoodIsNotSpokenWhileAFaultIsPresent" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.016"/>
+  <testcase name="resetForgetsVoiceHistory" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.003"/>
+  <testcase name="oneShotDuringMinimumDisplayStillShowsLater" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.0"/>
+  <testcase name="twoFaultsAlternatingEvery600msEachStayAtLeast1500ms" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.014"/>
+  <testcase name="looksGoodIsSpokenAtMostOncePer8sOfCorrections" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.001"/>
+  <testcase name="everyPairOfPrioritiesPicksTheHigher" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.02"/>
+  <testcase name="allFourAtOnceShowsSafetyFirstThenDepthAfterItClears" classname="app.klabs.kinetry.core.coach.CueArbiterPropertyTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
