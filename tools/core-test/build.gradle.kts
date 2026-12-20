@@ -1,0 +1,25 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+
+sourceSets {
+    main { kotlin.srcDir("../../core/src/main/kotlin") }
+    test { kotlin.srcDir("../../core/src/test/kotlin"); resources.srcDir("../../core/src/test/resources") }
+}
+
+dependencies {
+    implementation(libs.kotlinx.serialization.json)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.junit)
+}
+
+tasks.test {
+    systemProperty("kinetry.content", file("../../app/src/main/assets/content").absolutePath)
+    testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+}

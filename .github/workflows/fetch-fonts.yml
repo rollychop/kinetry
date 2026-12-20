@@ -1,0 +1,43 @@
+name: Fetch fonts
+
+# One-off: copies the three SIL OFL fonts and their licences from google/fonts into the app, and commits them.
+# The cloud dev box can't reach GitHub raw files, so this runs on GitHub.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fetch-fonts.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download fonts
+        run: |
+          set -e
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl
+          F=app/src/main/res/font
+          L=app/src/main/assets/licenses
+          mkdir -p $F $L
+          curl -fsSL --retry 3 -o $F/bricolage_grotesque.ttf "$B/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf"
+          curl -fsSL --retry 3 -o $F/instrument_sans.ttf "$B/instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf"
+          curl -fsSL --retry 3 -o $F/jetbrains_mono.ttf "$B/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+          curl -fsSL --retry 3 -o $L/OFL-BricolageGrotesque.txt "$B/bricolagegrotesque/OFL.txt"
+          curl -fsSL --retry 3 -o $L/OFL-InstrumentSans.txt "$B/instrumentsans/OFL.txt"
+          curl -fsSL --retry 3 -o $L/OFL-JetBrainsMono.txt "$B/jetbrainsmono/OFL.txt"
+          pip install -q fonttools
+          for f in $F/*.ttf; do python3 -c "
+          import sys; from fontTools.ttLib import TTFont
+          t=TTFont(sys.argv[1]); axes=[a.axisTag for a in t['fvar'].axes] if 'fvar' in t else []
+          feats=sorted({fr.FeatureTag for fr in t['GSUB'].table.FeatureList.FeatureRecord}) if 'GSUB' in t else []
+          print(sys.argv[1], 'axes', axes, 'tnum' in feats and 'tnum' or 'NO tnum')" $f; done
+          ls -la $F $L
+      - name: Commit
+        run: |
+          git add app/src/main/res/font app/src/main/assets/licenses
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -m "Add Bricolage Grotesque, Instrument Sans and JetBrains Mono (SIL OFL)" || exit 0
+          git push
