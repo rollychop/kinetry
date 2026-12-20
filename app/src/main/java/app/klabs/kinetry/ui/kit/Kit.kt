@@ -142,7 +142,11 @@ fun AnnotationText(
 ) {
     val locale = androidx.compose.ui.text.intl.Locale.current
     val upper = text.uppercase(Locale.forLanguageTag(locale.toLanguageTag()))
-    val st = annotationStyleFor(upper, style)
+    // Devanagari (and other untracked scripts) set the whole run in the text face, spaces included:
+    // the mono space is far wider than a Devanagari word gap (M1 minor 8). Digits stay tabular.
+    val st = annotationStyleFor(upper, style).let {
+        if (untracked.containsMatchIn(upper)) it.copy(fontFamily = Kt.type.label.fontFamily, fontFeatureSettings = "tnum") else it
+    }
     val tokens = upper.split(ANNOTATION_SEP).filter { it.isNotEmpty() }
     if (tokens.size <= 1) {
         // A lone annotation (a header, a label) may wrap between words; only numbers stay with their units.
