@@ -116,12 +116,12 @@ private val untracked = Regex("[\\u0590-\\u0DFF\\u0E00-\\u0FFF\\u3040-\\u9FFF\\u
 const val ANNOTATION_SEP = " · "
 
 /**
- * Glues a number to the word after it (`60\u00A0S`) and keeps `1 OF 4` whole, so a token wider than
- * its row (big text) wraps between phrases (`EXERCISE / 1 OF 4`), never inside a count.
+ * Glues a number to a short unit after it (`60\u00A0S`, `26\u00A0MIN`) and keeps `1 OF 4` whole, so a
+ * token wider than its row (big text) wraps between words (`EXERCISE / 1 OF 4`), never inside a count.
  * A token that fits a row moves to a fresh line whole.
  */
 fun glueToken(token: String): String =
-    token.replace(Regex("(\\d) "), "$1\u00A0").replace(Regex("(\\d\u00A0\\S+) (\\d)"), "$1\u00A0$2")
+    token.replace(Regex("(\\d) (?=\\S{1,3}(\\s|$))"), "$1\u00A0").replace(Regex("(\\d\u00A0\\S+) (\\d)"), "$1\u00A0$2")
 
 /** The annotation style for [text]: no letter-spacing for scripts that tracking pulls apart. */
 fun annotationStyleFor(text: String, style: TextStyle): TextStyle =
