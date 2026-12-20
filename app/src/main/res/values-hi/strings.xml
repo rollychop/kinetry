@@ -670,4 +670,12 @@
     <string name="data_delete_confirm">ट्रेनिंग का सारा डेटा मिटाएँ</string>
     <string name="data_deleted">ट्रेनिंग का डेटा मिटा दिया गया</string>
     <string name="player_up_next">आगे</string>
+    <string name="player_end_hold">होल्ड ख़त्म करें</string>
+    <string name="player_end_round">राउंड ख़त्म करें</string>
+    <string name="player_extend_a11y">15 सेकंड जोड़ें</string>
+    <string name="player_rest_pause">आराम रोकें</string>
+    <string name="player_rest_resume">आराम फिर शुरू करें</string>
+    <string name="player_rest_paused">रुका हुआ</string>
+    <string name="player_of_time">%s में से</string>
+    <string name="player_legend_done">पूरा</string>
 </resources>

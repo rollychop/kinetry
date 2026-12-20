@@ -88,7 +88,7 @@ sealed interface Phase {
      * already done before the last pause. [side] is 0 or 1 for one-sided moves.
      */
     @Serializable @SerialName("timing")
-    data class Timing(val side: Int, val startedAt: Long?, val bankedMs: Long = 0) : Phase
+    data class Timing(val side: Int, val startedAt: Long?, val bankedMs: Long = 0, val extraMs: Long = 0) : Phase
 
     /**
      * A rest countdown. [switchSide] marks the short pause between the two sides of one set, after
@@ -100,6 +100,8 @@ sealed interface Phase {
         val endsAt: Long,
         val switchSide: Boolean = false,
         val autoStart: Boolean = false,
+        /** Ms left when the rest was paused; null while it counts down (B9.9). */
+        val pausedLeftMs: Long? = null,
     ) : Phase
 
     /** Every set is done, or the user chose Finish. */
@@ -211,7 +213,38 @@ object Player {
     /** Ms of rest left, or 0. */
     fun restRemaining(s: PlayerState, now: Long): Long {
         val p = s.phase as? Phase.Resting ?: return 0
+        p.pausedLeftMs?.let { return it.coerceAtLeast(0) }
         return (p.endsAt - now).coerceAtLeast(0)
+    }
+
+    /** The current hold or block's target in ms, including any +15 s added while it runs. */
+    fun timerTarget(s: PlayerState): Long {
+        val e = s.current ?: return 0
+        return (e.holdSec ?: 30) * 1000L + ((s.phase as? Phase.Timing)?.extraMs ?: 0)
+    }
+
+    /** Adds [deltaSec] to the running or paused hold/block (B9.9 "extended"); never below 5 s left. */
+    fun extendTimer(s: PlayerState, deltaSec: Int, now: Long): PlayerState {
+        val p = s.phase as? Phase.Timing ?: return s
+        val e = s.current ?: return s
+        val base = (e.holdSec ?: 30) * 1000L
+        val floor = (timerElapsed(s, now) + 5_000 - base).coerceAtMost(p.extraMs)
+        val extra = (p.extraMs + deltaSec * 1000L).coerceIn(floor, MAX_REST_SEC * 1000L)
+        return s.copy(phase = p.copy(extraMs = extra))
+    }
+
+    /** Freezes the rest countdown; [resumeRest] continues it from the same time left. */
+    fun pauseRest(s: PlayerState, now: Long): PlayerState {
+        val p = s.phase as? Phase.Resting ?: return s
+        if (p.pausedLeftMs != null) return s
+        return s.copy(phase = p.copy(pausedLeftMs = (p.endsAt - now).coerceAtLeast(0)))
+    }
+
+    fun resumeRest(s: PlayerState, now: Long): PlayerState {
+        val p = s.phase as? Phase.Resting ?: return s
+        val left = p.pausedLeftMs ?: return s
+        val shift = now + left - p.endsAt
+        return s.copy(phase = p.copy(startedAt = p.startedAt + shift, endsAt = p.endsAt + shift, pausedLeftMs = null))
     }
 
     fun startTimer(s: PlayerState, now: Long): PlayerState {
@@ -244,7 +277,7 @@ object Player {
             }
             WorkKind.HOLD, WorkKind.INTERVAL -> {
                 val p = s.phase as? Phase.Timing
-                val target = (e.holdSec ?: 30) * 1000L
+                val target = timerTarget(s)
                 val elapsed = if (p == null) target else timerElapsed(s, now)
                 completeSide(s, e, side = p?.side ?: if (s.firstSideSec != null) 1 else 0, sec = (elapsed / 1000).toInt(), at = now)
             }
@@ -305,6 +338,11 @@ object Player {
 
     fun adjustRest(s: PlayerState, deltaSec: Int, now: Long): PlayerState {
         val p = s.phase as? Phase.Resting ?: return s
+        p.pausedLeftMs?.let { left ->
+            val l = (left + deltaSec * 1000L).coerceAtMost(MAX_REST_SEC * 1000L)
+            if (l <= 0) return endRest(s, p, now)
+            return s.copy(phase = p.copy(pausedLeftMs = l, endsAt = p.endsAt + (l - left)))
+        }
         val ends = (p.endsAt + deltaSec * 1000L).coerceAtMost(now + MAX_REST_SEC * 1000L)
         if (ends <= now) return endRest(s, p, now)
         return s.copy(phase = p.copy(endsAt = ends))
@@ -338,11 +376,11 @@ object Player {
 
     private fun step(s: PlayerState, now: Long): PlayerState {
         return when (val p = s.phase) {
-            is Phase.Resting -> if (now >= p.endsAt) endRest(s, p, p.endsAt) else s
+            is Phase.Resting -> if (p.pausedLeftMs == null && now >= p.endsAt) endRest(s, p, p.endsAt) else s
             is Phase.Timing -> {
                 val e = s.current ?: return s
                 val start = p.startedAt ?: return s
-                val target = (e.holdSec ?: 30) * 1000L
+                val target = (e.holdSec ?: 30) * 1000L + p.extraMs
                 val doneAt = start + (target - p.bankedMs)
                 if (now >= doneAt) completeSide(s, e, p.side, (target / 1000).toInt(), doneAt) else s
             }

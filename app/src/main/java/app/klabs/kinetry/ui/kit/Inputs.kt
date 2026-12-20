@@ -17,7 +17,14 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.semantics.disabled
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.isActive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +44,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,12 +82,14 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
- * A round button that repeats while held: one step on tap, then after 400 ms a step every 90 ms
- * (faster after a second). TalkBack sees an ordinary button.
+ * A round stepper button (B8, B9.1). A tap steps once, on release, so a thumb that starts a scroll on
+ * it changes nothing. Held still for 400 ms it repeats every 90 ms (45 ms after ten steps) until the
+ * finger lifts, moves past touch slop, or the button turns disabled. The repeat runs inside the gesture
+ * scope and is cancelled in `finally`, so it can never outlive the press. TalkBack sees a plain button.
  */
 @Composable
 fun RepeatButton(
-    label: String,
+    icon: ImageVector,
     description: String,
     onStep: () -> Unit,
     modifier: Modifier = Modifier,
@@ -90,48 +98,68 @@ fun RepeatButton(
 ) {
     val c = Kt.colors
     val step by rememberUpdatedState(onStep)
-    val scope = rememberCoroutineScope()
+    val isEnabled by rememberUpdatedState(enabled)
     var pressed by remember { mutableStateOf(false) }
     Box(
         modifier
             .size(size)
             .focusRing(CircleShape)
             .clip(CircleShape)
-            .background(if (pressed) c.surfaceSunk else c.surface)
+            .background(if (pressed && enabled) c.surfaceSunk else c.surface)
             .border(1.5.dp, if (enabled) c.outline else c.hairline, CircleShape)
             .focusable(enabled)
             .onKeyEvent { e ->
                 val press = e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.DirectionCenter || e.key == Key.Spacebar)
-                if (press && enabled) step()
+                if (press && isEnabled) step()
                 press
             }
             .semantics {
                 role = Role.Button
                 contentDescription = description
-                onClick { if (enabled) step(); enabled }
+                if (!enabled) disabled()
+                onClick { if (isEnabled) step(); isEnabled }
             }
-            .pointerInput(enabled) {
-                if (!enabled) return@pointerInput
-                detectTapGestures(onPress = {
-                    pressed = true
-                    step()
-                    val job = scope.launch {
-                        delay(400)
-                        var n = 0
-                        while (true) {
-                            step()
-                            n++
-                            delay(if (n > 10) 45 else 90)
+            .pointerInput(Unit) {
+                coroutineScope {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        if (!isEnabled) return@awaitEachGesture
+                        pressed = true
+                        var repeating = false
+                        val job = launch {
+                            delay(400)
+                            repeating = true
+                            var n = 0
+                            while (isActive && isEnabled) {
+                                step()
+                                n++
+                                delay(if (n > 10) 45 else 90)
+                            }
+                        }
+                        try {
+                            var tap = false
+                            while (true) {
+                                val ev = awaitPointerEvent()
+                                val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                                if (ch.changedToUp()) {
+                                    tap = !repeating && !ch.isConsumed
+                                    ch.consume()
+                                    break
+                                }
+                                if (ch.isConsumed) break
+                                if ((ch.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+                            }
+                            if (tap && isEnabled) step()
+                        } finally {
+                            job.cancel()
+                            pressed = false
                         }
                     }
-                    tryAwaitRelease()
-                    job.cancel()
-                    pressed = false
-                })
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = Kt.type.title, color = if (enabled) c.ink else c.inkMuted, textAlign = TextAlign.Center)
+        Icon(icon, contentDescription = null, tint = if (enabled) c.ink else c.outline, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -164,7 +192,7 @@ fun PillStepper(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RepeatButton(
-            "−", stringResource(R.string.player_less, name),
+            KtIcons.Minus, stringResource(R.string.player_less, name),
             { change((current - step).coerceIn(range.first, range.last)) },
             enabled = value > range.first,
         )
@@ -181,7 +209,7 @@ fun PillStepper(
             Text(shown, style = Kt.type.numeralM, color = c.ink, textAlign = TextAlign.Center, maxLines = 1)
         }
         RepeatButton(
-            "+", stringResource(R.string.player_more, name),
+            KtIcons.Plus, stringResource(R.string.player_more, name),
             { change((current + step).coerceIn(range.first, range.last)) },
             enabled = value < range.last,
         )
@@ -223,7 +251,7 @@ fun WeightRuler(
     val rtlNow = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
     val rtl by rememberUpdatedState(rtlNow)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        RepeatButton("−", stringResource(R.string.player_less, stepLabel), { set(currentIndex - 1) }, size = 48.dp, enabled = index > 0)
+        RepeatButton(KtIcons.Minus, stringResource(R.string.player_less, stepLabel), { set(currentIndex - 1) }, enabled = index > 0)
         Canvas(
             Modifier
                 .weight(1f)
@@ -232,6 +260,7 @@ fun WeightRuler(
                 .semantics {
                     contentDescription = description
                     stateDescription = readout
+                    liveRegion = LiveRegionMode.Polite
                     progressBarRangeInfo = ProgressBarRangeInfo(index.toFloat(), 0f..maxIndex.toFloat())
                     setProgress { t -> set(t.roundToInt()); true }
                 }
@@ -275,9 +304,10 @@ fun WeightRuler(
                     drawLine(c.outline.copy(alpha = 0.6f * fade), Offset(x, base), Offset(x, base - 8.dp.toPx()), strokeWidth = 1.dp.toPx())
                 }
             }
-            drawLine(c.accent, Offset(mid, base + 4.dp.toPx()), Offset(mid, base - 28.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Butt)
+            // The chosen tick is ink, not accent: on the player the accent belongs to Log set (B2).
+            drawLine(c.ink, Offset(mid, base + 4.dp.toPx()), Offset(mid, base - 28.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Butt)
         }
-        RepeatButton("+", stringResource(R.string.player_more, stepLabel), { set(currentIndex + 1) }, size = 48.dp, enabled = index < maxIndex)
+        RepeatButton(KtIcons.Plus, stringResource(R.string.player_more, stepLabel), { set(currentIndex + 1) }, enabled = index < maxIndex)
     }
 }
 

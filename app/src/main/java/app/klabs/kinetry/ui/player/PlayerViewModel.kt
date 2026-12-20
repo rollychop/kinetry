@@ -91,6 +91,10 @@ interface PlayerActions {
     fun pauseTimer()
     fun adjustRest(deltaSec: Int)
     fun skipRest()
+    /** Rest pause and resume (B9.9), and +15 s on a running hold or block. */
+    fun pauseRest() = Unit
+    fun resumeRest() = Unit
+    fun extendTimer(deltaSec: Int) = Unit
     fun skipExercise()
     fun jumpTo(index: Int)
     fun move(from: Int, to: Int)
@@ -243,15 +247,17 @@ class PlayerViewModel(
         persist(new)
         val was = old.phase as? Phase.Resting
         val now = new.phase as? Phase.Resting
+        val counting = now != null && now.pausedLeftMs == null
+        val wasCounting = was != null && was.pausedLeftMs == null
         when {
-            now != null && !now.switchSide && (was == null || was.endsAt != now.endsAt) -> alertRest(new)
-            was != null && now == null -> d.alerts.restEnded()
+            counting && !now!!.switchSide && (!wasCounting || was!!.endsAt != now.endsAt) -> alertRest(new)
+            wasCounting && !counting -> d.alerts.restEnded()
         }
     }
 
     private fun alertRest(s: PlayerState) {
         val rest = s.phase as? Phase.Resting ?: return
-        if (rest.switchSide) return
+        if (rest.switchSide || rest.pausedLeftMs != null) return
         val e = s.current ?: return
         d.alerts.restStarted(RestInfo(rest.endsAt, d.content.exercise(e.exerciseId)?.name.orEmpty(), s.setIndex + 1, maxOf(e.sets, s.setIndex + 1)))
     }
@@ -277,6 +283,9 @@ class PlayerViewModel(
     override fun pauseTimer() = update { Player.pauseTimer(it, d.clock()) }
     override fun adjustRest(deltaSec: Int) = update { Player.adjustRest(it, deltaSec, d.clock()) }
     override fun skipRest() = update { Player.skipRest(it, d.clock()) }
+    override fun pauseRest() = update { Player.pauseRest(it, d.clock()) }
+    override fun resumeRest() = update { Player.resumeRest(it, d.clock()) }
+    override fun extendTimer(deltaSec: Int) = update { Player.extendTimer(it, deltaSec, d.clock()) }
     override fun skipExercise() = update { Player.skipExercise(it, d.clock()) }
     override fun jumpTo(index: Int) = update { Player.jumpTo(it, index) }
     override fun move(from: Int, to: Int) = update { Player.move(it, from, to) }

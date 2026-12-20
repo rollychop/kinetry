@@ -132,8 +132,12 @@ fun SessionTicks(state: PlayerState, disciplineOf: (PlayerEntry) -> Discipline, 
 }
 
 /**
- * The cardio block bar (B8): work blocks in the cardio stripes, rest blocks as hairline outlines,
- * widths in proportion to their seconds. The block in progress gets an ink outline and fills as it runs.
+ * The cardio block bar (B8, B9.4). Status never rests on colour or alpha alone:
+ * - done work blocks keep the cardio pattern and carry an ink check;
+ * - the block in progress has a 2dp ink outline, fills as it runs, and an ink marker points at it;
+ * - work to come is an empty outline in the discipline line;
+ * - done rests are a hairline fill, the current rest an ink outline that fills, rests to come dashed.
+ * Widths are in proportion to their seconds.
  */
 @Composable
 fun BlockBar(
@@ -148,46 +152,81 @@ fun BlockBar(
 ) {
     val c = Kt.colors
     val dc = c.of(discipline)
-    Canvas(modifier.fillMaxWidth().height(40.dp).clearAndSetSemantics { contentDescription = description }) {
+    Canvas(modifier.fillMaxWidth().height(52.dp).clearAndSetSemantics { contentDescription = description }) {
         val work = (entry.holdSec ?: 30).toFloat() * entry.sides
         val rest = entry.restSec.toFloat()
         val rounds = entry.sets
         val total = rounds * work + (rounds - 1).coerceAtLeast(0) * rest
         if (total <= 0f) return@Canvas
-        val gap = 2.dp.toPx()
+        val gap = 3.dp.toPx()
         val usable = size.width - gap * (rounds * 2 - 1).coerceAtLeast(0)
         val rtl = layoutDirection == LayoutDirection.Rtl
+        val top = 12.dp.toPx()
+        val h = size.height - top
         var x = 0f
         fun place(w: Float): Rect {
             val left = if (rtl) size.width - x - w else x
             x += w + gap
-            return Rect(left, 0f, left + w, size.height)
+            return Rect(left, top, left + w, top + h)
         }
+        fun marker(r: Rect) {
+            val m = Path().apply {
+                moveTo(r.center.x - 6.dp.toPx(), 0f)
+                lineTo(r.center.x + 6.dp.toPx(), 0f)
+                lineTo(r.center.x, top - 3.dp.toPx())
+                close()
+            }
+            drawPath(m, c.ink)
+        }
+        fun check(center: Offset) {
+            val u = 6.dp.toPx()
+            drawCircle(c.surface, 9.dp.toPx(), center)
+            val p = Path().apply {
+                moveTo(center.x - u * 0.75f, center.y)
+                lineTo(center.x - u * 0.2f, center.y + u * 0.55f)
+                lineTo(center.x + u * 0.8f, center.y - u * 0.5f)
+            }
+            drawPath(p, c.ink, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+        val dash = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
         for (i in 0 until rounds) {
             val wr = place(usable * work / total)
             val isCurrent = i == done && !resting
-            val faded = i > done || (i == done && resting)
-            drawPatternRect(
-                discipline,
-                if (faded) dc.container.copy(alpha = 0.55f) else dc.container,
-                if (faded) dc.line.copy(alpha = 0.35f) else dc.line,
-                wr.topLeft, wr.size,
-            )
-            if (isCurrent) {
-                // What is left of the block is veiled; the done part shows the full pattern.
-                val doneW = wr.width * progress.coerceIn(0f, 1f)
-                val veilLeft = if (rtl) wr.left else wr.left + doneW
-                drawRect(c.surface.copy(alpha = 0.55f), Offset(veilLeft, wr.top), Size(wr.width - doneW, wr.height))
-                drawRect(c.ink, wr.topLeft, wr.size, style = Stroke(2.dp.toPx()))
+            when {
+                i < done -> {
+                    drawPatternRect(discipline, dc.container, dc.line, wr.topLeft, wr.size)
+                    if (wr.width >= 20.dp.toPx()) check(wr.center)
+                    else drawLine(c.ink, Offset(wr.left, wr.bottom - 1.dp.toPx()), Offset(wr.right, wr.bottom - 1.dp.toPx()), strokeWidth = 2.dp.toPx())
+                }
+                isCurrent -> {
+                    val doneW = wr.width * progress.coerceIn(0f, 1f)
+                    val l = if (rtl) wr.right - doneW else wr.left
+                    if (doneW > 0f) drawPatternRect(discipline, dc.container, dc.line, Offset(l, wr.top), Size(doneW, wr.height))
+                    drawRect(c.ink, wr.topLeft, wr.size, style = Stroke(2.dp.toPx()))
+                    marker(wr)
+                }
+                else -> {
+                    val inset = 0.75.dp.toPx()
+                    drawRect(dc.line, Offset(wr.left + inset, wr.top + inset), Size(wr.width - 2 * inset, wr.height - 2 * inset), style = Stroke(1.5.dp.toPx()))
+                }
             }
             if (i < rounds - 1 && rest > 0f) {
                 val rr = place(usable * rest / total)
                 val restCurrent = resting && i == done - 1
-                drawRect(if (restCurrent) c.ink else c.outline, rr.topLeft, rr.size, style = Stroke(if (restCurrent) 2.dp.toPx() else 1.dp.toPx()))
-                if (restCurrent) {
-                    val fillW = rr.width * progress.coerceIn(0f, 1f)
-                    val l = if (rtl) rr.right - fillW else rr.left
-                    drawRect(c.hairline, Offset(l, rr.top + 2.dp.toPx()), Size(fillW, rr.height - 4.dp.toPx()))
+                val restDone = i < done - 1 || (i == done - 1 && !resting)
+                when {
+                    restCurrent -> {
+                        val fillW = rr.width * progress.coerceIn(0f, 1f)
+                        val l = if (rtl) rr.right - fillW else rr.left
+                        drawRect(c.hairline, Offset(l, rr.top), Size(fillW, rr.height))
+                        drawRect(c.ink, rr.topLeft, rr.size, style = Stroke(2.dp.toPx()))
+                        marker(rr)
+                    }
+                    restDone -> {
+                        drawRect(c.hairline, rr.topLeft, rr.size)
+                        drawRect(c.outline, rr.topLeft, rr.size, style = Stroke(1.dp.toPx()))
+                    }
+                    else -> drawRect(c.outline, rr.topLeft, rr.size, style = Stroke(1.dp.toPx(), pathEffect = dash))
                 }
             }
         }

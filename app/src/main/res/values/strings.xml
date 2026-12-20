@@ -685,4 +685,12 @@
     <string name="data_delete_confirm">Delete all training data</string>
     <string name="data_deleted">Training data deleted</string>
     <string name="player_up_next">Up next</string>
+    <string name="player_end_hold">End hold</string>
+    <string name="player_end_round">End round</string>
+    <string name="player_extend_a11y">Add 15 seconds</string>
+    <string name="player_rest_pause">Pause rest</string>
+    <string name="player_rest_resume">Resume rest</string>
+    <string name="player_rest_paused">Paused</string>
+    <string name="player_of_time">of %s</string>
+    <string name="player_legend_done">Done</string>
 </resources>
