@@ -1,0 +1,50 @@
+package app.klabs.kinetry.core.coach
+
+/** Cue priority, highest first. The [CueArbiter] shows the highest-priority eligible cue. */
+enum class CuePriority { SAFETY, DEPTH, TEMPO, ALIGNMENT, INFO }
+
+/**
+ * A coaching cue. [key] is stable (the app maps it to an Android string resource, e.g. for Hindi);
+ * [text] is the English default, also used for voice when no translation exists.
+ */
+data class Cue(val key: String, val text: String, val priority: CuePriority)
+
+/** The fixed cues the built-in rep and hold checks use. Yoga cues come from the content data instead. */
+enum class CueKey(val key: String, val text: String, val priority: CuePriority) {
+    LOOKS_GOOD("cue.looks_good", "Looks good", CuePriority.INFO),
+
+    // Safety
+    HIPS_SAG("cue.hips_sag", "Lift your hips in line", CuePriority.SAFETY),
+    DONT_ARCH("cue.dont_arch", "Don't arch your back", CuePriority.SAFETY),
+
+    // Depth / range
+    GO_LOWER("cue.go_lower", "Go a bit lower", CuePriority.DEPTH),
+    STAND_TALL("cue.stand_tall", "Stand all the way up", CuePriority.DEPTH),
+    CHEST_LOWER("cue.chest_lower", "Chest closer to the floor", CuePriority.DEPTH),
+    STRAIGHTEN_ARMS("cue.straighten_arms", "Straighten your arms", CuePriority.DEPTH),
+    BACK_KNEE_LOWER("cue.back_knee_lower", "Drop your back knee", CuePriority.DEPTH),
+    HIPS_HIGHER("cue.hips_higher", "Lift your hips higher", CuePriority.DEPTH),
+    HANDS_OVERHEAD("cue.hands_overhead", "Hands all the way up", CuePriority.DEPTH),
+    FEET_WIDER("cue.feet_wider", "Jump your feet wider", CuePriority.DEPTH),
+
+    // Tempo
+    SLOW_DOWN("cue.slow_down", "Slow it down", CuePriority.TEMPO),
+
+    // Alignment
+    CHEST_UP("cue.chest_up", "Chest up", CuePriority.ALIGNMENT),
+    HEELS_DOWN("cue.heels_down", "Keep heels down", CuePriority.ALIGNMENT),
+    HIPS_HIGH("cue.hips_high", "Lower your hips in line", CuePriority.ALIGNMENT),
+    STACK_SHOULDERS("cue.stack_shoulders", "Shoulders over elbows", CuePriority.ALIGNMENT),
+    STAY_TALL("cue.stay_tall", "Stay tall", CuePriority.ALIGNMENT),
+    LONGER_STEP("cue.longer_step", "Take a longer step", CuePriority.ALIGNMENT),
+    FEET_FURTHER("cue.feet_further", "Walk your feet out", CuePriority.ALIGNMENT),
+    HEELS_CLOSER("cue.heels_closer", "Heels closer to hips", CuePriority.ALIGNMENT);
+
+    /** This key as a [Cue]. */
+    val cue: Cue get() = Cue(key, text, priority)
+
+    companion object {
+        /** The [CueKey] with this stable key, or null (e.g. a data-driven yoga cue). */
+        fun fromKey(key: String): CueKey? = entries.firstOrNull { it.key == key }
+    }
+}
