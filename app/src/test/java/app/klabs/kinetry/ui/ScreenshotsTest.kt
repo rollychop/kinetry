@@ -75,7 +75,7 @@ class ScreenshotsTest(private val look: Look) {
 
     private val repo get() = TestData.repo
 
-    private fun shot(name: String, before: () -> Unit = {}, content: @Composable () -> Unit) {
+    private fun shot(name: String, before: () -> Any? = {}, content: @Composable () -> Unit) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             val d = LocalDensity.current
@@ -131,7 +131,7 @@ class ScreenshotsTest(private val look: Look) {
         PlanDetailScreen(repo, p, settings.activePlan, TestData.wednesday, 0b0010101, {}, {}, {}, {}, startSheetOpen = sheet)
     }
 
-    private val scrollToTabs = { rule.onNode(hasScrollAction()).performScrollToIndex(3) }
+    private val scrollToTabs: () -> Any? = { rule.onNode(hasScrollAction()).performScrollToIndex(3) }
 
     @Test fun firstRunWelcome() = shot("01-first-run-welcome") { FirstRunScreen(AppSettings(), {}) }
     @Test fun firstRunPractise() = shot("02-first-run-practise") {
