@@ -69,10 +69,10 @@ fun TickRuler(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val less = stringResource(R.string.common_decrease)
             val more = stringResource(R.string.common_increase)
-            KtButton("−", { change((current - step).coerceAtLeast(range.first)) }, style = KtButtonStyle.Outlined,
+            KtButton("−$step", { change((current - step).coerceAtLeast(range.first)) }, style = KtButtonStyle.Outlined,
                 modifier = Modifier.semantics { contentDescription = less })
             Text(readout, style = Kt.type.numeralM, color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).clearAndSetSemantics { })
-            KtButton("+", { change((current + step).coerceAtMost(range.last)) }, style = KtButtonStyle.Outlined,
+            KtButton("+$step", { change((current + step).coerceAtMost(range.last)) }, style = KtButtonStyle.Outlined,
                 modifier = Modifier.semantics { contentDescription = more })
         }
         Canvas(

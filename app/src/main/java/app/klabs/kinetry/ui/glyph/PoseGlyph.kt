@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
@@ -54,6 +55,12 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
+/**
+ * When true, looping glyphs hold their start pose. Screenshot tests set it so pictures are repeatable;
+ * the app never does (reduced motion has its own side-by-side form).
+ */
+val LocalFreezeGlyphs = staticCompositionLocalOf { false }
+
 /** How a [PoseGlyph] moves. */
 sealed interface GlyphMotion {
     /** One keyframe, still. Negative indexes count from the end. */
@@ -83,8 +90,8 @@ object Vignettes {
         ).animation()
     }
 
-    /** Lying flat, resting: empty history. */
-    val rest: GlyphAnimation by lazy { of("lying_stretch").animation() }
+    /** Lying on the back, knees bent, resting: empty history. */
+    val rest: GlyphAnimation by lazy { of("bridge").animation() }
 
     /** Standing tall at ease: rest day. */
     val stand: GlyphAnimation by lazy { of("stand").animation() }
@@ -154,8 +161,9 @@ fun PoseGlyph(
     val loop = motion as? GlyphMotion.Loop
     var phase by remember(animation) { mutableDoubleStateOf(loop?.startPhase ?: 0.0) }
     val legs = animation.poses.size
-    LaunchedEffect(animation, loop?.playing, reduce) {
-        if (loop == null || !loop.playing || reduce) return@LaunchedEffect
+    val frozen = LocalFreezeGlyphs.current
+    LaunchedEffect(animation, loop?.playing, reduce, frozen) {
+        if (loop == null || !loop.playing || reduce || frozen) return@LaunchedEffect
         var last = -1L
         while (true) {
             withInfiniteAnimationFrameNanos { t ->
@@ -165,7 +173,7 @@ fun PoseGlyph(
         }
     }
     val measurer = rememberTextMeasurer()
-    val stem = angleStem(animation.archetype.keyAngle.joint)
+    val stem = angleStem(animation.archetype.keyAngle.joint).uppercase()
     val labelStyle = Kt.type.annotation.copy(color = c.accentInk)
     val workColor = working ?: discipline?.let { c.of(it).line } ?: ink
     val semantics = if (contentDescription != null) {
@@ -189,11 +197,12 @@ fun PoseGlyph(
             val last = animation.keyframe(legs - 1).fit(half.toDouble(), size.height.toDouble(), pad.toDouble(), animation.bounds)
             listOf(first to 0f, last to half + 24.dp.toPx())
         } else {
-            val figure = when (motion) {
-                is GlyphMotion.Still -> animation.keyframe(Math.floorMod(motion.frame, legs).coerceIn(0, legs - 1))
-                is GlyphMotion.Loop -> animation.figureAt(phase)
+            // A still fills its plate; a loop keeps one scale for every phase so it doesn't pump.
+            val (figure, frame) = when (motion) {
+                is GlyphMotion.Still -> animation.keyframe(Math.floorMod(motion.frame, legs).coerceIn(0, legs - 1)).let { it to it.bounds }
+                is GlyphMotion.Loop -> animation.figureAt(phase) to animation.bounds
             }
-            listOf(figure.fit(size.width.toDouble(), size.height.toDouble(), pad.toDouble(), animation.bounds) to 0f)
+            listOf(figure.fit(size.width.toDouble(), size.height.toDouble(), pad.toDouble(), frame) to 0f)
         }
         val ground = figures.first().first.groundY.toFloat()
         if (grid) drawGrid(c.hairline, ground)

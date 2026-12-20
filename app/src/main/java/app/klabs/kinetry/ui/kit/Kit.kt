@@ -175,7 +175,7 @@ fun KtTopBar(
     ) {
         if (onBack != null) KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
         if (annotation != null) {
-            AnnotationText(annotation, Modifier.weight(1f).padding(start = if (onBack != null) 4.dp else 0.dp), maxLines = 2)
+            AnnotationText(annotation, Modifier.weight(1f).padding(start = if (onBack != null) 4.dp else 0.dp), maxLines = 3)
         } else {
             Spacer(Modifier.weight(1f))
         }
@@ -250,7 +250,7 @@ fun KtButton(
                 } else Modifier,
             )
             .clickable(interaction, null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = if (style == KtButtonStyle.Ghost) 12.dp else 22.dp, vertical = 10.dp),
+            .padding(horizontal = if (style == KtButtonStyle.Ghost) 12.dp else 18.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -331,7 +331,8 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String?
             .semantics(mergeDescendants = true) { heading() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AnnotationText(text, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+        // The words get most of the row; the hairline takes what is left.
+        AnnotationText(text, maxLines = 3, modifier = Modifier.weight(4f, fill = false))
         Spacer(Modifier.width(12.dp))
         Hairline(Modifier.weight(1f))
         if (trailing != null) {

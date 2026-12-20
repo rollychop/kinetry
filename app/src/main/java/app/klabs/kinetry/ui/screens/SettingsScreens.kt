@@ -476,7 +476,7 @@ fun ComingSoonSheet(title: String, body: String, chip: String? = null, onDismiss
         if (chip != null) {
             Spacer(Modifier.height(14.dp))
             Row(
-                Modifier.clip(KtShape.control).background(c.surfaceSunk).padding(horizontal = 12.dp, vertical = 8.dp),
+                Modifier.clip(KtShape.control).background(if (c.isDark) c.bg else c.surfaceSunk).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {

@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -185,14 +187,15 @@ fun <T> KtBottomBar(items: List<BottomItem<T>>, selected: T, onSelect: (T) -> Un
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Icon(item.icon, null, tint = if (on) c.ink else c.inkMuted, modifier = Modifier.size(24.dp))
-                    Text(
+                    // One line that shrinks to 12sp before it shortens, so a label never breaks mid-word.
+                    BasicText(
                         item.label,
-                        style = if (on) Kt.type.label.copy(fontSize = 13.sp, lineHeight = 16.sp)
-                        else Kt.type.bodyS.copy(fontSize = 13.sp, lineHeight = 16.sp),
-                        color = if (on) c.ink else c.inkMuted,
-                        maxLines = 2,
+                        style = (if (on) Kt.type.label else Kt.type.bodyS)
+                            .copy(fontSize = 13.sp, lineHeight = 16.sp, color = if (on) c.ink else c.inkMuted, textAlign = TextAlign.Center),
+                        maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 13.sp, stepSize = 0.25.sp),
                     )
                 }
             }

@@ -323,10 +323,11 @@ private fun WeekRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.plan_week_n, week), style = Kt.type.titleS, color = c.ink)
-            if (current) AnnotationText(stringResource(R.string.plan_this_week), color = c.accentInk)
-            Spacer(Modifier.weight(1f))
-            AnnotationText(pluralStringResource(R.plurals.plan_sessions, sessions.size, sessions.size))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.plan_week_n, week), style = Kt.type.titleS, color = c.ink)
+                val count = pluralStringResource(R.plurals.plan_sessions, sessions.size, sessions.size)
+                AnnotationText(if (current) stringResource(R.string.plan_this_week) + " · " + count else count, color = if (current) c.accentInk else c.inkMuted)
+            }
             Icon(Icons.Filled.KeyboardArrowDown, null, tint = c.inkMuted, modifier = Modifier.rotate(turn))
         }
         AnimatedVisibility(expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
@@ -407,7 +408,8 @@ fun StartPlanSheet(
                 }
             }
             Spacer(Modifier.height(20.dp))
-            SectionHeader(stringResource(R.string.start_days), trailing = stringResource(R.string.start_days_count, count, program.daysPerWeek))
+            SectionHeader(stringResource(R.string.start_days))
+            AnnotationText(stringResource(R.string.start_days_count, count, program.daysPerWeek), Modifier.padding(top = 2.dp))
             Spacer(Modifier.height(12.dp))
             WeekdayToggles(mask) { mask = it }
         }

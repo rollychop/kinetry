@@ -34,6 +34,7 @@ import app.klabs.kinetry.ui.screens.ProgressScreen
 import app.klabs.kinetry.ui.screens.SessionScreen
 import app.klabs.kinetry.ui.screens.SettingsScreen
 import app.klabs.kinetry.ui.screens.TodayScreen
+import app.klabs.kinetry.ui.glyph.LocalFreezeGlyphs
 import app.klabs.kinetry.ui.theme.KinetryTheme
 import app.klabs.kinetry.ui.theme.ReduceMotionChoice
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -80,7 +81,9 @@ class ScreenshotsTest(private val look: Look) {
         rule.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, look.fontScale)) {
-                KinetryTheme(darkTheme = look.dark, reduceMotion = ReduceMotionChoice.OFF) { content() }
+                KinetryTheme(darkTheme = look.dark, reduceMotion = ReduceMotionChoice.OFF) {
+                    CompositionLocalProvider(LocalFreezeGlyphs provides true) { content() }
+                }
             }
         }
         rule.mainClock.advanceTimeBy(2_000)
