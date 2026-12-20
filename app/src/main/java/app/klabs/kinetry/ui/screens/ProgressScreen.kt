@@ -422,7 +422,7 @@ private fun MinutesCard(data: ProgressData, filter: Discipline?, table: Boolean,
     val order = DisciplineOrder
     val stacks = weeks.map { w -> order.mapNotNull { d -> w.minutes[d]?.let { d to it.toFloat() } } }
     val used = order.filter { d -> weeks.any { (it.minutes[d] ?: 0) > 0 } }
-    val description = stringResource(R.string.a11y_chart_stacked, weeks.size, used.joinToString(", ") { disciplineLabel(it) }) + " " + insight
+    val description = stringResource(R.string.a11y_chart_stacked, weeks.size, used.map { disciplineLabel(it) }.joinToString(", ")) + " " + insight
     ChartCard(
         insight, table, onToggle,
         top = {
@@ -497,7 +497,7 @@ private fun DayCell(date: LocalDate, ds: List<Discipline>, isToday: Boolean, fut
     val c = Kt.colors
     val locale = Locale.getDefault()
     val name = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale) + " " + date.dayOfMonth + " " + date.month.getDisplayName(TextStyle.FULL, locale)
-    val status = if (ds.isEmpty()) stringResource(R.string.a11y_day_rest) else stringResource(R.string.a11y_day_done, ds.joinToString(", ") { disciplineLabel(it) })
+    val status = if (ds.isEmpty()) stringResource(R.string.a11y_day_rest) else stringResource(R.string.a11y_day_done, ds.map { disciplineLabel(it) }.joinToString(", "))
     val todayLabel = stringResource(R.string.a11y_today)
     Box(
         modifier
