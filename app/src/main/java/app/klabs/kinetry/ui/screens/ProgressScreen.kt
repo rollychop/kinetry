@@ -34,6 +34,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.semantics.role
+import app.klabs.kinetry.ui.kit.ChipRow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.pluralStringResource
@@ -184,9 +189,13 @@ fun ProgressScreen(
     var lift by rememberSaveable { mutableStateOf<String?>(null) }
     var tables by rememberSaveable { mutableStateOf(if (initialTables) Chart.entries.map { it.name }.toSet() else emptySet()) }
     var daySheet by rememberSaveable { mutableStateOf<Long?>(null) }
+    // A 4-week calendar row opens its whole week (the row is the 48dp target, B9.1).
+    var weekSheet by rememberSaveable { mutableStateOf<Long?>(null) }
     val data = remember(history, range, filter, today) {
         ProgressModel.build(history, range, filter, today, zone) { content.exercise(it)?.discipline }
     }
+    val locale = Locale.getDefault()
+    val periods = remember(data, range, today, locale) { Periods.of(data, range, today, zone, locale) { content.exercise(it)?.discipline } }
     val unit = settings.unit
     fun toggle(ch: Chart) { tables = if (ch.name in tables) tables - ch.name else tables + ch.name }
 
@@ -219,13 +228,10 @@ fun ProgressScreen(
                 )
             }
             item {
-                Row(
-                    Modifier.bleed(margin).horizontalScroll(rememberScrollState()).padding(horizontal = margin),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    KtChip(stringResource(R.string.library_all), { filter = null }, selected = filter == null, role = Role.RadioButton)
+                ChipRow(Modifier.bleed(margin), selected = filter ?: "all", fade = true) {
+                    KtChip(stringResource(R.string.library_all), { filter = null }, Modifier.chipKey("all"), selected = filter == null, role = Role.RadioButton)
                     DisciplineOrder.forEach { d ->
-                        KtChip(disciplineLabel(d), { filter = if (filter == d) null else d }, selected = filter == d, discipline = d, role = Role.RadioButton)
+                        KtChip(disciplineLabel(d), { filter = if (filter == d) null else d }, Modifier.chipKey(d), selected = filter == d, discipline = d, role = Role.RadioButton)
                     }
                 }
             }
@@ -238,30 +244,38 @@ fun ProgressScreen(
                 }
                 return@LazyColumn
             }
-            item { SectionHeader(stringResource(R.string.progress_calendar), trailing = pluralStringResource(R.plurals.progress_days, data.days.size, data.days.size)) }
-            item { Calendar(data, range, today, zone) { d -> daySheet = d.toEpochDay() } }
+            item {
+                // "5 YOGA DAYS": say what was counted when a discipline is chosen.
+                val n = data.days.size
+                val trailing = filter?.let { pluralStringResource(R.plurals.progress_days_of, n, n, disciplineLabel(it).lowercase(locale)) }
+                    ?: pluralStringResource(R.plurals.progress_days, n, n)
+                SectionHeader(stringResource(R.string.progress_calendar), trailing = trailing)
+            }
+            item { Calendar(data, range, today, zone, onWeek = { w -> weekSheet = w.toEpochDay() }) { d -> daySheet = d.toEpochDay() } }
 
             val lifts = data.lifts
             if (lifts.isNotEmpty() && (filter == null || filter == Discipline.STRENGTH)) {
                 val chosen = lift?.takeIf { it in lifts } ?: lifts.first()
                 item { SectionHeader(stringResource(R.string.progress_e1rm), Modifier.padding(top = 8.dp)) }
                 item {
-                    E1rmCard(data, chosen, content, unit, today, Chart.E1RM.name in tables, onLift = { lift = it }, onToggle = { toggle(Chart.E1RM) })
+                    E1rmCard(data, chosen, content, unit, today, range, Chart.E1RM.name in tables, onLift = { lift = it }, onToggle = { toggle(Chart.E1RM) })
                 }
             }
             if (data.volume.any { it.second > 0 }) {
                 item { SectionHeader(stringResource(R.string.progress_volume), Modifier.padding(top = 8.dp)) }
-                item { VolumeCard(data, unit, Chart.VOLUME.name in tables) { toggle(Chart.VOLUME) } }
+                item { VolumeCard(data, periods, range, unit, today, Chart.VOLUME.name in tables) { toggle(Chart.VOLUME) } }
             }
             if (data.minutes.any { it.total > 0 }) {
                 item { SectionHeader(stringResource(R.string.progress_minutes), Modifier.padding(top = 8.dp)) }
-                item { MinutesCard(data, filter, Chart.MINUTES.name in tables) { toggle(Chart.MINUTES) } }
+                item { MinutesCard(data, periods, range, filter, today, Chart.MINUTES.name in tables) { toggle(Chart.MINUTES) } }
             }
-            if (data.prs.isNotEmpty()) {
+            // Only the standing best per move and kind of record: a record later beaten is not listed.
+            val records = data.prs.distinctBy { Triple(it.exerciseId, it.type, it.weightKg) }
+            if (records.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.progress_prs), Modifier.padding(top = 8.dp)) }
                 item {
                     Column(Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface).padding(horizontal = 16.dp)) {
-                        data.prs.take(8).forEachIndexed { i, pr ->
+                        records.take(8).forEachIndexed { i, pr ->
                             if (i > 0) Hairline()
                             val name = content.exercise(pr.exerciseId)?.name ?: pr.exerciseId
                             val kind = prKind(pr, unit)
@@ -276,8 +290,10 @@ fun ProgressScreen(
                                     Text(name, style = Kt.type.titleS, color = c.ink)
                                     AnnotationText(kind + ANNOTATION_SEP + shortDate(pr.date))
                                 }
-                                // One vermilion stamp (the newest record); the rest are circled in outline ink.
-                                PrStamp(value, Kt.type.titleS, animate = false, color = if (i == 0) c.accent else c.outline)
+                                // Records from the last 7 days are circled (the newest in vermilion); older ones are plain.
+                                val fresh = !pr.date.isBefore(today.minusDays(6))
+                                if (fresh) PrStamp(value, Kt.type.titleS, animate = false, color = if (i == 0) c.accent else c.outline)
+                                else Text(value, style = Kt.type.title, color = c.ink)
                             }
                         }
                     }
@@ -286,6 +302,16 @@ fun ProgressScreen(
             item { SectionHeader(stringResource(R.string.progress_sessions), Modifier.padding(top = 8.dp), trailing = data.sessions.size.toString()) }
             items(data.sessions, key = { it.uid }) { s ->
                 LoggedSessionCard(s, content, programOf, unit, zone) { onOpenSession(s.id) }
+            }
+        }
+    }
+    val week = weekSheet?.let { LocalDate.ofEpochDay(it) }
+    if (week != null) {
+        val list = data.sessions.filter { val d = it.date(zone); !d.isBefore(week) && !d.isAfter(week.plusDays(6)) }
+        KtSheet({ weekSheet = null }) {
+            SheetTitle(stringResource(R.string.progress_week_of, dayMonth(week)))
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                list.forEach { s -> LoggedSessionCard(s, content, programOf, unit, zone) { weekSheet = null; onOpenSession(s.id) } }
             }
         }
     }
@@ -322,32 +348,68 @@ private fun ChartCard(
         if (table) rows() else chart()
         Spacer(Modifier.height(4.dp))
         val state = stringResource(if (table) R.string.progress_showing_table else R.string.progress_showing_chart)
+        // A Ghost button pads its text 12dp; pull it back so the words line up with the card's text.
         KtButton(
             stringResource(if (table) R.string.progress_view_chart else R.string.progress_view_table), onToggle,
-            Modifier.semantics { stateDescription = state }, style = KtButtonStyle.Ghost,
+            Modifier.offset(x = (-12).dp).semantics { stateDescription = state }, style = KtButtonStyle.Ghost,
         )
     }
 }
 
-/** A plain table: mono headers, then one merged row per line (read as "16 Dec, 4,250 kilograms"). */
+/**
+ * A plain table: mono headers, then one merged row per line, read with its headers ("Week of 16 Dec,
+ * Strength 30, Yoga 20"). Headers never break inside a word (B9.3): at large text a column with a
+ * discipline shows its marker instead of the word, and every header is a single line.
+ */
 @Composable
-fun ChartTable(headers: List<String>, rows: List<List<String>>, spoken: (List<String>) -> String = { it.joinToString(", ") }) {
+fun ChartTable(
+    headers: List<String>,
+    rows: List<List<String>>,
+    spoken: ((List<String>) -> String)? = null,
+    /** A discipline per column (null for none): its marker heads the column at large text. */
+    markers: List<Discipline?> = emptyList(),
+    /** The row to mark as the best, with a PR note. */
+    best: Int? = null,
+) {
     val c = Kt.colors
+    val big = app.klabs.kinetry.ui.kit.largeText()
+    val prLabel = stringResource(R.string.progress_pr_short)
+    fun say(r: List<String>): String = spoken?.invoke(r)
+        ?: r.mapIndexed { i, v -> if (i == 0) v else "${headers.getOrNull(i).orEmpty()} $v" }.joinToString(", ")
+    // The first column holds dates ("30 Nov"): a little wider so it never wraps.
+    fun w(i: Int) = if (i == 0) 1.4f else 1f
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clearAndSetSemantics { }) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
             headers.forEachIndexed { i, h ->
-                AnnotationText(h, Modifier.weight(1f), textAlign = if (i == 0) TextAlign.Start else TextAlign.End)
+                val d = markers.getOrNull(i)
+                if (big && d != null) {
+                    Box(Modifier.weight(w(i)), contentAlignment = Alignment.CenterEnd) {
+                        app.klabs.kinetry.ui.kit.DisciplineMarker(d, color = c.of(d).line)
+                    }
+                } else {
+                    AnnotationText(h, Modifier.weight(w(i)), textAlign = if (i == 0) TextAlign.Start else TextAlign.End, maxLines = 1)
+                }
             }
         }
         Hairline(color = c.outline)
-        rows.forEach { r ->
+        rows.forEachIndexed { ri, r ->
+            val isBest = ri == best
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 40.dp).clearAndSetSemantics { contentDescription = spoken(r) },
+                Modifier.fillMaxWidth().heightIn(min = 40.dp).clearAndSetSemantics { contentDescription = say(r) + if (isBest) ", $prLabel" else "" },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 r.forEachIndexed { i, v ->
-                    Text(v, style = if (i == 0) Kt.type.bodyS else Kt.type.titleS, color = if (i == 0) c.inkMuted else c.ink,
-                        modifier = Modifier.weight(1f), textAlign = if (i == 0) TextAlign.Start else TextAlign.End)
+                    if (i == 0) {
+                        Text(v, style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.weight(w(i)), maxLines = 2)
+                    } else {
+                        Row(Modifier.weight(w(i)), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            if (isBest && i == r.lastIndex) {
+                                AnnotationText(prLabel, color = c.accentInk)
+                                Spacer(Modifier.width(6.dp))
+                            }
+                            Text(v, style = Kt.type.titleS, color = c.ink, textAlign = TextAlign.End, maxLines = 1)
+                        }
+                    }
                 }
             }
             Hairline()
@@ -358,11 +420,12 @@ fun ChartTable(headers: List<String>, rows: List<List<String>>, spoken: (List<St
 @Composable
 private fun E1rmCard(
     data: ProgressData, lift: String, content: ContentRepository, unit: WeightUnit, today: LocalDate,
-    table: Boolean, onLift: (String) -> Unit, onToggle: () -> Unit,
+    range: ProgressRange, table: Boolean, onLift: (String) -> Unit, onToggle: () -> Unit,
 ) {
     val name = content.exercise(lift)?.name ?: lift
     val points = data.e1rm[lift].orEmpty()
-    val insight = insightText(Insights.e1rmTrend(name, data.e1rmAll[lift].orEmpty(), today, unit))
+    // Scoped to the chosen range: 4W never speaks of 5 weeks.
+    val insight = insightText(Insights.e1rmTrend(name, data.e1rmAll[lift].orEmpty(), today, unit, windowWeeks = range.weeks))
     val values = points.map { Units.fromKg(it.second, unit).toFloat() }
     val u = unitLabel(unit)
     val description = stringResource(
@@ -374,9 +437,9 @@ private fun E1rmCard(
         insight, table, onToggle,
         top = if (data.lifts.size > 1) {
             {
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipRow(Modifier.bleed(16.dp), selected = lift, fade = true, startPadding = 16.dp, endPadding = 16.dp, fadeColor = Kt.colors.surface) {
                     data.lifts.take(8).forEach { id ->
-                        KtChip(content.exercise(id)?.name ?: id, { onLift(id) }, selected = id == lift, role = Role.RadioButton)
+                        KtChip(content.exercise(id)?.name ?: id, { onLift(id) }, Modifier.chipKey(id), selected = id == lift, role = Role.RadioButton)
                     }
                 }
             }
@@ -384,50 +447,62 @@ private fun E1rmCard(
         chart = {
             LineChart(
                 values, description, { v -> estimateNumber(Units.toKg(v.toDouble(), unit), unit) },
-                xFirst = points.firstOrNull()?.first?.let(::dayMonth), xLast = points.lastOrNull()?.first?.let(::dayMonth),
+                xFirst = points.firstOrNull()?.first?.let { dayMonth(it).uppercase(Locale.getDefault()) },
+                xLast = points.lastOrNull()?.first?.let { dayMonth(it).uppercase(Locale.getDefault()) },
             )
         },
         rows = {
             ChartTable(
                 listOf(stringResource(R.string.progress_col_day), stringResource(R.string.progress_col_estimate, u)),
                 points.asReversed().map { (d, kg) -> listOf(dayMonth(d), estimateNumber(kg, unit)) },
+                best = points.asReversed().withIndex().maxByOrNull { it.value.second }?.index?.takeIf { points.size > 1 },
             )
         },
     )
 }
 
 @Composable
-private fun VolumeCard(data: ProgressData, unit: WeightUnit, table: Boolean, onToggle: () -> Unit) {
-    val weeks = data.volume
-    val thisWeek = weeks.last().second
-    val earlier = weeks.dropLast(1).takeLast(4).map { it.second }
-    val insight = insightText(Insights.volume(stringResource(R.string.progress_volume_name), thisWeek, earlier, unit))
-    val values = weeks.map { Units.fromKg(it.second, unit).toFloat() }
+private fun VolumeCard(data: ProgressData, periods: List<Period>, range: ProgressRange, unit: WeightUnit, today: LocalDate, table: Boolean, onToggle: () -> Unit) {
+    val insight = volumeInsight(periods, range, data.sessions, unit, today)
+    val values = periods.map { Units.fromKg(it.volumeKg, unit).toFloat() }
     val u = unitLabel(unit)
-    val description = stringResource(R.string.a11y_chart_bars, weeks.size, grouped(values.last().toDouble()), u) + " " + insight
+    val soFar = stringResource(R.string.progress_so_far)
+    val description = stringResource(R.string.a11y_chart_bars, periods.size, grouped(values.last().toDouble()), u) + " " + insight
+    val monthly = range == ProgressRange.Y1
     ChartCard(
         insight, table, onToggle,
         chart = {
-            BarChart(values, description, { grouped(it.toDouble()) }, xFirst = dayMonth(weeks.first().first), xLast = dayMonth(weeks.last().first))
+            BarChart(
+                values, description, { grouped(it.toDouble()) },
+                xLabels = periods.map { it.label },
+                partialLast = if (periods.lastOrNull()?.partial == true) soFar.uppercase(Locale.getDefault()) else null,
+            )
         },
         rows = {
             ChartTable(
-                listOf(stringResource(R.string.progress_col_week), stringResource(R.string.progress_col_volume, u)),
-                weeks.asReversed().filter { it.second > 0 }.map { (w, kg) -> listOf(dayMonth(w), grouped(Units.fromKg(kg, unit))) },
+                listOf(stringResource(if (monthly) R.string.progress_col_month else R.string.progress_col_week), stringResource(R.string.progress_col_volume, u)),
+                periods.asReversed().filter { it.volumeKg > 0 }.map { p ->
+                    listOf(periodName(p, monthly) + if (p.partial) " · $soFar" else "", grouped(Units.fromKg(p.volumeKg, unit)))
+                },
             )
         },
     )
 }
 
+/** A table's first column: `16 Dec` for a week, `Dec 2025` for a month. */
+private fun periodName(p: Period, monthly: Boolean): String =
+    (if (monthly) p.start.format(java.time.format.DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault())) else dayMonth(p.start))
+        .replace(' ', '\u00A0') // a date never breaks across lines ("30 / Nov")
+
 @Composable
-private fun MinutesCard(data: ProgressData, filter: Discipline?, table: Boolean, onToggle: () -> Unit) {
-    val weeks = data.minutes
-    val label = filter?.let { disciplineLabel(it).lowercase(Locale.getDefault()) } ?: stringResource(R.string.progress_training_word)
-    val insight = insightText(Insights.minutes(label, weeks.last().total, weeks.getOrNull(weeks.size - 2)?.total ?: 0))
+private fun MinutesCard(data: ProgressData, periods: List<Period>, range: ProgressRange, filter: Discipline?, today: LocalDate, table: Boolean, onToggle: () -> Unit) {
+    val insight = minutesInsight(periods, range, filter, data.days, today)
     val order = DisciplineOrder
-    val stacks = weeks.map { w -> order.mapNotNull { d -> w.minutes[d]?.let { d to it.toFloat() } } }
-    val used = order.filter { d -> weeks.any { (it.minutes[d] ?: 0) > 0 } }
-    val description = stringResource(R.string.a11y_chart_stacked, weeks.size, used.map { disciplineLabel(it) }.joinToString(", ")) + " " + insight
+    val stacks = periods.map { p -> order.mapNotNull { d -> p.minutes[d]?.let { d to it.toFloat() } } }
+    val used = order.filter { d -> periods.any { (it.minutes[d] ?: 0) > 0 } }
+    val soFar = stringResource(R.string.progress_so_far)
+    val monthly = range == ProgressRange.Y1
+    val description = stringResource(R.string.a11y_chart_stacked, periods.size, used.map { disciplineLabel(it) }.joinToString(", ")) + " " + insight
     ChartCard(
         insight, table, onToggle,
         top = {
@@ -436,12 +511,19 @@ private fun MinutesCard(data: ProgressData, filter: Discipline?, table: Boolean,
             }
         },
         chart = {
-            StackedBarChart(stacks, description, { it.roundToInt().toString() }, xFirst = dayMonth(weeks.first().weekStart), xLast = dayMonth(weeks.last().weekStart))
+            StackedBarChart(
+                stacks, description, { it.roundToInt().toString() },
+                xLabels = periods.map { it.label },
+                partialLast = if (periods.lastOrNull()?.partial == true) soFar.uppercase(Locale.getDefault()) else null,
+            )
         },
         rows = {
             ChartTable(
-                listOf(stringResource(R.string.progress_col_week)) + used.map { disciplineLabel(it) },
-                weeks.asReversed().filter { it.total > 0 }.map { w -> listOf(dayMonth(w.weekStart)) + used.map { (w.minutes[it] ?: 0).toString() } },
+                listOf(stringResource(if (monthly) R.string.progress_col_month else R.string.progress_col_week)) + used.map { disciplineLabel(it) },
+                periods.asReversed().filter { it.totalMinutes > 0 }.map { p ->
+                    listOf(periodName(p, monthly) + if (p.partial) " · $soFar" else "") + used.map { (p.minutes[it] ?: 0).toString() }
+                },
+                markers = listOf<Discipline?>(null) + used,
             )
         },
     )
@@ -465,7 +547,7 @@ private fun PatternKey(d: Discipline) {
  * a strip of weeks. Days hold the markers of what was trained; today has the plumb line.
  */
 @Composable
-private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate, zone: ZoneId, onDay: (LocalDate) -> Unit) {
+private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate, zone: ZoneId, onWeek: (LocalDate) -> Unit, onDay: (LocalDate) -> Unit) {
     val c = Kt.colors
     val locale = Locale.getDefault()
     val summary = pluralStringResource(R.plurals.a11y_calendar, data.days.size, data.days.size)
@@ -485,12 +567,29 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
         Spacer(Modifier.height(4.dp))
         Column(if (tall) Modifier else Modifier.clearAndSetSemantics { contentDescription = summary }) {
             data.weeks.forEach { w ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    AnnotationText(if (big) "${w.dayOfMonth}" else dayMonth(w), Modifier.width(if (big) 36.dp else 52.dp), maxLines = 1)
+                // In the 4-week view a day cell is narrower than 48dp, so the whole week row is the target:
+                // it opens that week's sessions, and TalkBack reads the week as one line.
+                val trained = (0L..6L).map { w.plusDays(it) }.filter { data.days[it].orEmpty().isNotEmpty() }
+                val weekSpoken = stringResource(R.string.progress_week_of, dayMonth(w)) + ": " + if (trained.isEmpty()) stringResource(R.string.a11y_day_rest)
+                else trained.joinToString(", ") { d ->
+                    d.dayOfWeek.getDisplayName(TextStyle.FULL, locale) + " " + data.days[d].orEmpty().joinToString(" ") { disciplineLabel(it) }
+                }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (tall && trained.isNotEmpty()) {
+                                Modifier.focusRing(KtShape.plate).clip(KtShape.plate).clickable(role = Role.Button) { if (trained.size == 1) onDay(trained[0]) else onWeek(w) }
+                            } else Modifier,
+                        )
+                        .then(if (tall) Modifier.clearAndSetSemantics { contentDescription = weekSpoken; if (trained.isNotEmpty()) role = Role.Button } else Modifier),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AnnotationText(if (big) "${w.dayOfMonth}" else dayMonth(w).uppercase(locale), Modifier.width(if (big) 36.dp else 52.dp), maxLines = 1)
                     for (i in 0L..6L) {
                         val d = w.plusDays(i)
                         val ds = data.days[d].orEmpty()
-                        DayCell(d, ds, d == today, d.isAfter(today), tall, Modifier.weight(1f)) { onDay(d) }
+                        DayCell(d, ds, d == today, d.isAfter(today), tall, Modifier.weight(1f))
                     }
                 }
             }
@@ -499,17 +598,11 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
 }
 
 @Composable
-private fun DayCell(date: LocalDate, ds: List<Discipline>, isToday: Boolean, future: Boolean, tall: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun DayCell(date: LocalDate, ds: List<Discipline>, isToday: Boolean, future: Boolean, tall: Boolean, modifier: Modifier) {
     val c = Kt.colors
-    val locale = Locale.getDefault()
-    val name = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale) + " " + date.dayOfMonth + " " + date.month.getDisplayName(TextStyle.FULL, locale)
-    val status = if (ds.isEmpty()) stringResource(R.string.a11y_day_rest) else stringResource(R.string.a11y_day_done, ds.map { disciplineLabel(it) }.joinToString(", "))
-    val todayLabel = stringResource(R.string.a11y_today)
     Box(
         modifier
             .height(if (tall) 48.dp else 22.dp)
-            .then(if (tall && ds.isNotEmpty()) Modifier.focusRing(KtShape.plate).clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .then(if (tall) Modifier.clearAndSetSemantics { contentDescription = listOfNotNull(if (isToday) todayLabel else null, name, status).joinToString(", ") } else Modifier)
             .drawBehind {
                 if (isToday) {
                     val x = size.width / 2
@@ -558,8 +651,27 @@ private fun YearStrip(data: ProgressData, today: LocalDate, summary: String) {
         }
     }
     Spacer(Modifier.height(6.dp))
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
-        AnnotationText(dayMonth(data.weeks.first()))
-        AnnotationText(dayMonth(data.weeks.last()))
+    // Month initials under the weeks where each month starts, so the year reads left to right.
+    val locale = Locale.getDefault()
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = Kt.type.annotation.copy(color = c.inkMuted)
+    Canvas(Modifier.fillMaxWidth().height(18.dp).clearAndSetSemantics { }) {
+        val cols = data.weeks.size
+        val cell = size.width / cols
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        var lastRight = -1f
+        data.weeks.forEachIndexed { wi, w ->
+            val first = wi == 0 || w.month != data.weeks[wi - 1].month
+            if (!first) return@forEachIndexed
+            val m = w.plusDays(6).month.takeIf { wi == 0 } ?: w.month
+            val name = m.getDisplayName(TextStyle.NARROW, locale).uppercase(locale)
+            val l = measurer.measure(name, style)
+            val x0 = cell * wi
+            val x = if (rtl) size.width - x0 - l.size.width else x0
+            if (x > lastRight) {
+                drawText(l, topLeft = Offset(x.coerceAtMost(size.width - l.size.width), 0f))
+                lastRight = x + l.size.width + 2.dp.toPx()
+            }
+        }
     }
 }

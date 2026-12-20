@@ -716,4 +716,54 @@
     <string name="builder_leave_body">Your changes to this plan aren\'t saved yet.</string>
     <string name="builder_leave">Leave without saving</string>
     <string name="builder_keep_editing">Keep editing</string>
+    <string name="progress_vol_ahead_w">%1$s so far this week, already past your weekly average of %2$s.</string>
+    <string name="progress_vol_pace_w">%1$s so far this week, on pace with your weekly average.</string>
+    <string name="progress_vol_early_w">%1$s so far this week. Your weekly average is %2$s.</string>
+    <string name="progress_vol_ahead_m">%1$s so far this month, already past your monthly average of %2$s.</string>
+    <string name="progress_vol_pace_m">%1$s so far this month, on pace with your monthly average.</string>
+    <string name="progress_vol_early_m">%1$s so far this month. Your monthly average is %2$s.</string>
+    <string name="progress_training_cap">Training</string>
+    <string name="progress_phrase_4w">the last 4 weeks</string>
+    <string name="progress_phrase_3m">the last 3 months</string>
+    <string name="progress_phrase_1y">the last year</string>
+    <string name="progress_so_far">so far</string>
+    <string name="progress_week_of">Week of %s</string>
+    <string name="progress_col_month">Month</string>
+    <plurals name="progress_vol_range">
+        <item quantity="one">%1$s lifted over %2$s, in %3$d session.</item>
+        <item quantity="other">%1$s lifted over %2$s, across %3$d sessions.</item>
+    </plurals>
+    <plurals name="progress_min_ahead_w">
+        <item quantity="one">%1$d minute of %2$s so far this week, already past your weekly average of %3$d.</item>
+        <item quantity="other">%1$d minutes of %2$s so far this week, already past your weekly average of %3$d.</item>
+    </plurals>
+    <plurals name="progress_min_pace_w">
+        <item quantity="one">%1$d minute of %2$s so far this week, on pace with your weekly average.</item>
+        <item quantity="other">%1$d minutes of %2$s so far this week, on pace with your weekly average.</item>
+    </plurals>
+    <plurals name="progress_min_early_w">
+        <item quantity="one">%1$d minute of %2$s so far this week. Your weekly average is %3$d minutes.</item>
+        <item quantity="other">%1$d minutes of %2$s so far this week. Your weekly average is %3$d minutes.</item>
+    </plurals>
+    <plurals name="progress_min_ahead_m">
+        <item quantity="one">%1$d minute of %2$s so far this month, already past your monthly average of %3$d.</item>
+        <item quantity="other">%1$d minutes of %2$s so far this month, already past your monthly average of %3$d.</item>
+    </plurals>
+    <plurals name="progress_min_pace_m">
+        <item quantity="one">%1$d minute of %2$s so far this month, on pace with your monthly average.</item>
+        <item quantity="other">%1$d minutes of %2$s so far this month, on pace with your monthly average.</item>
+    </plurals>
+    <plurals name="progress_min_early_m">
+        <item quantity="one">%1$d minute of %2$s so far this month. Your monthly average is %3$d minutes.</item>
+        <item quantity="other">%1$d minutes of %2$s so far this month. Your monthly average is %3$d minutes.</item>
+    </plurals>
+    <plurals name="progress_min_days">
+        <item quantity="one">%1$s on %2$d day over %3$s.</item>
+        <item quantity="other">%1$s on %2$d days over %3$s.</item>
+    </plurals>
+    <plurals name="progress_days_of">
+        <item quantity="one">%1$d %2$s day</item>
+        <item quantity="other">%1$d %2$s days</item>
+    </plurals>
+    <string name="progress_pr_short">PR</string>
 </resources>

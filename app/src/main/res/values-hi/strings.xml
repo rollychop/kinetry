@@ -701,4 +701,54 @@
     <string name="builder_leave_body">इस प्लान में किए बदलाव अभी सेव नहीं हुए हैं।</string>
     <string name="builder_leave">बिना सेव किए जाएँ</string>
     <string name="builder_keep_editing">बदलाव जारी रखें</string>
+    <string name="progress_vol_ahead_w">इस हफ़्ते अब तक %1$s, आपके साप्ताहिक औसत %2$s से ज़्यादा।</string>
+    <string name="progress_vol_pace_w">इस हफ़्ते अब तक %1$s, आपके साप्ताहिक औसत की रफ़्तार पर।</string>
+    <string name="progress_vol_early_w">इस हफ़्ते अब तक %1$s। आपका साप्ताहिक औसत %2$s है।</string>
+    <string name="progress_vol_ahead_m">इस महीने अब तक %1$s, आपके मासिक औसत %2$s से ज़्यादा।</string>
+    <string name="progress_vol_pace_m">इस महीने अब तक %1$s, आपके मासिक औसत की रफ़्तार पर।</string>
+    <string name="progress_vol_early_m">इस महीने अब तक %1$s। आपका मासिक औसत %2$s है।</string>
+    <string name="progress_training_cap">ट्रेनिंग</string>
+    <string name="progress_phrase_4w">पिछले 4 हफ़्तों</string>
+    <string name="progress_phrase_3m">पिछले 3 महीनों</string>
+    <string name="progress_phrase_1y">पिछले साल</string>
+    <string name="progress_so_far">अब तक</string>
+    <string name="progress_week_of">%s वाला हफ़्ता</string>
+    <string name="progress_col_month">महीना</string>
+    <plurals name="progress_vol_range">
+        <item quantity="one">%2$s में %3$d सेशन में %1$s उठाया।</item>
+        <item quantity="other">%2$s में %3$d सेशन में %1$s उठाया।</item>
+    </plurals>
+    <plurals name="progress_min_ahead_w">
+        <item quantity="one">इस हफ़्ते अब तक %2$s के %1$d मिनट, आपके साप्ताहिक औसत %3$d से ज़्यादा।</item>
+        <item quantity="other">इस हफ़्ते अब तक %2$s के %1$d मिनट, आपके साप्ताहिक औसत %3$d से ज़्यादा।</item>
+    </plurals>
+    <plurals name="progress_min_pace_w">
+        <item quantity="one">इस हफ़्ते अब तक %2$s के %1$d मिनट, आपके साप्ताहिक औसत की रफ़्तार पर।</item>
+        <item quantity="other">इस हफ़्ते अब तक %2$s के %1$d मिनट, आपके साप्ताहिक औसत की रफ़्तार पर।</item>
+    </plurals>
+    <plurals name="progress_min_early_w">
+        <item quantity="one">इस हफ़्ते अब तक %2$s के %1$d मिनट। आपका साप्ताहिक औसत %3$d मिनट है।</item>
+        <item quantity="other">इस हफ़्ते अब तक %2$s के %1$d मिनट। आपका साप्ताहिक औसत %3$d मिनट है।</item>
+    </plurals>
+    <plurals name="progress_min_ahead_m">
+        <item quantity="one">इस महीने अब तक %2$s के %1$d मिनट, आपके मासिक औसत %3$d से ज़्यादा।</item>
+        <item quantity="other">इस महीने अब तक %2$s के %1$d मिनट, आपके मासिक औसत %3$d से ज़्यादा।</item>
+    </plurals>
+    <plurals name="progress_min_pace_m">
+        <item quantity="one">इस महीने अब तक %2$s के %1$d मिनट, आपके मासिक औसत की रफ़्तार पर।</item>
+        <item quantity="other">इस महीने अब तक %2$s के %1$d मिनट, आपके मासिक औसत की रफ़्तार पर।</item>
+    </plurals>
+    <plurals name="progress_min_early_m">
+        <item quantity="one">इस महीने अब तक %2$s के %1$d मिनट। आपका मासिक औसत %3$d मिनट है।</item>
+        <item quantity="other">इस महीने अब तक %2$s के %1$d मिनट। आपका मासिक औसत %3$d मिनट है।</item>
+    </plurals>
+    <plurals name="progress_min_days">
+        <item quantity="one">%3$s में %2$d दिन %1$s।</item>
+        <item quantity="other">%3$s में %2$d दिन %1$s।</item>
+    </plurals>
+    <plurals name="progress_days_of">
+        <item quantity="one">%1$d %2$s दिन</item>
+        <item quantity="other">%1$d %2$s दिन</item>
+    </plurals>
+    <string name="progress_pr_short">रिकॉर्ड</string>
 </resources>

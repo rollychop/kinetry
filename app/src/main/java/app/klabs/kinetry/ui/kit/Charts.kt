@@ -42,22 +42,22 @@ import kotlin.math.pow
  * overshoots); reduced motion draws it at once. Each chart is one TalkBack node with a sentence.
  */
 
-/** Up to three round guide values covering [lo]..[hi]. */
+/**
+ * Round guide values from the baseline to a "nice" top just above [hi]: at most three intervals, so at
+ * most three guides over the axis (B8). Data around 5,500 tops out at 6,000, not 10,000.
+ */
 fun guides(lo: Float, hi: Float, zeroBased: Boolean): List<Float> {
     val min = if (zeroBased) 0f else lo
-    val span = (hi - min).coerceAtLeast(if (hi > 0) hi * 0.1f else 1f)
-    val raw = span / 2f
+    val top = if (hi > min) hi else min + max(kotlin.math.abs(min) * 0.1f, 1f)
+    val raw = (top - min) / 3f
     val mag = 10.0.pow(floor(log10(raw.toDouble()))).toFloat()
-    val step = listOf(1f, 2f, 2.5f, 5f, 10f).map { it * mag }.first { it >= raw }
-    val start = floor(min / step) * step
-    val end = ceil(hi / step) * step
-    val out = ArrayList<Float>()
-    var v = start
-    while (v <= end + step * 0.01f && out.size < 4) {
-        out += v
-        v += step
+    for (m in listOf(1f, 2f, 2.5f, 5f, 10f, 20f)) {
+        val step = m * mag
+        val start = floor(min / step) * step
+        val n = ceil((top - start) / step - 1e-4f).toInt().coerceAtLeast(1)
+        if (n <= 3) return (0..n).map { start + it * step }
     }
-    return if (out.size > 3) out.takeLast(3) else out
+    return listOf(min, top)
 }
 
 /** The plot area left after the y labels, and the y mapping. */
@@ -68,11 +68,11 @@ private class Frame(val left: Float, val top: Float, val right: Float, val botto
 
 private fun DrawScope.frame(
     gs: List<Float>, label: (Float) -> String, measurer: TextMeasurer, style: TextStyle,
-    hairline: Color, outline: Color, xFirst: String?, xLast: String?,
+    hairline: Color, outline: Color, xFirst: String?, xLast: String?, xRow: Boolean = false,
 ): Frame {
     val labels = gs.map { measurer.measure(label(it), style) }
     val labelW = (labels.maxOfOrNull { it.size.width } ?: 0) + 8.dp.toPx()
-    val xh = if (xFirst != null) measurer.measure(xFirst, style).size.height + 6.dp.toPx() else 0f
+    val xh = if (xFirst != null || xRow) measurer.measure("0", style).size.height + 6.dp.toPx() else 0f
     val top = 14.dp.toPx()
     val bottom = size.height - xh
     val f = Frame(labelW, top, size.width - 12.dp.toPx(), bottom, gs.first(), gs.last())
@@ -95,14 +95,49 @@ private fun DrawScope.frame(
     return f
 }
 
-/** The emphasised last point: accent dot with its value above in mono, kept inside the chart. */
-private fun DrawScope.lastPoint(p: Offset, text: String, accent: Color, measurer: TextMeasurer, style: TextStyle, surface: Color) {
+/**
+ * The emphasised last point: accent dot with its value above in mono, kept inside the chart. A
+ * [caption] (SO FAR on a week still running) sits on the same line, after the value.
+ */
+private fun DrawScope.lastPoint(
+    p: Offset, text: String, accent: Color, measurer: TextMeasurer, style: TextStyle, surface: Color, caption: String? = null,
+) {
     drawCircle(surface, 6.dp.toPx(), p)
     drawCircle(accent, 4.5.dp.toPx(), p)
-    val l = measurer.measure(text, style)
+    val l = measurer.measure(if (caption != null) "$text $caption" else text, style)
     val x = (p.x - l.size.width / 2f).coerceIn(0f, size.width - l.size.width)
     val y = (p.y - l.size.height - 8.dp.toPx()).coerceAtLeast(0f)
     drawText(l, topLeft = Offset(x, y))
+}
+
+/**
+ * One label under each bar slot, left out where it would touch its neighbour; the last slot's label
+ * always shows. [centers] are in drawing order (already mirrored for RTL).
+ */
+private fun DrawScope.slotLabels(f: Frame, centers: List<Float>, labels: List<String>, measurer: TextMeasurer, style: TextStyle) {
+    if (labels.isEmpty()) return
+    val ms = labels.map { measurer.measure(it, style) }
+    val gap = 6.dp.toPx()
+    val widest = ms.maxOf { it.size.width } + gap
+    val slot = if (centers.size > 1) kotlin.math.abs(centers[1] - centers[0]) else widest
+    val stride = ceil(widest / slot.coerceAtLeast(1f)).toInt().coerceAtLeast(1)
+    val last = labels.lastIndex
+    labels.indices.forEach { i ->
+        val show = (last - i) % stride == 0
+        if (!show) return@forEach
+        val m = ms[i]
+        val x = (centers[i] - m.size.width / 2f).coerceIn(0f, size.width - m.size.width)
+        drawText(m, topLeft = Offset(x, f.bottom + 4.dp.toPx()))
+    }
+}
+
+/** A week (or month) still running: the pattern at half strength inside a dashed ink outline. */
+private fun DrawScope.partialRect(d: Discipline, container: Color, line: Color, ink: Color, topLeft: Offset, size: Size) {
+    drawPatternRect(d, container.copy(alpha = container.alpha * 0.5f), line.copy(alpha = 0.5f), topLeft, size)
+    drawRect(
+        ink, topLeft, size,
+        style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+    )
 }
 
 @Composable
@@ -164,6 +199,10 @@ fun BarChart(
     xFirst: String? = null,
     xLast: String? = null,
     height: Dp = 168.dp,
+    /** A label per bar (every one that fits is drawn), instead of [xFirst] / [xLast]. */
+    xLabels: List<String>? = null,
+    /** The last bar is a period still running ("so far"): drawn half-strength and dashed, captioned. */
+    partialLast: String? = null,
 ) {
     val c = Kt.colors
     val dc = c.of(discipline)
@@ -174,21 +213,27 @@ fun BarChart(
     Canvas(modifier.fillMaxWidth().height(height).chartSemantics(description)) {
         if (values.isEmpty()) return@Canvas
         val gs = guides(0f, max(values.max(), 1f), zeroBased = true)
-        val f = frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast)
+        val f = if (xLabels != null) frame(gs, valueLabel, measurer, style, c.hairline, c.outline, null, null, xRow = true)
+        else frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast)
         val rtl = layoutDirection == LayoutDirection.Rtl
         val slot = f.width / values.size
         val w = (slot * 0.62f).coerceAtMost(28.dp.toPx())
         var lastTop: Offset? = null
+        val centers = values.indices.map { i -> (f.left + slot * (i + 0.5f)).let { if (rtl) size.width - it else it } }
         values.forEachIndexed { i, v ->
-            val cx0 = f.left + slot * (i + 0.5f)
-            val cx = if (rtl) size.width - cx0 else cx0
+            val cx = centers[i]
             val top = f.y(v * reveal)
             if (v > 0f) {
-                drawPatternRect(discipline, dc.container, dc.line, Offset(cx - w / 2, top), Size(w, f.bottom - top))
+                if (i == values.lastIndex && partialLast != null) {
+                    partialRect(discipline, dc.container, dc.line, c.ink, Offset(cx - w / 2, top), Size(w, f.bottom - top))
+                } else {
+                    drawPatternRect(discipline, dc.container, dc.line, Offset(cx - w / 2, top), Size(w, f.bottom - top))
+                }
             }
             if (i == values.lastIndex && v > 0f) lastTop = Offset(cx, top)
         }
-        lastTop?.let { lastPoint(it, valueLabel(values.last()), c.accent, measurer, strong, c.surface) }
+        if (xLabels != null) slotLabels(f, centers, xLabels, measurer, style)
+        lastTop?.let { lastPoint(it, valueLabel(values.last()), c.accent, measurer, strong, c.surface, partialLast) }
     }
 }
 
@@ -202,6 +247,8 @@ fun StackedBarChart(
     xFirst: String? = null,
     xLast: String? = null,
     height: Dp = 168.dp,
+    xLabels: List<String>? = null,
+    partialLast: String? = null,
 ) {
     val c = Kt.colors
     val measurer = rememberTextMeasurer()
@@ -212,32 +259,44 @@ fun StackedBarChart(
         if (stacks.isEmpty()) return@Canvas
         val totals = stacks.map { s -> s.sumOf { it.second.toDouble() }.toFloat() }
         val gs = guides(0f, max(totals.max(), 1f), zeroBased = true)
-        val f = frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast)
+        val f = if (xLabels != null) frame(gs, valueLabel, measurer, style, c.hairline, c.outline, null, null, xRow = true)
+        else frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast)
         val rtl = layoutDirection == LayoutDirection.Rtl
         val slot = f.width / stacks.size
         val w = (slot * 0.62f).coerceAtMost(28.dp.toPx())
         val gap = 1.5.dp.toPx()
+        val centers = stacks.indices.map { i -> (f.left + slot * (i + 0.5f)).let { if (rtl) size.width - it else it } }
         stacks.forEachIndexed { i, segs ->
-            val cx0 = f.left + slot * (i + 0.5f)
-            val cx = if (rtl) size.width - cx0 else cx0
+            val cx = centers[i]
+            val partial = i == stacks.lastIndex && partialLast != null
             var base = f.bottom
             segs.forEach { (d, v) ->
                 if (v <= 0f) return@forEach
                 val h = (f.bottom - f.y(v * reveal))
                 val dc = c.of(d)
-                drawPatternRect(d, dc.container, dc.line, Offset(cx - w / 2, base - h), Size(w, (h - gap).coerceAtLeast(1f)))
+                val tl = Offset(cx - w / 2, base - h)
+                val sz = Size(w, (h - gap).coerceAtLeast(1f))
+                if (partial) partialRect(d, dc.container, dc.line, c.ink, tl, sz) else drawPatternRect(d, dc.container, dc.line, tl, sz)
                 base -= h
             }
             if (i == stacks.lastIndex && totals[i] > 0f) {
-                lastPoint(Offset(cx, base), valueLabel(totals[i]), c.accent, measurer, strong, c.surface)
+                lastPoint(Offset(cx, base), valueLabel(totals[i]), c.accent, measurer, strong, c.surface, partialLast)
             }
         }
+        if (xLabels != null) slotLabels(f, centers, xLabels, measurer, style)
     }
 }
 
 /** A small line with no axes, for a move's last sessions. The last point gets the accent. */
 @Composable
-fun Sparkline(values: List<Float>, description: String, modifier: Modifier = Modifier, color: Color = Kt.colors.ink) {
+fun Sparkline(
+    values: List<Float>,
+    description: String,
+    modifier: Modifier = Modifier,
+    color: Color = Kt.colors.ink,
+    /** The last point's colour: ink where the screen's one accent is elsewhere (exercise detail). */
+    dot: Color = Kt.colors.accent,
+) {
     val c = Kt.colors
     val reveal = rememberReveal(values)
     Canvas(modifier.chartSemantics(description)) {
@@ -260,7 +319,7 @@ fun Sparkline(values: List<Float>, description: String, modifier: Modifier = Mod
             drawPath(path, color, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         pts.dropLast(1).forEach { drawCircle(color, 2.dp.toPx(), it) }
-        drawCircle(c.accent, 3.5.dp.toPx(), pts.last())
+        drawCircle(dot, 3.5.dp.toPx(), pts.last())
     }
 }
 

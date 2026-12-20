@@ -171,6 +171,12 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun sessionUpperLower() = shot("10b-session-upper") {
         SessionScreen(SessionInfo.of(repo, repo.program("upper_lower_4day")!!, 0), {}, {}, onStart = {})
     }
+    @Test fun sessionAdded() = shot("10c-session-added-by-you", before = { rule.onNode(hasScrollAction()).performScrollToIndex(6) }) {
+        SessionScreen(
+            SessionInfo.of(repo, repo.program("beginner_bodyweight_3day")!!, 0), {}, {}, onStart = {},
+            added = listOf("goblet_squat", "downward_dog").mapNotNull(repo::exercise),
+        )
+    }
 
     @Test fun library() = shot("11-library") { Library() }
     @Test fun libraryYoga() = shot("12-library-yoga") { Library(LibraryQuery().withDiscipline(Discipline.YOGA)) }
@@ -226,7 +232,14 @@ abstract class ScreenshotsBase(private val look: Look) {
         LicencesScreen({}, {})
     }
     @Test fun licenceReader() = shot("32c-licence-reader") {
-        LicenceReaderScreen("Bricolage Grotesque", TestData.ofl("OFL-BricolageGrotesque.txt")) {}
+        LicenceReaderScreen("Bricolage Grotesque", TestData.ofl("OFL-BricolageGrotesque.txt"), onBack = {})
+    }
+    @Test fun licenceReaderSoftware() = shot("32d-licence-reader-apache") {
+        val comp = app.klabs.kinetry.ui.Licences.software.first()
+        LicenceReaderScreen(
+            comp.name, TestData.ofl("Apache-2.0.txt"), onBack = {}, licence = comp.licence.label, notice = comp.notice,
+            facts = listOf("Version" to comp.version!!, "Licence" to comp.licence.label, "Source" to comp.source),
+        )
     }
     @Test fun moreApps() = shot("33-more-apps") { MoreAppsScreen({}, {}) }
 
@@ -241,10 +254,11 @@ abstract class ScreenshotsBase(private val look: Look) {
         fixture: Pair<app.klabs.kinetry.core.log.PlayerState, Long>,
         summary: app.klabs.kinetry.core.log.SessionSummary? = null,
         scrolledToEnd: Boolean = false,
+        editSetId: Long? = null,
     ) {
         app.klabs.kinetry.ui.player.PlayerScreen(
             fixture.first, fixture.second, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None,
-            summary = summary, onSave = {}, onDiscard = {}, onCamera = {},
+            summary = summary, onSave = {}, onDiscard = {}, onCamera = {}, editSetId = editSetId,
             // Starts past the end (clamped to it): scrolling to a node at 1.6x text never settled.
             scroll = androidx.compose.foundation.rememberScrollState(if (scrolledToEnd) 100_000 else 0),
         )
@@ -252,8 +266,19 @@ abstract class ScreenshotsBase(private val look: Look) {
 
     @Test fun playerStrength() = shot("34-player-strength") { Player(M2Fixtures.strength) }
     @Test fun playerStrengthTable() = shot("34b-player-strength-table") { Player(M2Fixtures.strength, scrolledToEnd = true) }
+    @Test fun playerStrengthEdit() = shot("34c-player-edit-done-set") {
+        Player(M2Fixtures.strength, scrolledToEnd = true, editSetId = M2Fixtures.strength.first.sets.first().id)
+    }
     @Test fun playerRest() = shot("35-player-rest") { Player(M2Fixtures.resting) }
+    @Test fun playerRestPaused() = shot("35b-player-rest-paused") {
+        val (s, now) = M2Fixtures.resting
+        Player(app.klabs.kinetry.core.log.Player.pauseRest(s, now) to now + 30_000)
+    }
     @Test fun playerHold() = shot("36-player-hold") { Player(M2Fixtures.hold) }
+    @Test fun playerHoldPaused() = shot("36b-player-hold-paused") {
+        val (s, now) = M2Fixtures.hold
+        Player(app.klabs.kinetry.core.log.Player.pauseTimer(s, now) to now + 5_000)
+    }
     @Test fun playerInterval() = shot("37-player-interval") { Player(M2Fixtures.interval) }
     @Test fun finishSummary() = shot("38-finish-summary-pr") {
         val (s, now, sum) = M2Fixtures.finished
@@ -275,6 +300,9 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun progressTables() = shot("42-progress-tables", before = toIndex(5)) { Progress(tables = true) }
     @Test fun progressMinutesTable() = shot("42b-progress-minutes-table", before = toIndex(9)) { Progress(tables = true) }
     @Test fun progressLower() = shot("43-progress-records-sessions", before = toIndex(11)) { Progress() }
+    @Test fun progressYearVolume() = shot("43c-progress-year-volume", before = toIndex(7)) {
+        Progress(range = app.klabs.kinetry.core.log.ProgressRange.Y1)
+    }
     @Test fun progressYear() = shot("43b-progress-year-yoga") { Progress(filter = app.klabs.kinetry.core.content.Discipline.YOGA, range = app.klabs.kinetry.core.log.ProgressRange.Y1) }
 
     @Test fun sessionDetail() = shot("44-session-detail") {

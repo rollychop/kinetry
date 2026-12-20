@@ -492,7 +492,7 @@ private fun HistoryTab(all: List<LogSession>, unit: WeightUnit, zone: ZoneId, on
                     }
                 }
             }
-            Sparkline(values.map { it.toFloat() }, description, Modifier.fillMaxWidth().height(56.dp))
+            Sparkline(values.map { it.toFloat() }, description, Modifier.fillMaxWidth().height(56.dp), dot = c.ink)
             if (insight != null) Text(insight, style = Kt.type.body, color = c.ink)
         }
         val list = if (expanded) all else recent
