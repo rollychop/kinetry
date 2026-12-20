@@ -3,7 +3,7 @@
  "programs": [
   {
    "id": "beginner_bodyweight_3day",
-   "name": "Bodyweight Basics",
+   "name": "Bodyweight basics",
    "disciplines": [
     "strength"
    ],
@@ -131,7 +131,7 @@
   },
   {
    "id": "beginner_barbell_linear",
-   "name": "Barbell Starter",
+   "name": "Barbell starter",
    "disciplines": [
     "strength"
    ],
@@ -232,7 +232,7 @@
   },
   {
    "id": "upper_lower_4day",
-   "name": "Upper / Lower Split",
+   "name": "Upper / lower split",
    "disciplines": [
     "strength"
    ],
@@ -473,7 +473,7 @@
   },
   {
    "id": "dumbbell_home_3day",
-   "name": "Dumbbell Home Plan",
+   "name": "Dumbbell home plan",
    "disciplines": [
     "strength"
    ],
@@ -662,7 +662,7 @@
   },
   {
    "id": "hiit_20min",
-   "name": "20-Minute HIIT",
+   "name": "20-minute HIIT",
    "disciplines": [
     "cardio",
     "strength"
@@ -888,7 +888,7 @@
   },
   {
    "id": "couch_to_active",
-   "name": "Walk to Jog",
+   "name": "Walk to jog",
    "disciplines": [
     "cardio"
    ],
@@ -1005,7 +1005,7 @@
   },
   {
    "id": "core_basics",
-   "name": "Core Foundations",
+   "name": "Core foundations",
    "disciplines": [
     "strength",
     "cardio"
@@ -1107,7 +1107,7 @@
   },
   {
    "id": "beginner_gym_fullbody",
-   "name": "Gym Full-Body Starter",
+   "name": "Gym full-body starter",
    "disciplines": [
     "strength",
     "cardio"
@@ -1245,7 +1245,7 @@
   },
   {
    "id": "morning_flow_10",
-   "name": "10-Minute Morning Flow",
+   "name": "10-minute morning flow",
    "disciplines": [
     "yoga",
     "mobility"
@@ -1394,7 +1394,7 @@
   },
   {
    "id": "beginner_yoga_4wk",
-   "name": "Beginner Yoga: 4 Weeks",
+   "name": "Beginner yoga: 4 weeks",
    "disciplines": [
     "yoga",
     "mobility"
@@ -1647,7 +1647,7 @@
   },
   {
    "id": "desk_mobility",
-   "name": "Desk-Worker Mobility",
+   "name": "Desk-worker mobility",
    "disciplines": [
     "mobility",
     "yoga"
@@ -1821,7 +1821,7 @@
   },
   {
    "id": "post_run_stretch",
-   "name": "Post-Run Stretch",
+   "name": "Post-run stretch",
    "disciplines": [
     "mobility",
     "yoga"
@@ -1907,7 +1907,7 @@
   },
   {
    "id": "hips_lower_back",
-   "name": "Hips and Lower Back",
+   "name": "Hips and lower back",
    "disciplines": [
     "mobility",
     "yoga"
@@ -2063,7 +2063,7 @@
   },
   {
    "id": "bedtime_wind_down",
-   "name": "Bedtime Wind-Down",
+   "name": "Bedtime wind-down",
    "disciplines": [
     "yoga"
    ],
@@ -2157,7 +2157,7 @@
   },
   {
    "id": "balance_builder",
-   "name": "Balance Builder",
+   "name": "Balance builder",
    "disciplines": [
     "yoga",
     "mobility"
@@ -2313,7 +2313,7 @@
   },
   {
    "id": "full_body_mobility",
-   "name": "Full-Body Mobility",
+   "name": "Full-body mobility",
    "disciplines": [
     "mobility"
    ],

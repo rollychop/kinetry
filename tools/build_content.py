@@ -81,6 +81,43 @@ NAME_OVERRIDES = {
     "band_pull_apart_flow": "Band pull-apart flow",
 }
 
+# Words that keep their capital in sentence-case names: proper nouns and Roman numerals.
+KEEP_CAPS = {"I", "II", "III", "IV", "HIIT", "RDL", "Romanian", "Bulgarian", "Russian", "Turkish", "Farmer's"}
+
+
+def sentence_case(name):
+    """'Downward-Facing Dog' -> 'Downward-facing dog'; keeps proper nouns, numerals and acronyms.
+
+    The research writes yoga and mobility names in Title Case and strength names in sentence case;
+    the app uses sentence case everywhere (UI critique M1 minor 7, M2 minor 12).
+    """
+    if not name:
+        return name
+    parts = re.split(r"(\s+|-|/|:|\()", name)
+    out, first = [], True
+    for part in parts:
+        if not part or re.fullmatch(r"\s+|-|/|:|\(", part):
+            out.append(part)
+            continue
+        if first:
+            out.append(part[0].upper() + part[1:])
+            first = False
+        elif part in KEEP_CAPS or (len(part) > 1 and part.isupper()):
+            out.append(part)
+        else:
+            out.append(part[0].lower() + part[1:])
+    return "".join(out)
+
+
+def recase_in_text(text, renames):
+    """Writes renamed moves the new way where the research text mentions them ('from Mountain Pose')."""
+    if not text:
+        return text
+    for old, new in renames:
+        text = re.sub(r"(?<![\w'])" + re.escape(old) + r"(?![\w])", new, text)
+    return text
+
+
 # Wording fixes to research text: id -> {field: {index: new text}}.
 TEXT_FIXES = {
     "burpee": {"steps": {3: "Jump or step your feet forward to your hands."}},
@@ -471,6 +508,31 @@ def build(research_dir):
         for field, fixes in TEXT_FIXES.get(e["id"], {}).items():
             for i, text in fixes.items():
                 e[field][i] = text
+
+    # Sentence case for every move and plan name, and for the names where the text mentions them.
+    renames = []
+    for e in exercises:
+        new = sentence_case(e["name"])
+        if new != e["name"]:
+            renames.append((e["name"], new))
+            e["name"] = new
+    for p in programs:
+        new = sentence_case(p["name"])
+        if new != p["name"]:
+            renames.append((p["name"], new))
+            p["name"] = new
+    renames.sort(key=lambda r: -len(r[0]))  # "Supported Warrior III" before "Warrior III"
+    for e in exercises:
+        for field in ("steps", "cues", "mistakes"):
+            e[field] = [recase_in_text(x, renames) for x in e[field]]
+        e["safety"] = recase_in_text(e["safety"], renames)
+        if e.get("breath"):
+            e["breath"] = recase_in_text(e["breath"], renames)
+    for p in programs:
+        p["summary"] = recase_in_text(p["summary"], renames)
+        p["progression"] = recase_in_text(p["progression"], renames)
+        for d in p["days"]:
+            d["name"] = recase_in_text(d["name"], renames)
 
     by_id = {e["id"]: e for e in exercises}
     # "reps/hold per side" follows the exercise: a one-sided move is always planned per side.
