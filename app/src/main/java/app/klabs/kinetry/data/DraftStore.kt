@@ -46,12 +46,14 @@ class FileDraftStore(private val file: File, private val legacy: DraftStore? = n
         lock.withLock {
             if (loaded) return
             var text = withContext(Dispatchers.IO) { runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull() }
-            if (text == null && legacy != null) {
-                text = runCatching { legacy.get() }.getOrNull()
-                if (text != null) {
-                    withContext(Dispatchers.IO) { runCatching { write(text) } }
-                    runCatching { legacy.clear() }
+            val old = legacy
+            if (text == null && old != null) {
+                val moved = runCatching { old.get() }.getOrNull()
+                if (moved != null) {
+                    withContext(Dispatchers.IO) { runCatching { write(moved) } }
+                    runCatching { old.clear() }
                 }
+                text = moved
             }
             state.value = text
             loaded = true
