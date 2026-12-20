@@ -237,17 +237,21 @@ abstract class ScreenshotsBase(private val look: Look) {
     private val toIndex: (Int) -> () -> Any? = { n -> { rule.onNode(hasScrollToIndexAction()).performScrollToIndex(n) } }
 
     @Composable
-    private fun Player(fixture: Pair<app.klabs.kinetry.core.log.PlayerState, Long>, summary: app.klabs.kinetry.core.log.SessionSummary? = null) {
+    private fun Player(
+        fixture: Pair<app.klabs.kinetry.core.log.PlayerState, Long>,
+        summary: app.klabs.kinetry.core.log.SessionSummary? = null,
+        scrolledToEnd: Boolean = false,
+    ) {
         app.klabs.kinetry.ui.player.PlayerScreen(
             fixture.first, fixture.second, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None,
             summary = summary, onSave = {}, onDiscard = {}, onCamera = {},
+            // Starts past the end (clamped to it): scrolling to a node at 1.6x text never settled.
+            scroll = androidx.compose.foundation.rememberScrollState(if (scrolledToEnd) 100_000 else 0),
         )
     }
 
     @Test fun playerStrength() = shot("34-player-strength") { Player(M2Fixtures.strength) }
-    @Test fun playerStrengthTable() = shot("34b-player-strength-table", before = {
-        rule.onNode(hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Add a set"))
-    }) { Player(M2Fixtures.strength) }
+    @Test fun playerStrengthTable() = shot("34b-player-strength-table") { Player(M2Fixtures.strength, scrolledToEnd = true) }
     @Test fun playerRest() = shot("35-player-rest") { Player(M2Fixtures.resting) }
     @Test fun playerHold() = shot("36-player-hold") { Player(M2Fixtures.hold) }
     @Test fun playerInterval() = shot("37-player-interval") { Player(M2Fixtures.interval) }

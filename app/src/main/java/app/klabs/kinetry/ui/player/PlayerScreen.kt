@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -151,6 +152,7 @@ fun PlayerScreen(
     onNotifications: (allow: Boolean) -> Unit = {},
     queueOpen: Boolean = false,
     editSetId: Long? = null,
+    scroll: ScrollState = rememberScrollState(),
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -205,7 +207,7 @@ fun PlayerScreen(
             Column(
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(horizontal = margin)
                     .padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
