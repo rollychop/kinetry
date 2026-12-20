@@ -87,6 +87,12 @@ android {
                 it.systemProperty("kt.screens", screens.toString())
                 // The screenshot tests need the debug test activity, so skip them otherwise.
                 if (!screens) it.exclude("**/ScreenshotsTest*")
+                // Each Robolectric test leaves some memory behind; a fresh JVM per screenshot class keeps
+                // the heap from filling (it ran out, then crawled in GC), and two classes run side by side.
+                if (screens) {
+                    it.setForkEvery(1)
+                    it.maxParallelForks = 2
+                }
                 it.systemProperty("roborazzi.test.record", "true")
             }
         }

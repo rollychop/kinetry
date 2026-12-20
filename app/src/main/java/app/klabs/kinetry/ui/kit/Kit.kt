@@ -116,11 +116,10 @@ private val untracked = Regex("[\\u0590-\\u0DFF\\u0E00-\\u0FFF\\u3040-\\u9FFF\\u
 const val ANNOTATION_SEP = " · "
 
 /**
- * Keeps one annotation token together: a short token's spaces become no-break spaces
- * (`60\u00A0S`, `EACH\u00A0SIDE`); a long one only glues numbers to their units.
+ * Glues numbers to their units (`60\u00A0S`). A token moves to a fresh line whole when it fits
+ * one; only a token wider than the row (big text) wraps inside, between words.
  */
-fun glueToken(token: String): String =
-    if (token.length <= 24) token.replace(' ', '\u00A0') else token.replace(Regex("(\\d) "), "$1\u00A0")
+fun glueToken(token: String): String = token.replace(Regex("(\\d) "), "$1\u00A0")
 
 /** The annotation style for [text]: no letter-spacing for scripts that tracking pulls apart. */
 fun annotationStyleFor(text: String, style: TextStyle): TextStyle =
@@ -165,14 +164,9 @@ fun AnnotationText(
             val last = i == tokens.lastIndex
             // The dot sits a mono space from each neighbour; the trailing space is invisible at a line end.
             val glued = glueToken(t) + if (last) "" else "\u00A0·\u00A0"
-            val short = t.length <= 24
-            Text(
-                glued,
-                style = st,
-                color = color,
-                softWrap = !short,
-                maxLines = if (short) 1 else Int.MAX_VALUE,
-            )
+            // FlowRow moves a token that doesn't fit to a fresh line first; it only wraps inside
+            // when it is wider than the whole row (big text), instead of being clipped.
+            Text(glued, style = st, color = color)
         }
     }
 }
