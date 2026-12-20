@@ -2962,7 +2962,7 @@
     "Stand tall, then squat and place hands on the floor.",
     "Jump or step feet back into a plank.",
     "Optionally do a push-up.",
-    "Jump or step feet back to your hands.",
+    "Jump or step your feet forward to your hands.",
     "Stand and jump up with arms overhead."
    ],
    "cues": [
@@ -3008,7 +3008,7 @@
    "steps": [
     "Stand tall, then squat and place hands on the floor.",
     "Step one foot back, then the other, into a plank.",
-    "Step feet back in toward your hands.",
+    "Step your feet forward, one at a time, to your hands.",
     "Stand up tall and reach overhead."
    ],
    "cues": [
@@ -5553,7 +5553,7 @@
   },
   {
    "id": "side_plank_pose",
-   "name": "Side Plank",
+   "name": "Side plank (yoga)",
    "sanskrit": "Vasisthasana",
    "discipline": "yoga",
    "equipment": [
@@ -7173,7 +7173,7 @@
   },
   {
    "id": "band_pull_apart_flow",
-   "name": "Band Pull-Apart",
+   "name": "Band pull-apart flow",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [

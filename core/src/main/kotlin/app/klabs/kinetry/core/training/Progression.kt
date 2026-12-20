@@ -11,7 +11,7 @@ enum class ProgressionKind {
     /** Keep everything the same and aim for more reps. */
     SAME,
 
-    /** Add load (+2.5 kg / +5 lb) and restart at the bottom of the range. */
+    /** Add one load increment (by default +2.5 kg / +5 lb) and restart at the bottom of the range. */
     ADD_WEIGHT,
 
     /** Bodyweight: add reps or move to a harder variation. */
@@ -35,7 +35,8 @@ data class Suggestion(
 
 /**
  * Double progression (the rule the built-in plans describe): keep the load until every planned set
- * reaches the top of the rep range, then add 2.5 kg (or 5 lb) and start again at the bottom.
+ * reaches the top of the rep range, then add one increment (the user's plate increment, by default
+ * 2.5 kg or 5 lb) and start again at the bottom.
  */
 object Progression {
     /** Seconds added to a hold once every set reaches its target. */
@@ -48,19 +49,30 @@ object Progression {
      * @param range target reps.
      * @param sets the sets done last time.
      * @param plannedSets sets the plan asks for; fewer done means no change.
-     * @param unit the user's unit; the step is 2.5 kg or 5 lb, and the result is rounded to it.
+     * @param unit the user's unit.
+     * @param increment the smallest load step in [unit] (the user's plate increment); defaults to
+     *   [WeightUnit.progressionStep]. The suggestion is a multiple of it, at most one increment above
+     *   the lightest working set (sets done at different weights progress from the lightest).
      */
-    fun doubleProgression(range: RepRange, sets: List<SetResult>, plannedSets: Int, unit: WeightUnit): Suggestion {
-        val weight = sets.mapNotNull { it.weightKg }.maxOrNull()
+    fun doubleProgression(
+        range: RepRange,
+        sets: List<SetResult>,
+        plannedSets: Int,
+        unit: WeightUnit,
+        increment: Double = unit.progressionStep,
+    ): Suggestion {
+        val weights = sets.mapNotNull { it.weightKg }
         val allTop = sets.size >= plannedSets && sets.isNotEmpty() && sets.all { (it.reps ?: 0) >= range.max }
-        if (!allTop) return Suggestion(ProgressionKind.SAME, weight, range, null)
-        if (weight == null) {
+        if (!allTop) return Suggestion(ProgressionKind.SAME, weights.maxOrNull(), range, null)
+        if (weights.isEmpty()) {
             val next = RepRange(range.min + BODYWEIGHT_REP_STEP, range.max + BODYWEIGHT_REP_STEP)
             return Suggestion(ProgressionKind.ADD_REPS, null, next, null)
         }
-        val step = unit.progressionStep
-        val inUnit = Plates.round(Units.fromKg(weight, unit), step) + step
-        return Suggestion(ProgressionKind.ADD_WEIGHT, Units.toKg(inUnit, unit), RepRange(range.min, range.max), null)
+        val step = if (increment > 0.0 && increment.isFinite()) increment else unit.progressionStep
+        // Progress from the lightest working set, read in the user's unit (to 0.001 to undo kg↔lb noise).
+        val base = Plates.round(Units.fromKg(weights.min(), unit), 0.001)
+        val next = Plates.roundDown(base + step, step).let { if (it <= base + 1e-9) base + step else it }
+        return Suggestion(ProgressionKind.ADD_WEIGHT, Units.toKg(next, unit), RepRange(range.min, range.max), null)
     }
 
     /** Holds: when every set reached [targetSec], add [HOLD_STEP_SEC] (capped at [maxSec] if given). */
@@ -71,10 +83,10 @@ object Progression {
         return Suggestion(if (next > targetSec) ProgressionKind.ADD_TIME else ProgressionKind.SAME, null, null, next)
     }
 
-    /** Suggestion for a plan item from last time's sets. */
-    fun forItem(item: ProgramItem, sets: List<SetResult>, unit: WeightUnit): Suggestion {
+    /** Suggestion for a plan item from last time's sets; [increment] as in [doubleProgression]. */
+    fun forItem(item: ProgramItem, sets: List<SetResult>, unit: WeightUnit, increment: Double = unit.progressionStep): Suggestion {
         val range = item.repRange
-        if (range != null) return doubleProgression(range, sets, item.sets, unit)
+        if (range != null) return doubleProgression(range, sets, item.sets, unit, increment)
         val target = sets.mapNotNull { it.holdSec }.minOrNull()?.coerceAtLeast(item.holdSec ?: 0) ?: (item.holdSec ?: 0)
         return hold(target, sets, item.sets, item.holdSecMax)
     }

@@ -3,7 +3,6 @@ package app.klabs.kinetry.core.coach
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.random.Random
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -131,7 +130,8 @@ class RepCounterEdgeTest {
                         else assertTrue(e.max >= cfg.peak && e.min <= cfg.rest, "$e")
                     }
                     is RepEvent.NoRep -> assertTrue(e.endMs >= e.startMs, "seed $seed $e")
-                    is RepEvent.Abandoned -> assertTrue(value == null || value.isNaN())
+                    // Lost tracking, or a shallow blip shorter than a rep (noise).
+                    is RepEvent.Abandoned -> assertTrue(value == null || value.isNaN() || e.endMs - e.startMs < cfg.minRepMs, "seed $seed $e")
                     null -> {}
                 }
                 assertTrue(c.reps >= lastReps && c.noReps >= lastNo)
@@ -150,7 +150,6 @@ class RepCounterEdgeTest {
         assertEquals(0, c.noReps)
     }
 
-    @Ignore("BUG: RepCounter trusts timestamps; a single backwards timestamp on the frame that finishes a good rep makes it a TOO_FAST no-rep (duration < 0)")
     @Test
     fun backwardsTimestampOnTheFinishingFrameStillCounts() {
         val c = RepCounter(squat)

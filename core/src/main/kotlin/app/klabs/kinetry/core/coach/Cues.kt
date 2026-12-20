@@ -13,6 +13,12 @@ data class Cue(val key: String, val text: String, val priority: CuePriority)
 enum class CueKey(val key: String, val text: String, val priority: CuePriority) {
     LOOKS_GOOD("cue.looks_good", "Looks good", CuePriority.INFO),
 
+    /** A joint the exercise needs isn't visible enough (shown by [CoachSession]). */
+    KEEP_IN_VIEW("cue.keep_in_view", "Keep your whole body visible", CuePriority.INFO),
+
+    /** The user isn't in the exercise's start posture (e.g. standing during push-ups); shown, not spoken. */
+    GET_READY("cue.get_ready", "Get into the start position", CuePriority.INFO),
+
     // Safety
     HIPS_SAG("cue.hips_sag", "Lift your hips in line", CuePriority.SAFETY),
     DONT_ARCH("cue.dont_arch", "Don't arch your back", CuePriority.SAFETY),
@@ -35,6 +41,7 @@ enum class CueKey(val key: String, val text: String, val priority: CuePriority) 
     HEELS_DOWN("cue.heels_down", "Keep heels down", CuePriority.ALIGNMENT),
     HIPS_HIGH("cue.hips_high", "Lower your hips in line", CuePriority.ALIGNMENT),
     STACK_SHOULDERS("cue.stack_shoulders", "Shoulders over elbows", CuePriority.ALIGNMENT),
+    FOREARMS_DOWN("cue.forearms_down", "Lower onto your forearms", CuePriority.ALIGNMENT),
     STAY_TALL("cue.stay_tall", "Stay tall", CuePriority.ALIGNMENT),
     LONGER_STEP("cue.longer_step", "Take a longer step", CuePriority.ALIGNMENT),
     FEET_FURTHER("cue.feet_further", "Walk your feet out", CuePriority.ALIGNMENT),
@@ -45,6 +52,8 @@ enum class CueKey(val key: String, val text: String, val priority: CuePriority) 
 
     companion object {
         /** The [CueKey] with this stable key, or null (e.g. a data-driven yoga cue). */
-        fun fromKey(key: String): CueKey? = entries.firstOrNull { it.key == key }
+        fun fromKey(key: String): CueKey? = byKey[key]
+
+        private val byKey = entries.associateBy { it.key }
     }
 }

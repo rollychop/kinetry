@@ -8,8 +8,8 @@ python3 -I tools/build_content.py            # rebuild from the research files
 python3 -I tools/build_content.py --check    # exit 1 if the files on disk are stale
 ```
 
-The script merges `strength-cardio.json` and `yoga-mobility.json` (default research folder
-`/mnt/project-files/fitness-app/research`, override with `--research DIR`), validates everything and
+The script merges `strength-cardio.json` and `yoga-mobility.json` (vendored in `tools/research/`,
+override with `--research DIR`), validates everything and
 writes `exercises.json` (151 exercises) and `programs.json` (16 plans). Glyph archetypes and camera
 checks are assigned in the script's `GLYPHS` and `CAMERA` tables.
 
@@ -65,11 +65,16 @@ yoga convention (right leg front/lifted).
   for a data-driven yoga hold, the exercise id. 22 exercises have a camera check.
 - `kind`: `reps` or `hold`. `view`: `side` or `front`.
 - `variant`: `knee` (knee push-up), `forearm` / `high` (plank), `arms_only` (step jack).
+  A built-in coach must be used with its own `kind`, `view` and one of its variants
+  (`Coaches.problems` lists the table); a data-driven hold has no variant.
+- The jumping jacks are `measure: time` (timed intervals in the plans) but their camera check counts
+  reps; the camera result carries both the reps and the set's time.
 - `targets` (yoga holds): joint ∈ `left_knee`, `right_knee`, `left_hip`, `right_hip`, `left_elbow`,
   `right_elbow`, `left_shoulder`, `right_shoulder`, `torso_lean`. Interior angles: knee = hip–knee–ankle,
   hip = shoulder–hip–knee, elbow = shoulder–elbow–wrist, shoulder = hip–shoulder–elbow;
   `torso_lean` = degrees from upright. Targets assume the right leg is front/lifted and are mirrored
-  for the other side; in side view `left_*` means the side nearer the camera.
+  for the other side; in side view `left_*` means the side nearer the camera, so a side-view hold
+  never names both `left_X` and `right_X`. `target` is 0–180 and `tolerance` is in (0, 90].
 
 ## programs.json
 
@@ -87,14 +92,17 @@ yoga convention (right leg front/lifted).
 | `summary`, `progression` | string | |
 | `days` | Day[] | rotated in order across sessions |
 
-Day: `name`, `fromWeek`/`toWeek` (1-based inclusive, or null = every week; used by the phased
-walk-to-jog plan), `items`.
+Day: `name`, `fromWeek`/`toWeek` (1-based inclusive, or null = every week), `items`. They come from
+the day name ("Phase 1 (weeks 1-3)") or, where only the progression text phases the days, from the
+script's `PHASES` table (`hips_lower_back`: A weeks 1–4, B weeks 3–4; `balance_builder`: A weeks 1–2,
+B weeks 3–4). Every week must have at least one day.
 
 Item: `exerciseId`, `sets`, `restSec`, and exactly one of
 - `reps`: `"8"` or `"8-12"`, or
 - `holdSec` (+ optional `holdSecMax` for a range such as `15-30s`);
 
-plus `perSide` (the reps/hold are per side).
+plus `perSide` (the reps/hold are per side). `perSide` always equals the exercise's `sides`: a
+one-sided move is done on each side for the given reps or time.
 
 ### How the two research files were unified
 
@@ -108,7 +116,9 @@ plus `perSide` (the reps/hold are per side).
 | `bodyweightAlternative` | `alternativeId` |
 | strength `time` moves without a hold | `defaultHoldSec` = most common hold in the plans, else 30 |
 | strength `sides` (missing) | true for split squats, lunges, step-up, single-leg bridge, one-arm row, side plank, dead bug, bird dog, or anything a plan marks "each side" |
-| yoga `side_plank`, mobility `band_pull_apart` (id clash) | renamed `side_plank_pose`, `band_pull_apart_flow` |
+| yoga `side_plank`, mobility `band_pull_apart` (id clash) | renamed `side_plank_pose`, `band_pull_apart_flow`, named "Side plank (yoga)" and "Band pull-apart flow" (`NAME_OVERRIDES`) |
+| item `perSide` | the exercise's `sides` |
+| burpee step wording ("feet back to your hands") | fixed in `TEXT_FIXES` ("feet forward to your hands") |
 | `notes.cameraTargets` | copied into each exercise's `camera.targets` |
 | `sanskrit: ""` | `null` |
 
@@ -124,11 +134,19 @@ shape but only the text to replace, matched by `id`:
 
 Replaceable exercise fields: `name`, `sanskrit`, `steps`, `cues`, `mistakes`, `modifications`,
 `safety`, `breath`. Plan fields: `name`, `summary`, `progression`, `dayNames` (by position). Missing
-fields and ids fall back to English; other fields are ignored. v1 ships English only.
+fields and ids fall back to English; other fields are ignored. A malformed override never stops the
+app: a field of the wrong type (e.g. `steps` as a string, an empty `steps`), an entry without an id,
+an unparsable file or text that fails validation is skipped, English is kept, and the problem is
+reported in `ContentRepository.warnings` (and to the `onWarning` callback) for logging. v1 ships
+English only.
 
 ## Validation
 
-Both the script and `ContentRepository.validate` check: unique ids; known enums; every plan item
-points to an exercise; exactly one of reps/holdSec; reps parse; `time` exercises have a hold; known
-glyph archetypes, angle keys and frame indexes; camera checks have a coach and known joints.
-`ContentRepository.load` throws `ContentException` on any problem.
+Both the script and `ContentRepository.validate` check: unique ids and display names; known enums;
+non-empty steps, cues and safety text; every plan item points to an exercise; exactly one of
+reps/holdSec; reps parse; positive holds and `holdSecMax ≥ holdSec`; `restSec ≥ 0`; `perSide` matches
+the exercise's `sides`; week ranges ordered and inside the plan, with a day in every week; `time`
+exercises have a hold; known glyph archetypes and angle keys; camera checks have a coach of the right
+kind/view/variant, known joints, targets in 0–180 and positive tolerances. Glyph frame indexes are
+checked against each archetype's keyframe count in Kotlin only. `ContentRepository.load` throws
+`ContentException` on any problem in the shipped files.

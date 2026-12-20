@@ -19,8 +19,13 @@ data class CoachThresholds(
     data class Timing(
         val minRepMs: Long = 400,
         val maxRepMs: Long = 10_000,
-        /** Tracking gaps up to this long hold the rep state; longer ones abandon the rep. */
+        /**
+         * Tracking gaps up to this long hold the rep state; longer ones (hidden joints, or no frames
+         * arriving at all) abandon the rep, and hold timers treat them as out of pose.
+         */
         val gapMs: Long = 500,
+        /** Out of the start posture this long during a rep abandons it. */
+        val notReadyMs: Long = 200,
         /** A fault must persist this long before its cue shows. */
         val cuePersistMs: Long = 400,
         /** A shown cue stays at least this long. */
@@ -40,6 +45,8 @@ data class CoachThresholds(
         /** Heel rise as a fraction of leg (hip–ankle) length. */
         val heelRise: Double = 0.03,
         val minRom: Double = 40.0,
+        /** Feet planted (ready): the ankles' heights differ by at most this fraction of leg length. */
+        val plantedMax: Double = 0.1,
     )
 
     data class PushUp(
@@ -51,6 +58,8 @@ data class CoachThresholds(
         /** Signed body line above this = hips piking. */
         val pikeAbove: Double = 200.0,
         val minRom: Double = 40.0,
+        /** Ready (in push-up position) when the shoulder–ankle (or –knee) line is within this of horizontal. */
+        val horizontalMax: Double = 40.0,
     )
 
     data class Lunge(
@@ -61,6 +70,13 @@ data class CoachThresholds(
         val torsoLeanMax: Double = 25.0,
         val frontShinMax: Double = 35.0,
         val minRom: Double = 40.0,
+        /**
+         * At the bottom of a lunge the ankles must be at least this many leg lengths apart along the
+         * facing direction; a shallower "rep" (e.g. a walking stride) is ignored.
+         */
+        val minSplit: Double = 0.5,
+        /** Ankle split (leg lengths) above which the front leg is told by ankle order. */
+        val splitForSide: Double = 0.15,
     )
 
     data class Plank(
@@ -71,8 +87,13 @@ data class CoachThresholds(
         val forearmElbowMin: Double = 70.0,
         val forearmElbowMax: Double = 110.0,
         val highElbowMin: Double = 150.0,
-        /** Shoulder–elbow horizontal offset allowed, as a fraction of upper-arm length (forearm plank). */
+        /**
+         * Forearm plank: shoulders may be ahead of the elbows (in the facing direction) by this
+         * fraction of upper-arm length (research-pose.md §5.3).
+         */
         val stackTolerance: Double = 0.15,
+        /** Forearm plank: an elbow straighter than this is a high plank ("Lower onto your forearms"). */
+        val forearmStraightArm: Double = 140.0,
     )
 
     data class Bridge(
@@ -84,6 +105,8 @@ data class CoachThresholds(
         val kneeMinAtTop: Double = 70.0,
         val kneeMaxAtTop: Double = 110.0,
         val minRom: Double = 20.0,
+        /** Ready (lying down) when the shoulder–ankle line is within this of horizontal. */
+        val horizontalMax: Double = 30.0,
     )
 
     data class JumpingJack(
@@ -92,15 +115,29 @@ data class CoachThresholds(
         /** Ankle gap / shoulder width. */
         val feetClosed: Double = 1.1,
         val feetOpen: Double = 1.5,
+        /**
+         * Counting thresholds on the 0 (closed) … 1 (open) openness scale: closed at or below
+         * [restOpenness], a rep starts above [startOpenness], open at or above [peakOpenness].
+         * The dead band keeps a quick jack that doesn't quite close or open on every frame counting.
+         */
+        val restOpenness: Double = 0.2,
+        val startOpenness: Double = 0.4,
+        val peakOpenness: Double = 0.85,
+        /** One Euro filter for the arm angle (degrees). */
         val filterMinCutoff: Double = 2.5,
         val filterBeta: Double = 0.05,
+        /** One Euro filter for the feet ratio (shoulder widths; a few units per second when jumping). */
+        val feetMinCutoff: Double = 2.5,
+        val feetBeta: Double = 2.0,
+        /** Torso lean above this means not standing (not ready). */
+        val uprightMax: Double = 35.0,
     )
 
     data class Hold(
         /** Time in pose before the hold timer starts (that time is then counted). */
         val startDelayMs: Long = 500,
-        /** Time out of pose that is forgiven if the user comes back. */
-        val graceMs: Long = 500,
+        /** Time out of pose that is forgiven if the user comes back (research-pose.md §5.2: 1 s). */
+        val graceMs: Long = 1000,
         /** Visibility needed for hold joints. */
         val minVisibility: Float = 0.5f,
     )

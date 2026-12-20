@@ -47,7 +47,7 @@ class HoldCoachSyntheticTest {
         val held = s.summary().holdSeconds
         assertTrue(held in 5.4..6.1, "held $held s of 6 s straight")
         assertEquals(8.0, s.summary().totalSeconds, 0.1)
-        // No time accrues during the sag (after the 0.5 s grace and filter lag).
+        // No time accrues during the sag (the 1 s grace time is dropped once the user stays out).
         val atSagStart = states.first { it.timestampMs >= 3600 }.holdSeconds
         val atSagEnd = states.last { it.timestampMs < 5000 }.holdSeconds
         assertEquals(atSagStart, atSagEnd, 0.001)

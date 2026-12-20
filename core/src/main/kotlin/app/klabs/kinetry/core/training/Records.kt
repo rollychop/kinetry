@@ -43,7 +43,15 @@ data class SetRecord(
 )
 
 /** Kind of personal record. */
-enum class PrType { HEAVIEST_WEIGHT, BEST_E1RM, MOST_REPS_AT_WEIGHT, LONGEST_HOLD }
+enum class PrType {
+    HEAVIEST_WEIGHT,
+    BEST_E1RM,
+    MOST_REPS_AT_WEIGHT,
+    LONGEST_HOLD,
+
+    /** Most reps in one set with no weight logged (bodyweight). */
+    MOST_REPS,
+}
 
 /**
  * A new personal record.
@@ -63,8 +71,8 @@ data class PersonalRecord(
 /**
  * Finds personal records, always against the user's own history.
  *
- * A record needs an earlier value to beat: the first time an exercise (or a weight, for reps-at-weight)
- * is logged sets the baseline and is not reported. Within a session only the best improvement per
+ * A record needs an earlier value to beat: the first time an exercise (or a weight, for reps-at-weight,
+ * or a bodyweight set, for most reps) is logged sets the baseline and is not reported. Within a session only the best improvement per
  * record kind (and per weight) is reported.
  */
 object PrDetector {
@@ -74,6 +82,7 @@ object PrDetector {
         var heaviest: Double? = null
         var e1rm: Double? = null
         var hold: Double? = null
+        var bodyweightReps: Int? = null
         val repsAt = HashMap<Long, Int>()
     }
 
@@ -85,7 +94,7 @@ object PrDetector {
         history.forEach { add(bests.getOrPut(it.exerciseId, ::Bests), it) }
         val start = HashMap<String, Bests>()
         for ((id, b) in bests) start[id] = Bests().also { c ->
-            c.heaviest = b.heaviest; c.e1rm = b.e1rm; c.hold = b.hold; c.repsAt.putAll(b.repsAt)
+            c.heaviest = b.heaviest; c.e1rm = b.e1rm; c.hold = b.hold; c.bodyweightReps = b.bodyweightReps; c.repsAt.putAll(b.repsAt)
         }
         val found = LinkedHashMap<String, PersonalRecord>()
         for (s in session) {
@@ -103,6 +112,9 @@ object PrDetector {
                 if (s.weightKg != null && s.reps != null) {
                     report(PrType.MOST_REPS_AT_WEIGHT, s.reps.toDouble(), prev.repsAt[weightKey(s.weightKg)]?.toDouble(), s.weightKg)
                 }
+                if (s.weightKg == null && s.reps != null && s.reps > 0) {
+                    report(PrType.MOST_REPS, s.reps.toDouble(), prev.bodyweightReps?.toDouble())
+                }
                 s.holdSec?.let { report(PrType.LONGEST_HOLD, it.toDouble(), prev.hold) }
             }
             add(cur, s)
@@ -117,6 +129,7 @@ object PrDetector {
             val k = weightKey(s.weightKg)
             b.repsAt[k] = maxOf(b.repsAt[k] ?: 0, s.reps)
         }
+        if (s.weightKg == null && s.reps != null && s.reps > 0) b.bodyweightReps = maxOf(b.bodyweightReps ?: 0, s.reps)
         s.holdSec?.let { b.hold = maxOf(b.hold ?: 0.0, it.toDouble()) }
     }
 }

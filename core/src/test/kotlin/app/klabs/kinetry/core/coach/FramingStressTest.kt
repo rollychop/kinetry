@@ -7,7 +7,6 @@ import app.klabs.kinetry.core.testing.FrameOps
 import app.klabs.kinetry.core.testing.SyntheticPose
 import app.klabs.kinetry.core.testing.SyntheticPose.Companion.archetypePoses
 import app.klabs.kinetry.core.testing.at
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -103,7 +102,6 @@ class FramingStressTest {
         assertTrue(back.spoken != null, "returning to frame should be acknowledged")
     }
 
-    @Ignore("BUG: CoachSession never speaks a framing problem that is present from the first frame (e.g. feet cut off at the start), so a user away from the phone gets no 'Step back'")
     @Test
     fun framingProblemFromTheFirstFrameIsSpoken() {
         val s = session()

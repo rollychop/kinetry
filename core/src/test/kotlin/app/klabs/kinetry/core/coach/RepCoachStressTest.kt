@@ -11,7 +11,6 @@ import app.klabs.kinetry.core.testing.at
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -102,7 +101,6 @@ class RepCoachStressTest {
         for (fps in listOf(15, 30, 60)) envelope(jack, fps, listOf(1000), listOf(0.0))
     }
 
-    @Ignore("BUG: jumping jacks at a normal 0.6-0.8 s tempo count 1 of 6; feet never read fully closed (rest = 0.0 exactly, feet filter beta/100), so each rep is a silent LOCKOUT no-rep")
     @Test
     fun jumpingJackCountsAtNormalTempo() {
         for (fps in listOf(30, 60)) for (p in listOf(600L, 700L, 800L)) assertExact(jack, reps(jack, fps, p, n = 10), 10, "fps=$fps period=$p")
@@ -224,7 +222,6 @@ class RepCoachStressTest {
         }
     }
 
-    @Ignore("BUG: walking side-on past the camera (swing knee ~120°) logs a DEPTH no-rep every stride (squat 17, lunge 35 in 20 s) and speaks 'Go a bit lower'")
     @Test
     fun walkingPastTheCameraLogsNoNoReps() {
         for (e in listOf(squat, lunge)) {
@@ -304,8 +301,8 @@ class RepCoachStressTest {
         }
         // Bridges have the narrowest dead band (140/150/165°); half the frames lost is too much for them.
         for (p in listOf(0.1, 0.3)) assertExact(bridge, FrameOps.drop(reps(bridge, 30, 1500, noise = 0.005), p, seed = 11), 6, "drop $p")
-        // Jacks: see jumpingJackCountsAtNormalTempo; 30% drops already lose a rep to LOCKOUT.
-        assertExact(jack, FrameOps.drop(reps(jack, 30, 1500, noise = 0.005), 0.1, seed = 11), 6, "drop 0.1")
+        // Jacks: with a dead band on the openness scale, 30% drops still count every rep.
+        for (p in listOf(0.1, 0.3)) assertExact(jack, FrameOps.drop(reps(jack, 30, 1500, noise = 0.005), p, seed = 11), 6, "drop $p")
     }
 
     @Test
@@ -314,8 +311,8 @@ class RepCoachStressTest {
             val period = 1500L
             val dup = reps(e, 30, period, noise = 0.005).flatMap { listOf(it, it) }
             assertExact(e, dup, 6, "every frame twice")
-            // Two different noisy frames with the same timestamp (a re-delivered timestamp). A repeated
-            // timestamp restarts the One Euro filter at the raw value, so this is effectively unsmoothed.
+            // Two different noisy frames with the same timestamp (a re-delivered timestamp): the second
+            // is ignored as stale.
             val a = reps(e, 30, period, noise = 0.005, seed = 1)
             val b = reps(e, 30, period, noise = 0.005, seed = 2)
             assertExact(e, a.zip(b).flatMap { listOf(it.first, it.second) }, 6, "same timestamp, different frames")

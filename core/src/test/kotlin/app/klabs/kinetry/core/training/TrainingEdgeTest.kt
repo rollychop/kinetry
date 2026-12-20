@@ -12,7 +12,6 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import kotlin.random.Random
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -86,7 +85,6 @@ class TrainingEdgeTest {
         assertTrue(PrDetector.detect(history, listOf(SetRecord("deadlift", d0.plusDays(1), 140.0, 5), SetRecord("deadlift", d0.plusDays(1), 150.0, 5))).isEmpty())
     }
 
-    @Ignore("BUG: bodyweight sets logged without a weight (LoggedSet.weightKg = null) never produce a most-reps PR, so push-ups etc. never show records")
     @Test
     fun bodyweightRepsCanBeARecord() {
         val history = listOf(SetRecord("push_up", d0, reps = 10))
@@ -233,7 +231,6 @@ class TrainingEdgeTest {
         }
     }
 
-    @Ignore("BUG: Plates.load for a total below the bar returns total = bar with remainder 0, claiming the target was met exactly")
     @Test
     fun plateLoadBelowTheBarReportsTheShortfall() {
         val l = Plates.load(15.0, 20.0, Plates.KG_PLATES)
@@ -253,7 +250,6 @@ class TrainingEdgeTest {
         }
     }
 
-    @Ignore("BUG: double progression rounds the last load to the nearest 2.5 kg before adding 2.5, so 61.25 kg → 65 kg (+3.75 kg) with 1.25 kg plates")
     @Test
     fun progressionNeverAddsMoreThanOneStep() {
         for (w in listOf(61.25, 63.75, 41.25, 101.25)) {
@@ -355,18 +351,93 @@ class TrainingEdgeTest {
         assertTrue("120" in i.text && "100" in i.text)
     }
 
-    @Ignore("BUG: Insights.minutes says '1 minutes of yoga this week' (no singular)")
     @Test
     fun oneMinuteIsSingular() {
         assertEquals("1 minute of yoga this week", Insights.minutes("yoga", 1, 0).text)
         assertFalse(Insights.minutes("yoga", 2, 1).text.contains("1 more minutes"))
     }
 
-    @Ignore("BUG: with a single e1RM data point the insight says 'estimate steady at 100 kg' — a trend claim from one point")
     @Test
     fun oneDataPointIsNotCalledSteady() {
         val today = LocalDate.of(2027, 3, 1)
         val i = Insights.e1rmTrend("Squat", listOf(today to 100.0), today, WeightUnit.KG)
         assertFalse(i.kind == InsightKind.E1RM_STEADY, i.text)
+    }
+}
+
+/** Training findings of the :core review: progression increments, bodyweight records, insights and plates. */
+class TrainingFixesTest {
+    private val d0 = LocalDate.of(2027, 3, 1)
+
+    @Test
+    fun progressionUsesThePlateIncrementAndTheLightestSet() {
+        val range = RepRange(8, 12)
+        // 1.25 kg plates: 60 → 61.25.
+        assertEquals(61.25, Progression.doubleProgression(range, List(3) { SetResult(60.0, 12) }, 3, WeightUnit.KG, increment = 1.25).weightKg!!, 1e-9)
+        // Mixed weights progress from the lightest working set.
+        val mixed = Progression.doubleProgression(range, listOf(SetResult(60.0, 12), SetResult(60.0, 12), SetResult(40.0, 12)), 3, WeightUnit.KG)
+        assertEquals(42.5, mixed.weightKg!!, 1e-9)
+        // An odd load is rounded up to the next loadable step, never more than one increment above it.
+        for (w in listOf(61.25, 63.75, 100.0)) for (inc in listOf(1.0, 2.5, 5.0)) {
+            val next = Progression.doubleProgression(range, List(3) { SetResult(w, 12) }, 3, WeightUnit.KG, inc).weightKg!!
+            assertTrue(next > w && next - w <= inc + 1e-9, "$w +$inc → $next")
+            assertEquals(0.0, Math.IEEEremainder(next, inc), 1e-9)
+        }
+        // Pounds with a 2.5 lb increment.
+        val lb = Progression.doubleProgression(range, List(3) { SetResult(Units.lbToKg(135.0), 12) }, 3, WeightUnit.LB, 2.5)
+        assertEquals(137.5, Units.kgToLb(lb.weightKg!!), 1e-6)
+        // forItem passes the increment on.
+        val item = ProgramItem("squat", sets = 3, reps = "8-12", restSec = 90)
+        assertEquals(61.0, Progression.forItem(item, List(3) { SetResult(60.0, 12) }, WeightUnit.KG, 1.0).weightKg!!, 1e-9)
+    }
+
+    @Test
+    fun bodyweightRecordsAreMostReps() {
+        val prs = PrDetector.detect(listOf(SetRecord("push_up", d0, reps = 10)), listOf(SetRecord("push_up", d0.plusDays(2), reps = 12), SetRecord("push_up", d0.plusDays(2), reps = 15)))
+        assertEquals(1, prs.size)
+        assertEquals(PrType.MOST_REPS, prs[0].type)
+        assertEquals(15.0, prs[0].value)
+        assertEquals(10.0, prs[0].previous)
+        assertEquals(null, prs[0].weightKg)
+        // Weighted sets don't count toward the bodyweight record, and the first bodyweight set is a baseline.
+        assertTrue(PrDetector.detect(listOf(SetRecord("dip", d0, 20.0, 8)), listOf(SetRecord("dip", d0.plusDays(1), reps = 12))).isEmpty())
+    }
+
+    @Test
+    fun insightsCarryKeysArgsAndPluralCounts() {
+        val one = Insights.minutes("yoga", 1, 0)
+        assertEquals("insight.minutes_total", one.key)
+        assertEquals(1, one.quantity)
+        assertEquals(listOf("1", "yoga"), one.args)
+        assertEquals("1 minute of yoga this week", one.text)
+        assertEquals("2 minutes of yoga this week, 1 more than last week", Insights.minutes("yoga", 2, 1).text)
+        val e = Insights.e1rmTrend("Squat", listOf(d0.minusDays(3) to 100.0, d0 to 105.0), d0, WeightUnit.KG)
+        assertEquals(InsightKind.E1RM_UP, e.kind)
+        assertEquals(1, e.quantity)
+        assertEquals("Squat estimate up 5 kg in 1 week", e.text)
+        val first = Insights.e1rmTrend("Squat", listOf(d0 to 100.0), d0, WeightUnit.KG)
+        assertEquals(InsightKind.E1RM_FIRST, first.kind)
+        assertEquals("Squat estimate 100 kg", first.text)
+        InsightKind.entries.forEach { assertTrue(it.key.startsWith("insight.")) }
+    }
+
+    @Test
+    fun aTinyEarlierWeekIsNotASillyPercentage() {
+        val i = Insights.volume("Squat", 4000.0, listOf(10.0, 0.0), WeightUnit.KG)
+        assertEquals(InsightKind.VOLUME_UP_BY, i.kind)
+        assertEquals("Squat volume up 3990 kg on your 1-week average", i.text)
+        assertFalse(i.text.contains("%"))
+        assertEquals(InsightKind.VOLUME_UP, Insights.volume("Squat", 1900.0, listOf(1000.0), WeightUnit.KG).kind)
+        assertEquals("Squat volume up 100% on your 1-week average", Insights.volume("Squat", 2000.0, listOf(1000.0), WeightUnit.KG).text)
+    }
+
+    @Test
+    fun plateLoadFlagsATargetBelowTheBar() {
+        val l = Plates.load(15.0, 20.0, Plates.KG_PLATES)
+        assertTrue(l.belowBar)
+        assertEquals(-5.0, l.remainder, 1e-9)
+        assertEquals(20.0, l.total)
+        assertFalse(Plates.load(20.0, 20.0, Plates.KG_PLATES).belowBar)
+        assertFalse(Plates.load(61.0, 20.0, Plates.KG_PLATES).belowBar)
     }
 }

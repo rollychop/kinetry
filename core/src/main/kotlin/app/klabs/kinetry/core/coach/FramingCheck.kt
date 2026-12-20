@@ -13,15 +13,19 @@ enum class FramingStatus(val key: String, val text: String) {
     STEP_BACK("framing.step_back", "Step back"),
     MORE_LIGHT("framing.more_light", "Need more light"),
     TURN_SIDE("framing.turn_side", "Turn sideways"),
-    FACE_CAMERA("framing.face_camera", "Face the camera"),
+    FACE_CAMERA("framing.face_camera", "Face the camera");
+
+    /** This status as an info cue. */
+    val cue: Cue = Cue(key, text, CuePriority.INFO)
 }
 
 /**
  * Checks framing, in this order: no person → body cut off → too dark → wrong view.
  *
  * - NO_PERSON: no landmarks, or the main joints' presence is very low.
- * - STEP_BACK: shoulders, hips, knees or ankles out of frame or not present (both feet for front view,
- *   the nearer foot for side view).
+ * - STEP_BACK: shoulders, hips, knees, ankles or the exercise's extra landmarks (e.g. wrists for
+ *   jumping jacks) out of frame or not present (both sides for front view, the nearer side for
+ *   side view).
  * - MORE_LIGHT: joints are in frame but the better-seen side's mean visibility is low.
  * - TURN_SIDE / FACE_CAMERA: shoulder width ÷ torso length says the user faces the wrong way.
  */
@@ -30,8 +34,17 @@ object FramingCheck {
         PoseLandmark.LEFT_SHOULDER, PoseLandmark.RIGHT_SHOULDER, PoseLandmark.LEFT_HIP, PoseLandmark.RIGHT_HIP,
     )
 
-    /** Checks [frame] for an exercise filmed from [view]. */
-    fun check(frame: PoseFrame, view: CameraView, t: CoachThresholds.Framing = CoachThresholds.Framing()): FramingStatus {
+    /**
+     * Checks [frame] for an exercise filmed from [view].
+     * @param required extra landmarks the exercise needs in frame, as LEFT-side indices
+     *   ([ExerciseCoach.requiredLandmarks]); they are checked on the same side(s) as the body.
+     */
+    fun check(
+        frame: PoseFrame,
+        view: CameraView,
+        t: CoachThresholds.Framing = CoachThresholds.Framing(),
+        required: IntArray = ExerciseCoach.NO_LANDMARKS,
+    ): FramingStatus {
         if (frame.isEmpty) return FramingStatus.NO_PERSON
         if (VisibilityGate.meanPresence(frame, core) < 0.2) return FramingStatus.NO_PERSON
 
@@ -42,7 +55,9 @@ object FramingCheck {
         }
         fun sideInFrame(s: Side): Boolean {
             val i = PoseLandmark.of(s)
-            return intArrayOf(i.shoulder, i.hip, i.knee, i.ankle).all(::inFrame)
+            for (j in i.body) if (!inFrame(j)) return false
+            for (j in required) if (!inFrame(PoseLandmark.onSide(j, s))) return false
+            return true
         }
         val framed = when (view) {
             CameraView.FRONT -> sideInFrame(Side.LEFT) && sideInFrame(Side.RIGHT)
@@ -50,10 +65,7 @@ object FramingCheck {
         }
         if (!framed) return FramingStatus.STEP_BACK
 
-        fun vis(s: Side): Double {
-            val i = PoseLandmark.of(s)
-            return VisibilityGate.meanVisibility(frame, intArrayOf(i.shoulder, i.hip, i.knee, i.ankle))
-        }
+        fun vis(s: Side): Double = VisibilityGate.meanVisibility(frame, PoseLandmark.of(s).body)
         if (maxOf(vis(Side.LEFT), vis(Side.RIGHT)) < t.minVisibility) return FramingStatus.MORE_LIGHT
 
         val ratio = facingRatio(frame)

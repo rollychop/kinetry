@@ -1,7 +1,6 @@
 package app.klabs.kinetry.core.coach
 
 import kotlin.random.Random
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -28,9 +27,11 @@ class CueArbiterPropertyTest {
         for (t in 0..6000L step 33) {
             val faults = if (t < 2500) bySafety else bySafety.drop(1)
             val o = a.update(t, faults)
-            if (shown.lastOrNull() != o.cue!!.key) shown += o.cue!!.key
+            // Faults are present from the first frame, so "Looks good" never shows; nothing shows until they persist.
+            val k = o.cue?.key ?: continue
+            if (shown.lastOrNull() != k) shown += k
         }
-        assertEquals(listOf(CueKey.LOOKS_GOOD.key, CueKey.HIPS_SAG.key, CueKey.GO_LOWER.key), shown)
+        assertEquals(listOf(CueKey.HIPS_SAG.key, CueKey.GO_LOWER.key), shown)
     }
 
     @Test
@@ -39,7 +40,8 @@ class CueArbiterPropertyTest {
         for (t in 0..10_000L step 33) {
             val fault = if ((t / 200) % 2 == 0L) CueKey.CHEST_UP.cue else CueKey.HEELS_DOWN.cue
             val o = a.update(t, listOf(fault))
-            assertEquals(CueKey.LOOKS_GOOD.key, o.cue!!.key, "t=$t")
+            // A fault is always pending, so neither a fault nor "Looks good" shows.
+            assertNull(o.cue, "t=$t")
             assertNull(o.spoken, "t=$t")
         }
     }
@@ -53,31 +55,70 @@ class CueArbiterPropertyTest {
         for (t in 0..12_000L step 33) {
             val fault = if ((t / 600) % 2 == 0L) CueKey.CHEST_UP.cue else CueKey.HEELS_DOWN.cue
             val o = a.update(t, listOf(fault))
-            if (o.cue!!.key != last) {
-                if (last != null && last != CueKey.LOOKS_GOOD.key) assertTrue(t - lastChange >= 1500, "$last replaced after ${t - lastChange} ms")
-                if (o.cue!!.key != CueKey.LOOKS_GOOD.key) faultsShown += o.cue!!.key
-                last = o.cue!!.key; lastChange = t
+            val k = o.cue?.key ?: continue
+            assertTrue(k != CueKey.LOOKS_GOOD.key, "'Looks good' shown at $t with a fault present")
+            if (k != last) {
+                if (last != null) assertTrue(t - lastChange >= 1500, "$last replaced after ${t - lastChange} ms")
+                faultsShown += k
+                last = k; lastChange = t
             }
         }
         assertTrue(faultsShown.size in 5..8, "fault cues shown: $faultsShown")
     }
 
-    @Ignore("BUG: between two faults the arbiter flashes 'Looks good' for ~300 ms and speaks it while the next fault is already present (waiting out its 400 ms persistence)")
     @Test
     fun looksGoodIsNotSpokenWhileAFaultIsPresent() {
         val a = CueArbiter()
-        var faultShown = false
         for (t in 0..12_000L step 33) {
             val fault = if ((t / 600) % 2 == 0L) CueKey.CHEST_UP.cue else CueKey.HEELS_DOWN.cue
             val o = a.update(t, listOf(fault))
-            if (o.cue!!.key != CueKey.LOOKS_GOOD.key) faultShown = true
-            if (faultShown) assertTrue(o.spoken?.key != CueKey.LOOKS_GOOD.key, "'Looks good' spoken at $t with ${fault.key} present")
+            assertTrue(o.cue?.key != CueKey.LOOKS_GOOD.key, "'Looks good' shown at $t with ${fault.key} present")
+            assertTrue(o.spoken?.key != CueKey.LOOKS_GOOD.key, "'Looks good' spoken at $t with ${fault.key} present")
         }
+    }
+
+    @Test
+    fun looksGoodIsSpokenAtMostOncePer8sOfCorrections() {
+        val a = CueArbiter()
+        var spoken = 0
+        var lastSpoken = -100_000L
+        // A fault for 1 s, then 1 s clean, over and over: each correction may say "Looks good", but not within 8 s.
+        for (t in 0..40_000L step 33) {
+            val fault = if ((t / 2000) % 2 == 0L) listOf(CueKey.CHEST_UP.cue) else emptyList()
+            val o = a.update(t, fault)
+            if (o.spoken?.key == CueKey.LOOKS_GOOD.key) {
+                assertTrue(t - lastSpoken >= 8000, "'Looks good' spoken again after ${t - lastSpoken} ms")
+                lastSpoken = t; spoken++
+            }
+        }
+        assertTrue(spoken in 3..5, "spoken $spoken times")
+    }
+
+    @Test
+    fun looksGoodIsNeverShownWhileNotTracking() {
+        val a = CueArbiter()
+        for (t in 0..1000L step 33) assertEquals(CueKey.LOOKS_GOOD.key, a.update(t, emptyList()).cue?.key)
+        for (t in 1033..1500L step 33) assertNull(a.update(t, emptyList(), tracking = false).cue, "t=$t")
+        // Tracking again: "Looks good" returns silently.
+        val back = a.update(1533, emptyList())
+        assertEquals(CueKey.LOOKS_GOOD.key, back.cue?.key)
+        assertNull(back.spoken)
+    }
+
+    @Test
+    fun shownCountsIsASnapshot() {
+        val a = CueArbiter()
+        for (t in 0..600L step 33) a.update(t, listOf(CueKey.CHEST_UP.cue))
+        val snap = a.shownCounts
+        for (t in 633..3000L step 33) a.update(t, emptyList())
+        assertEquals(mapOf(CueKey.CHEST_UP.key to 1), snap)
+        assertEquals(2, a.shownCounts.size)
     }
 
     @Test
     fun randomInputKeepsEveryRule() {
         val pool = listOf(CueKey.HIPS_SAG.cue, CueKey.DONT_ARCH.cue, CueKey.GO_LOWER.cue, CueKey.SLOW_DOWN.cue, CueKey.CHEST_UP.cue, CueKey.HEELS_DOWN.cue)
+        val good = CueKey.LOOKS_GOOD.key
         for (seed in 1..60) {
             val r = Random(seed)
             val a = CueArbiter()
@@ -98,21 +139,32 @@ class CueArbiterPropertyTest {
                 shots.forEach { oneShotAt[it.key] = t }
 
                 val o = a.update(t, active.toList(), shots)
-                val cue = o.cue!!
+                val cue = o.cue
+                if (cue == null) {
+                    assertTrue(active.isNotEmpty() || frame == 0, "seed $seed frame $frame: nothing shown with no fault present")
+                    assertNull(o.spoken)
+                    if (shown?.key == good) shown = null
+                    return@repeat
+                }
+                if (cue.key == good) assertTrue(active.isEmpty(), "seed $seed frame $frame: 'Looks good' with ${active.map { it.key }} present")
                 val changed = cue.key != shown?.key
                 if (!changed) assertNull(o.spoken, "seed $seed frame $frame: spoken without a change")
                 if (changed) {
-                    if (shown != null && shown!!.key != CueKey.LOOKS_GOOD.key) {
+                    if (shown != null && shown!!.key != good) {
                         assertTrue(t - shownAt >= 1500, "seed $seed: ${shown!!.key} replaced after ${t - shownAt} ms")
                     }
-                    if (cue.key != CueKey.LOOKS_GOOD.key) {
+                    if (cue.key != good) {
                         val persisted = presentSince[cue.key]?.let { t - it >= 400 } ?: false
                         val fresh = oneShotAt[cue.key]?.let { t - it <= 3000 } ?: false
                         assertTrue(persisted || fresh, "seed $seed: ${cue.key} shown without 400 ms persistence or a one-shot")
+                        val recent = lastSpoken[cue.key]?.let { t - it < 4000 } ?: false
+                        if (recent) assertNull(o.spoken, "seed $seed: ${cue.key} re-spoken") else assertEquals(cue, o.spoken, "seed $seed frame $frame")
+                    } else {
+                        // "Looks good" is spoken only as a correction of a shown fault, at most every 8 s.
+                        val recent = lastSpoken[good]?.let { t - it < 8000 } ?: false
+                        val correction = shown != null && shown!!.key != good
+                        if (recent || !correction) assertNull(o.spoken, "seed $seed: 'Looks good' spoken") else assertEquals(cue, o.spoken)
                     }
-                    val start = shown == null && cue.key == CueKey.LOOKS_GOOD.key
-                    val recent = lastSpoken[cue.key]?.let { t - it < 4000 } ?: false
-                    if (start || recent) assertNull(o.spoken, "seed $seed: ${cue.key} re-spoken") else assertEquals(cue, o.spoken, "seed $seed frame $frame")
                     if (o.spoken != null) lastSpoken[cue.key] = t
                     shown = cue; shownAt = t
                 }

@@ -30,6 +30,12 @@ enum class JointId(val key: String, val side: Side?) {
             TORSO_LEAN -> TORSO_LEAN
         }
 
+    /** An elbow joint (needs the wrist in view). */
+    val isElbow: Boolean get() = this == LEFT_ELBOW || this == RIGHT_ELBOW
+
+    /** A shoulder joint (needs the elbow in view). */
+    val isShoulder: Boolean get() = this == LEFT_SHOULDER || this == RIGHT_SHOULDER
+
     companion object {
         /** Parses a key such as `left_knee`; null if unknown. */
         fun fromKey(key: String): JointId? = entries.firstOrNull { it.key == key }
@@ -90,11 +96,7 @@ class JointAngleExtractor(
     fun extract(frame: PoseFrame): JointAngles {
         if (frame.isEmpty) return JointAngles(frame.timestampMs, SideAngles(), SideAngles(), sideSelector.side, null)
         val side = sideSelector.update(frame)
-        val ls = PoseLandmark.LEFT_SHOULDER
-        val rs = PoseLandmark.RIGHT_SHOULDER
-        val lh = PoseLandmark.LEFT_HIP
-        val rh = PoseLandmark.RIGHT_HIP
-        val torso = if (VisibilityGate.allUsable(frame, intArrayOf(ls, rs, lh, rh), minVisibility)) {
+        val torso = if (VisibilityGate.allUsable(frame, TORSO, minVisibility)) {
             Angles.torsoLean(frame)
         } else {
             // Side view often hides the far side; fall back to the near side alone.
@@ -107,10 +109,15 @@ class JointAngleExtractor(
     /** Forgets the chosen side. */
     fun reset() = sideSelector.reset()
 
-    private fun ok(frame: PoseFrame, vararg idx: Int) = VisibilityGate.allUsable(frame, idx, minVisibility)
+    private fun ok(frame: PoseFrame, a: Int, b: Int) = VisibilityGate.allUsable(frame, a, b, minVisibility)
+    private fun ok(frame: PoseFrame, a: Int, b: Int, c: Int) = VisibilityGate.allUsable(frame, a, b, c, minVisibility)
 
     private fun angle(frame: PoseFrame, a: Int, b: Int, c: Int): Double? =
         if (ok(frame, a, b, c)) Angles.at(frame, a, b, c).takeUnless { it.isNaN() } else null
+
+    private companion object {
+        val TORSO = intArrayOf(PoseLandmark.LEFT_SHOULDER, PoseLandmark.RIGHT_SHOULDER, PoseLandmark.LEFT_HIP, PoseLandmark.RIGHT_HIP)
+    }
 
     private fun sideAngles(frame: PoseFrame, side: Side): SideAngles {
         val s = PoseLandmark.of(side)

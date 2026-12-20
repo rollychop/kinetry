@@ -1,0 +1,4287 @@
+{
+ "exercises": [
+  {
+   "id": "mountain_pose",
+   "name": "Mountain Pose",
+   "sanskrit": "Tadasana",
+   "category": "yoga",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "core",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with feet hip-width apart, toes pointing forward.",
+    "Spread your weight evenly across both feet.",
+    "Lengthen up through the crown of your head.",
+    "Let your arms hang by your sides, palms facing in."
+   ],
+   "cues": [
+    "Stack shoulders over hips over ankles.",
+    "Soften the knees, don't lock them.",
+    "Relax the jaw and shoulders."
+   ],
+   "commonMistakes": [
+    "Locking the knees back.",
+    "Leaning weight into the heels or toes.",
+    "Shrugging the shoulders up."
+   ],
+   "modifications": [
+    "Stand with your back lightly against a wall to feel alignment."
+   ],
+   "safety": "Stand near a wall or chair if you feel unsteady.",
+   "breath": "Breathe slowly through the nose; feel the ribs widen."
+  },
+  {
+   "id": "tree_pose",
+   "name": "Tree Pose",
+   "sanskrit": "Vrksasana",
+   "category": "yoga",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "core"
+   ],
+   "secondaryMuscles": [
+    "adductors",
+    "calves",
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Start in Mountain Pose and shift weight onto your left foot.",
+    "Place your right sole on the left ankle, calf or inner thigh.",
+    "Let the right knee open out to the side.",
+    "Bring palms together at the chest or reach arms overhead.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Press foot and leg into each other.",
+    "Keep hips level.",
+    "Fix your gaze on one still point."
+   ],
+   "commonMistakes": [
+    "Resting the foot directly on the side of the knee.",
+    "Hip of the standing leg jutting out.",
+    "Holding the breath."
+   ],
+   "modifications": [
+    "Keep the toes of the lifted foot on the floor like a kickstand.",
+    "Stand beside a wall for support."
+   ],
+   "safety": "Place the foot above or below the knee, never on the knee joint.",
+   "breath": "Breathe steadily; a calm breath helps steady the balance."
+  },
+  {
+   "id": "warrior_1",
+   "name": "Warrior I",
+   "sanskrit": "Virabhadrasana I",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors",
+    "shoulders",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Step your left foot back about a leg's length.",
+    "Turn the back foot out about 45 degrees, heel down.",
+    "Bend the front knee toward a right angle.",
+    "Turn the hips toward the front of the mat.",
+    "Reach both arms overhead."
+   ],
+   "cues": [
+    "Front knee tracks over the ankle.",
+    "Press the outer edge of the back foot down.",
+    "Lift the chest away from the hips."
+   ],
+   "commonMistakes": [
+    "Front knee drifting past the toes.",
+    "Arching the lower back.",
+    "Stance too narrow, feet on one line."
+   ],
+   "modifications": [
+    "Shorten the stance.",
+    "Lift the back heel for a high-lunge feel.",
+    "Hands on hips instead of overhead."
+   ],
+   "safety": "Ease off if you feel pinching in the lower back or front knee.",
+   "breath": "Inhale to lift the arms; exhale to settle into the front leg."
+  },
+  {
+   "id": "warrior_2",
+   "name": "Warrior II",
+   "sanskrit": "Virabhadrasana II",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "adductors",
+    "shoulders",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Stand with feet wide, about one leg's length apart.",
+    "Turn the right foot to face the front, back foot slightly in.",
+    "Raise arms to shoulder height, parallel to the floor.",
+    "Bend the right knee until it sits over the ankle.",
+    "Look past your front fingertips, then switch sides."
+   ],
+   "cues": [
+    "Front knee over ankle, aiming at the little toes.",
+    "Press the back heel down.",
+    "Keep the torso centered between the legs."
+   ],
+   "commonMistakes": [
+    "Front knee collapsing inward.",
+    "Leaning the upper body toward the front leg.",
+    "Stance too short for the front knee to bend."
+   ],
+   "modifications": [
+    "Bend the front knee less.",
+    "Rest hands on hips.",
+    "Sit the front thigh on a chair."
+   ],
+   "safety": "Keep the front knee over the ankle; ease off if the knee hurts.",
+   "breath": "Breathe evenly; exhale to sink a little deeper."
+  },
+  {
+   "id": "warrior_3",
+   "name": "Warrior III",
+   "sanskrit": "Virabhadrasana III",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "lower_back",
+    "calves"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "Start in a high lunge with the right foot forward.",
+    "Shift weight onto the right foot.",
+    "Tip the chest forward as the back leg lifts.",
+    "Aim to make one line from head to lifted heel.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Point the lifted toes to the floor.",
+    "Keep both hip points level.",
+    "Soft bend in the standing knee."
+   ],
+   "commonMistakes": [
+    "Lifted hip rolling open toward the ceiling.",
+    "Locking the standing knee.",
+    "Dropping the chest far below the leg."
+   ],
+   "modifications": [
+    "Hands on blocks or a chair.",
+    "Keep the back toes lightly on the floor."
+   ],
+   "safety": "Use a wall or chair until the balance feels steady.",
+   "breath": "Long exhales help steady the standing leg."
+  },
+  {
+   "id": "chair_pose",
+   "name": "Chair Pose",
+   "sanskrit": "Utkatasana",
+   "category": "yoga",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "calves",
+    "shoulders",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with feet together or hip-width apart.",
+    "Bend the knees and send the hips back as if sitting.",
+    "Reach arms up alongside the ears.",
+    "Keep weight in the heels and hold."
+   ],
+   "cues": [
+    "Knees point straight ahead.",
+    "Draw the lower belly in.",
+    "Lengthen the spine on a forward tilt."
+   ],
+   "commonMistakes": [
+    "Knees sliding far past the toes.",
+    "Overarching the lower back.",
+    "Lifting the heels."
+   ],
+   "modifications": [
+    "Bend the knees less.",
+    "Hands at the chest in prayer.",
+    "Back against a wall."
+   ],
+   "safety": "Keep the bend shallow if your knees feel strained.",
+   "breath": "Breathe steadily; avoid holding the breath as the thighs work."
+  },
+  {
+   "id": "triangle_pose",
+   "name": "Triangle Pose",
+   "sanskrit": "Trikonasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "obliques"
+   ],
+   "secondaryMuscles": [
+    "adductors",
+    "core",
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Stand with feet wide, right foot pointing forward.",
+    "Raise arms to shoulder height.",
+    "Reach the right arm forward, then tilt the torso down.",
+    "Rest the right hand on shin, block or floor.",
+    "Stack the left arm up toward the ceiling, then switch."
+   ],
+   "cues": [
+    "Keep both legs straight but not locked.",
+    "Lengthen both sides of the waist.",
+    "Open the chest toward the side."
+   ],
+   "commonMistakes": [
+    "Collapsing the lower side of the waist.",
+    "Pushing the hand to the floor at the cost of length.",
+    "Locking the front knee."
+   ],
+   "modifications": [
+    "Hand on a block or on the shin.",
+    "Look down or straight ahead if the neck tires."
+   ],
+   "safety": "Keep a micro-bend in the front knee if it tends to hyperextend.",
+   "breath": "Inhale to lengthen; exhale to tilt and open."
+  },
+  {
+   "id": "goddess_pose",
+   "name": "Goddess Pose",
+   "sanskrit": "Utkata Konasana",
+   "category": "yoga",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "adductors"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "calves",
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with feet wide, toes turned out.",
+    "Bend the knees and lower the hips toward knee height.",
+    "Lift arms to shoulder height and bend elbows to 90 degrees.",
+    "Hold with the torso upright."
+   ],
+   "cues": [
+    "Knees track over the toes.",
+    "Tailbone points down.",
+    "Shoulders relaxed away from the ears."
+   ],
+   "commonMistakes": [
+    "Knees caving inward.",
+    "Leaning the torso forward.",
+    "Arching the lower back."
+   ],
+   "modifications": [
+    "Bend the knees less.",
+    "Hands on thighs.",
+    "Rise up and down slowly instead of holding."
+   ],
+   "safety": "Keep the knees in line with the toes to protect them.",
+   "breath": "Breathe deeply into the belly as you hold."
+  },
+  {
+   "id": "standing_forward_fold",
+   "name": "Standing Forward Fold",
+   "sanskrit": "Uttanasana",
+   "category": "yoga",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with feet hip-width apart.",
+    "Hinge at the hips and fold forward.",
+    "Bend the knees as much as you need.",
+    "Let the head and arms hang heavy."
+   ],
+   "cues": [
+    "Fold from the hips, not the waist.",
+    "Weight slightly toward the toes.",
+    "Relax the neck."
+   ],
+   "commonMistakes": [
+    "Rounding hard through the lower back with straight legs.",
+    "Bouncing to go deeper."
+   ],
+   "modifications": [
+    "Bend the knees generously.",
+    "Hands on blocks or shins.",
+    "Hold opposite elbows."
+   ],
+   "safety": "Rise slowly to avoid feeling light-headed.",
+   "breath": "Exhale to fold; let each exhale release a little more."
+  },
+  {
+   "id": "halfway_lift",
+   "name": "Halfway Lift",
+   "sanskrit": "Ardha Uttanasana",
+   "category": "yoga",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 10,
+   "sides": false,
+   "steps": [
+    "From a forward fold, place hands on shins or thighs.",
+    "Lift the chest until the back is long.",
+    "Look slightly forward."
+   ],
+   "cues": [
+    "Flat back from hips to crown.",
+    "Draw shoulder blades back gently."
+   ],
+   "commonMistakes": [
+    "Rounding the upper back.",
+    "Cranking the neck up."
+   ],
+   "modifications": [
+    "Hands higher on the thighs.",
+    "Bend the knees."
+   ],
+   "safety": "Keep the knees soft if hamstrings feel tight.",
+   "breath": "Inhale as you lift; it prepares the next exhale."
+  },
+  {
+   "id": "low_lunge",
+   "name": "Low Lunge",
+   "sanskrit": "Anjaneyasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "hip_flexors",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Step the right foot forward between the hands.",
+    "Lower the left knee to the mat.",
+    "Lift the torso and rest hands on the front thigh.",
+    "Shift hips gently forward, then switch."
+   ],
+   "cues": [
+    "Front knee above the ankle.",
+    "Lower ribs drawn in.",
+    "Hips level and square."
+   ],
+   "commonMistakes": [
+    "Front knee pushing past the toes.",
+    "Overarching the lower back."
+   ],
+   "modifications": [
+    "Pad under the back knee.",
+    "Hands on blocks either side."
+   ],
+   "safety": "Fold a blanket under the back knee if it is sensitive.",
+   "breath": "Inhale to lift tall; exhale to sink the hips."
+  },
+  {
+   "id": "high_lunge",
+   "name": "High Lunge",
+   "sanskrit": "Ashta Chandrasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors",
+    "calves",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Step the left foot back, staying on the ball of the foot.",
+    "Bend the front knee toward 90 degrees.",
+    "Lift the torso and reach arms up.",
+    "Press the back heel away, then switch."
+   ],
+   "cues": [
+    "Back leg long and active.",
+    "Hips face forward.",
+    "Ribs stack over hips."
+   ],
+   "commonMistakes": [
+    "Back knee sagging toward the floor.",
+    "Front knee caving in."
+   ],
+   "modifications": [
+    "Lower the back knee for low lunge.",
+    "Hands on hips."
+   ],
+   "safety": "Use a wall nearby if balance feels shaky.",
+   "breath": "Breathe steadily into the upper chest."
+  },
+  {
+   "id": "extended_side_angle",
+   "name": "Extended Side Angle",
+   "sanskrit": "Utthita Parsvakonasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "obliques"
+   ],
+   "secondaryMuscles": [
+    "adductors",
+    "glutes",
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "From Warrior II with right knee bent, rest right forearm on thigh.",
+    "Reach the left arm over the ear.",
+    "Make one long line from back heel to fingertips.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Front knee over ankle.",
+    "Rotate the chest up.",
+    "Press the back foot's outer edge down."
+   ],
+   "commonMistakes": [
+    "Slumping weight onto the forearm.",
+    "Front knee falling inward."
+   ],
+   "modifications": [
+    "Forearm on thigh instead of hand to floor.",
+    "Hand on a block."
+   ],
+   "safety": "Keep the neck neutral if looking up feels strained.",
+   "breath": "Breathe into the top side of the ribs."
+  },
+  {
+   "id": "reverse_warrior",
+   "name": "Reverse Warrior",
+   "sanskrit": "Viparita Virabhadrasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "obliques"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "adductors"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "From Warrior II, keep the front knee bent.",
+    "Rest the back hand lightly on the back leg.",
+    "Sweep the front arm up and back.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Keep the front knee bent while arching.",
+    "Lengthen rather than crunch the side."
+   ],
+   "commonMistakes": [
+    "Leaning weight onto the back hand.",
+    "Straightening the front knee."
+   ],
+   "modifications": [
+    "Hand on hip instead of reaching back."
+   ],
+   "safety": "Keep the arch gentle if your lower back complains.",
+   "breath": "Inhale as you reach up and back."
+  },
+  {
+   "id": "wide_leg_forward_fold",
+   "name": "Wide-Legged Forward Fold",
+   "sanskrit": "Prasarita Padottanasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "adductors"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with feet wide and parallel.",
+    "Hands on hips, lengthen the spine.",
+    "Hinge forward and place hands on the floor.",
+    "Let the head hang toward the floor."
+   ],
+   "cues": [
+    "Outer edges of the feet press down.",
+    "Fold from the hip creases."
+   ],
+   "commonMistakes": [
+    "Rounding the back to reach the floor.",
+    "Feet turned out."
+   ],
+   "modifications": [
+    "Hands on blocks.",
+    "Bend the knees slightly."
+   ],
+   "safety": "Come up slowly with a flat back.",
+   "breath": "Exhale to fold, inhale to lengthen."
+  },
+  {
+   "id": "pyramid_pose",
+   "name": "Pyramid Pose",
+   "sanskrit": "Parsvottanasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "hip_flexors"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Step the left foot back about a short stride.",
+    "Square hips to the front.",
+    "Lengthen the spine, then fold over the front leg.",
+    "Hands on blocks or shin, then switch."
+   ],
+   "cues": [
+    "Both legs straight but not locked.",
+    "Front hip draws back."
+   ],
+   "commonMistakes": [
+    "Rounding the spine to reach lower.",
+    "Stance too long to keep hips square."
+   ],
+   "modifications": [
+    "Blocks under the hands.",
+    "Bend the front knee a little."
+   ],
+   "safety": "Ease off if you feel a sharp pull behind the knee.",
+   "breath": "Inhale to lengthen, exhale to fold a little further."
+  },
+  {
+   "id": "garland_pose",
+   "name": "Garland Pose",
+   "sanskrit": "Malasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "adductors",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with feet wider than hips, toes turned out.",
+    "Lower the hips into a deep squat.",
+    "Bring palms together at the chest.",
+    "Press elbows gently into the inner knees."
+   ],
+   "cues": [
+    "Lift the chest.",
+    "Heels down if you can."
+   ],
+   "commonMistakes": [
+    "Letting the back round heavily.",
+    "Knees caving inward."
+   ],
+   "modifications": [
+    "Sit on a block.",
+    "Roll a blanket under the heels."
+   ],
+   "safety": "Skip or use a block if deep knee bending hurts.",
+   "breath": "Breathe into the back body and pelvic floor."
+  },
+  {
+   "id": "eagle_pose",
+   "name": "Eagle Pose",
+   "sanskrit": "Garudasana",
+   "category": "yoga",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "adductors",
+    "upper_back"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "Bend the knees slightly.",
+    "Cross the right thigh over the left.",
+    "Cross the left arm over the right and bring palms toward each other.",
+    "Sink the hips and lift the elbows, then switch."
+   ],
+   "cues": [
+    "Squeeze thighs together.",
+    "Lift elbows to shoulder height."
+   ],
+   "commonMistakes": [
+    "Standing knee too straight.",
+    "Shoulders hunched to the ears."
+   ],
+   "modifications": [
+    "Rest the top toes on the floor.",
+    "Hug shoulders instead of wrapping the arms."
+   ],
+   "safety": "Use a wall nearby for balance.",
+   "breath": "Breathe into the back of the shoulders."
+  },
+  {
+   "id": "dancer_pose",
+   "name": "Dancer Pose",
+   "sanskrit": "Natarajasana",
+   "category": "yoga",
+   "equipment": [
+    "strap"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "hip_flexors",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "Stand on the left leg.",
+    "Bend the right knee and hold the inside of the right foot.",
+    "Reach the left arm forward.",
+    "Kick the foot into the hand as the chest tips forward, then switch."
+   ],
+   "cues": [
+    "Knee points down, not out.",
+    "Steady gaze ahead."
+   ],
+   "commonMistakes": [
+    "Lifted knee splaying out to the side.",
+    "Dropping the chest too far forward."
+   ],
+   "modifications": [
+    "Loop a strap around the foot.",
+    "Hold a wall with the free hand."
+   ],
+   "safety": "Keep the lift small if the lower back pinches.",
+   "breath": "Long even breaths keep the balance steady."
+  },
+  {
+   "id": "half_moon",
+   "name": "Half Moon",
+   "sanskrit": "Ardha Chandrasana",
+   "category": "yoga",
+   "equipment": [
+    "block"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "obliques"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "core",
+    "calves"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "From Triangle, bend the front knee.",
+    "Place the front hand on a block ahead of the foot.",
+    "Lift the back leg to hip height as the front leg straightens.",
+    "Stack hips and reach the top arm up, then switch."
+   ],
+   "cues": [
+    "Flex the lifted foot.",
+    "Stack top hip over bottom."
+   ],
+   "commonMistakes": [
+    "Locking the standing knee.",
+    "Lifted leg drifting behind."
+   ],
+   "modifications": [
+    "Back against a wall.",
+    "Top hand on hip."
+   ],
+   "safety": "Practice beside a wall until steady.",
+   "breath": "Breathe evenly; avoid holding your breath."
+  },
+  {
+   "id": "warrior_3_chair",
+   "name": "Supported Warrior III",
+   "sanskrit": "Virabhadrasana III (supported)",
+   "category": "yoga",
+   "equipment": [
+    "chair"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "Stand facing a chair back, hands on it.",
+    "Step back until the torso can hinge forward.",
+    "Lift one leg behind in line with the hip.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Hips level.",
+    "Long line from head to heel."
+   ],
+   "commonMistakes": [
+    "Hiking the lifted hip."
+   ],
+   "modifications": [
+    "Keep the lifted toes on the floor."
+   ],
+   "safety": "Use a sturdy chair that will not slide.",
+   "breath": "Breathe steadily through the nose."
+  },
+  {
+   "id": "plank_pose",
+   "name": "Plank Pose",
+   "sanskrit": "Phalakasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "triceps",
+    "chest",
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": false,
+   "steps": [
+    "From all fours, step the feet back.",
+    "Stack shoulders over wrists.",
+    "Make one line from head to heels."
+   ],
+   "cues": [
+    "Push the floor away.",
+    "Draw the navel in.",
+    "Press back through the heels."
+   ],
+   "commonMistakes": [
+    "Hips sagging.",
+    "Hips piking high."
+   ],
+   "modifications": [
+    "Lower the knees to the mat."
+   ],
+   "safety": "Lower the knees if the lower back starts to sag.",
+   "breath": "Keep breathing; don't hold it."
+  },
+  {
+   "id": "knees_chest_chin",
+   "name": "Knees-Chest-Chin",
+   "sanskrit": "Ashtanga Namaskara",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 5,
+   "sides": false,
+   "steps": [
+    "From plank, lower the knees.",
+    "Bend the elbows and lower chest and chin to the mat.",
+    "Keep hips lifted and elbows hugged in."
+   ],
+   "cues": [
+    "Elbows track back by the ribs."
+   ],
+   "commonMistakes": [
+    "Flaring the elbows wide."
+   ],
+   "modifications": [
+    "Lower all the way to the belly."
+   ],
+   "safety": "Move slowly and keep the neck long.",
+   "breath": "Exhale as you lower."
+  },
+  {
+   "id": "chaturanga",
+   "name": "Four-Limbed Staff",
+   "sanskrit": "Chaturanga Dandasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 5,
+   "sides": false,
+   "steps": [
+    "From plank, shift slightly forward.",
+    "Bend elbows straight back to about 90 degrees.",
+    "Hover with body in one line."
+   ],
+   "cues": [
+    "Shoulders stay at elbow height or higher.",
+    "Elbows hug the ribs."
+   ],
+   "commonMistakes": [
+    "Dropping the shoulders below the elbows.",
+    "Sagging hips."
+   ],
+   "modifications": [
+    "Lower the knees first.",
+    "Lower only halfway."
+   ],
+   "safety": "Skip or lower the knees if the shoulders feel strained.",
+   "breath": "Exhale as you lower."
+  },
+  {
+   "id": "upward_dog",
+   "name": "Upward-Facing Dog",
+   "sanskrit": "Urdhva Mukha Svanasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "lower_back",
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "triceps",
+    "shoulders",
+    "glutes"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 10,
+   "sides": false,
+   "steps": [
+    "Lie face down with hands beside the lower ribs.",
+    "Press up and straighten the arms.",
+    "Lift thighs off the floor on the tops of the feet.",
+    "Open the chest forward."
+   ],
+   "cues": [
+    "Shoulders over wrists.",
+    "Roll shoulders back and down."
+   ],
+   "commonMistakes": [
+    "Shoulders shrugged to the ears.",
+    "Hanging into the lower back."
+   ],
+   "modifications": [
+    "Do Cobra instead.",
+    "Keep thighs on the floor."
+   ],
+   "safety": "Choose Cobra if the lower back feels pinched.",
+   "breath": "Inhale as you lift."
+  },
+  {
+   "id": "downward_dog",
+   "name": "Downward-Facing Dog",
+   "sanskrit": "Adho Mukha Svanasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "upper_back",
+    "lats"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Start on hands and knees.",
+    "Tuck the toes and lift the hips up and back.",
+    "Straighten the legs as far as comfortable.",
+    "Let the head hang between the arms."
+   ],
+   "cues": [
+    "Long spine is more important than straight legs.",
+    "Press evenly through the hands.",
+    "Heels reach down; touching is optional."
+   ],
+   "commonMistakes": [
+    "Rounding the back to force straight legs.",
+    "Sinking into the shoulders.",
+    "Stance too short or too long."
+   ],
+   "modifications": [
+    "Bend the knees generously.",
+    "Hands on a chair or wall."
+   ],
+   "safety": "Come down to child's pose if the head or wrists feel strained.",
+   "breath": "Breathe slowly; let each exhale lengthen the spine."
+  },
+  {
+   "id": "cobra_pose",
+   "name": "Cobra Pose",
+   "sanskrit": "Bhujangasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "glutes",
+    "chest"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 15,
+   "sides": false,
+   "steps": [
+    "Lie face down, legs together, tops of the feet down.",
+    "Place hands under the shoulders, elbows in.",
+    "Press the pelvis down and lift the chest.",
+    "Keep elbows bent and shoulders down."
+   ],
+   "cues": [
+    "Use the back muscles more than the arms.",
+    "Neck long, gaze slightly forward."
+   ],
+   "commonMistakes": [
+    "Locking the arms and jamming the lower back.",
+    "Shrugging the shoulders.",
+    "Throwing the head back."
+   ],
+   "modifications": [
+    "Stay low with hands barely touching.",
+    "Try Sphinx on the forearms."
+   ],
+   "safety": "Lift only as high as feels comfortable in the lower back.",
+   "breath": "Inhale to lift; exhale to lower."
+  },
+  {
+   "id": "sphinx_pose",
+   "name": "Sphinx Pose",
+   "sanskrit": "Salamba Bhujangasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "chest"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": false,
+   "steps": [
+    "Lie face down.",
+    "Place elbows under the shoulders, forearms parallel.",
+    "Lift the chest and settle in."
+   ],
+   "cues": [
+    "Draw the chest forward.",
+    "Relax the buttocks."
+   ],
+   "commonMistakes": [
+    "Collapsing between the shoulder blades."
+   ],
+   "modifications": [
+    "Slide elbows forward for less arch."
+   ],
+   "safety": "Lower down if you feel any pinch in the back.",
+   "breath": "Breathe softly into the belly against the floor."
+  },
+  {
+   "id": "locust_pose",
+   "name": "Locust Pose",
+   "sanskrit": "Salabhasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "lower_back",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "hamstrings"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 15,
+   "sides": false,
+   "steps": [
+    "Lie face down, arms by the sides.",
+    "Lift the chest, arms and legs off the mat.",
+    "Reach back through fingers and toes."
+   ],
+   "cues": [
+    "Look at the floor a little ahead.",
+    "Lengthen before lifting."
+   ],
+   "commonMistakes": [
+    "Cranking the neck up.",
+    "Gripping the buttocks hard."
+   ],
+   "modifications": [
+    "Lift only the chest or only the legs.",
+    "Lift one leg at a time."
+   ],
+   "safety": "Keep the lift small if your lower back is sensitive.",
+   "breath": "Inhale to lift; keep breathing while you hold."
+  },
+  {
+   "id": "bow_pose",
+   "name": "Bow Pose",
+   "sanskrit": "Dhanurasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "strap"
+   ],
+   "primaryMuscles": [
+    "lower_back",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "chest",
+    "shoulders",
+    "hip_flexors"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 15,
+   "sides": false,
+   "steps": [
+    "Lie face down and bend both knees.",
+    "Reach back and hold the outer ankles.",
+    "Kick the feet into the hands to lift the chest."
+   ],
+   "cues": [
+    "Knees no wider than the hips.",
+    "Use the legs to lift."
+   ],
+   "commonMistakes": [
+    "Knees splaying wide.",
+    "Pulling with the arms."
+   ],
+   "modifications": [
+    "Hold one foot at a time.",
+    "Use a strap around the ankles."
+   ],
+   "safety": "Skip if back bending causes pain.",
+   "breath": "Breathe into the belly; it may rock you gently."
+  },
+  {
+   "id": "child_pose",
+   "name": "Child's Pose",
+   "sanskrit": "Balasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 60,
+   "sides": false,
+   "steps": [
+    "Kneel with big toes together, knees apart.",
+    "Sit the hips back toward the heels.",
+    "Fold forward and rest the forehead down.",
+    "Stretch arms forward or rest them by the feet."
+   ],
+   "cues": [
+    "Let the hips sink heavy.",
+    "Relax the shoulders."
+   ],
+   "commonMistakes": [
+    "Forcing the hips down to the heels."
+   ],
+   "modifications": [
+    "Pillow between calves and thighs.",
+    "Block under the forehead."
+   ],
+   "safety": "Widen the knees or add padding if the knees feel tight.",
+   "breath": "Breathe into the back of the ribs."
+  },
+  {
+   "id": "puppy_pose",
+   "name": "Puppy Pose",
+   "sanskrit": "Uttana Shishosana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "chest"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Start on hands and knees.",
+    "Walk the hands forward, keeping hips over knees.",
+    "Lower the chest and forehead toward the mat."
+   ],
+   "cues": [
+    "Hips stay above the knees.",
+    "Arms stay active."
+   ],
+   "commonMistakes": [
+    "Collapsing the lower back."
+   ],
+   "modifications": [
+    "Forehead on a block."
+   ],
+   "safety": "Ease off if the shoulders pinch.",
+   "breath": "Breathe into the chest and armpits."
+  },
+  {
+   "id": "dolphin_pose",
+   "name": "Dolphin Pose",
+   "sanskrit": "Ardha Pincha Mayurasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "upper_back"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": false,
+   "steps": [
+    "Start on forearms and knees, elbows under shoulders.",
+    "Tuck the toes and lift the hips.",
+    "Walk the feet in a little.",
+    "Let the head hang freely."
+   ],
+   "cues": [
+    "Press forearms down.",
+    "Lift away from the floor."
+   ],
+   "commonMistakes": [
+    "Elbows sliding wider than the shoulders.",
+    "Rounding the upper back hard."
+   ],
+   "modifications": [
+    "Keep the knees bent.",
+    "Stay on the knees."
+   ],
+   "safety": "Do not rest weight on the head.",
+   "breath": "Keep breathing steadily as the shoulders work."
+  },
+  {
+   "id": "side_plank",
+   "name": "Side Plank",
+   "sanskrit": "Vasisthasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "obliques",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "glutes"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "From plank, roll onto the outer edge of the right foot.",
+    "Stack the left foot on top.",
+    "Lift the left arm up.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Lift the hips.",
+    "Wrist under shoulder."
+   ],
+   "commonMistakes": [
+    "Hips sinking toward the mat."
+   ],
+   "modifications": [
+    "Lower the bottom knee.",
+    "Stagger the feet."
+   ],
+   "safety": "Use the forearm version if the wrist hurts.",
+   "breath": "Breathe steadily; avoid breath holding."
+  },
+  {
+   "id": "camel_pose",
+   "name": "Camel Pose",
+   "sanskrit": "Ustrasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "hip_flexors",
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "quads",
+    "lower_back",
+    "shoulders"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 15,
+   "sides": false,
+   "steps": [
+    "Kneel with knees hip-width apart.",
+    "Hands on the lower back, fingers down.",
+    "Lift the chest and lean back gently.",
+    "Reach for the heels only if it feels easy."
+   ],
+   "cues": [
+    "Hips stay over the knees.",
+    "Lift the chest before leaning back."
+   ],
+   "commonMistakes": [
+    "Letting the head drop back sharply.",
+    "Hips drifting behind the knees."
+   ],
+   "modifications": [
+    "Keep hands on the lower back.",
+    "Tuck the toes to lift the heels."
+   ],
+   "safety": "Come up slowly; skip if you feel dizzy or back pain.",
+   "breath": "Inhale to lift; keep breathing as you hold."
+  },
+  {
+   "id": "easy_pose",
+   "name": "Easy Pose",
+   "sanskrit": "Sukhasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 60,
+   "sides": false,
+   "steps": [
+    "Sit cross-legged on the mat.",
+    "Rest hands on the knees.",
+    "Lengthen the spine and relax the shoulders."
+   ],
+   "cues": [
+    "Sit tall on the sitting bones.",
+    "Knees can rest below the hips."
+   ],
+   "commonMistakes": [
+    "Slumping through the lower back."
+   ],
+   "modifications": [
+    "Sit on a folded blanket or block."
+   ],
+   "safety": "Raise the seat if the knees or hips ache.",
+   "breath": "Breathe slowly in and out through the nose."
+  },
+  {
+   "id": "staff_pose",
+   "name": "Staff Pose",
+   "sanskrit": "Dandasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Sit with legs straight out in front.",
+    "Flex the feet.",
+    "Press palms down beside the hips and sit tall."
+   ],
+   "cues": [
+    "Thighs press down.",
+    "Chest lifts."
+   ],
+   "commonMistakes": [
+    "Rounding the lower back."
+   ],
+   "modifications": [
+    "Sit on a block.",
+    "Bend the knees slightly."
+   ],
+   "safety": "Bend the knees if the lower back rounds.",
+   "breath": "Breathe calmly and evenly."
+  },
+  {
+   "id": "seated_forward_fold",
+   "name": "Seated Forward Fold",
+   "sanskrit": "Paschimottanasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "strap"
+   ],
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": false,
+   "steps": [
+    "Sit in Staff Pose.",
+    "Lengthen the spine.",
+    "Hinge forward from the hips.",
+    "Hold shins, feet or a strap."
+   ],
+   "cues": [
+    "Lead with the chest.",
+    "Knees may bend."
+   ],
+   "commonMistakes": [
+    "Pulling hard with the arms.",
+    "Rounding from the upper back."
+   ],
+   "modifications": [
+    "Strap around the feet.",
+    "Pillow under the knees."
+   ],
+   "safety": "Keep it gentle; never force the fold.",
+   "breath": "Inhale to lengthen; exhale to fold slightly further."
+  },
+  {
+   "id": "head_to_knee",
+   "name": "Head-to-Knee Pose",
+   "sanskrit": "Janu Sirsasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "strap"
+   ],
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "adductors"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Sit with the right leg straight.",
+    "Place the left sole against the inner right thigh.",
+    "Turn the chest toward the right leg.",
+    "Fold forward, then switch."
+   ],
+   "cues": [
+    "Fold over the center of the straight leg."
+   ],
+   "commonMistakes": [
+    "Bent knee lifting high and straining."
+   ],
+   "modifications": [
+    "Support under the bent knee.",
+    "Use a strap."
+   ],
+   "safety": "Support the bent knee if it does not rest down.",
+   "breath": "Breathe into the back body."
+  },
+  {
+   "id": "bound_angle",
+   "name": "Bound Angle",
+   "sanskrit": "Baddha Konasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "adductors"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": false,
+   "steps": [
+    "Sit and bring the soles of the feet together.",
+    "Let the knees drop out to the sides.",
+    "Hold the feet or ankles and sit tall."
+   ],
+   "cues": [
+    "Lengthen the spine.",
+    "Let gravity lower the knees."
+   ],
+   "commonMistakes": [
+    "Pushing the knees down with the hands."
+   ],
+   "modifications": [
+    "Blocks under the knees.",
+    "Sit on a blanket."
+   ],
+   "safety": "Support the knees if they feel strained.",
+   "breath": "Breathe slowly into the hips."
+  },
+  {
+   "id": "boat_pose",
+   "name": "Boat Pose",
+   "sanskrit": "Navasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "obliques",
+    "quads"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 15,
+   "sides": false,
+   "steps": [
+    "Sit with knees bent, feet on the floor.",
+    "Lean back slightly and lift the feet.",
+    "Bring shins parallel to the floor.",
+    "Reach arms forward."
+   ],
+   "cues": [
+    "Lift the chest.",
+    "Keep the spine long."
+   ],
+   "commonMistakes": [
+    "Rounding the lower back.",
+    "Holding the breath."
+   ],
+   "modifications": [
+    "Hold the backs of the thighs.",
+    "Keep the toes on the floor."
+   ],
+   "safety": "Keep the knees bent if the lower back strains.",
+   "breath": "Keep breathing steadily while the core works."
+  },
+  {
+   "id": "seated_twist",
+   "name": "Seated Twist",
+   "sanskrit": "Ardha Matsyendrasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "obliques"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "upper_back",
+    "glutes"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Sit with legs out; bend the right knee.",
+    "Cross the right foot over the left leg.",
+    "Hug the knee with the left arm.",
+    "Rotate toward the right, then switch."
+   ],
+   "cues": [
+    "Lengthen before you twist.",
+    "Twist from the belly upward."
+   ],
+   "commonMistakes": [
+    "Cranking the neck around.",
+    "Slumping while twisting."
+   ],
+   "modifications": [
+    "Keep the bottom leg straight.",
+    "Sit on a block."
+   ],
+   "safety": "Twist gently and stop before any pinch.",
+   "breath": "Inhale to lengthen; exhale to turn."
+  },
+  {
+   "id": "pigeon_pose",
+   "name": "Pigeon Pose",
+   "sanskrit": "Eka Pada Rajakapotasana (prep)",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "lower_back"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": true,
+   "steps": [
+    "From all fours, bring the right knee behind the right wrist.",
+    "Angle the right shin toward the left hip.",
+    "Slide the left leg straight back.",
+    "Square the hips, then switch."
+   ],
+   "cues": [
+    "Flex the front foot.",
+    "Keep hips level."
+   ],
+   "commonMistakes": [
+    "Tipping onto the front hip.",
+    "Forcing the shin parallel."
+   ],
+   "modifications": [
+    "Block under the front hip.",
+    "Figure-four stretch on your back."
+   ],
+   "safety": "Choose the lying figure-four if the front knee hurts.",
+   "breath": "Breathe slowly into the front hip."
+  },
+  {
+   "id": "bridge_pose",
+   "name": "Bridge Pose",
+   "sanskrit": "Setu Bandha Sarvangasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Lie on your back, knees bent, feet hip-width.",
+    "Arms by the sides.",
+    "Press into the feet and lift the hips.",
+    "Hold, then lower slowly."
+   ],
+   "cues": [
+    "Knees point forward.",
+    "Weight in the heels."
+   ],
+   "commonMistakes": [
+    "Knees splaying wide.",
+    "Turning the head while lifted."
+   ],
+   "modifications": [
+    "Block under the sacrum.",
+    "Lift only partway."
+   ],
+   "safety": "Keep the head still while the hips are lifted.",
+   "breath": "Inhale to lift; exhale to lower."
+  },
+  {
+   "id": "supine_twist",
+   "name": "Supine Twist",
+   "sanskrit": "Supta Matsyendrasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "obliques"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "glutes"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": true,
+   "steps": [
+    "Lie on your back and hug the right knee.",
+    "Guide it across the body to the left.",
+    "Open the right arm out and look right.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Shoulders stay heavy.",
+    "Let gravity do the work."
+   ],
+   "commonMistakes": [
+    "Forcing the knee down."
+   ],
+   "modifications": [
+    "Pillow under the knee."
+   ],
+   "safety": "Keep the twist gentle and pain-free.",
+   "breath": "Breathe into the side ribs."
+  },
+  {
+   "id": "happy_baby",
+   "name": "Happy Baby",
+   "sanskrit": "Ananda Balasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "adductors",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Lie on your back and hug the knees.",
+    "Hold the outer feet or shins.",
+    "Draw knees toward the armpits."
+   ],
+   "cues": [
+    "Lower back stays heavy.",
+    "Ankles over knees."
+   ],
+   "commonMistakes": [
+    "Lifting the head and shoulders."
+   ],
+   "modifications": [
+    "Hold the backs of the thighs."
+   ],
+   "safety": "Move gently; rock side to side if it feels good.",
+   "breath": "Breathe slowly into the belly."
+  },
+  {
+   "id": "knees_to_chest",
+   "name": "Knees-to-Chest",
+   "sanskrit": "Apanasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "glutes"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Lie on your back.",
+    "Hug both knees toward the chest.",
+    "Rock gently if you like."
+   ],
+   "cues": [
+    "Relax the shoulders."
+   ],
+   "commonMistakes": [
+    "Lifting the head."
+   ],
+   "modifications": [
+    "Hug one knee at a time."
+   ],
+   "safety": "Keep the movement gentle.",
+   "breath": "Exhale to draw the knees in; inhale to release slightly."
+  },
+  {
+   "id": "legs_up_wall",
+   "name": "Legs Up the Wall",
+   "sanskrit": "Viparita Karani",
+   "category": "yoga",
+   "equipment": [
+    "wall",
+    "mat"
+   ],
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 180,
+   "sides": false,
+   "steps": [
+    "Sit sideways next to a wall.",
+    "Swing the legs up the wall as you lie back.",
+    "Rest arms by the sides."
+   ],
+   "cues": [
+    "Hips close to the wall.",
+    "Legs relaxed."
+   ],
+   "commonMistakes": [
+    "Hips too close for tight hamstrings."
+   ],
+   "modifications": [
+    "Move hips farther from the wall.",
+    "Pillow under the hips."
+   ],
+   "safety": "Bend the knees or come down if legs tingle.",
+   "breath": "Slow, easy breaths."
+  },
+  {
+   "id": "fish_pose",
+   "name": "Supported Fish",
+   "sanskrit": "Matsyasana (supported)",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 60,
+   "sides": false,
+   "steps": [
+    "Place a block under the shoulder blades.",
+    "Lie back over it.",
+    "Support the head with a second block or pillow.",
+    "Let the arms rest open."
+   ],
+   "cues": [
+    "Chest lifts gently.",
+    "Neck relaxed."
+   ],
+   "commonMistakes": [
+    "Letting the head hang unsupported."
+   ],
+   "modifications": [
+    "Use a rolled blanket instead of a block."
+   ],
+   "safety": "Support the head so the neck stays easy.",
+   "breath": "Breathe into the front of the chest."
+  },
+  {
+   "id": "corpse_pose",
+   "name": "Corpse Pose",
+   "sanskrit": "Savasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "full_body"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 180,
+   "sides": false,
+   "steps": [
+    "Lie on your back.",
+    "Let the feet fall open.",
+    "Rest arms away from the body, palms up.",
+    "Close the eyes and relax."
+   ],
+   "cues": [
+    "Let the body feel heavy."
+   ],
+   "commonMistakes": [
+    "Rushing out of the pose."
+   ],
+   "modifications": [
+    "Pillow under the knees.",
+    "Blanket for warmth."
+   ],
+   "safety": "Roll onto your side before sitting up.",
+   "breath": "Let the breath return to its natural pace."
+  },
+  {
+   "id": "cat_cow",
+   "name": "Cat-Cow",
+   "sanskrit": "Marjaryasana-Bitilasana",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "lower_back",
+    "upper_back"
+   ],
+   "secondaryMuscles": [
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": false,
+   "steps": [
+    "Start on hands and knees.",
+    "Inhale, drop the belly and lift the chest.",
+    "Exhale, round the back and tuck the chin.",
+    "Repeat slowly."
+   ],
+   "cues": [
+    "Move one segment at a time.",
+    "Hands under shoulders."
+   ],
+   "commonMistakes": [
+    "Moving only from the neck."
+   ],
+   "modifications": [
+    "Seated cat-cow on a chair."
+   ],
+   "safety": "Stay in a pain-free range.",
+   "breath": "Inhale into cow; exhale into cat."
+  },
+  {
+   "id": "worlds_greatest_stretch",
+   "name": "World's Greatest Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "hip_flexors",
+    "upper_back"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "glutes",
+    "obliques"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Step the right foot forward into a lunge.",
+    "Place the left hand on the floor.",
+    "Rotate and reach the right arm up.",
+    "Return, straighten the front leg briefly, then switch."
+   ],
+   "cues": [
+    "Back leg long.",
+    "Follow the top hand with your eyes."
+   ],
+   "commonMistakes": [
+    "Rushing the rotation."
+   ],
+   "modifications": [
+    "Lower the back knee to the mat."
+   ],
+   "safety": "Move slowly and stay pain-free.",
+   "breath": "Exhale as you rotate open."
+  },
+  {
+   "id": "hip_90_90",
+   "name": "90/90 Hip Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "adductors"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": true,
+   "steps": [
+    "Sit with the front leg bent 90 degrees in front.",
+    "Back leg bent 90 degrees out to the side.",
+    "Sit tall with shoulders square.",
+    "Hold, then switch legs."
+   ],
+   "cues": [
+    "Tall spine.",
+    "Don't lean away."
+   ],
+   "commonMistakes": [
+    "Leaning sideways to cheat the hips."
+   ],
+   "modifications": [
+    "Sit on a block.",
+    "Support under the front knee."
+   ],
+   "safety": "Avoid if you feel a hip or knee pinch.",
+   "breath": "Breathe slowly into the hips."
+  },
+  {
+   "id": "kneeling_hip_flexor",
+   "name": "Kneeling Hip Flexor Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Kneel on the left knee, right foot forward.",
+    "Tuck the pelvis slightly.",
+    "Shift the hips forward until you feel the front of the hip.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Squeeze the back glute.",
+    "Stay tall."
+   ],
+   "commonMistakes": [
+    "Arching the lower back."
+   ],
+   "modifications": [
+    "Pad under the knee."
+   ],
+   "safety": "Pad the back knee.",
+   "breath": "Exhale to sink a little deeper."
+  },
+  {
+   "id": "supine_hamstring_strap",
+   "name": "Lying Hamstring Stretch",
+   "sanskrit": "Supta Padangusthasana (strap)",
+   "category": "mobility",
+   "equipment": [
+    "mat",
+    "strap"
+   ],
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Lie on your back with a strap around one foot.",
+    "Raise the leg toward the ceiling.",
+    "Keep the other leg long or bent.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Keep the hips flat."
+   ],
+   "commonMistakes": [
+    "Pulling the leg too far."
+   ],
+   "modifications": [
+    "Bend the lifted knee slightly."
+   ],
+   "safety": "Stretch to mild tension, never pain.",
+   "breath": "Breathe slowly into the back of the leg."
+  },
+  {
+   "id": "standing_quad_stretch",
+   "name": "Standing Quad Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "wall"
+   ],
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Hold a wall for balance.",
+    "Bend one knee and hold the ankle behind you.",
+    "Keep the knees close together.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Tuck the pelvis slightly."
+   ],
+   "commonMistakes": [
+    "Arching the lower back."
+   ],
+   "modifications": [
+    "Use a strap around the ankle."
+   ],
+   "safety": "Hold support if balance is shaky.",
+   "breath": "Breathe evenly."
+  },
+  {
+   "id": "calf_stretch_wall",
+   "name": "Wall Calf Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "wall"
+   ],
+   "primaryMuscles": [
+    "calves"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Face a wall with hands on it.",
+    "Step one leg back.",
+    "Press the back heel down and lean in.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Back toes face forward."
+   ],
+   "commonMistakes": [
+    "Lifting the back heel."
+   ],
+   "modifications": [
+    "Bend the back knee for the lower calf."
+   ],
+   "safety": "Lean gently.",
+   "breath": "Exhale to lean in a little more."
+  },
+  {
+   "id": "ankle_circles",
+   "name": "Ankle Circles",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "calves"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Sit or stand with one foot lifted.",
+    "Draw slow circles with the foot.",
+    "Switch direction, then switch feet."
+   ],
+   "cues": [
+    "Move from the ankle, not the knee."
+   ],
+   "commonMistakes": [
+    "Rushing the circles."
+   ],
+   "modifications": [
+    "Do it seated."
+   ],
+   "safety": "Hold a support if standing.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "knee_to_wall",
+   "name": "Knee-to-Wall Ankle Mobility",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "wall"
+   ],
+   "primaryMuscles": [
+    "calves"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Face a wall in a short split stance.",
+    "Drive the front knee toward the wall.",
+    "Keep the heel down.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Knee tracks over the middle toes."
+   ],
+   "commonMistakes": [
+    "Lifting the heel."
+   ],
+   "modifications": [
+    "Move the foot closer to the wall."
+   ],
+   "safety": "Stay in a comfortable range.",
+   "breath": "Breathe steadily."
+  },
+  {
+   "id": "thread_the_needle",
+   "name": "Thread the Needle",
+   "sanskrit": "Parsva Balasana",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "upper_back",
+    "shoulders"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Start on hands and knees.",
+    "Slide the right arm under the left.",
+    "Rest the right shoulder and ear down.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Hips over knees."
+   ],
+   "commonMistakes": [
+    "Putting weight on the neck."
+   ],
+   "modifications": [
+    "Pillow under the head."
+   ],
+   "safety": "Keep neck relaxed.",
+   "breath": "Breathe into the upper back."
+  },
+  {
+   "id": "open_book",
+   "name": "Open Book",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "upper_back"
+   ],
+   "secondaryMuscles": [
+    "chest",
+    "obliques"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Lie on your side, knees bent and stacked.",
+    "Arms straight in front.",
+    "Open the top arm across to the other side.",
+    "Return, then switch."
+   ],
+   "cues": [
+    "Knees stay together.",
+    "Follow the hand with the eyes."
+   ],
+   "commonMistakes": [
+    "Knees lifting apart."
+   ],
+   "modifications": [
+    "Pillow under the head."
+   ],
+   "safety": "Open only as far as comfortable.",
+   "breath": "Exhale as you open."
+  },
+  {
+   "id": "seated_thoracic_extension",
+   "name": "Chair Upper Back Extension",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "chair"
+   ],
+   "primaryMuscles": [
+    "upper_back"
+   ],
+   "secondaryMuscles": [
+    "chest"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Sit tall, hands behind the head.",
+    "Lean the upper back over the chair back.",
+    "Lift the chest gently, then return."
+   ],
+   "cues": [
+    "Keep the ribs down."
+   ],
+   "commonMistakes": [
+    "Arching from the lower back."
+   ],
+   "modifications": [
+    "Hands crossed on chest."
+   ],
+   "safety": "Move gently.",
+   "breath": "Inhale to lift; exhale to return."
+  },
+  {
+   "id": "neck_rotation",
+   "name": "Neck Rotation",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "chair"
+   ],
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Sit tall, look ahead.",
+    "Turn your head toward one shoulder.",
+    "Hold briefly, then turn the other way."
+   ],
+   "cues": [
+    "Chin level."
+   ],
+   "commonMistakes": [
+    "Jerking the head."
+   ],
+   "modifications": [
+    "Smaller range."
+   ],
+   "safety": "Move slowly and stay pain-free.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "neck_side_stretch",
+   "name": "Neck Side Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "chair"
+   ],
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "Sit tall.",
+    "Tilt the ear toward the shoulder.",
+    "Let the opposite shoulder drop.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Shoulders level."
+   ],
+   "commonMistakes": [
+    "Pulling the head down."
+   ],
+   "modifications": [
+    "Smaller tilt."
+   ],
+   "safety": "Never pull hard on the head.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "shoulder_rolls",
+   "name": "Shoulder Rolls",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand or sit tall.",
+    "Roll the shoulders up, back and down.",
+    "Reverse direction halfway."
+   ],
+   "cues": [
+    "Make big slow circles."
+   ],
+   "commonMistakes": [
+    "Rushing."
+   ],
+   "modifications": [
+    "Seated."
+   ],
+   "safety": "Keep it pain-free.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "cross_body_shoulder",
+   "name": "Cross-Body Shoulder Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Bring one arm across the chest.",
+    "Hold it with the other arm.",
+    "Keep the shoulder down.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Shoulder down."
+   ],
+   "commonMistakes": [
+    "Shrugging."
+   ],
+   "modifications": [
+    "Hold above the elbow."
+   ],
+   "safety": "Ease off if the shoulder pinches.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "doorway_chest_stretch",
+   "name": "Doorway Chest Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "wall"
+   ],
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Stand by a doorway or wall.",
+    "Place forearm on it at shoulder height.",
+    "Turn the body away gently.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Elbow at shoulder height."
+   ],
+   "commonMistakes": [
+    "Leaning too hard."
+   ],
+   "modifications": [
+    "Lower the arm."
+   ],
+   "safety": "Stop if you feel tingling in the arm.",
+   "breath": "Breathe into the chest."
+  },
+  {
+   "id": "band_pull_apart",
+   "name": "Band Pull-Apart",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "band"
+   ],
+   "primaryMuscles": [
+    "upper_back",
+    "shoulders"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Hold a band at shoulder height.",
+    "Pull it apart toward the chest.",
+    "Return slowly and repeat."
+   ],
+   "cues": [
+    "Squeeze shoulder blades."
+   ],
+   "commonMistakes": [
+    "Shrugging."
+   ],
+   "modifications": [
+    "Use a lighter band."
+   ],
+   "safety": "Use a band in good condition.",
+   "breath": "Exhale as you pull."
+  },
+  {
+   "id": "wall_slides",
+   "name": "Wall Slides",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "wall"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "upper_back"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with your back to a wall.",
+    "Arms in a goalpost shape against it.",
+    "Slide arms up and down slowly."
+   ],
+   "cues": [
+    "Ribs down."
+   ],
+   "commonMistakes": [
+    "Arching the lower back."
+   ],
+   "modifications": [
+    "Smaller range."
+   ],
+   "safety": "Stay in a pain-free range.",
+   "breath": "Inhale up; exhale down."
+  },
+  {
+   "id": "figure_four",
+   "name": "Figure-Four Stretch",
+   "sanskrit": "Sucirandhrasana",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Lie on your back, knees bent.",
+    "Cross the right ankle over the left thigh.",
+    "Pull the left thigh toward you.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Flex the crossed foot."
+   ],
+   "commonMistakes": [
+    "Lifting the head."
+   ],
+   "modifications": [
+    "Keep the bottom foot on the floor."
+   ],
+   "safety": "Ease off if the crossed knee hurts.",
+   "breath": "Breathe into the outer hip."
+  },
+  {
+   "id": "frog_stretch",
+   "name": "Frog Stretch",
+   "sanskrit": "Mandukasana",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "adductors"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Start on hands and knees.",
+    "Widen the knees out to the sides.",
+    "Ankles in line with the knees.",
+    "Rock the hips gently back."
+   ],
+   "cues": [
+    "Spine neutral."
+   ],
+   "commonMistakes": [
+    "Going too wide too fast."
+   ],
+   "modifications": [
+    "Pads under the knees.",
+    "Smaller width."
+   ],
+   "safety": "Pad the knees.",
+   "breath": "Breathe slowly."
+  },
+  {
+   "id": "hip_circles",
+   "name": "Standing Hip Circles",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "hip_flexors",
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with hands on hips.",
+    "Draw slow circles with the hips.",
+    "Switch direction halfway."
+   ],
+   "cues": [
+    "Keep knees soft."
+   ],
+   "commonMistakes": [
+    "Rushing."
+   ],
+   "modifications": [
+    "Smaller circles."
+   ],
+   "safety": "Hold a chair if needed.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "leg_swings",
+   "name": "Leg Swings",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "wall"
+   ],
+   "primaryMuscles": [
+    "hip_flexors",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "adductors"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Hold a wall.",
+    "Swing one leg forward and back.",
+    "Then swing it side to side.",
+    "Switch legs."
+   ],
+   "cues": [
+    "Control the swing."
+   ],
+   "commonMistakes": [
+    "Swinging wildly."
+   ],
+   "modifications": [
+    "Smaller swings."
+   ],
+   "safety": "Use support for balance.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "chair_spinal_twist",
+   "name": "Chair Spinal Twist",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "chair"
+   ],
+   "primaryMuscles": [
+    "obliques"
+   ],
+   "secondaryMuscles": [
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Sit tall on a chair.",
+    "Turn the torso toward one side.",
+    "Hold the chair back gently.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Lengthen before twisting."
+   ],
+   "commonMistakes": [
+    "Pulling hard with the arms."
+   ],
+   "modifications": [
+    "Smaller twist."
+   ],
+   "safety": "Twist gently.",
+   "breath": "Inhale tall, exhale twist."
+  },
+  {
+   "id": "standing_side_bend",
+   "name": "Standing Side Bend",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "obliques"
+   ],
+   "secondaryMuscles": [
+    "lats"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "Stand with feet hip-width.",
+    "Reach one arm overhead.",
+    "Bend gently to the other side.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Hips stay centered."
+   ],
+   "commonMistakes": [
+    "Leaning forward."
+   ],
+   "modifications": [
+    "Hand on hip."
+   ],
+   "safety": "Move only as far as is comfortable.",
+   "breath": "Breathe into the stretched side."
+  },
+  {
+   "id": "overhead_triceps",
+   "name": "Overhead Triceps Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "lats",
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "Reach one arm overhead.",
+    "Bend the elbow, hand behind the head.",
+    "Gently press the elbow with the other hand.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Head stays upright."
+   ],
+   "commonMistakes": [
+    "Pushing the head forward."
+   ],
+   "modifications": [
+    "Use a strap."
+   ],
+   "safety": "Ease off if the shoulder pinches.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "wrist_stretch",
+   "name": "Wrist Flexor Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": true,
+   "steps": [
+    "Extend one arm, palm up.",
+    "Gently pull the fingers back.",
+    "Hold, then switch."
+   ],
+   "cues": [
+    "Elbow straight."
+   ],
+   "commonMistakes": [
+    "Pulling too hard."
+   ],
+   "modifications": [
+    "Bend the elbow."
+   ],
+   "safety": "Keep it gentle.",
+   "breath": "Breathe naturally."
+  },
+  {
+   "id": "pelvic_tilts",
+   "name": "Pelvic Tilts",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core",
+    "lower_back"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Lie on your back, knees bent.",
+    "Flatten the lower back toward the floor.",
+    "Release and arch slightly.",
+    "Repeat slowly."
+   ],
+   "cues": [
+    "Small movement."
+   ],
+   "commonMistakes": [
+    "Lifting the hips off the floor."
+   ],
+   "modifications": [
+    "Do it standing against a wall."
+   ],
+   "safety": "Keep it pain-free.",
+   "breath": "Exhale to flatten; inhale to release."
+  },
+  {
+   "id": "butterfly_stretch",
+   "name": "Seated Butterfly",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "adductors"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Sit and bring soles together.",
+    "Hold the feet.",
+    "Gently lean forward with a tall spine."
+   ],
+   "cues": [
+    "Tall spine."
+   ],
+   "commonMistakes": [
+    "Bouncing the knees."
+   ],
+   "modifications": [
+    "Sit on a blanket."
+   ],
+   "safety": "Do not bounce.",
+   "breath": "Breathe slowly into the hips."
+  },
+  {
+   "id": "scapular_cat",
+   "name": "Quadruped Shoulder Circles",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "upper_back"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Start on hands and knees.",
+    "Let the chest sink between the shoulder blades.",
+    "Push the floor away to round the upper back.",
+    "Repeat slowly."
+   ],
+   "cues": [
+    "Arms stay straight."
+   ],
+   "commonMistakes": [
+    "Bending the elbows."
+   ],
+   "modifications": [
+    "On forearms against a wall."
+   ],
+   "safety": "Stay in a pain-free range.",
+   "breath": "Breathe naturally."
+  }
+ ],
+ "programs": [
+  {
+   "id": "morning_flow_10",
+   "name": "10-Minute Morning Flow",
+   "level": "beginner",
+   "goal": "flexibility",
+   "daysPerWeek": 5,
+   "weeks": 4,
+   "summary": "A short wake-up flow using sun salutation parts to loosen the whole body.",
+   "progression": "Weeks 1-2 as written; weeks 3-4 add 5 seconds to each hold.",
+   "days": [
+    {
+     "name": "Morning flow",
+     "items": [
+      {
+       "exerciseId": "mountain_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cat_cow",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "standing_forward_fold",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "halfway_lift",
+       "holdSec": 10,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "plank_pose",
+       "holdSec": 15,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "knees_chest_chin",
+       "holdSec": 5,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cobra_pose",
+       "holdSec": 15,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "downward_dog",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "low_lunge",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "warrior_2",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "triangle_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "tree_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "child_pose",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "mountain_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "beginner_yoga_4wk",
+   "name": "Beginner Yoga: 4 Weeks",
+   "level": "beginner",
+   "goal": "flexibility",
+   "daysPerWeek": 3,
+   "weeks": 4,
+   "summary": "Three gentle sessions a week covering standing, floor and resting poses.",
+   "progression": "Add 5-10 seconds per hold each week; in week 4 repeat the standing poses twice.",
+   "days": [
+    {
+     "name": "Standing foundations",
+     "items": [
+      {
+       "exerciseId": "mountain_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "chair_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "warrior_1",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "warrior_2",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "triangle_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "goddess_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "tree_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "child_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Floor and spine",
+     "items": [
+      {
+       "exerciseId": "cat_cow",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "downward_dog",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cobra_pose",
+       "holdSec": 15,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "sphinx_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "bridge_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "supine_twist",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "happy_baby",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "holdSec": 120,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Seated and stretch",
+     "items": [
+      {
+       "exerciseId": "easy_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "staff_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "seated_forward_fold",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "head_to_knee",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "bound_angle",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "seated_twist",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "legs_up_wall",
+       "holdSec": 120,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "holdSec": 120,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "desk_mobility",
+   "name": "Desk-Worker Mobility",
+   "level": "beginner",
+   "goal": "mobility",
+   "daysPerWeek": 5,
+   "weeks": 4,
+   "summary": "A chair-friendly break routine for the neck, shoulders, upper back and hips.",
+   "progression": "Start with one round; from week 3 do two rounds.",
+   "days": [
+    {
+     "name": "Desk break",
+     "items": [
+      {
+       "exerciseId": "neck_rotation",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "neck_side_stretch",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "shoulder_rolls",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "seated_thoracic_extension",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "chair_spinal_twist",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cross_body_shoulder",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "wrist_stretch",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "doorway_chest_stretch",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "standing_quad_stretch",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Upper back reset",
+     "items": [
+      {
+       "exerciseId": "wall_slides",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "band_pull_apart",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cat_cow",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "thread_the_needle",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "open_book",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "kneeling_hip_flexor",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "child_pose",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "post_run_stretch",
+   "name": "Post-Run Stretch",
+   "level": "beginner",
+   "goal": "flexibility",
+   "daysPerWeek": 3,
+   "weeks": 4,
+   "summary": "A cool-down for after a run, focused on calves, hamstrings, quads and hips.",
+   "progression": "Increase holds from 30 to 45 seconds by week 4.",
+   "days": [
+    {
+     "name": "Cool-down",
+     "items": [
+      {
+       "exerciseId": "calf_stretch_wall",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "standing_quad_stretch",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "kneeling_hip_flexor",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "supine_hamstring_strap",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "figure_four",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "supine_twist",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "knees_to_chest",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hips_lower_back",
+   "name": "Hips and Lower Back",
+   "level": "beginner",
+   "goal": "mobility",
+   "daysPerWeek": 3,
+   "weeks": 4,
+   "summary": "Gentle hip openers and spine moves for stiff hips and lower back.",
+   "progression": "Weeks 1-2 day A only; weeks 3-4 alternate A and B.",
+   "days": [
+    {
+     "name": "Day A: gentle release",
+     "items": [
+      {
+       "exerciseId": "pelvic_tilts",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cat_cow",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "knees_to_chest",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "figure_four",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "supine_twist",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "bridge_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "child_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Day B: hip opening",
+     "items": [
+      {
+       "exerciseId": "hip_circles",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "hip_90_90",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "kneeling_hip_flexor",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "low_lunge",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "garland_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "butterfly_stretch",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "happy_baby",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bedtime_wind_down",
+   "name": "Bedtime Wind-Down",
+   "level": "beginner",
+   "goal": "relaxation",
+   "daysPerWeek": 7,
+   "weeks": 2,
+   "summary": "Slow floor poses with long holds and easy breathing before sleep.",
+   "progression": "Lengthen the final rest by 30 seconds each week.",
+   "days": [
+    {
+     "name": "Wind-down",
+     "items": [
+      {
+       "exerciseId": "easy_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "child_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "puppy_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "seated_forward_fold",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "supine_twist",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "fish_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "legs_up_wall",
+       "holdSec": 180,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "holdSec": 180,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "balance_builder",
+   "name": "Balance Builder",
+   "level": "beginner",
+   "goal": "balance",
+   "daysPerWeek": 3,
+   "weeks": 4,
+   "summary": "Standing and one-leg poses to build steadiness step by step.",
+   "progression": "Weeks 1-2 day A; weeks 3-4 move to day B, using a wall as needed.",
+   "days": [
+    {
+     "name": "Day A: steady base",
+     "items": [
+      {
+       "exerciseId": "mountain_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "ankle_circles",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "chair_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "tree_pose",
+       "holdSec": 20,
+       "sets": 2,
+       "restSec": 10
+      },
+      {
+       "exerciseId": "warrior_3_chair",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "high_lunge",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Day B: one-leg work",
+     "items": [
+      {
+       "exerciseId": "mountain_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "tree_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "eagle_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "warrior_3",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "half_moon",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "dancer_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "child_pose",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "full_body_mobility",
+   "name": "Full-Body Mobility",
+   "level": "intermediate",
+   "goal": "mobility",
+   "daysPerWeek": 3,
+   "weeks": 4,
+   "summary": "A joint-by-joint routine for ankles, hips, spine and shoulders.",
+   "progression": "Add a second round from week 3.",
+   "days": [
+    {
+     "name": "Mobility circuit",
+     "items": [
+      {
+       "exerciseId": "knee_to_wall",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "leg_swings",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "worlds_greatest_stretch",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "hip_90_90",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "frog_stretch",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cat_cow",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "open_book",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "scapular_cat",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "wall_slides",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "overhead_triceps",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "standing_side_bend",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": {
+  "sources": [
+   "https://www.nhs.uk/live-well/exercise/flexibility-exercises/",
+   "https://yogainternational.com/article/view/the-five-most-common-alignment-mistakes-in-warrior-ii",
+   "https://yogainternational.com/article/view/7-common-misconceptions-about-down-dog/",
+   "https://health.clevelandclinic.org/90-90-stretch/"
+  ],
+  "conventions": {
+   "holdSec": "For exercises with sides=true, holdSec is per side.",
+   "dynamicMoves": "Moves like cat_cow, ankle_circles, shoulder_rolls and leg_swings repeat slowly for the whole holdSec.",
+   "cameraSides": "Camera targets assume the right leg is the front or lifted leg; mirror left/right for the other side. Side-view targets use the side nearest the camera.",
+   "text": "All text written in original wording; no copied passages."
+  },
+  "cameraTargets": {
+   "mountain_pose": {
+    "view": "front",
+    "joints": [
+     {
+      "angle": "left_knee",
+      "target": 175,
+      "tolerance": 10,
+      "cueIfLow": "Straighten your left leg.",
+      "cueIfHigh": "Soften your left knee slightly."
+     },
+     {
+      "angle": "right_knee",
+      "target": 175,
+      "tolerance": 10,
+      "cueIfLow": "Straighten your right leg.",
+      "cueIfHigh": "Soften your right knee slightly."
+     },
+     {
+      "angle": "left_hip",
+      "target": 175,
+      "tolerance": 10,
+      "cueIfLow": "Stand tall; bring your hips under you.",
+      "cueIfHigh": "Stand tall; bring your hips under you."
+     },
+     {
+      "angle": "right_hip",
+      "target": 175,
+      "tolerance": 10,
+      "cueIfLow": "Stand tall; bring your hips under you.",
+      "cueIfHigh": "Stand tall; bring your hips under you."
+     },
+     {
+      "angle": "torso_lean",
+      "target": 0,
+      "tolerance": 8,
+      "cueIfLow": "Stand upright.",
+      "cueIfHigh": "Lift your chest and stand upright."
+     }
+    ]
+   },
+   "tree_pose": {
+    "view": "front",
+    "joints": [
+     {
+      "angle": "left_knee",
+      "target": 175,
+      "tolerance": 10,
+      "cueIfLow": "Straighten your standing leg.",
+      "cueIfHigh": "Soften your standing knee slightly."
+     },
+     {
+      "angle": "right_knee",
+      "target": 60,
+      "tolerance": 35,
+      "cueIfLow": "Lower your foot a little on the leg.",
+      "cueIfHigh": "Bend your lifted knee more and bring the foot higher."
+     },
+     {
+      "angle": "right_hip",
+      "target": 135,
+      "tolerance": 25,
+      "cueIfLow": "Let the lifted knee drop a bit lower.",
+      "cueIfHigh": "Open the lifted knee out to the side."
+     },
+     {
+      "angle": "torso_lean",
+      "target": 0,
+      "tolerance": 10,
+      "cueIfLow": "Stand upright.",
+      "cueIfHigh": "Bring your upper body back to center."
+     }
+    ]
+   },
+   "warrior_2": {
+    "view": "front",
+    "joints": [
+     {
+      "angle": "right_knee",
+      "target": 100,
+      "tolerance": 20,
+      "cueIfLow": "Ease up; your front knee is bending too far.",
+      "cueIfHigh": "Bend your front knee more."
+     },
+     {
+      "angle": "left_knee",
+      "target": 175,
+      "tolerance": 10,
+      "cueIfLow": "Straighten your back leg.",
+      "cueIfHigh": "Soften your back knee slightly."
+     },
+     {
+      "angle": "left_shoulder",
+      "target": 90,
+      "tolerance": 15,
+      "cueIfLow": "Raise your left arm to shoulder height.",
+      "cueIfHigh": "Lower your left arm to shoulder height."
+     },
+     {
+      "angle": "right_shoulder",
+      "target": 90,
+      "tolerance": 15,
+      "cueIfLow": "Raise your right arm to shoulder height.",
+      "cueIfHigh": "Lower your right arm to shoulder height."
+     },
+     {
+      "angle": "left_elbow",
+      "target": 170,
+      "tolerance": 15,
+      "cueIfLow": "Straighten your left arm.",
+      "cueIfHigh": "Straighten your left arm."
+     },
+     {
+      "angle": "right_elbow",
+      "target": 170,
+      "tolerance": 15,
+      "cueIfLow": "Straighten your right arm.",
+      "cueIfHigh": "Straighten your right arm."
+     },
+     {
+      "angle": "torso_lean",
+      "target": 0,
+      "tolerance": 10,
+      "cueIfLow": "Keep your upper body upright.",
+      "cueIfHigh": "Center your upper body between your legs."
+     }
+    ]
+   },
+   "chair_pose": {
+    "view": "side",
+    "joints": [
+     {
+      "angle": "left_knee",
+      "target": 115,
+      "tolerance": 20,
+      "cueIfLow": "Rise up a little; knees are too bent.",
+      "cueIfHigh": "Bend your knees more."
+     },
+     {
+      "angle": "left_hip",
+      "target": 105,
+      "tolerance": 20,
+      "cueIfLow": "Lift your chest a little.",
+      "cueIfHigh": "Send your hips further back."
+     },
+     {
+      "angle": "torso_lean",
+      "target": 35,
+      "tolerance": 15,
+      "cueIfLow": "Lean forward a little from the hips.",
+      "cueIfHigh": "Lift your chest more upright."
+     },
+     {
+      "angle": "left_shoulder",
+      "target": 160,
+      "tolerance": 25,
+      "cueIfLow": "Reach your arms higher.",
+      "cueIfHigh": "Bring your arms beside your ears."
+     },
+     {
+      "angle": "left_elbow",
+      "target": 170,
+      "tolerance": 15,
+      "cueIfLow": "Straighten your arms.",
+      "cueIfHigh": "Straighten your arms."
+     }
+    ]
+   },
+   "downward_dog": {
+    "view": "side",
+    "joints": [
+     {
+      "angle": "left_knee",
+      "target": 165,
+      "tolerance": 20,
+      "cueIfLow": "Straighten your legs a little more.",
+      "cueIfHigh": "Soften your knees a little."
+     },
+     {
+      "angle": "left_hip",
+      "target": 75,
+      "tolerance": 20,
+      "cueIfLow": "Walk your feet back a little.",
+      "cueIfHigh": "Lift your hips higher."
+     },
+     {
+      "angle": "left_shoulder",
+      "target": 160,
+      "tolerance": 20,
+      "cueIfLow": "Push the floor away and reach your chest toward your legs.",
+      "cueIfHigh": "Ease off; let your shoulders relax."
+     },
+     {
+      "angle": "left_elbow",
+      "target": 170,
+      "tolerance": 12,
+      "cueIfLow": "Straighten your arms.",
+      "cueIfHigh": "Keep a tiny bend in the elbows."
+     }
+    ]
+   },
+   "cobra_pose": {
+    "view": "side",
+    "joints": [
+     {
+      "angle": "left_elbow",
+      "target": 140,
+      "tolerance": 30,
+      "cueIfLow": "Lift your chest a little higher.",
+      "cueIfHigh": "Bend your elbows more and lower slightly."
+     },
+     {
+      "angle": "left_hip",
+      "target": 155,
+      "tolerance": 15,
+      "cueIfLow": "Lift your chest a bit more.",
+      "cueIfHigh": "Lower a little; ease the lower back."
+     },
+     {
+      "angle": "left_knee",
+      "target": 175,
+      "tolerance": 10,
+      "cueIfLow": "Stretch your legs straight along the mat.",
+      "cueIfHigh": "Stretch your legs straight along the mat."
+     },
+     {
+      "angle": "left_shoulder",
+      "target": 30,
+      "tolerance": 20,
+      "cueIfLow": "Bring your hands a little further forward.",
+      "cueIfHigh": "Draw your elbows back by your ribs."
+     }
+    ]
+   },
+   "triangle_pose": {
+    "view": "front",
+    "joints": [
+     {
+      "angle": "left_knee",
+      "target": 172,
+      "tolerance": 10,
+      "cueIfLow": "Straighten your back leg.",
+      "cueIfHigh": "Soften your back knee slightly."
+     },
+     {
+      "angle": "right_knee",
+      "target": 170,
+      "tolerance": 12,
+      "cueIfLow": "Straighten your front leg.",
+      "cueIfHigh": "Soften your front knee slightly."
+     },
+     {
+      "angle": "torso_lean",
+      "target": 65,
+      "tolerance": 20,
+      "cueIfLow": "Tilt your upper body further over the front leg.",
+      "cueIfHigh": "Rise up a little and lengthen your side."
+     },
+     {
+      "angle": "left_shoulder",
+      "target": 90,
+      "tolerance": 20,
+      "cueIfLow": "Reach your top arm further up.",
+      "cueIfHigh": "Line your top arm up with your shoulders."
+     },
+     {
+      "angle": "right_shoulder",
+      "target": 90,
+      "tolerance": 20,
+      "cueIfLow": "Reach your lower arm toward your leg.",
+      "cueIfHigh": "Line your lower arm up with your shoulders."
+     },
+     {
+      "angle": "left_elbow",
+      "target": 170,
+      "tolerance": 15,
+      "cueIfLow": "Straighten your top arm.",
+      "cueIfHigh": "Straighten your top arm."
+     }
+    ]
+   },
+   "goddess_pose": {
+    "view": "front",
+    "joints": [
+     {
+      "angle": "left_knee",
+      "target": 105,
+      "tolerance": 20,
+      "cueIfLow": "Rise up a little.",
+      "cueIfHigh": "Bend your knees more."
+     },
+     {
+      "angle": "right_knee",
+      "target": 105,
+      "tolerance": 20,
+      "cueIfLow": "Rise up a little.",
+      "cueIfHigh": "Bend your knees more."
+     },
+     {
+      "angle": "left_hip",
+      "target": 115,
+      "tolerance": 20,
+      "cueIfLow": "Rise up a little.",
+      "cueIfHigh": "Sink your hips lower."
+     },
+     {
+      "angle": "right_hip",
+      "target": 115,
+      "tolerance": 20,
+      "cueIfLow": "Rise up a little.",
+      "cueIfHigh": "Sink your hips lower."
+     },
+     {
+      "angle": "left_elbow",
+      "target": 90,
+      "tolerance": 20,
+      "cueIfLow": "Open your left elbow a little.",
+      "cueIfHigh": "Bend your left elbow to a right angle."
+     },
+     {
+      "angle": "right_elbow",
+      "target": 90,
+      "tolerance": 20,
+      "cueIfLow": "Open your right elbow a little.",
+      "cueIfHigh": "Bend your right elbow to a right angle."
+     },
+     {
+      "angle": "torso_lean",
+      "target": 0,
+      "tolerance": 10,
+      "cueIfLow": "Keep your upper body upright.",
+      "cueIfHigh": "Lift your chest upright."
+     }
+    ]
+   }
+  }
+ }
+}

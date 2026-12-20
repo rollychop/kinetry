@@ -4,7 +4,6 @@ import app.klabs.kinetry.core.coach.Coaches
 import app.klabs.kinetry.core.coach.PoseHoldCoach
 import app.klabs.kinetry.core.pose.JointId
 import app.klabs.kinetry.core.testing.TestContent
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -56,7 +55,6 @@ class ContentIntegrityTest {
         for (p in repo.programs) assertEquals(p.days.size, p.days.map { it.name.lowercase() }.toSet().size, p.id)
     }
 
-    @Ignore("BUG: two pairs of exercises share a display name: 'Side plank' (side_plank) / 'Side Plank' (side_plank_pose) and 'Band pull-apart' / 'Band Pull-Apart' (band_pull_apart_flow)")
     @Test
     fun exerciseNamesAreUnique() {
         val dup = repo.exercises.groupBy { it.name.lowercase() }.filterValues { it.size > 1 }.mapValues { (_, v) -> v.map { it.id } }

@@ -1,0 +1,3504 @@
+{
+ "exercises": [
+  {
+   "id": "squat",
+   "name": "Bodyweight squat",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "core",
+    "adductors"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand with feet about shoulder-width apart, toes turned out slightly.",
+    "Reach arms forward for balance and brace your stomach.",
+    "Push hips back and bend knees to lower as if sitting on a low chair.",
+    "Go down until thighs are about level with the floor, or as low as feels controlled.",
+    "Drive through the whole foot to stand back up tall."
+   ],
+   "cues": [
+    "Knees track over your toes",
+    "Chest up, back neutral",
+    "Weight spread across the whole foot"
+   ],
+   "commonMistakes": [
+    "Knees caving inward",
+    "Heels lifting off the floor",
+    "Rounding the lower back at the bottom"
+   ],
+   "safety": "Only squat as deep as you can while keeping heels down and back neutral.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "back_squat",
+   "name": "Barbell back squat",
+   "category": "strength",
+   "equipment": [
+    "barbell"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "lower_back",
+    "core",
+    "adductors"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Set the bar in a rack at mid-chest height with safety bars just below your lowest point.",
+    "Step under and rest the bar across your upper back, not your neck.",
+    "Lift the bar out, take two short steps back, feet about shoulder-width.",
+    "Breathe in, brace, then sit hips back and down between your heels.",
+    "Descend until hip crease is level with or just below the knee.",
+    "Drive up, keeping chest and hips rising together."
+   ],
+   "cues": [
+    "Squeeze the bar and pull elbows down",
+    "Knees follow toes",
+    "Brace like bracing for a push"
+   ],
+   "commonMistakes": [
+    "Hips shooting up before the chest",
+    "Bar resting on the neck",
+    "Cutting depth as weight climbs"
+   ],
+   "safety": "Always set safety bars or pins, and learn bailing out with an empty bar first.",
+   "bodyweightAlternative": "squat"
+  },
+  {
+   "id": "front_squat",
+   "name": "Barbell front squat",
+   "category": "strength",
+   "equipment": [
+    "barbell"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "upper_back",
+    "adductors"
+   ],
+   "level": "advanced",
+   "type": "reps",
+   "steps": [
+    "Set the bar at shoulder height in a rack with safety bars set.",
+    "Rest the bar on the front of your shoulders, fingertips under the bar, elbows high.",
+    "Unrack, step back, feet shoulder-width.",
+    "Keep elbows up and torso upright as you squat down.",
+    "Stand up by pushing the floor away, keeping elbows high."
+   ],
+   "cues": [
+    "Elbows point forward",
+    "Stay tall through the torso",
+    "Sit straight down"
+   ],
+   "commonMistakes": [
+    "Elbows dropping so the bar rolls forward",
+    "Leaning forward too much",
+    "Gripping too tightly with wrists bent hard"
+   ],
+   "safety": "Use safety bars; if wrists are stiff, use a lighter load or a cross-arm grip.",
+   "bodyweightAlternative": "squat"
+  },
+  {
+   "id": "goblet_squat",
+   "name": "Goblet squat",
+   "category": "strength",
+   "equipment": [
+    "dumbbell",
+    "kettlebell"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "upper_back",
+    "adductors"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Hold one dumbbell or kettlebell vertically against your chest.",
+    "Stand with feet slightly wider than hips, toes turned out a little.",
+    "Sit down between your heels, keeping the weight close to your chest.",
+    "Let elbows travel inside the knees at the bottom.",
+    "Stand back up, squeezing glutes at the top."
+   ],
+   "cues": [
+    "Weight hugged to the chest",
+    "Elbows inside knees",
+    "Tall chest"
+   ],
+   "commonMistakes": [
+    "Letting the weight drift away from the body",
+    "Knees collapsing inward",
+    "Rising onto toes"
+   ],
+   "safety": "Pick a weight you can hold comfortably for the whole set.",
+   "bodyweightAlternative": "squat"
+  },
+  {
+   "id": "split_squat",
+   "name": "Split squat",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "adductors",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Take a long stride stance, back heel lifted.",
+    "Keep your torso upright and hands on hips.",
+    "Lower straight down until the back knee nearly touches the floor.",
+    "Push through the front foot to rise.",
+    "Finish all reps, then switch legs."
+   ],
+   "cues": [
+    "Move straight down, not forward",
+    "Front knee over mid-foot",
+    "Hips square"
+   ],
+   "commonMistakes": [
+    "Stance too narrow, like walking on a tightrope",
+    "Slamming the back knee down",
+    "Leaning far forward"
+   ],
+   "safety": "Hold a wall or chair for balance if needed.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "bulgarian_split_squat",
+   "name": "Bulgarian split squat",
+   "category": "strength",
+   "equipment": [
+    "dumbbell",
+    "bench"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "adductors",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Stand a stride in front of a bench and rest the top of your back foot on it.",
+    "Hold dumbbells at your sides if using weight.",
+    "Lower until your front thigh is about parallel to the floor.",
+    "Drive through the front heel and mid-foot to stand.",
+    "Complete the set, then switch legs."
+   ],
+   "cues": [
+    "Most weight on the front leg",
+    "Slight forward lean is fine",
+    "Control the way down"
+   ],
+   "commonMistakes": [
+    "Front foot too close to the bench",
+    "Pushing off the back foot",
+    "Wobbly front knee"
+   ],
+   "safety": "Start without weight until balance feels steady.",
+   "bodyweightAlternative": "split_squat"
+  },
+  {
+   "id": "lunge",
+   "name": "Forward lunge",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "adductors",
+    "calves",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand tall with feet hip-width apart.",
+    "Step forward with one leg, landing heel first.",
+    "Lower both knees until the back knee hovers above the floor.",
+    "Push firmly off the front foot to return to standing.",
+    "Alternate legs or finish one side first."
+   ],
+   "cues": [
+    "Big enough step for two right angles",
+    "Torso upright",
+    "Front knee in line with toes"
+   ],
+   "commonMistakes": [
+    "Short step so the front heel lifts",
+    "Front knee caving inward",
+    "Pushing back with a rounded back"
+   ],
+   "safety": "Shorten the range or hold a support if your knees or balance feel unsteady.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "reverse_lunge",
+   "name": "Reverse lunge",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "adductors",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand tall with feet hip-width apart.",
+    "Step one foot backward and land on the ball of that foot.",
+    "Bend both knees until the back knee is just off the floor.",
+    "Push through the front foot to bring the back leg forward.",
+    "Alternate sides."
+   ],
+   "cues": [
+    "Weight stays on the front heel",
+    "Soft, quiet back knee",
+    "Ribs stacked over hips"
+   ],
+   "commonMistakes": [
+    "Stepping back too short",
+    "Twisting the hips",
+    "Dropping onto the back knee"
+   ],
+   "safety": "Often easier on the knees than a forward lunge; use a support if needed.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "walking_lunge",
+   "name": "Walking lunge",
+   "category": "strength",
+   "equipment": [
+    "none",
+    "dumbbell"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "adductors",
+    "calves",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Stand tall, holding dumbbells at your sides if using them.",
+    "Step forward into a lunge, lowering the back knee close to the floor.",
+    "Push through the front foot and bring the back leg through into the next step.",
+    "Keep moving forward, alternating legs.",
+    "Count each step as one rep."
+   ],
+   "cues": [
+    "Smooth, steady steps",
+    "Eyes forward",
+    "Keep the torso tall"
+   ],
+   "commonMistakes": [
+    "Rushing and losing balance",
+    "Steps getting shorter as you tire",
+    "Knees banging the floor"
+   ],
+   "safety": "Make sure the path ahead is clear and the floor is not slippery.",
+   "bodyweightAlternative": "lunge"
+  },
+  {
+   "id": "step_up",
+   "name": "Step-up",
+   "category": "strength",
+   "equipment": [
+    "bench",
+    "dumbbell"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "calves",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand facing a sturdy step or bench about knee height or lower.",
+    "Place one whole foot on top.",
+    "Press through that foot to lift yourself up until the leg is straight.",
+    "Step down slowly with the other leg.",
+    "Finish all reps on one side, then switch."
+   ],
+   "cues": [
+    "Let the top leg do the work",
+    "Whole foot on the box",
+    "Lower with control"
+   ],
+   "commonMistakes": [
+    "Pushing off the bottom foot",
+    "Box too high",
+    "Knee drifting inward"
+   ],
+   "safety": "Use a stable surface that will not slide or tip.",
+   "bodyweightAlternative": "split_squat"
+  },
+  {
+   "id": "wall_sit",
+   "name": "Wall sit",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "adductors",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Stand with your back against a wall, feet a step forward.",
+    "Slide down until knees are bent to about a right angle.",
+    "Keep your back flat on the wall and arms relaxed.",
+    "Hold the position for the set time.",
+    "Slide back up to finish."
+   ],
+   "cues": [
+    "Knees above ankles",
+    "Back flat on wall",
+    "Breathe steadily"
+   ],
+   "commonMistakes": [
+    "Feet too close to the wall",
+    "Holding the breath",
+    "Pushing hands on thighs"
+   ],
+   "safety": "Choose a shallower angle if a full right angle is too much.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "calf_raise",
+   "name": "Standing calf raise",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "calves"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand tall with the balls of your feet on a step or flat floor.",
+    "Hold a wall lightly for balance.",
+    "Rise as high as you can onto your toes.",
+    "Pause briefly at the top.",
+    "Lower slowly until heels are at or just below the step."
+   ],
+   "cues": [
+    "Full height at the top",
+    "Slow lowering",
+    "Weight over the big toe"
+   ],
+   "commonMistakes": [
+    "Bouncing quickly",
+    "Rolling onto the outer edge of the feet",
+    "Partial range"
+   ],
+   "safety": "Hold a support if using a step so you cannot slip off.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "hip_hinge",
+   "name": "Hip hinge drill",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand with feet hip-width and knees slightly bent.",
+    "Place hands on the front of your hips.",
+    "Push your hips straight back while your chest tips forward.",
+    "Stop when you feel a stretch in the back of the thighs.",
+    "Squeeze glutes to drive hips forward and stand tall."
+   ],
+   "cues": [
+    "Hips go back, not down",
+    "Long, flat back",
+    "Shins stay nearly vertical"
+   ],
+   "commonMistakes": [
+    "Bending at the waist instead of the hips",
+    "Squatting down",
+    "Looking up and arching the neck"
+   ],
+   "safety": "This is a learning drill; move slowly and stay pain-free.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "bodyweight_good_morning",
+   "name": "Bodyweight good morning",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand with feet hip-width, hands lightly behind your head.",
+    "Soften the knees.",
+    "Hinge forward from the hips until your torso is near parallel or you feel a stretch.",
+    "Keep your back flat throughout.",
+    "Drive hips forward to return upright."
+   ],
+   "cues": [
+    "Elbows wide",
+    "Hips back",
+    "Flat back"
+   ],
+   "commonMistakes": [
+    "Rounding the upper back",
+    "Pulling on the head",
+    "Going lower than your flexibility allows"
+   ],
+   "safety": "Stop the range where your back would start to round.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "deadlift",
+   "name": "Barbell deadlift",
+   "category": "strength",
+   "equipment": [
+    "barbell"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "hamstrings",
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "quads",
+    "upper_back",
+    "forearms",
+    "core",
+    "lats"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Stand with mid-foot under the bar, feet about hip-width.",
+    "Hinge and grip the bar just outside your legs.",
+    "Bend knees until shins touch the bar, chest up, back flat.",
+    "Brace, pull slack out of the bar, then push the floor away.",
+    "Stand tall with hips and knees locked together.",
+    "Lower by hinging back, keeping the bar close."
+   ],
+   "cues": [
+    "Bar stays over mid-foot",
+    "Arms long, lats tight",
+    "Push the floor away"
+   ],
+   "commonMistakes": [
+    "Rounding the back off the floor",
+    "Bar drifting away from the legs",
+    "Leaning back hard at the top"
+   ],
+   "safety": "Learn the hinge with light loads first; stop if your back rounds.",
+   "bodyweightAlternative": "hip_hinge"
+  },
+  {
+   "id": "romanian_deadlift",
+   "name": "Romanian deadlift",
+   "category": "strength",
+   "equipment": [
+    "barbell"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "forearms",
+    "core",
+    "upper_back"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Start standing tall holding the bar at hip height.",
+    "Soften the knees slightly and keep them there.",
+    "Push hips back, sliding the bar down the front of your thighs.",
+    "Lower until you feel a strong hamstring stretch, often just below the knee.",
+    "Drive hips forward to stand back up."
+   ],
+   "cues": [
+    "Bar brushes the legs",
+    "Hips back, chest forward",
+    "Neutral neck"
+   ],
+   "commonMistakes": [
+    "Turning it into a squat",
+    "Rounding the back to reach lower",
+    "Locking knees fully straight"
+   ],
+   "safety": "Depth is set by your hamstring flexibility, not by the floor.",
+   "bodyweightAlternative": "bodyweight_good_morning"
+  },
+  {
+   "id": "dumbbell_romanian_deadlift",
+   "name": "Dumbbell Romanian deadlift",
+   "category": "strength",
+   "equipment": [
+    "dumbbell"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "forearms",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Hold dumbbells in front of your thighs, palms facing you.",
+    "Keep a slight bend in the knees.",
+    "Hinge at the hips, letting the dumbbells slide down your legs.",
+    "Pause when you feel the hamstrings stretch.",
+    "Squeeze glutes to return to standing."
+   ],
+   "cues": [
+    "Dumbbells close to legs",
+    "Back flat",
+    "Push hips back"
+   ],
+   "commonMistakes": [
+    "Letting weights swing forward",
+    "Bending knees too much",
+    "Shrugging shoulders"
+   ],
+   "safety": "Use a load you can control without your back rounding.",
+   "bodyweightAlternative": "bodyweight_good_morning"
+  },
+  {
+   "id": "kettlebell_swing",
+   "name": "Kettlebell swing",
+   "category": "strength",
+   "equipment": [
+    "kettlebell"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "lower_back",
+    "core",
+    "forearms",
+    "shoulders",
+    "cardio"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Stand with feet a bit wider than hips, kettlebell a short step ahead.",
+    "Hinge and grip the handle with both hands.",
+    "Hike it back between your legs like a football snap.",
+    "Snap hips forward to float the bell to chest height.",
+    "Let it fall back, hinge to absorb it, and repeat."
+   ],
+   "cues": [
+    "Hips drive it, arms just guide",
+    "Stand tall and squeeze glutes at the top",
+    "Hinge, not squat"
+   ],
+   "commonMistakes": [
+    "Lifting the bell with the arms",
+    "Squatting instead of hinging",
+    "Leaning back at the top"
+   ],
+   "safety": "Clear the space around you and learn the hip hinge first.",
+   "bodyweightAlternative": "glute_bridge"
+  },
+  {
+   "id": "glute_bridge",
+   "name": "Glute bridge",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "core",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Lie on your back, knees bent, feet flat and hip-width apart.",
+    "Place arms by your sides, palms down.",
+    "Press through your heels and lift hips until body forms a straight line from shoulders to knees.",
+    "Squeeze glutes and pause for a second.",
+    "Lower slowly back to the floor."
+   ],
+   "cues": [
+    "Push through heels",
+    "Ribs down, no arching",
+    "Squeeze at the top"
+   ],
+   "commonMistakes": [
+    "Over-arching the lower back",
+    "Feet too far from the hips",
+    "Rushing the lowering"
+   ],
+   "safety": "Lift only as high as your glutes, not your lower back, can take you.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "single_leg_glute_bridge",
+   "name": "Single-leg glute bridge",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Lie on your back with knees bent and feet flat.",
+    "Straighten one leg or hug that knee toward your chest.",
+    "Push through the planted heel to lift hips.",
+    "Keep hips level at the top.",
+    "Lower slowly, finish the set, then switch sides."
+   ],
+   "cues": [
+    "Hips stay level",
+    "Drive through the heel",
+    "Slow lowering"
+   ],
+   "commonMistakes": [
+    "Hips tilting to one side",
+    "Arching the back",
+    "Pushing with the arms"
+   ],
+   "safety": "Master the two-leg version first.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "hip_thrust",
+   "name": "Barbell hip thrust",
+   "category": "strength",
+   "equipment": [
+    "barbell",
+    "bench"
+   ],
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "quads",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Sit with your upper back against a bench, bar over your hips with a pad.",
+    "Plant feet flat, about hip-width apart.",
+    "Drive through heels to lift hips until thighs are level with the floor.",
+    "Tuck your chin slightly and squeeze glutes at the top.",
+    "Lower under control."
+   ],
+   "cues": [
+    "Shins vertical at the top",
+    "Chin tucked, ribs down",
+    "Full hip lockout"
+   ],
+   "commonMistakes": [
+    "Arching the lower back to finish",
+    "Feet too far forward",
+    "Bench sliding"
+   ],
+   "safety": "Use a pad on the bar and a bench that will not slide.",
+   "bodyweightAlternative": "glute_bridge"
+  },
+  {
+   "id": "push_up",
+   "name": "Push-up",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Place hands slightly wider than shoulders, arms straight.",
+    "Step feet back so your body forms a straight line from head to heels.",
+    "Bend elbows to lower your chest toward the floor.",
+    "Keep elbows angled roughly 45 degrees from your body.",
+    "Push the floor away to return to the top."
+   ],
+   "cues": [
+    "Body moves as one plank",
+    "Elbows angled back, not flared",
+    "Chest leads, not the chin"
+   ],
+   "commonMistakes": [
+    "Hips sagging",
+    "Elbows flared straight out",
+    "Only moving partway down"
+   ],
+   "safety": "Use the knee or incline version until you can keep a straight line.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "knee_push_up",
+   "name": "Knee push-up",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Kneel on a mat and place hands slightly wider than shoulders.",
+    "Walk hands forward so knees, hips and shoulders line up.",
+    "Lower your chest toward the floor.",
+    "Push back up to straight arms."
+   ],
+   "cues": [
+    "Straight line knees to head",
+    "Elbows angled back",
+    "Brace the stomach"
+   ],
+   "commonMistakes": [
+    "Hips piked up",
+    "Head dropping",
+    "Half reps"
+   ],
+   "safety": "Pad the knees with a mat or folded towel.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "incline_push_up",
+   "name": "Incline push-up",
+   "category": "strength",
+   "equipment": [
+    "bench"
+   ],
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Place hands on a sturdy bench, counter or wall, slightly wider than shoulders.",
+    "Walk feet back until your body is straight.",
+    "Lower your chest to the edge.",
+    "Push back to straight arms.",
+    "Use a lower surface as you get stronger."
+   ],
+   "cues": [
+    "Plank body",
+    "Chest to the edge",
+    "Elbows angled back"
+   ],
+   "commonMistakes": [
+    "Sagging hips",
+    "Surface that slides",
+    "Shrugging shoulders"
+   ],
+   "safety": "Make sure the surface is fixed and will not move.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "diamond_push_up",
+   "name": "Close-grip push-up",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "triceps",
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Set up in a push-up position with hands under or just inside the shoulders.",
+    "Keep elbows tucked close to your sides.",
+    "Lower your chest toward your hands.",
+    "Press back up to straight arms."
+   ],
+   "cues": [
+    "Elbows brush the ribs",
+    "Body stays straight",
+    "Full range"
+   ],
+   "commonMistakes": [
+    "Hands too close, straining wrists",
+    "Elbows flaring",
+    "Hips sagging"
+   ],
+   "safety": "Widen the hands slightly if your wrists or elbows complain.",
+   "bodyweightAlternative": "push_up"
+  },
+  {
+   "id": "pike_push_up",
+   "name": "Pike push-up",
+   "category": "strength",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Start in a push-up, then walk feet in and lift hips high into an upside-down V.",
+    "Keep hands shoulder-width and head between your arms.",
+    "Bend elbows to lower the top of your head toward the floor.",
+    "Press back up to straight arms."
+   ],
+   "cues": [
+    "Hips high",
+    "Head travels slightly forward of hands",
+    "Elbows angled back"
+   ],
+   "commonMistakes": [
+    "Bending hips down into a regular push-up",
+    "Lowering too fast",
+    "Elbows flaring out"
+   ],
+   "safety": "Lower slowly and stop well before your head touches the floor if unsure.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "bench_dip",
+   "name": "Bench dip",
+   "category": "strength",
+   "equipment": [
+    "bench"
+   ],
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "chest",
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Sit on the edge of a sturdy bench, hands beside hips, fingers forward.",
+    "Slide your hips off the bench, knees bent, feet flat.",
+    "Bend elbows to lower hips until upper arms are about parallel to the floor.",
+    "Press through the palms to straighten arms."
+   ],
+   "cues": [
+    "Hips close to the bench",
+    "Shoulders down away from ears",
+    "Elbows point back"
+   ],
+   "commonMistakes": [
+    "Going too deep",
+    "Shoulders rolling forward",
+    "Elbows flaring sideways"
+   ],
+   "safety": "Keep the range short if the front of your shoulders feels strained.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "bench_press",
+   "name": "Barbell bench press",
+   "category": "strength",
+   "equipment": [
+    "barbell",
+    "bench"
+   ],
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Lie on the bench with eyes under the bar, feet flat on the floor.",
+    "Grip the bar a little wider than shoulders.",
+    "Squeeze shoulder blades together and unrack with straight arms.",
+    "Lower the bar under control to your lower chest.",
+    "Press up and slightly back to above your shoulders."
+   ],
+   "cues": [
+    "Shoulder blades pinned back",
+    "Forearms vertical",
+    "Feet planted"
+   ],
+   "commonMistakes": [
+    "Bouncing the bar off the chest",
+    "Elbows flared at 90 degrees",
+    "Hips lifting off the bench"
+   ],
+   "safety": "Use a spotter or safety arms, and never use a thumbless grip.",
+   "bodyweightAlternative": "push_up"
+  },
+  {
+   "id": "dumbbell_bench_press",
+   "name": "Dumbbell bench press",
+   "category": "strength",
+   "equipment": [
+    "dumbbell",
+    "bench"
+   ],
+   "primaryMuscles": [
+    "chest",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Sit on a bench with dumbbells on your thighs, then lie back bringing them to your chest.",
+    "Press them up over your chest, palms facing forward or slightly in.",
+    "Lower slowly until elbows are just below the bench line.",
+    "Press back up, bringing the dumbbells close at the top."
+   ],
+   "cues": [
+    "Shoulder blades back and down",
+    "Elbows at about 45 degrees",
+    "Slow on the way down"
+   ],
+   "commonMistakes": [
+    "Dropping the weights too low",
+    "Clanging dumbbells together",
+    "Wrists bent backward"
+   ],
+   "safety": "Lower the dumbbells to your chest before sitting up to finish a set.",
+   "bodyweightAlternative": "push_up"
+  },
+  {
+   "id": "incline_dumbbell_press",
+   "name": "Incline dumbbell press",
+   "category": "strength",
+   "equipment": [
+    "dumbbell",
+    "bench"
+   ],
+   "primaryMuscles": [
+    "chest",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "triceps"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Set the bench at a low incline, about 30 degrees.",
+    "Lie back with dumbbells at upper chest level.",
+    "Press up until arms are straight over your shoulders.",
+    "Lower under control to the starting point."
+   ],
+   "cues": [
+    "Low incline",
+    "Elbows slightly tucked",
+    "Control the descent"
+   ],
+   "commonMistakes": [
+    "Bench angle too steep",
+    "Arching off the bench",
+    "Partial range"
+   ],
+   "safety": "Use a load you can lower with control.",
+   "bodyweightAlternative": "incline_push_up"
+  },
+  {
+   "id": "overhead_press",
+   "name": "Barbell overhead press",
+   "category": "strength",
+   "equipment": [
+    "barbell"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Set the bar at upper chest height and grip just outside shoulders.",
+    "Unrack with the bar resting on the front of your shoulders.",
+    "Squeeze glutes and brace your stomach.",
+    "Press the bar straight up, moving your head back slightly to clear it.",
+    "Finish with the bar over mid-foot, head through the arms."
+   ],
+   "cues": [
+    "Glutes tight, ribs down",
+    "Bar path straight up",
+    "Head through at the top"
+   ],
+   "commonMistakes": [
+    "Leaning back to push",
+    "Bar drifting forward",
+    "Wrists bent far back"
+   ],
+   "safety": "Avoid arching your lower back; lower the weight if you start leaning back.",
+   "bodyweightAlternative": "pike_push_up"
+  },
+  {
+   "id": "dumbbell_shoulder_press",
+   "name": "Dumbbell shoulder press",
+   "category": "strength",
+   "equipment": [
+    "dumbbell"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Sit or stand holding dumbbells at shoulder height, palms forward or facing in.",
+    "Brace your stomach and keep ribs down.",
+    "Press the dumbbells up until arms are straight.",
+    "Lower slowly back to shoulder height."
+   ],
+   "cues": [
+    "Stack wrists over elbows",
+    "No back arch",
+    "Full lockout"
+   ],
+   "commonMistakes": [
+    "Arching the lower back",
+    "Elbows flaring behind the body",
+    "Using leg drive by accident"
+   ],
+   "safety": "Sit with back support if standing makes you arch.",
+   "bodyweightAlternative": "pike_push_up"
+  },
+  {
+   "id": "lateral_raise",
+   "name": "Dumbbell lateral raise",
+   "category": "strength",
+   "equipment": [
+    "dumbbell"
+   ],
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand holding light dumbbells at your sides.",
+    "With a slight bend in the elbows, raise arms out to the sides.",
+    "Stop around shoulder height.",
+    "Lower slowly back down."
+   ],
+   "cues": [
+    "Lead with the elbows",
+    "Light weight, slow tempo",
+    "Shoulders away from ears"
+   ],
+   "commonMistakes": [
+    "Swinging the weights",
+    "Shrugging",
+    "Lifting well above shoulder height"
+   ],
+   "safety": "Use light weights; this muscle tires quickly.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "triceps_extension",
+   "name": "Overhead dumbbell triceps extension",
+   "category": "strength",
+   "equipment": [
+    "dumbbell"
+   ],
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Hold one dumbbell with both hands overhead, arms straight.",
+    "Keep upper arms close to your head.",
+    "Bend elbows to lower the dumbbell behind your head.",
+    "Straighten arms to lift it back up."
+   ],
+   "cues": [
+    "Elbows point forward",
+    "Only the forearms move",
+    "Ribs down"
+   ],
+   "commonMistakes": [
+    "Elbows splaying wide",
+    "Arching the back",
+    "Going too heavy"
+   ],
+   "safety": "Hold the weight firmly by the top plate so it cannot slip.",
+   "bodyweightAlternative": "diamond_push_up"
+  },
+  {
+   "id": "pull_up",
+   "name": "Pull-up",
+   "category": "strength",
+   "equipment": [
+    "pullup_bar"
+   ],
+   "primaryMuscles": [
+    "lats",
+    "upper_back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "forearms",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Hang from a bar with an overhand grip a little wider than shoulders.",
+    "Pull shoulders down away from your ears.",
+    "Pull your chest toward the bar until your chin clears it.",
+    "Lower all the way to straight arms under control."
+   ],
+   "cues": [
+    "Shoulders down first",
+    "Elbows drive to the ribs",
+    "No swinging"
+   ],
+   "commonMistakes": [
+    "Kipping or kicking",
+    "Half reps at the bottom",
+    "Craning the neck to reach"
+   ],
+   "safety": "Check the bar is secure before hanging from it.",
+   "bodyweightAlternative": "inverted_row"
+  },
+  {
+   "id": "negative_pull_up",
+   "name": "Negative pull-up",
+   "category": "strength",
+   "equipment": [
+    "pullup_bar"
+   ],
+   "primaryMuscles": [
+    "lats",
+    "upper_back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "forearms"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Use a step to get your chin above the bar.",
+    "Hold the top position briefly.",
+    "Lower yourself as slowly as you can, about 3 to 5 seconds.",
+    "Step back up and repeat."
+   ],
+   "cues": [
+    "Slow and even lowering",
+    "Shoulders stay packed",
+    "Full hang at the bottom"
+   ],
+   "commonMistakes": [
+    "Dropping quickly",
+    "Jumping up too hard",
+    "Shrugging at the bottom"
+   ],
+   "safety": "Use a stable step and land softly.",
+   "bodyweightAlternative": "inverted_row"
+  },
+  {
+   "id": "chin_up",
+   "name": "Chin-up",
+   "category": "strength",
+   "equipment": [
+    "pullup_bar"
+   ],
+   "primaryMuscles": [
+    "lats",
+    "biceps"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "forearms",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Hang from the bar with palms facing you, hands about shoulder-width.",
+    "Set shoulders down and brace.",
+    "Pull until your chin passes the bar.",
+    "Lower to full hang."
+   ],
+   "cues": [
+    "Chest to the bar",
+    "Controlled lowering",
+    "Legs quiet"
+   ],
+   "commonMistakes": [
+    "Swinging",
+    "Partial range",
+    "Shrugging at the top"
+   ],
+   "safety": "Check the bar is secure before hanging from it.",
+   "bodyweightAlternative": "inverted_row"
+  },
+  {
+   "id": "inverted_row",
+   "name": "Inverted row",
+   "category": "strength",
+   "equipment": [
+    "barbell"
+   ],
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "forearms",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Set a bar in a rack at about waist height.",
+    "Lie under it and grip slightly wider than shoulders.",
+    "Straighten your body, heels on the floor.",
+    "Pull your chest to the bar, squeezing shoulder blades.",
+    "Lower to straight arms."
+   ],
+   "cues": [
+    "Body straight like a plank",
+    "Chest to bar",
+    "Squeeze shoulder blades"
+   ],
+   "commonMistakes": [
+    "Hips sagging",
+    "Reaching with the chin",
+    "Partial pulls"
+   ],
+   "safety": "Make sure the bar is locked securely; bend knees to make it easier.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "barbell_row",
+   "name": "Barbell bent-over row",
+   "category": "strength",
+   "equipment": [
+    "barbell"
+   ],
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "lower_back",
+    "forearms",
+    "hamstrings"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Hold the bar with an overhand grip, slightly wider than shoulders.",
+    "Hinge until your torso is about 45 degrees or lower, back flat.",
+    "Pull the bar to your lower ribs.",
+    "Lower it under control to straight arms."
+   ],
+   "cues": [
+    "Flat back, fixed torso",
+    "Elbows drive back",
+    "Pause at the ribs"
+   ],
+   "commonMistakes": [
+    "Standing up as you pull",
+    "Rounding the back",
+    "Jerking the weight"
+   ],
+   "safety": "Keep the torso still; if your back rounds, reduce the load.",
+   "bodyweightAlternative": "inverted_row"
+  },
+  {
+   "id": "dumbbell_row",
+   "name": "One-arm dumbbell row",
+   "category": "strength",
+   "equipment": [
+    "dumbbell",
+    "bench"
+   ],
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "forearms",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Place one knee and the same-side hand on a bench.",
+    "Hold a dumbbell in the other hand, arm straight down.",
+    "Pull the dumbbell toward your hip.",
+    "Lower slowly to a full stretch.",
+    "Finish the set, then switch sides."
+   ],
+   "cues": [
+    "Elbow to the hip",
+    "Flat back",
+    "No torso twist"
+   ],
+   "commonMistakes": [
+    "Twisting to lift",
+    "Shrugging the shoulder up",
+    "Short range"
+   ],
+   "safety": "Keep your back flat and supported by the bench.",
+   "bodyweightAlternative": "inverted_row"
+  },
+  {
+   "id": "lat_pulldown",
+   "name": "Lat pulldown",
+   "category": "strength",
+   "equipment": [
+    "cable",
+    "machine"
+   ],
+   "primaryMuscles": [
+    "lats",
+    "upper_back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "forearms"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Sit with thighs secured under the pad.",
+    "Grip the bar a little wider than shoulders.",
+    "Lean back slightly and pull the bar to your upper chest.",
+    "Let it rise slowly until arms are straight."
+   ],
+   "cues": [
+    "Elbows down to the sides",
+    "Chest up",
+    "Slow return"
+   ],
+   "commonMistakes": [
+    "Pulling behind the neck",
+    "Leaning far back",
+    "Letting the stack slam"
+   ],
+   "safety": "Pull to the front of the body, not behind the head.",
+   "bodyweightAlternative": "inverted_row"
+  },
+  {
+   "id": "seated_cable_row",
+   "name": "Seated cable row",
+   "category": "strength",
+   "equipment": [
+    "cable"
+   ],
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "forearms",
+    "lower_back"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Sit facing the machine, feet on the platform, knees slightly bent.",
+    "Grip the handle with straight arms, back upright.",
+    "Pull the handle to your stomach, squeezing shoulder blades.",
+    "Let it return slowly to straight arms."
+   ],
+   "cues": [
+    "Tall torso",
+    "Elbows close",
+    "Squeeze then release"
+   ],
+   "commonMistakes": [
+    "Rocking back and forth",
+    "Rounding forward at the stretch",
+    "Shrugging"
+   ],
+   "safety": "Keep the torso upright and let the arms and back do the pulling.",
+   "bodyweightAlternative": "inverted_row"
+  },
+  {
+   "id": "band_pull_apart",
+   "name": "Band pull-apart",
+   "category": "strength",
+   "equipment": [
+    "band"
+   ],
+   "primaryMuscles": [
+    "upper_back",
+    "shoulders"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Hold a light band in front of your chest, hands shoulder-width.",
+    "Keep arms straight.",
+    "Pull the band apart until it touches your chest.",
+    "Return slowly."
+   ],
+   "cues": [
+    "Squeeze shoulder blades",
+    "Arms stay straight",
+    "Shoulders down"
+   ],
+   "commonMistakes": [
+    "Shrugging",
+    "Bending elbows",
+    "Snapping the band back"
+   ],
+   "safety": "Check the band for tears before using it.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "dumbbell_curl",
+   "name": "Dumbbell biceps curl",
+   "category": "strength",
+   "equipment": [
+    "dumbbell"
+   ],
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [
+    "forearms"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand holding dumbbells at your sides, palms forward.",
+    "Keep elbows close to your body.",
+    "Curl the weights toward your shoulders.",
+    "Lower slowly to straight arms."
+   ],
+   "cues": [
+    "Elbows stay still",
+    "Full range",
+    "No swinging"
+   ],
+   "commonMistakes": [
+    "Using the back to swing",
+    "Elbows drifting forward",
+    "Dropping the weight fast"
+   ],
+   "safety": "Choose a weight you can lift without leaning back.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "farmer_carry",
+   "name": "Farmer's carry",
+   "category": "strength",
+   "equipment": [
+    "dumbbell",
+    "kettlebell"
+   ],
+   "primaryMuscles": [
+    "forearms",
+    "core"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "obliques",
+    "glutes",
+    "full_body"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Pick up a heavy dumbbell or kettlebell in each hand using a hip hinge.",
+    "Stand tall with shoulders down.",
+    "Walk with short, steady steps for the set time or distance.",
+    "Set the weights down by hinging, not rounding."
+   ],
+   "cues": [
+    "Tall posture",
+    "Tight grip",
+    "Short steps"
+   ],
+   "commonMistakes": [
+    "Leaning to one side",
+    "Shrugging shoulders",
+    "Rounding to pick up"
+   ],
+   "safety": "Clear the walking path and set weights down carefully.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "plank",
+   "name": "Forearm plank",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "glutes",
+    "obliques"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Place forearms on the floor, elbows under shoulders.",
+    "Step feet back so your body is straight from head to heels.",
+    "Brace your stomach and squeeze your glutes.",
+    "Hold the position while breathing normally."
+   ],
+   "cues": [
+    "Straight line head to heels",
+    "Squeeze glutes",
+    "Keep breathing"
+   ],
+   "commonMistakes": [
+    "Hips sagging",
+    "Hips piked high",
+    "Holding the breath"
+   ],
+   "safety": "End the set when your form breaks rather than pushing on.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "side_plank",
+   "name": "Side plank",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "obliques",
+    "core"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "glutes"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Lie on your side with your elbow under your shoulder.",
+    "Stack your feet or stagger them for balance.",
+    "Lift hips so your body forms a straight line.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Hips high",
+    "Elbow under shoulder",
+    "Body in one line"
+   ],
+   "commonMistakes": [
+    "Hips dropping",
+    "Rolling forward",
+    "Shoulder shrugging"
+   ],
+   "safety": "Drop to the bottom knee for an easier version.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "dead_bug",
+   "name": "Dead bug",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors",
+    "obliques"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Lie on your back, arms straight up, knees bent at right angles over hips.",
+    "Press your lower back gently into the floor.",
+    "Slowly extend one arm overhead and the opposite leg out.",
+    "Return and switch sides."
+   ],
+   "cues": [
+    "Lower back stays down",
+    "Move slowly",
+    "Breathe out as you reach"
+   ],
+   "commonMistakes": [
+    "Back arching off the floor",
+    "Rushing",
+    "Moving same-side arm and leg"
+   ],
+   "safety": "Shorten the reach if your lower back lifts.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "bird_dog",
+   "name": "Bird dog",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core",
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Start on hands and knees, hands under shoulders, knees under hips.",
+    "Brace your stomach.",
+    "Reach one arm forward and the opposite leg back until level with your body.",
+    "Pause, return, and switch sides."
+   ],
+   "cues": [
+    "Level hips",
+    "Reach long, not high",
+    "Slow and steady"
+   ],
+   "commonMistakes": [
+    "Arching the back",
+    "Hips rotating",
+    "Lifting the leg too high"
+   ],
+   "safety": "Keep movements small at first if balance is hard.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "hollow_hold",
+   "name": "Hollow hold",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors",
+    "quads"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "steps": [
+    "Lie on your back with arms overhead and legs straight.",
+    "Press your lower back into the floor.",
+    "Lift shoulders and legs a few inches off the floor.",
+    "Hold, keeping the lower back pressed down."
+   ],
+   "cues": [
+    "Lower back glued down",
+    "Ribs down",
+    "Long body"
+   ],
+   "commonMistakes": [
+    "Back arching off the floor",
+    "Legs too low too soon",
+    "Holding the breath"
+   ],
+   "safety": "Bend knees or bring arms forward to make it easier.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "bicycle_crunch",
+   "name": "Bicycle crunch",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "obliques",
+    "core"
+   ],
+   "secondaryMuscles": [
+    "hip_flexors"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Lie on your back with hands lightly behind your head.",
+    "Lift shoulders and bring knees to a tabletop position.",
+    "Rotate to bring one elbow toward the opposite knee while extending the other leg.",
+    "Switch sides in a slow pedalling motion."
+   ],
+   "cues": [
+    "Rotate from the ribs",
+    "Light touch on the head",
+    "Slow and controlled"
+   ],
+   "commonMistakes": [
+    "Pulling on the neck",
+    "Rushing the reps",
+    "Lower back lifting"
+   ],
+   "safety": "Keep hands relaxed so you do not strain your neck.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "hanging_knee_raise",
+   "name": "Hanging knee raise",
+   "category": "strength",
+   "equipment": [
+    "pullup_bar"
+   ],
+   "primaryMuscles": [
+    "core",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "forearms",
+    "lats"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Hang from a bar with straight arms.",
+    "Set your shoulders down and brace.",
+    "Raise your knees toward your chest, tilting the pelvis up.",
+    "Lower slowly without swinging."
+   ],
+   "cues": [
+    "Curl the pelvis up",
+    "No swinging",
+    "Slow lowering"
+   ],
+   "commonMistakes": [
+    "Using momentum",
+    "Only lifting to hip height",
+    "Relaxed shoulders hanging loose"
+   ],
+   "safety": "Check the bar is secure before hanging from it.",
+   "bodyweightAlternative": "dead_bug"
+  },
+  {
+   "id": "superman",
+   "name": "Superman hold",
+   "category": "strength",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "lower_back",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "hamstrings"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Lie face down with arms stretched forward.",
+    "Gently lift arms, chest and legs a little off the floor.",
+    "Look at the floor to keep your neck neutral.",
+    "Hold, then lower slowly."
+   ],
+   "cues": [
+    "Lift gently, not high",
+    "Neck long",
+    "Squeeze glutes"
+   ],
+   "commonMistakes": [
+    "Cranking the head up",
+    "Lifting too high",
+    "Holding the breath"
+   ],
+   "safety": "Keep the lift small and stop if it pinches.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "jumping_jack",
+   "name": "Jumping jack",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "full_body"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "shoulders",
+    "glutes"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Stand tall with feet together and arms at your sides.",
+    "Jump feet out wider than hips while raising arms overhead.",
+    "Jump feet back together while lowering arms.",
+    "Keep a steady rhythm."
+   ],
+   "cues": [
+    "Land softly on the balls of your feet",
+    "Arms fully overhead",
+    "Stay light"
+   ],
+   "commonMistakes": [
+    "Landing flat and heavy",
+    "Half arm swings",
+    "Locking the knees"
+   ],
+   "safety": "Switch to step jacks if jumping bothers your joints.",
+   "bodyweightAlternative": "low_impact_jack"
+  },
+  {
+   "id": "low_impact_jack",
+   "name": "Step jack",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "full_body"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Stand tall with feet together.",
+    "Step one foot out to the side while raising both arms overhead.",
+    "Step back in while lowering arms.",
+    "Alternate sides at a brisk pace."
+   ],
+   "cues": [
+    "Big arm reach",
+    "Brisk steps",
+    "Tall posture"
+   ],
+   "commonMistakes": [
+    "Slowing to a stroll",
+    "Shrugging shoulders",
+    "Tiny steps"
+   ],
+   "safety": "A joint-friendly option with no jumping.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "high_knees",
+   "name": "High knees",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "quads",
+    "calves",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Stand tall with feet hip-width.",
+    "Run in place, driving knees up toward hip height.",
+    "Pump your arms in rhythm.",
+    "Stay on the balls of your feet."
+   ],
+   "cues": [
+    "Knees to hip height",
+    "Quick feet",
+    "Tall chest"
+   ],
+   "commonMistakes": [
+    "Leaning back",
+    "Knees barely lifting",
+    "Landing heavily"
+   ],
+   "safety": "March in place instead if you need a lower-impact option.",
+   "bodyweightAlternative": "march_in_place"
+  },
+  {
+   "id": "march_in_place",
+   "name": "March in place",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "quads",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Stand tall.",
+    "Lift one knee, then the other, in a brisk marching rhythm.",
+    "Swing your arms naturally.",
+    "Lift knees higher to increase effort."
+   ],
+   "cues": [
+    "Tall posture",
+    "Swing the arms",
+    "Steady rhythm"
+   ],
+   "commonMistakes": [
+    "Slouching",
+    "Shuffling instead of lifting",
+    "Holding the breath"
+   ],
+   "safety": "A gentle starting point; hold a support if balance is an issue.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "butt_kicks",
+   "name": "Butt kicks",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Stand tall with feet hip-width.",
+    "Jog in place, bringing heels up toward your glutes.",
+    "Keep knees pointing down.",
+    "Move arms in rhythm."
+   ],
+   "cues": [
+    "Quick heels",
+    "Knees point down",
+    "Light feet"
+   ],
+   "commonMistakes": [
+    "Leaning forward",
+    "Heavy landings",
+    "Knees swinging forward"
+   ],
+   "safety": "Keep the pace easy at first to warm up the legs.",
+   "bodyweightAlternative": "march_in_place"
+  },
+  {
+   "id": "mountain_climber",
+   "name": "Mountain climber",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "core"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "hip_flexors",
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Start in a high plank with hands under shoulders.",
+    "Drive one knee toward your chest.",
+    "Quickly switch legs, like running in place.",
+    "Keep hips level and steady."
+   ],
+   "cues": [
+    "Hips low and level",
+    "Shoulders over hands",
+    "Quick feet"
+   ],
+   "commonMistakes": [
+    "Hips bouncing high",
+    "Shoulders drifting back",
+    "Knees barely moving"
+   ],
+   "safety": "Slow it down to a step-in pace if wrists or shoulders tire.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "burpee",
+   "name": "Burpee",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "full_body",
+    "cardio"
+   ],
+   "secondaryMuscles": [
+    "chest",
+    "quads",
+    "shoulders",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Stand tall, then squat and place hands on the floor.",
+    "Jump or step feet back into a plank.",
+    "Optionally do a push-up.",
+    "Jump or step feet back to your hands.",
+    "Stand and jump up with arms overhead."
+   ],
+   "cues": [
+    "Flat back in the plank",
+    "Soft landings",
+    "Steady pace"
+   ],
+   "commonMistakes": [
+    "Sagging hips in the plank",
+    "Landing with stiff legs",
+    "Rushing so form breaks"
+   ],
+   "safety": "Step instead of jumping to make it gentler.",
+   "bodyweightAlternative": "step_back_burpee"
+  },
+  {
+   "id": "step_back_burpee",
+   "name": "Step-back burpee",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "full_body",
+    "cardio"
+   ],
+   "secondaryMuscles": [
+    "quads",
+    "shoulders",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "steps": [
+    "Stand tall, then squat and place hands on the floor.",
+    "Step one foot back, then the other, into a plank.",
+    "Step feet back in toward your hands.",
+    "Stand up tall and reach overhead."
+   ],
+   "cues": [
+    "Hands under shoulders",
+    "Straight plank",
+    "Stand fully tall"
+   ],
+   "commonMistakes": [
+    "Hips sagging",
+    "Rounding the back to reach the floor",
+    "Skipping the full stand"
+   ],
+   "safety": "Place hands on a bench to reduce the depth.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "squat_jump",
+   "name": "Squat jump",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "quads",
+    "glutes",
+    "cardio"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "hamstrings"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "steps": [
+    "Stand with feet shoulder-width.",
+    "Squat down to a comfortable depth.",
+    "Explode up, jumping off the floor.",
+    "Land softly, bending knees, and go straight into the next rep."
+   ],
+   "cues": [
+    "Soft, quiet landing",
+    "Knees track over toes",
+    "Swing arms to help"
+   ],
+   "commonMistakes": [
+    "Landing stiff-legged",
+    "Knees caving on landing",
+    "Too deep, too fast"
+   ],
+   "safety": "Do regular squats instead if jumping is uncomfortable.",
+   "bodyweightAlternative": "squat"
+  },
+  {
+   "id": "skater",
+   "name": "Skater hop",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "quads",
+    "adductors",
+    "calves",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "steps": [
+    "Stand on one leg with a slight knee bend.",
+    "Leap sideways to land on the other foot.",
+    "Sweep the trailing leg behind you.",
+    "Leap back to the other side and repeat."
+   ],
+   "cues": [
+    "Land softly and stick it",
+    "Sit into the hip",
+    "Swing arms across"
+   ],
+   "commonMistakes": [
+    "Landing on a straight knee",
+    "Knee caving inward",
+    "Too wide too soon"
+   ],
+   "safety": "Step side to side instead of leaping for a low-impact version.",
+   "bodyweightAlternative": "lateral_shuffle"
+  },
+  {
+   "id": "lateral_shuffle",
+   "name": "Lateral shuffle",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "adductors"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "quads",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Stand in a half-squat, feet wider than hips.",
+    "Shuffle quickly to one side for a few steps.",
+    "Shuffle back the other way.",
+    "Stay low throughout."
+   ],
+   "cues": [
+    "Stay low",
+    "Feet do not cross",
+    "Quick light steps"
+   ],
+   "commonMistakes": [
+    "Standing up tall",
+    "Crossing feet",
+    "Dragging feet"
+   ],
+   "safety": "Make sure you have clear space on both sides.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "plank_jack",
+   "name": "Plank jack",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "core"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "adductors",
+    "glutes"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "steps": [
+    "Start in a high plank, feet together.",
+    "Jump feet out wide.",
+    "Jump them back together.",
+    "Keep hips level and steady throughout."
+   ],
+   "cues": [
+    "Solid plank",
+    "Hips still",
+    "Light feet"
+   ],
+   "commonMistakes": [
+    "Hips bouncing",
+    "Sagging back",
+    "Shoulders drifting back"
+   ],
+   "safety": "Step feet out one at a time to make it gentler.",
+   "bodyweightAlternative": "mountain_climber"
+  },
+  {
+   "id": "jump_rope",
+   "name": "Skipping rope",
+   "category": "cardio",
+   "equipment": [
+    "jump_rope"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "calves"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "forearms",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Hold handles at hip height, rope behind your heels.",
+    "Swing the rope over using your wrists.",
+    "Hop just high enough for the rope to pass under.",
+    "Land softly on the balls of your feet."
+   ],
+   "cues": [
+    "Small jumps",
+    "Turn from the wrists",
+    "Elbows close"
+   ],
+   "commonMistakes": [
+    "Jumping too high",
+    "Big arm circles",
+    "Landing on heels"
+   ],
+   "safety": "Skip on a forgiving surface and size the rope so handles reach your armpits.",
+   "bodyweightAlternative": "high_knees"
+  },
+  {
+   "id": "shadow_boxing",
+   "name": "Shadow boxing",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "obliques",
+    "calves"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Stand in a staggered stance, hands up by your chin.",
+    "Throw quick straight punches, alternating hands.",
+    "Add hooks and light footwork as you go.",
+    "Bring each hand back to guard after punching."
+   ],
+   "cues": [
+    "Hands back to chin",
+    "Rotate through hips",
+    "Stay light on your feet"
+   ],
+   "commonMistakes": [
+    "Locking elbows on punches",
+    "Dropping hands",
+    "Standing flat-footed"
+   ],
+   "safety": "Do not fully snap the elbows straight.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "tuck_jump",
+   "name": "Tuck jump",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "core",
+    "calves",
+    "hip_flexors"
+   ],
+   "level": "advanced",
+   "type": "reps",
+   "steps": [
+    "Stand with feet hip-width.",
+    "Dip slightly and jump straight up.",
+    "Pull knees toward your chest at the top.",
+    "Land softly with bent knees and reset."
+   ],
+   "cues": [
+    "Quick knee pull",
+    "Soft landing",
+    "Reset between reps"
+   ],
+   "commonMistakes": [
+    "Stiff landings",
+    "Rounding forward at landing",
+    "Rushing reps"
+   ],
+   "safety": "High impact; build up with squat jumps first.",
+   "bodyweightAlternative": "high_knees"
+  },
+  {
+   "id": "brisk_walk",
+   "name": "Brisk walk",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "glutes",
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Walk at a pace where you can talk but not sing.",
+    "Stand tall and swing your arms.",
+    "Roll from heel to toe with each step."
+   ],
+   "cues": [
+    "Tall posture",
+    "Swing the arms",
+    "Purposeful pace"
+   ],
+   "commonMistakes": [
+    "Looking down at the ground",
+    "Over-striding",
+    "Slowing to a stroll"
+   ],
+   "safety": "Wear supportive shoes and pick a safe, well-lit route.",
+   "bodyweightAlternative": null
+  },
+  {
+   "id": "jog",
+   "name": "Easy jog",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "quads",
+    "hamstrings",
+    "glutes"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Start at a pace slightly faster than a brisk walk.",
+    "Take short, quick steps, landing under your body.",
+    "Keep arms relaxed at about 90 degrees.",
+    "Breathe steadily; you should still be able to speak in short phrases."
+   ],
+   "cues": [
+    "Short quick steps",
+    "Relaxed shoulders",
+    "Conversational effort"
+   ],
+   "commonMistakes": [
+    "Starting too fast",
+    "Over-striding",
+    "Clenched fists and shoulders"
+   ],
+   "safety": "Slow to a walk whenever you need to; consistency beats speed.",
+   "bodyweightAlternative": "brisk_walk"
+  },
+  {
+   "id": "stair_climb",
+   "name": "Stair climb",
+   "category": "cardio",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "cardio",
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "hamstrings"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "steps": [
+    "Walk up a flight of stairs at a steady pace, one step at a time.",
+    "Place the whole foot on each step.",
+    "Use the handrail lightly.",
+    "Walk down slowly to recover."
+   ],
+   "cues": [
+    "Whole foot on the step",
+    "Tall posture",
+    "Steady rhythm"
+   ],
+   "commonMistakes": [
+    "Pushing on knees with hands",
+    "Leaning far forward",
+    "Rushing down"
+   ],
+   "safety": "Use the handrail and take extra care coming down.",
+   "bodyweightAlternative": "step_up"
+  }
+ ],
+ "programs": [
+  {
+   "id": "beginner_bodyweight_3day",
+   "name": "Bodyweight Basics",
+   "level": "beginner",
+   "goal": "general",
+   "daysPerWeek": 3,
+   "weeks": 8,
+   "summary": "Full-body sessions at home with no equipment. Alternate Day A and Day B on three non-consecutive days.",
+   "progression": "When you finish every set at the top of the rep range with good form, move to a harder variation or add 2 reps per set.",
+   "days": [
+    {
+     "name": "Day A",
+     "items": [
+      {
+       "exerciseId": "squat",
+       "sets": 3,
+       "reps": "8-15",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "incline_push_up",
+       "sets": 3,
+       "reps": "6-12",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "glute_bridge",
+       "sets": 3,
+       "reps": "10-15",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "reverse_lunge",
+       "sets": 2,
+       "reps": "8-10 each side",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "plank",
+       "sets": 3,
+       "reps": "20-40s",
+       "restSec": 45
+      }
+     ]
+    },
+    {
+     "name": "Day B",
+     "items": [
+      {
+       "exerciseId": "split_squat",
+       "sets": 3,
+       "reps": "8-12 each side",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "knee_push_up",
+       "sets": 3,
+       "reps": "6-12",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "hip_hinge",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "superman",
+       "sets": 3,
+       "reps": "15-30s",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "dead_bug",
+       "sets": 3,
+       "reps": "6-10 each side",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "side_plank",
+       "sets": 2,
+       "reps": "15-30s each side",
+       "restSec": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "beginner_barbell_linear",
+   "name": "Barbell Starter",
+   "level": "beginner",
+   "goal": "strength",
+   "daysPerWeek": 3,
+   "weeks": 12,
+   "summary": "Classic novice barbell plan. Alternate Day A and Day B on three non-consecutive days, starting light enough to own the technique.",
+   "progression": "Linear: if all sets hit the target reps, add 2.5 kg next session (5 kg for deadlift early on). Miss twice in a row, drop the load about 10% and build back.",
+   "days": [
+    {
+     "name": "Day A",
+     "items": [
+      {
+       "exerciseId": "back_squat",
+       "sets": 3,
+       "reps": "5",
+       "restSec": 180
+      },
+      {
+       "exerciseId": "bench_press",
+       "sets": 3,
+       "reps": "5",
+       "restSec": 180
+      },
+      {
+       "exerciseId": "barbell_row",
+       "sets": 3,
+       "reps": "8",
+       "restSec": 120
+      },
+      {
+       "exerciseId": "plank",
+       "sets": 2,
+       "reps": "30-45s",
+       "restSec": 60
+      }
+     ]
+    },
+    {
+     "name": "Day B",
+     "items": [
+      {
+       "exerciseId": "back_squat",
+       "sets": 3,
+       "reps": "5",
+       "restSec": 180
+      },
+      {
+       "exerciseId": "overhead_press",
+       "sets": 3,
+       "reps": "5",
+       "restSec": 180
+      },
+      {
+       "exerciseId": "deadlift",
+       "sets": 1,
+       "reps": "5",
+       "restSec": 240
+      },
+      {
+       "exerciseId": "lat_pulldown",
+       "sets": 3,
+       "reps": "8-10",
+       "restSec": 90
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "upper_lower_4day",
+   "name": "Upper / Lower Split",
+   "level": "intermediate",
+   "goal": "muscle",
+   "daysPerWeek": 4,
+   "weeks": 8,
+   "summary": "Four gym days split into upper and lower body, each trained twice a week. Suits lifters with a few months of steady training.",
+   "progression": "Double progression: keep the weight until every set reaches the top of the rep range, then add the smallest increment and work back up.",
+   "days": [
+    {
+     "name": "Upper 1",
+     "items": [
+      {
+       "exerciseId": "bench_press",
+       "sets": 3,
+       "reps": "6-8",
+       "restSec": 150
+      },
+      {
+       "exerciseId": "barbell_row",
+       "sets": 3,
+       "reps": "6-8",
+       "restSec": 150
+      },
+      {
+       "exerciseId": "dumbbell_shoulder_press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "lat_pulldown",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_curl",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "triceps_extension",
+       "sets": 2,
+       "reps": "10-15",
+       "restSec": 60
+      }
+     ]
+    },
+    {
+     "name": "Lower 1",
+     "items": [
+      {
+       "exerciseId": "back_squat",
+       "sets": 3,
+       "reps": "6-8",
+       "restSec": 180
+      },
+      {
+       "exerciseId": "romanian_deadlift",
+       "sets": 3,
+       "reps": "8-10",
+       "restSec": 120
+      },
+      {
+       "exerciseId": "walking_lunge",
+       "sets": 2,
+       "reps": "10 each side",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "calf_raise",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "hanging_knee_raise",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 60
+      }
+     ]
+    },
+    {
+     "name": "Upper 2",
+     "items": [
+      {
+       "exerciseId": "overhead_press",
+       "sets": 3,
+       "reps": "6-8",
+       "restSec": 150
+      },
+      {
+       "exerciseId": "pull_up",
+       "sets": 3,
+       "reps": "5-10",
+       "restSec": 120
+      },
+      {
+       "exerciseId": "incline_dumbbell_press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "seated_cable_row",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "lateral_raise",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "band_pull_apart",
+       "sets": 2,
+       "reps": "15-20",
+       "restSec": 45
+      }
+     ]
+    },
+    {
+     "name": "Lower 2",
+     "items": [
+      {
+       "exerciseId": "deadlift",
+       "sets": 3,
+       "reps": "4-6",
+       "restSec": 180
+      },
+      {
+       "exerciseId": "front_squat",
+       "sets": 3,
+       "reps": "6-8",
+       "restSec": 150
+      },
+      {
+       "exerciseId": "hip_thrust",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "bulgarian_split_squat",
+       "sets": 2,
+       "reps": "8-10 each side",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "side_plank",
+       "sets": 2,
+       "reps": "30-45s each side",
+       "restSec": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dumbbell_home_3day",
+   "name": "Dumbbell Home Plan",
+   "level": "beginner",
+   "goal": "muscle",
+   "daysPerWeek": 3,
+   "weeks": 8,
+   "summary": "Full-body training with a pair of dumbbells and a bench or sturdy chair. Rotate Day A, B and C across the week.",
+   "progression": "Double progression: when all sets reach the top of the rep range, use the next heavier dumbbell or slow the lowering to 3 seconds.",
+   "days": [
+    {
+     "name": "Day A",
+     "items": [
+      {
+       "exerciseId": "goblet_squat",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_bench_press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_row",
+       "sets": 3,
+       "reps": "8-12 each side",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "dumbbell_romanian_deadlift",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dead_bug",
+       "sets": 2,
+       "reps": "8 each side",
+       "restSec": 45
+      }
+     ]
+    },
+    {
+     "name": "Day B",
+     "items": [
+      {
+       "exerciseId": "reverse_lunge",
+       "sets": 3,
+       "reps": "8-10 each side",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_shoulder_press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "push_up",
+       "sets": 3,
+       "reps": "6-15",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "glute_bridge",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "farmer_carry",
+       "sets": 3,
+       "reps": "30-40s",
+       "restSec": 60
+      }
+     ]
+    },
+    {
+     "name": "Day C",
+     "items": [
+      {
+       "exerciseId": "bulgarian_split_squat",
+       "sets": 3,
+       "reps": "8-10 each side",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "incline_dumbbell_press",
+       "sets": 3,
+       "reps": "8-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_row",
+       "sets": 3,
+       "reps": "10-12 each side",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "lateral_raise",
+       "sets": 2,
+       "reps": "12-15",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "dumbbell_curl",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "triceps_extension",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "plank",
+       "sets": 2,
+       "reps": "30-45s",
+       "restSec": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hiit_20min",
+   "name": "20-Minute HIIT",
+   "level": "beginner",
+   "goal": "conditioning",
+   "daysPerWeek": 3,
+   "weeks": 6,
+   "summary": "Short interval circuits: 30 seconds of work, 30 seconds of easy rest. Include a 4-minute warm-up and cool-down. Leave a day between sessions.",
+   "progression": "Every two weeks, either add one round or shift to 40 seconds work and 20 seconds rest. Use the low-impact swap any time.",
+   "days": [
+    {
+     "name": "Circuit A",
+     "items": [
+      {
+       "exerciseId": "march_in_place",
+       "sets": 1,
+       "reps": "240s",
+       "restSec": 0
+      },
+      {
+       "exerciseId": "jumping_jack",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "squat",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "mountain_climber",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "reverse_lunge",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "high_knees",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "180s",
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Circuit B",
+     "items": [
+      {
+       "exerciseId": "march_in_place",
+       "sets": 1,
+       "reps": "240s",
+       "restSec": 0
+      },
+      {
+       "exerciseId": "step_back_burpee",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "lateral_shuffle",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "glute_bridge",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "plank_jack",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "shadow_boxing",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "180s",
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Circuit C",
+     "items": [
+      {
+       "exerciseId": "march_in_place",
+       "sets": 1,
+       "reps": "240s",
+       "restSec": 0
+      },
+      {
+       "exerciseId": "jump_rope",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "push_up",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "skater",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "butt_kicks",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "burpee",
+       "sets": 3,
+       "reps": "30s",
+       "restSec": 30
+      },
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "180s",
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "couch_to_active",
+   "name": "Walk to Jog",
+   "level": "beginner",
+   "goal": "conditioning",
+   "daysPerWeek": 3,
+   "weeks": 9,
+   "summary": "Gradual walk-jog plan. Do the session for your current phase three times a week with a rest day between. Each phase lasts three weeks.",
+   "progression": "Move to the next phase only when the current one feels comfortable. Repeat a week whenever you need to; there is no rush.",
+   "days": [
+    {
+     "name": "Phase 1 (weeks 1-3)",
+     "items": [
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "300s",
+       "restSec": 0
+      },
+      {
+       "exerciseId": "jog",
+       "sets": 8,
+       "reps": "60s",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "300s",
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Phase 2 (weeks 4-6)",
+     "items": [
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "300s",
+       "restSec": 0
+      },
+      {
+       "exerciseId": "jog",
+       "sets": 5,
+       "reps": "180s",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "300s",
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Phase 3 (weeks 7-9)",
+     "items": [
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "300s",
+       "restSec": 0
+      },
+      {
+       "exerciseId": "jog",
+       "sets": 2,
+       "reps": "600s",
+       "restSec": 120
+      },
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "300s",
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core_basics",
+   "name": "Core Foundations",
+   "level": "beginner",
+   "goal": "general",
+   "daysPerWeek": 3,
+   "weeks": 6,
+   "summary": "Short core sessions that train bracing, anti-rotation and the back of the body. Can be added after any workout.",
+   "progression": "Add 5 to 10 seconds to holds or 2 reps per set each week. Swap to hollow hold or hanging knee raise once the basics feel easy.",
+   "days": [
+    {
+     "name": "Day A",
+     "items": [
+      {
+       "exerciseId": "dead_bug",
+       "sets": 3,
+       "reps": "8 each side",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "plank",
+       "sets": 3,
+       "reps": "20-45s",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "glute_bridge",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "bird_dog",
+       "sets": 2,
+       "reps": "8 each side",
+       "restSec": 45
+      }
+     ]
+    },
+    {
+     "name": "Day B",
+     "items": [
+      {
+       "exerciseId": "side_plank",
+       "sets": 3,
+       "reps": "15-30s each side",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "bicycle_crunch",
+       "sets": 3,
+       "reps": "10 each side",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "superman",
+       "sets": 3,
+       "reps": "15-30s",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "mountain_climber",
+       "sets": 2,
+       "reps": "20-30s",
+       "restSec": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "beginner_gym_fullbody",
+   "name": "Gym Full-Body Starter",
+   "level": "beginner",
+   "goal": "general",
+   "daysPerWeek": 2,
+   "weeks": 8,
+   "summary": "Two full-body gym days a week using machines and dumbbells, matching the minimum twice-weekly strength guideline.",
+   "progression": "Double progression: once every set reaches the top of the rep range at an effort of about 2 reps left, raise the weight slightly.",
+   "days": [
+    {
+     "name": "Day A",
+     "items": [
+      {
+       "exerciseId": "goblet_squat",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_bench_press",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "lat_pulldown",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_romanian_deadlift",
+       "sets": 2,
+       "reps": "10-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "plank",
+       "sets": 2,
+       "reps": "30s",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": "600s",
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Day B",
+     "items": [
+      {
+       "exerciseId": "step_up",
+       "sets": 3,
+       "reps": "10 each side",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_shoulder_press",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "seated_cable_row",
+       "sets": 3,
+       "reps": "10-12",
+       "restSec": 90
+      },
+      {
+       "exerciseId": "glute_bridge",
+       "sets": 3,
+       "reps": "12-15",
+       "restSec": 60
+      },
+      {
+       "exerciseId": "dead_bug",
+       "sets": 2,
+       "reps": "8 each side",
+       "restSec": 45
+      },
+      {
+       "exerciseId": "jog",
+       "sets": 1,
+       "reps": "600s",
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": {
+  "repRanges": "Roughly 1-6 reps with heavier loads builds maximal strength, about 6-12 suits muscle growth, and 12-20+ with lighter loads builds muscular endurance. Ranges overlap, and newcomers do well with 8-12 reps at a controlled weight. Rest about 2-5 minutes for heavy lifts and 1-2 minutes for moderate sets.",
+  "progressionModels": [
+   "linear: add a small fixed load (about 2.5 kg upper body, 2.5-5 kg lower body) each session or week while every set is completed",
+   "double progression: keep the load until all sets reach the top of a rep range, then add weight and restart at the bottom",
+   "variation progression (bodyweight): move to a harder version, e.g. incline push-up to knee push-up to push-up",
+   "time/density progression: lengthen holds or work intervals, or shorten rests, a little each week",
+   "volume progression: add a set or a round before adding intensity",
+   "deload: every 4-8 weeks or after repeated stalls, cut load or sets by about a third for a week"
+  ],
+  "rpe": "Rate of perceived exertion on a 1-10 scale, tied to reps in reserve (RIR): RPE 10 = no more reps possible, RPE 9 = 1 rep left, RPE 8 = 2 left, RPE 7 = 3 left. Beginners should mostly train at RPE 6-8 (2-4 reps left) and keep form clean. For cardio, a talk test works: moderate means you can talk but not sing; vigorous means only a few words at a time.",
+  "warmup": "Spend 5-10 minutes raising your pulse with easy cardio (marching, brisk walking, light jacks), then do a few dynamic moves for the joints you will use. Before heavy lifts, do 2-4 lighter ramp-up sets of the first exercise, cutting reps as weight climbs. Finish sessions with a few minutes of easy movement.",
+  "guidelines": "General adult guidance: at least 150 minutes of moderate or 75 minutes of vigorous aerobic activity per week, plus muscle-strengthening work for all major muscle groups on at least 2 days a week. Beginners typically train strength 2-3 days a week.",
+  "sources": [
+   "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+   "https://acsm.org/resistance-training-guideline/",
+   "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/",
+   "https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/how-to-improve-strength-flexibility/",
+   "https://acsm.org/high-intensity-interval-training/",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10914654",
+   "https://pubmed.ncbi.nlm.nih.gov/28301439/",
+   "https://gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report/uk-chief-medical-officers-physical-activity-guidelines"
+  ]
+ }
+}

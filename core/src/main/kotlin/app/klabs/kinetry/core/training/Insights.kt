@@ -7,34 +7,99 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-/** Kind of insight, for the app to pick a translated template. */
-enum class InsightKind { E1RM_UP, E1RM_STEADY, E1RM_BELOW_BEST, VOLUME_UP, VOLUME_TOTAL, MINUTES_UP, MINUTES_TOTAL, NO_DATA }
+/**
+ * Kind of insight. [key] is stable: the app maps it to a (plural) string resource and fills in
+ * [Insight.args]; see each kind for its arguments.
+ */
+enum class InsightKind(val key: String) {
+    /** args: name, delta, unit, weeks. quantity = weeks. "Squat estimate up 5 kg in 6 weeks". */
+    E1RM_UP("insight.e1rm_up"),
+
+    /** args: name, value, unit. "Squat estimate steady at 100 kg" (two or more points). */
+    E1RM_STEADY("insight.e1rm_steady"),
+
+    /** args: name, value, unit, best. "Squat estimate 100 kg. Your best so far is 110 kg." */
+    E1RM_BELOW_BEST("insight.e1rm_below_best"),
+
+    /** args: name, value, unit. "Squat estimate 100 kg" (a single point: no trend yet). */
+    E1RM_FIRST("insight.e1rm_first"),
+
+    /** args: name, percent, weeks. quantity = weeks. "Squat volume up 8% on your 4-week average". */
+    VOLUME_UP("insight.volume_up"),
+
+    /**
+     * args: name, amount, unit, weeks. quantity = weeks. "Squat volume up 900 kg on your 4-week
+     * average" (used instead of a silly percentage when the earlier weeks were tiny).
+     */
+    VOLUME_UP_BY("insight.volume_up_by"),
+
+    /** args: name, total, unit. "Squat volume this week: 800 kg". */
+    VOLUME_TOTAL("insight.volume_total"),
+
+    /** args: minutes, discipline, more. quantity = minutes. "45 minutes of yoga this week, 15 more than last week". */
+    MINUTES_UP("insight.minutes_up"),
+
+    /** args: minutes, discipline. quantity = minutes. "1 minute of yoga this week". */
+    MINUTES_TOTAL("insight.minutes_total"),
+
+    /** args: name. "Log a few sets of Squat to see your estimate." */
+    NO_DATA("insight.no_data"),
+}
 
 /**
- * One plain-language sentence above a chart.
- * @property text English sentence.
- * @property args the numbers in [text], for translated templates.
+ * One plain-language sentence above a chart, as data: the app formats it from [kind]'s string
+ * resource (a plural resource where [quantity] is set) with [args] in order.
+ *
+ * @property args the values to fill in, already formatted as numbers in the user's unit.
+ * @property quantity the number that decides singular or plural (minutes, weeks), or null.
  */
-data class Insight(val kind: InsightKind, val text: String, val args: List<String> = emptyList())
+data class Insight(val kind: InsightKind, val args: List<String>, val quantity: Int? = null) {
+    /** Stable string key ([InsightKind.key]). */
+    val key: String get() = kind.key
+
+    /** The English sentence ([Insights.english]); for tests and logs, not for display in other languages. */
+    val text: String get() = Insights.english(this)
+}
 
 /**
  * Insight sentences. They compare only with the user's own history, and a drop is never framed as a
  * failure: it is stated as a plain number next to the best so far, or not mentioned.
  */
 object Insights {
+    /** Above this percentage the volume change is shown as an amount, not a percentage. */
+    const val MAX_PERCENT = 100
+
     private fun fmt(v: Double): String =
         if (abs(v - v.roundToInt()) < 0.05) v.roundToInt().toString() else String.format(Locale.ROOT, "%.1f", v)
 
-    private fun weeks(n: Int) = if (n == 1) "1 week" else "$n weeks"
+    private fun plural(n: Int, one: String, many: String) = if (n == 1) "1 $one" else "$n $many"
+
+    /** English text of [i] (the app uses string resources instead). */
+    fun english(i: Insight): String {
+        val a = i.args
+        return when (i.kind) {
+            InsightKind.E1RM_UP -> "${a[0]} estimate up ${a[1]} ${a[2]} in ${plural(a[3].toInt(), "week", "weeks")}"
+            InsightKind.E1RM_STEADY -> "${a[0]} estimate steady at ${a[1]} ${a[2]}"
+            InsightKind.E1RM_BELOW_BEST -> "${a[0]} estimate ${a[1]} ${a[2]}. Your best so far is ${a[3]} ${a[2]}."
+            InsightKind.E1RM_FIRST -> "${a[0]} estimate ${a[1]} ${a[2]}"
+            InsightKind.VOLUME_UP -> "${a[0]} volume up ${a[1]}% on your ${a[2]}-week average"
+            InsightKind.VOLUME_UP_BY -> "${a[0]} volume up ${a[1]} ${a[2]} on your ${a[3]}-week average"
+            InsightKind.VOLUME_TOTAL -> "${a[0]} volume this week: ${a[1]} ${a[2]}"
+            InsightKind.MINUTES_UP -> "${plural(a[0].toInt(), "minute", "minutes")} of ${a[1]} this week, ${a[2]} more than last week"
+            InsightKind.MINUTES_TOTAL -> "${plural(a[0].toInt(), "minute", "minutes")} of ${a[1]} this week"
+            InsightKind.NO_DATA -> "Log a few sets of ${a[0]} to see your estimate."
+        }
+    }
 
     /**
      * e1RM trend over the last [windowWeeks] weeks, e.g. "Squat estimate up 5 kg in 6 weeks".
+     * A single point gives the estimate only ([InsightKind.E1RM_FIRST]), never a trend.
      * @param points (date, e1RM in kg), any order.
      */
     fun e1rmTrend(name: String, points: List<Pair<LocalDate, Double>>, today: LocalDate, unit: WeightUnit, windowWeeks: Int = 6): Insight {
         val inWindow = points.filter { !it.first.isAfter(today) && !it.first.isBefore(today.minusWeeks(windowWeeks.toLong())) }
             .sortedBy { it.first }
-        if (inWindow.isEmpty()) return Insight(InsightKind.NO_DATA, "Log a few sets of $name to see your estimate.")
+        if (inWindow.isEmpty()) return Insight(InsightKind.NO_DATA, listOf(name))
         val step = if (unit == WeightUnit.KG) 0.5 else 1.0
         val first = inWindow.first()
         val last = inWindow.last()
@@ -44,17 +109,16 @@ object Insights {
         val span = ceil(ChronoUnit.DAYS.between(first.first, last.first) / 7.0).toInt().coerceAtLeast(1)
         val u = unit.symbol
         return when {
-            delta >= step && inWindow.size > 1 ->
-                Insight(InsightKind.E1RM_UP, "$name estimate up ${fmt(delta)} $u in ${weeks(span)}", listOf(name, fmt(delta), u, span.toString()))
-            lastV + step <= best ->
-                Insight(InsightKind.E1RM_BELOW_BEST, "$name estimate ${fmt(lastV)} $u. Your best so far is ${fmt(best)} $u.", listOf(name, fmt(lastV), u, fmt(best)))
-            else ->
-                Insight(InsightKind.E1RM_STEADY, "$name estimate steady at ${fmt(lastV)} $u", listOf(name, fmt(lastV), u))
+            delta >= step && inWindow.size > 1 -> Insight(InsightKind.E1RM_UP, listOf(name, fmt(delta), u, span.toString()), span)
+            lastV + step <= best -> Insight(InsightKind.E1RM_BELOW_BEST, listOf(name, fmt(lastV), u, fmt(best)))
+            inWindow.size == 1 -> Insight(InsightKind.E1RM_FIRST, listOf(name, fmt(lastV), u))
+            else -> Insight(InsightKind.E1RM_STEADY, listOf(name, fmt(lastV), u))
         }
     }
 
     /**
      * Weekly volume against the average of earlier weeks, e.g. "Squat volume up 8% on your 4-week average".
+     * A rise of more than [MAX_PERCENT]% (a tiny earlier average) is stated as an amount instead.
      * A lower week is shown as its total only.
      */
     fun volume(name: String, thisWeekKg: Double, previousWeeksKg: List<Double>, unit: WeightUnit): Insight {
@@ -63,20 +127,22 @@ object Insights {
         if (prev.isNotEmpty()) {
             val avg = prev.average()
             val pct = ((thisWeekKg - avg) / avg * 100).roundToInt()
-            if (pct >= 1) {
-                return Insight(InsightKind.VOLUME_UP, "$name volume up $pct% on your ${prev.size}-week average",
-                    listOf(name, pct.toString(), prev.size.toString()))
+            if (pct in 1..MAX_PERCENT) {
+                return Insight(InsightKind.VOLUME_UP, listOf(name, pct.toString(), prev.size.toString()), prev.size)
+            }
+            if (pct > MAX_PERCENT) {
+                val more = Units.fromKg(thisWeekKg - avg, unit).roundToInt()
+                return Insight(InsightKind.VOLUME_UP_BY, listOf(name, more.toString(), unit.symbol, prev.size.toString()), prev.size)
             }
         }
-        return Insight(InsightKind.VOLUME_TOTAL, "$name volume this week: $total ${unit.symbol}", listOf(name, total.toString(), unit.symbol))
+        return Insight(InsightKind.VOLUME_TOTAL, listOf(name, total.toString(), unit.symbol))
     }
 
     /** Minutes in a discipline this week, mentioning last week only when this week is higher. */
     fun minutes(discipline: String, thisWeek: Int, lastWeek: Int): Insight =
         if (thisWeek > lastWeek && lastWeek > 0) {
-            Insight(InsightKind.MINUTES_UP, "$thisWeek minutes of $discipline this week, ${thisWeek - lastWeek} more than last week",
-                listOf(thisWeek.toString(), discipline, (thisWeek - lastWeek).toString()))
+            Insight(InsightKind.MINUTES_UP, listOf(thisWeek.toString(), discipline, (thisWeek - lastWeek).toString()), thisWeek)
         } else {
-            Insight(InsightKind.MINUTES_TOTAL, "$thisWeek minutes of $discipline this week", listOf(thisWeek.toString(), discipline))
+            Insight(InsightKind.MINUTES_TOTAL, listOf(thisWeek.toString(), discipline), thisWeek)
         }
 }

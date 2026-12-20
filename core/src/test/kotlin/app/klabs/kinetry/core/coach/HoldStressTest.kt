@@ -13,7 +13,6 @@ import app.klabs.kinetry.core.testing.SyntheticPose.Companion.archetypePoses
 import app.klabs.kinetry.core.testing.TestContent
 import app.klabs.kinetry.core.testing.at
 import kotlin.math.sin
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -57,7 +56,6 @@ class HoldStressTest {
         }
     }
 
-    @Ignore("BUG: PlankCoach gates in-pose on the raw, unsmoothed elbow angle; at 2% landmark noise a perfect forearm plank accrues 0 s of 10 s at 30 and 60 fps (8.5 s at 15 fps)")
     @Test
     fun plankAccruesWithHeavyNoise() {
         for (fps in listOf(15, 30, 60)) {
@@ -229,7 +227,6 @@ class HoldStressTest {
         assertEquals(5000, t.heldMs)
     }
 
-    @Ignore("BUG: HoldTimer trusts timestamps; one backwards timestamp makes the next frame's dt span the jump, so a 4 s plank counts 5.9 s (held can exceed wall time)")
     @Test
     fun holdTimerNeverCountsMoreThanWallTime() {
         val t = HoldTimer()

@@ -43,7 +43,8 @@ class CueArbiterTest {
         val a = CueArbiter()
         var t = 0L
         repeat(5) {
-            a.run(t, t + 330, listOf(sag)).forEach { assertEquals(good, it.second.cue) }
+            // Never the fault; "Looks good" gives way to nothing while the fault is pending.
+            a.run(t, t + 330, listOf(sag)).forEach { assertTrue(it.second.cue == null || it.second.cue == good); assertNull(it.second.spoken) }
             t += 330
             assertEquals(good, a.update(t, emptyList()).cue)
             t += 33

@@ -3,10 +3,12 @@ package app.klabs.kinetry.core.coach
 import app.klabs.kinetry.core.content.CameraKind
 import app.klabs.kinetry.core.content.CameraView
 import app.klabs.kinetry.core.geom.Side
+import app.klabs.kinetry.core.pose.FrameTime
 import app.klabs.kinetry.core.pose.JointAngleExtractor
 import app.klabs.kinetry.core.pose.JointAngles
 import app.klabs.kinetry.core.pose.OneEuroFilter
 import app.klabs.kinetry.core.pose.PoseFrame
+import app.klabs.kinetry.core.pose.PoseLandmark
 
 /**
  * What a coach measured on one frame (before cue arbitration; see [CoachSession]).
@@ -15,6 +17,10 @@ import app.klabs.kinetry.core.pose.PoseFrame
  * @property faults live faults on this frame; the arbiter applies persistence.
  * @property oneShots cues raised by a finished rep (e.g. "Go a bit lower").
  * @property repsBySide counted reps per working side (lunge front leg); empty when not tracked.
+ * @property tracking false when a joint the exercise needs isn't visible, so nothing can be judged.
+ * @property ready false when the user isn't in the exercise's start posture (e.g. standing during
+ *   push-ups): no reps start, no faults are reported and the timer doesn't run.
+ * @property workingSide the side a one-sided hold is being done on, as judged now (yoga holds).
  */
 data class CoachFrame(
     val timestampMs: Long,
@@ -29,6 +35,9 @@ data class CoachFrame(
     val oneShots: List<Cue>,
     val event: RepEvent?,
     val repsBySide: Map<Side, Int> = emptyMap(),
+    val tracking: Boolean = true,
+    val ready: Boolean = true,
+    val workingSide: Side? = null,
 )
 
 /**
@@ -46,7 +55,7 @@ data class RepTrace(
     val side: Side? = null,
 )
 
-/** A camera check for one exercise. Feed it every frame in order; not thread-safe. */
+/** A camera check for one exercise. Feed it every frame in order, from one thread. */
 interface ExerciseCoach {
     /** Coach id (`squat`, `push_up`, …, or the yoga exercise id). */
     val id: String
@@ -56,6 +65,12 @@ interface ExerciseCoach {
     /** Label of the key angle, e.g. `KNEE` (the UI appends `92°`). */
     val keyLabel: String
 
+    /**
+     * Landmarks the exercise needs in frame beyond shoulders, hips, knees and ankles, as LEFT-side
+     * indices (e.g. [PoseLandmark.LEFT_WRIST]); [FramingCheck] maps them to the side it checks.
+     */
+    val requiredLandmarks: IntArray get() = NO_LANDMARKS
+
     /** Processes one frame. */
     fun update(frame: PoseFrame): CoachFrame
 
@@ -64,11 +79,20 @@ interface ExerciseCoach {
 
     /** Starts over. */
     fun reset()
+
+    companion object {
+        /** No extra landmarks. */
+        val NO_LANDMARKS = IntArray(0)
+
+        /** Elbows and wrists. */
+        val ARMS = intArrayOf(PoseLandmark.LEFT_ELBOW, PoseLandmark.LEFT_WRIST)
+    }
 }
 
 /**
  * Shared machinery for rep-counted exercises: angle extraction, One Euro smoothing of the counting
- * feature (reset after a tracking gap), the [RepCounter], per-rep key-angle traces and per-rep cues.
+ * feature (reset after a tracking gap), a start-posture gate ([ready]), the [RepCounter], per-rep
+ * key-angle traces and per-rep cues. Duplicate or late frames ([FrameTime]) are ignored.
  */
 abstract class RepCoach(
     final override val id: String,
@@ -81,19 +105,34 @@ abstract class RepCoach(
     protected val extractor = JointAngleExtractor()
     protected val counter = RepCounter(config)
     private val filter = OneEuroFilter(thresholds.timing.filterMinCutoff, thresholds.timing.filterBeta)
-    private var lastFeatureMs: Long? = null
+    private var lastFeatureMs = NONE
+    private var lastFrameMs = NONE
+    private var lastOut: CoachFrame? = null
     private var keyMin = Double.NaN
     private var keyMax = Double.NaN
     private val traceList = mutableListOf<RepTrace>()
     private val sideCounts = LinkedHashMap<Side, Int>()
+    private var sideCountsView: Map<Side, Int> = emptyMap()
 
     /** Raw counting feature for this frame, or null if its joints aren't visible. */
     protected abstract fun feature(angles: JointAngles, frame: PoseFrame): Double?
 
+    /**
+     * True when the user is in the exercise's start posture on this frame (called only when the
+     * feature is visible). Reps start, and faults are reported, only when ready.
+     */
+    protected open fun ready(angles: JointAngles, frame: PoseFrame): Boolean = true
+
+    /**
+     * False when the movement in the current rep window isn't the exercise (e.g. a walking stride in
+     * the lunge check); a rep or no-rep finishing now is then dropped silently.
+     */
+    protected open fun windowValid(): Boolean = true
+
     /** Annotated angle; defaults to the (smoothed) counting feature. */
     protected open fun keyAngle(angles: JointAngles, frame: PoseFrame, feature: Double): Double? = feature
 
-    /** Live faults on a tracked frame. */
+    /** Live faults on a tracked frame in the start posture. */
     protected abstract fun liveFaults(angles: JointAngles, frame: PoseFrame, phase: RepPhase): List<Cue>
 
     /** Called on tracked frames inside a rep window, to gather per-rep facts. */
@@ -110,31 +149,38 @@ abstract class RepCoach(
 
     override fun update(frame: PoseFrame): CoachFrame {
         val t = frame.timestampMs
+        val prevOut = lastOut
+        if (prevOut != null && FrameTime.isStale(t, lastFrameMs)) return prevOut.copy(event = null, oneShots = emptyList())
+        lastFrameMs = t
         val angles = extractor.extract(frame)
-        val raw = feature(angles, frame)
+        val raw = feature(angles, frame)?.takeIf { it.isFinite() }
+        val ready = raw != null && ready(angles, frame)
         val value = raw?.let {
             val last = lastFeatureMs
-            if (last != null && t - last > thresholds.timing.gapMs) filter.reset()
+            if (last != NONE && (t - last > thresholds.timing.gapMs || t < last)) filter.reset()
             lastFeatureMs = t
             if (smooth) filter.filter(it, t) else it
         }
-        val before = counter.phase
-        val event = counter.update(t, value)
+        val window = counter.windowId
+        val event = counter.update(t, value, ready, windowValid())
         val after = counter.phase
+        val newWindow = counter.windowId != window
         val key = value?.let { keyAngle(angles, frame, it) }
-        if (before == RepPhase.TOP && after == RepPhase.MOVING) {
-            keyMin = Double.NaN; keyMax = Double.NaN; startWindow()
-        }
-        if (key != null && (after == RepPhase.MOVING || after == RepPhase.BOTTOM || event != null)) {
+        if (newWindow && event == null) resetKey().also { startWindow() }
+        val inWindow = after == RepPhase.MOVING || after == RepPhase.BOTTOM
+        if (key != null && (inWindow || event != null)) {
             if (keyMin.isNaN() || key < keyMin) keyMin = key
             if (keyMax.isNaN() || key > keyMax) keyMax = key
         }
-        if (value != null && (after == RepPhase.MOVING || after == RepPhase.BOTTOM)) observe(angles, frame, value, after)
+        if (value != null && ready && inWindow && !(newWindow && event != null)) observe(angles, frame, value, after)
         var cues = emptyList<Cue>()
         if (event != null && event !is RepEvent.Abandoned) {
             val counted = event is RepEvent.Rep
             val side = windowSide()
-            if (counted && side != null) sideCounts[side] = (sideCounts[side] ?: 0) + 1
+            if (counted && side != null) {
+                sideCounts[side] = (sideCounts[side] ?: 0) + 1
+                sideCountsView = LinkedHashMap(sideCounts)
+            }
             traceList += RepTrace(
                 index = traceList.size + 1, counted = counted, reason = (event as? RepEvent.NoRep)?.reason,
                 startMs = event.startMs, endMs = event.endMs,
@@ -142,22 +188,29 @@ abstract class RepCoach(
                 maxAngle = if (keyMax.isNaN()) event.max else keyMax, side = side,
             )
             cues = repCues(event)
-            keyMin = Double.NaN; keyMax = Double.NaN
-            if (event is RepEvent.NoRep && event.reason == NoRepReason.LOCKOUT) startWindow()
         }
-        val faults = if (value != null && after != RepPhase.IDLE) liveFaults(angles, frame, after) else emptyList()
+        if (event != null) {
+            resetKey()
+            if (newWindow || event is RepEvent.Abandoned) startWindow()
+        }
+        val faults = if (value != null && ready && after != RepPhase.IDLE) liveFaults(angles, frame, after) else emptyList()
         return CoachFrame(
             timestampMs = t, reps = counter.reps, noReps = counter.noReps, holdMs = 0, repPhase = after,
             holdPhase = null, keyAngle = key, side = angles.side, faults = faults, oneShots = cues,
-            event = event, repsBySide = sideCounts.toMap(),
-        )
+            event = event, repsBySide = sideCountsView, tracking = raw != null, ready = ready,
+        ).also { lastOut = it }
+    }
+
+    private fun resetKey() {
+        keyMin = Double.NaN; keyMax = Double.NaN
     }
 
     override fun traces(): List<RepTrace> = traceList.toList()
 
     override fun reset() {
         counter.reset(); filter.reset(); extractor.reset(); traceList.clear(); sideCounts.clear()
-        lastFeatureMs = null; keyMin = Double.NaN; keyMax = Double.NaN
+        sideCountsView = emptyMap(); lastFeatureMs = NONE; lastFrameMs = NONE; lastOut = null; resetKey()
+        startWindow()
     }
 
     /** Standard cues for timing and range no-reps; [depth] and [lockout] are exercise-specific. */
@@ -169,5 +222,9 @@ abstract class RepCoach(
             NoRepReason.TOO_SLOW -> emptyList()
         }
         else -> emptyList()
+    }
+
+    private companion object {
+        const val NONE = Long.MIN_VALUE
     }
 }
