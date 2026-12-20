@@ -70,7 +70,7 @@ import app.klabs.kinetry.ui.insightText
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.BarChart
-import app.klabs.kinetry.ui.kit.ChipRow
+import app.klabs.kinetry.ui.kit.bleed
 import app.klabs.kinetry.ui.kit.DisciplineMarker
 import app.klabs.kinetry.ui.kit.DisciplineTag
 import app.klabs.kinetry.ui.kit.EmptyState
@@ -103,6 +103,7 @@ import app.klabs.kinetry.ui.theme.KtShape
 import app.klabs.kinetry.ui.timeOfDay
 import app.klabs.kinetry.ui.unitLabel
 import app.klabs.kinetry.ui.weightNumber
+import app.klabs.kinetry.ui.estimateNumber
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
@@ -218,7 +219,10 @@ fun ProgressScreen(
                 )
             }
             item {
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.bleed(margin).horizontalScroll(rememberScrollState()).padding(horizontal = margin),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     KtChip(stringResource(R.string.library_all), { filter = null }, selected = filter == null, role = Role.RadioButton)
                     DisciplineOrder.forEach { d ->
                         KtChip(disciplineLabel(d), { filter = if (filter == d) null else d }, selected = filter == d, discipline = d, role = Role.RadioButton)
@@ -254,7 +258,7 @@ fun ProgressScreen(
                 item { MinutesCard(data, filter, Chart.MINUTES.name in tables) { toggle(Chart.MINUTES) } }
             }
             if (data.prs.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.progress_prs), Modifier.padding(top = 8.dp), trailing = data.prs.size.toString()) }
+                item { SectionHeader(stringResource(R.string.progress_prs), Modifier.padding(top = 8.dp)) }
                 item {
                     Column(Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface).padding(horizontal = 16.dp)) {
                         data.prs.take(8).forEachIndexed { i, pr ->
@@ -272,7 +276,8 @@ fun ProgressScreen(
                                     Text(name, style = Kt.type.titleS, color = c.ink)
                                     AnnotationText(kind + ANNOTATION_SEP + shortDate(pr.date))
                                 }
-                                PrStamp(value, Kt.type.titleS, animate = false)
+                                // One vermilion stamp (the newest record); the rest are circled in outline ink.
+                                PrStamp(value, Kt.type.titleS, animate = false, color = if (i == 0) c.accent else c.outline)
                             }
                         }
                     }
@@ -362,8 +367,8 @@ private fun E1rmCard(
     val u = unitLabel(unit)
     val description = stringResource(
         R.string.a11y_chart_line, name, values.size,
-        values.firstOrNull()?.let { weightNumber(Units.toKg(it.toDouble(), unit), unit) } ?: "0",
-        values.lastOrNull()?.let { weightNumber(Units.toKg(it.toDouble(), unit), unit) } ?: "0", u,
+        values.firstOrNull()?.let { estimateNumber(Units.toKg(it.toDouble(), unit), unit) } ?: "0",
+        values.lastOrNull()?.let { estimateNumber(Units.toKg(it.toDouble(), unit), unit) } ?: "0", u,
     ) + " " + insight
     ChartCard(
         insight, table, onToggle,
@@ -378,14 +383,14 @@ private fun E1rmCard(
         } else null,
         chart = {
             LineChart(
-                values, description, { v -> weightNumber(Units.toKg(v.toDouble(), unit), unit) },
+                values, description, { v -> estimateNumber(Units.toKg(v.toDouble(), unit), unit) },
                 xFirst = points.firstOrNull()?.first?.let(::dayMonth), xLast = points.lastOrNull()?.first?.let(::dayMonth),
             )
         },
         rows = {
             ChartTable(
                 listOf(stringResource(R.string.progress_col_day), stringResource(R.string.progress_col_estimate, u)),
-                points.asReversed().map { (d, kg) -> listOf(dayMonth(d), weightNumber(kg, unit)) },
+                points.asReversed().map { (d, kg) -> listOf(dayMonth(d), estimateNumber(kg, unit)) },
             )
         },
     )
@@ -470,8 +475,9 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
             return@Column
         }
         val tall = range == ProgressRange.W4
+        val big = app.klabs.kinetry.ui.kit.largeText()
         Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-            Spacer(Modifier.width(52.dp))
+            Spacer(Modifier.width(if (big) 36.dp else 52.dp))
             java.time.DayOfWeek.entries.forEach { d ->
                 AnnotationText(d.getDisplayName(TextStyle.NARROW, locale), Modifier.weight(1f), textAlign = TextAlign.Center)
             }
@@ -480,7 +486,7 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
         Column(if (tall) Modifier else Modifier.clearAndSetSemantics { contentDescription = summary }) {
             data.weeks.forEach { w ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    AnnotationText(dayMonth(w), Modifier.width(52.dp), maxLines = 1)
+                    AnnotationText(if (big) "${w.dayOfMonth}" else dayMonth(w), Modifier.width(if (big) 36.dp else 52.dp), maxLines = 1)
                     for (i in 0L..6L) {
                         val d = w.plusDays(i)
                         val ds = data.days[d].orEmpty()

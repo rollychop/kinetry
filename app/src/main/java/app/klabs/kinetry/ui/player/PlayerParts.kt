@@ -87,10 +87,10 @@ fun RestArc(fraction: Float, modifier: Modifier = Modifier, color: Color = Kt.co
         val left = sweep * f
         val from = if (rtl) start + sweep - left else start
         if (f > 0f) drawArc(color, from, left, false, tl, Size(2 * r, 2 * r), style = Stroke(stroke, cap = StrokeCap.Round))
-        val tip = at(if (rtl) start + sweep - left else start + left, r)
-        drawLine(color, center, tip, strokeWidth = 1.5.dp.toPx())
-        drawCircle(color, 3.dp.toPx(), tip)
-        drawCircle(color, 2.5.dp.toPx(), center)
+        // The ray marks where the rest stands, from inside the ticks to the arc, clear of the numerals.
+        val tipDeg = if (rtl) start + sweep - left else start + left
+        drawLine(color, at(tipDeg, r * 0.74f), at(tipDeg, r + stroke), strokeWidth = 1.5.dp.toPx())
+        drawCircle(color, 3.5.dp.toPx(), at(tipDeg, r))
     }
 }
 
@@ -148,7 +148,7 @@ fun BlockBar(
 ) {
     val c = Kt.colors
     val dc = c.of(discipline)
-    Canvas(modifier.fillMaxWidth().height(32.dp).clearAndSetSemantics { contentDescription = description }) {
+    Canvas(modifier.fillMaxWidth().height(40.dp).clearAndSetSemantics { contentDescription = description }) {
         val work = (entry.holdSec ?: 30).toFloat() * entry.sides
         val rest = entry.restSec.toFloat()
         val rounds = entry.sets
@@ -243,7 +243,14 @@ fun inhaling(ms: Float): Boolean = ((ms % 10_000f) + 10_000f) % 10_000f < 4_000f
  * PathMeasure over 500 ms; reduced motion shows it complete.
  */
 @Composable
-fun PrStamp(text: String, style: TextStyle, modifier: Modifier = Modifier, animate: Boolean = true, onDrawn: () -> Unit = {}) {
+fun PrStamp(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    animate: Boolean = true,
+    color: Color = Kt.colors.accent,
+    onDrawn: () -> Unit = {},
+) {
     val c = Kt.colors
     val reduce = Kt.reduceMotion || !animate || LocalFreezeGlyphs.current
     val progress = remember(text) { Animatable(if (reduce) 1f else 0f) }
@@ -255,9 +262,9 @@ fun PrStamp(text: String, style: TextStyle, modifier: Modifier = Modifier, anima
         modifier
             .drawWithContent {
                 drawContent()
-                val w = size.width + 18.dp.toPx()
+                val w = size.width + 12.dp.toPx()
                 val h = size.height + 12.dp.toPx()
-                val cx = size.width / 2
+                val cx = size.width / 2 - 3.dp.toPx()
                 val cy = size.height / 2
                 // A loose ellipse: starts top-left, goes round once and a little past, slightly tilted.
                 val path = Path()
@@ -273,9 +280,9 @@ fun PrStamp(text: String, style: TextStyle, modifier: Modifier = Modifier, anima
                 pm.setPath(path, false)
                 val seg = Path()
                 pm.getSegment(0f, pm.length * progress.value, seg, true)
-                drawPath(seg, c.accent, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(seg, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
             }
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(start = 6.dp, end = 12.dp, top = 2.dp, bottom = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = style, color = c.ink)

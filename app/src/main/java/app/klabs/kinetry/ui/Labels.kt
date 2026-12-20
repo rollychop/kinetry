@@ -158,7 +158,18 @@ fun dayLabel(name: String): String {
 /** An insight sentence from core, in the current language (plural forms where it has a quantity). */
 @Composable
 fun insightText(i: Insight): String {
-    val a = i.args.toTypedArray<Any>()
+    val kg = stringResource(R.string.unit_kg)
+    val lb = stringResource(R.string.unit_lb)
+    val grouping = java.text.NumberFormat.getIntegerInstance(java.util.Locale.getDefault())
+    // Core gives unit symbols and plain numbers; show the unit in this language and group big numbers.
+    val a = i.args.map { v ->
+        when {
+            v == "kg" -> kg
+            v == "lb" -> lb
+            v.toLongOrNull()?.let { it >= 1000 } == true -> grouping.format(v.toLong())
+            else -> v
+        }
+    }.toTypedArray<Any>()
     val q = i.quantity ?: 0
     return when (i.kind) {
         InsightKind.E1RM_UP -> pluralStringResource(R.plurals.insight_e1rm_up, q, *a)

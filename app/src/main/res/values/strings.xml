@@ -630,6 +630,7 @@
     <string name="builder_add_moves">Add moves</string>
     <string name="builder_sets">Sets</string>
     <string name="builder_rest">Rest</string>
+    <string name="builder_change">Change sets and rest</string>
     <string name="builder_remove">Remove %s</string>
     <string name="builder_needs">Give it a name and at least one move on each day.</string>
     <string name="builder_save">Save plan</string>
@@ -683,4 +684,5 @@
     <string name="data_delete_body">Every session, set and plan you built, on this phone. Settings stay. This can\'t be undone, so export first if you may want them.</string>
     <string name="data_delete_confirm">Delete all training data</string>
     <string name="data_deleted">Training data deleted</string>
+    <string name="player_up_next">Up next</string>
 </resources>

@@ -293,7 +293,10 @@ private fun ExerciseHeader(state: PlayerState, e: PlayerEntry, env: PlayerEnv, o
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val parts = buildList {
                 add(stringResource(R.string.player_exercise_of, position, state.entries.size))
-                add(stringResource(R.string.player_set_of, setNo, maxOf(e.sets, setNo)))
+                // Intervals count rounds below; a single hold has no "set 1 of 1".
+                if (e.kind == WorkKind.STRENGTH || (e.kind == WorkKind.HOLD && e.sets > 1)) {
+                    add(stringResource(R.string.player_set_of, setNo, maxOf(e.sets, setNo)))
+                }
                 if (e.perSide) add(stringResource(R.string.detail_each_side))
             }
             AnnotationText(parts.joinToString(ANNOTATION_SEP))
@@ -488,10 +491,10 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: Long, env: PlayerE
     val left = (target - elapsed).coerceAtLeast(0)
     val side = timing?.side ?: if (state.firstSideSec != null) 1 else 0
     val running = timing?.startedAt != null
-    Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
+    Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
         PoseGlyph(
             anim, Modifier.fillMaxSize(), discipline = ex.discipline,
-            motion = GlyphMotion.Still(-1), stroke = 5.dp, showAngle = true, padding = 24.dp,
+            motion = GlyphMotion.Still(-1), stroke = 5.dp, showAngle = true, padding = 20.dp,
             contentDescription = glyphDescription(ex, anim),
         )
     }
@@ -508,7 +511,7 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: Long, env: PlayerE
     val next = state.entries.drop(state.cursor + 1).firstOrNull { state.isOpen(it) }
     if (next != null) {
         val nx = env.exercise(next)
-        if (nx != null) NextPose(nx)
+        if (nx != null) NextPose(nx, stringResource(R.string.player_next_pose))
     }
 }
 
@@ -546,7 +549,7 @@ private fun TimerNumeral(ms: Long, caption: String?, running: Boolean) {
 }
 
 @Composable
-private fun NextPose(next: Exercise) {
+private fun NextPose(next: Exercise, caption: String) {
     val c = Kt.colors
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Row(
@@ -554,7 +557,7 @@ private fun NextPose(next: Exercise) {
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(horizontalAlignment = Alignment.End) {
-                AnnotationText(stringResource(R.string.player_next_pose))
+                AnnotationText(caption)
                 Text(next.name, style = Kt.type.titleS, color = c.ink, maxLines = 2)
             }
             PoseGlyph(rememberGlyph(next), Modifier.size(64.dp), discipline = next.discipline, motion = GlyphMotion.Still(1), stroke = 2.5.dp, padding = 6.dp)
@@ -579,7 +582,7 @@ private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: Long, env: Pla
     }
     val ms = if (resting) Player.restRemaining(state, now) else (target - elapsed).coerceAtLeast(0)
     PoseGlyph(
-        rememberGlyph(ex), Modifier.fillMaxWidth().height(180.dp), discipline = ex.discipline,
+        rememberGlyph(ex), Modifier.fillMaxWidth().height(168.dp), discipline = ex.discipline,
         motion = GlyphMotion.Still(1), stroke = 4.dp, padding = 18.dp, contentDescription = glyphDescription(ex, rememberGlyph(ex)),
     )
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -597,6 +600,8 @@ private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: Long, env: Pla
         LegendSwatch(ex.discipline, stringResource(R.string.player_work), work = true)
         LegendSwatch(ex.discipline, stringResource(R.string.player_rest), work = false)
     }
+    val next = state.entries.drop(state.cursor + 1).firstOrNull { state.isOpen(it) }?.let { env.exercise(it) }
+    if (next != null) NextPose(next, stringResource(R.string.player_up_next))
 }
 
 @Composable

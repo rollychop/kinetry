@@ -80,6 +80,8 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
+                // Robolectric screenshots of many screens need more than the default heap.
+                it.maxHeapSize = "3g"
                 // Screenshots of each screen, taken only when asked for with -PktScreens=true.
                 val screens = project.findProperty("ktScreens") == "true"
                 it.systemProperty("kt.screens", screens.toString())

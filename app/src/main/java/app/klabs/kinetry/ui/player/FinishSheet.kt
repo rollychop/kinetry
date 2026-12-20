@@ -170,7 +170,8 @@ fun prKind(pr: PersonalRecord, unit: WeightUnit): String = when (pr.type) {
 /** A record's value: `102.5 kg`, `12`, `0:45`. */
 @Composable
 fun prValue(pr: PersonalRecord, unit: WeightUnit, v: Double = pr.value): String = when (pr.type) {
-    PrType.BEST_E1RM, PrType.HEAVIEST_WEIGHT -> weightText(v, unit)
+    PrType.BEST_E1RM -> app.klabs.kinetry.ui.estimateText(v, unit)
+    PrType.HEAVIEST_WEIGHT -> weightText(v, unit)
     PrType.MOST_REPS_AT_WEIGHT, PrType.MOST_REPS -> v.toInt().toString()
     PrType.LONGEST_HOLD -> clock(v.toLong() * 1000)
 }

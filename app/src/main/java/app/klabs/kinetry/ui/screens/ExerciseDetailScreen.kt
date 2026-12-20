@@ -434,7 +434,7 @@ private fun HistoryTab(recent: List<LogSession>, unit: WeightUnit, zone: ZoneId,
     val timed = !weighted && all.any { it.holdSec != null || it.durationSec != null }
     @Composable
     fun shown(v: Double): String = when {
-        weighted -> app.klabs.kinetry.ui.weightText(v, unit)
+        weighted -> app.klabs.kinetry.ui.estimateText(v, unit)
         timed -> app.klabs.kinetry.ui.player.clock(v.toLong() * 1000)
         else -> v.toInt().toString()
     }

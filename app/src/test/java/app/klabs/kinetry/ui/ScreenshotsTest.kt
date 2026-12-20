@@ -166,10 +166,10 @@ abstract class ScreenshotsBase(private val look: Look) {
         CameraSetupScreen(repo.exercise("squat"), {})
     }
     @Test fun session() = shot("10-session") {
-        SessionScreen(SessionInfo.of(repo, repo.program("beginner_bodyweight_3day")!!, 0), {}, {})
+        SessionScreen(SessionInfo.of(repo, repo.program("beginner_bodyweight_3day")!!, 0), {}, {}, onStart = {})
     }
     @Test fun sessionUpperLower() = shot("10b-session-upper") {
-        SessionScreen(SessionInfo.of(repo, repo.program("upper_lower_4day")!!, 0), {}, {})
+        SessionScreen(SessionInfo.of(repo, repo.program("upper_lower_4day")!!, 0), {}, {}, onStart = {})
     }
 
     @Test fun library() = shot("11-library") { Library() }

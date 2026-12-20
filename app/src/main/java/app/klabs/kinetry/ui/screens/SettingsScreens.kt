@@ -125,6 +125,7 @@ fun SettingsScreen(
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val toast = app.klabs.kinetry.ui.kit.rememberToast()
+    val dataCtrl = rememberDataController(data, toast, initialDataSheet)
     Box(Modifier.fillMaxSize()) {
     KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -240,7 +241,7 @@ fun SettingsScreen(
                     modifier = Modifier.padding(start = margin, end = margin, bottom = 8.dp),
                 )
             }
-            item { DataRows(data, toast, initialDataSheet) }
+            item { DataRows(dataCtrl) }
             item { Header(R.string.settings_about) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
@@ -260,6 +261,7 @@ fun SettingsScreen(
     app.klabs.kinetry.ui.kit.KtToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
     }
     if (restSheet) RestSheet(settings.defaultRestSec, { v -> onChange { it.copy(defaultRestSec = v) } }, { restSheet = false })
+    DataSheets(dataCtrl)
 }
 
 @Composable

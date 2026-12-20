@@ -89,6 +89,8 @@ import app.klabs.kinetry.ui.kit.RepeatButton
 import app.klabs.kinetry.ui.kit.SectionHeader
 import app.klabs.kinetry.ui.kit.SheetTitle
 import app.klabs.kinetry.ui.kit.focusRing
+import app.klabs.kinetry.ui.kit.bleed
+import androidx.compose.foundation.clickable
 import app.klabs.kinetry.ui.kit.screenMargin
 import app.klabs.kinetry.ui.player.DangerButton
 import app.klabs.kinetry.ui.theme.Kt
@@ -137,6 +139,7 @@ fun PlanBuilderScreen(
     var dayIndex by rememberSaveable { mutableIntStateOf(0) }
     var picker by rememberSaveable { mutableStateOf(pickerOpen) }
     var menu by rememberSaveable { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Int?>(null) }
     val currentName = days[dayIndex.coerceIn(0, days.lastIndex)].first
     val slotsNow = days[dayIndex.coerceIn(0, days.lastIndex)].second
     val plan = CustomPlanData(initial?.id ?: 0, name.trim(), weeks, days.map { (n, sl) -> ProgramDay(n, items = sl.map { it.item }) }, initial?.createdAt ?: 0)
@@ -180,7 +183,10 @@ fun PlanBuilderScreen(
                 shown = pluralStringResource(R.plurals.plan_weeks, weeks, weeks),
             )
             SectionHeader(stringResource(R.string.builder_days), trailing = stringResource(R.string.plan_per_week, days.size))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.bleed(margin).horizontalScroll(rememberScrollState()).padding(horizontal = margin),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
                 days.forEachIndexed { i, (n, sl) ->
                     KtChip(dayLabel(n) + " · " + sl.size, { dayIndex = i }, selected = i == dayIndex, role = Role.Tab)
                 }
@@ -191,8 +197,11 @@ fun PlanBuilderScreen(
                     }, leadingIcon = Icons.Filled.Add, role = Role.Button)
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AnnotationText(dayLabel(currentName) + ANNOTATION_SEP + pluralStringResource(R.plurals.exercise_count, slotsNow.size, slotsNow.size), Modifier.weight(1f))
+            FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                AnnotationText(
+                    dayLabel(currentName) + ANNOTATION_SEP + pluralStringResource(R.plurals.exercise_count, slotsNow.size, slotsNow.size),
+                    Modifier.align(Alignment.CenterVertically).padding(end = 12.dp),
+                )
                 if (days.size > 1) {
                     KtButton(stringResource(R.string.builder_remove_day), {
                         days = days.filterIndexed { i, _ -> i != dayIndex }.mapIndexed { i, d -> dayName(i) to d.second }
@@ -212,13 +221,21 @@ fun PlanBuilderScreen(
                 if (ex != null) {
                     ItemCard(
                         ex, slot.item, handle,
-                        onChange = { changed -> setSlots(days[dayIndex].second.map { if (it.uid == slot.uid) it.copy(item = changed) else it }) },
+                        onEdit = { editing = slot.uid },
                         onRemove = { setSlots(days[dayIndex].second.filter { it.uid != slot.uid }) },
                     )
                 }
             }
             KtButton(stringResource(R.string.builder_add_moves), { picker = true }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, icon = Icons.Filled.Add, tall = true)
         }
+    }
+    val edit = editing?.let { uid -> days.getOrNull(dayIndex)?.second?.firstOrNull { it.uid == uid } }
+    val editEx = edit?.let { content.exercise(it.item.exerciseId) }
+    if (edit != null && editEx != null) {
+        ItemSheet(editEx, edit.item, onDone = { changed ->
+            setSlots(days[dayIndex].second.map { if (it.uid == edit.uid) it.copy(item = changed) else it })
+            editing = null
+        }, onDismiss = { editing = null })
     }
     if (picker) {
         LibraryPicker(content, already = slotsNow.map { it.item.exerciseId }.toSet(), onDismiss = { picker = false }) { picked ->
@@ -262,56 +279,68 @@ private fun NameField(value: String, onChange: (String) -> Unit) {
     }
 }
 
-/** One move in a day: handle, figure, name, remove, and its numbers as small steppers. */
-@OptIn(ExperimentalLayoutApi::class)
+/** One move in a day: handle, figure, name and numbers (tap to change them), remove. */
 @Composable
-private fun ItemCard(ex: Exercise, item: ProgramItem, handle: Modifier, onChange: (ProgramItem) -> Unit, onRemove: () -> Unit) {
+private fun ItemCard(ex: Exercise, item: ProgramItem, handle: Modifier, onEdit: () -> Unit, onRemove: () -> Unit) {
     val c = Kt.colors
-    val reps = item.repRange
-    Column(
-        Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface).padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(KtShape.card).background(c.surface).padding(start = 0.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DragHandle(handle)
-            PoseGlyph(rememberGlyph(ex), Modifier.size(44.dp), discipline = ex.discipline, motion = GlyphMotion.Still(1), stroke = 2.dp, padding = 4.dp)
-            Column(Modifier.weight(1f)) {
+        DragHandle(handle)
+        Row(
+            Modifier
+                .weight(1f)
+                .heightIn(min = 64.dp)
+                .clip(KtShape.control)
+                .focusRing(KtShape.control)
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.builder_change)) { onEdit() }
+                .padding(vertical = 8.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PoseGlyph(rememberGlyph(ex), Modifier.size(48.dp), discipline = ex.discipline, motion = GlyphMotion.Still(1), stroke = 2.dp, padding = 4.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(ex.name, style = Kt.type.titleS, color = c.ink)
                 AnnotationText(itemPrescription(item))
             }
-            KtIconButton(Icons.Filled.Close, stringResource(R.string.builder_remove, ex.name), onRemove)
         }
-        FlowRow(Modifier.padding(start = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MiniStepper(stringResource(R.string.builder_sets), item.sets.toString(), stringResource(R.string.builder_sets).lowercase(),
-                { onChange(item.copy(sets = (item.sets - 1).coerceAtLeast(1))) }, { onChange(item.copy(sets = (item.sets + 1).coerceAtMost(20))) })
-            if (reps != null || item.holdSec == null) {
-                val n = reps?.max ?: 10
-                MiniStepper(stringResource(R.string.player_reps), n.toString(), stringResource(R.string.player_reps).lowercase(),
-                    { onChange(item.copy(reps = RepRange((n - 1).coerceAtLeast(1), (n - 1).coerceAtLeast(1)).toString())) },
-                    { onChange(item.copy(reps = RepRange((n + 1).coerceAtMost(100), (n + 1).coerceAtMost(100)).toString())) })
-            } else {
-                val h = item.holdSec ?: 30
-                MiniStepper(stringResource(R.string.player_hold), stringResource(R.string.unit_seconds_n, h), stringResource(R.string.player_seconds_name),
-                    { onChange(item.copy(holdSec = (h - 5).coerceAtLeast(5), holdSecMax = null)) },
-                    { onChange(item.copy(holdSec = (h + 5).coerceAtMost(3600), holdSecMax = null)) })
-            }
-            MiniStepper(stringResource(R.string.builder_rest), stringResource(R.string.unit_seconds_n, item.restSec), stringResource(R.string.builder_rest).lowercase(),
-                { onChange(item.copy(restSec = (item.restSec - 15).coerceAtLeast(0))) }, { onChange(item.copy(restSec = (item.restSec + 15).coerceAtMost(600))) })
-        }
+        KtIconButton(Icons.Filled.Close, stringResource(R.string.builder_remove, ex.name), onRemove)
     }
 }
 
-/** Caption over − value +, the buttons 48dp. */
+/** Sets, reps or hold, and rest for one move, on the pill steppers. */
 @Composable
-private fun MiniStepper(label: String, value: String, name: String, onMinus: () -> Unit, onPlus: () -> Unit) {
-    val c = Kt.colors
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        AnnotationText(label)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            RepeatButton("−", stringResource(R.string.player_less, name), onMinus, size = 48.dp)
-            Text(value, style = Kt.type.titleS, color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp).semantics { stateDescription = value })
-            RepeatButton("+", stringResource(R.string.player_more, name), onPlus, size = 48.dp)
+private fun ItemSheet(ex: Exercise, item: ProgramItem, onDone: (ProgramItem) -> Unit, onDismiss: () -> Unit) {
+    var sets by remember { mutableIntStateOf(item.sets) }
+    var reps by remember { mutableIntStateOf(item.repRange?.max ?: 10) }
+    var hold by remember { mutableIntStateOf(item.holdSec ?: 30) }
+    var rest by remember { mutableIntStateOf(item.restSec) }
+    val timed = item.reps == null && item.holdSec != null
+    KtSheet(onDismiss) {
+        SheetTitle(ex.name, annotation = disciplineLabel(ex.discipline))
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PillStepper(sets, { sets = it }, 1..20, pluralStringResource(R.plurals.set_count, sets, sets), stringResource(R.string.builder_sets).lowercase(), caption = stringResource(R.string.builder_sets))
+            if (timed) {
+                PillStepper(
+                    hold, { hold = it }, 5..3600, app.klabs.kinetry.ui.player.clock(hold * 1000L), stringResource(R.string.player_seconds_name),
+                    step = 5, shown = app.klabs.kinetry.ui.player.clock(hold * 1000L), caption = stringResource(R.string.player_hold),
+                )
+            } else {
+                PillStepper(reps, { reps = it }, 1..100, pluralStringResource(R.plurals.player_reps_count, reps, reps), stringResource(R.string.player_reps).lowercase(), caption = stringResource(R.string.player_reps))
+            }
+            PillStepper(
+                rest, { rest = it }, 0..600, restLabel(rest), stringResource(R.string.builder_rest).lowercase(),
+                step = 15, shown = restLabel(rest), caption = stringResource(R.string.builder_rest),
+            )
         }
+        Spacer(Modifier.height(16.dp))
+        KtButton(stringResource(R.string.common_done), {
+            onDone(
+                if (timed) item.copy(sets = sets, holdSec = hold, holdSecMax = null, restSec = rest)
+                else item.copy(sets = sets, reps = RepRange(reps, reps).toString(), holdSec = null, holdSecMax = null, restSec = rest),
+            )
+        }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
     }
 }
 

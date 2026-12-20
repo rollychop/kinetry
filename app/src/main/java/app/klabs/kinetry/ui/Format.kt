@@ -36,3 +36,13 @@ fun dayMonth(date: java.time.LocalDate): String = date.format(DateTimeFormatter.
 fun timeOfDay(ms: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     Instant.ofEpochMilli(ms).atZone(zone).toLocalTime()
         .format(DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT).withLocale(Locale.getDefault()))
+
+/** An estimate (e1RM) to the nearest 0.5 kg or 1 lb, as the insights round it: `81.5`. */
+fun estimateNumber(kg: Double, unit: WeightUnit): String {
+    val step = if (unit == WeightUnit.KG) 0.5 else 1.0
+    val v = app.klabs.kinetry.core.training.Plates.round(Units.fromKg(kg, unit), step)
+    return if (abs(v - v.roundToLong()) < 1e-9) v.roundToLong().toString() else v.toString().trimEnd('0').trimEnd('.')
+}
+
+@Composable
+fun estimateText(kg: Double, unit: WeightUnit): String = stringResource(R.string.value_unit, estimateNumber(kg, unit), unitLabel(unit))

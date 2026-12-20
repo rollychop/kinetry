@@ -615,6 +615,7 @@
     <string name="builder_add_moves">कसरतें जोड़ें</string>
     <string name="builder_sets">सेट</string>
     <string name="builder_rest">आराम</string>
+    <string name="builder_change">सेट और आराम बदलें</string>
     <string name="builder_remove">%s हटाएँ</string>
     <string name="builder_needs">एक नाम दें और हर दिन कम से कम एक कसरत रखें।</string>
     <string name="builder_save">प्लान सहेजें</string>
@@ -668,4 +669,5 @@
     <string name="data_delete_body">इस फ़ोन पर हर सेशन, सेट और आपके बनाए प्लान। सेटिंग्स बनी रहेंगी। यह वापस नहीं होगा, इसलिए चाहिए तो पहले निर्यात कर लें।</string>
     <string name="data_delete_confirm">ट्रेनिंग का सारा डेटा मिटाएँ</string>
     <string name="data_deleted">ट्रेनिंग का डेटा मिटा दिया गया</string>
+    <string name="player_up_next">आगे</string>
 </resources>

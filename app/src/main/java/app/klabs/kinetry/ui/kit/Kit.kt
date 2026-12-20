@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -403,4 +404,16 @@ fun Fact(caption: String, modifier: Modifier = Modifier, value: @Composable () -
         AnnotationText(caption)
         value()
     }
+}
+
+/**
+ * Lets a full-width row (a scrolling chip row) run past the screen margin [by] on both sides, so its
+ * content scrolls to the screen edge; give the row the same padding inside its scroll.
+ */
+fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints ->
+    val extra = by.roundToPx() * 2
+    val wide = if (constraints.hasBoundedWidth) constraints.maxWidth + extra else constraints.maxWidth
+    val placeable = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+    val w = if (constraints.hasBoundedWidth) constraints.maxWidth else placeable.width
+    layout(w, placeable.height) { placeable.placeRelative(-extra / 2, 0) }
 }

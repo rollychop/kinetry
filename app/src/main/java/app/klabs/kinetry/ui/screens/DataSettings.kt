@@ -95,20 +95,33 @@ sealed interface DataSheet {
     data object Delete : DataSheet
 }
 
+/** The Data section's state: its file launchers and open sheet, kept above the list so they survive scrolling. */
+class DataController internal constructor(
+    val exportJson: () -> Unit,
+    val exportCsv: () -> Unit,
+    val import: () -> Unit,
+    internal val sheetState: androidx.compose.runtime.MutableState<DataSheet?>,
+    internal val applyImport: (DataSheet.Import, ImportMode) -> Unit,
+    internal val deleteAll: () -> Unit,
+    internal val sessionCount: Int,
+) {
+    var sheet: DataSheet?
+        get() = sheetState.value
+        set(v) { sheetState.value = v }
+}
+
 /**
  * Export JSON / CSV through the system's file picker (Storage Access Framework), import a JSON export
  * (checked first, then merged or, after a second question, replacing), and delete everything (asked once).
  */
 @Composable
-fun DataRows(data: DataActions, toast: ToastState, initial: DataSheet? = null) {
+fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSheet? = null): DataController {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val margin = screenMargin()
-    var sheet by remember { mutableStateOf(initial) }
+    val sheet = remember { mutableStateOf(initial) }
     val today = LocalDate.now()
     val exported = stringResource(R.string.data_exported)
     val failed = stringResource(R.string.data_write_failed)
-    val imported = R.plurals.data_imported
     val res = context.resources
     val errors = mapOf(
         ImportError.NOT_JSON to stringResource(R.string.data_error_not_json),
@@ -142,59 +155,66 @@ fun DataRows(data: DataActions, toast: ToastState, initial: DataSheet? = null) {
                 }
             }.getOrNull()
             when (val r = if (text == null) ImportResult.Failed(ImportError.NOT_JSON) else Importer.parse(text)) {
-                is ImportResult.Ok -> sheet = DataSheet.Import(r)
+                is ImportResult.Ok -> sheet.value = DataSheet.Import(r)
                 is ImportResult.Failed -> toast.show(errors.getValue(r.error))
             }
         }
     }
+    return DataController(
+        exportJson = { json.launch("kinetry-$today.json") },
+        exportCsv = { csv.launch("kinetry-sets-$today.csv") },
+        import = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+        sheetState = sheet,
+        applyImport = { s, mode ->
+            sheet.value = null
+            scope.launch {
+                val out = runCatching { data.import(s.result.file, mode) }.getOrNull()
+                toast.show(if (out == null) failed else res.getQuantityString(R.plurals.data_imported, out.sessions, out.sessions))
+            }
+        },
+        deleteAll = {
+            sheet.value = null
+            scope.launch { data.deleteAll(); toast.show(deleted) }
+        },
+        sessionCount = data.sessionCount,
+    )
+}
 
+/** The four Data rows. */
+@Composable
+fun DataRows(ctrl: DataController) {
+    val margin = screenMargin()
     RowGroup(Modifier.padding(horizontal = margin)) {
-        KtRow(
-            stringResource(R.string.data_export_json), subtitle = stringResource(R.string.data_export_json_sub), chevron = true,
-            onClick = { json.launch("kinetry-$today.json") },
-        )
+        KtRow(stringResource(R.string.data_export_json), subtitle = stringResource(R.string.data_export_json_sub), chevron = true, onClick = ctrl.exportJson)
         RowDivider()
-        KtRow(
-            stringResource(R.string.data_export_csv), subtitle = stringResource(R.string.data_export_csv_sub), chevron = true,
-            onClick = { csv.launch("kinetry-sets-$today.csv") },
-        )
+        KtRow(stringResource(R.string.data_export_csv), subtitle = stringResource(R.string.data_export_csv_sub), chevron = true, onClick = ctrl.exportCsv)
         RowDivider()
-        KtRow(
-            stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_sub), chevron = true,
-            onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
-        )
+        KtRow(stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_sub), chevron = true, onClick = ctrl.import)
         RowDivider()
         KtRow(
             stringResource(R.string.settings_delete), subtitle = stringResource(R.string.data_delete_sub),
-            onClick = { sheet = DataSheet.Delete },
+            onClick = { ctrl.sheet = DataSheet.Delete },
             leading = { Icon(androidx.compose.material.icons.Icons.Filled.Delete, null, tint = Kt.colors.error) },
         )
     }
+}
 
-    when (val s = sheet) {
+/** The import and delete sheets, drawn outside the list. */
+@Composable
+fun DataSheets(ctrl: DataController) {
+    when (val s = ctrl.sheet) {
         is DataSheet.Import -> ImportSheet(
-            s, data.sessionCount,
+            s, ctrl.sessionCount,
             onMode = { mode ->
-                if (mode == ImportMode.REPLACE && !s.confirmReplace) {
-                    sheet = s.copy(confirmReplace = true)
-                } else {
-                    sheet = null
-                    scope.launch {
-                        val out = runCatching { data.import(s.result.file, mode) }.getOrNull()
-                        toast.show(if (out == null) failed else res.getQuantityString(imported, out.sessions, out.sessions))
-                    }
-                }
+                if (mode == ImportMode.REPLACE && !s.confirmReplace) ctrl.sheet = s.copy(confirmReplace = true) else ctrl.applyImport(s, mode)
             },
-            onDismiss = { sheet = null },
+            onDismiss = { ctrl.sheet = null },
         )
-        DataSheet.Delete -> KtSheet({ sheet = null }) {
+        DataSheet.Delete -> KtSheet({ ctrl.sheet = null }) {
             SheetTitle(stringResource(R.string.data_delete_title), stringResource(R.string.data_delete_body))
-            DangerButton(stringResource(R.string.data_delete_confirm), {
-                sheet = null
-                scope.launch { data.deleteAll(); toast.show(deleted) }
-            })
+            DangerButton(stringResource(R.string.data_delete_confirm), ctrl.deleteAll)
             Spacer(Modifier.height(8.dp))
-            KtButton(stringResource(R.string.finish_keep), { sheet = null }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
+            KtButton(stringResource(R.string.finish_keep), { ctrl.sheet = null }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
         }
         null -> Unit
     }

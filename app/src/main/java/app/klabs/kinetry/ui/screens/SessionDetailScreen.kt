@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package app.klabs.kinetry.ui.screens
 
 import androidx.compose.foundation.background
@@ -128,6 +130,12 @@ fun SessionDetailScreen(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Headline(sessionTitle(session, content, programOf))
+                        val ds = disciplinesOf(session, content)
+                        if (ds.isNotEmpty()) {
+                            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                ds.forEach { app.klabs.kinetry.ui.kit.DisciplineTag(it) }
+                            }
+                        }
                         StatCells(
                             buildList {
                                 add(stringResource(R.string.finish_time) to elapsedClock(session.durationSec * 1000L))
