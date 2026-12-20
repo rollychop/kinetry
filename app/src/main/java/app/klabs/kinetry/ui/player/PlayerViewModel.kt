@@ -18,23 +18,35 @@ import app.klabs.kinetry.core.log.PlayerState
 import app.klabs.kinetry.core.log.ProgressModel
 import app.klabs.kinetry.core.log.SessionSummary
 import app.klabs.kinetry.core.log.Summaries
+import app.klabs.kinetry.core.log.WorkKind
 import app.klabs.kinetry.core.training.SetResult
 import app.klabs.kinetry.data.AppSettings
+import app.klabs.kinetry.data.MonotonicClock
 import app.klabs.kinetry.data.RestAlerts
 import app.klabs.kinetry.data.RestInfo
+import app.klabs.kinetry.data.TimerInfo
 import app.klabs.kinetry.data.TrainingRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import java.util.UUID
 
@@ -69,6 +81,17 @@ sealed interface PlayerLaunch {
     }
 }
 
+/**
+ * The words the player puts in a session's title, so they come from string resources (tests and
+ * previews use the English defaults).
+ */
+class PlayerText(
+    /** "Plan · Day A", "Squat · Plank". */
+    val two: (String, String) -> String = { a, b -> "$a · $b" },
+    /** "Squat · Plank +2". */
+    val more: (String, String, Int) -> String = { a, b, n -> "$a · $b +$n" },
+)
+
 /** Everything the player's ViewModel reads or writes outside itself, so tests can pass fakes. */
 class PlayerDeps(
     val content: ContentRepository,
@@ -76,10 +99,17 @@ class PlayerDeps(
     val settings: suspend () -> AppSettings,
     val updateSettings: suspend ((AppSettings) -> AppSettings) -> Unit,
     val alerts: RestAlerts = RestAlerts.None,
-    val clock: () -> Long = System::currentTimeMillis,
+    /**
+     * The player's time, epoch ms. In the app a [MonotonicClock]: it never jumps when the phone's clock is
+     * changed, so a rest can't stretch or end early. Tests pass a fake.
+     */
+    val clock: () -> Long = MonotonicClock(),
     val zone: ZoneId = ZoneId.systemDefault(),
-    /** Moves time forward four times a second; tests turn it off and call [PlayerViewModel.tick]. */
+    /** Moves time forward four times a second while a timer runs; tests turn it off and call [PlayerViewModel.tick]. */
     val autoTick: Boolean = true,
+    /** The settings as they change (the app's store), so the ViewModel never holds a screen's stale copy. */
+    val settingsFlow: Flow<AppSettings>? = null,
+    val text: PlayerText = PlayerText(),
 )
 
 /** Everything the player screen can ask for. */
@@ -125,8 +155,11 @@ interface PlayerActions {
 
 /**
  * Runs a workout. The state is [PlayerState], changed only through core's [Player]; after every change
- * it is written to the SavedStateHandle (process death) and to the draft table (the app was closed),
- * so a session is never lost before Save.
+ * it is written to the SavedStateHandle (process death) and, once it has a set, to the draft (the app
+ * was closed), so a session is never lost before Save.
+ *
+ * Starting a new workout while another with logged sets waits to be resumed never overwrites it:
+ * [unfinished] holds that workout until the user picks [resumeUnfinished] or [discardUnfinished].
  */
 class PlayerViewModel(
     private val handle: SavedStateHandle,
@@ -141,9 +174,31 @@ class PlayerViewModel(
     private val _closed = MutableStateFlow(false)
     val closed: StateFlow<Boolean> = _closed.asStateFlow()
 
+    /**
+     * Another workout with logged sets that was waiting to be resumed when this one started. While it is
+     * set, the draft on disk stays that workout's: ask "Resume it or discard it?".
+     */
+    private val _unfinished = MutableStateFlow<PlayerState?>(null)
+    val unfinished: StateFlow<PlayerState?> = _unfinished.asStateFlow()
+
+    /** True while Save runs (show the button as busy; taps are ignored anyway). */
+    private val _saving = MutableStateFlow(false)
+    val saving: StateFlow<Boolean> = _saving.asStateFlow()
+
+    /** True when the last Save failed (the workout is kept; say so and let the user try again). */
+    private val _saveFailed = MutableStateFlow(false)
+    val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
+
+    /** The finish summary while the session is done, worked out off the main thread. */
+    private val _summary = MutableStateFlow<SessionSummary?>(null)
+    val summaryState: StateFlow<SessionSummary?> = _summary.asStateFlow()
+
     /** Saved sessions before this one (for PREV, progression and PRs). */
     var history: List<LogSession> = emptyList()
         private set
+    private val previousCache = HashMap<String, List<LogSet>>()
+
+    private var settingsNow: AppSettings? = null
 
     /**
      * Draft writes, in order, off the main thread: the latest state replaces any not yet written, and
@@ -164,32 +219,64 @@ class PlayerViewModel(
     }
     private var closing = false
 
+    /** True once this player has written the draft (or it is the draft): later states always follow. */
+    private var ownsDraft = launch == PlayerLaunch.Resume
+
+    /** This player took up the unfinished workout instead of the one it was opened for. */
+    private var resumedOther = false
+
+    /** When Log set last logged a set, so a quick second tap is dropped (rest 0 leaves the button in place). */
+    private var lastLogAt: Long? = null
+
+    private val saveLock = Mutex()
+    private var savedId: Long? = null
+    private var summaryJob: Job? = null
+    private var timerShowing = false
+
     init {
         if (autoLoad) viewModelScope.launch { load() }
+        d.settingsFlow?.let { f -> viewModelScope.launch { f.collect { settingsNow = it } } }
         if (d.autoTick) {
             viewModelScope.launch {
-                while (isActive) {
-                    delay(TICK_MS)
-                    val p = _state.value?.phase
-                    if (p is Phase.Resting || (p is Phase.Timing && p.startedAt != null)) tick()
+                // Wakes only while a rest or a running timer needs it.
+                _state.map { it?.let(::isTimed) == true }.distinctUntilChanged().collectLatest { timed ->
+                    while (timed && isActive) {
+                        delay(TICK_MS)
+                        tick()
+                    }
                 }
             }
         }
     }
 
+    private fun isTimed(s: PlayerState): Boolean = s.phase is Phase.Resting || (s.phase as? Phase.Timing)?.startedAt != null
+
+    /** The player's time now, for drawing timers (the same clock the state uses). */
+    fun now(): Long = d.clock()
+
     /** Restores the session in progress, or builds a new one from [launch]. */
     suspend fun load() {
-        history = d.training.historyNow()
+        history = withContext(Dispatchers.Default) { d.training.historyNow() }
+        previousCache.clear()
+        if (settingsNow == null) settingsNow = runCatching { d.settings() }.getOrNull()
         val saved = handle.get<String>(KEY)?.let(Player::fromJson)
-        val draft = if (saved == null && launch == PlayerLaunch.Resume) d.training.draftNow()?.let(Player::fromJson) else null
+        val onDisk = if (saved == null) d.training.draftNow()?.let(Player::fromJson) else null
+        val draft = if (launch == PlayerLaunch.Resume) onDisk else null
+        if (saved == null && launch != PlayerLaunch.Resume) {
+            _unfinished.value = onDisk?.takeIf { it.sets.isNotEmpty() }
+        }
+        if (saved != null && saved.sets.isNotEmpty()) ownsDraft = true
         val s = saved ?: draft ?: build()
         _state.value = s
         persist(s)
-        if (s.phase is Phase.Resting) alertRest(s)
+        // A rest that ran out while the app was gone gets no notification; the next tick ends it.
+        if (s.phase is Phase.Resting && Player.restRemaining(s, d.clock()) > 0) alertRest(s)
+        showTimer(s)
+        refreshSummary(s)
     }
 
     private suspend fun build(): PlayerState {
-        val settings = d.settings()
+        val settings = settingsNow ?: d.settings()
         val now = d.clock()
         val content = d.content
         val items: List<Pair<ProgramItem, app.klabs.kinetry.core.content.Exercise>>
@@ -199,7 +286,11 @@ class PlayerViewModel(
                 val program = program(l.programId)
                 val day = program?.days?.getOrNull(l.day)
                 items = day?.items.orEmpty().mapNotNull { i -> content.exercise(i.exerciseId)?.let { i to it } }
-                source = PlayerSource(listOfNotNull(program?.name, day?.name).joinToString(" · "), program?.id, l.day)
+                val title = when {
+                    program != null && day != null -> d.text.two(program.name, day.name)
+                    else -> program?.name.orEmpty()
+                }
+                source = PlayerSource(title, program?.id, l.day)
             }
             PlayerLaunch.Next, PlayerLaunch.Resume -> {
                 val list = settings.nextSession.mapNotNull(content::exercise)
@@ -214,7 +305,7 @@ class PlayerViewModel(
         }
         val entries = PlayerEntries.build(
             items,
-            { id -> ProgressModel.lastSets(history, id).map { SetResult(it.weightKg, it.reps, it.holdSec) } },
+            { id -> previous(id).map { SetResult(it.weightKg, it.reps, it.holdSec) } },
             settings.unit,
             settings.plateIncrement,
         )
@@ -224,95 +315,234 @@ class PlayerViewModel(
     private suspend fun program(id: String): Program? {
         d.content.program(id)?.let { return it }
         val customId = CustomPlans.idOf(id) ?: return null
-        return d.training.customPlans.first().firstOrNull { it.id == customId }?.toProgram { d.content.exercise(it)?.discipline }
+        return d.training.customPlans.first().firstOrNull { it.id == customId }?.toProgram({ d.content.exercise(it)?.discipline })
     }
 
     private fun titleOf(names: List<String>): String = when (names.size) {
         0 -> ""
-        1, 2 -> names.joinToString(" · ")
-        else -> names.take(2).joinToString(" · ") + " +" + (names.size - 2)
+        1 -> names[0]
+        2 -> d.text.two(names[0], names[1])
+        else -> d.text.more(names[0], names[1], names.size - 2)
+    }
+
+    // ---- the unfinished workout ----
+
+    /** Takes up the unfinished workout instead of the new one. */
+    fun resumeUnfinished() {
+        val other = _unfinished.value ?: return
+        _unfinished.value = null
+        resumedOther = true
+        ownsDraft = true
+        val old = _state.value
+        _state.value = other
+        persist(other)
+        if (old != null) alertsFor(old, other, byClock = false)
+        refreshSummary(other)
+    }
+
+    /** Drops the unfinished workout and goes on with the new one, which replaces it as the draft. */
+    fun discardUnfinished() {
+        if (_unfinished.value == null) return
+        _unfinished.value = null
+        ownsDraft = true
+        _state.value?.let(::persist)
     }
 
     // ---- state changes ----
 
-    private inline fun update(change: (PlayerState) -> PlayerState) {
+    private inline fun update(byClock: Boolean = false, change: (PlayerState) -> PlayerState) {
         val old = _state.value ?: return
         val new = change(old)
         if (new == old) return
         _state.value = new
         persist(new)
+        alertsFor(old, new, byClock)
+        if (old.phase != new.phase || old.sets != new.sets) refreshSummary(new)
+    }
+
+    /** Keeps the notifications in step with a change from [old] to [new]. */
+    private fun alertsFor(old: PlayerState, new: PlayerState, byClock: Boolean) {
         val was = old.phase as? Phase.Resting
         val now = new.phase as? Phase.Resting
         when {
-            now != null && !now.switchSide && (was == null || was.endsAt != now.endsAt) -> alertRest(new)
-            was != null && now == null -> d.alerts.restEnded()
+            now != null && !now.switchSide && (was == null || restKey(old) != restKey(new)) -> alertRest(new)
+            was != null && now == null -> if (byClock && !was.switchSide) restInfo(old)?.let(d.alerts::restRanOut) ?: d.alerts.restEnded() else d.alerts.restEnded()
         }
+        if (old.phase != new.phase || old.cursor != new.cursor) showTimer(new)
+    }
+
+    /** What the rest notification shows, so a change to any of it (Add set during a rest) posts it again. */
+    private fun restKey(s: PlayerState): Any? = restInfo(s)?.let { listOf(it.endsAt, it.nextName, it.nextSet, it.nextSets) }
+
+    private fun restInfo(s: PlayerState): RestInfo? {
+        val rest = s.phase as? Phase.Resting ?: return null
+        if (rest.switchSide) return null
+        val e = s.current ?: return null
+        return RestInfo(
+            rest.endsAt, d.content.exercise(e.exerciseId)?.name.orEmpty(), s.setIndex + 1, maxOf(e.sets, s.setIndex + 1),
+            remainingMs = Player.restRemaining(s, d.clock()),
+            alertWhenOver = settingsNow?.restOverAlert ?: true,
+        )
     }
 
     private fun alertRest(s: PlayerState) {
-        val rest = s.phase as? Phase.Resting ?: return
-        if (rest.switchSide) return
-        val e = s.current ?: return
-        d.alerts.restStarted(RestInfo(rest.endsAt, d.content.exercise(e.exerciseId)?.name.orEmpty(), s.setIndex + 1, maxOf(e.sets, s.setIndex + 1)))
+        restInfo(s)?.let(d.alerts::restStarted)
     }
+
+    /** The ongoing timer notification for a hold, a work block or a side switch; hidden otherwise. */
+    private fun showTimer(s: PlayerState) {
+        val e = s.current
+        val name = e?.let { d.content.exercise(it.exerciseId)?.name }.orEmpty()
+        val now = d.clock()
+        val info = when (val p = s.phase) {
+            is Phase.Timing -> e?.let {
+                TimerInfo(
+                    name, if (it.kind == WorkKind.INTERVAL) TimerInfo.Kind.WORK else TimerInfo.Kind.HOLD,
+                    Player.timerElapsed(s, now), (it.holdSec ?: 30) * 1000L, p.startedAt != null,
+                )
+            }
+            is Phase.Resting -> if (p.switchSide) TimerInfo(name, TimerInfo.Kind.SWITCH, now - p.startedAt, p.endsAt - p.startedAt, true) else null
+            else -> null
+        }
+        if (info != null) {
+            d.alerts.timerShown(info)
+            timerShowing = true
+        } else if (timerShowing) {
+            d.alerts.timerHidden()
+            timerShowing = false
+        }
+    }
+
 
     private fun persist(s: PlayerState) {
         if (closing) return
         val json = s.toJson()
         handle[KEY] = json
+        // Undecided: the draft on disk is the other workout's.
+        if (_unfinished.value != null) return
+        // Nothing worth keeping yet: an opened-and-left player must not replace anything.
+        if (s.sets.isEmpty() && !ownsDraft) return
+        ownsDraft = true
         writes.trySend(Write.Save(json))
     }
 
-    fun tick() = update { Player.tick(it, d.clock()) }
+    private fun refreshSummary(s: PlayerState) {
+        summaryJob?.cancel()
+        if (s.phase !is Phase.Done) {
+            _summary.value = null
+            return
+        }
+        val h = history
+        summaryJob = viewModelScope.launch {
+            _summary.value = withContext(Dispatchers.Default) { Summaries.of(Player.toSession(s, "draft", now = d.clock()), h, d.zone) }
+        }
+    }
+
+    fun tick() {
+        val before = _state.value?.sets?.size
+        update(byClock = true) { Player.tick(it, d.clock()) }
+        // A hold that just logged itself absorbs a Done tapped a moment late.
+        if (before != null && (_state.value?.sets?.size ?: 0) > before) lastLogAt = d.clock()
+    }
 
     /** Shows the rest notification again (after the permission was just granted). */
     fun refreshRestAlert() {
-        _state.value?.let(::alertRest)
+        _state.value?.let { alertRest(it); showTimer(it) }
     }
 
-    override fun setWeight(kg: Double?) = update { Player.setWeight(it, kg) }
-    override fun setReps(reps: Int) = update { Player.setReps(it, reps) }
-    override fun logSet() = update { Player.logSet(it, d.clock()) }
-    override fun startTimer() = update { Player.startTimer(it, d.clock()) }
-    override fun pauseTimer() = update { Player.pauseTimer(it, d.clock()) }
-    override fun adjustRest(deltaSec: Int) = update { Player.adjustRest(it, deltaSec, d.clock()) }
-    override fun skipRest() = update { Player.skipRest(it, d.clock()) }
-    override fun skipExercise() = update { Player.skipExercise(it, d.clock()) }
-    override fun jumpTo(index: Int) = update { Player.jumpTo(it, index) }
-    override fun move(from: Int, to: Int) = update { Player.move(it, from, to) }
-    override fun addSet() = update { Player.addSet(it) }
+    /** Any action but Log set: the next Log set is a new tap, not a double tap. */
+    private inline fun act(change: (PlayerState) -> PlayerState) {
+        lastLogAt = null
+        update(change = change)
+    }
+
+    override fun setWeight(kg: Double?) = act { Player.setWeight(it, kg) }
+    override fun setReps(reps: Int) = act { Player.setReps(it, reps) }
+
+    override fun logSet() {
+        val now = d.clock()
+        val last = lastLogAt
+        if (last != null && now - last in 0 until Player.LOG_DEBOUNCE_MS) return
+        val before = _state.value?.sets?.size ?: return
+        update { Player.logSet(it, now) }
+        if ((_state.value?.sets?.size ?: 0) > before) lastLogAt = now
+    }
+
+    override fun startTimer() = act { Player.startTimer(it, d.clock()) }
+    override fun pauseTimer() = act { Player.pauseTimer(it, d.clock()) }
+    override fun adjustRest(deltaSec: Int) = act { Player.adjustRest(it, deltaSec, d.clock()) }
+    override fun skipRest() = act { Player.skipRest(it, d.clock()) }
+    override fun skipExercise() = act { Player.skipExercise(it, d.clock()) }
+    override fun jumpTo(index: Int) = act { Player.jumpTo(it, index) }
+    override fun move(from: Int, to: Int) = act { Player.move(it, from, to) }
+    override fun addSet() = act { Player.addSet(it) }
     override fun editSet(id: Long, weightKg: Double?, reps: Int?, holdSec: Int?, durationSec: Int?) =
-        update { Player.editSet(it, id, weightKg, reps, holdSec, durationSec) }
+        act { Player.editSet(it, id, weightKg, reps, holdSec, durationSec) }
 
     override fun deleteSet(id: Long): DraftSet? {
         val set = _state.value?.sets?.firstOrNull { it.id == id } ?: return null
-        update { Player.deleteSet(it, id) }
+        act { Player.deleteSet(it, id) }
         return set
     }
 
-    override fun restoreSet(set: DraftSet) = update { Player.restoreSet(it, set) }
-    override fun finish() = update { Player.finish(it, d.clock()) }
-    override fun resume() = update { Player.resume(it) }
+    override fun restoreSet(set: DraftSet) = act { Player.restoreSet(it, set) }
+    override fun finish() = act { Player.finish(it, d.clock()) }
+    override fun resume() = act { Player.resume(it) }
 
-    /** The previous session's sets of [exerciseId], for the PREV column. */
-    fun previous(exerciseId: String): List<LogSet> = ProgressModel.lastSets(history, exerciseId)
+    /** The previous session's sets of [exerciseId], for the PREV column (worked out once per move). */
+    fun previous(exerciseId: String): List<LogSet> = previousCache.getOrPut(exerciseId) { ProgressModel.lastSets(history, exerciseId) }
 
+    /** The finish summary now (on the calling thread); the screen reads [summaryState]. */
     fun summary(): SessionSummary? {
         val s = _state.value ?: return null
         return Summaries.of(Player.toSession(s, "draft", now = d.clock()), history, d.zone)
     }
 
-    /** Saves the session (nothing is saved without a set) and closes the player. Returns the new id. */
-    suspend fun save(feel: Int?): Long? {
-        val s = _state.value ?: return null
-        val session = Player.toSession(s, UUID.randomUUID().toString(), feel, d.clock())
-        val id = if (session.sets.isNotEmpty()) d.training.save(session) else null
-        if (launch == PlayerLaunch.Next && id != null) d.updateSettings { it.copy(nextSession = emptyList()) }
-        close()
-        return id
+    /**
+     * Saves the session (nothing is saved without a set) and closes the player. Returns the new id.
+     * Safe to call twice: a second call while one runs, or after it, saves nothing more (the session's
+     * uid is fixed on the first try, and the log refuses a uid it has). A failure never throws: the
+     * workout stays, [saveFailed] turns true and Save can be tried again.
+     */
+    suspend fun save(feel: Int?): Long? = saveLock.withLock {
+        if (closing || _closed.value) return@withLock savedId
+        val s0 = _state.value ?: return@withLock null
+        val s = if (s0.uid.isEmpty()) s0.copy(uid = UUID.randomUUID().toString()).also { _state.value = it; persist(it) } else s0
+        _saving.value = true
+        _saveFailed.value = false
+        try {
+            val session = Player.toSession(s, s.uid, feel, d.clock())
+            val id = if (session.sets.isNotEmpty()) d.training.save(session) else null
+            if (launch == PlayerLaunch.Next && !resumedOther && id != null) runCatching { d.updateSettings { it.copy(nextSession = emptyList()) } }
+            savedId = id
+            close()
+            id
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            _saveFailed.value = true
+            null
+        } finally {
+            _saving.value = false
+        }
     }
 
-    suspend fun discard() = close()
+    /** [save] in the ViewModel's scope, so leaving the screen can't cancel it half-way. */
+    fun requestSave(feel: Int?) {
+        if (_saving.value || closing) return
+        viewModelScope.launch { save(feel) }
+    }
+
+    /** The user has seen the save error. */
+    fun clearSaveFailed() {
+        _saveFailed.value = false
+    }
+
+    suspend fun discard() = saveLock.withLock { if (!closing) close() }
+
+    fun requestDiscard() {
+        viewModelScope.launch { discard() }
+    }
 
     private suspend fun close() {
         closing = true
@@ -321,11 +551,13 @@ class PlayerViewModel(
         done.await()
         handle.remove<String>(KEY)
         d.alerts.restEnded()
+        d.alerts.timerHidden()
         _closed.value = true
     }
 
     override fun onCleared() {
         d.alerts.restEnded()
+        d.alerts.timerHidden()
         // Lets the last write finish, then the writer stops.
         writes.close()
     }

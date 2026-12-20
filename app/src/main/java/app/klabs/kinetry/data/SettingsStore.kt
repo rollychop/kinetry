@@ -50,6 +50,8 @@ data class AppSettings(
     val nextSession: List<String> = emptyList(),
     /** True once the rest-notification permission has been explained and asked for (Android 13+). */
     val notificationsAsked: Boolean = false,
+    /** A short "Rest over" alert when a rest runs out while the app is in the background. */
+    val restOverAlert: Boolean = true,
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -78,6 +80,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val planDays = intPreferencesKey("plan_days")
         val next = stringPreferencesKey("next_session")
         val notifAsked = booleanPreferencesKey("notifications_asked")
+        val restOver = booleanPreferencesKey("rest_over_alert")
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -105,6 +108,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             p[K.days] = s.preferredDaysMask
             p[K.next] = s.nextSession.joinToString(",")
             p[K.notifAsked] = s.notificationsAsked
+            p[K.restOver] = s.restOverAlert
             val plan = s.activePlan
             if (plan == null) {
                 p.remove(K.planId); p.remove(K.planStart); p.remove(K.planDays)
@@ -141,6 +145,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             } else null,
             nextSession = p[K.next].orEmpty().split(',').filter { it.isNotBlank() },
             notificationsAsked = p[K.notifAsked] ?: d.notificationsAsked,
+            restOverAlert = p[K.restOver] ?: d.restOverAlert,
         )
     }
 }

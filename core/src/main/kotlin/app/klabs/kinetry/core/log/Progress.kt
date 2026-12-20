@@ -33,15 +33,17 @@ object Records {
         return PrDetector.detect(before, session.records(zone))
     }
 
-    /** Every record in [history], newest first: each session against the ones before it. */
+    /**
+     * Every record in [history], newest first: each session against the ones before it. One pass with
+     * running bests per exercise, O(n log n) for the sort and linear after it.
+     */
     fun all(history: List<LogSession>, zone: ZoneId): List<PersonalRecord> {
-        val sorted = history.sortedBy { it.startedAt }
-        val before = ArrayList<SetRecord>()
+        val tracker = PrDetector.Tracker()
         val out = ArrayList<PersonalRecord>()
-        for (s in sorted) {
+        for (s in history.sortedBy { it.startedAt }) {
             val recs = s.records(zone)
-            out += display(PrDetector.detect(before, recs))
-            before += recs
+            out += display(tracker.check(recs))
+            tracker.addAll(recs)
         }
         return out.asReversed().toList()
     }
@@ -149,7 +151,8 @@ object ProgressModel {
     /**
      * A session's minutes split by discipline. The session's wall time is shared in proportion to each
      * discipline's active time (timed work, holds, about 3 s a rep), so rest counts with the work it
-     * follows. A session with no end time counts its active time only.
+     * follows. A session with no end time counts its active time only, and a workout left open for
+     * hours counts the gap as a long rest only ([LogSession.durationSec]).
      */
     fun minutesOf(s: LogSession, disciplineOf: (String) -> Discipline?): Map<Discipline, Int> {
         val active = HashMap<Discipline, Int>()
@@ -158,6 +161,37 @@ object ProgressModel {
         if (total == 0) return emptyMap()
         val wall = maxOf(s.durationSec, total)
         return active.mapValues { (_, a) -> Math.round(wall * a.toDouble() / total / 60.0).toInt() }.filterValues { it > 0 }
+    }
+
+    /** Which number an exercise's sparkline plots, so every point is in the same unit. */
+    enum class Metric { E1RM, HOLD, TIME, REPS }
+
+    /** The metric for [sessions] of one move: e1RM when any set has one, else hold, time, then reps. */
+    fun metricOf(sessions: List<LogSession>): Metric {
+        val all = sessions.flatMap { it.sets }
+        return when {
+            all.any { OneRepMax.estimate(it.weightKg, it.reps) != null } -> Metric.E1RM
+            all.any { it.holdSec != null } -> Metric.HOLD
+            all.any { it.durationSec != null } -> Metric.TIME
+            else -> Metric.REPS
+        }
+    }
+
+    /** A session's best [metric] value (kg, seconds or reps), or null when it has none of that kind. */
+    fun bestOf(sets: List<LogSet>, metric: Metric): Double? = when (metric) {
+        Metric.E1RM -> sets.mapNotNull { OneRepMax.estimate(it.weightKg, it.reps) }.maxOrNull()
+        Metric.HOLD -> sets.mapNotNull { it.holdSec }.maxOrNull()?.toDouble()
+        Metric.TIME -> sets.mapNotNull { it.durationSec }.maxOrNull()?.toDouble()
+        Metric.REPS -> sets.mapNotNull { it.reps }.maxOrNull()?.toDouble()
+    }
+
+    /**
+     * The sparkline of [recent] sessions (newest first) as one metric, oldest point first. Sessions
+     * without that metric (a bodyweight set of a weighted move) are left out rather than mixed in.
+     */
+    fun sparkline(recent: List<LogSession>): Pair<Metric, List<Double>> {
+        val m = metricOf(recent)
+        return m to recent.asReversed().mapNotNull { bestOf(it.sets, m) }
     }
 
     /** The best number of a set for an exercise's history sparkline: e1RM, else reps, else hold or time. */

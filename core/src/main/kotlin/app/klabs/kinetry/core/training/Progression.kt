@@ -52,7 +52,8 @@ object Progression {
      * @param unit the user's unit.
      * @param increment the smallest load step in [unit] (the user's plate increment); defaults to
      *   [WeightUnit.progressionStep]. The suggestion is a multiple of it, at most one increment above
-     *   the lightest working set (sets done at different weights progress from the lightest).
+     *   the heaviest working set: every set reached the top of the range, so the heaviest load was
+     *   beaten too, and doing better never suggests less than a miss would keep.
      */
     fun doubleProgression(
         range: RepRange,
@@ -69,8 +70,8 @@ object Progression {
             return Suggestion(ProgressionKind.ADD_REPS, null, next, null)
         }
         val step = if (increment > 0.0 && increment.isFinite()) increment else unit.progressionStep
-        // Progress from the lightest working set, read in the user's unit (to 0.001 to undo kg↔lb noise).
-        val base = Plates.round(Units.fromKg(weights.min(), unit), 0.001)
+        // Progress from the heaviest working set, read in the user's unit (to 0.001 to undo kg↔lb noise).
+        val base = Plates.round(Units.fromKg(weights.max(), unit), 0.001)
         val next = Plates.roundDown(base + step, step).let { if (it <= base + 1e-9) base + step else it }
         return Suggestion(ProgressionKind.ADD_WEIGHT, Units.toKg(next, unit), RepRange(range.min, range.max), null)
     }

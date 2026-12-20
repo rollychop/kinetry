@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -53,17 +54,16 @@ import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtMotion
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.klabs.kinetry.core.log.ActivePlanData
 import app.klabs.kinetry.core.log.CustomPlans
 import app.klabs.kinetry.core.log.ExportFile
-import app.klabs.kinetry.core.log.Exporter
 import app.klabs.kinetry.core.log.LogSet
 import app.klabs.kinetry.core.log.Player
-import app.klabs.kinetry.data.ActivePlan
+import app.klabs.kinetry.data.DateTicker
 import app.klabs.kinetry.data.ImportMode
+import app.klabs.kinetry.data.LogTransfer
+import app.klabs.kinetry.data.Today
 import app.klabs.kinetry.data.ImportOutcome
 import app.klabs.kinetry.data.TrainingRepository
-import app.klabs.kinetry.data.db.KinetryDatabase
 import app.klabs.kinetry.ui.player.PlayerLaunch
 import app.klabs.kinetry.ui.player.PlayerRoute
 import app.klabs.kinetry.ui.screens.DataActions
@@ -72,9 +72,7 @@ import app.klabs.kinetry.ui.screens.SessionDetailScreen
 import app.klabs.kinetry.ui.screens.SessionEdits
 import app.klabs.kinetry.ui.screens.disciplinesOf
 import app.klabs.kinetry.ui.screens.sessionTitle
-import java.time.ZoneId
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 /** Routes. */
 object Routes {
@@ -126,14 +124,16 @@ fun KinetryApp(
     library: LibraryQuery,
     onLibrary: (LibraryQuery) -> Unit,
     onSettings: ((AppSettings) -> AppSettings) -> Unit,
+    /** The training log (tests pass one over an in-memory database). */
+    training: TrainingRepository,
     nav: NavHostController = rememberNavController(),
-    /** The training log; tests leave it out and get an empty one in memory. */
-    training: TrainingRepository? = null,
 ) {
     val context = LocalContext.current
-    val log = training ?: remember { TrainingRepository(KinetryDatabase.inMemory(context)) }
-    val today = remember { LocalDate.now() }
-    val zone = remember { ZoneId.systemDefault() }
+    val log = training
+    // Today and the time zone move on at midnight, on a date or time change and on travel.
+    val day by remember(context) { DateTicker.today(context) }.collectAsStateWithLifecycle(Today.now())
+    val today = day.date
+    val zone = day.zone
     val scope = rememberCoroutineScope()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: Routes.TODAY
@@ -181,12 +181,13 @@ fun KinetryApp(
             ) {
                 composable(Routes.TODAY) {
                     val state = remember(repo, settings, today, programOf) { TodayModel.state(repo, settings, today, programOf) }
-                    val done = remember(history) { LogModel.doneByDay(history, zone, disciplineOf) }
+                    val small = history.size <= INLINE_HISTORY
+                    val done = rememberOffMain(history, zone, inline = small) { LogModel.doneByDay(history, zone, disciplineOf) }
                     val week = remember(repo, settings, today, done, programOf) { LogModel.withDone(TodayModel.week(repo, settings, today, programOf), done) }
                     val next = remember(repo, settings.nextSession) { settings.nextSession.mapNotNull(repo::exercise) }
                     val names = DisciplineOrder.associateWith { disciplineLabel(it).lowercase() }
                     val last = history.firstOrNull()
-                    val insight = remember(last, history, settings.unit) {
+                    val insight = rememberOffMain(last, history, settings.unit, today, zone, inline = small) {
                         last?.let { LogModel.lastInsight(it, history, repo, today, settings.unit, zone) { d -> names.getValue(d) } }
                     }
                     val draft = remember(draftJson) { draftJson?.let(Player::fromJson)?.takeIf { it.sets.isNotEmpty() } }
@@ -345,32 +346,21 @@ fun KinetryApp(
                     }
                 }
                 composable(Routes.SETTINGS) {
-                    val data = remember(log, settings, history.size) {
+                    val settingsNow by rememberUpdatedState(settings)
+                    val transfer = remember(log, repo) { LogTransfer(log, onSettings, isBuiltIn = { repo.program(it) != null }) }
+                    val data = remember(transfer, history.size) {
                         object : DataActions {
-                            override suspend fun exportJson(): String = Exporter.toJson(
-                                log.exportFile(
-                                    settings.activePlan?.let { ActivePlanData(it.programId, it.start.toEpochDay(), it.daysMask) },
-                                    System.currentTimeMillis(),
-                                ),
-                            )
+                            override suspend fun exportJson(out: java.io.OutputStream) =
+                                transfer.writeJson(out, settingsNow.activePlan, System.currentTimeMillis())
 
-                            override suspend fun exportCsv(): String = Exporter.toCsv(log.historyNow()) { repo.exercise(it)?.name ?: it }
+                            override suspend fun exportCsv(out: java.io.OutputStream) =
+                                transfer.writeCsv(out) { repo.exercise(it)?.name ?: it }
 
-                            override suspend fun import(file: ExportFile, mode: ImportMode): ImportOutcome {
-                                val out = log.import(file, mode, System.currentTimeMillis())
-                                // A built-in active plan comes back with the log; a custom one's id is new here.
-                                val ap = file.activePlan
-                                if (ap != null && repo.program(ap.programId) != null && (mode == ImportMode.REPLACE || settings.activePlan == null)) {
-                                    onSettings { it.copy(activePlan = ActivePlan(ap.programId, LocalDate.ofEpochDay(ap.startEpochDay), ap.daysMask)) }
-                                }
-                                return out
-                            }
+                            // The active plan follows the import (a custom one by its id here), and a
+                            // custom one that Replace or Delete all removed is cleared.
+                            override suspend fun import(file: ExportFile, mode: ImportMode): ImportOutcome = transfer.import(file, mode)
 
-                            override suspend fun deleteAll() {
-                                log.deleteAll()
-                                // A custom plan is gone with the data, so it can't stay active.
-                                onSettings { s -> s.copy(activePlan = s.activePlan?.takeIf { repo.program(it.programId) != null }) }
-                            }
+                            override suspend fun deleteAll() = transfer.deleteAll()
 
                             override val sessionCount: Int = history.size
                         }

@@ -423,22 +423,23 @@ private fun CuesTab(e: Exercise) {
 private fun HistoryTab(recent: List<LogSession>, unit: WeightUnit, zone: ZoneId, onLogNow: () -> Unit) {
     val c = Kt.colors
     val margin = screenMargin()
-    val all = recent.flatMap { it.sets }
-    val metric = when {
-        all.any { it.weightKg != null && it.reps != null } -> stringResource(R.string.detail_metric_e1rm)
-        all.any { it.holdSec != null } -> stringResource(R.string.pr_hold)
-        all.any { it.durationSec != null } -> stringResource(R.string.detail_metric_time)
-        else -> stringResource(R.string.pr_reps)
+    // One metric for every point, so e1RM (kg) and reps are never drawn on one line.
+    val (kind, points) = remember(recent) { ProgressModel.sparkline(recent) }
+    val metric = when (kind) {
+        ProgressModel.Metric.E1RM -> stringResource(R.string.detail_metric_e1rm)
+        ProgressModel.Metric.HOLD -> stringResource(R.string.pr_hold)
+        ProgressModel.Metric.TIME -> stringResource(R.string.detail_metric_time)
+        ProgressModel.Metric.REPS -> stringResource(R.string.pr_reps)
     }
-    val weighted = all.any { it.weightKg != null && it.reps != null }
-    val timed = !weighted && all.any { it.holdSec != null || it.durationSec != null }
+    val weighted = kind == ProgressModel.Metric.E1RM
+    val timed = kind == ProgressModel.Metric.HOLD || kind == ProgressModel.Metric.TIME
     @Composable
     fun shown(v: Double): String = when {
         weighted -> app.klabs.kinetry.ui.estimateText(v, unit)
         timed -> app.klabs.kinetry.ui.player.clock(v.toLong() * 1000)
         else -> v.toInt().toString()
     }
-    val values = recent.asReversed().mapNotNull { s -> ProgressModel.bestOf(s.sets)?.let { if (weighted) Units.fromKg(it, unit) else it } }
+    val values = points.map { if (weighted) Units.fromKg(it, unit) else it }
     val first = values.firstOrNull()?.let { if (weighted) Units.toKg(it, unit) else it }
     val last = values.lastOrNull()?.let { if (weighted) Units.toKg(it, unit) else it }
     val description = stringResource(R.string.a11y_sparkline, metric, values.size, first?.let { shown(it) }.orEmpty(), last?.let { shown(it) }.orEmpty())

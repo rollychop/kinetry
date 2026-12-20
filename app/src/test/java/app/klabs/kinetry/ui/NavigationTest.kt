@@ -36,12 +36,22 @@ import org.robolectric.annotation.GraphicsMode
 class NavigationTest {
     @get:Rule val rule = createComposeRule()
 
+    private lateinit var db: app.klabs.kinetry.data.db.KinetryDatabase
+    private lateinit var training: app.klabs.kinetry.data.TrainingRepository
+
+    @org.junit.Before fun openDb() {
+        db = app.klabs.kinetry.data.db.KinetryDatabase.inMemory(org.robolectric.RuntimeEnvironment.getApplication())
+        training = app.klabs.kinetry.data.TrainingRepository(db)
+    }
+
+    @org.junit.After fun closeDb() = db.close()
+
     private fun app(settings: AppSettings = TestData.fresh) {
         rule.setContent {
             var library by remember { mutableStateOf(LibraryQuery()) }
             var s by remember { mutableStateOf(settings) }
             KinetryTheme(darkTheme = false, reduceMotion = ReduceMotionChoice.ON) {
-                KinetryApp(TestData.repo, s, library, { library = it }, { change -> s = change(s) })
+                KinetryApp(TestData.repo, s, library, { library = it }, { change -> s = change(s) }, training)
             }
         }
     }

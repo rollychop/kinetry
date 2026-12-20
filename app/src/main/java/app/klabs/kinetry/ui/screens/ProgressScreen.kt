@@ -184,7 +184,7 @@ fun ProgressScreen(
     var lift by rememberSaveable { mutableStateOf<String?>(null) }
     var tables by rememberSaveable { mutableStateOf(if (initialTables) Chart.entries.map { it.name }.toSet() else emptySet()) }
     var daySheet by rememberSaveable { mutableStateOf<Long?>(null) }
-    val data = remember(history, range, filter, today) {
+    val data = app.klabs.kinetry.ui.rememberOffMain(history, range, filter, today, zone, inline = history.size <= app.klabs.kinetry.ui.INLINE_HISTORY) {
         ProgressModel.build(history, range, filter, today, zone) { content.exercise(it)?.discipline }
     }
     val unit = settings.unit

@@ -132,6 +132,11 @@ data class PlayerState(
     val firstSideSec: Int? = null,
     val nextId: Long = 1,
     val endedAt: Long? = null,
+    /**
+     * The session's uid, made once when the workout starts and saved with it, so saving the same
+     * workout twice (a double tap, a retry) finds it already there instead of adding it again.
+     */
+    val uid: String = "",
 ) {
     val current: PlayerEntry? get() = entries.getOrNull(cursor)
 
@@ -184,8 +189,11 @@ object Player {
 
     fun fromJson(text: String): PlayerState? = runCatching { json.decodeFromString(PlayerState.serializer(), text) }.getOrNull()
 
-    fun start(source: PlayerSource, entries: List<PlayerEntry>, now: Long): PlayerState =
-        PlayerState(source, now, entries, cursor = 0, phase = if (entries.isEmpty()) Phase.Done else Phase.Ready)
+    /** A second Log set this soon after the last set is a double tap, not a set. */
+    const val LOG_DEBOUNCE_MS = 600L
+
+    fun start(source: PlayerSource, entries: List<PlayerEntry>, now: Long, uid: String = ""): PlayerState =
+        PlayerState(source, now, entries, cursor = 0, phase = if (entries.isEmpty()) Phase.Done else Phase.Ready, uid = uid)
 
     // ---- inputs ----
 
@@ -208,10 +216,10 @@ object Player {
         return p.bankedMs + (p.startedAt?.let { (now - it).coerceAtLeast(0) } ?: 0)
     }
 
-    /** Ms of rest left, or 0. */
+    /** Ms of rest left, or 0; never more than the rest's own length (a clock set back can't stretch it). */
     fun restRemaining(s: PlayerState, now: Long): Long {
         val p = s.phase as? Phase.Resting ?: return 0
-        return (p.endsAt - now).coerceAtLeast(0)
+        return minOf(p.endsAt - now, p.endsAt - p.startedAt).coerceAtLeast(0)
     }
 
     fun startTimer(s: PlayerState, now: Long): PlayerState {
@@ -234,9 +242,12 @@ object Player {
      * Logs the current set. Strength: the chosen weight and reps. Holds and intervals: the time done so far
      * (or the full target when the timer never ran), finishing the side when a one-sided move has two.
      */
-    fun logSet(s: PlayerState, now: Long): PlayerState {
+    fun logSet(s: PlayerState, now: Long, debounceMs: Long = 0): PlayerState {
         val e = s.current ?: return s
         if (s.phase is Phase.Done || s.phase is Phase.Resting) return s
+        // A second tap right after a set (no rest to absorb it, or a hold that just logged itself).
+        val last = s.sets.maxOfOrNull { it.completedAt }
+        if (debounceMs > 0 && last != null && now - last in 0 until debounceMs) return s
         return when (e.kind) {
             WorkKind.STRENGTH -> {
                 val input = s.input(e)
@@ -338,10 +349,16 @@ object Player {
 
     private fun step(s: PlayerState, now: Long): PlayerState {
         return when (val p = s.phase) {
-            is Phase.Resting -> if (now >= p.endsAt) endRest(s, p, p.endsAt) else s
+            // The clock went back (set by hand, or restored after a time change): restart from now, keeping the length.
+            is Phase.Resting -> when {
+                now < p.startedAt -> s.copy(phase = p.copy(startedAt = now, endsAt = now + (p.endsAt - p.startedAt)))
+                now >= p.endsAt -> endRest(s, p, p.endsAt)
+                else -> s
+            }
             is Phase.Timing -> {
                 val e = s.current ?: return s
                 val start = p.startedAt ?: return s
+                if (now < start) return s.copy(phase = p.copy(startedAt = now))
                 val target = (e.holdSec ?: 30) * 1000L
                 val doneAt = start + (target - p.bankedMs)
                 if (now >= doneAt) completeSide(s, e, p.side, (target / 1000).toInt(), doneAt) else s

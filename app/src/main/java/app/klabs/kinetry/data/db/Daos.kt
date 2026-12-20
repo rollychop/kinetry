@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -25,17 +26,42 @@ interface SessionDao {
     @Query("SELECT uid FROM workout_session")
     suspend fun uids(): List<String>
 
+    @Query("SELECT id FROM workout_session WHERE uid = :uid")
+    suspend fun idOf(uid: String): Long?
+
     @Insert
     suspend fun insert(session: WorkoutSessionEntity): Long
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    /**
+     * New sets. Never REPLACE: in SQLite that is a delete and an insert, which would cascade-delete
+     * the set's camera results (M3).
+     */
+    @Insert
     suspend fun insertSets(sets: List<LoggedSetEntity>)
+
+    /** Puts a set back (undo): inserted, or updated in place if it is still there, never deleted first. */
+    @Upsert
+    suspend fun upsertSet(set: LoggedSetEntity)
 
     @Update
     suspend fun update(session: WorkoutSessionEntity)
 
     @Update
     suspend fun updateSet(set: LoggedSetEntity)
+
+    @Query("SELECT * FROM logged_set WHERE id = :id")
+    suspend fun set(id: Long): LoggedSetEntity?
+
+    @Query("SELECT * FROM logged_set WHERE sessionId = :sessionId")
+    suspend fun setsOf(sessionId: Long): List<LoggedSetEntity>
+
+    /** Closes the gap a deleted set leaves in its exercise's numbering. */
+    @Query("UPDATE logged_set SET setIndex = setIndex - 1 WHERE sessionId = :sessionId AND position = :position AND setIndex > :setIndex")
+    suspend fun closeGap(sessionId: Long, position: Int, setIndex: Int)
+
+    /** Makes room for a set put back at [setIndex]. */
+    @Query("UPDATE logged_set SET setIndex = setIndex + 1 WHERE sessionId = :sessionId AND position = :position AND setIndex >= :setIndex")
+    suspend fun openGap(sessionId: Long, position: Int, setIndex: Int)
 
     @Query("DELETE FROM workout_session WHERE id = :id")
     suspend fun delete(id: Long)
@@ -55,9 +81,33 @@ interface CameraResultDao {
     @Insert
     suspend fun insert(result: CameraResultEntity): Long
 
+    @Insert
+    suspend fun insertAll(results: List<CameraResultEntity>)
+
     @Query("SELECT * FROM camera_result WHERE setId = :setId")
     suspend fun forSet(setId: Long): List<CameraResultEntity>
+
+    /** Every camera result with its set's place, for export. */
+    @Query(
+        "SELECT s.uid AS sessionUid, l.position AS position, l.setIndex AS setIndex, c.exerciseId AS exerciseId, " +
+            "c.reps AS reps, c.flaggedReps AS flaggedReps, c.topCue AS topCue, c.angleTraceJson AS angleTraceJson " +
+            "FROM camera_result c JOIN logged_set l ON l.id = c.setId JOIN workout_session s ON s.id = l.sessionId " +
+            "ORDER BY s.startedAt, l.position, l.setIndex, c.id",
+    )
+    suspend fun allForExport(): List<CameraResultRow>
 }
+
+/** A camera result with where its set is, as [CameraResultDao.allForExport] reads it. */
+data class CameraResultRow(
+    val sessionUid: String,
+    val position: Int,
+    val setIndex: Int,
+    val exerciseId: String,
+    val reps: Int,
+    val flaggedReps: Int,
+    val topCue: String?,
+    val angleTraceJson: String,
+)
 
 @Dao
 interface PlanDao {
@@ -69,6 +119,9 @@ interface PlanDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(plan: CustomPlanEntity): Long
+
+    @Query("SELECT id FROM custom_plan")
+    suspend fun ids(): List<Long>
 
     @Query("DELETE FROM custom_plan WHERE id = :id")
     suspend fun delete(id: Long)

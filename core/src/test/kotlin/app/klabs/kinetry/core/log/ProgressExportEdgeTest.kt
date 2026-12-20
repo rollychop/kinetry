@@ -7,7 +7,6 @@ import app.klabs.kinetry.core.testing.TestContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -127,7 +126,6 @@ class ProgressExportEdgeTest {
      * A draft resumed hours later ends hours after it started, and its wall time is shared out as
      * training minutes: a 3-set workout paused over a working day shows as 12 hours of strength.
      */
-    @Ignore("BUG: minutes per discipline use the whole wall time, so a workout resumed hours later counts as hours of training")
     @Test fun aResumedWorkoutDoesNotCountTheGapAsTraining() {
         val start = ms(LocalDateTime.of(2026, 12, 16, 8, 0), utc)
         val s = squat("gap", start).copy(endedAt = start + 12 * 3_600_000L)
@@ -165,7 +163,6 @@ class ProgressExportEdgeTest {
         assertEquals("\"'=SUM(A1,B1)\"", Exporter.csvCell("=SUM(A1,B1)"))
     }
 
-    @Ignore("BUG: CSV cells that start with a tab or carriage return before a formula are not defused (OWASP CSV injection list)")
     @Test fun csvDefusesTabAndCarriageReturnLeadingCells() {
         assertTrue(Exporter.csvCell("\t=1+2").trimStart('"').startsWith("'"))
         assertTrue(Exporter.csvCell("\r=1+2").trimStart('"').startsWith("'"))
@@ -234,13 +231,11 @@ class ProgressExportEdgeTest {
         assertTrue(ok.file.customPlans.isEmpty())
     }
 
-    @Ignore("BUG: an export saved with a UTF-8 byte-order mark (e.g. after editing in Notepad) is refused as not JSON")
     @Test fun byteOrderMarkIsAccepted() {
         val good = Exporter.toJson(ExportFile(exportedAt = 1, sessions = listOf(squat("a", ms(today.atTime(7, 0), utc)))))
         assertTrue(Importer.parse("\uFEFF" + good) is ImportResult.Ok)
     }
 
-    @Ignore("BUG: import accepts a custom plan with no days (or an empty day), which the plan builder calls invalid")
     @Test fun importRefusesPlansTheBuilderWouldRefuse() {
         val empty = CustomPlanData(name = "Empty", days = emptyList())
         val emptyDay = CustomPlanData(name = "Hollow", days = listOf(ProgramDay("Day A", items = emptyList())))

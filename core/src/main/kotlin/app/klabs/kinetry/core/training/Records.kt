@@ -90,17 +90,25 @@ object PrDetector {
 
     /** Records set by [session] compared with [history] (history must not include the session). */
     fun detect(history: List<SetRecord>, session: List<SetRecord>): List<PersonalRecord> {
-        val bests = HashMap<String, Bests>()
-        history.forEach { add(bests.getOrPut(it.exerciseId, ::Bests), it) }
-        val start = HashMap<String, Bests>()
-        for ((id, b) in bests) start[id] = Bests().also { c ->
-            c.heaviest = b.heaviest; c.e1rm = b.e1rm; c.hold = b.hold; c.bodyweightReps = b.bodyweightReps; c.repsAt.putAll(b.repsAt)
-        }
-        val found = LinkedHashMap<String, PersonalRecord>()
-        for (s in session) {
-            val prev = start[s.exerciseId]
-            val cur = bests.getOrPut(s.exerciseId, ::Bests)
-            if (prev != null) {
+        val t = Tracker()
+        t.addAll(history)
+        return t.check(session)
+    }
+
+    /**
+     * Running bests per exercise, so a whole history is checked in one pass: [check] each session
+     * against the sessions before it, then [addAll] it. Linear in the number of sets.
+     */
+    class Tracker {
+        private val bests = HashMap<String, Bests>()
+
+        fun addAll(sets: List<SetRecord>) = sets.forEach { add(bests.getOrPut(it.exerciseId, ::Bests), it) }
+
+        /** Records [session] sets against what was added so far, without adding it. */
+        fun check(session: List<SetRecord>): List<PersonalRecord> {
+            val found = LinkedHashMap<String, PersonalRecord>()
+            for (s in session) {
+                val prev = bests[s.exerciseId] ?: continue
                 fun report(type: PrType, value: Double, before: Double?, weight: Double? = null) {
                     if (before == null || value <= before + 1e-9) return
                     val k = "$type|${s.exerciseId}|${weight?.let(::weightKey)}"
@@ -117,9 +125,8 @@ object PrDetector {
                 }
                 s.holdSec?.let { report(PrType.LONGEST_HOLD, it.toDouble(), prev.hold) }
             }
-            add(cur, s)
+            return found.values.toList()
         }
-        return found.values.toList()
     }
 
     private fun add(b: Bests, s: SetRecord) {

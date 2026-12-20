@@ -27,8 +27,8 @@ import app.klabs.kinetry.R
 import app.klabs.kinetry.core.log.ExportFile
 import app.klabs.kinetry.core.log.ImportError
 import app.klabs.kinetry.core.log.ImportResult
-import app.klabs.kinetry.core.log.Importer
 import app.klabs.kinetry.data.ImportMode
+import app.klabs.kinetry.data.LogTransfer
 import app.klabs.kinetry.data.ImportOutcome
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
@@ -51,11 +51,11 @@ import java.time.ZoneId
 
 /** What Settings → Data does with the log. Everything stays on the phone: files go where the user picks. */
 interface DataActions {
-    /** The whole log as Kinetry's JSON. */
-    suspend fun exportJson(): String
+    /** Writes the whole log as Kinetry's JSON to [out] (off the main thread). */
+    suspend fun exportJson(out: java.io.OutputStream)
 
-    /** Every set as a CSV row. */
-    suspend fun exportCsv(): String
+    /** Writes every set as a CSV row to [out] (off the main thread). */
+    suspend fun exportCsv(out: java.io.OutputStream)
 
     suspend fun import(file: ExportFile, mode: ImportMode): ImportOutcome
 
@@ -65,28 +65,12 @@ interface DataActions {
     val sessionCount: Int
 
     object None : DataActions {
-        override suspend fun exportJson() = ""
-        override suspend fun exportCsv() = ""
+        override suspend fun exportJson(out: java.io.OutputStream) = Unit
+        override suspend fun exportCsv(out: java.io.OutputStream) = Unit
         override suspend fun import(file: ExportFile, mode: ImportMode) = ImportOutcome(0, 0, 0)
         override suspend fun deleteAll() = Unit
         override val sessionCount: Int = 0
     }
-}
-
-/** An export is small; anything over this is refused rather than read whole. */
-private const val MAX_IMPORT_BYTES = 20 * 1024 * 1024
-
-/** Reads at most [max] bytes; null when the stream holds more. */
-private fun readCapped(input: java.io.InputStream, max: Int): ByteArray? {
-    val out = java.io.ByteArrayOutputStream()
-    val buf = ByteArray(64 * 1024)
-    while (true) {
-        val n = input.read(buf)
-        if (n < 0) break
-        if (out.size() + n > max) return null
-        out.write(buf, 0, n)
-    }
-    return out.toByteArray()
 }
 
 /** A Data sheet that is open. */
@@ -104,10 +88,14 @@ class DataController internal constructor(
     internal val applyImport: (DataSheet.Import, ImportMode) -> Unit,
     internal val deleteAll: () -> Unit,
     internal val sessionCount: Int,
+    internal val busyState: androidx.compose.runtime.MutableState<Boolean> = mutableStateOf(false),
 ) {
     var sheet: DataSheet?
         get() = sheetState.value
         set(v) { sheetState.value = v }
+
+    /** True while an export, import or delete runs; the rows ignore taps until it ends (show it as busy). */
+    val busy: Boolean get() = busyState.value
 }
 
 /**
@@ -130,31 +118,34 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
         ImportError.BAD_VALUES to stringResource(R.string.data_error_values),
     )
     val deleted = stringResource(R.string.data_deleted)
+    val busy = remember { mutableStateOf(false) }
 
-    fun write(uri: Uri?, text: suspend () -> String) {
-        if (uri == null) return
+    /** Runs [work] unless something else is running; the rows stay inert until it ends. */
+    fun guarded(work: suspend () -> Unit) {
+        if (busy.value) return
+        busy.value = true
         scope.launch {
-            val ok = runCatching {
-                val body = text()
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(body.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
-                }
-            }.isSuccess
+            try { work() } finally { busy.value = false }
+        }
+    }
+
+    fun write(uri: Uri?, body: suspend (java.io.OutputStream) -> Unit) {
+        if (uri == null) return
+        guarded {
+            val ok = LogTransfer.writeDocument(context.contentResolver, uri, body)
             toast.show(if (ok) exported else failed)
         }
     }
 
-    val json = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> write(uri) { data.exportJson() } }
-    val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri -> write(uri) { data.exportCsv() } }
+    val json = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> write(uri) { data.exportJson(it) } }
+    val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri -> write(uri) { data.exportCsv(it) } }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val text = runCatching {
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { s -> readCapped(s, MAX_IMPORT_BYTES)?.toString(Charsets.UTF_8) }
-                }
-            }.getOrNull()
-            when (val r = if (text == null) ImportResult.Failed(ImportError.NOT_JSON) else Importer.parse(text)) {
+        guarded {
+            val r = runCatching {
+                withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri) }?.use { LogTransfer.read(it) }
+            }.getOrNull() ?: ImportResult.Failed(ImportError.NOT_JSON)
+            when (r) {
                 is ImportResult.Ok -> sheet.value = DataSheet.Import(r)
                 is ImportResult.Failed -> toast.show(errors.getValue(r.error))
             }
@@ -167,16 +158,20 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
         sheetState = sheet,
         applyImport = { s, mode ->
             sheet.value = null
-            scope.launch {
+            guarded {
                 val out = runCatching { data.import(s.result.file, mode) }.getOrNull()
                 toast.show(if (out == null) failed else res.getQuantityString(R.plurals.data_imported, out.sessions, out.sessions))
             }
         },
         deleteAll = {
             sheet.value = null
-            scope.launch { data.deleteAll(); toast.show(deleted) }
+            guarded {
+                val ok = runCatching { data.deleteAll() }.isSuccess
+                toast.show(if (ok) deleted else failed)
+            }
         },
         sessionCount = data.sessionCount,
+        busyState = busy,
     )
 }
 

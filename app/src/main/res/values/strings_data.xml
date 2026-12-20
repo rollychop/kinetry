@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the training log's data, timers and notifications (kept apart from strings.xml). -->
+<resources>
+    <!-- A custom plan's day, by its letter: Day A, Day B. -->
+    <string name="plan_day_label">Day %1$s</string>
+    <!-- A session's title from two names: "Squat · Plank". -->
+    <string name="session_title_two">%1$s · %2$s</string>
+    <!-- A session's title from more names: "Squat · Plank +2". -->
+    <string name="session_title_more">%1$s · %2$s +%3$d</string>
+
+    <string name="rest_over_channel">Rest over</string>
+    <string name="rest_over_channel_sub">A short buzz when a rest ends while Kinetry is in the background</string>
+    <string name="rest_over_title">Rest over</string>
+    <string name="timer_hold_title">Holding</string>
+    <string name="timer_work_title">Work</string>
+    <string name="timer_switch_title">Switch sides</string>
+    <string name="timer_paused">%1$s · paused</string>
+
+    <string name="settings_rest_over">Alert when a rest ends</string>
+    <string name="settings_rest_over_sub">A short buzz if Kinetry is in the background</string>
+    <string name="settings_notifications">Rest notifications</string>
+    <string name="settings_notifications_on">On</string>
+    <string name="settings_notifications_off">Off. Tap to turn on in system settings</string>
+
+    <string name="unfinished_title">You have an unfinished workout</string>
+    <string name="unfinished_body">%1$s, with sets logged. Resume it, or discard it and start this one?</string>
+    <string name="unfinished_resume">Resume unfinished workout</string>
+    <string name="unfinished_discard">Discard it and start this one</string>
+
+    <string name="player_save_failed">Couldn\'t save the session. Your workout is kept; try again.</string>
+    <string name="session_empty_title">No sets left</string>
+    <string name="session_empty_body">This session has no sets now. Delete it?</string>
+    <string name="data_working">Working on it…</string>
+</resources>

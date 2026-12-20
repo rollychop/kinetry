@@ -64,8 +64,26 @@ data class LogSession(
 ) {
     fun date(zone: ZoneId): LocalDate = Instant.ofEpochMilli(startedAt).atZone(zone).toLocalDate()
 
-    /** Wall-clock length in seconds (0 for a session with no end). */
-    val durationSec: Int get() = endedAt?.let { ((it - startedAt) / 1000).toInt().coerceAtLeast(0) } ?: 0
+    /** Wall-clock length in seconds from start to end (0 for a session with no end), idle gaps included. */
+    val wallSec: Int get() = endedAt?.let { ((it - startedAt) / 1000).toInt().coerceAtLeast(0) } ?: 0
+
+    /**
+     * The session's length as training time, in seconds (0 for a session with no end): the wall time,
+     * except that any stretch longer than [IDLE_GAP_MS] between the start, the sets and the end (a
+     * workout left open and resumed hours later) counts as [IDLE_ALLOWANCE_MS] only.
+     */
+    val durationSec: Int get() {
+        val end = endedAt ?: return 0
+        if (end <= startedAt) return 0
+        var last = startedAt
+        var ms = 0L
+        for (t in sets.map { it.completedAt }.filter { it in startedAt..end }.sorted() + end) {
+            val gap = t - last
+            ms += if (gap > IDLE_GAP_MS) IDLE_ALLOWANCE_MS else gap
+            last = t
+        }
+        return (ms / 1000).toInt()
+    }
 
     /** The sets as core's training records, dated by the session's start. */
     fun records(zone: ZoneId): List<SetRecord> {
@@ -78,6 +96,17 @@ data class LogSession(
 
     /** Exercise ids in session order, each once. */
     val exerciseIds: List<String> get() = sets.sortedWith(compareBy({ it.order }, { it.setIndex })).map { it.exerciseId }.distinct()
+
+    companion object {
+        /** A pause longer than this between sets is the workout left open, not rest. */
+        const val IDLE_GAP_MS = 60 * 60_000L
+
+        /** What such a pause counts as: a long rest. */
+        const val IDLE_ALLOWANCE_MS = 10 * 60_000L
+
+        /** Longest notes kept (import refuses longer). */
+        const val MAX_NOTES = 2000
+    }
 }
 
 /** History as records, oldest session first, for PR detection and charts. */

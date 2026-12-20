@@ -45,5 +45,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The "Rest over" alert at a rest's end while the app is in the background (an alarm, not exported). -->
+        <receiver
+            android:name=".data.RestOverReceiver"
+            android:exported="false" />
     </application>
 </manifest>

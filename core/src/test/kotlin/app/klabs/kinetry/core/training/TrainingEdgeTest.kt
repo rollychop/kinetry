@@ -370,13 +370,13 @@ class TrainingFixesTest {
     private val d0 = LocalDate.of(2027, 3, 1)
 
     @Test
-    fun progressionUsesThePlateIncrementAndTheLightestSet() {
+    fun progressionUsesThePlateIncrementAndTheHeaviestSet() {
         val range = RepRange(8, 12)
         // 1.25 kg plates: 60 → 61.25.
         assertEquals(61.25, Progression.doubleProgression(range, List(3) { SetResult(60.0, 12) }, 3, WeightUnit.KG, increment = 1.25).weightKg!!, 1e-9)
-        // Mixed weights progress from the lightest working set.
+        // Mixed weights, all at the top: progress from the heaviest (a back-off set never pulls the load down).
         val mixed = Progression.doubleProgression(range, listOf(SetResult(60.0, 12), SetResult(60.0, 12), SetResult(40.0, 12)), 3, WeightUnit.KG)
-        assertEquals(42.5, mixed.weightKg!!, 1e-9)
+        assertEquals(62.5, mixed.weightKg!!, 1e-9)
         // An odd load is rounded up to the next loadable step, never more than one increment above it.
         for (w in listOf(61.25, 63.75, 100.0)) for (inc in listOf(1.0, 2.5, 5.0)) {
             val next = Progression.doubleProgression(range, List(3) { SetResult(w, 12) }, 3, WeightUnit.KG, inc).weightKg!!

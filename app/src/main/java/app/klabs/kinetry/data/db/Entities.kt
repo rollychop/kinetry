@@ -7,6 +7,8 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import androidx.room.TypeConverter
+import app.klabs.kinetry.core.log.SetSource
 
 /*
  * The training log's tables (docs/plan.md, Data model). Times are epoch milliseconds, weights kg.
@@ -46,8 +48,8 @@ data class LoggedSetEntity(
     val durationSec: Int?,
     val rpe: Double?,
     val completedAt: Long,
-    /** `manual` or `camera`. */
-    val source: String,
+    /** Stored as `manual` or `camera` ([Converters]). */
+    val source: SetSource,
 )
 
 /** What the camera coach saw during a set (filled in by the camera coach, M3). */
@@ -90,3 +92,13 @@ data class SessionWithSets(
     @Embedded val session: WorkoutSessionEntity,
     @Relation(parentColumn = "id", entityColumn = "sessionId") val sets: List<LoggedSetEntity>,
 )
+
+/** Column types Room can't store by itself. */
+class Converters {
+    /** `manual` / `camera`; anything else reads as manual rather than failing the whole query. */
+    @TypeConverter
+    fun sourceToText(s: SetSource): String = if (s == SetSource.CAMERA) "camera" else "manual"
+
+    @TypeConverter
+    fun textToSource(t: String?): SetSource = if (t == "camera") SetSource.CAMERA else SetSource.MANUAL
+}

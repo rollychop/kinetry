@@ -14,7 +14,6 @@ import app.klabs.kinetry.core.log.WorkKind
 import app.klabs.kinetry.core.testing.TestContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -138,7 +137,6 @@ class UnitsProgressionEdgeTest {
      * (60, 60, 50 kg × 5), progression starts from the lightest set and suggests 52.5 kg; the same session
      * with one rep missed keeps the heaviest, 60 kg.
      */
-    @Ignore("BUG: hitting every rep with a lighter back-off set suggests less weight (52.5) than missing a rep would (60)")
     @Test fun successNeverSuggestsLessThanAMiss() {
         val hit = listOf(SetResult(60.0, 5), SetResult(60.0, 5), SetResult(50.0, 5))
         val miss = listOf(SetResult(60.0, 5), SetResult(60.0, 4), SetResult(50.0, 5))

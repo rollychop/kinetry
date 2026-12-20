@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_day_label">दिन %1$s</string>
+    <string name="session_title_two">%1$s · %2$s</string>
+    <string name="session_title_more">%1$s · %2$s +%3$d</string>
+
+    <string name="rest_over_channel">आराम ख़त्म</string>
+    <string name="rest_over_channel_sub">Kinetry पीछे चल रहा हो तो आराम ख़त्म होने पर हल्का कंपन</string>
+    <string name="rest_over_title">आराम ख़त्म</string>
+    <string name="timer_hold_title">होल्ड चल रहा है</string>
+    <string name="timer_work_title">वर्क</string>
+    <string name="timer_switch_title">दूसरी तरफ़ बदलें</string>
+    <string name="timer_paused">%1$s · रुका हुआ</string>
+
+    <string name="settings_rest_over">आराम ख़त्म होने पर बताएँ</string>
+    <string name="settings_rest_over_sub">Kinetry पीछे चल रहा हो तो हल्का कंपन</string>
+    <string name="settings_notifications">आराम की सूचनाएँ</string>
+    <string name="settings_notifications_on">चालू</string>
+    <string name="settings_notifications_off">बंद। सिस्टम सेटिंग में चालू करने के लिए टैप करें</string>
+
+    <string name="unfinished_title">आपका एक वर्कआउट अधूरा है</string>
+    <string name="unfinished_body">%1$s, कुछ सेट दर्ज हैं। उसे जारी रखें, या उसे हटाकर यह शुरू करें?</string>
+    <string name="unfinished_resume">अधूरा वर्कआउट जारी रखें</string>
+    <string name="unfinished_discard">उसे हटाएँ और यह शुरू करें</string>
+
+    <string name="player_save_failed">सेशन सहेजा नहीं जा सका। आपका वर्कआउट बचा है; फिर से कोशिश करें।</string>
+    <string name="session_empty_title">कोई सेट नहीं बचा</string>
+    <string name="session_empty_body">इस सेशन में अब कोई सेट नहीं है। इसे हटाएँ?</string>
+    <string name="data_working">काम चल रहा है…</string>
+</resources>
