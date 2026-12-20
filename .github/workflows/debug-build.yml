@@ -27,6 +27,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Check the content files are built from the research
+        run: python3 -I tools/build_content.py --check
+
       - name: Check the pose model
         run: echo "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a  app/src/main/assets/models/pose_landmarker_lite.task" | sha256sum -c -
 
