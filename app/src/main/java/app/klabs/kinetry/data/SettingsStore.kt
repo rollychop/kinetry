@@ -1,0 +1,136 @@
+package app.klabs.kinetry.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import app.klabs.kinetry.core.content.Discipline
+import app.klabs.kinetry.core.training.WeightUnit
+import app.klabs.kinetry.ui.theme.ReduceMotionChoice
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+
+enum class ThemeChoice { SYSTEM, LIGHT, DARK }
+
+enum class HapticsLevel { OFF, LIGHT, FULL }
+
+/** First-run answer to "How much training have you done?". */
+enum class Experience { NEW, SOME, REGULAR }
+
+/** The plan the user started: its id, first day and training weekdays (bit 0 = Monday). */
+data class ActivePlan(val programId: String, val start: LocalDate, val daysMask: Int)
+
+/** Everything kept in DataStore. Defaults are what a fresh install shows. */
+data class AppSettings(
+    val unit: WeightUnit = WeightUnit.KG,
+    /** In the user's unit. */
+    val plateIncrement: Double = 2.5,
+    val defaultRestSec: Int = 90,
+    val haptics: HapticsLevel = HapticsLevel.FULL,
+    val voiceCues: Boolean = true,
+    val cameraSkeleton: Boolean = true,
+    val cameraMirror: Boolean = true,
+    val cameraKeepOn: Boolean = true,
+    val theme: ThemeChoice = ThemeChoice.SYSTEM,
+    val reduceMotion: ReduceMotionChoice = ReduceMotionChoice.SYSTEM,
+    val onboarded: Boolean = false,
+    val disciplines: Set<Discipline> = emptySet(),
+    val experience: Experience = Experience.NEW,
+    /** Weekdays chosen in first run, used as the default for Start plan. 0 = not chosen. */
+    val preferredDaysMask: Int = 0,
+    val activePlan: ActivePlan? = null,
+)
+
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+/** Reads and writes [AppSettings]. */
+class SettingsStore(private val store: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.applicationContext.dataStore)
+
+    private object K {
+        val unit = stringPreferencesKey("unit")
+        val plate = floatPreferencesKey("plate_increment")
+        val rest = intPreferencesKey("default_rest_sec")
+        val haptics = stringPreferencesKey("haptics")
+        val voice = booleanPreferencesKey("voice_cues")
+        val skeleton = booleanPreferencesKey("camera_skeleton")
+        val mirror = booleanPreferencesKey("camera_mirror")
+        val keepOn = booleanPreferencesKey("camera_keep_on")
+        val theme = stringPreferencesKey("theme")
+        val motion = stringPreferencesKey("reduce_motion")
+        val onboarded = booleanPreferencesKey("onboarded")
+        val disciplines = stringPreferencesKey("disciplines")
+        val experience = stringPreferencesKey("experience")
+        val days = intPreferencesKey("preferred_days")
+        val planId = stringPreferencesKey("plan_id")
+        val planStart = longPreferencesKey("plan_start_epoch_day")
+        val planDays = intPreferencesKey("plan_days")
+    }
+
+    private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
+        name?.let { n -> enumValues<E>().firstOrNull { it.name == n } } ?: default
+
+    val settings: Flow<AppSettings> = store.data.map { settingsFrom(it) }
+
+    suspend fun update(change: (AppSettings) -> AppSettings) {
+        store.edit { p ->
+            val old = settingsFrom(p)
+            val s = change(old)
+            p[K.unit] = s.unit.name
+            p[K.plate] = s.plateIncrement.toFloat()
+            p[K.rest] = s.defaultRestSec
+            p[K.haptics] = s.haptics.name
+            p[K.voice] = s.voiceCues
+            p[K.skeleton] = s.cameraSkeleton
+            p[K.mirror] = s.cameraMirror
+            p[K.keepOn] = s.cameraKeepOn
+            p[K.theme] = s.theme.name
+            p[K.motion] = s.reduceMotion.name
+            p[K.onboarded] = s.onboarded
+            p[K.disciplines] = s.disciplines.joinToString(",") { it.name }
+            p[K.experience] = s.experience.name
+            p[K.days] = s.preferredDaysMask
+            val plan = s.activePlan
+            if (plan == null) {
+                p.remove(K.planId); p.remove(K.planStart); p.remove(K.planDays)
+            } else {
+                p[K.planId] = plan.programId
+                p[K.planStart] = plan.start.toEpochDay()
+                p[K.planDays] = plan.daysMask
+            }
+        }
+    }
+
+    private fun settingsFrom(p: Preferences): AppSettings {
+        val d = AppSettings()
+        val planId = p[K.planId]
+        val planStart = p[K.planStart]
+        val planDays = p[K.planDays]
+        return AppSettings(
+            unit = enumOr(p[K.unit], d.unit),
+            plateIncrement = p[K.plate]?.toDouble() ?: d.plateIncrement,
+            defaultRestSec = p[K.rest] ?: d.defaultRestSec,
+            haptics = enumOr(p[K.haptics], d.haptics),
+            voiceCues = p[K.voice] ?: d.voiceCues,
+            cameraSkeleton = p[K.skeleton] ?: d.cameraSkeleton,
+            cameraMirror = p[K.mirror] ?: d.cameraMirror,
+            cameraKeepOn = p[K.keepOn] ?: d.cameraKeepOn,
+            theme = enumOr(p[K.theme], d.theme),
+            reduceMotion = enumOr(p[K.motion], d.reduceMotion),
+            onboarded = p[K.onboarded] ?: d.onboarded,
+            disciplines = p[K.disciplines].orEmpty().split(',').mapNotNull { n -> Discipline.entries.firstOrNull { it.name == n } }.toSet(),
+            experience = enumOr(p[K.experience], d.experience),
+            preferredDaysMask = p[K.days] ?: d.preferredDaysMask,
+            activePlan = if (planId != null && planStart != null && planDays != null && planDays in 1..0x7F) {
+                ActivePlan(planId, LocalDate.ofEpochDay(planStart), planDays)
+            } else null,
+        )
+    }
+}

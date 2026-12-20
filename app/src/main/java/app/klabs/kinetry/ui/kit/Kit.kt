@@ -1,0 +1,351 @@
+package app.klabs.kinetry.ui.kit
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import app.klabs.kinetry.R
+import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.KtShape
+import app.klabs.kinetry.ui.theme.KtSpace
+import java.util.Locale
+
+/*
+ * Kinetry's component kit. Screens are built from these, not from Material components (no Scaffold,
+ * TopAppBar, Card, Button, FilterChip…): Material only provides ripples, icons and the sheet underneath.
+ */
+
+/** The visible focus indicator (B9.10): a 2dp ink outline 2dp outside the element. Put it before clip/clickable. */
+fun Modifier.focusRing(shape: Shape): Modifier = composed {
+    var focused by remember { mutableStateOf(false) }
+    val ink = Kt.colors.ink
+    this
+        .onFocusChanged { focused = it.isFocused }
+        .drawWithContent {
+            drawContent()
+            if (focused) {
+                val o = 3.dp.toPx()
+                val outline = shape.createOutline(Size(size.width + 2 * o, size.height + 2 * o), layoutDirection, this)
+                translate(-o, -o) { drawOutline(outline, ink, style = Stroke(2.dp.toPx())) }
+            }
+        }
+}
+
+/** Screen side margin for this window: 20dp compact, 24dp medium. */
+@Composable
+fun screenMargin(): Dp = KtSpace.screenMargin(LocalConfiguration.current.screenWidthDp.dp)
+
+/** True when text is large enough that grids should become lists (B9.3). */
+@Composable
+fun largeText(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+
+/** Monospaced annotation (`KNEE 92°`), upper-cased in the current locale. */
+@Composable
+fun AnnotationText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Kt.colors.inkMuted,
+    maxLines: Int = Int.MAX_VALUE,
+    textAlign: TextAlign? = null,
+    style: TextStyle = Kt.type.annotation,
+) {
+    val locale = androidx.compose.ui.text.intl.Locale.current
+    Text(
+        text.uppercase(Locale.forLanguageTag(locale.toLanguageTag())),
+        modifier = modifier,
+        style = style,
+        color = color,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = textAlign,
+    )
+}
+
+/** A heading for screens: `headline` style, marked as a heading for TalkBack. */
+@Composable
+fun Headline(text: String, modifier: Modifier = Modifier, style: TextStyle = Kt.type.headline) {
+    Text(text, style = style, color = Kt.colors.ink, modifier = modifier.semantics { heading() })
+}
+
+/**
+ * A screen: paper background, status-bar and side insets, content at most 640dp wide and centred.
+ * [navBarInset] adds the system navigation bar's height at the bottom when there is no [bottomBar]
+ * (screens under the app's own bottom bar pass false, since the bar handles it).
+ */
+@Composable
+fun KtScreen(
+    modifier: Modifier = Modifier,
+    topBar: (@Composable () -> Unit)? = null,
+    bottomBar: (@Composable () -> Unit)? = null,
+    navBarInset: Boolean = true,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(Kt.colors.bg)
+            .statusBarsPadding()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(Modifier.widthIn(max = KtSpace.maxContent).fillMaxSize()) {
+            topBar?.invoke()
+            Box(Modifier.weight(1f).fillMaxWidth(), content = content)
+            if (bottomBar != null) bottomBar() else if (navBarInset) Spacer(Modifier.navigationBarsPadding())
+        }
+    }
+}
+
+/** A compact top bar: optional back arrow, optional annotation, trailing actions. */
+@Composable
+fun KtTopBar(
+    onBack: (() -> Unit)? = null,
+    annotation: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    val margin = screenMargin()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(start = if (onBack != null) 8.dp else margin, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
+        if (annotation != null) {
+            AnnotationText(annotation, Modifier.weight(1f).padding(start = if (onBack != null) 4.dp else 0.dp), maxLines = 2)
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+        actions()
+    }
+}
+
+/** A 48dp icon button with no fill (56dp for primary controls). */
+@Composable
+fun KtIconButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Kt.colors.ink,
+    size: Dp = 48.dp,
+    background: Color = Color.Transparent,
+) {
+    Box(
+        modifier
+            .size(size)
+            .focusRing(CircleShape)
+            .clip(CircleShape)
+            .background(background)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+    }
+}
+
+enum class KtButtonStyle { Primary, Outlined, Ghost }
+
+/**
+ * A pill button. Primary is the accent fill (one per screen region), Outlined has an `outline`
+ * border, Ghost is text only. [tall] makes it 56dp, for primary actions.
+ */
+@Composable
+fun KtButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    style: KtButtonStyle = KtButtonStyle.Primary,
+    icon: ImageVector? = null,
+    tall: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val c = Kt.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val (bg, fg) = when (style) {
+        KtButtonStyle.Primary -> c.accent to c.onAccent
+        KtButtonStyle.Outlined -> Color.Transparent to c.ink
+        KtButtonStyle.Ghost -> Color.Transparent to c.ink
+    }
+    val pressedBg = when (style) {
+        KtButtonStyle.Primary -> c.accent.copy(alpha = 0.86f)
+        else -> c.surfaceSunk
+    }
+    val fill by animateColorAsState(if (pressed) pressedBg else bg, label = "button")
+    val disabled = !enabled
+    Row(
+        modifier
+            .heightIn(min = if (tall) 56.dp else 48.dp)
+            .focusRing(KtShape.pill)
+            .clip(KtShape.pill)
+            .background(if (disabled && style == KtButtonStyle.Primary) c.surfaceSunk else fill)
+            .then(
+                if (style == KtButtonStyle.Outlined) {
+                    Modifier.border(1.5.dp, if (disabled) c.hairline else c.outline, KtShape.pill)
+                } else Modifier,
+            )
+            .clickable(interaction, null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = if (style == KtButtonStyle.Ghost) 12.dp else 22.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val tint = if (disabled) c.inkMuted else fg
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, style = Kt.type.label, color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * The signature plumb card: 20dp corners, tone-only elevation, and a 3dp vertical rule in [rule]
+ * colour inset 12dp from the leading edge, running the full height.
+ */
+@Composable
+fun PlumbCard(
+    rule: Color,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
+    background: Color = Kt.colors.surface,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.focusRing(KtShape.card) else Modifier)
+            .clip(KtShape.card)
+            .background(background)
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick) else Modifier)
+            .drawBehind {
+                val w = 3.dp.toPx()
+                val inset = 12.dp.toPx() + w / 2
+                val x = if (layoutDirection == LayoutDirection.Rtl) size.width - inset else inset
+                drawLine(rule, Offset(x, 0f), Offset(x, size.height), strokeWidth = w)
+            }
+            .padding(start = 31.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
+        content = content,
+    )
+}
+
+/** A plain surface card (no rule), 20dp corners. */
+@Composable
+fun KtCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    background: Color = Kt.colors.surface,
+    padding: Dp = 16.dp,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.focusRing(KtShape.card) else Modifier)
+            .clip(KtShape.card)
+            .background(background)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(padding),
+        content = content,
+    )
+}
+
+/** A 1dp hairline. */
+@Composable
+fun Hairline(modifier: Modifier = Modifier, color: Color = Kt.colors.hairline) {
+    Spacer(modifier.fillMaxWidth().height(1.dp).background(color))
+}
+
+/** Section header: annotation text, then a hairline running to the edge, then an optional count. */
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 32.dp)
+            .semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AnnotationText(text, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(12.dp))
+        Hairline(Modifier.weight(1f))
+        if (trailing != null) {
+            Spacer(Modifier.width(12.dp))
+            AnnotationText(trailing)
+        }
+    }
+}
+
+/** A small label + value pair used in fact rows: mono caption over a body value. */
+@Composable
+fun Fact(caption: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) {
+    Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        AnnotationText(caption)
+        value()
+    }
+}

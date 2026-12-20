@@ -1,0 +1,420 @@
+package app.klabs.kinetry.ui.kit
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.klabs.kinetry.R
+import app.klabs.kinetry.core.content.Discipline
+import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.KtShape
+
+/**
+ * A chip: 40dp pill-ish (12dp corners) inside a 48dp touch area. Selected chips invert to ink, and
+ * multi-select chips also show a tick, so selection never relies on colour.
+ */
+@Composable
+fun KtChip(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    /** Shows a tick when selected (multi-select facets). */
+    showCheck: Boolean = false,
+    discipline: Discipline? = null,
+    leadingIcon: ImageVector? = null,
+    /** A trailing close mark: the chip removes something. */
+    removable: Boolean = false,
+    description: String? = null,
+    role: Role = Role.Checkbox,
+) {
+    val c = Kt.colors
+    val bg by animateColorAsState(if (selected) c.ink else c.surface, label = "chip")
+    val fg = if (selected) c.bg else c.ink
+    Row(
+        modifier
+            .minimumInteractiveComponentSize()
+            .heightIn(min = 40.dp)
+            .focusRing(KtShape.control)
+            .clip(KtShape.control)
+            .background(bg)
+            .then(if (selected) Modifier else Modifier.border(1.dp, c.outline, KtShape.control))
+            .then(
+                if (removable) Modifier.clickable(role = Role.Button, onClick = onClick)
+                else Modifier.selectable(selected, role = role, onClick = onClick),
+            )
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
+            .padding(start = if (discipline != null || leadingIcon != null || (showCheck && selected)) 10.dp else 14.dp, end = if (removable) 8.dp else 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (showCheck && selected) {
+            Icon(Icons.Filled.Check, null, tint = fg, modifier = Modifier.size(18.dp))
+        }
+        if (discipline != null) {
+            DisciplineMarker(discipline, color = if (selected) c.bg else c.of(discipline).line)
+        }
+        if (leadingIcon != null) Icon(leadingIcon, null, tint = fg, modifier = Modifier.size(18.dp))
+        Text(text, style = Kt.type.label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (removable) Icon(Icons.Filled.Close, null, tint = fg, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** A horizontally scrolling row of chips with the screen margin at both ends. */
+@Composable
+fun ChipRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val margin = screenMargin()
+    Row(
+        modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = margin),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content() }
+}
+
+/** The pinned 56dp search field: sunk well, outline edge, search icon, clear button. */
+@Composable
+fun KtSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+) {
+    val c = Kt.colors
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle = Kt.type.body.copy(color = c.ink),
+        cursorBrush = SolidColor(c.accent),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { }),
+        modifier = modifier.fillMaxWidth().focusRing(KtShape.control),
+        decorationBox = { inner ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .clip(KtShape.control)
+                    .background(c.surfaceSunk)
+                    .border(1.dp, c.outline, KtShape.control)
+                    .padding(start = 14.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Search, null, tint = c.inkMuted, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                    if (value.isEmpty()) Text(placeholder, style = Kt.type.body, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    inner()
+                }
+                if (value.isNotEmpty()) {
+                    KtIconButton(Icons.Filled.Close, stringResource(R.string.library_search_clear), { onValueChange("") })
+                } else {
+                    Spacer(Modifier.width(10.dp))
+                }
+            }
+        },
+    )
+}
+
+/** A segmented control: one choice of a few, the chosen segment inverted to ink. 48dp. */
+@Composable
+fun <T> KtSegmented(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = Kt.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(KtShape.control)
+            .border(1.dp, c.outline, KtShape.control)
+            .selectableGroup()
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            val bg by animateColorAsState(if (on) c.ink else Color.Transparent, label = "segment")
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 42.dp)
+                    .focusRing(RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(bg)
+                    .selectable(on, role = Role.RadioButton) { onSelect(value) }
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    style = Kt.type.label,
+                    color = if (on) c.bg else c.inkMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Tabs as a drafting rule: labels on a hairline baseline; the chosen one is ink, heavier, and
+ * marked by a 3dp ink bar on the baseline.
+ */
+@Composable
+fun <T> KtTabs(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = Kt.colors
+    Row(
+        modifier
+            .fillMaxWidth()
+            .selectableGroup()
+            .drawBehind {
+                val y = size.height - 0.5.dp.toPx()
+                drawLine(c.hairline, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            },
+    ) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .focusRing(KtShape.plate)
+                    .selectable(on, role = Role.Tab) { onSelect(value) }
+                    .drawBehind {
+                        if (on) {
+                            val h = 3.dp.toPx()
+                            drawLine(c.ink, Offset(0f, size.height - h / 2), Offset(size.width, size.height - h / 2), strokeWidth = h)
+                        }
+                    }
+                    .padding(horizontal = 6.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    style = if (on) Kt.type.label else Kt.type.body.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                    color = if (on) c.ink else c.inkMuted,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+/** Visual switch: thumb position and a tick show the state, not just colour. Toggle it from the row. */
+@Composable
+fun KtSwitch(checked: Boolean, enabled: Boolean = true) {
+    val c = Kt.colors
+    val offset by animateDpAsState(if (checked) 20.dp else 0.dp, Kt.calmSpec(), label = "switch")
+    val track = when {
+        !enabled -> c.hairline
+        checked -> c.ink
+        else -> Color.Transparent
+    }
+    Box(
+        Modifier
+            .size(width = 52.dp, height = 32.dp)
+            .clip(CircleShape)
+            .background(track)
+            .then(if (!checked) Modifier.border(1.5.dp, if (enabled) c.outline else c.hairline, CircleShape) else Modifier)
+            .padding(4.dp),
+    ) {
+        Box(
+            Modifier
+                .offset(x = offset)
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(if (checked) c.bg else if (enabled) c.outline else c.hairline),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (checked) Icon(Icons.Filled.Check, null, tint = c.ink, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+/**
+ * A 56dp list row: title, optional subtitle, optional leading and trailing content. With [onClick]
+ * it is a button; with [checked] it is a switch row toggled anywhere on the row.
+ */
+@Composable
+fun KtRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onClick: (() -> Unit)? = null,
+    checked: Boolean? = null,
+    onCheckedChange: ((Boolean) -> Unit)? = null,
+    enabled: Boolean = true,
+    value: String? = null,
+    chevron: Boolean = false,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    /** Side padding; the screen margin by default, 0 inside a sheet that already has it. */
+    horizontalPadding: androidx.compose.ui.unit.Dp? = null,
+) {
+    val c = Kt.colors
+    val margin = horizontalPadding ?: screenMargin()
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .then(
+                when {
+                    checked != null && onCheckedChange != null ->
+                        Modifier.focusRing(KtShape.plate).toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                    onClick != null -> Modifier.focusRing(KtShape.plate).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                    else -> Modifier.semantics(mergeDescendants = true) {}
+                },
+            )
+            .padding(horizontal = margin, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        leading?.invoke()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = Kt.type.titleS, color = if (enabled) c.ink else c.inkMuted)
+            if (subtitle != null) Text(subtitle, style = Kt.type.bodyS, color = c.inkMuted)
+        }
+        if (value != null) Text(value, style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.End, maxLines = 2)
+        trailing?.invoke()
+        if (checked != null) KtSwitch(checked, enabled)
+        if (chevron) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted)
+    }
+}
+
+/** A block of rows on a surface, 20dp corners, hairlines between them. */
+@Composable
+fun RowGroup(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(KtShape.card)
+            .background(Kt.colors.surface),
+    ) { content() }
+}
+
+/** The hairline between rows of a [RowGroup], inset to the text. */
+@Composable
+fun RowDivider() {
+    Hairline(Modifier.padding(start = screenMargin()))
+}
+
+/** A day-of-week toggle: 48dp circle, ink-filled with a tick when on. */
+@Composable
+fun DayToggle(letter: String, fullName: String, on: Boolean, onToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val c = Kt.colors
+    val onLabel = stringResource(R.string.common_on)
+    val offLabel = stringResource(R.string.common_off)
+    Column(
+        modifier
+            .focusRing(CircleShape)
+            .toggleable(on, role = Role.Checkbox, onValueChange = onToggle)
+            .semantics(mergeDescendants = true) {
+                contentDescription = fullName
+                stateDescription = if (on) onLabel else offLabel
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(if (on) c.ink else Color.Transparent)
+                .then(if (on) Modifier else Modifier.border(1.5.dp, c.outline, CircleShape)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(letter, style = Kt.type.label, color = if (on) c.bg else c.ink, textAlign = TextAlign.Center, maxLines = 1)
+        }
+        Box(Modifier.height(10.dp).padding(top = 4.dp), contentAlignment = Alignment.Center) {
+            if (on) Box(Modifier.size(width = 2.dp, height = 6.dp).background(c.ink))
+        }
+    }
+}
+
+/** A tiny ruler of ticks, one per step, the current ones heavier. Used for first-run steps. */
+@Composable
+fun StepTicks(current: Int, total: Int, modifier: Modifier = Modifier) {
+    val c = Kt.colors
+    androidx.compose.foundation.Canvas(modifier.size(width = (total * 16).dp, height = 16.dp)) {
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        for (i in 0 until total) {
+            val x0 = i * 16.dp.toPx() + 4.dp.toPx()
+            val x = if (rtl) size.width - x0 else x0
+            val done = i <= current
+            val h = if (i == current) size.height else size.height * 0.55f
+            drawLine(
+                if (done) c.ink else c.outline,
+                Offset(x, size.height),
+                Offset(x, size.height - h),
+                strokeWidth = if (i == current) 3.dp.toPx() else 1.5.dp.toPx(),
+                cap = StrokeCap.Butt,
+            )
+        }
+    }
+}

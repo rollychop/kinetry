@@ -1,3 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kinetry</string>
+    <string name="app_name" translatable="false">Kinetry</string>
+
+    <!-- Common -->
+    <string name="common_back">Back</string>
+    <string name="common_next">Next</string>
+    <string name="common_skip">Skip</string>
+    <string name="common_done">Done</string>
+    <string name="common_got_it">Got it</string>
+    <string name="common_on">On</string>
+    <string name="common_off">Off</string>
+    <string name="common_on_choice">On</string>
+    <string name="common_off_choice">Off</string>
+    <string name="common_increase">Increase</string>
+    <string name="common_decrease">Decrease</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_plans">Plans</string>
+
+    <!-- Disciplines and content labels -->
+    <string name="discipline_strength">Strength</string>
+    <string name="discipline_yoga">Yoga</string>
+    <string name="discipline_mobility">Mobility</string>
+    <string name="discipline_cardio">Cardio</string>
+
+    <string name="equipment_none">No equipment</string>
+    <string name="equipment_mat">Mat</string>
+    <string name="equipment_dumbbell">Dumbbells</string>
+    <string name="equipment_barbell">Barbell</string>
+    <string name="equipment_bench">Bench</string>
+    <string name="equipment_pullup_bar">Pull-up bar</string>
+    <string name="equipment_kettlebell">Kettlebell</string>
+    <string name="equipment_cable">Cable</string>
+    <string name="equipment_machine">Machine</string>
+    <string name="equipment_band">Band</string>
+    <string name="equipment_jump_rope">Jump rope</string>
+    <string name="equipment_block">Yoga block</string>
+    <string name="equipment_wall">Wall</string>
+    <string name="equipment_strap">Strap</string>
+    <string name="equipment_chair">Chair</string>
+
+    <string name="equipment_short_none">BW</string>
+    <string name="equipment_short_mat">MAT</string>
+    <string name="equipment_short_dumbbell">DB</string>
+    <string name="equipment_short_barbell">BB</string>
+    <string name="equipment_short_bench">BENCH</string>
+    <string name="equipment_short_pullup_bar">BAR</string>
+    <string name="equipment_short_kettlebell">KB</string>
+    <string name="equipment_short_cable">CABLE</string>
+    <string name="equipment_short_machine">MACH</string>
+    <string name="equipment_short_band">BAND</string>
+    <string name="equipment_short_jump_rope">ROPE</string>
+    <string name="equipment_short_block">BLOCK</string>
+    <string name="equipment_short_wall">WALL</string>
+    <string name="equipment_short_strap">STRAP</string>
+    <string name="equipment_short_chair">CHAIR</string>
+    <string name="meta_camera">CAM</string>
+
+    <string name="region_chest">Chest</string>
+    <string name="region_back">Back</string>
+    <string name="region_shoulders">Shoulders</string>
+    <string name="region_arms">Arms</string>
+    <string name="region_core">Core</string>
+    <string name="region_hips">Hips</string>
+    <string name="region_legs">Legs</string>
+    <string name="region_full_body">Full body</string>
+
+    <string name="level_beginner">Beginner</string>
+    <string name="level_intermediate">Intermediate</string>
+    <string name="level_advanced">Advanced</string>
+
+    <string name="muscle_quads">Quads</string>
+    <string name="muscle_hamstrings">Hamstrings</string>
+    <string name="muscle_calves">Calves</string>
+    <string name="muscle_glutes">Glutes</string>
+    <string name="muscle_adductors">Inner thighs</string>
+    <string name="muscle_hip_flexors">Hip flexors</string>
+    <string name="muscle_core">Core</string>
+    <string name="muscle_obliques">Obliques</string>
+    <string name="muscle_lower_back">Lower back</string>
+    <string name="muscle_upper_back">Upper back</string>
+    <string name="muscle_lats">Lats</string>
+    <string name="muscle_chest">Chest</string>
+    <string name="muscle_shoulders">Shoulders</string>
+    <string name="muscle_triceps">Triceps</string>
+    <string name="muscle_biceps">Biceps</string>
+    <string name="muscle_forearms">Forearms</string>
+    <string name="muscle_full_body">Full body</string>
+    <string name="muscle_cardio">Heart and lungs</string>
+
+    <string name="section_squat_lunge">Squat and lunge</string>
+    <string name="section_hinge">Hinge and bridge</string>
+    <string name="section_push">Push</string>
+    <string name="section_pull">Pull</string>
+    <string name="section_arms">Arms and shoulders</string>
+    <string name="section_core">Core</string>
+    <string name="section_cardio_run">Walk and run</string>
+    <string name="section_cardio_conditioning">Conditioning</string>
+    <string name="section_yoga_standing">Standing poses</string>
+    <string name="section_yoga_floor">Floor poses</string>
+    <string name="section_yoga_seated">Seated and lying</string>
+    <string name="section_mobility_lower">Hips and legs</string>
+    <string name="section_mobility_spine">Spine and core</string>
+    <string name="section_mobility_upper">Shoulders and upper body</string>
+
+    <string name="angle_knee">Knee</string>
+    <string name="angle_hip">Hip</string>
+    <string name="angle_elbow">Elbow</string>
+    <string name="angle_shoulder">Shoulder</string>
+
+    <string name="unit_kg">kg</string>
+    <string name="unit_lb">lb</string>
+    <string name="unit_min">min</string>
+    <string name="unit_minutes_short">%d min</string>
+
+    <plurals name="exercise_count">
+        <item quantity="one">%d exercise</item>
+        <item quantity="other">%d exercises</item>
+    </plurals>
+
+    <!-- Today -->
+    <string name="today_context_week">Week %1$d of %2$s</string>
+    <string name="today_context_rest">Rest day · week %1$d of %2$s</string>
+    <string name="today_context_upcoming">Plan starts %s</string>
+    <string name="today_context_suggested">A first session to try</string>
+    <string name="today_rest_headline">Rest day</string>
+    <string name="today_rest_body">Recovery is part of the plan. Next up: %1$s on %2$s.</string>
+    <string name="today_card_session">Session %1$d · %2$s</string>
+    <string name="today_card_next">Next · %s</string>
+    <string name="today_card_from">From %s</string>
+    <string name="today_start_session">Start session</string>
+    <string name="today_this_week">This week</string>
+    <plurals name="today_planned">
+        <item quantity="one">%d planned</item>
+        <item quantity="other">%d planned</item>
+    </plurals>
+    <string name="today_open_plan">Open plan</string>
+    <string name="today_quick_start">Quick start</string>
+    <string name="today_form_check_title">Check your squat with the camera</string>
+    <string name="today_form_check_body">Live rep count and one plain cue at a time.</string>
+    <string name="camera_stays_on_phone">Video stays on this phone</string>
+    <string name="session_full_body">Full body</string>
+    <string name="session_order">In this order</string>
+    <string name="session_logging_soon">Logging sets and the rest timer arrive in the next build. For now, open each move to see how it\'s done.</string>
+    <string name="item_sets_reps">%1$d × %2$s</string>
+    <string name="item_sets_hold">%1$d × %2$d s</string>
+    <string name="item_sets_hold_range">%1$d × %2$d–%3$d s</string>
+    <string name="item_rest">rest %d s</string>
+
+    <!-- Library -->
+    <string name="library_title">Library</string>
+    <string name="library_search_hint">Search moves, muscles, kit</string>
+    <string name="library_search_clear">Clear search</string>
+    <string name="library_all">All</string>
+    <string name="library_filters">Filters</string>
+    <string name="library_filters_count">Filters · %d</string>
+    <string name="library_remove_filter">Remove filter</string>
+    <string name="library_clear_filters">Clear filters</string>
+    <plurals name="library_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="library_empty_query_filters">Nothing matches “%1$s” with %2$s.</string>
+    <string name="library_empty_query">Nothing matches “%1$s”.</string>
+    <string name="library_empty_filters">Nothing matches %1$s.</string>
+
+    <string name="filters_title">Filters</string>
+    <string name="filters_equipment">Equipment</string>
+    <string name="filters_region">Body region</string>
+    <string name="filters_level">Level</string>
+    <string name="filters_camera">Works with camera coach</string>
+    <string name="filters_camera_short">Camera coach</string>
+    <string name="filters_camera_sub">Moves the camera can count and check</string>
+    <string name="filters_clear_all">Clear all</string>
+    <plurals name="filters_show_results">
+        <item quantity="one">Show %d result</item>
+        <item quantity="other">Show %d results</item>
+    </plurals>
+
+    <!-- Exercise detail -->
+    <string name="detail_pause">Pause the figure</string>
+    <string name="detail_play">Play the figure</string>
+    <string name="detail_fact_discipline">Discipline</string>
+    <string name="detail_fact_equipment">Equipment</string>
+    <string name="detail_fact_works">Works</string>
+    <string name="detail_measure_reps">Counted in reps</string>
+    <string name="detail_measure_hold">Hold %d s</string>
+    <string name="detail_each_side">each side</string>
+    <string name="detail_tab_how">How</string>
+    <string name="detail_tab_cues">Cues</string>
+    <string name="detail_tab_history">History</string>
+    <string name="detail_breath">Breath</string>
+    <string name="detail_mistakes">Common mistakes</string>
+    <string name="detail_modifications">Make it easier or harder</string>
+    <string name="detail_alternative">Easier swap</string>
+    <string name="detail_safety">Safety</string>
+    <string name="detail_camera_checks">What the camera checks</string>
+    <string name="detail_camera_checks_this">Camera checks this</string>
+    <string name="detail_no_camera">The camera coach doesn\'t check this move yet. Use the cues above.</string>
+    <string name="detail_history_empty">Log this once to see your trend.</string>
+    <string name="detail_check_form">Check form</string>
+    <string name="detail_add_to_workout">Add to workout</string>
+
+    <!-- Plans -->
+    <string name="plans_title">Plans</string>
+    <plurals name="plan_count">
+        <item quantity="one">%d plan</item>
+        <item quantity="other">%d plans</item>
+    </plurals>
+    <string name="plans_active">Your plan</string>
+    <string name="plans_all">All plans</string>
+    <string name="plans_none_yet">No plan yet. Plans pace your weeks for you.</string>
+    <string name="plans_next">Next: %s</string>
+    <plurals name="plan_weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <string name="plan_per_week">%d×/week</string>
+    <string name="plan_week_of">Week %1$d of %2$d</string>
+    <string name="plan_detail_label">Plan</string>
+    <string name="plan_progression">How it progresses</string>
+    <string name="plan_weeks_header">Week by week</string>
+    <string name="plan_week_n">Week %d</string>
+    <string name="plan_this_week">This week</string>
+    <plurals name="plan_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="plan_start">Start plan</string>
+    <string name="plan_stop">Stop plan</string>
+    <string name="plan_change_days">Change days</string>
+    <string name="plan_active_since">Started %s</string>
+    <string name="start_title">Start %s</string>
+    <string name="start_subtitle">Pick the first day and the days you train. You can change them later.</string>
+    <string name="start_date">First day</string>
+    <string name="start_days">Training days</string>
+    <string name="start_days_count">%1$d chosen · plan suggests %2$d</string>
+    <string name="start_weekdays">Weekdays</string>
+    <string name="start_weekend">Weekend</string>
+
+    <!-- Progress -->
+    <string name="progress_title">Progress</string>
+    <string name="progress_intro">Your history, estimated strength and minutes per discipline, each compared only with your own past.</string>
+    <string name="progress_empty">Your first session will draw here.</string>
+    <string name="progress_start">Start a session</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_training">Training</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_plate">Plate increment</string>
+    <string name="settings_plate_sub">The smallest jump in weight you can load.</string>
+    <string name="settings_rest">Default rest</string>
+    <string name="settings_rest_sub">Between sets, unless a plan says otherwise.</string>
+    <string name="settings_rest_sheet_sub">Drag the ruler or use − and +.</string>
+    <string name="settings_feedback">Feedback</string>
+    <string name="settings_haptics">Haptics</string>
+    <string name="settings_haptics_sub">Buzzes for reps, rest and cues. Always paired with something to see or hear.</string>
+    <string name="settings_haptics_light">Light</string>
+    <string name="settings_haptics_full">Full</string>
+    <string name="settings_voice">Voice cues</string>
+    <string name="settings_voice_sub">Speaks the same words as the on-screen cue, using the phone\'s own voice.</string>
+    <string name="settings_camera">Camera coach</string>
+    <string name="settings_skeleton">Show skeleton</string>
+    <string name="settings_skeleton_sub">Draw the tracked joints over the preview.</string>
+    <string name="settings_mirror">Mirror preview</string>
+    <string name="settings_mirror_sub">Like a mirror when using the front camera.</string>
+    <string name="settings_keep_on">Keep screen on</string>
+    <string name="settings_keep_on_sub">While the camera coach is open.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_motion">Reduce motion</string>
+    <string name="settings_motion_sub">Stops looping figures and slides. System follows your phone\'s setting.</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_export">Export CSV or JSON</string>
+    <string name="settings_import">Import</string>
+    <string name="settings_delete">Delete all data</string>
+    <string name="settings_data_later">Arrives with the workout log</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="privacy_line">Camera frames are processed on this phone and never stored or sent. Kinetry has no internet permission.</string>
+    <string name="settings_safety_title">A note on safety</string>
+    <string name="safety_note">Kinetry gives general exercise guidance, not medical advice. Check with a doctor or physio before starting if you have an injury or health condition. Stop if you feel pain, dizziness or shortness of breath.</string>
+    <string name="settings_licences_sub">Fonts, the pose model and libraries</string>
+    <string name="settings_more_apps_sub">Quilt Tally and Lumber Tally</string>
+
+    <string name="licences_title">Open-source licences</string>
+    <string name="licences_intro">Kinetry is built with these fonts, models and libraries. Each licence allows its use in this app.</string>
+    <string name="licences_fonts">Fonts</string>
+    <string name="licences_ofl">SIL Open Font License 1.1 · tap to read</string>
+    <string name="licences_software">Software and models</string>
+
+    <string name="more_apps_title">More apps</string>
+    <string name="more_apps_intro">Other apps from Kitewise. Each opens in the Play Store.</string>
+    <string name="more_apps_quilt">Fabric yardage, backing and binding sums for quilters.</string>
+    <string name="more_apps_lumber">Board feet, cut lists and wood costs for woodworkers.</string>
+    <string name="more_apps_offline">Works offline · no account</string>
+    <string name="more_apps_open">Open in Play Store</string>
+
+    <!-- Coming soon -->
+    <string name="soon_camera_title">Camera coach arrives in the next build</string>
+    <string name="soon_camera_body">It will count your reps and give one plain cue at a time, from your phone propped about 2 m away. Camera frames are processed on this phone and never stored or sent.</string>
+    <string name="soon_workout_title">Workouts arrive with the training log</string>
+    <string name="soon_workout_body">Soon you\'ll build a workout from the Library and log every set. For now, open a plan session to see what to do.</string>
+
+    <!-- First run -->
+    <string name="welcome_kicker">Strength · yoga · mobility · cardio</string>
+    <string name="welcome_say">Say kin-EH-tree · kinetic + geometry</string>
+    <string name="welcome_body">Every move drawn as an annotated figure, plans that pace your weeks, and a camera coach that runs only on this phone.</string>
+    <string name="welcome_start">Get started</string>
+    <string name="first_run_step">Step %1$d of %2$d</string>
+    <string name="first_run_practise_title">What do you practise?</string>
+    <string name="first_run_practise_body">Pick any. This shapes your first suggestions, nothing else.</string>
+    <string name="first_run_basics_title">Your starting point</string>
+    <string name="first_run_experience">Training so far</string>
+    <string name="experience_new">New to training</string>
+    <string name="experience_new_sub">Start gently with full-body basics.</string>
+    <string name="experience_some">Some experience</string>
+    <string name="experience_some_sub">You know the main moves.</string>
+    <string name="experience_regular">Training regularly</string>
+    <string name="experience_regular_sub">You want structure and steady progress.</string>
+    <string name="first_run_days">Days you can train</string>
+    <string name="first_run_days_note">Used when you start a plan. Short sessions count too.</string>
+    <string name="first_run_camera_title">Meet the camera coach</string>
+    <string name="first_run_camera_body">Prop your phone at hip height, about 2 m away, side-on. It counts reps and shows one plain cue at a time.</string>
+    <string name="first_run_camera_permission">Kinetry asks for the camera only when you first open the coach, not now.</string>
+    <string name="setup_distance">≈ 2 m</string>
+    <string name="setup_hip_height">Hip height</string>
+
+    <!-- Accessibility -->
+    <string name="a11y_glyph">Stick figure showing %1$s, %2$s at %3$d degrees</string>
+    <string name="a11y_welcome_glyph">Stick figure moving from a squat to a forward fold to a lunge</string>
+    <string name="a11y_setup_diagram">Diagram: phone on a stand at hip height, about 2 metres from a person standing side-on</string>
+    <string name="a11y_today">Today</string>
+    <string name="a11y_day_planned">%s session planned</string>
+    <string name="a11y_day_was_planned">%s session was planned</string>
+    <string name="a11y_day_free">No session planned</string>
+    <string name="a11y_expanded">Expanded</string>
+    <string name="a11y_collapsed">Collapsed</string>
+    <string name="a11y_progress_percent">%d percent</string>
 </resources>

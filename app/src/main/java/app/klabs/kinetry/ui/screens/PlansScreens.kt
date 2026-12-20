@@ -1,0 +1,495 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
+package app.klabs.kinetry.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.klabs.kinetry.R
+import app.klabs.kinetry.core.content.ContentRepository
+import app.klabs.kinetry.core.content.Discipline
+import app.klabs.kinetry.core.content.Exercise
+import app.klabs.kinetry.core.content.Program
+import app.klabs.kinetry.core.content.ProgramItem
+import app.klabs.kinetry.core.training.PlanSchedule
+import app.klabs.kinetry.core.training.TrainingDays
+import app.klabs.kinetry.data.ActivePlan
+import app.klabs.kinetry.ui.SessionInfo
+import app.klabs.kinetry.ui.SessionMath
+import app.klabs.kinetry.ui.glyph.GlyphMotion
+import app.klabs.kinetry.ui.glyph.PoseGlyph
+import app.klabs.kinetry.ui.glyph.rememberGlyph
+import app.klabs.kinetry.ui.glyph.ruledPlate
+import app.klabs.kinetry.ui.kit.AngleArc
+import app.klabs.kinetry.ui.kit.AnnotationText
+import app.klabs.kinetry.ui.kit.DayToggle
+import app.klabs.kinetry.ui.kit.DisciplineMarker
+import app.klabs.kinetry.ui.kit.DisciplineTag
+import app.klabs.kinetry.ui.kit.Hairline
+import app.klabs.kinetry.ui.kit.Headline
+import app.klabs.kinetry.ui.kit.KtButton
+import app.klabs.kinetry.ui.kit.KtButtonStyle
+import app.klabs.kinetry.ui.kit.KtScreen
+import app.klabs.kinetry.ui.kit.KtSheet
+import app.klabs.kinetry.ui.kit.KtTopBar
+import app.klabs.kinetry.ui.kit.PlumbCard
+import app.klabs.kinetry.ui.kit.SectionHeader
+import app.klabs.kinetry.ui.kit.SheetTitle
+import app.klabs.kinetry.ui.kit.focusRing
+import app.klabs.kinetry.ui.kit.screenMargin
+import app.klabs.kinetry.ui.levelLabel
+import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.KtShape
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
+
+/** `8 WEEKS · 3×/WEEK · BEGINNER` */
+@Composable
+fun planMeta(p: Program): String =
+    pluralStringResource(R.plurals.plan_weeks, p.weeks, p.weeks) + " · " +
+        stringResource(R.string.plan_per_week, p.daysPerWeek) + " · " + levelLabel(p.level)
+
+/** Three overlapping figures from a plan at 60% scale, on a ruled plate. */
+@Composable
+fun PlanCollage(repo: ContentRepository, program: Program, modifier: Modifier = Modifier, figure: Dp = 56.dp) {
+    val picks = remember(program.id) {
+        repo.exercisesIn(program).distinctBy { it.glyph.archetype }.take(3)
+    }
+    Box(modifier.clip(KtShape.plate).ruledPlate()) {
+        picks.forEachIndexed { i, e ->
+            PoseGlyph(
+                rememberGlyph(e),
+                Modifier.size(figure, figure * 1.3f).offset(x = figure * 0.55f * i, y = if (i == 1) (-6).dp else 0.dp).align(Alignment.BottomStart),
+                discipline = e.discipline, motion = GlyphMotion.Still(1), tile = null, grid = false,
+                stroke = 2.5.dp, padding = 4.dp,
+            )
+        }
+    }
+}
+
+@Composable
+fun PlansScreen(
+    repo: ContentRepository,
+    active: ActivePlan?,
+    today: LocalDate,
+    onOpen: (Program) -> Unit,
+) {
+    val margin = screenMargin()
+    val activeProgram = active?.let { repo.program(it.programId) }
+    KtScreen(navBarInset = false) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = margin, end = margin, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
+                    Headline(stringResource(R.string.plans_title), Modifier.weight(1f))
+                    AnnotationText(pluralStringResource(R.plurals.plan_count, repo.programs.size, repo.programs.size), Modifier.padding(bottom = 6.dp))
+                }
+            }
+            if (activeProgram != null && active != null) {
+                item { SectionHeader(stringResource(R.string.plans_active)) }
+                item { ActivePlanCard(repo, activeProgram, active, today) { onOpen(activeProgram) } }
+                item { Spacer(Modifier.height(12.dp)) }
+            } else {
+                item {
+                    Text(stringResource(R.string.plans_none_yet), style = Kt.type.body, color = Kt.colors.inkMuted, modifier = Modifier.padding(bottom = 8.dp))
+                }
+            }
+            item { SectionHeader(stringResource(R.string.plans_all)) }
+            items(repo.programs, key = { it.id }) { p -> PlanCard(repo, p) { onOpen(p) } }
+        }
+    }
+}
+
+@Composable
+private fun PlanCard(repo: ContentRepository, p: Program, onClick: () -> Unit) {
+    val c = Kt.colors
+    PlumbCard(rule = c.of(p.disciplines.firstOrNull() ?: Discipline.STRENGTH).line, onClick = onClick) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(p.name, style = Kt.type.title, color = c.ink)
+                AnnotationText(planMeta(p))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    p.disciplines.forEach { DisciplineTag(it) }
+                }
+                Text(p.summary, style = Kt.type.bodyS, color = c.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            PlanCollage(repo, p, Modifier.size(width = 92.dp, height = 96.dp), figure = 44.dp)
+        }
+    }
+}
+
+@Composable
+private fun ActivePlanCard(repo: ContentRepository, p: Program, active: ActivePlan, today: LocalDate, onClick: () -> Unit) {
+    val c = Kt.colors
+    val schedule = remember(active) { PlanSchedule(p, active.start, TrainingDays(active.daysMask)) }
+    val week = schedule.weekOf(today).coerceIn(1, p.weeks)
+    val next = remember(active, today) { schedule.nextSession(today) }
+    PlumbCard(rule = c.of(p.disciplines.firstOrNull() ?: Discipline.STRENGTH).line, onClick = onClick) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            AngleArc((week - 1).toFloat() / p.weeks, Modifier.size(72.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AnnotationText(stringResource(R.string.plan_week_of, week, p.weeks))
+                Text(p.name, style = Kt.type.title, color = c.ink)
+                if (next != null) {
+                    val info = SessionInfo.of(repo, p, next.dayIndex)
+                    Text(stringResource(R.string.plans_next, sessionHeadline(info)), style = Kt.type.bodyS, color = c.inkMuted)
+                }
+            }
+        }
+    }
+}
+
+/** `3 × 8-12 · each side` or `3 × 30 s`. */
+@Composable
+fun itemPrescription(item: ProgramItem): String {
+    val amount = when {
+        item.reps != null -> stringResource(R.string.item_sets_reps, item.sets, item.reps!!)
+        item.holdSecMax != null -> stringResource(R.string.item_sets_hold_range, item.sets, item.holdSec ?: 0, item.holdSecMax!!)
+        else -> stringResource(R.string.item_sets_hold, item.sets, item.holdSec ?: 0)
+    }
+    val side = if (item.perSide) " · " + stringResource(R.string.detail_each_side) else ""
+    return amount + side + " · " + stringResource(R.string.item_rest, item.restSec)
+}
+
+@Composable
+fun PlanDetailScreen(
+    repo: ContentRepository,
+    program: Program,
+    active: ActivePlan?,
+    today: LocalDate,
+    defaultDaysMask: Int,
+    onBack: () -> Unit,
+    onStart: (ActivePlan) -> Unit,
+    onStop: () -> Unit,
+    onOpenSession: (Int) -> Unit,
+    startSheetOpen: Boolean = false,
+) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    val isActive = active?.programId == program.id
+    val currentWeek = if (isActive && active != null) {
+        PlanSchedule(program, active.start, TrainingDays(active.daysMask)).weekOf(today).coerceIn(1, program.weeks)
+    } else 1
+    var open by rememberSaveable(program.id) { mutableIntStateOf(currentWeek) }
+    var sheet by rememberSaveable { mutableStateOf(startSheetOpen) }
+    KtScreen(
+        topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.plan_detail_label)) },
+        bottomBar = {
+            Column(Modifier.fillMaxWidth().background(c.bg)) {
+                Hairline()
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp).navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (isActive) {
+                        KtButton(stringResource(R.string.plan_stop), onStop, style = KtButtonStyle.Ghost)
+                        KtButton(stringResource(R.string.plan_change_days), { sheet = true }, Modifier.weight(1f), style = KtButtonStyle.Outlined, tall = true)
+                    } else {
+                        KtButton(stringResource(R.string.plan_start), { sheet = true }, Modifier.weight(1f), tall = true)
+                    }
+                }
+            }
+        },
+    ) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item { PlanCollage(repo, program, Modifier.fillMaxWidth().height(148.dp), figure = 72.dp) }
+            item {
+                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(program.name, style = Kt.type.displayS, color = c.ink, modifier = Modifier.semantics { heading() })
+                    AnnotationText(planMeta(program))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) { program.disciplines.forEach { DisciplineTag(it) } }
+                    Text(program.summary, style = Kt.type.body, color = c.ink)
+                }
+            }
+            if (isActive) {
+                item {
+                    Row(
+                        Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface).padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AngleArc((currentWeek - 1).toFloat() / program.weeks, Modifier.size(64.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            AnnotationText(stringResource(R.string.plan_week_of, currentWeek, program.weeks))
+                            Text(stringResource(R.string.plan_active_since, shortDate(active!!.start)), style = Kt.type.bodyS, color = c.inkMuted)
+                        }
+                    }
+                }
+            }
+            item {
+                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionHeader(stringResource(R.string.plan_progression))
+                    Text(program.progression, style = Kt.type.bodyS, color = c.inkMuted)
+                }
+            }
+            item { SectionHeader(stringResource(R.string.plan_weeks_header), Modifier.padding(top = 8.dp)) }
+            items((1..program.weeks).toList(), key = { "w$it" }) { w ->
+                WeekRow(repo, program, w, expanded = open == w, current = isActive && w == currentWeek, onToggle = { open = if (open == w) 0 else w }, onOpenSession = onOpenSession)
+            }
+        }
+    }
+    if (sheet) {
+        StartPlanSheet(
+            program,
+            initialDays = if (isActive && active != null) active.daysMask else defaultDaysMask,
+            today = today,
+            onDismiss = { sheet = false },
+            onConfirm = { onStart(it); sheet = false },
+        )
+    }
+}
+
+@Composable
+private fun WeekRow(
+    repo: ContentRepository, program: Program, week: Int, expanded: Boolean, current: Boolean,
+    onToggle: () -> Unit, onOpenSession: (Int) -> Unit,
+) {
+    val c = Kt.colors
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, Kt.calmSpec(), label = "chevron")
+    val sessions = remember(program.id, week) {
+        (0 until program.daysPerWeek).map { slot -> SessionInfo.of(repo, program, SessionMath.dayForSlot(program, week, slot)) }
+    }
+    val expandedLabel = stringResource(if (expanded) R.string.a11y_expanded else R.string.a11y_collapsed)
+    Column(Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .focusRing(KtShape.card)
+                .clickable(role = Role.Button, onClick = onToggle)
+                .semantics(mergeDescendants = true) { stateDescription = expandedLabel }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.plan_week_n, week), style = Kt.type.titleS, color = c.ink)
+            if (current) AnnotationText(stringResource(R.string.plan_this_week), color = c.accentInk)
+            Spacer(Modifier.weight(1f))
+            AnnotationText(pluralStringResource(R.plurals.plan_sessions, sessions.size, sessions.size))
+            Icon(Icons.Filled.KeyboardArrowDown, null, tint = c.inkMuted, modifier = Modifier.rotate(turn))
+        }
+        AnimatedVisibility(expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            Column(Modifier.padding(bottom = 8.dp)) {
+                sessions.forEachIndexed { i, s ->
+                    Hairline(Modifier.padding(start = 16.dp))
+                    SessionRow(i + 1, s) { onOpenSession(s.dayIndex) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionRow(number: Int, info: SessionInfo, onClick: () -> Unit) {
+    val c = Kt.colors
+    val headline = sessionHeadline(info)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text("%02d".format(number), style = Kt.type.annotation, color = c.inkMuted)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(headline, style = Kt.type.titleS, color = c.ink)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                AnnotationText(stringResource(R.string.unit_minutes_short, info.minutes))
+                info.disciplines.forEach { DisciplineMarker(it) }
+                AnnotationText(info.day.name, maxLines = 1)
+            }
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted)
+    }
+}
+
+/** Start plan: a start date from the next two weeks and the training days (weekdays and weekend). */
+@Composable
+fun StartPlanSheet(
+    program: Program,
+    initialDays: Int,
+    today: LocalDate,
+    onDismiss: () -> Unit,
+    onConfirm: (ActivePlan) -> Unit,
+) {
+    val c = Kt.colors
+    val locale = Locale.getDefault()
+    var start by remember { mutableStateOf(today) }
+    var mask by remember { mutableIntStateOf(if (initialDays in 1..0x7F) initialDays else TrainingDays.defaultFor(program.daysPerWeek).mask) }
+    val count = Integer.bitCount(mask)
+    KtSheet(onDismiss) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            SheetTitle(stringResource(R.string.start_title, program.name), subtitle = stringResource(R.string.start_subtitle))
+            SectionHeader(stringResource(R.string.start_date))
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (0L until 14L).map { today.plusDays(it) }.forEach { d ->
+                    val on = d == start
+                    val full = d.dayOfWeek.getDisplayName(TextStyle.FULL, locale) + " " + d.dayOfMonth
+                    Column(
+                        Modifier
+                            .size(width = 52.dp, height = 68.dp)
+                            .focusRing(KtShape.control)
+                            .clip(KtShape.control)
+                            .background(if (on) c.ink else c.bg)
+                            .selectable(on, role = Role.RadioButton) { start = d }
+                            .clearAndSetSemantics { contentDescription = full },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        AnnotationText(d.dayOfWeek.getDisplayName(TextStyle.SHORT, locale), color = if (on) c.bg else c.inkMuted)
+                        Text("${d.dayOfMonth}", style = Kt.type.title, color = if (on) c.bg else c.ink, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            SectionHeader(stringResource(R.string.start_days), trailing = stringResource(R.string.start_days_count, count, program.daysPerWeek))
+            Spacer(Modifier.height(12.dp))
+            WeekdayToggles(mask) { mask = it }
+        }
+        Spacer(Modifier.height(16.dp))
+        KtButton(
+            stringResource(R.string.plan_start),
+            { onConfirm(ActivePlan(program.id, start, mask)) },
+            Modifier.fillMaxWidth(),
+            tall = true,
+            enabled = mask != 0,
+        )
+    }
+}
+
+/** Seven day toggles in two labelled groups (weekdays, weekend), so 48dp targets fit on a phone. */
+@Composable
+fun WeekdayToggles(mask: Int, onChange: (Int) -> Unit) {
+    val locale = Locale.getDefault()
+    val groups = listOf(
+        R.string.start_weekdays to listOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
+        R.string.start_weekend to listOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY),
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        groups.forEach { (label, days) ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                AnnotationText(stringResource(label))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    days.forEach { d ->
+                        val bit = 1 shl (d.value - 1)
+                        DayToggle(
+                            letter = d.getDisplayName(TextStyle.NARROW, locale),
+                            fullName = d.getDisplayName(TextStyle.FULL, locale),
+                            on = mask and bit != 0,
+                            onToggle = { on -> onChange(if (on) mask or bit else mask and bit.inv()) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The exercises of one plan day (M1: a preview; logging arrives with the workout player). */
+@Composable
+fun SessionScreen(
+    info: SessionInfo,
+    onBack: () -> Unit,
+    onOpenExercise: (Exercise) -> Unit,
+) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = info.program.name + " · " + info.day.name) }) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                Column(Modifier.padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Headline(sessionHeadline(info))
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                            Text("${info.minutes}", style = Kt.type.numeralM, color = c.ink)
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(R.string.unit_min), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(bottom = 4.dp))
+                        }
+                        AnnotationText(pluralStringResource(R.plurals.exercise_count, info.lines.size, info.lines.size), Modifier.padding(bottom = 6.dp))
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) { info.disciplines.forEach { DisciplineTag(it) } }
+                }
+            }
+            item { SectionHeader(stringResource(R.string.session_order)) }
+            items(info.lines.size) { i ->
+                val line = info.lines[i]
+                ExerciseRow(line.exercise, trailing = itemPrescription(line.item)) { onOpenExercise(line.exercise) }
+            }
+            item {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(app.klabs.kinetry.ui.kit.KtIcons.Timer, null, tint = c.ink)
+                    Text(stringResource(R.string.session_logging_soon), style = Kt.type.bodyS, color = c.ink)
+                }
+            }
+        }
+    }
+}

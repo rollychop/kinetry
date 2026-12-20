@@ -1,3 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kinetry</string>
+    <!-- सामान्य -->
+    <string name="common_back">वापस</string>
+    <string name="common_next">आगे</string>
+    <string name="common_skip">छोड़ें</string>
+    <string name="common_done">हो गया</string>
+    <string name="common_got_it">समझ गया</string>
+    <string name="common_on">चालू</string>
+    <string name="common_off">बंद</string>
+    <string name="common_on_choice">चालू</string>
+    <string name="common_off_choice">बंद</string>
+    <string name="common_increase">बढ़ाएँ</string>
+    <string name="common_decrease">घटाएँ</string>
+
+    <string name="nav_today">आज</string>
+    <string name="nav_library">लाइब्रेरी</string>
+    <string name="nav_progress">प्रगति</string>
+    <string name="nav_plans">प्लान</string>
+
+    <string name="discipline_strength">स्ट्रेंथ</string>
+    <string name="discipline_yoga">योग</string>
+    <string name="discipline_mobility">मोबिलिटी</string>
+    <string name="discipline_cardio">कार्डियो</string>
+
+    <string name="equipment_none">बिना उपकरण</string>
+    <string name="equipment_mat">मैट</string>
+    <string name="equipment_dumbbell">डम्बल</string>
+    <string name="equipment_barbell">बारबेल</string>
+    <string name="equipment_bench">बेंच</string>
+    <string name="equipment_pullup_bar">पुल-अप बार</string>
+    <string name="equipment_kettlebell">केटलबेल</string>
+    <string name="equipment_cable">केबल</string>
+    <string name="equipment_machine">मशीन</string>
+    <string name="equipment_band">बैंड</string>
+    <string name="equipment_jump_rope">रस्सी</string>
+    <string name="equipment_block">योग ब्लॉक</string>
+    <string name="equipment_wall">दीवार</string>
+    <string name="equipment_strap">स्ट्रैप</string>
+    <string name="equipment_chair">कुर्सी</string>
+
+    <string name="equipment_short_none">BW</string>
+    <string name="equipment_short_mat">मैट</string>
+    <string name="equipment_short_dumbbell">DB</string>
+    <string name="equipment_short_barbell">BB</string>
+    <string name="equipment_short_bench">बेंच</string>
+    <string name="equipment_short_pullup_bar">बार</string>
+    <string name="equipment_short_kettlebell">KB</string>
+    <string name="equipment_short_cable">केबल</string>
+    <string name="equipment_short_machine">मशीन</string>
+    <string name="equipment_short_band">बैंड</string>
+    <string name="equipment_short_jump_rope">रस्सी</string>
+    <string name="equipment_short_block">ब्लॉक</string>
+    <string name="equipment_short_wall">दीवार</string>
+    <string name="equipment_short_strap">स्ट्रैप</string>
+    <string name="equipment_short_chair">कुर्सी</string>
+    <string name="meta_camera">कैमरा</string>
+
+    <string name="region_chest">छाती</string>
+    <string name="region_back">पीठ</string>
+    <string name="region_shoulders">कंधे</string>
+    <string name="region_arms">बाँहें</string>
+    <string name="region_core">कोर</string>
+    <string name="region_hips">कूल्हे</string>
+    <string name="region_legs">पैर</string>
+    <string name="region_full_body">पूरा शरीर</string>
+
+    <string name="level_beginner">शुरुआती</string>
+    <string name="level_intermediate">मध्यम</string>
+    <string name="level_advanced">उन्नत</string>
+
+    <string name="muscle_quads">जांघ का अगला हिस्सा</string>
+    <string name="muscle_hamstrings">हैमस्ट्रिंग</string>
+    <string name="muscle_calves">पिंडलियाँ</string>
+    <string name="muscle_glutes">नितंब</string>
+    <string name="muscle_adductors">भीतरी जांघ</string>
+    <string name="muscle_hip_flexors">हिप फ़्लेक्सर</string>
+    <string name="muscle_core">कोर</string>
+    <string name="muscle_obliques">पेट के बगल की मांसपेशियाँ</string>
+    <string name="muscle_lower_back">कमर</string>
+    <string name="muscle_upper_back">ऊपरी पीठ</string>
+    <string name="muscle_lats">लैट्स</string>
+    <string name="muscle_chest">छाती</string>
+    <string name="muscle_shoulders">कंधे</string>
+    <string name="muscle_triceps">ट्राइसेप्स</string>
+    <string name="muscle_biceps">बाइसेप्स</string>
+    <string name="muscle_forearms">अग्रबाहु</string>
+    <string name="muscle_full_body">पूरा शरीर</string>
+    <string name="muscle_cardio">दिल और फेफड़े</string>
+
+    <string name="section_squat_lunge">स्क्वाट और लंज</string>
+    <string name="section_hinge">हिंज और ब्रिज</string>
+    <string name="section_push">पुश</string>
+    <string name="section_pull">पुल</string>
+    <string name="section_arms">बाँहें और कंधे</string>
+    <string name="section_core">कोर</string>
+    <string name="section_cardio_run">चलना और दौड़ना</string>
+    <string name="section_cardio_conditioning">कंडीशनिंग</string>
+    <string name="section_yoga_standing">खड़े आसन</string>
+    <string name="section_yoga_floor">ज़मीन पर आसन</string>
+    <string name="section_yoga_seated">बैठकर और लेटकर</string>
+    <string name="section_mobility_lower">कूल्हे और पैर</string>
+    <string name="section_mobility_spine">रीढ़ और कोर</string>
+    <string name="section_mobility_upper">कंधे और ऊपरी शरीर</string>
+
+    <string name="angle_knee">घुटना</string>
+    <string name="angle_hip">कूल्हा</string>
+    <string name="angle_elbow">कोहनी</string>
+    <string name="angle_shoulder">कंधा</string>
+
+    <string name="unit_kg">कि.ग्रा.</string>
+    <string name="unit_lb">पाउंड</string>
+    <string name="unit_min">मिनट</string>
+    <string name="unit_minutes_short">%d मिनट</string>
+
+    <plurals name="exercise_count">
+        <item quantity="one">%d एक्सरसाइज़</item>
+        <item quantity="other">%d एक्सरसाइज़</item>
+    </plurals>
+
+    <!-- आज -->
+    <string name="today_context_week">%2$s का हफ़्ता %1$d</string>
+    <string name="today_context_rest">आराम का दिन · %2$s का हफ़्ता %1$d</string>
+    <string name="today_context_upcoming">प्लान %s से शुरू</string>
+    <string name="today_context_suggested">आज़माने के लिए पहला सेशन</string>
+    <string name="today_rest_headline">आराम का दिन</string>
+    <string name="today_rest_body">आराम भी प्लान का हिस्सा है। अगला सेशन: %1$s, %2$s को।</string>
+    <string name="today_card_session">सेशन %1$d · %2$s</string>
+    <string name="today_card_next">अगला · %s</string>
+    <string name="today_card_from">%s से</string>
+    <string name="today_start_session">सेशन शुरू करें</string>
+    <string name="today_this_week">इस हफ़्ते</string>
+    <plurals name="today_planned">
+        <item quantity="one">%d तय</item>
+        <item quantity="other">%d तय</item>
+    </plurals>
+    <string name="today_open_plan">प्लान खोलें</string>
+    <string name="today_quick_start">झटपट शुरू करें</string>
+    <string name="today_form_check_title">कैमरे से अपना स्क्वाट जाँचें</string>
+    <string name="today_form_check_body">रेप्स की गिनती और एक बार में एक सीधी सलाह।</string>
+    <string name="camera_stays_on_phone">वीडियो इसी फ़ोन पर रहता है</string>
+    <string name="session_full_body">पूरा शरीर</string>
+    <string name="session_order">इसी क्रम में</string>
+    <string name="session_logging_soon">सेट दर्ज करना और आराम का टाइमर अगले बिल्ड में आएँगे। अभी हर एक्सरसाइज़ खोलकर देखें कि उसे कैसे करते हैं।</string>
+    <string name="item_sets_reps">%1$d × %2$s</string>
+    <string name="item_sets_hold">%1$d × %2$d से.</string>
+    <string name="item_sets_hold_range">%1$d × %2$d–%3$d से.</string>
+    <string name="item_rest">आराम %d से.</string>
+
+    <!-- लाइब्रेरी -->
+    <string name="library_title">लाइब्रेरी</string>
+    <string name="library_search_hint">एक्सरसाइज़, मांसपेशी या उपकरण खोजें</string>
+    <string name="library_search_clear">खोज मिटाएँ</string>
+    <string name="library_all">सभी</string>
+    <string name="library_filters">फ़िल्टर</string>
+    <string name="library_filters_count">फ़िल्टर · %d</string>
+    <string name="library_remove_filter">फ़िल्टर हटाएँ</string>
+    <string name="library_clear_filters">फ़िल्टर हटाएँ</string>
+    <plurals name="library_results">
+        <item quantity="one">%d नतीजा</item>
+        <item quantity="other">%d नतीजे</item>
+    </plurals>
+    <string name="library_empty_query_filters">%2$s के साथ “%1$s” से कुछ नहीं मिला।</string>
+    <string name="library_empty_query">“%1$s” से कुछ नहीं मिला।</string>
+    <string name="library_empty_filters">%1$s से कुछ नहीं मिला।</string>
+
+    <string name="filters_title">फ़िल्टर</string>
+    <string name="filters_equipment">उपकरण</string>
+    <string name="filters_region">शरीर का हिस्सा</string>
+    <string name="filters_level">स्तर</string>
+    <string name="filters_camera">कैमरा कोच के साथ चलता है</string>
+    <string name="filters_camera_short">कैमरा कोच</string>
+    <string name="filters_camera_sub">जिन्हें कैमरा गिन और जाँच सकता है</string>
+    <string name="filters_clear_all">सब हटाएँ</string>
+    <plurals name="filters_show_results">
+        <item quantity="one">%d नतीजा देखें</item>
+        <item quantity="other">%d नतीजे देखें</item>
+    </plurals>
+
+    <!-- एक्सरसाइज़ -->
+    <string name="detail_pause">आकृति रोकें</string>
+    <string name="detail_play">आकृति चलाएँ</string>
+    <string name="detail_fact_discipline">विधा</string>
+    <string name="detail_fact_equipment">उपकरण</string>
+    <string name="detail_fact_works">किस पर असर</string>
+    <string name="detail_measure_reps">रेप्स में गिनती</string>
+    <string name="detail_measure_hold">%d से. रुकें</string>
+    <string name="detail_each_side">हर तरफ़</string>
+    <string name="detail_tab_how">कैसे करें</string>
+    <string name="detail_tab_cues">संकेत</string>
+    <string name="detail_tab_history">इतिहास</string>
+    <string name="detail_breath">साँस</string>
+    <string name="detail_mistakes">आम गलतियाँ</string>
+    <string name="detail_modifications">आसान या कठिन बनाएँ</string>
+    <string name="detail_alternative">आसान विकल्प</string>
+    <string name="detail_safety">सुरक्षा</string>
+    <string name="detail_camera_checks">कैमरा क्या जाँचता है</string>
+    <string name="detail_camera_checks_this">कैमरा इसे जाँचता है</string>
+    <string name="detail_no_camera">कैमरा कोच अभी इसे नहीं जाँचता। ऊपर दिए संकेतों का पालन करें।</string>
+    <string name="detail_history_empty">एक बार दर्ज करें, फिर यहाँ आपका रुझान दिखेगा।</string>
+    <string name="detail_check_form">फ़ॉर्म जाँचें</string>
+    <string name="detail_add_to_workout">वर्कआउट में जोड़ें</string>
+
+    <!-- प्लान -->
+    <string name="plans_title">प्लान</string>
+    <plurals name="plan_count">
+        <item quantity="one">%d प्लान</item>
+        <item quantity="other">%d प्लान</item>
+    </plurals>
+    <string name="plans_active">आपका प्लान</string>
+    <string name="plans_all">सभी प्लान</string>
+    <string name="plans_none_yet">अभी कोई प्लान नहीं। प्लान आपके हफ़्तों की रफ़्तार तय करते हैं।</string>
+    <string name="plans_next">अगला: %s</string>
+    <plurals name="plan_weeks">
+        <item quantity="one">%d हफ़्ता</item>
+        <item quantity="other">%d हफ़्ते</item>
+    </plurals>
+    <string name="plan_per_week">हफ़्ते में %d बार</string>
+    <string name="plan_week_of">हफ़्ता %1$d / %2$d</string>
+    <string name="plan_detail_label">प्लान</string>
+    <string name="plan_progression">यह कैसे आगे बढ़ता है</string>
+    <string name="plan_weeks_header">हफ़्ता दर हफ़्ता</string>
+    <string name="plan_week_n">हफ़्ता %d</string>
+    <string name="plan_this_week">यह हफ़्ता</string>
+    <plurals name="plan_sessions">
+        <item quantity="one">%d सेशन</item>
+        <item quantity="other">%d सेशन</item>
+    </plurals>
+    <string name="plan_start">प्लान शुरू करें</string>
+    <string name="plan_stop">प्लान रोकें</string>
+    <string name="plan_change_days">दिन बदलें</string>
+    <string name="plan_active_since">%s से शुरू</string>
+    <string name="start_title">%s शुरू करें</string>
+    <string name="start_subtitle">पहला दिन और अभ्यास के दिन चुनें। इन्हें बाद में बदल सकते हैं।</string>
+    <string name="start_date">पहला दिन</string>
+    <string name="start_days">अभ्यास के दिन</string>
+    <string name="start_days_count">%1$d चुने · प्लान में %2$d</string>
+    <string name="start_weekdays">कामकाजी दिन</string>
+    <string name="start_weekend">सप्ताहांत</string>
+
+    <!-- प्रगति -->
+    <string name="progress_title">प्रगति</string>
+    <string name="progress_intro">आपका इतिहास, अनुमानित ताक़त और हर विधा के मिनट, सिर्फ़ आपके अपने पिछले रिकॉर्ड से तुलना करके।</string>
+    <string name="progress_empty">आपका पहला सेशन यहाँ दिखेगा।</string>
+    <string name="progress_start">सेशन शुरू करें</string>
+
+    <!-- सेटिंग्स -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_training">अभ्यास</string>
+    <string name="settings_units">इकाई</string>
+    <string name="settings_plate">वज़न की बढ़त</string>
+    <string name="settings_plate_sub">सबसे छोटा वज़न जो आप बढ़ा सकते हैं।</string>
+    <string name="settings_rest">सामान्य आराम</string>
+    <string name="settings_rest_sub">सेट के बीच, जब तक प्लान कुछ और न कहे।</string>
+    <string name="settings_rest_sheet_sub">रूलर खिसकाएँ या − और + दबाएँ।</string>
+    <string name="settings_feedback">फ़ीडबैक</string>
+    <string name="settings_haptics">कंपन</string>
+    <string name="settings_haptics_sub">रेप, आराम और संकेत पर कंपन। हमेशा किसी दिखने या सुनने वाले संकेत के साथ।</string>
+    <string name="settings_haptics_light">हल्का</string>
+    <string name="settings_haptics_full">पूरा</string>
+    <string name="settings_voice">आवाज़ में संकेत</string>
+    <string name="settings_voice_sub">स्क्रीन पर लिखे संकेत को फ़ोन की अपनी आवाज़ में वही शब्द बोलता है।</string>
+    <string name="settings_camera">कैमरा कोच</string>
+    <string name="settings_skeleton">ढाँचा दिखाएँ</string>
+    <string name="settings_skeleton_sub">कैमरे की तस्वीर पर जोड़ों की रेखाएँ बनाएँ।</string>
+    <string name="settings_mirror">उल्टी तस्वीर</string>
+    <string name="settings_mirror_sub">सामने वाले कैमरे में आईने जैसा दिखे।</string>
+    <string name="settings_keep_on">स्क्रीन चालू रखें</string>
+    <string name="settings_keep_on_sub">जब तक कैमरा कोच खुला है।</string>
+    <string name="settings_appearance">रूप</string>
+    <string name="settings_theme">थीम</string>
+    <string name="settings_system">सिस्टम</string>
+    <string name="settings_theme_light">हल्की</string>
+    <string name="settings_theme_dark">गहरी</string>
+    <string name="settings_motion">कम हलचल</string>
+    <string name="settings_motion_sub">चलती आकृतियाँ और स्लाइड रोकता है। सिस्टम चुनने पर फ़ोन की सेटिंग मानी जाती है।</string>
+    <string name="settings_data">डेटा</string>
+    <string name="settings_export">CSV या JSON में निर्यात</string>
+    <string name="settings_import">आयात</string>
+    <string name="settings_delete">सारा डेटा मिटाएँ</string>
+    <string name="settings_data_later">वर्कआउट लॉग के साथ आएगा</string>
+    <string name="settings_about">ऐप के बारे में</string>
+    <string name="settings_version">संस्करण</string>
+    <string name="settings_privacy_title">निजता</string>
+    <string name="privacy_line">कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं, न सहेजी जाती हैं न भेजी जाती हैं। Kinetry के पास इंटरनेट की अनुमति नहीं है।</string>
+    <string name="settings_safety_title">सुरक्षा के बारे में</string>
+    <string name="safety_note">Kinetry व्यायाम की सामान्य जानकारी देता है, यह डॉक्टरी सलाह नहीं है। अगर आपको कोई चोट या बीमारी है तो शुरू करने से पहले डॉक्टर या फ़िज़ियो से पूछ लें। दर्द, चक्कर या साँस फूलने पर तुरंत रुक जाएँ।</string>
+    <string name="settings_licences_sub">फ़ॉन्ट, पोज़ मॉडल और लाइब्रेरी</string>
+    <string name="settings_more_apps_sub">Quilt Tally और Lumber Tally</string>
+
+    <string name="licences_title">ओपन-सोर्स लाइसेंस</string>
+    <string name="licences_intro">Kinetry इन फ़ॉन्ट, मॉडल और लाइब्रेरी से बना है। हर लाइसेंस इस ऐप में इनके इस्तेमाल की अनुमति देता है।</string>
+    <string name="licences_fonts">फ़ॉन्ट</string>
+    <string name="licences_ofl">SIL Open Font License 1.1 · पढ़ने के लिए छुएँ</string>
+    <string name="licences_software">सॉफ़्टवेयर और मॉडल</string>
+
+    <string name="more_apps_title">और ऐप</string>
+    <string name="more_apps_intro">Kitewise के दूसरे ऐप। हर ऐप Play Store में खुलता है।</string>
+    <string name="more_apps_quilt">रज़ाई बनाने वालों के लिए कपड़े, बैकिंग और बाइंडिंग का हिसाब।</string>
+    <string name="more_apps_lumber">लकड़ी का काम करने वालों के लिए बोर्ड फ़ुट, कटिंग सूची और लागत।</string>
+    <string name="more_apps_offline">ऑफ़लाइन चलता है · कोई खाता नहीं</string>
+    <string name="more_apps_open">Play Store में खोलें</string>
+
+    <string name="soon_camera_title">कैमरा कोच अगले बिल्ड में आएगा</string>
+    <string name="soon_camera_body">यह आपके रेप्स गिनेगा और एक बार में एक सीधी सलाह देगा, जब फ़ोन लगभग 2 मीटर दूर रखा हो। कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं, न सहेजी जाती हैं न भेजी जाती हैं।</string>
+    <string name="soon_workout_title">वर्कआउट, अभ्यास लॉग के साथ आएँगे</string>
+    <string name="soon_workout_body">जल्द ही आप लाइब्रेरी से वर्कआउट बनाकर हर सेट दर्ज कर सकेंगे। अभी, क्या करना है यह देखने के लिए प्लान का कोई सेशन खोलें।</string>
+
+    <!-- पहली बार -->
+    <string name="welcome_kicker">स्ट्रेंथ · योग · मोबिलिटी · कार्डियो</string>
+    <string name="welcome_say">उच्चारण: किन-ए-ट्री · काइनेटिक + ज्योमेट्री</string>
+    <string name="welcome_body">हर एक्सरसाइज़ नाप-जोख वाली आकृति में, आपके हफ़्तों की रफ़्तार तय करने वाले प्लान, और एक कैमरा कोच जो सिर्फ़ इसी फ़ोन पर चलता है।</string>
+    <string name="welcome_start">शुरू करें</string>
+    <string name="first_run_step">चरण %1$d / %2$d</string>
+    <string name="first_run_practise_title">आप क्या अभ्यास करते हैं?</string>
+    <string name="first_run_practise_body">जो चाहें चुनें। इससे सिर्फ़ आपके पहले सुझाव तय होते हैं।</string>
+    <string name="first_run_basics_title">आपकी शुरुआत</string>
+    <string name="first_run_experience">अब तक का अभ्यास</string>
+    <string name="experience_new">बिल्कुल नए</string>
+    <string name="experience_new_sub">पूरे शरीर की आसान शुरुआत।</string>
+    <string name="experience_some">थोड़ा अनुभव</string>
+    <string name="experience_some_sub">आप मुख्य एक्सरसाइज़ जानते हैं।</string>
+    <string name="experience_regular">नियमित अभ्यास</string>
+    <string name="experience_regular_sub">आपको ढाँचा और लगातार प्रगति चाहिए।</string>
+    <string name="first_run_days">जिन दिनों आप अभ्यास कर सकते हैं</string>
+    <string name="first_run_days_note">प्लान शुरू करते समय काम आएगा। छोटे सेशन भी गिने जाते हैं।</string>
+    <string name="first_run_camera_title">कैमरा कोच से मिलिए</string>
+    <string name="first_run_camera_body">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2 मीटर दूर, बगल से रखें। यह रेप्स गिनता है और एक बार में एक सीधी सलाह दिखाता है।</string>
+    <string name="first_run_camera_permission">Kinetry कैमरे की अनुमति तभी माँगेगा जब आप पहली बार कोच खोलेंगे, अभी नहीं।</string>
+    <string name="setup_distance">≈ 2 मी</string>
+    <string name="setup_hip_height">कूल्हे की ऊँचाई</string>
+
+    <string name="a11y_glyph">%1$s दिखाती रेखा-आकृति, %2$s %3$d डिग्री पर</string>
+    <string name="a11y_welcome_glyph">स्क्वाट से आगे झुकने और फिर लंज में जाती रेखा-आकृति</string>
+    <string name="a11y_setup_diagram">चित्र: कूल्हे की ऊँचाई पर स्टैंड पर रखा फ़ोन, बगल से खड़े व्यक्ति से लगभग 2 मीटर दूर</string>
+    <string name="a11y_today">आज</string>
+    <string name="a11y_day_planned">%s सेशन तय है</string>
+    <string name="a11y_day_was_planned">%s सेशन तय था</string>
+    <string name="a11y_day_free">कोई सेशन तय नहीं</string>
+    <string name="a11y_expanded">खुला हुआ</string>
+    <string name="a11y_collapsed">बंद</string>
+    <string name="a11y_progress_percent">%d प्रतिशत</string>
 </resources>

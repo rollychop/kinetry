@@ -1,21 +1,55 @@
 package app.klabs.kinetry
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.klabs.kinetry.data.ThemeChoice
+import app.klabs.kinetry.ui.KinetryApp
+import app.klabs.kinetry.ui.screens.FirstRunScreen
+import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.KinetryTheme
+import app.klabs.kinetry.ui.theme.ReduceMotionChoice
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Kinetry") }
+            val vm: AppViewModel = viewModel()
+            val settings by vm.settings.collectAsStateWithLifecycle()
+            val repo by vm.content.collectAsStateWithLifecycle()
+            val library by vm.library.collectAsStateWithLifecycle()
+            val s = settings
+            val dark = when (s?.theme ?: ThemeChoice.SYSTEM) {
+                ThemeChoice.SYSTEM -> isSystemInDarkTheme()
+                ThemeChoice.LIGHT -> false
+                ThemeChoice.DARK -> true
+            }
+            DisposableEffect(dark) {
+                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose { }
+            }
+            KinetryTheme(darkTheme = dark, reduceMotion = s?.reduceMotion ?: ReduceMotionChoice.SYSTEM) {
+                val r = repo
+                when {
+                    s == null || r == null -> Box(Modifier.fillMaxSize().background(Kt.colors.bg))
+                    !s.onboarded -> FirstRunScreen(s, onFinish = { done -> vm.updateSettings { done } })
+                    else -> KinetryApp(r, s, library, vm::setLibrary, vm::updateSettings)
+                }
+            }
         }
     }
 }
