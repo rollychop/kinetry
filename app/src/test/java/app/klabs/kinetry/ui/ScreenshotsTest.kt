@@ -255,19 +255,26 @@ abstract class ScreenshotsBase(private val look: Look) {
         summary: app.klabs.kinetry.core.log.SessionSummary? = null,
         scrolledToEnd: Boolean = false,
         editSetId: Long? = null,
+        scroll: androidx.compose.foundation.ScrollState? = null,
     ) {
         app.klabs.kinetry.ui.player.PlayerScreen(
             fixture.first, fixture.second, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None,
             summary = summary, onSave = {}, onDiscard = {}, onCamera = {}, editSetId = editSetId,
             // Starts past the end (clamped to it): scrolling to a node at 1.6x text never settled.
-            scroll = androidx.compose.foundation.rememberScrollState(if (scrolledToEnd) 100_000 else 0),
+            scroll = scroll ?: androidx.compose.foundation.rememberScrollState(if (scrolledToEnd) 100_000 else 0),
         )
     }
 
     @Test fun playerStrength() = shot("34-player-strength") { Player(M2Fixtures.strength) }
-    @Test fun playerStrengthTable() = shot("34b-player-strength-table") { Player(M2Fixtures.strength, scrolledToEnd = true) }
-    @Test fun playerStrengthEdit() = shot("34c-player-edit-done-set") {
-        Player(M2Fixtures.strength, scrolledToEnd = true, editSetId = M2Fixtures.strength.first.sets.first().id)
+    /** Scrolled once laid out, so the set table is really in view (an initial offset was clamped to 0). */
+    private val tableScroll = androidx.compose.foundation.ScrollState(0)
+    private val toTable: () -> Any? = {
+        rule.runOnUiThread { kotlinx.coroutines.runBlocking { tableScroll.scrollTo(tableScroll.maxValue) } }
+        rule.mainClock.advanceTimeBy(500)
+    }
+    @Test fun playerStrengthTable() = shot("34b-player-strength-table", before = toTable) { Player(M2Fixtures.strength, scroll = tableScroll) }
+    @Test fun playerStrengthEdit() = shot("34c-player-edit-done-set", before = toTable) {
+        Player(M2Fixtures.strength, scroll = tableScroll, editSetId = M2Fixtures.strength.first.sets.first().id)
     }
     @Test fun playerRest() = shot("35-player-rest") { Player(M2Fixtures.resting) }
     @Test fun playerRestPaused() = shot("35b-player-rest-paused") {
