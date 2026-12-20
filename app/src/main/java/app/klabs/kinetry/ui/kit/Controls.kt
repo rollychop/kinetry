@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -216,16 +217,32 @@ fun <T> KtSegmented(
                     .padding(horizontal = 6.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    label,
-                    style = Kt.type.label,
-                    color = if (on) c.bg else c.inkMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                )
+                FitLabel(label, Kt.type.label, if (on) c.bg else c.inkMuted)
             }
         }
+    }
+}
+
+/**
+ * A short label that stays whole: words never break inside. If its longest word is wider than the
+ * space at large text, the type steps down (to 70% at most) until it fits; then words wrap normally.
+ */
+@Composable
+fun FitLabel(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val max = constraints.maxWidth
+        val fitted = androidx.compose.runtime.remember(text, style, max) {
+            val longest = text.split(' ', '\u00A0').maxByOrNull { it.length } ?: text
+            var st = style
+            var k = 1f
+            while (k > 0.7f && measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width > max) {
+                k -= 0.05f
+                st = style.copy(fontSize = style.fontSize * k, lineHeight = style.lineHeight * k)
+            }
+            st
+        }
+        Text(text, style = fitted, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 

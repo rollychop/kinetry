@@ -138,7 +138,12 @@ fun TodayScreen(
             if (state is TodayState.PlanRest) {
                 item { RestDayCard(state, onTrain = { onStartSession(info) }, onMobility = { onQuickStart(Discipline.MOBILITY) }) }
             } else {
-                item { SessionCard(state, onStartSession) }
+                item {
+                    // Which of this week's planned sessions today is, counted on the week strip.
+                    val planned = week.filter { it.planned != null }
+                    val n = planned.indexOfFirst { it.isToday } + 1
+                    SessionCard(state, n.takeIf { it > 0 } to planned.size, onStartSession)
+                }
             }
             if (nextSession.isNotEmpty()) {
                 item { NextSessionCard(nextSession, onOpenExercise, onClearNext) }
@@ -165,13 +170,14 @@ fun TodayScreen(
 }
 
 @Composable
-private fun SessionCard(state: TodayState, onStart: (SessionInfo) -> Unit) {
+private fun SessionCard(state: TodayState, ofWeek: Pair<Int?, Int>, onStart: (SessionInfo) -> Unit) {
     val info = state.session
     val c = Kt.colors
     val first = info.disciplines.firstOrNull() ?: Discipline.STRENGTH
     val big = largeText()
     val caption = when (state) {
-        is TodayState.PlanSession -> stringResource(R.string.today_card_session, state.number, info.program.daysPerWeek)
+        is TodayState.PlanSession -> ofWeek.first?.let { stringResource(R.string.today_card_session, it, ofWeek.second) }
+            ?: stringResource(R.string.today_context_week, state.week, state.weeks)
         is TodayState.PlanRest -> stringResource(R.string.today_card_next, shortDate(state.nextDate))
         is TodayState.PlanUpcoming -> stringResource(R.string.today_card_next, shortDate(state.start))
         is TodayState.Suggested -> stringResource(R.string.today_context_suggested)

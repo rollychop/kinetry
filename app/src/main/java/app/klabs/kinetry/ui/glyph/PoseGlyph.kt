@@ -272,9 +272,15 @@ private fun DrawScope.drawProp(f: FittedFigure, sh: PropShape, ink: Color, work:
             val r = (sh.r * f.scale).toFloat()
             if (sh.style == PropStyle.BAR) {
                 drawCircle(ink, r, c)
+            } else if (sh.style == PropStyle.PLATE) {
+                // A weight reads as solid kit, never as a second head: a toned disc with an inner rim.
+                drawCircle(plate, r, c)
+                drawCircle(muted.copy(alpha = 0.45f), r, c)
+                drawCircle(ink, r, c, style = Stroke(stroke * 0.45f))
+                if (r > 6.dp.toPx()) drawCircle(ink.copy(alpha = 0.5f), r * 0.62f, c, style = Stroke(thin * 0.8f))
             } else {
                 drawCircle(plate, r, c)
-                drawCircle(if (sh.style == PropStyle.FURNITURE) muted else ink, r, c, style = Stroke(if (sh.style == PropStyle.FURNITURE) thin else stroke * 0.6f))
+                drawCircle(muted, r, c, style = Stroke(thin))
             }
         }
         is PropShape.Box -> {
@@ -284,7 +290,8 @@ private fun DrawScope.drawProp(f: FittedFigure, sh: PropShape, ink: Color, work:
             val sz = Size(br.x - tl.x, br.y - tl.y)
             if (sh.style == PropStyle.PLATE) {
                 drawRoundRect(plate, tl, sz, corner)
-                drawRoundRect(ink, tl, sz, corner, style = Stroke(stroke * 0.6f))
+                drawRoundRect(muted.copy(alpha = 0.45f), tl, sz, corner)
+                drawRoundRect(ink, tl, sz, corner, style = Stroke(stroke * 0.45f))
             } else {
                 drawRoundRect(muted, tl, sz, corner, style = Stroke(thin))
             }

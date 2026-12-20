@@ -51,6 +51,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.heightIn
 import app.klabs.kinetry.ui.Licences
+import app.klabs.kinetry.ui.kit.Hairline
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.EmptyState
@@ -379,16 +380,32 @@ private fun LicenceRow(comp: Licences.Component, onClick: (() -> Unit)?) {
 fun LicenceReaderScreen(title: String, text: String, onBack: () -> Unit) {
     val c = Kt.colors
     val margin = screenMargin()
-    val paragraphs = remember(text) { text.trim().split(Regex("\\n\\s*\\n")).map { it.replace(Regex("\\s*\\n\\s*"), " ").trim() }.filter { it.isNotEmpty() } }
+    // Plain-text licences use rows of dashes as rules; draw them as hairlines rather than wrapped dashes.
+    val paragraphs = remember(text) {
+        text.trim()
+            .replace(Regex("(?m)^\\s*[-=_*]{5,}\\s*$"), "\n\n$RULE\n\n")
+            .split(Regex("\\n\\s*\\n"))
+            .map { it.replace(Regex("\\s*\\n\\s*"), " ").trim() }
+            .filter { it.isNotEmpty() }
+            .fold(mutableListOf<String>()) { acc, p -> if (!(p == RULE && acc.lastOrNull() == RULE)) acc += p; acc }
+    }
     KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.licences_ofl)) }) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Headline(title) }
             items(paragraphs) { p ->
-                Text(p, style = Kt.type.bodyS.copy(lineHeight = 20.sp), color = c.ink, softWrap = true)
+                when {
+                    p == RULE -> Hairline(Modifier.padding(vertical = 4.dp))
+                    // Short all-caps lines are the licence's own section titles.
+                    p.length < 80 && p == p.uppercase() || p.startsWith("SIL OPEN FONT LICENSE") ->
+                        Text(p, style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { heading() })
+                    else -> Text(p, style = Kt.type.bodyS.copy(lineHeight = 20.sp), color = c.ink, softWrap = true)
+                }
             }
         }
     }
 }
+
+private const val RULE = "\u2014rule\u2014"
 
 /** An app of ours on Play. */
 data class OtherApp(val packageId: String, val name: String, val blurb: Int, val mark: (Color, Color) -> (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit))

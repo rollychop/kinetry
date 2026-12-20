@@ -158,11 +158,12 @@ fun AnnotationText(
     FlowRow(
         // Read as one line, with ordinary spaces, whatever the visual tokens are.
         modifier.clearAndSetSemantics { this.text = androidx.compose.ui.text.AnnotatedString(upper) },
-        horizontalArrangement = Arrangement.spacedBy(5.dp, if (textAlign == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start),
+        horizontalArrangement = if (textAlign == TextAlign.Center) Arrangement.Center else Arrangement.Start,
     ) {
         tokens.forEachIndexed { i, t ->
             val last = i == tokens.lastIndex
-            val glued = glueToken(t) + if (last) "" else "\u00A0·"
+            // The dot sits a mono space from each neighbour; the trailing space is invisible at a line end.
+            val glued = glueToken(t) + if (last) "" else "\u00A0·\u00A0"
             val short = t.length <= 24
             Text(
                 glued,

@@ -187,10 +187,15 @@ fun <T> KtBottomBar(items: List<BottomItem<T>>, selected: T, onSelect: (T) -> Un
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Icon(item.icon, null, tint = if (on) c.ink else c.inkMuted, modifier = Modifier.size(24.dp))
-                    // The label token (B3), wrapping to two lines at large text rather than shrinking.
+                    // The label token (B3). Four labels share 360dp, so its text scale stops at 1.3×,
+                    // as platform nav bars do, rather than breaking a word across lines.
+                    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    val cap = if (fontScale > 1.3f) 1.3f / fontScale else 1f
                     Text(
                         item.label,
                         style = Kt.type.label.copy(
+                            fontSize = Kt.type.label.fontSize * cap,
+                            lineHeight = Kt.type.label.lineHeight * cap,
                             fontWeight = if (on) Kt.type.label.fontWeight else androidx.compose.ui.text.font.FontWeight(500),
                             textAlign = TextAlign.Center,
                         ),
