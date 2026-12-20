@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.ui.screens.FirstRunScreen
@@ -47,7 +48,7 @@ class NavigationTest {
 
     @Test fun bottomBarSwitchesDestinations() {
         app()
-        rule.onNodeWithText("Open today's session").assertIsDisplayed()
+        rule.onNodeWithText("Start session").assertIsDisplayed()
         rule.onNodeWithText("Library").performClick()
         rule.onNodeWithText("Search moves, muscles, kit").assertIsDisplayed()
         rule.onNodeWithText("Plans").performClick()
@@ -129,5 +130,14 @@ class NavigationTest {
         val n = LibraryModel.results(TestData.repo, LibraryQuery(filter = app.klabs.kinetry.core.content.ContentFilter(equipment = setOf(app.klabs.kinetry.core.content.Equipment.DUMBBELL)))).size
         rule.onNodeWithText("Show $n results").performClick()
         assertEquals(setOf(app.klabs.kinetry.core.content.Equipment.DUMBBELL), applied!!.filter.equipment)
+    }
+
+    @Test fun startSessionOpensThePlayerAndBackAsksToFinish() {
+        app()
+        rule.onNodeWithText("Start session").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Log set").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Log set").assertIsDisplayed()
+        rule.onNodeWithContentDescription("End workout").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Leave without saving").fetchSemanticsNodes().isNotEmpty() }
     }
 }

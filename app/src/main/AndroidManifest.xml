@@ -9,6 +9,8 @@
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- The rest countdown as an ongoing notification (asked for when the first rest starts). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Opens Play Store pages for the More apps screen. -->
     <queries>

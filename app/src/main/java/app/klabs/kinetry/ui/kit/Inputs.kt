@@ -1,0 +1,368 @@
+package app.klabs.kinetry.ui.kit
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import app.klabs.kinetry.R
+import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.KtMotion
+import app.klabs.kinetry.ui.theme.KtShape
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.roundToInt
+
+/**
+ * A round button that repeats while held: one step on tap, then after 400 ms a step every 90 ms
+ * (faster after a second). TalkBack sees an ordinary button.
+ */
+@Composable
+fun RepeatButton(
+    label: String,
+    description: String,
+    onStep: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 56.dp,
+    enabled: Boolean = true,
+) {
+    val c = Kt.colors
+    val step by rememberUpdatedState(onStep)
+    val scope = rememberCoroutineScope()
+    var pressed by remember { mutableStateOf(false) }
+    Box(
+        modifier
+            .size(size)
+            .focusRing(CircleShape)
+            .clip(CircleShape)
+            .background(if (pressed) c.surfaceSunk else c.surface)
+            .border(1.5.dp, if (enabled) c.outline else c.hairline, CircleShape)
+            .focusable(enabled)
+            .onKeyEvent { e ->
+                val press = e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.DirectionCenter || e.key == Key.Spacebar)
+                if (press && enabled) step()
+                press
+            }
+            .semantics {
+                role = Role.Button
+                contentDescription = description
+                onClick { if (enabled) step(); enabled }
+            }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                detectTapGestures(onPress = {
+                    pressed = true
+                    step()
+                    val job = scope.launch {
+                        delay(400)
+                        var n = 0
+                        while (true) {
+                            step()
+                            n++
+                            delay(if (n > 10) 45 else 90)
+                        }
+                    }
+                    tryAwaitRelease()
+                    job.cancel()
+                    pressed = false
+                })
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = Kt.type.title, color = if (enabled) c.ink else c.inkMuted, textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * The pill stepper (B8): 56dp − and + that repeat when held, the value between them. Each change is
+ * announced politely to TalkBack ("8 reps"), which is what makes held repeats audible.
+ */
+@Composable
+fun PillStepper(
+    value: Int,
+    onChange: (Int) -> Unit,
+    range: IntRange,
+    spoken: String,
+    name: String,
+    modifier: Modifier = Modifier,
+    step: Int = 1,
+    shown: String = value.toString(),
+    caption: String? = null,
+) {
+    val c = Kt.colors
+    val current by rememberUpdatedState(value)
+    val change by rememberUpdatedState(onChange)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(KtShape.pill)
+            .background(c.surfaceSunk)
+            .padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RepeatButton(
+            "−", stringResource(R.string.player_less, name),
+            { change((current - step).coerceIn(range.first, range.last)) },
+            enabled = value > range.first,
+        )
+        Column(
+            Modifier
+                .weight(1f)
+                .semantics(mergeDescendants = true) {
+                    liveRegion = LiveRegionMode.Polite
+                    stateDescription = spoken
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (caption != null) AnnotationText(caption)
+            Text(shown, style = Kt.type.numeralM, color = c.ink, textAlign = TextAlign.Center, maxLines = 1)
+        }
+        RepeatButton(
+            "+", stringResource(R.string.player_more, name),
+            { change((current + step).coerceIn(range.first, range.last)) },
+            enabled = value < range.last,
+        )
+    }
+}
+
+/** Nice values (in the user's unit) for labelled ticks, smallest first. */
+private val niceMajors = listOf(5.0, 10.0, 20.0, 25.0, 50.0, 100.0)
+
+/**
+ * A weight ruler that scrolls under a fixed centre mark (B4): minor ticks every [increment], major
+ * labelled ticks on round numbers, the chosen value a 3×28dp accent tick in the middle. Drag to move by
+ * whole increments; − and + step once. Values are in the user's unit.
+ */
+@Composable
+fun WeightRuler(
+    value: Double,
+    increment: Double,
+    onChange: (Double) -> Unit,
+    readout: String,
+    description: String,
+    modifier: Modifier = Modifier,
+    max: Double = 500.0,
+    stepLabel: String,
+) {
+    val c = Kt.colors
+    val inc = if (increment > 0) increment else 2.5
+    val maxIndex = floor(max / inc).toInt()
+    val index = (value / inc).roundToInt().coerceIn(0, maxIndex)
+    val currentIndex by rememberUpdatedState(index)
+    val change by rememberUpdatedState(onChange)
+    var drag by remember { mutableFloatStateOf(0f) }
+    val spacing = 12.dp
+    val major = niceMajors.firstOrNull { m -> abs(m / inc - (m / inc).roundToInt()) < 1e-6 && (m / inc).roundToInt() >= 4 }
+        ?.let { (it / inc).roundToInt() } ?: 4
+    val measurer = rememberTextMeasurer()
+    val labelStyle = Kt.type.annotation.copy(color = c.inkMuted)
+    fun set(i: Int) = change(i.coerceIn(0, maxIndex) * inc)
+    val rtlNow = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+    val rtl by rememberUpdatedState(rtlNow)
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        RepeatButton("−", stringResource(R.string.player_less, stepLabel), { set(currentIndex - 1) }, size = 48.dp, enabled = index > 0)
+        Canvas(
+            Modifier
+                .weight(1f)
+                .height(64.dp)
+                .padding(horizontal = 6.dp)
+                .semantics {
+                    contentDescription = description
+                    stateDescription = readout
+                    progressBarRangeInfo = ProgressBarRangeInfo(index.toFloat(), 0f..maxIndex.toFloat())
+                    setProgress { t -> set(t.roundToInt()); true }
+                }
+                .pointerInput(inc, maxIndex) {
+                    val px = spacing.toPx()
+                    detectHorizontalDragGestures(
+                        onDragEnd = { drag = 0f },
+                        onDragCancel = { drag = 0f },
+                    ) { ch, dx ->
+                        ch.consume()
+                        drag += if (rtl) dx else -dx
+                        val steps = (drag / px).toInt()
+                        if (steps != 0) {
+                            drag -= steps * px
+                            set(currentIndex + steps)
+                        }
+                    }
+                },
+        ) {
+            val px = spacing.toPx()
+            val mid = size.width / 2
+            val base = 34.dp.toPx()
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val dir = if (rtl) -1f else 1f
+            drawLine(c.hairline, Offset(0f, base), Offset(size.width, base), strokeWidth = 1.dp.toPx())
+            val visible = (size.width / 2 / px).toInt() + 2
+            for (k in -visible..visible) {
+                val i = index + k
+                if (i < 0 || i > maxIndex || k == 0) continue
+                val x = mid + dir * (k * px - drag)
+                if (x < 0 || x > size.width) continue
+                // Fade the ends so the ruler reads as continuing.
+                val fade = (1f - abs(x - mid) / (size.width / 2)).coerceIn(0.15f, 1f)
+                if (i % major == 0) {
+                    drawLine(c.inkMuted.copy(alpha = fade), Offset(x, base), Offset(x, base - 16.dp.toPx()), strokeWidth = 1.5.dp.toPx())
+                    val v = i * inc
+                    val t = if (abs(v - v.roundToInt()) < 1e-6) v.roundToInt().toString() else v.toString()
+                    val layout = measurer.measure(t, labelStyle.copy(color = c.inkMuted.copy(alpha = fade)))
+                    drawText(layout, topLeft = Offset(x - layout.size.width / 2f, base + 6.dp.toPx()))
+                } else {
+                    drawLine(c.outline.copy(alpha = 0.6f * fade), Offset(x, base), Offset(x, base - 8.dp.toPx()), strokeWidth = 1.dp.toPx())
+                }
+            }
+            drawLine(c.accent, Offset(mid, base + 4.dp.toPx()), Offset(mid, base - 28.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Butt)
+        }
+        RepeatButton("+", stringResource(R.string.player_more, stepLabel), { set(currentIndex + 1) }, size = 48.dp, enabled = index < maxIndex)
+    }
+}
+
+/** A message with an optional action, shown at the bottom for a few seconds (undo after a delete). */
+@Stable
+class ToastState {
+    var message by mutableStateOf<String?>(null)
+        private set
+    var action by mutableStateOf<String?>(null)
+        private set
+    private var onAction: (() -> Unit)? = null
+    var serial by mutableStateOf(0)
+        private set
+
+    fun show(message: String, action: String? = null, onAction: (() -> Unit)? = null) {
+        this.message = message
+        this.action = action
+        this.onAction = onAction
+        serial++
+    }
+
+    fun act() {
+        onAction?.invoke()
+        dismiss()
+    }
+
+    fun dismiss() {
+        message = null
+        action = null
+        onAction = null
+    }
+}
+
+@Composable
+fun rememberToast(): ToastState = remember { ToastState() }
+
+/**
+ * The toast: an ink slip with paper text and a text action, announced politely, gone after 5 s
+ * (8 s with an action, long enough to reach Undo with TalkBack).
+ */
+@Composable
+fun KtToastHost(state: ToastState, modifier: Modifier = Modifier) {
+    val c = Kt.colors
+    val reduce = Kt.reduceMotion
+    LaunchedEffect(state.serial) {
+        if (state.message != null) {
+            delay(if (state.action != null) 8_000 else 5_000)
+            state.dismiss()
+        }
+    }
+    AnimatedVisibility(
+        state.message != null,
+        modifier,
+        enter = if (reduce) fadeIn(tween(120)) else slideInVertically(tween(220, easing = KtMotion.emphasizedDecelerate)) { it / 2 } + fadeIn(),
+        exit = if (reduce) fadeOut(tween(120)) else slideOutVertically(tween(160, easing = KtMotion.emphasizedAccelerate)) { it / 2 } + fadeOut(),
+    ) {
+        val text = state.message.orEmpty()
+        Row(
+            Modifier
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clip(KtShape.control)
+                .background(c.ink)
+                .padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text, style = Kt.type.bodyS, color = c.bg,
+                modifier = Modifier.weight(1f).padding(vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            val action = state.action
+            if (action != null) {
+                Box(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(KtShape.control)
+                        .clickable(role = Role.Button) { state.act() }
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(action, style = Kt.type.label, color = c.bg)
+                }
+            }
+        }
+    }
+}

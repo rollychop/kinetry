@@ -9,6 +9,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performScrollToIndex
 import app.klabs.kinetry.R
@@ -202,7 +204,9 @@ abstract class ScreenshotsBase(private val look: Look) {
     }
     @Test fun startPlan() = shot("27-start-plan-sheet") { Plan("beginner_yoga_4wk", sheet = true) }
 
-    @Test fun progress() = shot("28-progress-empty") { Frame(Routes.PROGRESS) { ProgressScreen {} } }
+    @Test fun progress() = shot("28-progress-empty") {
+        Frame(Routes.PROGRESS) { ProgressScreen(emptyList(), repo, TestData.fresh, TestData.wednesday, repo::program, {}, {}) }
+    }
 
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }
     @Test fun settingsCamera() = shot("29b-settings-camera-appearance", before = { rule.onNode(hasScrollAction()).performScrollToIndex(5) }) {
@@ -225,4 +229,106 @@ abstract class ScreenshotsBase(private val look: Look) {
         LicenceReaderScreen("Bricolage Grotesque", TestData.ofl("OFL-BricolageGrotesque.txt")) {}
     }
     @Test fun moreApps() = shot("33-more-apps") { MoreAppsScreen({}, {}) }
+
+    // ---------------------------------------------------------------- M2: training log
+
+    private val history get() = TestData.history
+    private val utc = java.time.ZoneOffset.UTC
+    private val toIndex: (Int) -> () -> Any? = { n -> { rule.onNode(hasScrollToIndexAction()).performScrollToIndex(n) } }
+
+    @Composable
+    private fun Player(fixture: Pair<app.klabs.kinetry.core.log.PlayerState, Long>, summary: app.klabs.kinetry.core.log.SessionSummary? = null) {
+        app.klabs.kinetry.ui.player.PlayerScreen(
+            fixture.first, fixture.second, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None,
+            summary = summary, onSave = {}, onDiscard = {}, onCamera = {},
+        )
+    }
+
+    @Test fun playerStrength() = shot("34-player-strength") { Player(M2Fixtures.strength) }
+    @Test fun playerStrengthTable() = shot("34b-player-strength-table", before = {
+        rule.onNode(hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("Add a set"))
+    }) { Player(M2Fixtures.strength) }
+    @Test fun playerRest() = shot("35-player-rest") { Player(M2Fixtures.resting) }
+    @Test fun playerHold() = shot("36-player-hold") { Player(M2Fixtures.hold) }
+    @Test fun playerInterval() = shot("37-player-interval") { Player(M2Fixtures.interval) }
+    @Test fun finishSummary() = shot("38-finish-summary-pr") {
+        val (s, now, sum) = M2Fixtures.finished
+        Player(s to now, sum)
+    }
+
+    @Composable
+    private fun Progress(tables: Boolean = false, filter: app.klabs.kinetry.core.content.Discipline? = null, range: app.klabs.kinetry.core.log.ProgressRange = app.klabs.kinetry.core.log.ProgressRange.W4) =
+        Frame(Routes.PROGRESS) {
+            app.klabs.kinetry.ui.screens.ProgressScreen(
+                history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {},
+                zone = utc, initialTables = tables, initialFilter = filter, initialRange = range,
+            )
+        }
+
+    @Test fun progressTop() = shot("39-progress") { Progress() }
+    @Test fun progressE1rm() = shot("40-progress-e1rm", before = toIndex(5)) { Progress() }
+    @Test fun progressVolume() = shot("41-progress-volume-minutes", before = toIndex(7)) { Progress() }
+    @Test fun progressTables() = shot("42-progress-tables", before = toIndex(5)) { Progress(tables = true) }
+    @Test fun progressMinutesTable() = shot("42b-progress-minutes-table", before = toIndex(9)) { Progress(tables = true) }
+    @Test fun progressLower() = shot("43-progress-records-sessions", before = toIndex(11)) { Progress() }
+    @Test fun progressYear() = shot("43b-progress-year-yoga") { Progress(filter = app.klabs.kinetry.core.content.Discipline.YOGA, range = app.klabs.kinetry.core.log.ProgressRange.Y1) }
+
+    @Test fun sessionDetail() = shot("44-session-detail") {
+        app.klabs.kinetry.ui.screens.SessionDetailScreen(
+            history.first { it.planId == "beginner_barbell_linear" }, repo, TestData.planned, repo::program, {},
+            app.klabs.kinetry.ui.screens.SessionEdits.None, zone = utc,
+        )
+    }
+
+    @Test fun planBuilder() = shot("45-plan-builder") {
+        app.klabs.kinetry.ui.screens.PlanBuilderScreen(M2Fixtures.customPlan, repo, 90, {}, {}, onDelete = {})
+    }
+    @Test fun planBuilderNew() = shot("45b-plan-builder-picker") {
+        app.klabs.kinetry.ui.screens.PlanBuilderScreen(null, repo, 90, {}, {}, pickerOpen = true)
+    }
+    @Test fun plansCustom() = shot("46-plans-custom") {
+        val prog = M2Fixtures.customPlan.toProgram { repo.exercise(it)?.discipline }
+        val active = app.klabs.kinetry.data.ActivePlan(prog.id, TestData.plan.start, 0b0010101)
+        Frame(Routes.PLANS) { PlansScreen(repo, active, TestData.wednesday, {}, custom = listOf(prog), doneInPlan = 6) }
+    }
+
+    @Test fun settingsData() = shot("47-settings-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(9) }) {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
+    }
+    @Test fun settingsImport() = shot("47b-settings-import-sheet") {
+        val text = app.klabs.kinetry.core.log.Exporter.toJson(app.klabs.kinetry.core.log.ExportFile(exportedAt = 1, sessions = history))
+        val ok = app.klabs.kinetry.core.log.Importer.parse(text) as app.klabs.kinetry.core.log.ImportResult.Ok
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.Import(ok))
+    }
+    @Test fun settingsDelete() = shot("47c-settings-delete-sheet") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.Delete)
+    }
+
+    @Composable
+    private fun TodayWithLog() = Frame(Routes.TODAY) {
+        val settings = TestData.planned
+        val date = TestData.wednesday
+        val done = LogModel.doneByDay(history, utc) { repo.exercise(it)?.discipline }
+        val last = history.first()
+        val names = DisciplineOrder.associateWith { disciplineLabel(it).lowercase() }
+        TodayScreen(
+            TodayModel.state(repo, settings, date), LogModel.withDone(TodayModel.week(repo, settings, date), done), date,
+            onStartSession = {}, onQuickStart = {}, onFormCheck = {}, onOpenPlan = {}, onSettings = {},
+            log = TodayLog(
+                last = last,
+                insight = LogModel.lastInsight(last, history, repo, date, settings.unit, utc) { names.getValue(it) },
+                unit = settings.unit, zone = utc,
+                title = { app.klabs.kinetry.ui.screens.sessionTitle(it, repo, repo::program) },
+                disciplines = { app.klabs.kinetry.ui.screens.disciplinesOf(it, repo) },
+            ),
+        )
+    }
+
+    @Test fun todayHistory() = shot("48-today-history") { TodayWithLog() }
+    @Test fun todayHistoryLower() = shot("48b-today-history-week", before = { rule.onNode(hasScrollAction()).performScrollToIndex(3) }) { TodayWithLog() }
+
+    @Test fun detailHistoryData() = shot("49-detail-history-data", before = scrollToTabs) {
+        val e = repo.exercise("back_squat")!!
+        ExerciseDetailScreen(e, null, {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {}, initialTab = DetailTab.HISTORY, history = history, zone = utc)
+    }
 }

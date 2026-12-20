@@ -47,6 +47,10 @@ import app.klabs.kinetry.ui.glyph.PoseGlyph
 import app.klabs.kinetry.ui.glyph.Vignettes
 import app.klabs.kinetry.ui.glyph.rememberGlyph
 import app.klabs.kinetry.core.content.Exercise
+import app.klabs.kinetry.core.log.LogSession
+import app.klabs.kinetry.core.log.PlayerState
+import app.klabs.kinetry.ui.TodayLog
+import app.klabs.kinetry.ui.insightText
 import app.klabs.kinetry.ui.glyph.glyphDescription
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AngleArc
@@ -106,6 +110,10 @@ fun TodayScreen(
     onOpenExercise: (Exercise) -> Unit = {},
     onClearNext: () -> Unit = {},
     onPickPlan: () -> Unit = {},
+    /** The session's move list (the card's quiet second action). */
+    onOverview: (SessionInfo) -> Unit = onStartSession,
+    onStartNext: () -> Unit = {},
+    log: TodayLog = TodayLog(),
 ) {
     val margin = screenMargin()
     val info = state.session
@@ -135,6 +143,7 @@ fun TodayScreen(
                     Headline(if (state is TodayState.PlanRest) stringResource(R.string.today_rest_headline) else sessionHeadline(info))
                 }
             }
+            log.draft?.let { d -> item { ResumeCard(d, log, onResume = log.onResume, onDiscard = log.onDiscardDraft) } }
             if (state is TodayState.PlanRest) {
                 item { RestDayCard(state, onTrain = { onStartSession(info) }, onMobility = { onQuickStart(Discipline.MOBILITY) }) }
             } else {
@@ -142,11 +151,11 @@ fun TodayScreen(
                     // Which of this week's planned sessions today is, counted on the week strip.
                     val planned = week.filter { it.planned != null }
                     val n = planned.indexOfFirst { it.isToday } + 1
-                    SessionCard(state, n.takeIf { it > 0 } to planned.size, onStartSession)
+                    SessionCard(state, n.takeIf { it > 0 } to planned.size, onStartSession, onOverview, log.doneToday, quiet = log.draft != null)
                 }
             }
             if (nextSession.isNotEmpty()) {
-                item { NextSessionCard(nextSession, onOpenExercise, onClearNext) }
+                item { NextSessionCard(nextSession, onOpenExercise, onClearNext, onStartNext) }
             }
             item { Spacer(Modifier.height(12.dp)) }
             val planned = state is TodayState.PlanSession || state is TodayState.PlanRest
@@ -159,7 +168,7 @@ fun TodayScreen(
                 }
                 item { PlanProgressCard(info, w, ws) { onOpenPlan(info.program.id) } }
             }
-            item { LastSessionCard() }
+            item { LastSessionCard(log) }
             item { Spacer(Modifier.height(12.dp)) }
             item { SectionHeader(stringResource(R.string.today_quick_start)) }
             item { QuickStart(onQuickStart) }
@@ -170,12 +179,15 @@ fun TodayScreen(
 }
 
 @Composable
-private fun SessionCard(state: TodayState, ofWeek: Pair<Int?, Int>, onStart: (SessionInfo) -> Unit) {
+private fun SessionCard(
+    state: TodayState, ofWeek: Pair<Int?, Int>, onStart: (SessionInfo) -> Unit, onOverview: (SessionInfo) -> Unit,
+    doneToday: LogSession?, quiet: Boolean,
+) {
     val info = state.session
     val c = Kt.colors
     val first = info.disciplines.firstOrNull() ?: Discipline.STRENGTH
     val big = largeText()
-    val caption = when (state) {
+    val caption = if (doneToday != null) stringResource(R.string.today_done_caption, (doneToday.durationSec / 60).coerceAtLeast(1)) else when (state) {
         is TodayState.PlanSession -> ofWeek.first?.let { stringResource(R.string.today_card_session, it, ofWeek.second) }
             ?: stringResource(R.string.today_context_week, state.week, state.weeks)
         is TodayState.PlanRest -> stringResource(R.string.today_card_next, shortDate(state.nextDate))
@@ -214,12 +226,17 @@ private fun SessionCard(state: TodayState, ofWeek: Pair<Int?, Int>, onStart: (Se
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { glyph(); facts() }
         }
         Spacer(Modifier.height(16.dp))
+        // Done already (or a workout waits to be resumed): the card steps back from the accent.
+        val again = doneToday != null
         KtButton(
-            stringResource(R.string.today_start_session),
+            stringResource(if (again) R.string.today_start_again else R.string.today_start_session),
             { onStart(info) },
             Modifier.fillMaxWidth(),
+            style = if (again || quiet) KtButtonStyle.Outlined else KtButtonStyle.Primary,
+            icon = KtIcons.Play,
             tall = true,
         )
+        KtButton(stringResource(R.string.today_see_moves), { onOverview(info) }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
     }
 }
 
@@ -266,7 +283,7 @@ private fun RestDayCard(state: TodayState.PlanRest, onTrain: () -> Unit, onMobil
 
 /** Moves added from the Library for next time. */
 @Composable
-private fun NextSessionCard(list: List<Exercise>, onOpen: (Exercise) -> Unit, onClear: () -> Unit) {
+private fun NextSessionCard(list: List<Exercise>, onOpen: (Exercise) -> Unit, onClear: () -> Unit, onStart: () -> Unit) {
     val c = Kt.colors
     PlumbCard(rule = c.ink) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -278,17 +295,55 @@ private fun NextSessionCard(list: List<Exercise>, onOpen: (Exercise) -> Unit, on
         }
         Spacer(Modifier.height(4.dp))
         list.forEach { e -> ExerciseRow(e, showMarker = false) { onOpen(e) } }
+        Spacer(Modifier.height(8.dp))
+        KtButton(stringResource(R.string.next_start), onStart, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, icon = KtIcons.Play)
     }
 }
 
 /** The last-session card: one interpretive sentence once there is a log (B8 Today 7). */
 @Composable
-private fun LastSessionCard() {
+private fun LastSessionCard(log: TodayLog) {
     val c = Kt.colors
-    PlumbCard(rule = c.hairline) {
-        AnnotationText(stringResource(R.string.today_last_session))
+    val last = log.last
+    if (last == null) {
+        PlumbCard(rule = c.hairline) {
+            AnnotationText(stringResource(R.string.today_last_session))
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.today_last_empty), style = Kt.type.bodyS, color = c.inkMuted)
+        }
+        return
+    }
+    val ds = log.disciplines(last)
+    PlumbCard(
+        rule = c.of(ds.firstOrNull() ?: Discipline.STRENGTH).line,
+        onClick = { log.onOpenSession(last.id) },
+        onClickLabel = stringResource(R.string.progress_open_session),
+    ) {
+        AnnotationText(stringResource(R.string.today_last_session) + ANNOTATION_SEP + shortDate(last.date(log.zone)))
+        Spacer(Modifier.height(4.dp))
+        Text(log.title(last), style = Kt.type.titleS, color = c.ink)
+        log.insight?.let { i ->
+            Spacer(Modifier.height(6.dp))
+            Text(insightText(i), style = Kt.type.body, color = c.ink)
+        }
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.today_last_empty), style = Kt.type.bodyS, color = c.inkMuted)
+        AnnotationText(sessionMeta(last, log.unit))
+    }
+}
+
+/** An unfinished workout from before the app closed: pick it up or let it go. */
+@Composable
+private fun ResumeCard(draft: PlayerState, log: TodayLog, onResume: () -> Unit, onDiscard: () -> Unit) {
+    val c = Kt.colors
+    PlumbCard(rule = c.ink) {
+        AnnotationText(stringResource(R.string.today_unfinished) + ANNOTATION_SEP + pluralStringResource(R.plurals.set_count, draft.sets.size, draft.sets.size))
+        Spacer(Modifier.height(4.dp))
+        Text(draft.source.title.ifBlank { stringResource(R.string.session_untitled) }, style = Kt.type.titleS, color = c.ink)
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KtButton(stringResource(R.string.today_resume), onResume, Modifier.weight(1f), icon = KtIcons.Play)
+            KtButton(stringResource(R.string.today_discard), onDiscard, Modifier.weight(1f), style = KtButtonStyle.Ghost)
+        }
     }
 }
 

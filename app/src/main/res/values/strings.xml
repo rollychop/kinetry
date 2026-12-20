@@ -133,7 +133,7 @@
     <string name="today_card_session">Session %1$d of %2$d this week</string>
     <string name="today_card_next">Next · %s</string>
     <string name="today_card_from">From %s</string>
-    <string name="today_start_session">Open today\'s session</string>
+    <string name="today_start_session">Start session</string>
     <string name="today_this_week">This week</string>
     <plurals name="today_planned">
         <item quantity="one">%d planned</item>
@@ -281,7 +281,6 @@
     <string name="settings_export">Export CSV or JSON</string>
     <string name="settings_import">Import</string>
     <string name="settings_delete">Delete all data</string>
-    <string name="settings_data_later">Export, import and delete arrive with the workout log.</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_privacy_title">Privacy</string>
@@ -430,4 +429,258 @@
         <item quantity="other">%1$s minutes of %2$s this week</item>
     </plurals>
     <string name="insight_no_data">Log a few sets of %s to see your estimate.</string>
+    <!-- Common (M2) -->
+    <string name="common_save">Save</string>
+    <string name="common_undo">Undo</string>
+    <string name="value_unit">%1$s %2$s</string>
+    <string name="unit_seconds_n">%d s</string>
+    <plurals name="set_count">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+
+    <!-- Workout player -->
+    <string name="player_close">End workout</string>
+    <string name="player_queue">This session\'s moves</string>
+    <string name="player_camera">Check form with the camera</string>
+    <string name="player_elapsed">%s elapsed</string>
+    <string name="player_exercise_of">Exercise %1$d of %2$d</string>
+    <string name="player_set_of">Set %1$d of %2$d</string>
+    <string name="player_target">Target %s reps</string>
+    <string name="player_weight">Weight</string>
+    <string name="player_reps">Reps</string>
+    <plurals name="player_reps_count">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
+    <string name="player_weight_reps">%1$s %2$s × %3$d</string>
+    <string name="player_bodyweight">Bodyweight</string>
+    <string name="player_less">Decrease %s</string>
+    <string name="player_more">Increase %s</string>
+    <string name="player_log_set">Log set</string>
+    <string name="player_add_set">Add a set</string>
+    <string name="player_col_set">Set</string>
+    <string name="player_col_prev">Prev</string>
+    <string name="player_col_reps">Reps</string>
+    <string name="player_edit_set">Set %d</string>
+    <string name="player_edit_set_action">edit</string>
+    <string name="player_delete_set">Delete set</string>
+    <string name="toast_set_deleted">Set %d deleted</string>
+    <string name="player_rest">Rest</string>
+    <string name="player_rest_less">−15 s</string>
+    <string name="player_rest_more">+15 s</string>
+    <string name="player_rest_less_a11y">15 seconds less rest</string>
+    <string name="player_rest_more_a11y">15 seconds more rest</string>
+    <string name="player_rest_skip">Skip</string>
+    <string name="player_rest_started">Rest, %s</string>
+    <string name="player_rest_ten">10 seconds of rest left</string>
+    <string name="player_next_set">Next: set %1$d · %2$s</string>
+    <string name="player_next_move">Next: %1$s · %2$s</string>
+    <string name="player_time_left">%s left</string>
+    <string name="player_time">Time</string>
+    <string name="player_seconds_name">seconds</string>
+    <string name="player_hold">Hold</string>
+    <string name="player_side_of">Side %1$d of %2$d</string>
+    <string name="player_switch_sides">Switch sides</string>
+    <string name="player_breath">Inhale 4 · exhale 6</string>
+    <string name="player_next_pose">Next pose</string>
+    <string name="player_start_hold">Start · %s</string>
+    <string name="player_start_round">Start</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_resume">Resume</string>
+    <string name="player_done_early">Done</string>
+    <string name="player_skip_move">Skip this move</string>
+    <string name="player_work">Work</string>
+    <string name="player_round_of">Round %1$d of %2$d</string>
+    <string name="player_round_next">Round %1$d of %2$d next</string>
+    <string name="player_finish">Finish</string>
+    <string name="player_queue_title">This session</string>
+    <string name="player_queue_sub">Tap a move to go to it. Drag the handle to change the order.</string>
+    <string name="player_queue_now">Now</string>
+    <string name="player_queue_skipped">Skipped</string>
+    <string name="player_queue_sets">%1$d of %2$d sets</string>
+    <string name="player_queue_go">go to this move</string>
+    <string name="player_notif_title">See the rest countdown on your lock screen?</string>
+    <string name="player_notif_body">A quiet notification with the time left, and nothing else.</string>
+    <string name="player_notif_allow">Allow</string>
+    <string name="player_notif_later">Not now</string>
+    <string name="rest_channel">Rest timer</string>
+    <string name="rest_channel_sub">The countdown between sets</string>
+    <string name="rest_notification_title">Resting</string>
+    <string name="rest_next_line">Next: %1$s · set %2$d of %3$d</string>
+
+    <!-- Finish summary -->
+    <string name="finish_title_done">Session done</string>
+    <string name="finish_title_early">Finish here?</string>
+    <string name="finish_time">Time</string>
+    <string name="finish_sets">Sets</string>
+    <string name="finish_volume">Volume (%s)</string>
+    <string name="finish_moves">Moves</string>
+    <string name="finish_prs">Personal records</string>
+    <string name="finish_feel">How did it feel?</string>
+    <string name="finish_optional">Optional</string>
+    <string name="feel_1">Very easy</string>
+    <string name="feel_2">Easy</string>
+    <string name="feel_3">Steady</string>
+    <string name="feel_4">Hard</string>
+    <string name="feel_5">Very hard</string>
+    <string name="finish_save">Save session</string>
+    <string name="finish_back">Back to workout</string>
+    <string name="finish_discard">Discard</string>
+    <string name="finish_discard_title">Discard this session?</string>
+    <string name="finish_discard_body">The sets you logged won\'t be saved.</string>
+    <string name="finish_discard_confirm">Discard session</string>
+    <string name="finish_keep">Keep it</string>
+    <string name="finish_nothing">Nothing logged yet. Log a set, or leave without saving.</string>
+    <string name="finish_leave">Leave without saving</string>
+    <string name="pr_e1rm">Best estimate</string>
+    <string name="pr_heaviest">Heaviest set</string>
+    <string name="pr_reps_at">Most reps at %s</string>
+    <string name="pr_reps">Most reps</string>
+    <string name="pr_hold">Longest hold</string>
+    <string name="pr_stamp">PR</string>
+    <string name="pr_was">was %s</string>
+
+    <!-- Progress (M2) -->
+    <string name="progress_range_4w">4W</string>
+    <string name="progress_range_3m">3M</string>
+    <string name="progress_range_1y">1Y</string>
+    <string name="progress_none_in_range">Nothing logged in this range yet. Try a longer one.</string>
+    <string name="progress_calendar">Calendar</string>
+    <plurals name="progress_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="progress_e1rm">Strength estimate</string>
+    <string name="progress_volume">Weekly volume</string>
+    <string name="progress_volume_name">Total</string>
+    <string name="progress_minutes">Minutes</string>
+    <string name="progress_training_word">training</string>
+    <string name="progress_prs">Personal records</string>
+    <string name="progress_sessions">Sessions</string>
+    <string name="progress_view_table">View as table</string>
+    <string name="progress_view_chart">View as chart</string>
+    <string name="progress_showing_table">Showing table</string>
+    <string name="progress_showing_chart">Showing chart</string>
+    <string name="progress_col_day">Day</string>
+    <string name="progress_col_week">Week of</string>
+    <string name="progress_col_estimate">Estimate (%s)</string>
+    <string name="progress_col_volume">Volume (%s)</string>
+    <string name="progress_open_session">open session</string>
+    <string name="session_untitled">Workout</string>
+    <string name="session_felt">Felt %s</string>
+    <string name="session_delete">Delete session</string>
+    <string name="session_delete_title">Delete this session?</string>
+    <string name="session_delete_body">Its sets go too. This can\'t be undone.</string>
+    <string name="session_start">Start session</string>
+    <string name="session_how_to_log">Start to log each set, with a rest timer between sets. Open a move to see its steps.</string>
+    <string name="a11y_chart_line">Line chart of the %1$s estimate, %2$d points, from %3$s to %4$s %5$s.</string>
+    <string name="a11y_chart_bars">Bar chart of weekly volume over %1$d weeks; this week %2$s %3$s.</string>
+    <string name="a11y_chart_stacked">Stacked bars of minutes per week over %1$d weeks: %2$s.</string>
+    <string name="a11y_sparkline">%1$s over the last %2$d sessions, from %3$s to %4$s</string>
+    <plurals name="a11y_calendar">
+        <item quantity="one">%d day trained in this range</item>
+        <item quantity="other">%d days trained in this range</item>
+    </plurals>
+    <string name="a11y_day_rest">No session</string>
+    <string name="a11y_pr">%1$s, personal record, %2$s %3$s, %4$s</string>
+    <string name="a11y_pr_list">%1$s, %2$s %3$s, %4$s</string>
+    <string name="a11y_session_ticks">%1$d of %2$d sets done</string>
+    <string name="a11y_blocks">%1$d of %2$d rounds done</string>
+    <string name="a11y_set_done">Set %1$d, %2$d reps, done</string>
+    <string name="a11y_set_done_weight">Set %1$d, %2$s, %3$d reps, done</string>
+    <string name="a11y_set_done_time">Set %1$d, %2$s, done</string>
+    <string name="a11y_set_next">Set %1$d, next. Last time %2$s</string>
+    <string name="a11y_set_todo">Set %1$d, to do. Last time %2$s</string>
+    <string name="a11y_move_up">Move up</string>
+    <string name="a11y_move_down">Move down</string>
+
+    <!-- Today (M2) -->
+    <string name="today_see_moves">See the moves</string>
+    <string name="today_start_again">Train again</string>
+    <string name="today_done_caption">Done today · %d min</string>
+    <string name="today_unfinished">Unfinished workout</string>
+    <string name="today_resume">Resume</string>
+    <string name="today_discard">Discard</string>
+    <string name="next_start">Start these</string>
+
+    <!-- Exercise history -->
+    <string name="detail_log_now">Log it now</string>
+    <string name="detail_last_n">Last %d sessions</string>
+    <string name="detail_metric_e1rm">Best estimate</string>
+    <string name="detail_metric_time">Longest time</string>
+
+    <!-- Plans (M2) -->
+    <string name="plans_yours">Your plans</string>
+    <string name="plans_build">Build a plan</string>
+    <string name="plans_build_body">Put your own moves on your own days.</string>
+    <string name="plan_sessions_done">%1$d of %2$d sessions done</string>
+    <string name="builder_new">New plan</string>
+    <string name="builder_edit">Edit plan</string>
+    <string name="builder_title_new">Build a plan</string>
+    <string name="builder_title_edit">Edit your plan</string>
+    <string name="builder_name">Name</string>
+    <string name="builder_name_hint">Morning strength</string>
+    <string name="builder_weeks">Length</string>
+    <string name="builder_weeks_name">weeks</string>
+    <string name="builder_days">Days</string>
+    <string name="builder_add_day">Add day</string>
+    <string name="builder_remove_day">Remove this day</string>
+    <string name="builder_day_empty">No moves yet. Add some from the library.</string>
+    <string name="builder_add_moves">Add moves</string>
+    <string name="builder_sets">Sets</string>
+    <string name="builder_rest">Rest</string>
+    <string name="builder_remove">Remove %s</string>
+    <string name="builder_needs">Give it a name and at least one move on each day.</string>
+    <string name="builder_save">Save plan</string>
+    <string name="builder_pick_title">Add moves</string>
+    <string name="builder_pick_none">Pick moves to add</string>
+    <plurals name="builder_add_n">
+        <item quantity="one">Add %d move</item>
+        <item quantity="other">Add %d moves</item>
+    </plurals>
+    <string name="builder_in_day">already in this day</string>
+    <string name="builder_edit_plan">Edit plan</string>
+    <string name="builder_delete">Delete plan</string>
+    <string name="builder_delete_title">Delete %s?</string>
+    <string name="builder_delete_body">Sessions you logged with it stay. Only the plan goes.</string>
+    <string name="builder_untitled">this plan</string>
+
+    <!-- Settings → Data -->
+    <string name="settings_data_sub">Files go only where you choose. Nothing else leaves this phone.</string>
+    <string name="data_export_json">Export everything as JSON</string>
+    <string name="data_export_json_sub">Sessions, sets and your plans; Kinetry can import it again</string>
+    <string name="data_export_csv">Export sets as CSV</string>
+    <string name="data_export_csv_sub">One row per set, for a spreadsheet</string>
+    <string name="data_import">Import a JSON export</string>
+    <string name="data_import_sub">Merge with what\'s here, or replace it</string>
+    <string name="data_delete_sub">Sessions, sets and your plans</string>
+    <string name="data_exported">File saved</string>
+    <string name="data_write_failed">Couldn\'t save the file. Nothing changed.</string>
+    <string name="data_error_not_json">That file couldn\'t be read as JSON. Nothing changed.</string>
+    <string name="data_error_not_kinetry">That file isn\'t a Kinetry export. Nothing changed.</string>
+    <string name="data_error_newer">This file is from a newer Kinetry. Update the app, then import it.</string>
+    <string name="data_error_values">Some values in the file don\'t look right, so nothing was imported.</string>
+    <string name="data_import_title">Import this file?</string>
+    <plurals name="data_found_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="data_import_range">From %1$s to %2$s</string>
+    <string name="data_merge_body">Merge keeps everything here and adds the sessions that aren\'t here yet.</string>
+    <string name="data_merge">Merge</string>
+    <string name="data_replace">Replace what\'s here</string>
+    <plurals name="data_replace_warning">
+        <item quantity="one">Replace deletes the %d session here first. Export it first if you may want it.</item>
+        <item quantity="other">Replace deletes the %d sessions here first. Export them first if you may want them.</item>
+    </plurals>
+    <string name="data_replace_confirm">Replace everything</string>
+    <plurals name="data_imported">
+        <item quantity="one">Imported %d session</item>
+        <item quantity="other">Imported %d sessions</item>
+    </plurals>
+    <string name="data_delete_title">Delete all training data?</string>
+    <string name="data_delete_body">Every session, set and plan you built, on this phone. Settings stay. This can\'t be undone, so export first if you may want them.</string>
+    <string name="data_delete_confirm">Delete all training data</string>
+    <string name="data_deleted">Training data deleted</string>
 </resources>

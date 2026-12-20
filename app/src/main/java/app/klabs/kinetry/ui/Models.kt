@@ -11,6 +11,17 @@ import app.klabs.kinetry.core.content.ProgramItem
 import app.klabs.kinetry.core.training.PlanDay
 import app.klabs.kinetry.core.training.PlanSchedule
 import app.klabs.kinetry.core.training.TrainingDays
+import app.klabs.kinetry.core.log.LogSession
+import app.klabs.kinetry.core.log.PlayerState
+import app.klabs.kinetry.core.log.ProgressModel
+import app.klabs.kinetry.core.log.records
+import app.klabs.kinetry.core.training.Insight
+import app.klabs.kinetry.core.training.Insights
+import app.klabs.kinetry.core.training.OneRepMax
+import app.klabs.kinetry.core.training.TrainingStats
+import app.klabs.kinetry.core.training.WeightUnit
+import androidx.compose.runtime.Composable
+import java.time.ZoneId
 import app.klabs.kinetry.data.ActivePlan
 import app.klabs.kinetry.data.AppSettings
 import java.time.DayOfWeek
@@ -246,9 +257,9 @@ object TodayModel {
         Discipline.CARDIO to "couch_to_active",
     )
 
-    fun schedule(repo: ContentRepository, plan: ActivePlan?): PlanSchedule? {
+    fun schedule(repo: ContentRepository, plan: ActivePlan?, programOf: (String) -> Program? = repo::program): PlanSchedule? {
         val p = plan ?: return null
-        val program = repo.program(p.programId) ?: return null
+        val program = programOf(p.programId) ?: return null
         return PlanSchedule(program, p.start, TrainingDays(p.daysMask))
     }
 
@@ -257,8 +268,8 @@ object TodayModel {
         return repo.program(starters.getValue(first)) ?: repo.programs.first()
     }
 
-    fun state(repo: ContentRepository, settings: AppSettings, today: LocalDate): TodayState {
-        val schedule = schedule(repo, settings.activePlan)
+    fun state(repo: ContentRepository, settings: AppSettings, today: LocalDate, programOf: (String) -> Program? = repo::program): TodayState {
+        val schedule = schedule(repo, settings.activePlan, programOf)
         if (schedule != null) {
             val program = schedule.program
             when (val d = schedule.dayOn(today)) {
@@ -285,9 +296,9 @@ object TodayModel {
     }
 
     /** Monday-to-Sunday strip for the week holding [today]. */
-    fun week(repo: ContentRepository, settings: AppSettings, today: LocalDate): List<WeekDay> {
+    fun week(repo: ContentRepository, settings: AppSettings, today: LocalDate, programOf: (String) -> Program? = repo::program): List<WeekDay> {
         val monday = today.with(DayOfWeek.MONDAY)
-        val schedule = schedule(repo, settings.activePlan)
+        val schedule = schedule(repo, settings.activePlan, programOf)
         return (0L..6L).map { i ->
             val date = monday.plusDays(i)
             val planned = (schedule?.dayOn(date) as? PlanDay.Session)?.let { s ->
@@ -295,5 +306,64 @@ object TodayModel {
             }
             WeekDay(date, planned, date == today, date.isBefore(today))
         }
+    }
+}
+
+/** What Today shows from the training log. Empty for a fresh install (and in M1 screenshots). */
+class TodayLog(
+    val last: LogSession? = null,
+    val insight: Insight? = null,
+    /** Today's plan session, when it is already logged. */
+    val doneToday: LogSession? = null,
+    /** A workout left unfinished when the app closed. */
+    val draft: PlayerState? = null,
+    val unit: WeightUnit = WeightUnit.KG,
+    val zone: ZoneId = ZoneId.systemDefault(),
+    val title: @Composable (LogSession) -> String = { it.title },
+    val disciplines: (LogSession) -> List<Discipline> = { emptyList() },
+    val onOpenSession: (Long) -> Unit = {},
+    val onResume: () -> Unit = {},
+    val onDiscardDraft: () -> Unit = {},
+)
+
+object LogModel {
+    /** Disciplines trained per day, from the log. */
+    fun doneByDay(history: List<LogSession>, zone: ZoneId, disciplineOf: (String) -> Discipline?): Map<LocalDate, List<Discipline>> =
+        history.groupBy { it.date(zone) }.mapValues { (_, list) ->
+            list.flatMap { s -> s.sets.mapNotNull { disciplineOf(it.exerciseId) } }.distinct().sortedBy { DisciplineOrder.indexOf(it) }
+        }
+
+    /** The week strip with what was done each day. */
+    fun withDone(week: List<WeekDay>, done: Map<LocalDate, List<Discipline>>): List<WeekDay> =
+        week.map { it.copy(done = done[it.date].orEmpty()) }
+
+    /**
+     * One sentence about the last session, against the user's own past: the main lift's estimate
+     * trend when it had a weighted lift, else this week's minutes of its main discipline.
+     */
+    fun lastInsight(
+        last: LogSession,
+        history: List<LogSession>,
+        repo: ContentRepository,
+        today: LocalDate,
+        unit: WeightUnit,
+        zone: ZoneId,
+        disciplineName: (Discipline) -> String,
+    ): Insight? {
+        val records = history.records(zone)
+        val lift = last.exerciseIds.firstOrNull { id ->
+            repo.exercise(id)?.discipline == Discipline.STRENGTH &&
+                last.sets.any { it.exerciseId == id && OneRepMax.estimate(it.weightKg, it.reps) != null }
+        }
+        if (lift != null) {
+            val name = repo.exercise(lift)?.name ?: lift
+            return Insights.e1rmTrend(name, TrainingStats.e1rmByDay(records, lift), today, unit)
+        }
+        val main = last.sets.mapNotNull { repo.exercise(it.exerciseId)?.discipline }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+            ?: return null
+        val week = TrainingStats.weekStart(today)
+        fun minutesIn(from: LocalDate): Int = history.filter { val d = it.date(zone); !d.isBefore(from) && d.isBefore(from.plusDays(7)) }
+            .sumOf { ProgressModel.minutesOf(it) { id -> repo.exercise(id)?.discipline }[main] ?: 0 }
+        return Insights.minutes(disciplineName(main), minutesIn(week), minutesIn(week.minusWeeks(1)))
     }
 }

@@ -117,12 +117,17 @@ fun SettingsScreen(
     onLicences: () -> Unit,
     onMoreApps: () -> Unit,
     restSheetOpen: Boolean = false,
+    data: DataActions = DataActions.None,
+    initialDataSheet: DataSheet? = null,
+    listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val toast = app.klabs.kinetry.ui.kit.rememberToast()
+    Box(Modifier.fillMaxSize()) {
     KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
             item { Headline(stringResource(R.string.settings_title), Modifier.padding(start = margin, end = margin, bottom = 8.dp)) }
             item { Header(R.string.settings_training) }
             item {
@@ -231,19 +236,11 @@ fun SettingsScreen(
             item { Header(R.string.settings_data) }
             item {
                 Text(
-                    stringResource(R.string.settings_data_later), style = Kt.type.bodyS, color = Kt.colors.inkMuted,
+                    stringResource(R.string.settings_data_sub), style = Kt.type.bodyS, color = Kt.colors.inkMuted,
                     modifier = Modifier.padding(start = margin, end = margin, bottom = 8.dp),
                 )
             }
-            item {
-                RowGroup(Modifier.padding(horizontal = margin)) {
-                    KtRow(stringResource(R.string.settings_export), enabled = false)
-                    RowDivider()
-                    KtRow(stringResource(R.string.settings_import), enabled = false)
-                    RowDivider()
-                    KtRow(stringResource(R.string.settings_delete), enabled = false)
-                }
-            }
+            item { DataRows(data, toast, initialDataSheet) }
             item { Header(R.string.settings_about) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
@@ -259,6 +256,8 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+    app.klabs.kinetry.ui.kit.KtToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
     }
     if (restSheet) RestSheet(settings.defaultRestSec, { v -> onChange { it.copy(defaultRestSec = v) } }, { restSheet = false })
 }
@@ -293,21 +292,6 @@ private fun RestSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () -> Unit
         )
         Spacer(Modifier.height(16.dp))
         KtButton(stringResource(R.string.common_done), { onChange(v); onDismiss() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
-    }
-}
-
-/** Progress in M1: the empty state only; charts arrive with the workout log. */
-@Composable
-fun ProgressScreen(onStartSession: () -> Unit) {
-    val margin = screenMargin()
-    KtScreen(navBarInset = false) {
-        Column(Modifier.fillMaxSize().padding(horizontal = margin)) {
-            Headline(stringResource(R.string.progress_title), Modifier.padding(top = 12.dp, bottom = 8.dp))
-            Text(stringResource(R.string.progress_intro), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
-            Spacer(Modifier.weight(0.6f))
-            EmptyState(Vignettes.rest, stringResource(R.string.progress_empty), action = stringResource(R.string.progress_start), onAction = onStartSession)
-            Spacer(Modifier.weight(1f))
-        }
     }
 }
 

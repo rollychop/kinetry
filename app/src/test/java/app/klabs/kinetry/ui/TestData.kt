@@ -6,6 +6,10 @@ import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.data.ActivePlan
 import app.klabs.kinetry.data.AppSettings
 import java.io.File
+import app.klabs.kinetry.core.log.LogSession
+import app.klabs.kinetry.core.log.LogSet
+import java.time.DayOfWeek
+import java.time.ZoneOffset
 import java.time.LocalDate
 
 /** Shared fixtures: the real content files and a few settings states. */
@@ -26,6 +30,57 @@ object TestData {
 
     val fresh = AppSettings(onboarded = true, disciplines = setOf(Discipline.STRENGTH, Discipline.YOGA))
     val planned = fresh.copy(activePlan = plan)
+
+    /**
+     * Six weeks of realistic training up to [wednesday]: barbell days on Monday and Friday (squat,
+     * bench, row, plank) adding 2.5 kg most weeks, a yoga flow on Saturdays and intervals on Tuesdays.
+     */
+    val history: List<LogSession> by lazy { seededHistory(wednesday) }
+
+    fun seededHistory(today: LocalDate, weeks: Int = 6): List<LogSession> {
+        val zone = ZoneOffset.UTC
+        fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m).toInstant(zone).toEpochMilli()
+        val out = ArrayList<LogSession>()
+        val monday = today.with(DayOfWeek.MONDAY)
+        for (w in 0 until weeks) {
+            val wk = monday.minusWeeks((weeks - 1 - w).toLong())
+            val bump = minOf(w, 4) * 2.5
+            for ((di, day) in listOf(wk, wk.plusDays(4)).withIndex()) {
+                if (day.isAfter(today)) continue
+                val start = at(day, 7, 10)
+                var t = start
+                val sets = ArrayList<LogSet>()
+                fun lift(order: Int, id: String, kg: Double, reps: List<Int>) = reps.forEachIndexed { i, r ->
+                    t += 150_000
+                    sets += LogSet(exerciseId = id, order = order, setIndex = i, weightKg = kg, reps = r, completedAt = t)
+                }
+                lift(0, "back_squat", 60.0 + bump + di * 2.5, listOf(5, 5, 5))
+                lift(1, "bench_press", 40.0 + bump, listOf(5, 5, if (w % 2 == 0) 4 else 5))
+                lift(2, "barbell_row", 40.0 + bump / 2, listOf(8, 8, 8))
+                listOf(30, 35).forEachIndexed { i, sec -> t += 60_000; sets += LogSet(exerciseId = "plank", order = 3, setIndex = i, holdSec = sec + w * 2, completedAt = t) }
+                out += LogSession(uid = "lift-$day", startedAt = start, endedAt = t + 60_000, planId = "beginner_barbell_linear", planDay = di % 2, title = "Barbell basics", feel = 3, sets = sets)
+            }
+            val sat = wk.plusDays(5)
+            if (!sat.isAfter(today)) {
+                val start = at(sat, 18)
+                val poses = listOf("mountain_pose", "warrior_2", "triangle_pose", "tree_pose", "child_pose")
+                out += LogSession(
+                    uid = "flow-$sat", startedAt = start, endedAt = start + 22 * 60_000L, planId = "beginner_yoga_4wk", planDay = 0, title = "Flow",
+                    sets = poses.mapIndexed { i, id -> LogSet(exerciseId = id, order = i, setIndex = 0, holdSec = 30 + w * 5, completedAt = start + (i + 1) * 120_000L) },
+                )
+            }
+            val tue = wk.plusDays(1)
+            if (w % 2 == 1 && !tue.isAfter(today)) {
+                val start = at(tue, 19)
+                out += LogSession(
+                    uid = "run-$tue", startedAt = start, endedAt = start + 26 * 60_000L, planId = "couch_to_active", planDay = 0, title = "Walk to jog",
+                    sets = listOf(LogSet(exerciseId = "brisk_walk", order = 0, setIndex = 0, durationSec = 300, completedAt = start + 300_000)) +
+                        List(8) { LogSet(exerciseId = "jog", order = 1, setIndex = it, durationSec = 60, completedAt = start + 300_000 + (it + 1) * 150_000L) },
+                )
+            }
+        }
+        return out.sortedByDescending { it.startedAt }.mapIndexed { i, s -> s.copy(id = (i + 1).toLong(), sets = s.sets.mapIndexed { j, x -> x.copy(id = (i + 1) * 100L + j) }) }
+    }
 
     fun licences(): String =
         runCatching { File("../THIRD_PARTY_LICENSES.md").readText() }.getOrDefault("# Third-party licences")

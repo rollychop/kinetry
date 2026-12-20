@@ -255,4 +255,12 @@ object KtIcons {
             line(19.5f, 4.5f, 11f, 13f)
         }
     }
+
+    /** Drag handle: two short rules, for reordering. */
+    val Grip: ImageVector by lazy {
+        outline("Grip") {
+            line(6f, 9.5f, 18f, 9.5f)
+            line(6f, 14.5f, 18f, 14.5f)
+        }
+    }
 }

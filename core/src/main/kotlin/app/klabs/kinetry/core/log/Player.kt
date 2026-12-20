@@ -1,0 +1,536 @@
+package app.klabs.kinetry.core.log
+
+import app.klabs.kinetry.core.content.Discipline
+import app.klabs.kinetry.core.content.Equipment
+import app.klabs.kinetry.core.content.Exercise
+import app.klabs.kinetry.core.content.Measure
+import app.klabs.kinetry.core.content.ProgramItem
+import app.klabs.kinetry.core.content.RepRange
+import app.klabs.kinetry.core.training.Plates
+import app.klabs.kinetry.core.training.Progression
+import app.klabs.kinetry.core.training.ProgressionKind
+import app.klabs.kinetry.core.training.SetResult
+import app.klabs.kinetry.core.training.Units
+import app.klabs.kinetry.core.training.WeightUnit
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** How the player runs an exercise. */
+@Serializable
+enum class WorkKind {
+    /** Weight (or bodyweight) × reps, logged by hand. */
+    @SerialName("strength") STRENGTH,
+
+    /** A timed hold (yoga, mobility, planks), per side when one-sided. */
+    @SerialName("hold") HOLD,
+
+    /** Timed work blocks with rest blocks between them (cardio, HIIT). */
+    @SerialName("interval") INTERVAL,
+}
+
+/**
+ * One exercise in the player's queue.
+ * @property key stable within the session (the same move can appear twice).
+ * @property holdSec target per side for holds, work length for intervals.
+ * @property weighted true when the move takes a load (barbell, dumbbell, kettlebell, cable, machine).
+ */
+@Serializable
+data class PlayerEntry(
+    val key: Int,
+    val exerciseId: String,
+    val kind: WorkKind,
+    val sets: Int,
+    val repsMin: Int? = null,
+    val repsMax: Int? = null,
+    val holdSec: Int? = null,
+    val perSide: Boolean = false,
+    val restSec: Int,
+    val weighted: Boolean = false,
+    val startWeightKg: Double? = null,
+    val startReps: Int? = null,
+    val skipped: Boolean = false,
+) {
+    val repRange: RepRange? get() = if (repsMin != null && repsMax != null && repsMin in 1..repsMax) RepRange(repsMin, repsMax) else null
+
+    /** Sides per set: two for one-sided holds and intervals, else one. */
+    val sides: Int get() = if (perSide && kind != WorkKind.STRENGTH) 2 else 1
+}
+
+/** A set logged in the player, before the session is saved. */
+@Serializable
+data class DraftSet(
+    val id: Long,
+    val entryKey: Int,
+    val exerciseId: String,
+    val setIndex: Int,
+    val weightKg: Double? = null,
+    val reps: Int? = null,
+    val holdSec: Int? = null,
+    val durationSec: Int? = null,
+    val completedAt: Long,
+    val source: SetSource = SetSource.MANUAL,
+)
+
+/** The weight and reps chosen for an entry's next set. */
+@Serializable
+data class SetInput(val weightKg: Double? = null, val reps: Int? = null)
+
+/** Where the player is. */
+@Serializable
+sealed interface Phase {
+    /** Waiting for the user: set inputs, or Start for a timed move. */
+    @Serializable @SerialName("ready")
+    data object Ready : Phase
+
+    /**
+     * A hold or work block is being timed. [startedAt] is null while paused; [bankedMs] is time
+     * already done before the last pause. [side] is 0 or 1 for one-sided moves.
+     */
+    @Serializable @SerialName("timing")
+    data class Timing(val side: Int, val startedAt: Long?, val bankedMs: Long = 0) : Phase
+
+    /**
+     * A rest countdown. [switchSide] marks the short pause between the two sides of one set, after
+     * which side 2 starts on its own. [autoStart] starts the next interval block when the rest ends.
+     */
+    @Serializable @SerialName("rest")
+    data class Resting(
+        val startedAt: Long,
+        val endsAt: Long,
+        val switchSide: Boolean = false,
+        val autoStart: Boolean = false,
+    ) : Phase
+
+    /** Every set is done, or the user chose Finish. */
+    @Serializable @SerialName("done")
+    data object Done : Phase
+}
+
+/** Where a session came from, so it can be saved against a plan day. */
+@Serializable
+data class PlayerSource(
+    val title: String,
+    val planId: String? = null,
+    val planDay: Int? = null,
+)
+
+/**
+ * Everything the workout player needs to carry on after the app is closed: serializable, and
+ * changed only by [Player]'s pure functions, which take the time as an argument.
+ */
+@Serializable
+data class PlayerState(
+    val source: PlayerSource,
+    val startedAt: Long,
+    val entries: List<PlayerEntry>,
+    val cursor: Int = 0,
+    val phase: Phase = Phase.Ready,
+    val sets: List<DraftSet> = emptyList(),
+    val inputs: Map<Int, SetInput> = emptyMap(),
+    /** Seconds held on side 1 of a one-sided hold, while side 2 is still to come. */
+    val firstSideSec: Int? = null,
+    val nextId: Long = 1,
+    val endedAt: Long? = null,
+) {
+    val current: PlayerEntry? get() = entries.getOrNull(cursor)
+
+    fun setsOf(key: Int): List<DraftSet> = sets.filter { it.entryKey == key }.sortedBy { it.setIndex }
+
+    fun doneCount(key: Int): Int = sets.count { it.entryKey == key }
+
+    fun isComplete(e: PlayerEntry): Boolean = doneCount(e.key) >= e.sets
+
+    /** Open = not skipped and with sets still to do. */
+    fun isOpen(e: PlayerEntry): Boolean = !e.skipped && !isComplete(e)
+
+    /** The 0-based index of the current entry's next set. */
+    val setIndex: Int get() = current?.let { doneCount(it.key) } ?: 0
+
+    /** The weight and reps for the current set: what the user chose, else the last set's, else the plan's. */
+    fun input(e: PlayerEntry): SetInput {
+        val chosen = inputs[e.key]
+        val last = setsOf(e.key).lastOrNull()
+        val w = when {
+            !e.weighted -> null
+            chosen?.weightKg != null -> chosen.weightKg
+            last?.weightKg != null -> last.weightKg
+            else -> e.startWeightKg
+        }
+        val r = chosen?.reps ?: last?.reps ?: e.startReps ?: e.repsMin
+        return SetInput(w, r)
+    }
+
+    val totalSets: Int get() = entries.filter { !it.skipped }.sumOf { maxOf(it.sets, doneCount(it.key)) } +
+        entries.filter { it.skipped }.sumOf { doneCount(it.key) }
+
+    val allDone: Boolean get() = entries.none { isOpen(it) }
+
+    fun toJson(): String = Player.json.encodeToString(serializer(), this)
+}
+
+/**
+ * The workout player's state machine. Every function is pure: it takes a [PlayerState] and the time
+ * (epoch ms) and returns the next state, so it can be tested with a fake clock and saved anywhere.
+ */
+object Player {
+    /** The pause between the two sides of a one-sided hold. */
+    const val SIDE_SWITCH_SEC = 5
+
+    /** Smallest and largest rest after −15 s / +15 s. */
+    const val MAX_REST_SEC = 15 * 60
+
+    internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; classDiscriminator = "type" }
+
+    fun fromJson(text: String): PlayerState? = runCatching { json.decodeFromString(PlayerState.serializer(), text) }.getOrNull()
+
+    fun start(source: PlayerSource, entries: List<PlayerEntry>, now: Long): PlayerState =
+        PlayerState(source, now, entries, cursor = 0, phase = if (entries.isEmpty()) Phase.Done else Phase.Ready)
+
+    // ---- inputs ----
+
+    fun setWeight(s: PlayerState, kg: Double?): PlayerState {
+        val e = s.current ?: return s
+        val v = kg?.coerceIn(0.0, 1000.0)
+        return s.copy(inputs = s.inputs + (e.key to s.input(e).copy(weightKg = v)))
+    }
+
+    fun setReps(s: PlayerState, reps: Int): PlayerState {
+        val e = s.current ?: return s
+        return s.copy(inputs = s.inputs + (e.key to s.input(e).copy(reps = reps.coerceIn(0, 999))))
+    }
+
+    // ---- timing ----
+
+    /** Elapsed ms of the running or paused timer, or 0. */
+    fun timerElapsed(s: PlayerState, now: Long): Long {
+        val p = s.phase as? Phase.Timing ?: return 0
+        return p.bankedMs + (p.startedAt?.let { (now - it).coerceAtLeast(0) } ?: 0)
+    }
+
+    /** Ms of rest left, or 0. */
+    fun restRemaining(s: PlayerState, now: Long): Long {
+        val p = s.phase as? Phase.Resting ?: return 0
+        return (p.endsAt - now).coerceAtLeast(0)
+    }
+
+    fun startTimer(s: PlayerState, now: Long): PlayerState {
+        val e = s.current ?: return s
+        if (e.kind == WorkKind.STRENGTH) return s
+        return when (val p = s.phase) {
+            Phase.Ready -> s.copy(phase = Phase.Timing(side = 0, startedAt = now))
+            is Phase.Timing -> if (p.startedAt == null) s.copy(phase = p.copy(startedAt = now)) else s
+            else -> s
+        }
+    }
+
+    fun pauseTimer(s: PlayerState, now: Long): PlayerState {
+        val p = s.phase as? Phase.Timing ?: return s
+        val start = p.startedAt ?: return s
+        return s.copy(phase = p.copy(startedAt = null, bankedMs = p.bankedMs + (now - start).coerceAtLeast(0)))
+    }
+
+    /**
+     * Logs the current set. Strength: the chosen weight and reps. Holds and intervals: the time done so far
+     * (or the full target when the timer never ran), finishing the side when a one-sided move has two.
+     */
+    fun logSet(s: PlayerState, now: Long): PlayerState {
+        val e = s.current ?: return s
+        if (s.phase is Phase.Done || s.phase is Phase.Resting) return s
+        return when (e.kind) {
+            WorkKind.STRENGTH -> {
+                val input = s.input(e)
+                record(s, e, now, weightKg = input.weightKg, reps = input.reps)
+            }
+            WorkKind.HOLD, WorkKind.INTERVAL -> {
+                val p = s.phase as? Phase.Timing
+                val target = (e.holdSec ?: 30) * 1000L
+                val elapsed = if (p == null) target else timerElapsed(s, now)
+                completeSide(s, e, side = p?.side ?: if (s.firstSideSec != null) 1 else 0, sec = (elapsed / 1000).toInt(), at = now)
+            }
+        }
+    }
+
+    private fun completeSide(s: PlayerState, e: PlayerEntry, side: Int, sec: Int, at: Long): PlayerState {
+        if (e.sides == 2 && side == 0) {
+            return s.copy(
+                firstSideSec = sec,
+                phase = Phase.Resting(at, at + SIDE_SWITCH_SEC * 1000L, switchSide = true, autoStart = true),
+            )
+        }
+        val held = s.firstSideSec?.let { minOf(it, sec) } ?: sec
+        return if (e.kind == WorkKind.HOLD) {
+            record(s.copy(firstSideSec = null), e, at, holdSec = held)
+        } else {
+            record(s.copy(firstSideSec = null), e, at, durationSec = (s.firstSideSec ?: 0) + sec)
+        }
+    }
+
+    private fun record(
+        s: PlayerState, e: PlayerEntry, at: Long,
+        weightKg: Double? = null, reps: Int? = null, holdSec: Int? = null, durationSec: Int? = null,
+    ): PlayerState {
+        val set = DraftSet(s.nextId, e.key, e.exerciseId, s.doneCount(e.key), weightKg, reps, holdSec, durationSec, at)
+        val logged = s.copy(sets = s.sets + set, nextId = s.nextId + 1)
+        return advanceAfterSet(logged, e, at)
+    }
+
+    /** After a set: rest, then the next set of this move or the next open move; Done when nothing is left. */
+    private fun advanceAfterSet(s: PlayerState, e: PlayerEntry, at: Long): PlayerState {
+        val nextCursor = if (s.isComplete(e)) nextOpen(s, s.cursor) else s.cursor
+        if (nextCursor == null) return s.copy(phase = Phase.Done, endedAt = at)
+        val rest = e.restSec
+        val nextEntry = s.entries[nextCursor]
+        return if (rest > 0) {
+            s.copy(
+                cursor = nextCursor,
+                phase = Phase.Resting(at, at + rest * 1000L, autoStart = nextEntry.kind == WorkKind.INTERVAL),
+            )
+        } else {
+            s.copy(cursor = nextCursor, phase = Phase.Ready)
+        }
+    }
+
+    /** The first open entry after [from], wrapping round to earlier ones; null when none is open. */
+    private fun nextOpen(s: PlayerState, from: Int): Int? {
+        val n = s.entries.size
+        for (i in 1..n) {
+            val idx = (from + i) % n
+            if (s.isOpen(s.entries[idx])) return idx
+        }
+        return null
+    }
+
+    // ---- rest ----
+
+    fun adjustRest(s: PlayerState, deltaSec: Int, now: Long): PlayerState {
+        val p = s.phase as? Phase.Resting ?: return s
+        val ends = (p.endsAt + deltaSec * 1000L).coerceAtMost(now + MAX_REST_SEC * 1000L)
+        if (ends <= now) return endRest(s, p, now)
+        return s.copy(phase = p.copy(endsAt = ends))
+    }
+
+    fun skipRest(s: PlayerState, now: Long): PlayerState {
+        val p = s.phase as? Phase.Resting ?: return s
+        return endRest(s, p, now)
+    }
+
+    private fun endRest(s: PlayerState, p: Phase.Resting, at: Long): PlayerState =
+        when {
+            p.switchSide -> s.copy(phase = Phase.Timing(side = 1, startedAt = at))
+            p.autoStart && s.current?.kind == WorkKind.INTERVAL -> s.copy(phase = Phase.Timing(side = 0, startedAt = at))
+            else -> s.copy(phase = Phase.Ready)
+        }
+
+    /**
+     * Moves time forward: a rest that has run out ends, and a hold or block that has reached its target
+     * is logged. Catches up through several steps after the app was in the background.
+     */
+    fun tick(s: PlayerState, now: Long): PlayerState {
+        var st = s
+        repeat(256) {
+            val next = step(st, now)
+            if (next == st) return st
+            st = next
+        }
+        return st
+    }
+
+    private fun step(s: PlayerState, now: Long): PlayerState {
+        return when (val p = s.phase) {
+            is Phase.Resting -> if (now >= p.endsAt) endRest(s, p, p.endsAt) else s
+            is Phase.Timing -> {
+                val e = s.current ?: return s
+                val start = p.startedAt ?: return s
+                val target = (e.holdSec ?: 30) * 1000L
+                val doneAt = start + (target - p.bankedMs)
+                if (now >= doneAt) completeSide(s, e, p.side, (target / 1000).toInt(), doneAt) else s
+            }
+            else -> s
+        }
+    }
+
+    // ---- the queue ----
+
+    /** Leaves the current move (logged sets stay) and goes to the next open one. */
+    fun skipExercise(s: PlayerState, now: Long): PlayerState {
+        val e = s.current ?: return s
+        val marked = s.copy(entries = s.entries.map { if (it.key == e.key) it.copy(skipped = true) else it }, firstSideSec = null)
+        val next = nextOpen(marked, marked.cursor)
+        return if (next == null) marked.copy(phase = Phase.Done, endedAt = now) else marked.copy(cursor = next, phase = Phase.Ready)
+    }
+
+    /** Goes to entry [index] (a skipped one is taken up again). Any rest or timer stops. */
+    fun jumpTo(s: PlayerState, index: Int): PlayerState {
+        if (index !in s.entries.indices) return s
+        val entries = s.entries.mapIndexed { i, e -> if (i == index) e.copy(skipped = false) else e }
+        return s.copy(entries = entries, cursor = index, phase = Phase.Ready, firstSideSec = null, endedAt = null)
+    }
+
+    /** Moves an entry; the current one stays current. */
+    fun move(s: PlayerState, from: Int, to: Int): PlayerState {
+        if (from !in s.entries.indices || to !in s.entries.indices || from == to) return s
+        val currentKey = s.current?.key
+        val list = s.entries.toMutableList()
+        val item = list.removeAt(from)
+        list.add(to, item)
+        return s.copy(entries = list, cursor = list.indexOfFirst { it.key == currentKey }.coerceAtLeast(0))
+    }
+
+    /** One more set of entry [key] (the current one by default). */
+    fun addSet(s: PlayerState, key: Int? = s.current?.key): PlayerState {
+        val k = key ?: return s
+        val entries = s.entries.map { if (it.key == k) it.copy(sets = it.sets + 1, skipped = false) else it }
+        val idx = entries.indexOfFirst { it.key == k }
+        val reopened = s.phase is Phase.Done && idx >= 0
+        return s.copy(
+            entries = entries,
+            cursor = if (reopened) idx else s.cursor,
+            phase = if (reopened) Phase.Ready else s.phase,
+            endedAt = if (reopened) null else s.endedAt,
+        )
+    }
+
+    // ---- editing logged sets ----
+
+    fun editSet(s: PlayerState, id: Long, weightKg: Double?, reps: Int?, holdSec: Int?, durationSec: Int?): PlayerState =
+        s.copy(sets = s.sets.map { if (it.id == id) it.copy(weightKg = weightKg, reps = reps, holdSec = holdSec, durationSec = durationSec) else it })
+
+    /** Deletes a set; later sets of the same move close the gap. */
+    fun deleteSet(s: PlayerState, id: Long): PlayerState {
+        val gone = s.sets.firstOrNull { it.id == id } ?: return s
+        val rest = s.sets.filter { it.id != id }.map {
+            if (it.entryKey == gone.entryKey && it.setIndex > gone.setIndex) it.copy(setIndex = it.setIndex - 1) else it
+        }
+        return reopenIfNeeded(s.copy(sets = rest), gone.entryKey)
+    }
+
+    /** Puts a deleted set back (undo), in its old place. */
+    fun restoreSet(s: PlayerState, set: DraftSet): PlayerState {
+        if (s.sets.any { it.id == set.id }) return s
+        val shifted = s.sets.map {
+            if (it.entryKey == set.entryKey && it.setIndex >= set.setIndex) it.copy(setIndex = it.setIndex + 1) else it
+        }
+        val restored = s.copy(sets = shifted + set)
+        // A restored set may complete the current move again; move on only if the user is not mid-timer.
+        val e = restored.entries.firstOrNull { it.key == set.entryKey } ?: return restored
+        if (restored.current?.key == e.key && restored.isComplete(e) && restored.phase == Phase.Ready) {
+            val next = nextOpen(restored, restored.cursor)
+            return if (next == null) restored else restored.copy(cursor = next)
+        }
+        return restored
+    }
+
+    private fun reopenIfNeeded(s: PlayerState, key: Int): PlayerState {
+        if (s.phase !is Phase.Done) return s
+        val idx = s.entries.indexOfFirst { it.key == key && s.isOpen(it) }
+        return if (idx >= 0) s.copy(cursor = idx, phase = Phase.Ready, endedAt = null) else s
+    }
+
+    /** Ends the session now, whatever is left. */
+    fun finish(s: PlayerState, now: Long): PlayerState =
+        if (s.phase is Phase.Done && s.endedAt != null) s else s.copy(phase = Phase.Done, endedAt = now, firstSideSec = null)
+
+    /** Back to the player from the finish summary (Done that was chosen, not reached). */
+    fun resume(s: PlayerState): PlayerState {
+        if (s.phase !is Phase.Done) return s
+        val idx = if (s.current?.let { s.isOpen(it) } == true) s.cursor else s.entries.indexOfFirst { s.isOpen(it) }
+        return if (idx < 0) s else s.copy(cursor = idx, phase = Phase.Ready, endedAt = null)
+    }
+
+    /** The session to save: sets ordered by the final queue, empty moves dropped. */
+    fun toSession(s: PlayerState, uid: String, feel: Int? = null, now: Long): LogSession {
+        val order = s.entries.map { it.key }.filter { k -> s.sets.any { it.entryKey == k } }
+        val sets = order.flatMapIndexed { o, k ->
+            s.setsOf(k).map { d ->
+                LogSet(
+                    exerciseId = d.exerciseId, order = o, setIndex = d.setIndex, weightKg = d.weightKg, reps = d.reps,
+                    holdSec = d.holdSec, durationSec = d.durationSec, completedAt = d.completedAt, source = d.source,
+                )
+            }
+        }
+        return LogSession(
+            uid = uid, startedAt = s.startedAt, endedAt = s.endedAt ?: now,
+            planId = s.source.planId, planDay = s.source.planDay, title = s.source.title, feel = feel, sets = sets,
+        )
+    }
+}
+
+/** Builds the player's queue from plan items and the user's history. */
+object PlayerEntries {
+    private val loaded = setOf(Equipment.BARBELL, Equipment.DUMBBELL, Equipment.KETTLEBELL, Equipment.CABLE, Equipment.MACHINE)
+
+    fun kindOf(item: ProgramItem, e: Exercise): WorkKind = when {
+        item.reps != null -> WorkKind.STRENGTH
+        item.holdSec != null && (e.discipline == Discipline.CARDIO || e.measure == Measure.REPS) -> WorkKind.INTERVAL
+        item.holdSec != null -> WorkKind.HOLD
+        else -> WorkKind.STRENGTH
+    }
+
+    fun isWeighted(e: Exercise): Boolean = e.equipment.any { it in loaded }
+
+    /** A first load for a weighted move with no history: an empty Olympic bar, else a light dumbbell. */
+    fun firstWeightKg(e: Exercise, unit: WeightUnit, increment: Double): Double {
+        val v = when {
+            Equipment.BARBELL in e.equipment -> if (unit == WeightUnit.KG) 20.0 else 45.0
+            else -> if (unit == WeightUnit.KG) 10.0 else 20.0
+        }
+        return Units.toKg(Plates.round(v, increment.takeIf { it > 0 } ?: unit.progressionStep), unit)
+    }
+
+    /** What a single move gets when it isn't from a plan: 3 × 8–12, or its own hold. */
+    fun defaultItem(e: Exercise, defaultRestSec: Int): ProgramItem = when {
+        e.measure == Measure.REPS -> ProgramItem(e.id, sets = 3, reps = "8-12", restSec = defaultRestSec)
+        e.discipline == Discipline.CARDIO -> ProgramItem(e.id, sets = 1, holdSec = e.defaultHoldSec ?: 300, perSide = e.sides, restSec = 0)
+        e.discipline == Discipline.STRENGTH -> ProgramItem(e.id, sets = 3, holdSec = e.defaultHoldSec ?: 30, perSide = e.sides, restSec = 45)
+        else -> ProgramItem(e.id, sets = 1, holdSec = e.defaultHoldSec ?: 30, perSide = e.sides, restSec = 0)
+    }
+
+    /**
+     * Entries for [items]. [lastSets] gives the sets of each move from its last session (for the next
+     * load by double progression and the starting reps); weights come out in kg, on the user's
+     * [increment] in [unit].
+     */
+    fun build(
+        items: List<Pair<ProgramItem, Exercise>>,
+        lastSets: (String) -> List<SetResult>,
+        unit: WeightUnit,
+        increment: Double,
+    ): List<PlayerEntry> = items.mapIndexed { i, (item, e) ->
+        val kind = kindOf(item, e)
+        val weighted = kind == WorkKind.STRENGTH && isWeighted(e)
+        val last = lastSets(e.id)
+        val range = item.repRange
+        var startWeight: Double? = null
+        var startReps: Int? = range?.min
+        var hold = item.holdSec
+        if (kind == WorkKind.STRENGTH && range != null) {
+            if (last.isNotEmpty()) {
+                val sug = Progression.forItem(item, last, unit, increment)
+                startWeight = if (weighted) sug.weightKg ?: last.mapNotNull { it.weightKg }.maxOrNull() else null
+                startReps = when (sug.kind) {
+                    ProgressionKind.ADD_WEIGHT -> range.min
+                    ProgressionKind.ADD_REPS -> sug.reps?.min ?: range.min
+                    else -> ((last.first().reps ?: range.min) + 1).coerceIn(range.min, range.max)
+                }
+            }
+            if (weighted && startWeight == null) startWeight = firstWeightKg(e, unit, increment)
+        } else if (kind == WorkKind.HOLD && item.holdSec != null && last.isNotEmpty()) {
+            hold = Progression.forItem(item, last, unit, increment).holdSec ?: item.holdSec
+        }
+        PlayerEntry(
+            key = i + 1,
+            exerciseId = e.id,
+            kind = kind,
+            sets = item.sets.coerceAtLeast(1),
+            repsMin = range?.min,
+            repsMax = range?.max,
+            holdSec = hold,
+            perSide = item.perSide || e.sides,
+            restSec = item.restSec.coerceAtLeast(0),
+            weighted = weighted,
+            startWeightKg = startWeight,
+            startReps = startReps,
+        )
+    }
+}

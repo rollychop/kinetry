@@ -47,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.pluralStringResource
@@ -79,6 +80,7 @@ import app.klabs.kinetry.ui.dayLabel
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AngleArc
 import app.klabs.kinetry.ui.kit.KtIconButton
+import app.klabs.kinetry.ui.kit.KtIcons
 import app.klabs.kinetry.ui.kit.largeText
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
@@ -146,9 +148,13 @@ fun PlansScreen(
     active: ActivePlan?,
     today: LocalDate,
     onOpen: (Program) -> Unit,
+    custom: List<Program> = emptyList(),
+    onBuild: () -> Unit = {},
+    /** Sessions logged against the active plan since it started. */
+    doneInPlan: Int = 0,
 ) {
     val margin = screenMargin()
-    val activeProgram = active?.let { repo.program(it.programId) }
+    val activeProgram = active?.let { a -> repo.program(a.programId) ?: custom.firstOrNull { it.id == a.programId } }
     KtScreen(navBarInset = false) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -163,16 +169,33 @@ fun PlansScreen(
             }
             if (activeProgram != null && active != null) {
                 item { SectionHeader(stringResource(R.string.plans_active)) }
-                item { ActivePlanCard(repo, activeProgram, active, today) { onOpen(activeProgram) } }
+                item { ActivePlanCard(repo, activeProgram, active, today, doneInPlan) { onOpen(activeProgram) } }
                 item { Spacer(Modifier.height(12.dp)) }
             } else {
                 item {
                     Text(stringResource(R.string.plans_none_yet), style = Kt.type.body, color = Kt.colors.inkMuted, modifier = Modifier.padding(bottom = 8.dp))
                 }
             }
+            item { SectionHeader(stringResource(R.string.plans_yours), trailing = custom.size.takeIf { it > 0 }?.toString()) }
+            items(custom, key = { it.id }) { p -> PlanCard(repo, p, active = p.id == active?.programId) { onOpen(p) } }
+            item { BuildCard(empty = custom.isEmpty(), onBuild) }
+            item { Spacer(Modifier.height(12.dp)) }
             item { SectionHeader(stringResource(R.string.plans_all)) }
             items(repo.programs, key = { it.id }) { p -> PlanCard(repo, p, active = p.id == active?.programId) { onOpen(p) } }
         }
+    }
+}
+
+/** Build your own: a quiet card with one outlined action (the accent stays on plans themselves). */
+@Composable
+private fun BuildCard(empty: Boolean, onBuild: () -> Unit) {
+    val c = Kt.colors
+    Column(
+        Modifier.fillMaxWidth().clip(KtShape.card).border(1.dp, c.outline, KtShape.card).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (empty) Text(stringResource(R.string.plans_build_body), style = Kt.type.bodyS, color = c.inkMuted)
+        KtButton(stringResource(R.string.plans_build), onBuild, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, icon = androidx.compose.material.icons.Icons.Filled.Add)
     }
 }
 
@@ -189,7 +212,7 @@ private fun PlanCard(repo: ContentRepository, p: Program, active: Boolean, onCli
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     p.disciplines.forEach { DisciplineTag(it) }
                 }
-                Text(p.summary, style = Kt.type.bodyS, color = c.inkMuted, maxLines = if (big) 6 else 3, overflow = TextOverflow.Ellipsis)
+                if (p.summary.isNotBlank()) Text(p.summary, style = Kt.type.bodyS, color = c.inkMuted, maxLines = if (big) 6 else 3, overflow = TextOverflow.Ellipsis)
             }
         }
         if (big) {
@@ -207,7 +230,7 @@ private fun PlanCard(repo: ContentRepository, p: Program, active: Boolean, onCli
 }
 
 @Composable
-private fun ActivePlanCard(repo: ContentRepository, p: Program, active: ActivePlan, today: LocalDate, onClick: () -> Unit) {
+private fun ActivePlanCard(repo: ContentRepository, p: Program, active: ActivePlan, today: LocalDate, done: Int, onClick: () -> Unit) {
     val c = Kt.colors
     val schedule = remember(active) { PlanSchedule(p, active.start, TrainingDays(active.daysMask)) }
     val week = schedule.weekOf(today).coerceIn(1, p.weeks)
@@ -216,7 +239,7 @@ private fun ActivePlanCard(repo: ContentRepository, p: Program, active: ActivePl
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             AngleArc((week - 1).toFloat() / p.weeks, Modifier.size(72.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AnnotationText(stringResource(R.string.plan_week_of, week, p.weeks))
+                AnnotationText(stringResource(R.string.plan_week_of, week, p.weeks) + ANNOTATION_SEP + stringResource(R.string.plan_sessions_done, done, schedule.totalSessions))
                 Text(p.name, style = Kt.type.title, color = c.ink)
                 if (next != null) {
                     val info = SessionInfo.of(repo, p, next.dayIndex)
@@ -253,6 +276,11 @@ fun PlanDetailScreen(
     onStop: () -> Unit,
     onOpenSession: (Int) -> Unit,
     startSheetOpen: Boolean = false,
+    /** For a custom plan: edit and delete sit in the overflow menu. */
+    onEdit: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null,
+    /** Sessions logged against this plan since it started (when active). */
+    doneInPlan: Int = 0,
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -266,7 +294,7 @@ fun PlanDetailScreen(
     KtScreen(
         topBar = {
             KtTopBar(onBack = onBack, annotation = stringResource(R.string.plan_detail_label)) {
-                if (isActive) KtIconButton(Icons.Filled.MoreVert, stringResource(R.string.plan_more), { menu = true })
+                if (isActive || onEdit != null) KtIconButton(Icons.Filled.MoreVert, stringResource(R.string.plan_more), { menu = true })
             }
         },
         bottomBar = {
@@ -293,7 +321,7 @@ fun PlanDetailScreen(
                     Text(program.name, style = Kt.type.displayS, color = c.ink, modifier = Modifier.semantics { heading() })
                     AnnotationText(planMeta(program))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) { program.disciplines.forEach { DisciplineTag(it) } }
-                    Text(program.summary, style = Kt.type.body, color = c.ink)
+                    if (program.summary.isNotBlank()) Text(program.summary, style = Kt.type.body, color = c.ink)
                 }
             }
             if (isActive) {
@@ -306,14 +334,18 @@ fun PlanDetailScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             AnnotationText(stringResource(R.string.plan_week_of, currentWeek, program.weeks))
                             Text(stringResource(R.string.plan_active_since, shortDate(active!!.start)), style = Kt.type.bodyS, color = c.inkMuted)
+                            val total = PlanSchedule(program, active.start, TrainingDays(active.daysMask)).totalSessions
+                            AnnotationText(stringResource(R.string.plan_sessions_done, doneInPlan, total))
                         }
                     }
                 }
             }
-            item {
-                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SectionHeader(stringResource(R.string.plan_progression))
-                    Text(program.progression, style = Kt.type.bodyS, color = c.inkMuted)
+            if (program.progression.isNotBlank()) {
+                item {
+                    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SectionHeader(stringResource(R.string.plan_progression))
+                        Text(program.progression, style = Kt.type.bodyS, color = c.inkMuted)
+                    }
                 }
             }
             item { SectionHeader(stringResource(R.string.plan_weeks_header), Modifier.padding(top = 8.dp)) }
@@ -326,7 +358,13 @@ fun PlanDetailScreen(
         }
     }
     if (menu) {
-        StopPlanSheet(program, onStop = { menu = false; onStop() }, onDismiss = { menu = false })
+        PlanMenuSheet(
+            program,
+            onStop = if (isActive) ({ menu = false; onStop() }) else null,
+            onEdit = onEdit?.let { e -> { menu = false; e() } },
+            onDelete = onDelete?.let { d -> { menu = false; d() } },
+            onDismiss = { menu = false },
+        )
     }
     if (sheet) {
         StartPlanSheet(
@@ -427,12 +465,44 @@ private fun SessionRow(number: Int, info: SessionInfo, onClick: () -> Unit) {
     }
 }
 
+/**
+ * The plan's overflow: edit (custom plans), stop (the active plan) and delete (custom plans, asked
+ * once more). Stopping asks once, with a calm way out.
+ */
+@Composable
+private fun PlanMenuSheet(program: Program, onStop: (() -> Unit)?, onEdit: (() -> Unit)?, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
+    var confirmDelete by remember { mutableStateOf(false) }
+    if (onStop == null || confirmDelete) {
+        KtSheet(onDismiss) {
+            if (confirmDelete && onDelete != null) {
+                SheetTitle(stringResource(R.string.builder_delete_title, program.name), stringResource(R.string.builder_delete_body))
+                app.klabs.kinetry.ui.player.DangerButton(stringResource(R.string.builder_delete), onDelete)
+                Spacer(Modifier.height(8.dp))
+                KtButton(stringResource(R.string.finish_keep), onDismiss, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
+            } else {
+                SheetTitle(program.name)
+                if (onEdit != null) KtButton(stringResource(R.string.builder_edit_plan), onEdit, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
+                if (onDelete != null) {
+                    Spacer(Modifier.height(8.dp))
+                    KtButton(stringResource(R.string.builder_delete), { confirmDelete = true }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
+                }
+            }
+        }
+        return
+    }
+    StopPlanSheet(program, onStop, onEdit, onDismiss)
+}
+
 /** Stopping a plan sits behind the overflow menu and asks once, with a calm way out. */
 @Composable
-private fun StopPlanSheet(program: Program, onStop: () -> Unit, onDismiss: () -> Unit) {
+private fun StopPlanSheet(program: Program, onStop: () -> Unit, onEdit: (() -> Unit)?, onDismiss: () -> Unit) {
     val c = Kt.colors
     KtSheet(onDismiss) {
         SheetTitle(stringResource(R.string.plan_stop_title, program.name), subtitle = stringResource(R.string.plan_stop_body))
+        if (onEdit != null) {
+            KtButton(stringResource(R.string.builder_edit_plan), onEdit, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
+            Spacer(Modifier.height(8.dp))
+        }
         Row(
             Modifier
                 .fillMaxWidth()
@@ -551,6 +621,7 @@ fun SessionScreen(
     info: SessionInfo,
     onBack: () -> Unit,
     onOpenExercise: (Exercise) -> Unit,
+    onStart: (() -> Unit)? = null,
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -561,7 +632,11 @@ fun SessionScreen(
                 Column(Modifier.fillMaxWidth().background(c.bg)) {
                     Hairline()
                     Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp)) {
-                        KtButton(stringResource(R.string.session_begin, first.name), { onOpenExercise(first) }, Modifier.fillMaxWidth(), tall = true)
+                        if (onStart != null) {
+                            KtButton(stringResource(R.string.session_start), onStart, Modifier.fillMaxWidth(), icon = KtIcons.Play, tall = true)
+                        } else {
+                            KtButton(stringResource(R.string.session_begin, first.name), { onOpenExercise(first) }, Modifier.fillMaxWidth(), tall = true)
+                        }
                     }
                 }
             }
@@ -580,7 +655,7 @@ fun SessionScreen(
                         AnnotationText(pluralStringResource(R.plurals.exercise_count, info.lines.size, info.lines.size), Modifier.padding(bottom = 6.dp))
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) { info.disciplines.forEach { DisciplineTag(it) } }
-                    Text(stringResource(R.string.session_how_to), style = Kt.type.bodyS, color = c.inkMuted)
+                    Text(stringResource(if (onStart != null) R.string.session_how_to_log else R.string.session_how_to), style = Kt.type.bodyS, color = c.inkMuted)
                 }
             }
             item { SectionHeader(stringResource(R.string.session_order)) }

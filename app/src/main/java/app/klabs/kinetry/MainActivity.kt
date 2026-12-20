@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 when {
                     s == null || r == null -> Box(Modifier.fillMaxSize().background(Kt.colors.bg))
                     !s.onboarded -> FirstRunScreen(s, onFinish = { done -> vm.updateSettings { done } })
-                    else -> KinetryApp(r, s, library, vm::setLibrary, vm::updateSettings)
+                    else -> KinetryApp(r, s, library, vm::setLibrary, vm::updateSettings, training = vm.training)
                 }
             }
         }

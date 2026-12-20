@@ -1,0 +1,786 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
+package app.klabs.kinetry.ui.player
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import app.klabs.kinetry.R
+import app.klabs.kinetry.core.content.ContentRepository
+import app.klabs.kinetry.core.content.Discipline
+import app.klabs.kinetry.core.content.Exercise
+import app.klabs.kinetry.core.log.DraftSet
+import app.klabs.kinetry.core.log.LogSet
+import app.klabs.kinetry.core.log.Phase
+import app.klabs.kinetry.core.log.Player
+import app.klabs.kinetry.core.log.PlayerEntry
+import app.klabs.kinetry.core.log.PlayerState
+import app.klabs.kinetry.core.log.SessionSummary
+import app.klabs.kinetry.core.log.WorkKind
+import app.klabs.kinetry.core.training.Units
+import app.klabs.kinetry.core.training.WeightUnit
+import app.klabs.kinetry.data.AppSettings
+import app.klabs.kinetry.ui.glyph.GlyphMotion
+import app.klabs.kinetry.ui.glyph.PoseGlyph
+import app.klabs.kinetry.ui.glyph.glyphDescription
+import app.klabs.kinetry.ui.glyph.rememberGlyph
+import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
+import app.klabs.kinetry.ui.kit.AnnotationText
+import app.klabs.kinetry.ui.kit.DragHandle
+import app.klabs.kinetry.ui.kit.Hairline
+import app.klabs.kinetry.ui.kit.KtButton
+import app.klabs.kinetry.ui.kit.KtButtonStyle
+import app.klabs.kinetry.ui.kit.KtIconButton
+import app.klabs.kinetry.ui.kit.KtIcons
+import app.klabs.kinetry.ui.kit.KtScreen
+import app.klabs.kinetry.ui.kit.KtSheet
+import app.klabs.kinetry.ui.kit.KtToastHost
+import app.klabs.kinetry.ui.kit.PillStepper
+import app.klabs.kinetry.ui.kit.ReorderList
+import app.klabs.kinetry.ui.kit.SectionHeader
+import app.klabs.kinetry.ui.kit.SheetTitle
+import app.klabs.kinetry.ui.kit.ToastState
+import app.klabs.kinetry.ui.kit.WeightRuler
+import app.klabs.kinetry.ui.kit.drawPatternRect
+import app.klabs.kinetry.ui.kit.focusRing
+import app.klabs.kinetry.ui.kit.largeText
+import app.klabs.kinetry.ui.kit.rememberToast
+import app.klabs.kinetry.ui.kit.screenMargin
+import app.klabs.kinetry.ui.rememberHaptics
+import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.KtMotion
+import app.klabs.kinetry.ui.theme.KtShape
+import app.klabs.kinetry.ui.unitLabel
+import app.klabs.kinetry.ui.weightNumber
+import app.klabs.kinetry.ui.weightText
+
+/** Everything the player needs that isn't its own state. */
+class PlayerEnv(
+    val content: ContentRepository,
+    val settings: AppSettings,
+    /** The previous session's sets of a move, for PREV. */
+    val previous: (String) -> List<LogSet> = { emptyList() },
+)
+
+private fun PlayerEnv.exercise(e: PlayerEntry): Exercise? = content.exercise(e.exerciseId)
+
+private fun PlayerEnv.discipline(e: PlayerEntry): Discipline = exercise(e)?.discipline ?: Discipline.STRENGTH
+
+/**
+ * The workout player (B8): the set ruler across the top, the move and its inputs, the set table, and
+ * the 64dp Log set in the thumb zone; after a set the bottom becomes the rest card. Holds show a big
+ * figure with the breathing guide; intervals a block bar. Finish opens the summary sheet.
+ */
+@Composable
+fun PlayerScreen(
+    state: PlayerState,
+    now: Long,
+    env: PlayerEnv,
+    actions: PlayerActions,
+    summary: SessionSummary?,
+    onSave: (Int?) -> Unit,
+    onDiscard: () -> Unit,
+    onCamera: () -> Unit,
+    toast: ToastState = rememberToast(),
+    askNotifications: Boolean = false,
+    onNotifications: (allow: Boolean) -> Unit = {},
+    queueOpen: Boolean = false,
+    editSetId: Long? = null,
+) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    val haptics = rememberHaptics(env.settings.haptics)
+    val entry = state.current
+    var queue by rememberSaveable { mutableStateOf(queueOpen) }
+    var editing by rememberSaveable { mutableStateOf(editSetId) }
+    // The summary can be put aside (Back) when every set is done; Finish brings it back.
+    var summaryHidden by rememberSaveable { mutableStateOf(false) }
+    val finished = state.phase is Phase.Done
+    LaunchedEffect(finished) { if (!finished) summaryHidden = false }
+    val deletedLabel = stringResource(R.string.common_undo)
+
+    // B8: keep the screen on while the player is open.
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
+
+    // Haptics (B7): confirm on each logged set and when a rest ends, ticks at 3, 2, 1.
+    var lastSets by remember { mutableIntStateOf(state.sets.size) }
+    LaunchedEffect(state.sets.size) {
+        if (state.sets.size > lastSets) haptics.confirm()
+        lastSets = state.sets.size
+    }
+    val restLeft = Player.restRemaining(state, now)
+    val restSec = ((restLeft + 999) / 1000).toInt()
+    var wasResting by remember { mutableStateOf(state.phase is Phase.Resting) }
+    LaunchedEffect(restSec, state.phase is Phase.Resting) {
+        val resting = state.phase is Phase.Resting
+        if (resting && restSec in 1..3) haptics.tick()
+        if (wasResting && !resting) haptics.confirm()
+        wasResting = resting
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        KtScreen(
+            topBar = {
+                PlayerTopBar(state, now, env, onClose = { actions.finish() }, onQueue = { queue = true })
+            },
+            bottomBar = {
+                Column(Modifier.fillMaxWidth().background(c.bg)) {
+                    if (askNotifications && state.phase is Phase.Resting) NotificationAsk(onNotifications)
+                    Hairline()
+                    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 10.dp)) {
+                        BottomPanel(state, now, env, actions, onSummary = { summaryHidden = false; actions.finish() })
+                    }
+                }
+            },
+        ) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = margin)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                if (entry != null) {
+                    ExerciseHeader(state, entry, env, onCamera)
+                    when (entry.kind) {
+                        WorkKind.STRENGTH -> StrengthBody(state, entry, env, actions, onEdit = { editing = it })
+                        WorkKind.HOLD -> HoldBody(state, entry, now, env)
+                        WorkKind.INTERVAL -> IntervalBody(state, entry, now, env)
+                    }
+                }
+            }
+        }
+        KtToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp))
+    }
+
+    if (queue) QueueSheet(state, env, actions, onDismiss = { queue = false })
+    val editSet = editing?.let { id -> state.sets.firstOrNull { it.id == id } }
+    if (editSet != null) {
+        val setNo = editSet.setIndex + 1
+        val deletedText = stringResource(R.string.toast_set_deleted, setNo)
+        val entryOf = state.entries.firstOrNull { it.key == editSet.entryKey }
+        SetEditSheet(
+            title = stringResource(R.string.player_edit_set, setNo),
+            annotation = entryOf?.let { env.exercise(it)?.name }.orEmpty(),
+            weightKg = editSet.weightKg, reps = editSet.reps ?: if (entryOf?.kind == WorkKind.STRENGTH) 0 else null,
+            seconds = editSet.holdSec ?: editSet.durationSec,
+            settings = env.settings,
+            onSave = { w, r, sec ->
+                val timed = editSet.durationSec != null
+                actions.editSet(editSet.id, w, r, if (timed) null else sec, if (timed) sec else null)
+                editing = null
+            },
+            onDelete = {
+                editing = null
+                val gone = actions.deleteSet(editSet.id)
+                if (gone != null) toast.show(deletedText, deletedLabel) { actions.restoreSet(gone) }
+            },
+            onDismiss = { editing = null },
+        )
+    }
+    if (finished && summary != null && !summaryHidden) {
+        FinishSheet(
+            state, summary, env,
+            onSave = onSave,
+            onBack = { summaryHidden = true; actions.resume() },
+            onDiscard = onDiscard,
+        )
+    }
+}
+
+@Composable
+private fun PlayerTopBar(state: PlayerState, now: Long, env: PlayerEnv, onClose: () -> Unit, onQueue: () -> Unit) {
+    val elapsed = elapsedClock(now - state.startedAt)
+    val done = state.sets.size
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            KtIconButton(Icons.Filled.Close, stringResource(R.string.player_close), onClose)
+            Spacer(Modifier.weight(1f))
+            val elapsedA11y = stringResource(R.string.player_elapsed, elapsed)
+            AnnotationText(elapsed, Modifier.clearAndSetSemantics { contentDescription = elapsedA11y }, color = Kt.colors.ink)
+            Spacer(Modifier.weight(1f))
+            KtIconButton(Icons.AutoMirrored.Filled.List, stringResource(R.string.player_queue), onQueue)
+        }
+        SessionTicks(
+            state, { env.discipline(it) },
+            stringResource(R.string.a11y_session_ticks, done, state.totalSets),
+            Modifier.padding(horizontal = screenMargin()),
+        )
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun ExerciseHeader(state: PlayerState, e: PlayerEntry, env: PlayerEnv, onCamera: () -> Unit) {
+    val c = Kt.colors
+    val ex = env.exercise(e) ?: return
+    val position = state.entries.indexOfFirst { it.key == e.key } + 1
+    val setNo = (state.setIndex + 1).coerceAtMost(maxOf(e.sets, state.setIndex + 1))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (e.kind == WorkKind.STRENGTH) {
+            PoseGlyph(rememberGlyph(ex), Modifier.size(56.dp), discipline = ex.discipline, motion = GlyphMotion.Still(1), stroke = 2.5.dp, padding = 6.dp)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val parts = buildList {
+                add(stringResource(R.string.player_exercise_of, position, state.entries.size))
+                add(stringResource(R.string.player_set_of, setNo, maxOf(e.sets, setNo)))
+                if (e.perSide) add(stringResource(R.string.detail_each_side))
+            }
+            AnnotationText(parts.joinToString(ANNOTATION_SEP))
+            Text(ex.name, style = Kt.type.title, color = c.ink, modifier = Modifier.semantics { heading() })
+        }
+        KtIconButton(KtIcons.Camera, stringResource(R.string.player_camera), onCamera)
+    }
+}
+
+// ---------------------------------------------------------------- strength
+
+@Composable
+private fun StrengthBody(state: PlayerState, e: PlayerEntry, env: PlayerEnv, actions: PlayerActions, onEdit: (Long) -> Unit) {
+    val c = Kt.colors
+    val unit = env.settings.unit
+    val input = state.input(e)
+    val reps = input.reps ?: e.repsMin ?: 8
+    val resting = state.phase is Phase.Resting
+    // The current set as one number line: "60 kg × 8", or "8 reps" with no load.
+    val repsSpoken = pluralStringResource(R.plurals.player_reps_count, reps, reps)
+    val line = if (e.weighted && input.weightKg != null) {
+        stringResource(R.string.player_weight_reps, weightNumber(input.weightKg!!, unit), unitLabel(unit), reps)
+    } else repsSpoken
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        RepNumeral(line, state.sets.size)
+        FlashRule(state.sets.size, Modifier.fillMaxWidth().padding(top = 6.dp))
+        e.repRange?.let { r ->
+            AnnotationText(stringResource(R.string.player_target, r.toString()), Modifier.padding(top = 6.dp))
+        }
+    }
+    if (!resting) {
+        if (e.weighted) {
+            val shown = input.weightKg?.let { Units.fromKg(it, unit) } ?: 0.0
+            val name = stringResource(R.string.player_weight)
+            WeightRuler(
+                value = shown,
+                increment = env.settings.plateIncrement,
+                onChange = { v -> actions.setWeight(Units.toKg(v, unit)) },
+                readout = weightText(input.weightKg ?: 0.0, unit),
+                description = name,
+                stepLabel = name.lowercase(),
+            )
+        } else {
+            AnnotationText(stringResource(R.string.player_bodyweight), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        }
+        PillStepper(
+            value = reps, onChange = actions::setReps, range = 0..200,
+            spoken = repsSpoken, name = stringResource(R.string.player_reps).lowercase(),
+            caption = stringResource(R.string.player_reps),
+        )
+    }
+    SetTable(state, e, env, onEdit)
+    KtButton(
+        stringResource(R.string.player_add_set), { actions.addSet() },
+        style = KtButtonStyle.Ghost, icon = Icons.Filled.Add,
+    )
+}
+
+/** The big weight × reps line: the old value slides up and out, the new one slides in (B7 rep bump). */
+@Composable
+private fun RepNumeral(text: String, bumpKey: Int) {
+    val c = Kt.colors
+    val reduce = Kt.reduceMotion
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(bumpKey) {
+        if (bumpKey == 0 || reduce) return@LaunchedEffect
+        scale.animateTo(1.12f, tween(90))
+        scale.animateTo(1f, KtMotion.spatialBouncy())
+    }
+    AnimatedContent(
+        text,
+        transitionSpec = {
+            if (reduce) fadeIn(tween(120)) togetherWith fadeOut(tween(120))
+            else (slideInVertically(tween(220, easing = KtMotion.emphasizedDecelerate)) { it / 2 } + fadeIn(tween(220))) togetherWith
+                (slideOutVertically(tween(160, easing = KtMotion.emphasizedAccelerate)) { -it / 2 } + fadeOut(tween(160)))
+        },
+        label = "set-line",
+    ) { t ->
+        Text(
+            t, style = Kt.type.numeralM, color = c.ink, textAlign = TextAlign.Center, maxLines = 2,
+            modifier = Modifier.scale(scale.value),
+        )
+    }
+}
+
+/** SET · PREV · KG · REPS · ✓ (B8). Done rows fill with the discipline container and a check. */
+@Composable
+private fun SetTable(state: PlayerState, e: PlayerEntry, env: PlayerEnv, onEdit: (Long) -> Unit) {
+    val c = Kt.colors
+    val unit = env.settings.unit
+    val prev = env.previous(e.exerciseId)
+    val logged = state.setsOf(e.key)
+    val rows = maxOf(e.sets, logged.size)
+    val discipline = env.discipline(e)
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
+            AnnotationText(stringResource(R.string.player_col_set), Modifier.width(44.dp))
+            AnnotationText(stringResource(R.string.player_col_prev), Modifier.weight(1.3f))
+            if (e.weighted) AnnotationText(unitLabel(unit), Modifier.weight(1f), textAlign = TextAlign.End)
+            AnnotationText(stringResource(R.string.player_col_reps), Modifier.weight(1f), textAlign = TextAlign.End)
+            Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) { AnnotationText("✓") }
+        }
+        Column(Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface)) {
+            for (i in 0 until rows) {
+                val set = logged.getOrNull(i)
+                val p = prev.getOrNull(i)
+                val prevText = p?.let { if (it.weightKg != null) "${weightNumber(it.weightKg!!, unit)}×${it.reps ?: 0}" else "${it.reps ?: "–"}" } ?: "–"
+                val isNext = set == null && i == logged.size && state.current?.key == e.key && state.phase !is Phase.Done
+                if (i > 0) Hairline()
+                SetRow(i, set, prevText, isNext, e.weighted, unit, discipline, onClick = set?.let { s -> { onEdit(s.id) } })
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetRow(
+    index: Int, set: DraftSet?, prev: String, isNext: Boolean, weighted: Boolean, unit: WeightUnit,
+    discipline: Discipline, onClick: (() -> Unit)?,
+) {
+    val c = Kt.colors
+    val dc = c.of(discipline)
+    val reduce = Kt.reduceMotion
+    val done = set != null
+    // B7 set logged: the fill sweeps in from the leading edge.
+    val sweep = remember { Animatable(if (done) 1f else 0f) }
+    LaunchedEffect(done) {
+        if (done && sweep.value < 1f) { if (reduce) sweep.snapTo(1f) else sweep.animateTo(1f, tween(280, easing = KtMotion.emphasizedDecelerate)) }
+        if (!done) sweep.snapTo(0f)
+    }
+    val corner = remember { Animatable(if (done) 12f else 4f) }
+    LaunchedEffect(done) { if (reduce) corner.snapTo(if (done) 12f else 4f) else corner.animateTo(if (done) 12f else 4f, KtMotion.spatialCalm()) }
+    val kg = set?.weightKg?.let { weightNumber(it, unit) } ?: "–"
+    val reps = set?.reps?.toString() ?: "–"
+    val spoken = when {
+        set != null && weighted && set.weightKg != null -> stringResource(R.string.a11y_set_done_weight, index + 1, weightText(set.weightKg!!, unit), set.reps ?: 0)
+        set != null -> stringResource(R.string.a11y_set_done, index + 1, set.reps ?: 0)
+        isNext -> stringResource(R.string.a11y_set_next, index + 1, prev)
+        else -> stringResource(R.string.a11y_set_todo, index + 1, prev)
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .drawBehind {
+                if (sweep.value > 0f) {
+                    val w = size.width * sweep.value
+                    val x = if (layoutDirection == LayoutDirection.Rtl) size.width - w else 0f
+                    drawRect(dc.container, Offset(x, 0f), Size(w, size.height))
+                }
+                if (isNext) {
+                    // The plumb line marks the set to do next.
+                    val sw = 3.dp.toPx()
+                    val x = if (layoutDirection == LayoutDirection.Rtl) size.width - 6.dp.toPx() else 6.dp.toPx()
+                    drawLine(c.ink, Offset(x, 10.dp.toPx()), Offset(x, size.height - 10.dp.toPx()), strokeWidth = sw, cap = StrokeCap.Round)
+                }
+            }
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.player_edit_set_action), role = Role.Button, onClick = onClick) else Modifier)
+            .clearAndSetSemantics { contentDescription = spoken }
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val ink = if (done) dc.onContainer else c.ink
+        Text("${index + 1}", style = Kt.type.titleS, color = ink, modifier = Modifier.width(44.dp))
+        Text(prev, style = Kt.type.bodyS, color = if (done) dc.onContainer else c.inkMuted, modifier = Modifier.weight(1.3f), maxLines = 1)
+        if (weighted) Text(kg, style = Kt.type.titleS, color = ink, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+        Text(reps, style = Kt.type.titleS, color = ink, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+        Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .size(28.dp)
+                    .clip(RoundedCornerShape(corner.value.dp))
+                    .then(if (done) Modifier.background(dc.line) else Modifier.border(1.5.dp, if (isNext) c.ink else c.outline, RoundedCornerShape(corner.value.dp))),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (done) Icon(Icons.Filled.Check, null, tint = dc.container, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- hold
+
+@Composable
+private fun HoldBody(state: PlayerState, e: PlayerEntry, now: Long, env: PlayerEnv) {
+    val c = Kt.colors
+    val ex = env.exercise(e) ?: return
+    val anim = rememberGlyph(ex)
+    val timing = state.phase as? Phase.Timing
+    val target = (e.holdSec ?: 30) * 1000L
+    val elapsed = Player.timerElapsed(state, now)
+    val left = (target - elapsed).coerceAtLeast(0)
+    val side = timing?.side ?: if (state.firstSideSec != null) 1 else 0
+    val running = timing?.startedAt != null
+    Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
+        PoseGlyph(
+            anim, Modifier.fillMaxSize(), discipline = ex.discipline,
+            motion = GlyphMotion.Still(-1), stroke = 5.dp, showAngle = true, padding = 24.dp,
+            contentDescription = glyphDescription(ex, anim),
+        )
+    }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val label = buildList {
+            add(stringResource(R.string.player_hold))
+            if (e.sides == 2) add(stringResource(R.string.player_side_of, side + 1, 2))
+        }.joinToString(ANNOTATION_SEP)
+        AnnotationText(label, color = c.ink)
+        // During the side switch the rest card counts down; the figure keeps the next side's full time.
+        TimerNumeral(if (state.phase is Phase.Resting) target else left, null, running)
+    }
+    BreathBlock()
+    val next = state.entries.drop(state.cursor + 1).firstOrNull { state.isOpen(it) }
+    if (next != null) {
+        val nx = env.exercise(next)
+        if (nx != null) NextPose(nx)
+    }
+}
+
+/** The breathing guide with its mono rhythm and the word for now (not announced: it would never stop). */
+@Composable
+private fun BreathBlock() {
+    val c = Kt.colors
+    Column(
+        Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        AnnotationText(stringResource(R.string.player_breath))
+        BreathGuide(Modifier.clearAndSetSemantics { })
+    }
+}
+
+/** A countdown in numeralL, mm:ss with tabular digits; the last 3 s bump (B7). */
+@Composable
+private fun TimerNumeral(ms: Long, caption: String?, running: Boolean) {
+    val c = Kt.colors
+    val reduce = Kt.reduceMotion
+    val sec = ((ms + 999) / 1000).toInt()
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(sec) {
+        if (!running || reduce || sec !in 1..3) return@LaunchedEffect
+        scale.snapTo(1.12f)
+        scale.animateTo(1f, KtMotion.spatialBouncy())
+    }
+    val spoken = stringResource(R.string.player_time_left, clock(ms))
+    if (caption != null) AnnotationText(caption, color = c.accentInk)
+    Text(
+        clock(ms), style = Kt.type.numeralL, color = c.ink, textAlign = TextAlign.Center,
+        modifier = Modifier.scale(scale.value).clearAndSetSemantics { contentDescription = spoken },
+    )
+}
+
+@Composable
+private fun NextPose(next: Exercise) {
+    val c = Kt.colors
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Row(
+            Modifier.clip(KtShape.control).background(c.surface).padding(8.dp).semantics(mergeDescendants = true) { },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(horizontalAlignment = Alignment.End) {
+                AnnotationText(stringResource(R.string.player_next_pose))
+                Text(next.name, style = Kt.type.titleS, color = c.ink, maxLines = 2)
+            }
+            PoseGlyph(rememberGlyph(next), Modifier.size(64.dp), discipline = next.discipline, motion = GlyphMotion.Still(1), stroke = 2.5.dp, padding = 6.dp)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- interval
+
+@Composable
+private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: Long, env: PlayerEnv) {
+    val c = Kt.colors
+    val ex = env.exercise(e) ?: return
+    val done = state.doneCount(e.key)
+    val resting = state.phase is Phase.Resting
+    val target = (e.holdSec ?: 30) * 1000L
+    val elapsed = Player.timerElapsed(state, now)
+    val rest = state.phase as? Phase.Resting
+    val progress = when {
+        resting && rest != null -> 1f - Player.restRemaining(state, now).toFloat() / (rest.endsAt - rest.startedAt).coerceAtLeast(1)
+        else -> (elapsed.toFloat() / target).coerceIn(0f, 1f)
+    }
+    val ms = if (resting) Player.restRemaining(state, now) else (target - elapsed).coerceAtLeast(0)
+    PoseGlyph(
+        rememberGlyph(ex), Modifier.fillMaxWidth().height(180.dp), discipline = ex.discipline,
+        motion = GlyphMotion.Still(1), stroke = 4.dp, padding = 18.dp, contentDescription = glyphDescription(ex, rememberGlyph(ex)),
+    )
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val round = (done + 1).coerceAtMost(e.sets)
+        val label = if (resting) stringResource(R.string.player_rest) + ANNOTATION_SEP + stringResource(R.string.player_round_next, round, e.sets)
+        else stringResource(R.string.player_work) + ANNOTATION_SEP + stringResource(R.string.player_round_of, round, e.sets)
+        AnnotationText(label, color = c.ink)
+        TimerNumeral(ms, null, state.phase is Phase.Resting || (state.phase as? Phase.Timing)?.startedAt != null)
+    }
+    BlockBar(
+        e, done, progress, resting, ex.discipline,
+        stringResource(R.string.a11y_blocks, done, e.sets),
+    )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        LegendSwatch(ex.discipline, stringResource(R.string.player_work), work = true)
+        LegendSwatch(ex.discipline, stringResource(R.string.player_rest), work = false)
+    }
+}
+
+@Composable
+private fun LegendSwatch(d: Discipline, label: String, work: Boolean) {
+    val c = Kt.colors
+    val dc = c.of(d)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.size(width = 20.dp, height = 12.dp)) {
+            if (work) drawPatternRect(d, dc.container, dc.line, Offset.Zero, size)
+            else drawRect(c.outline, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+        }
+        AnnotationText(label)
+    }
+}
+
+// ---------------------------------------------------------------- bottom panel and rest
+
+@Composable
+private fun BottomPanel(state: PlayerState, now: Long, env: PlayerEnv, actions: PlayerActions, onSummary: () -> Unit) {
+    val e = state.current
+    val phase = state.phase
+    when {
+        phase is Phase.Resting && !(e?.kind == WorkKind.INTERVAL && phase.autoStart) -> RestCard(state, now, env, actions)
+        phase is Phase.Resting -> RestControls(actions)
+        e == null || phase is Phase.Done -> KtButton(stringResource(R.string.player_finish), onSummary, Modifier.fillMaxWidth().heightIn(min = 64.dp), tall = true)
+        e.kind == WorkKind.STRENGTH -> KtButton(
+            stringResource(R.string.player_log_set), { actions.logSet() },
+            Modifier.fillMaxWidth().heightIn(min = 64.dp), tall = true,
+        )
+        phase is Phase.Timing && phase.startedAt != null -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            KtButton(stringResource(R.string.player_pause), { actions.pauseTimer() }, Modifier.weight(1f).heightIn(min = 64.dp), style = KtButtonStyle.Outlined, icon = KtIcons.Pause, tall = true)
+            KtButton(stringResource(R.string.player_done_early), { actions.logSet() }, Modifier.weight(1f).heightIn(min = 64.dp), style = KtButtonStyle.Outlined, icon = Icons.Filled.Check, tall = true)
+        }
+        phase is Phase.Timing -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            KtButton(stringResource(R.string.player_resume), { actions.startTimer() }, Modifier.weight(1f).heightIn(min = 64.dp), icon = KtIcons.Play, tall = true)
+            KtButton(stringResource(R.string.player_done_early), { actions.logSet() }, Modifier.weight(1f).heightIn(min = 64.dp), style = KtButtonStyle.Outlined, icon = Icons.Filled.Check, tall = true)
+        }
+        else -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            KtButton(stringResource(R.string.player_skip_move), { actions.skipExercise() }, style = KtButtonStyle.Ghost)
+            val label = if (e.kind == WorkKind.HOLD) stringResource(R.string.player_start_hold, clock((e.holdSec ?: 30) * 1000L))
+            else stringResource(R.string.player_start_round)
+            KtButton(label, { actions.startTimer() }, Modifier.weight(1f).heightIn(min = 64.dp), icon = KtIcons.Play, tall = true)
+        }
+    }
+}
+
+/** −15 s, +15 s and Skip, 48dp each (B8 rest state, B9.9). */
+@Composable
+private fun RestControls(actions: PlayerActions) {
+    val less = stringResource(R.string.player_rest_less_a11y)
+    val more = stringResource(R.string.player_rest_more_a11y)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        KtButton(stringResource(R.string.player_rest_less), { actions.adjustRest(-15) }, Modifier.weight(1f).semantics { contentDescription = less }, style = KtButtonStyle.Outlined)
+        KtButton(stringResource(R.string.player_rest_more), { actions.adjustRest(15) }, Modifier.weight(1f).semantics { contentDescription = more }, style = KtButtonStyle.Outlined)
+        KtButton(stringResource(R.string.player_rest_skip), { actions.skipRest() }, Modifier.weight(1f), style = KtButtonStyle.Outlined)
+    }
+}
+
+/**
+ * The rest card: a 240° angle arc depleting in real time, the countdown in numeralL, −15 s / +15 s /
+ * Skip, and what comes next. TalkBack hears the rest once when it starts, at 10 s left and at the end.
+ */
+@Composable
+private fun RestCard(state: PlayerState, now: Long, env: PlayerEnv, actions: PlayerActions) {
+    val c = Kt.colors
+    val rest = state.phase as Phase.Resting
+    val left = Player.restRemaining(state, now)
+    val total = (rest.endsAt - rest.startedAt).coerceAtLeast(1)
+    val sec = ((left + 999) / 1000).toInt()
+    val next = nextLine(state, env)
+    val big = largeText()
+    val announce = when {
+        rest.switchSide -> stringResource(R.string.player_switch_sides)
+        sec <= 10 -> stringResource(R.string.player_rest_ten)
+        else -> stringResource(R.string.player_rest_started, clock(total))
+    }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxWidth().height(if (big) 150.dp else 170.dp), contentAlignment = Alignment.Center) {
+            RestArc(left.toFloat() / total, Modifier.fillMaxSize())
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 8.dp)) {
+                AnnotationText(
+                    if (rest.switchSide) stringResource(R.string.player_switch_sides) else stringResource(R.string.player_rest),
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announce },
+                )
+                TimerNumeral(left, null, true)
+            }
+        }
+        if (next != null) {
+            Text(next, style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center)
+        }
+        RestControls(actions)
+    }
+}
+
+/** "Next: Set 3 · 60 kg × 8" or "Next: Bench press · set 1". */
+@Composable
+private fun nextLine(state: PlayerState, env: PlayerEnv): String? {
+    val e = state.current ?: return null
+    val ex = env.exercise(e) ?: return null
+    val n = state.setIndex + 1
+    val first = n == 1 && state.sets.isNotEmpty()
+    val amount = when (e.kind) {
+        WorkKind.STRENGTH -> {
+            val input = state.input(e)
+            val reps = input.reps ?: e.repsMin ?: 8
+            if (e.weighted && input.weightKg != null) stringResource(R.string.player_weight_reps, weightNumber(input.weightKg!!, env.settings.unit), unitLabel(env.settings.unit), reps)
+            else pluralStringResource(R.plurals.player_reps_count, reps, reps)
+        }
+        else -> clock((e.holdSec ?: 30) * 1000L)
+    }
+    return if (first) stringResource(R.string.player_next_move, ex.name, amount)
+    else stringResource(R.string.player_next_set, n, amount)
+}
+
+@Composable
+private fun NotificationAsk(onAnswer: (Boolean) -> Unit) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = margin, vertical = 8.dp)
+            .clip(KtShape.control)
+            .border(1.dp, c.outline, KtShape.control)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(R.string.player_notif_title), style = Kt.type.titleS, color = c.ink)
+        Text(stringResource(R.string.player_notif_body), style = Kt.type.bodyS, color = c.inkMuted)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KtButton(stringResource(R.string.player_notif_allow), { onAnswer(true) }, style = KtButtonStyle.Outlined)
+            KtButton(stringResource(R.string.player_notif_later), { onAnswer(false) }, style = KtButtonStyle.Ghost)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- sheets
+
+/** The session's moves: jump to one, drag (or Move up / Move down) to reorder, skip the current one. */
+@Composable
+private fun QueueSheet(state: PlayerState, env: PlayerEnv, actions: PlayerActions, onDismiss: () -> Unit) {
+    val c = Kt.colors
+    KtSheet(onDismiss) {
+        SheetTitle(stringResource(R.string.player_queue_title), stringResource(R.string.player_queue_sub))
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            ReorderList(state.entries, { it.key }, onMove = { from, to -> actions.move(from, to) }) { index, e, handle ->
+                val ex = env.exercise(e)
+                val current = index == state.cursor && state.phase !is Phase.Done
+                val done = state.doneCount(e.key)
+                val status = when {
+                    current -> stringResource(R.string.player_queue_now)
+                    e.skipped -> stringResource(R.string.player_queue_skipped)
+                    else -> stringResource(R.string.player_queue_sets, done, e.sets)
+                }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .clip(KtShape.control)
+                        .background(if (current) c.bg else c.surface)
+                        .drawBehind {
+                            if (current) {
+                                val x = 6.dp.toPx()
+                                drawLine(c.ink, Offset(x, 12.dp.toPx()), Offset(x, size.height - 12.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+                            }
+                        }
+                        .focusRing(KtShape.control)
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_queue_go)) { actions.jumpTo(index); onDismiss() }
+                        .padding(start = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (ex != null) PoseGlyph(rememberGlyph(ex), Modifier.size(44.dp), discipline = ex.discipline, motion = GlyphMotion.Still(1), stroke = 2.dp, padding = 4.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(ex?.name.orEmpty(), style = Kt.type.titleS, color = if (e.skipped) c.inkMuted else c.ink)
+                        AnnotationText(status, color = if (current) c.ink else c.inkMuted)
+                    }
+                    DragHandle(handle)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        if (state.current != null && state.phase !is Phase.Done) {
+            KtButton(stringResource(R.string.player_skip_move), { actions.skipExercise(); onDismiss() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined)
+        }
+    }
+}

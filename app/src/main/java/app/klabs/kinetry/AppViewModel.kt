@@ -29,6 +29,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         .map<AppSettings, AppSettings?> { it }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** The training log (Room), opened on first use. */
+    val training get() = container.training
+
     private val _library = MutableStateFlow(LibraryQuery())
     val library: StateFlow<LibraryQuery> = _library.asStateFlow()
 

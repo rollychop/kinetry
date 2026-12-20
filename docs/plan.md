@@ -37,7 +37,8 @@ Today · Library · Exercise detail · Workout player (strength / hold / interva
 - `WorkoutSession(id, startedAt, endedAt, planId?, planDay?, title, feel?, notes?)`
 - `LoggedSet(id, sessionId, exerciseId, order, setIndex, weightKg?, reps?, holdSec?, durationSec?, rpe?, completedAt, source = manual|camera)`
 - `CameraResult(id, setId, exerciseId, reps, flaggedReps, topCue?, angleTraceJson)`
-- `ActivePlan(planId, startDate, trainingDays bitmask)` and `CustomPlan(id, name, daysJson)`
+- `CustomPlan(id, name, weeks, daysJson)` and `SessionDraft` (the workout in progress as the player's state JSON, so a closed app can resume it).
+- The active plan (`planId, startDate, trainingDays bitmask`) stays in DataStore with the other settings: it is one small value read at start-up with them, and keeping it there avoids a second source of truth. Custom plans are referred to as `custom-<id>`.
 - Settings in DataStore.
 
 ## Pose checking

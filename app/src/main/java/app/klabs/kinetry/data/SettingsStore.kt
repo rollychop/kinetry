@@ -48,6 +48,8 @@ data class AppSettings(
     val activePlan: ActivePlan? = null,
     /** Exercise ids added from the Library for the next session, in the order added. */
     val nextSession: List<String> = emptyList(),
+    /** True once the rest-notification permission has been explained and asked for (Android 13+). */
+    val notificationsAsked: Boolean = false,
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -75,6 +77,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val planStart = longPreferencesKey("plan_start_epoch_day")
         val planDays = intPreferencesKey("plan_days")
         val next = stringPreferencesKey("next_session")
+        val notifAsked = booleanPreferencesKey("notifications_asked")
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -101,6 +104,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             p[K.experience] = s.experience.name
             p[K.days] = s.preferredDaysMask
             p[K.next] = s.nextSession.joinToString(",")
+            p[K.notifAsked] = s.notificationsAsked
             val plan = s.activePlan
             if (plan == null) {
                 p.remove(K.planId); p.remove(K.planStart); p.remove(K.planDays)
@@ -136,6 +140,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
                 ActivePlan(planId, LocalDate.ofEpochDay(planStart), planDays)
             } else null,
             nextSession = p[K.next].orEmpty().split(',').filter { it.isNotBlank() },
+            notificationsAsked = p[K.notifAsked] ?: d.notificationsAsked,
         )
     }
 }

@@ -71,4 +71,18 @@ class ScreenshotsTestHindi {
     }
 
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }
+
+    @Test fun playerStrength() = shot("34-player-strength") {
+        val (st, now) = M2Fixtures.strength
+        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+    }
+
+    @Test fun progress() = shot("39-progress") {
+        app.klabs.kinetry.ui.screens.ProgressScreen(TestData.history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {}, zone = java.time.ZoneOffset.UTC)
+    }
+
+    @Test fun finish() = shot("38-finish-summary-pr") {
+        val (st, now, sum) = M2Fixtures.finished
+        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, sum, {}, {}, {})
+    }
 }

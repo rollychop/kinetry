@@ -85,6 +85,13 @@ import app.klabs.kinetry.ui.muscleLabel
 import app.klabs.kinetry.ui.disciplineLabel
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtShape
+import app.klabs.kinetry.core.log.LogSession
+import app.klabs.kinetry.core.log.ProgressModel
+import app.klabs.kinetry.core.training.Units
+import app.klabs.kinetry.core.training.WeightUnit
+import app.klabs.kinetry.ui.DisciplineOrder
+import app.klabs.kinetry.ui.kit.Sparkline
+import java.time.ZoneId
 
 enum class DetailTab { HOW, CUES, HISTORY }
 
@@ -116,6 +123,10 @@ fun ExerciseDetailScreen(
     onOpenExercise: (Exercise) -> Unit,
     initialTab: DetailTab = DetailTab.HOW,
     listState: LazyListState = rememberLazyListState(),
+    history: List<LogSession> = emptyList(),
+    unit: WeightUnit = WeightUnit.KG,
+    onLogNow: () -> Unit = {},
+    zone: ZoneId = ZoneId.systemDefault(),
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -191,7 +202,15 @@ fun ExerciseDetailScreen(
                 DetailTab.HOW -> item { HowTab(exercise, alternative, onOpenExercise) }
                 DetailTab.CUES -> item { CuesTab(exercise) }
                 DetailTab.HISTORY -> item {
-                    EmptyState(Vignettes.rest, stringResource(R.string.detail_history_empty), Modifier.padding(horizontal = margin))
+                    val recent = remember(history, exercise.id) { ProgressModel.exerciseHistory(history, exercise.id) }
+                    if (recent.isEmpty()) {
+                        EmptyState(
+                            Vignettes.rest, stringResource(R.string.detail_history_empty), Modifier.padding(horizontal = margin),
+                            action = stringResource(R.string.detail_log_now), onAction = onLogNow,
+                        )
+                    } else {
+                        HistoryTab(recent, unit, zone, onLogNow)
+                    }
                 }
             }
         }
@@ -395,5 +414,65 @@ private fun CuesTab(e: Exercise) {
             Text(stringResource(R.string.detail_no_camera), style = Kt.type.bodyS, color = c.inkMuted)
         }
         Spacer(Modifier.width(1.dp))
+    }
+}
+
+
+/** The History tab (B8): the last six sessions as a sparkline of the best number, then each one. */
+@Composable
+private fun HistoryTab(recent: List<LogSession>, unit: WeightUnit, zone: ZoneId, onLogNow: () -> Unit) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    val all = recent.flatMap { it.sets }
+    val metric = when {
+        all.any { it.weightKg != null && it.reps != null } -> stringResource(R.string.detail_metric_e1rm)
+        all.any { it.holdSec != null } -> stringResource(R.string.pr_hold)
+        all.any { it.durationSec != null } -> stringResource(R.string.detail_metric_time)
+        else -> stringResource(R.string.pr_reps)
+    }
+    val weighted = all.any { it.weightKg != null && it.reps != null }
+    val timed = !weighted && all.any { it.holdSec != null || it.durationSec != null }
+    @Composable
+    fun shown(v: Double): String = when {
+        weighted -> app.klabs.kinetry.ui.weightText(v, unit)
+        timed -> app.klabs.kinetry.ui.player.clock(v.toLong() * 1000)
+        else -> v.toInt().toString()
+    }
+    val values = recent.asReversed().mapNotNull { s -> ProgressModel.bestOf(s.sets)?.let { if (weighted) Units.fromKg(it, unit) else it } }
+    val first = values.firstOrNull()?.let { if (weighted) Units.toKg(it, unit) else it }
+    val last = values.lastOrNull()?.let { if (weighted) Units.toKg(it, unit) else it }
+    val description = stringResource(R.string.a11y_sparkline, metric, values.size, first?.let { shown(it) }.orEmpty(), last?.let { shown(it) }.orEmpty())
+    Column(Modifier.padding(horizontal = margin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AnnotationText(stringResource(R.string.detail_last_n, recent.size) + ANNOTATION_SEP + metric)
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(last?.let { shown(it) }.orEmpty(), style = Kt.type.numeralM, color = c.ink)
+                Sparkline(values.map { it.toFloat() }, description, Modifier.weight(1f).height(56.dp))
+            }
+        }
+        recent.forEach { s ->
+            val best = ProgressModel.bestOf(s.sets)
+            val sets = s.sets.sortedBy { it.setIndex }.joinToString("  ") { set ->
+                when {
+                    set.weightKg != null && set.reps != null -> app.klabs.kinetry.ui.weightNumber(set.weightKg!!, unit) + "×" + set.reps
+                    set.holdSec != null -> app.klabs.kinetry.ui.player.clock(set.holdSec!! * 1000L)
+                    set.durationSec != null -> app.klabs.kinetry.ui.player.clock(set.durationSec!! * 1000L)
+                    else -> (set.reps ?: 0).toString()
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) { },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    AnnotationText(shortDate(s.date(zone)))
+                    Text(sets, style = Kt.type.bodyS, color = c.ink)
+                }
+                if (best != null) Text(shown(best), style = Kt.type.titleS, color = c.ink)
+            }
+            Hairline()
+        }
+        KtButton(stringResource(R.string.detail_log_now), onLogNow, style = KtButtonStyle.Outlined, icon = KtIcons.Play)
     }
 }

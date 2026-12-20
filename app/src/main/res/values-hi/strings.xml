@@ -129,7 +129,7 @@
     <string name="today_card_session">इस हफ़्ते का सेशन %1$d/%2$d</string>
     <string name="today_card_next">अगला · %s</string>
     <string name="today_card_from">%s से</string>
-    <string name="today_start_session">आज का सेशन खोलें</string>
+    <string name="today_start_session">सेशन शुरू करें</string>
     <string name="today_this_week">इस हफ़्ते</string>
     <plurals name="today_planned">
         <item quantity="one">%d तय</item>
@@ -277,7 +277,6 @@
     <string name="settings_export">CSV या JSON में निर्यात</string>
     <string name="settings_import">आयात</string>
     <string name="settings_delete">सारा डेटा मिटाएँ</string>
-    <string name="settings_data_later">एक्सपोर्ट, इम्पोर्ट और डिलीट वर्कआउट लॉग के साथ आएँगे।</string>
     <string name="settings_about">ऐप के बारे में</string>
     <string name="settings_version">संस्करण</string>
     <string name="settings_privacy_title">निजता</string>
@@ -415,4 +414,258 @@
         <item quantity="other">इस हफ़्ते %2$s के %1$s मिनट</item>
     </plurals>
     <string name="insight_no_data">अपना अनुमान देखने के लिए %s के कुछ सेट दर्ज करें।</string>
+    <!-- सामान्य (M2) -->
+    <string name="common_save">सहेजें</string>
+    <string name="common_undo">वापस लें</string>
+    <string name="value_unit">%1$s %2$s</string>
+    <string name="unit_seconds_n">%d से.</string>
+    <plurals name="set_count">
+        <item quantity="one">%d सेट</item>
+        <item quantity="other">%d सेट</item>
+    </plurals>
+
+    <!-- वर्कआउट प्लेयर -->
+    <string name="player_close">वर्कआउट ख़त्म करें</string>
+    <string name="player_queue">इस सेशन की कसरतें</string>
+    <string name="player_camera">कैमरे से फ़ॉर्म जाँचें</string>
+    <string name="player_elapsed">%s बीते</string>
+    <string name="player_exercise_of">कसरत %1$d/%2$d</string>
+    <string name="player_set_of">सेट %1$d/%2$d</string>
+    <string name="player_target">लक्ष्य %s रेप</string>
+    <string name="player_weight">वज़न</string>
+    <string name="player_reps">रेप</string>
+    <plurals name="player_reps_count">
+        <item quantity="one">%d रेप</item>
+        <item quantity="other">%d रेप</item>
+    </plurals>
+    <string name="player_weight_reps">%1$s %2$s × %3$d</string>
+    <string name="player_bodyweight">अपने शरीर का वज़न</string>
+    <string name="player_less">%s घटाएँ</string>
+    <string name="player_more">%s बढ़ाएँ</string>
+    <string name="player_log_set">सेट दर्ज करें</string>
+    <string name="player_add_set">एक सेट और जोड़ें</string>
+    <string name="player_col_set">सेट</string>
+    <string name="player_col_prev">पिछला</string>
+    <string name="player_col_reps">रेप</string>
+    <string name="player_edit_set">सेट %d</string>
+    <string name="player_edit_set_action">बदलें</string>
+    <string name="player_delete_set">सेट हटाएँ</string>
+    <string name="toast_set_deleted">सेट %d हटाया गया</string>
+    <string name="player_rest">आराम</string>
+    <string name="player_rest_less">−15 से.</string>
+    <string name="player_rest_more">+15 से.</string>
+    <string name="player_rest_less_a11y">15 सेकंड कम आराम</string>
+    <string name="player_rest_more_a11y">15 सेकंड ज़्यादा आराम</string>
+    <string name="player_rest_skip">छोड़ें</string>
+    <string name="player_rest_started">आराम, %s</string>
+    <string name="player_rest_ten">आराम के 10 सेकंड बाकी</string>
+    <string name="player_next_set">अगला: सेट %1$d · %2$s</string>
+    <string name="player_next_move">अगला: %1$s · %2$s</string>
+    <string name="player_time_left">%s बाकी</string>
+    <string name="player_time">समय</string>
+    <string name="player_seconds_name">सेकंड</string>
+    <string name="player_hold">होल्ड</string>
+    <string name="player_side_of">तरफ़ %1$d/%2$d</string>
+    <string name="player_switch_sides">दूसरी तरफ़ बदलें</string>
+    <string name="player_breath">साँस अंदर 4 · बाहर 6</string>
+    <string name="player_next_pose">अगला आसन</string>
+    <string name="player_start_hold">शुरू · %s</string>
+    <string name="player_start_round">शुरू करें</string>
+    <string name="player_pause">रोकें</string>
+    <string name="player_resume">जारी रखें</string>
+    <string name="player_done_early">हो गया</string>
+    <string name="player_skip_move">यह कसरत छोड़ें</string>
+    <string name="player_work">मेहनत</string>
+    <string name="player_round_of">राउंड %1$d/%2$d</string>
+    <string name="player_round_next">आगे राउंड %1$d/%2$d</string>
+    <string name="player_finish">ख़त्म करें</string>
+    <string name="player_queue_title">यह सेशन</string>
+    <string name="player_queue_sub">किसी कसरत पर जाने के लिए उसे दबाएँ। क्रम बदलने के लिए हैंडल खींचें।</string>
+    <string name="player_queue_now">अभी</string>
+    <string name="player_queue_skipped">छोड़ी गई</string>
+    <string name="player_queue_sets">%1$d/%2$d सेट</string>
+    <string name="player_queue_go">इस कसरत पर जाएँ</string>
+    <string name="player_notif_title">लॉक स्क्रीन पर आराम का समय देखना है?</string>
+    <string name="player_notif_body">बचे हुए समय की एक शांत सूचना, और कुछ नहीं।</string>
+    <string name="player_notif_allow">अनुमति दें</string>
+    <string name="player_notif_later">अभी नहीं</string>
+    <string name="rest_channel">आराम टाइमर</string>
+    <string name="rest_channel_sub">सेट के बीच की उलटी गिनती</string>
+    <string name="rest_notification_title">आराम चल रहा है</string>
+    <string name="rest_next_line">अगला: %1$s · सेट %2$d/%3$d</string>
+
+    <!-- सेशन का सार -->
+    <string name="finish_title_done">सेशन पूरा हुआ</string>
+    <string name="finish_title_early">यहीं ख़त्म करें?</string>
+    <string name="finish_time">समय</string>
+    <string name="finish_sets">सेट</string>
+    <string name="finish_volume">वॉल्यूम (%s)</string>
+    <string name="finish_moves">कसरतें</string>
+    <string name="finish_prs">निजी रिकॉर्ड</string>
+    <string name="finish_feel">कैसा लगा?</string>
+    <string name="finish_optional">चाहें तो</string>
+    <string name="feel_1">बहुत आसान</string>
+    <string name="feel_2">आसान</string>
+    <string name="feel_3">ठीक-ठाक</string>
+    <string name="feel_4">कठिन</string>
+    <string name="feel_5">बहुत कठिन</string>
+    <string name="finish_save">सेशन सहेजें</string>
+    <string name="finish_back">वर्कआउट पर लौटें</string>
+    <string name="finish_discard">रद्द करें</string>
+    <string name="finish_discard_title">यह सेशन रद्द करें?</string>
+    <string name="finish_discard_body">आपके दर्ज किए सेट नहीं सहेजे जाएँगे।</string>
+    <string name="finish_discard_confirm">सेशन रद्द करें</string>
+    <string name="finish_keep">रहने दें</string>
+    <string name="finish_nothing">अभी कुछ दर्ज नहीं हुआ। एक सेट दर्ज करें, या बिना सहेजे निकलें।</string>
+    <string name="finish_leave">बिना सहेजे निकलें</string>
+    <string name="pr_e1rm">सबसे अच्छा अनुमान</string>
+    <string name="pr_heaviest">सबसे भारी सेट</string>
+    <string name="pr_reps_at">%s पर सबसे ज़्यादा रेप</string>
+    <string name="pr_reps">सबसे ज़्यादा रेप</string>
+    <string name="pr_hold">सबसे लंबा होल्ड</string>
+    <string name="pr_stamp">PR</string>
+    <string name="pr_was">पहले %s</string>
+
+    <!-- प्रगति (M2) -->
+    <string name="progress_range_4w">4 हफ़्ते</string>
+    <string name="progress_range_3m">3 महीने</string>
+    <string name="progress_range_1y">1 साल</string>
+    <string name="progress_none_in_range">इस अवधि में अभी कुछ दर्ज नहीं है। लंबी अवधि चुनकर देखें।</string>
+    <string name="progress_calendar">कैलेंडर</string>
+    <plurals name="progress_days">
+        <item quantity="one">%d दिन</item>
+        <item quantity="other">%d दिन</item>
+    </plurals>
+    <string name="progress_e1rm">ताक़त का अनुमान</string>
+    <string name="progress_volume">हफ़्ते का वॉल्यूम</string>
+    <string name="progress_volume_name">कुल</string>
+    <string name="progress_minutes">मिनट</string>
+    <string name="progress_training_word">ट्रेनिंग</string>
+    <string name="progress_prs">निजी रिकॉर्ड</string>
+    <string name="progress_sessions">सेशन</string>
+    <string name="progress_view_table">तालिका में देखें</string>
+    <string name="progress_view_chart">चार्ट में देखें</string>
+    <string name="progress_showing_table">तालिका दिख रही है</string>
+    <string name="progress_showing_chart">चार्ट दिख रहा है</string>
+    <string name="progress_col_day">दिन</string>
+    <string name="progress_col_week">हफ़्ता</string>
+    <string name="progress_col_estimate">अनुमान (%s)</string>
+    <string name="progress_col_volume">वॉल्यूम (%s)</string>
+    <string name="progress_open_session">सेशन खोलें</string>
+    <string name="session_untitled">वर्कआउट</string>
+    <string name="session_felt">लगा: %s</string>
+    <string name="session_delete">सेशन हटाएँ</string>
+    <string name="session_delete_title">यह सेशन हटाएँ?</string>
+    <string name="session_delete_body">इसके सेट भी हट जाएँगे। यह वापस नहीं होगा।</string>
+    <string name="session_start">सेशन शुरू करें</string>
+    <string name="session_how_to_log">शुरू करके हर सेट दर्ज करें, सेट के बीच आराम टाइमर के साथ। किसी कसरत को खोलकर उसके चरण देखें।</string>
+    <string name="a11y_chart_line">%1$s के अनुमान का रेखा चार्ट, %2$d बिंदु, %3$s से %4$s %5$s तक।</string>
+    <string name="a11y_chart_bars">%1$d हफ़्तों के वॉल्यूम का बार चार्ट; इस हफ़्ते %2$s %3$s।</string>
+    <string name="a11y_chart_stacked">%1$d हफ़्तों में हर हफ़्ते के मिनट: %2$s।</string>
+    <string name="a11y_sparkline">पिछले %2$d सेशन में %1$s, %3$s से %4$s तक</string>
+    <plurals name="a11y_calendar">
+        <item quantity="one">इस अवधि में %d दिन ट्रेनिंग</item>
+        <item quantity="other">इस अवधि में %d दिन ट्रेनिंग</item>
+    </plurals>
+    <string name="a11y_day_rest">कोई सेशन नहीं</string>
+    <string name="a11y_pr">%1$s, निजी रिकॉर्ड, %2$s %3$s, %4$s</string>
+    <string name="a11y_pr_list">%1$s, %2$s %3$s, %4$s</string>
+    <string name="a11y_session_ticks">%2$d में से %1$d सेट पूरे</string>
+    <string name="a11y_blocks">%2$d में से %1$d राउंड पूरे</string>
+    <string name="a11y_set_done">सेट %1$d, %2$d रेप, पूरा</string>
+    <string name="a11y_set_done_weight">सेट %1$d, %2$s, %3$d रेप, पूरा</string>
+    <string name="a11y_set_done_time">सेट %1$d, %2$s, पूरा</string>
+    <string name="a11y_set_next">सेट %1$d, अगला। पिछली बार %2$s</string>
+    <string name="a11y_set_todo">सेट %1$d, बाकी। पिछली बार %2$s</string>
+    <string name="a11y_move_up">ऊपर ले जाएँ</string>
+    <string name="a11y_move_down">नीचे ले जाएँ</string>
+
+    <!-- आज (M2) -->
+    <string name="today_see_moves">कसरतें देखें</string>
+    <string name="today_start_again">फिर से ट्रेन करें</string>
+    <string name="today_done_caption">आज हो गया · %d मिनट</string>
+    <string name="today_unfinished">अधूरा वर्कआउट</string>
+    <string name="today_resume">जारी रखें</string>
+    <string name="today_discard">रद्द करें</string>
+    <string name="next_start">इन्हें शुरू करें</string>
+
+    <!-- कसरत का इतिहास -->
+    <string name="detail_log_now">अभी दर्ज करें</string>
+    <string name="detail_last_n">पिछले %d सेशन</string>
+    <string name="detail_metric_e1rm">सबसे अच्छा अनुमान</string>
+    <string name="detail_metric_time">सबसे लंबा समय</string>
+
+    <!-- प्लान (M2) -->
+    <string name="plans_yours">आपके प्लान</string>
+    <string name="plans_build">प्लान बनाएँ</string>
+    <string name="plans_build_body">अपनी कसरतें, अपने दिनों पर रखें।</string>
+    <string name="plan_sessions_done">%2$d में से %1$d सेशन पूरे</string>
+    <string name="builder_new">नया प्लान</string>
+    <string name="builder_edit">प्लान बदलें</string>
+    <string name="builder_title_new">प्लान बनाएँ</string>
+    <string name="builder_title_edit">अपना प्लान बदलें</string>
+    <string name="builder_name">नाम</string>
+    <string name="builder_name_hint">सुबह की ताक़त</string>
+    <string name="builder_weeks">अवधि</string>
+    <string name="builder_weeks_name">हफ़्ते</string>
+    <string name="builder_days">दिन</string>
+    <string name="builder_add_day">दिन जोड़ें</string>
+    <string name="builder_remove_day">यह दिन हटाएँ</string>
+    <string name="builder_day_empty">अभी कोई कसरत नहीं। लाइब्रेरी से कुछ जोड़ें।</string>
+    <string name="builder_add_moves">कसरतें जोड़ें</string>
+    <string name="builder_sets">सेट</string>
+    <string name="builder_rest">आराम</string>
+    <string name="builder_remove">%s हटाएँ</string>
+    <string name="builder_needs">एक नाम दें और हर दिन कम से कम एक कसरत रखें।</string>
+    <string name="builder_save">प्लान सहेजें</string>
+    <string name="builder_pick_title">कसरतें जोड़ें</string>
+    <string name="builder_pick_none">जोड़ने के लिए कसरतें चुनें</string>
+    <plurals name="builder_add_n">
+        <item quantity="one">%d कसरत जोड़ें</item>
+        <item quantity="other">%d कसरतें जोड़ें</item>
+    </plurals>
+    <string name="builder_in_day">इस दिन में पहले से है</string>
+    <string name="builder_edit_plan">प्लान बदलें</string>
+    <string name="builder_delete">प्लान हटाएँ</string>
+    <string name="builder_delete_title">%s हटाएँ?</string>
+    <string name="builder_delete_body">इससे दर्ज किए सेशन बने रहेंगे। सिर्फ़ प्लान हटेगा।</string>
+    <string name="builder_untitled">यह प्लान</string>
+
+    <!-- सेटिंग्स → डेटा -->
+    <string name="settings_data_sub">फ़ाइलें वहीं जाती हैं जहाँ आप चुनें। इसके अलावा कुछ भी इस फ़ोन से बाहर नहीं जाता।</string>
+    <string name="data_export_json">सब कुछ JSON में निर्यात करें</string>
+    <string name="data_export_json_sub">सेशन, सेट और आपके प्लान; Kinetry इसे फिर से आयात कर सकता है</string>
+    <string name="data_export_csv">सेट CSV में निर्यात करें</string>
+    <string name="data_export_csv_sub">हर सेट की एक पंक्ति, स्प्रेडशीट के लिए</string>
+    <string name="data_import">JSON निर्यात आयात करें</string>
+    <string name="data_import_sub">यहाँ के डेटा में मिलाएँ, या उसकी जगह रखें</string>
+    <string name="data_delete_sub">सेशन, सेट और आपके प्लान</string>
+    <string name="data_exported">फ़ाइल सहेजी गई</string>
+    <string name="data_write_failed">फ़ाइल सहेजी नहीं जा सकी। कुछ नहीं बदला।</string>
+    <string name="data_error_not_json">यह फ़ाइल JSON के रूप में पढ़ी नहीं जा सकी। कुछ नहीं बदला।</string>
+    <string name="data_error_not_kinetry">यह Kinetry की निर्यात फ़ाइल नहीं है। कुछ नहीं बदला।</string>
+    <string name="data_error_newer">यह फ़ाइल Kinetry के नए संस्करण की है। ऐप अपडेट करके फिर आयात करें।</string>
+    <string name="data_error_values">फ़ाइल के कुछ मान ठीक नहीं लगे, इसलिए कुछ भी आयात नहीं हुआ।</string>
+    <string name="data_import_title">यह फ़ाइल आयात करें?</string>
+    <plurals name="data_found_sessions">
+        <item quantity="one">%d सेशन</item>
+        <item quantity="other">%d सेशन</item>
+    </plurals>
+    <string name="data_import_range">%1$s से %2$s तक</string>
+    <string name="data_merge_body">मिलाने पर यहाँ का सब कुछ बना रहता है, और जो सेशन यहाँ नहीं हैं वे जुड़ जाते हैं।</string>
+    <string name="data_merge">मिलाएँ</string>
+    <string name="data_replace">यहाँ का डेटा बदलें</string>
+    <plurals name="data_replace_warning">
+        <item quantity="one">बदलने से पहले यहाँ का %d सेशन हट जाएगा। चाहिए तो पहले निर्यात कर लें।</item>
+        <item quantity="other">बदलने से पहले यहाँ के %d सेशन हट जाएँगे। चाहिए तो पहले निर्यात कर लें।</item>
+    </plurals>
+    <string name="data_replace_confirm">सब कुछ बदलें</string>
+    <plurals name="data_imported">
+        <item quantity="one">%d सेशन आयात हुआ</item>
+        <item quantity="other">%d सेशन आयात हुए</item>
+    </plurals>
+    <string name="data_delete_title">ट्रेनिंग का सारा डेटा मिटाएँ?</string>
+    <string name="data_delete_body">इस फ़ोन पर हर सेशन, सेट और आपके बनाए प्लान। सेटिंग्स बनी रहेंगी। यह वापस नहीं होगा, इसलिए चाहिए तो पहले निर्यात कर लें।</string>
+    <string name="data_delete_confirm">ट्रेनिंग का सारा डेटा मिटाएँ</string>
+    <string name="data_deleted">ट्रेनिंग का डेटा मिटा दिया गया</string>
 </resources>

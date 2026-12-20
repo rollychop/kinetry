@@ -51,6 +51,29 @@ import app.klabs.kinetry.ui.screens.SettingsScreen
 import app.klabs.kinetry.ui.screens.TodayScreen
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtMotion
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.klabs.kinetry.core.log.ActivePlanData
+import app.klabs.kinetry.core.log.CustomPlans
+import app.klabs.kinetry.core.log.ExportFile
+import app.klabs.kinetry.core.log.Exporter
+import app.klabs.kinetry.core.log.LogSet
+import app.klabs.kinetry.core.log.Player
+import app.klabs.kinetry.data.ActivePlan
+import app.klabs.kinetry.data.ImportMode
+import app.klabs.kinetry.data.ImportOutcome
+import app.klabs.kinetry.data.TrainingRepository
+import app.klabs.kinetry.data.db.KinetryDatabase
+import app.klabs.kinetry.ui.player.PlayerLaunch
+import app.klabs.kinetry.ui.player.PlayerRoute
+import app.klabs.kinetry.ui.screens.DataActions
+import app.klabs.kinetry.ui.screens.PlanBuilderScreen
+import app.klabs.kinetry.ui.screens.SessionDetailScreen
+import app.klabs.kinetry.ui.screens.SessionEdits
+import app.klabs.kinetry.ui.screens.disciplinesOf
+import app.klabs.kinetry.ui.screens.sessionTitle
+import java.time.ZoneId
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** Routes. */
@@ -67,6 +90,9 @@ object Routes {
     const val MORE_APPS = "more_apps"
     const val LICENCE_TEXT = "licence/{index}"
     const val CAMERA_SETUP = "camera_setup"
+    const val PLAYER = "player/{kind}/{arg}/{day}"
+    const val LOGGED = "logged/{id}"
+    const val BUILDER = "builder/{id}"
 
     val TOP = listOf(TODAY, LIBRARY, PROGRESS, PLANS)
 
@@ -74,6 +100,8 @@ object Routes {
     fun plan(id: String) = "plan/$id"
     fun session(plan: String, day: Int) = "session/$plan/$day"
     fun licence(index: Int) = "licence/$index"
+    fun logged(id: Long) = "logged/$id"
+    fun builder(id: Long) = "builder/$id"
 }
 
 /** Opens a Play Store page: the store app if there is one, else the web page. Needs no network permission. */
@@ -99,14 +127,30 @@ fun KinetryApp(
     onLibrary: (LibraryQuery) -> Unit,
     onSettings: ((AppSettings) -> AppSettings) -> Unit,
     nav: NavHostController = rememberNavController(),
+    /** The training log; tests leave it out and get an empty one in memory. */
+    training: TrainingRepository? = null,
 ) {
     val context = LocalContext.current
+    val log = training ?: remember { TrainingRepository(KinetryDatabase.inMemory(context)) }
     val today = remember { LocalDate.now() }
+    val zone = remember { ZoneId.systemDefault() }
+    val scope = rememberCoroutineScope()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: Routes.TODAY
     val reduce = Kt.reduceMotion
     val inMs = if (reduce) 120 else KtMotion.NAV_FADE_MS
     val outMs = if (reduce) 120 else 90
+
+    val history by log.history.collectAsStateWithLifecycle(emptyList())
+    val customs by log.customPlans.collectAsStateWithLifecycle(emptyList())
+    val draftJson by log.draft.collectAsStateWithLifecycle(null)
+    val disciplineOf = remember(repo) { { id: String -> repo.exercise(id)?.discipline } }
+    val customPrograms = remember(customs) { customs.associate { it.programId to it.toProgram(disciplineOf) } }
+    val programOf = remember(repo, customPrograms) { { id: String -> repo.program(id) ?: customPrograms[id] } }
+    val doneInPlan = settings.activePlan?.let { a ->
+        val from = a.start.atStartOfDay(zone).toInstant().toEpochMilli()
+        history.count { it.planId == a.programId && it.startedAt >= from }
+    } ?: 0
 
     fun goTop(r: String) {
         nav.navigate(r) {
@@ -115,6 +159,9 @@ fun KinetryApp(
             restoreState = true
         }
     }
+
+    fun play(l: PlayerLaunch) = nav.navigate(PlayerLaunch.route(l)) { launchSingleTop = true }
+    fun playDay(info: SessionInfo) = play(PlayerLaunch.PlanDay(info.program.id, info.dayIndex))
 
     val items = listOf(
         BottomItem(Routes.TODAY, stringResource(R.string.nav_today), KtIcons.Today),
@@ -133,12 +180,21 @@ fun KinetryApp(
                 popExitTransition = { fadeOut(tween(outMs)) },
             ) {
                 composable(Routes.TODAY) {
-                    val state = remember(repo, settings, today) { TodayModel.state(repo, settings, today) }
-                    val week = remember(repo, settings, today) { TodayModel.week(repo, settings, today) }
+                    val state = remember(repo, settings, today, programOf) { TodayModel.state(repo, settings, today, programOf) }
+                    val done = remember(history) { LogModel.doneByDay(history, zone, disciplineOf) }
+                    val week = remember(repo, settings, today, done, programOf) { LogModel.withDone(TodayModel.week(repo, settings, today, programOf), done) }
                     val next = remember(repo, settings.nextSession) { settings.nextSession.mapNotNull(repo::exercise) }
+                    val names = DisciplineOrder.associateWith { disciplineLabel(it).lowercase() }
+                    val last = history.firstOrNull()
+                    val insight = remember(last, history, settings.unit) {
+                        last?.let { LogModel.lastInsight(it, history, repo, today, settings.unit, zone) { d -> names.getValue(d) } }
+                    }
+                    val draft = remember(draftJson) { draftJson?.let(Player::fromJson)?.takeIf { it.sets.isNotEmpty() } }
+                    val info = state.session
+                    val doneToday = history.firstOrNull { it.date(zone) == today && it.planId == info.program.id && it.planDay == info.dayIndex }
                     TodayScreen(
                         state, week, today,
-                        onStartSession = { nav.navigate(Routes.session(it.program.id, it.dayIndex)) },
+                        onStartSession = ::playDay,
                         onQuickStart = { d -> onLibrary(LibraryQuery().withDiscipline(d)); goTop(Routes.LIBRARY) },
                         onFormCheck = { nav.navigate(Routes.CAMERA_SETUP) },
                         onOpenPlan = { nav.navigate(Routes.plan(it)) },
@@ -147,19 +203,34 @@ fun KinetryApp(
                         onOpenExercise = { nav.navigate(Routes.exercise(it.id)) },
                         onClearNext = { onSettings { it.copy(nextSession = emptyList()) } },
                         onPickPlan = { goTop(Routes.PLANS) },
+                        onOverview = { nav.navigate(Routes.session(it.program.id, it.dayIndex)) },
+                        onStartNext = { play(PlayerLaunch.Next) },
+                        log = TodayLog(
+                            last = last, insight = insight, doneToday = doneToday, draft = draft, unit = settings.unit, zone = zone,
+                            title = { s -> sessionTitle(s, repo, programOf) },
+                            disciplines = { s -> disciplinesOf(s, repo) },
+                            onOpenSession = { nav.navigate(Routes.logged(it)) },
+                            onResume = { play(PlayerLaunch.Resume) },
+                            onDiscardDraft = { scope.launch { log.clearDraft() } },
+                        ),
                     )
                 }
                 composable(Routes.LIBRARY) {
                     LibraryScreen(repo, library, onLibrary, onOpen = { nav.navigate(Routes.exercise(it.id)) })
                 }
                 composable(Routes.PROGRESS) {
-                    ProgressScreen(onStartSession = {
-                        val s = TodayModel.state(repo, settings, today).session
-                        nav.navigate(Routes.session(s.program.id, s.dayIndex))
-                    })
+                    ProgressScreen(
+                        history, repo, settings, today, programOf,
+                        onStartSession = { playDay(TodayModel.state(repo, settings, today, programOf).session) },
+                        onOpenSession = { nav.navigate(Routes.logged(it)) },
+                        zone = zone,
+                    )
                 }
                 composable(Routes.PLANS) {
-                    PlansScreen(repo, settings.activePlan, today, onOpen = { nav.navigate(Routes.plan(it.id)) })
+                    PlansScreen(
+                        repo, settings.activePlan, today, onOpen = { nav.navigate(Routes.plan(it.id)) },
+                        custom = customPrograms.values.toList(), onBuild = { nav.navigate(Routes.builder(0)) }, doneInPlan = doneInPlan,
+                    )
                 }
                 composable(Routes.EXERCISE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
                     val ex = repo.exercise(e.arguments?.getString("id").orEmpty())
@@ -174,19 +245,31 @@ fun KinetryApp(
                                 }
                             },
                             onOpenExercise = { nav.navigate(Routes.exercise(it.id)) },
+                            history = history, unit = settings.unit, zone = zone,
+                            onLogNow = { play(PlayerLaunch.Single(ex.id)) },
                         )
                     }
                 }
                 composable(Routes.PLAN, arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
-                    val p = repo.program(e.arguments?.getString("id").orEmpty())
+                    val p = programOf(e.arguments?.getString("id").orEmpty())
                     if (p != null) {
                         val defaultMask = if (settings.preferredDaysMask in 1..0x7F) settings.preferredDaysMask else TrainingDays.defaultFor(p.daysPerWeek).mask
+                        val customId = CustomPlans.idOf(p.id)
                         PlanDetailScreen(
                             repo, p, settings.activePlan, today, defaultMask,
                             onBack = { nav.popBackStack() },
                             onStart = { plan -> onSettings { it.copy(activePlan = plan) } },
                             onStop = { onSettings { it.copy(activePlan = null) } },
                             onOpenSession = { day -> nav.navigate(Routes.session(p.id, day)) },
+                            onEdit = customId?.let { id -> { nav.navigate(Routes.builder(id)) } },
+                            onDelete = customId?.let { id ->
+                                {
+                                    nav.popBackStack()
+                                    if (settings.activePlan?.programId == p.id) onSettings { it.copy(activePlan = null) }
+                                    scope.launch { log.deleteCustomPlan(id) }
+                                }
+                            },
+                            doneInPlan = if (settings.activePlan?.programId == p.id) doneInPlan else 0,
                         )
                     }
                 }
@@ -194,18 +277,110 @@ fun KinetryApp(
                     Routes.SESSION,
                     arguments = listOf(navArgument("plan") { type = NavType.StringType }, navArgument("day") { type = NavType.IntType }),
                 ) { e ->
-                    val p = repo.program(e.arguments?.getString("plan").orEmpty())
+                    val p = programOf(e.arguments?.getString("plan").orEmpty())
                     if (p != null) {
-                        val info = remember(p.id) { SessionInfo.of(repo, p, e.arguments?.getInt("day") ?: 0) }
-                        SessionScreen(info, onBack = { nav.popBackStack() }, onOpenExercise = { nav.navigate(Routes.exercise(it.id)) })
+                        val info = remember(p) { SessionInfo.of(repo, p, e.arguments?.getInt("day") ?: 0) }
+                        SessionScreen(
+                            info, onBack = { nav.popBackStack() }, onOpenExercise = { nav.navigate(Routes.exercise(it.id)) },
+                            onStart = { playDay(info) },
+                        )
+                    }
+                }
+                composable(
+                    Routes.PLAYER,
+                    arguments = listOf(
+                        navArgument("kind") { type = NavType.StringType },
+                        navArgument("arg") { type = NavType.StringType },
+                        navArgument("day") { type = NavType.IntType },
+                    ),
+                ) { e ->
+                    val launch = remember(e) {
+                        PlayerLaunch.from(e.arguments?.getString("kind"), e.arguments?.getString("arg"), e.arguments?.getInt("day") ?: 0)
+                    }
+                    PlayerRoute(
+                        launch, repo, settings, onSettings, log,
+                        onClose = { nav.popBackStack() },
+                        onCamera = { nav.navigate(Routes.CAMERA_SETUP) },
+                    )
+                }
+                composable(Routes.LOGGED, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+                    val id = e.arguments?.getLong("id") ?: 0L
+                    val session by remember(id) { log.session(id) }.collectAsStateWithLifecycle(null)
+                    val s = session
+                    if (s != null) {
+                        SessionDetailScreen(
+                            s, repo, settings, programOf, onBack = { nav.popBackStack() },
+                            edits = object : SessionEdits {
+                                override fun updateSet(set: LogSet) { scope.launch { log.updateSet(s.id, set) } }
+                                override fun deleteSet(set: LogSet) { scope.launch { log.deleteSet(set.id) } }
+                                override fun restoreSet(set: LogSet) { scope.launch { log.restoreSet(s.id, set) } }
+                                override fun deleteSession() {
+                                    nav.popBackStack()
+                                    scope.launch { log.deleteSession(s.id) }
+                                }
+                            },
+                            zone = zone,
+                        )
+                    }
+                }
+                composable(Routes.BUILDER, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+                    val id = e.arguments?.getLong("id") ?: 0L
+                    val initial = customs.firstOrNull { it.id == id }
+                    if (id == 0L || initial != null) {
+                        PlanBuilderScreen(
+                            initial, repo, settings.defaultRestSec,
+                            onSave = { p ->
+                                scope.launch { log.saveCustomPlan(p, System.currentTimeMillis()) }
+                                nav.popBackStack()
+                            },
+                            onBack = { nav.popBackStack() },
+                            onDelete = initial?.let { plan ->
+                                {
+                                    if (settings.activePlan?.programId == plan.programId) onSettings { it.copy(activePlan = null) }
+                                    nav.popBackStack(Routes.PLANS, inclusive = false)
+                                    scope.launch { log.deleteCustomPlan(plan.id) }
+                                }
+                            },
+                        )
                     }
                 }
                 composable(Routes.SETTINGS) {
+                    val data = remember(log, settings, history.size) {
+                        object : DataActions {
+                            override suspend fun exportJson(): String = Exporter.toJson(
+                                log.exportFile(
+                                    settings.activePlan?.let { ActivePlanData(it.programId, it.start.toEpochDay(), it.daysMask) },
+                                    System.currentTimeMillis(),
+                                ),
+                            )
+
+                            override suspend fun exportCsv(): String = Exporter.toCsv(log.historyNow()) { repo.exercise(it)?.name ?: it }
+
+                            override suspend fun import(file: ExportFile, mode: ImportMode): ImportOutcome {
+                                val out = log.import(file, mode, System.currentTimeMillis())
+                                // A built-in active plan comes back with the log; a custom one's id is new here.
+                                val ap = file.activePlan
+                                if (ap != null && repo.program(ap.programId) != null && (mode == ImportMode.REPLACE || settings.activePlan == null)) {
+                                    onSettings { it.copy(activePlan = ActivePlan(ap.programId, LocalDate.ofEpochDay(ap.startEpochDay), ap.daysMask)) }
+                                }
+                                return out
+                            }
+
+                            override suspend fun deleteAll() {
+                                log.deleteAll()
+                                // A custom plan is gone with the data, so it can't stay active.
+                                onSettings { s -> s.copy(activePlan = s.activePlan?.takeIf { repo.program(it.programId) != null }) }
+                            }
+
+                            override val sessionCount: Int = history.size
+                        }
+                    }
                     SettingsScreen(
                         settings, BuildConfig.VERSION_NAME, onSettings,
                         onBack = { nav.popBackStack() },
                         onLicences = { nav.navigate(Routes.LICENCES) },
                         onMoreApps = { nav.navigate(Routes.MORE_APPS) },
+                        data = data,
                     )
                 }
                 composable(Routes.LICENCES) {
