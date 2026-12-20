@@ -137,8 +137,31 @@ Replaceable exercise fields: `name`, `sanskrit`, `steps`, `cues`, `mistakes`, `m
 fields and ids fall back to English; other fields are ignored. A malformed override never stops the
 app: a field of the wrong type (e.g. `steps` as a string, an empty `steps`), an entry without an id,
 an unparsable file or text that fails validation is skipped, English is kept, and the problem is
-reported in `ContentRepository.warnings` (and to the `onWarning` callback) for logging. v1 ships
-English only.
+reported in `ContentRepository.warnings` (and to the `onWarning` callback) for logging.
+
+### Hindi (`content/hi/`)
+
+v1 ships Hindi for all 151 exercises (name, steps, cues, mistakes, modifications, safety, breath) and
+all 16 plans (name, summary, progression, day names). Translated names must stay unique, like the
+English ones. `sanskrit` is not overridden: it stays romanised (Vṛkṣāsana), so the Hindi name carries
+the Devanagari ("वृक्षासन (ट्री पोज़)") and Latin searches still work. Numbers, units and ids are
+unchanged. `HindiContentTest` checks that the files load with no warnings, cover every id with the
+same list lengths, and change nothing but text.
+
+`ContentLoader` (app `data/AppContainer.kt`) reads `content/<lang>/` for the app's UI language
+(`resources.configuration.locales[0]`, i.e. the per-app language on Android 13+, else the phone's);
+`AppContainer.content` reloads when that language changes. Override warnings go to logcat.
+
+Search normalises Hindi to one token per word without vowel signs (`स्क्वाट` → `सकवट`), so Hindi
+queries match Hindi names and English queries still match ids, muscles and equipment.
+
+`content/hi/cues.json` holds the yoga-hold camera cues (`camera.targets[].cueIfLow/High`), keyed by the
+English text exactly as the coach shows it, including the left/right-swapped text for the mirrored
+side: `{ "schema": 1, "poseCues": { "Straighten your left leg.": "बायाँ पैर सीधा करें।", … } }`. Look up
+`Cue.text`, fall back to it when missing. (A key-based lookup can't work for these: the same
+`pose.<id>.<joint>.<low|high>` key carries different text on each side, e.g. the standing vs lifted knee
+in Tree Pose.) The fixed `CueKey` / `FramingStatus` cues are Android string resources
+(`cue_<key>`, `framing_<key>`, dots as underscores).
 
 ## Validation
 
