@@ -147,11 +147,11 @@ fun PlansScreen(
     repo: ContentRepository,
     active: ActivePlan?,
     today: LocalDate,
-    onOpen: (Program) -> Unit,
     custom: List<Program> = emptyList(),
     onBuild: () -> Unit = {},
     /** Sessions logged against the active plan since it started. */
     doneInPlan: Int = 0,
+    onOpen: (Program) -> Unit,
 ) {
     val margin = screenMargin()
     val activeProgram = active?.let { a -> repo.program(a.programId) ?: custom.firstOrNull { it.id == a.programId } }

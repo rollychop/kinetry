@@ -289,7 +289,7 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun plansCustom() = shot("46-plans-custom") {
         val prog = M2Fixtures.customPlan.toProgram { repo.exercise(it)?.discipline }
         val active = app.klabs.kinetry.data.ActivePlan(prog.id, TestData.plan.start, 0b0010101)
-        Frame(Routes.PLANS) { PlansScreen(repo, active, TestData.wednesday, {}, custom = listOf(prog), doneInPlan = 6) }
+        Frame(Routes.PLANS) { PlansScreen(repo, active, TestData.wednesday, custom = listOf(prog), doneInPlan = 6) {} }
     }
 
     @Test fun settingsData() = shot("47-settings-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(9) }) {
