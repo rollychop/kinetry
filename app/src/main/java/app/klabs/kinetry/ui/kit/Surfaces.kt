@@ -187,15 +187,16 @@ fun <T> KtBottomBar(items: List<BottomItem<T>>, selected: T, onSelect: (T) -> Un
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Icon(item.icon, null, tint = if (on) c.ink else c.inkMuted, modifier = Modifier.size(24.dp))
-                    // One line that shrinks to 12sp before it shortens, so a label never breaks mid-word.
-                    BasicText(
+                    // The label token (B3), wrapping to two lines at large text rather than shrinking.
+                    Text(
                         item.label,
-                        style = (if (on) Kt.type.label else Kt.type.bodyS)
-                            .copy(fontSize = 13.sp, lineHeight = 16.sp, color = if (on) c.ink else c.inkMuted, textAlign = TextAlign.Center),
-                        maxLines = 1,
-                        softWrap = false,
+                        style = Kt.type.label.copy(
+                            fontWeight = if (on) Kt.type.label.fontWeight else androidx.compose.ui.text.font.FontWeight(500),
+                            textAlign = TextAlign.Center,
+                        ),
+                        color = if (on) c.ink else c.inkMuted,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 13.sp, stepSize = 0.25.sp),
                     )
                 }
             }

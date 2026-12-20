@@ -1,18 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-/** Copies THIRD_PARTY_LICENSES.md into the app's assets, so the Licences screen shows the same text as the repo. */
-abstract class CopyLicences : DefaultTask() {
-    @get:InputFile abstract val source: RegularFileProperty
-    @get:OutputDirectory abstract val outputDir: DirectoryProperty
-
-    @TaskAction
-    fun copy() {
-        val dir = outputDir.get().asFile.resolve("licenses")
-        dir.mkdirs()
-        source.get().asFile.copyTo(dir.resolve("THIRD_PARTY_LICENSES.md"), overwrite = true)
-    }
-}
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -107,17 +94,6 @@ android {
 // Room writes each database version's schema here, for checking migrations. Keep these files in git.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
-}
-
-val copyLicences = tasks.register<CopyLicences>("copyLicences") {
-    source.set(rootProject.layout.projectDirectory.file("THIRD_PARTY_LICENSES.md"))
-    outputDir.set(layout.buildDirectory.dir("generated/licences"))
-}
-
-androidComponents {
-    onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(copyLicences, CopyLicences::outputDir)
-    }
 }
 
 kotlin {

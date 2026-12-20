@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.content.Discipline
-import app.klabs.kinetry.core.glyph.Archetypes
 import app.klabs.kinetry.core.training.TrainingDays
 import app.klabs.kinetry.core.training.WeightUnit
 import app.klabs.kinetry.data.AppSettings
@@ -66,6 +65,8 @@ import app.klabs.kinetry.ui.glyph.PoseGlyph
 import app.klabs.kinetry.ui.glyph.Vignettes
 import app.klabs.kinetry.ui.glyph.ruledPlate
 import app.klabs.kinetry.ui.kit.AnnotationText
+import app.klabs.kinetry.ui.kit.Hairline
+import androidx.compose.foundation.layout.aspectRatio
 import app.klabs.kinetry.ui.kit.Headline
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
@@ -145,26 +146,26 @@ private fun Welcome(onStart: () -> Unit, onSkip: () -> Unit) {
     KtScreen {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = margin, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                AnnotationText(stringResource(R.string.welcome_kicker), Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
                 KtButton(stringResource(R.string.common_skip), onSkip, style = KtButtonStyle.Ghost)
             }
+            // The figure and words sit in the middle of the screen, not at the top with a gap below.
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = margin),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
-                Spacer(Modifier.height(8.dp))
                 PoseGlyph(
                     Vignettes.welcome,
-                    Modifier.fillMaxWidth().height(260.dp),
+                    Modifier.fillMaxWidth().aspectRatio(4f / 3f),
                     discipline = Discipline.STRENGTH,
                     motion = GlyphMotion.Loop(),
                     stroke = 5.dp,
                     showAngle = true,
-                    padding = 28.dp,
+                    padding = 24.dp,
                     contentDescription = stringResource(R.string.a11y_welcome_glyph),
                 )
-                Text(stringResource(R.string.app_name), style = Kt.type.displayS, color = c.ink)
-                AnnotationText(stringResource(R.string.welcome_say))
+                Text(stringResource(R.string.app_name), style = Kt.type.displayS, color = c.ink, modifier = Modifier.padding(top = 8.dp))
+                AnnotationText(stringResource(R.string.welcome_kicker))
                 Text(stringResource(R.string.welcome_body), style = Kt.type.body, color = c.ink)
             }
             Box(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 12.dp)) {
@@ -195,11 +196,15 @@ private fun StepFrame(
                 KtButton(stringResource(R.string.common_skip), onSkip, style = KtButtonStyle.Ghost)
             }
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = margin, vertical = 8.dp),
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(start = margin, end = margin, top = 8.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) { content() }
-            Box(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 12.dp)) {
-                KtButton(next, onNext, Modifier.fillMaxWidth(), tall = true)
+            Column(Modifier.fillMaxWidth().background(Kt.colors.bg)) {
+                Hairline()
+                Box(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 12.dp)) {
+                    KtButton(next, onNext, Modifier.fillMaxWidth(), tall = true)
+                }
             }
         }
     }
@@ -313,7 +318,7 @@ fun SetupDiagram(modifier: Modifier = Modifier) {
     val label = Kt.type.annotation.copy(color = c.inkMuted)
     val distance = stringResource(R.string.setup_distance)
     val hip = stringResource(R.string.setup_hip_height)
-    val stand = androidx.compose.runtime.remember { Archetypes.byId("squat")!!.animation() }
+    val stand = Vignettes.squat
     val desc = stringResource(R.string.a11y_setup_diagram)
     Box(modifier.clip(KtShape.plate).ruledPlate().semantics { contentDescription = desc }) {
         Canvas(Modifier.fillMaxSize()) {
@@ -334,10 +339,10 @@ fun SetupDiagram(modifier: Modifier = Modifier) {
             // Distance line to the figure.
             val end = size.width - 72.dp.toPx()
             drawLine(
-                c.accent, Offset(x(px + phoneW), hipY), Offset(x(end), hipY),
-                strokeWidth = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
+                c.inkMuted, Offset(x(px + phoneW), hipY), Offset(x(end), hipY),
+                strokeWidth = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
             )
-            drawLine(c.accent, Offset(x(end), hipY - 5.dp.toPx()), Offset(x(end), hipY + 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
+            drawLine(c.inkMuted, Offset(x(end), hipY - 5.dp.toPx()), Offset(x(end), hipY + 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
             val d = measurer.measure(distance, label)
             val mid = (px + phoneW + end) / 2
             drawText(d, topLeft = Offset(x(mid) - d.size.width / 2f, hipY - d.size.height - 4.dp.toPx()))

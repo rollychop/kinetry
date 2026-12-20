@@ -37,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -125,7 +127,14 @@ fun LibraryScreen(
                 verticalAlignment = Alignment.Bottom,
             ) {
                 Headline(stringResource(R.string.library_title), Modifier.weight(1f))
-                AnnotationText(pluralStringResource(R.plurals.exercise_count, repo.exercises.size, repo.exercises.size), Modifier.padding(bottom = 6.dp))
+                // With a search or filter, the count is what's showing, not the whole library.
+                val filtered = query.text.isNotBlank() || query.filter.disciplines.isNotEmpty() || query.sheetFilterCount > 0
+                val shown = if (filtered) total else repo.exercises.size
+                AnnotationText(
+                    if (filtered) pluralStringResource(R.plurals.library_results, shown, shown)
+                    else pluralStringResource(R.plurals.exercise_count, shown, shown),
+                    Modifier.padding(bottom = 6.dp),
+                )
             }
             KtSearchField(
                 query.text, { onQueryChange(query.copy(text = it)) },
@@ -133,15 +142,27 @@ fun LibraryScreen(
                 Modifier.padding(horizontal = margin),
             )
             Spacer(Modifier.height(4.dp))
-            ChipRow {
-                KtChip(stringResource(R.string.library_all), { onQueryChange(query.withDiscipline(null)) }, selected = query.filter.disciplines.isEmpty(), role = Role.RadioButton)
-                DisciplineOrder.forEach { d ->
-                    KtChip(disciplineLabel(d), { onQueryChange(query.withDiscipline(if (query.discipline == d) null else d)) }, selected = query.discipline == d, discipline = d, role = Role.RadioButton)
+            // Disciplines scroll; Filters stays pinned at the end, so it is always in reach.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    ChipRow(endPadding = 28.dp) {
+                        KtChip(stringResource(R.string.library_all), { onQueryChange(query.withDiscipline(null)) }, selected = query.filter.disciplines.isEmpty(), role = Role.RadioButton)
+                        DisciplineOrder.forEach { d ->
+                            KtChip(disciplineLabel(d), { onQueryChange(query.withDiscipline(if (query.discipline == d) null else d)) }, selected = query.discipline == d, discipline = d, role = Role.RadioButton)
+                        }
+                    }
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(width = 24.dp, height = 48.dp)
+                            .background(Brush.horizontalGradient(listOf(Color.Transparent, Kt.colors.bg))),
+                    )
                 }
                 val n = query.sheetFilterCount
                 KtChip(
                     if (n > 0) stringResource(R.string.library_filters_count, n) else stringResource(R.string.library_filters),
                     { sheet = true },
+                    Modifier.padding(start = 4.dp, end = margin),
                     selected = n > 0,
                     leadingIcon = KtIcons.Filters,
                     role = Role.Button,
@@ -171,8 +192,10 @@ fun LibraryScreen(
                                 ?: pluralStringResource(R.plurals.library_results, total, total)
                             SectionHeader(label, Modifier.padding(top = if (gi == 0) 0.dp else 12.dp), trailing = if (g.section != null) "${g.exercises.size}" else null)
                         }
+                        // In sections the discipline is already named; ranked search results mark it.
+                        val mixed = g.section == null
                         items(g.exercises, key = { it.id }) { e ->
-                            if (asList) ExerciseRow(e) { onOpen(e) } else ExerciseTile(e) { onOpen(e) }
+                            if (asList) ExerciseRow(e, showMarker = mixed) { onOpen(e) } else ExerciseTile(e, showDiscipline = mixed) { onOpen(e) }
                         }
                     }
                 }
@@ -226,9 +249,9 @@ private fun noResultsSentence(q: LibraryQuery): String {
     }
 }
 
-/** A grid tile: 1:1 glyph plate, name (2 lines max), mono meta line. */
+/** A grid tile: 1:1 glyph plate, name (2 lines max), mono meta line (with the discipline in mixed results). */
 @Composable
-fun ExerciseTile(e: Exercise, onClick: () -> Unit) {
+fun ExerciseTile(e: Exercise, showDiscipline: Boolean = false, onClick: () -> Unit) {
     val c = Kt.colors
     val desc = exerciseDescription(e)
     Column(
@@ -242,10 +265,6 @@ fun ExerciseTile(e: Exercise, onClick: () -> Unit) {
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
             PoseGlyph(rememberGlyph(e), Modifier.fillMaxSize(), discipline = e.discipline, motion = GlyphMotion.Still(1))
-            Box(
-                Modifier.padding(8.dp).size(22.dp).clip(CircleShape).background(c.surface),
-                contentAlignment = Alignment.Center,
-            ) { DisciplineMarker(e.discipline) }
             if (e.hasCamera) {
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(8.dp).size(26.dp).clip(CircleShape).background(c.surface),
@@ -254,13 +273,20 @@ fun ExerciseTile(e: Exercise, onClick: () -> Unit) {
             }
         }
         Text(e.name, style = Kt.type.titleS, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        AnnotationText(exerciseMeta(e), maxLines = 1)
+        if (showDiscipline) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                DisciplineMarker(e.discipline)
+                AnnotationText(disciplineLabel(e.discipline) + " · " + exerciseMeta(e), maxLines = 1)
+            }
+        } else {
+            AnnotationText(exerciseMeta(e), maxLines = 1)
+        }
     }
 }
 
-/** A list row: 72dp glyph and text, for large text and narrow windows. */
+/** A list row: 72dp glyph and text, for large text, narrow windows and session lists. */
 @Composable
-fun ExerciseRow(e: Exercise, trailing: String? = null, onClick: () -> Unit) {
+fun ExerciseRow(e: Exercise, trailing: String? = null, showMarker: Boolean = true, onClick: () -> Unit) {
     val c = Kt.colors
     val desc = exerciseDescription(e) + (trailing?.let { ", $it" } ?: "")
     Row(
@@ -277,12 +303,15 @@ fun ExerciseRow(e: Exercise, trailing: String? = null, onClick: () -> Unit) {
     ) {
         PoseGlyph(rememberGlyph(e), Modifier.size(72.dp), discipline = e.discipline, motion = GlyphMotion.Still(1), stroke = 2.5.dp, padding = 8.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                DisciplineMarker(e.discipline)
-                Spacer(Modifier.size(8.dp))
-                Text(e.name, style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f))
+            Text(e.name, style = Kt.type.titleS, color = c.ink)
+            if (showMarker) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    DisciplineMarker(e.discipline)
+                    AnnotationText(disciplineLabel(e.discipline) + " · " + (trailing ?: exerciseMeta(e)))
+                }
+            } else {
+                AnnotationText(trailing ?: exerciseMeta(e))
             }
-            AnnotationText(trailing ?: exerciseMeta(e))
         }
     }
 }

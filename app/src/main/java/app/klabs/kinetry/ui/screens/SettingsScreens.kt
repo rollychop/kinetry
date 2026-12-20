@@ -45,6 +45,13 @@ import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.data.HapticsLevel
 import app.klabs.kinetry.data.ThemeChoice
 import app.klabs.kinetry.ui.glyph.Vignettes
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+import app.klabs.kinetry.ui.Licences
+import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.EmptyState
 import app.klabs.kinetry.ui.kit.Headline
@@ -71,11 +78,9 @@ import java.util.Locale
 /** `1:30` for a rest time. */
 fun restLabel(sec: Int): String = "%d:%02d".format(Locale.ROOT, sec / 60, sec % 60)
 
-/** `2.5 kg`, `1.25 kg`, `5 lb`. */
-fun plateLabel(v: Double, unit: WeightUnit): String {
-    val n = if (v % 1.0 == 0.0) "%.0f".format(Locale.ROOT, v) else v.toString().trimEnd('0')
-    return "$n ${unit.symbol}"
-}
+/** `2.5`, `1.25`, `5`: the unit is named once, in the row title. */
+fun plateLabel(v: Double): String =
+    if (v % 1.0 == 0.0) "%.0f".format(Locale.ROOT, v) else v.toString().trimEnd('0')
 
 fun plateOptions(unit: WeightUnit): List<Double> =
     if (unit == WeightUnit.KG) listOf(1.0, 1.25, 2.5, 5.0) else listOf(2.5, 5.0, 10.0)
@@ -114,7 +119,7 @@ fun SettingsScreen(
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
-    val later = stringResource(R.string.settings_data_later)
+    val context = androidx.compose.ui.platform.LocalContext.current
     KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
             item { Headline(stringResource(R.string.settings_title), Modifier.padding(start = margin, end = margin, bottom = 8.dp)) }
@@ -127,9 +132,10 @@ fun SettingsScreen(
                         settings.unit,
                     ) { u -> onChange { withUnit(it, u) } }
                     RowDivider()
+                    val unitName = stringResource(if (settings.unit == WeightUnit.KG) R.string.unit_kg else R.string.unit_lb)
                     ChoiceRow(
-                        stringResource(R.string.settings_plate), stringResource(R.string.settings_plate_sub),
-                        plateOptions(settings.unit).map { it to plateLabel(it, settings.unit) },
+                        stringResource(R.string.settings_plate, unitName), stringResource(R.string.settings_plate_sub),
+                        plateOptions(settings.unit).map { it to plateLabel(it) },
                         settings.plateIncrement,
                     ) { v -> onChange { it.copy(plateIncrement = v) } }
                     RowDivider()
@@ -204,22 +210,43 @@ fun SettingsScreen(
                         ),
                         settings.reduceMotion,
                     ) { v -> onChange { it.copy(reduceMotion = v) } }
+                    if (android.os.Build.VERSION.SDK_INT >= 33) {
+                        RowDivider()
+                        KtRow(
+                            stringResource(R.string.settings_language), subtitle = stringResource(R.string.settings_language_sub),
+                            chevron = true,
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS)
+                                            .setData(android.net.Uri.fromParts("package", context.packageName, null)),
+                                    )
+                                }
+                            },
+                        )
+                    }
                 }
             }
             item { Header(R.string.settings_data) }
             item {
+                Text(
+                    stringResource(R.string.settings_data_later), style = Kt.type.bodyS, color = Kt.colors.inkMuted,
+                    modifier = Modifier.padding(start = margin, end = margin, bottom = 8.dp),
+                )
+            }
+            item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
-                    KtRow(stringResource(R.string.settings_export), subtitle = later, enabled = false, onClick = {})
+                    KtRow(stringResource(R.string.settings_export), enabled = false)
                     RowDivider()
-                    KtRow(stringResource(R.string.settings_import), subtitle = later, enabled = false, onClick = {})
+                    KtRow(stringResource(R.string.settings_import), enabled = false)
                     RowDivider()
-                    KtRow(stringResource(R.string.settings_delete), subtitle = later, enabled = false, onClick = {})
+                    KtRow(stringResource(R.string.settings_delete), enabled = false)
                 }
             }
             item { Header(R.string.settings_about) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
-                    KtRow(stringResource(R.string.settings_version), value = versionName)
+                    KtRow(stringResource(R.string.settings_version), value = versionName.substringBefore('-'))
                     RowDivider()
                     Note(R.string.settings_privacy_title, R.string.privacy_line)
                     RowDivider()
@@ -261,6 +288,7 @@ private fun RestSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () -> Unit
             readout = restLabel(v),
             description = stringResource(R.string.settings_rest),
             tickLabel = { restLabel(it) },
+            stepUnit = "\u00A0" + stringResource(R.string.unit_seconds),
         )
         Spacer(Modifier.height(16.dp))
         KtButton(stringResource(R.string.common_done), { onChange(v); onDismiss() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
@@ -282,107 +310,83 @@ fun ProgressScreen(onStartSession: () -> Unit) {
     }
 }
 
-/** Licences: THIRD_PARTY_LICENSES.md rendered simply, then each font's OFL text. */
+/** Licences: one row per component (name, version, licence, where it comes from); fonts open their OFL text. */
 @Composable
-fun LicencesScreen(thirdParty: String, fonts: List<Pair<String, String>>, onBack: () -> Unit) {
+fun LicencesScreen(onBack: () -> Unit, onReadFont: (Int) -> Unit) {
     val c = Kt.colors
     val margin = screenMargin()
-    val blocks = remember(thirdParty) { MarkdownLite.parse(thirdParty) }
-    var open by rememberSaveable { mutableIntStateOf(-1) }
     KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { Headline(stringResource(R.string.licences_title)) }
-            item { Text(stringResource(R.string.licences_intro), style = Kt.type.bodyS, color = c.inkMuted) }
-            item { SectionHeader(stringResource(R.string.licences_fonts), Modifier.padding(top = 12.dp)) }
-            items(fonts.size) { i ->
-                val (name, text) = fonts[i]
-                KtCard(onClick = { open = if (open == i) -1 else i }) {
-                    Text(name, style = Kt.type.titleS, color = c.ink)
-                    AnnotationText(stringResource(R.string.licences_ofl))
-                    if (open == i) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(text.trim(), style = Kt.type.annotation.copy(letterSpacing = 0.sp), color = c.ink)
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+            item { Headline(stringResource(R.string.licences_title), Modifier.padding(horizontal = margin)) }
+            item {
+                Text(
+                    stringResource(R.string.licences_intro), style = Kt.type.bodyS, color = c.inkMuted,
+                    modifier = Modifier.padding(start = margin, end = margin, top = 6.dp),
+                )
+            }
+            item { Header(R.string.licences_fonts) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    Licences.fonts.forEachIndexed { i, f ->
+                        if (i > 0) RowDivider()
+                        LicenceRow(f, onClick = { onReadFont(i) })
                     }
                 }
             }
-            item { SectionHeader(stringResource(R.string.licences_software), Modifier.padding(top = 12.dp)) }
-            items(blocks.size) { i ->
-                val b = blocks[i]
-                when (b) {
-                    is MarkdownLite.Block.Heading -> Text(
-                        b.text, style = if (b.level <= 1) Kt.type.title else Kt.type.titleS, color = c.ink,
-                        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-                    )
-                    is MarkdownLite.Block.Code -> Box(
-                        Modifier.fillMaxWidth().clip(KtShape.control).background(c.surfaceSunk)
-                            .horizontalScroll(rememberScrollState()).padding(12.dp),
-                    ) { Text(b.text, style = Kt.type.annotation.copy(letterSpacing = 0.sp), color = c.ink, softWrap = false) }
-                    is MarkdownLite.Block.Bullet -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("·", style = Kt.type.bodyS, color = c.inkMuted)
-                        Text(b.text, style = Kt.type.bodyS, color = c.ink)
+            item { Header(R.string.licences_software) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    Licences.software.forEachIndexed { i, comp ->
+                        if (i > 0) RowDivider()
+                        LicenceRow(comp, onClick = null)
                     }
-                    is MarkdownLite.Block.Paragraph -> Text(b.text, style = Kt.type.bodyS, color = c.ink)
+                }
+            }
+            item {
+                Column(Modifier.padding(start = margin, end = margin, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.licences_apache_note), style = Kt.type.bodyS, color = c.inkMuted)
+                    Text(stringResource(R.string.licences_bsd_note), style = Kt.type.bodyS, color = c.inkMuted)
                 }
             }
         }
     }
 }
 
-/** Just enough Markdown for the licences file: headings, paragraphs, bullets, code blocks, tables as text. */
-object MarkdownLite {
-    sealed interface Block {
-        data class Heading(val level: Int, val text: String) : Block
-        data class Paragraph(val text: String) : Block
-        data class Bullet(val text: String) : Block
-        data class Code(val text: String) : Block
+@Composable
+private fun LicenceRow(comp: Licences.Component, onClick: (() -> Unit)?) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier.semantics(mergeDescendants = true) {})
+            .padding(horizontal = margin, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(comp.name, style = Kt.type.titleS, color = c.ink)
+            AnnotationText(listOfNotNull(comp.version, comp.licence.label).joinToString(ANNOTATION_SEP))
+            Text(comp.source, style = Kt.type.bodyS, color = c.inkMuted)
+        }
+        if (onClick != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted)
     }
+}
 
-    private val link = Regex("\\[([^\\]]+)]\\(([^)]+)\\)")
-
-    private fun inline(s: String): String = s.replace(link) { "${it.groupValues[1]} (${it.groupValues[2]})" }
-        .replace("**", "").replace("`", "")
-
-    fun parse(md: String): List<Block> {
-        val out = mutableListOf<Block>()
-        val para = StringBuilder()
-        fun flush() {
-            if (para.isNotBlank()) out += Block.Paragraph(inline(para.toString().trim()))
-            para.clear()
-        }
-        val lines = md.lines()
-        var i = 0
-        while (i < lines.size) {
-            val line = lines[i]
-            when {
-                line.trimStart().startsWith("```") -> {
-                    flush()
-                    val code = StringBuilder()
-                    i++
-                    while (i < lines.size && !lines[i].trimStart().startsWith("```")) {
-                        code.appendLine(lines[i]); i++
-                    }
-                    out += Block.Code(code.toString().trimEnd())
-                }
-                line.startsWith("#") -> {
-                    flush()
-                    val level = line.takeWhile { it == '#' }.length
-                    out += Block.Heading(level, inline(line.drop(level).trim()))
-                }
-                line.trimStart().startsWith("- ") || line.trimStart().startsWith("* ") -> {
-                    flush()
-                    out += Block.Bullet(inline(line.trimStart().drop(2)))
-                }
-                line.trimStart().startsWith("|") -> {
-                    flush()
-                    if (!line.contains("---")) out += Block.Paragraph(inline(line.trim().trim('|').split('|').joinToString(" · ") { it.trim() }))
-                }
-                line.isBlank() -> flush()
-                else -> para.append(line.trim()).append(' ')
+/** A licence text, wrapped to the screen, in the mono face with no tracking. */
+@Composable
+fun LicenceReaderScreen(title: String, text: String, onBack: () -> Unit) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    val paragraphs = remember(text) { text.trim().split(Regex("\\n\\s*\\n")).map { it.replace(Regex("\\s*\\n\\s*"), " ").trim() }.filter { it.isNotEmpty() } }
+    KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.licences_ofl)) }) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item { Headline(title) }
+            items(paragraphs) { p ->
+                Text(p, style = Kt.type.bodyS.copy(lineHeight = 20.sp), color = c.ink, softWrap = true)
             }
-            i++
         }
-        flush()
-        return out
     }
 }
 
@@ -463,28 +467,5 @@ fun MoreAppsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 }
             }
         }
-    }
-}
-
-/** A sheet for features that land in a later build, so the entry points exist now. */
-@Composable
-fun ComingSoonSheet(title: String, body: String, chip: String? = null, onDismiss: () -> Unit) {
-    val c = Kt.colors
-    KtSheet(onDismiss) {
-        SheetTitle(title)
-        Text(body, style = Kt.type.body, color = c.ink)
-        if (chip != null) {
-            Spacer(Modifier.height(14.dp))
-            Row(
-                Modifier.clip(KtShape.control).background(if (c.isDark) c.bg else c.surfaceSunk).padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(KtIcons.Camera, null, tint = c.ink, modifier = Modifier.size(18.dp))
-                AnnotationText(chip, color = c.ink)
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        KtButton(stringResource(R.string.common_got_it), onDismiss, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
     }
 }

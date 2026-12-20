@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.unit.Density
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.content.ContentFilter
 import app.klabs.kinetry.core.content.Discipline
@@ -21,7 +19,8 @@ import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.ui.kit.BottomItem
 import app.klabs.kinetry.ui.kit.KtBottomBar
 import app.klabs.kinetry.ui.kit.KtIcons
-import app.klabs.kinetry.ui.screens.ComingSoonSheet
+import app.klabs.kinetry.ui.screens.CameraSetupScreen
+import app.klabs.kinetry.ui.screens.LicenceReaderScreen
 import app.klabs.kinetry.ui.screens.DetailTab
 import app.klabs.kinetry.ui.screens.ExerciseDetailScreen
 import app.klabs.kinetry.ui.screens.FirstRunScreen
@@ -44,6 +43,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -57,33 +57,38 @@ enum class Look(val suffix: String, val dark: Boolean, val fontScale: Float) {
 /**
  * Pictures of every screen and key state in light, dark and 1.6× text, for the UI review.
  * Runs only with -PktScreens=true; the pictures go to app/build/screens/<nn>-<screen>-<look>.png.
+ * Light and dark run here; 1.6× text runs in [ScreenshotsTestBig], whose configuration sets the font
+ * scale, so bottom sheets (their own window) are scaled too.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi")
-class ScreenshotsTest(private val look: Look) {
+class ScreenshotsTest(look: Look) : ScreenshotsBase(look) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun looks(): List<Array<Any>> = Look.entries.map { arrayOf<Any>(it) }
+        fun looks(): List<Array<Any>> = listOf(Look.LIGHT, Look.DARK).map { arrayOf<Any>(it) }
     }
+}
 
+/** The same pictures at 1.6× text, set through the configuration so every window, sheets included, scales. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 1.6f)
+class ScreenshotsTestBig : ScreenshotsBase(Look.BIG)
+
+abstract class ScreenshotsBase(private val look: Look) {
     @get:Rule val rule = createComposeRule()
 
     @Before fun onlyWhenAsked() {
         assumeTrue(System.getProperty("kt.screens") == "true")
     }
 
-    private val repo get() = TestData.repo
-
     private fun shot(name: String, before: () -> Any? = {}, content: @Composable () -> Unit) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            val d = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(d.density, look.fontScale)) {
-                KinetryTheme(darkTheme = look.dark, reduceMotion = ReduceMotionChoice.OFF) {
-                    CompositionLocalProvider(LocalFreezeGlyphs provides true) { content() }
-                }
+            KinetryTheme(darkTheme = look.dark, reduceMotion = ReduceMotionChoice.OFF) {
+                CompositionLocalProvider(LocalFreezeGlyphs provides true) { content() }
             }
         }
         rule.mainClock.advanceTimeBy(2_000)
@@ -92,7 +97,8 @@ class ScreenshotsTest(private val look: Look) {
         captureScreenRoboImage("build/screens/$name-${look.suffix}.png")
     }
 
-    /** A top-level screen with the app's bottom bar under it. */
+    private val repo get() = TestData.repo
+
     @Composable
     private fun Frame(route: String, content: @Composable () -> Unit) {
         Column(Modifier.fillMaxSize()) {
@@ -114,6 +120,7 @@ class ScreenshotsTest(private val look: Look) {
         TodayScreen(
             TodayModel.state(repo, settings, date), TodayModel.week(repo, settings, date), date,
             onStartSession = {}, onQuickStart = {}, onFormCheck = {}, onOpenPlan = {}, onSettings = {},
+            nextSession = settings.nextSession.mapNotNull(repo::exercise),
         )
     }
 
@@ -123,9 +130,9 @@ class ScreenshotsTest(private val look: Look) {
     }
 
     @Composable
-    private fun Detail(id: String, tab: DetailTab = DetailTab.HOW) {
+    private fun Detail(id: String, tab: DetailTab = DetailTab.HOW, added: Boolean = false) {
         val e = repo.exercise(id)!!
-        ExerciseDetailScreen(e, e.alternativeId?.let(repo::exercise), {}, {}, {}, {}, initialTab = tab)
+        ExerciseDetailScreen(e, e.alternativeId?.let(repo::exercise), {}, inNextSession = added, onToggleNext = {}, onOpenExercise = {}, initialTab = tab)
     }
 
     @Composable
@@ -149,15 +156,18 @@ class ScreenshotsTest(private val look: Look) {
     @Test fun todayScrolled() = shot("08-today-lower", before = { rule.onNode(hasScrollAction()).performScrollToIndex(7) }) {
         Today(TestData.planned, TestData.wednesday)
     }
-    @Test fun cameraSoon() = shot("09-camera-coach-soon") {
-        Today(TestData.planned, TestData.wednesday)
-        ComingSoonSheet(
-            stringResource(R.string.soon_camera_title), stringResource(R.string.soon_camera_body),
-            chip = stringResource(R.string.camera_stays_on_phone), onDismiss = {},
-        )
+    @Test fun todayNext() = shot("08b-today-next-session") {
+        Today(TestData.planned.copy(nextSession = listOf("goblet_squat", "plank", "downward_dog")), TestData.wednesday)
+    }
+    @Test fun cameraSetup() = shot("09-camera-setup") { CameraSetupScreen(repo.exercise("squat"), {}) }
+    @Test fun cameraSetupLower() = shot("09b-camera-setup-lower", before = { rule.onNode(hasScrollAction()).performScrollToIndex(8) }) {
+        CameraSetupScreen(repo.exercise("squat"), {})
     }
     @Test fun session() = shot("10-session") {
         SessionScreen(SessionInfo.of(repo, repo.program("beginner_bodyweight_3day")!!, 0), {}, {})
+    }
+    @Test fun sessionUpperLower() = shot("10b-session-upper") {
+        SessionScreen(SessionInfo.of(repo, repo.program("upper_lower_4day")!!, 0), {}, {})
     }
 
     @Test fun library() = shot("11-library") { Library() }
@@ -171,6 +181,10 @@ class ScreenshotsTest(private val look: Look) {
     }
 
     @Test fun detailStrength() = shot("16-detail-squat") { Detail("squat") }
+    @Test fun detailAdded() = shot("16b-detail-back-squat-added") { Detail("back_squat", added = true) }
+    @Test fun detailScrolled() = shot("17b-detail-scrolled-bar", before = { rule.onNode(hasScrollAction()).performScrollToIndex(3) }) {
+        Detail("warrior_2")
+    }
     @Test fun detailStrengthHow() = shot("17-detail-squat-how", before = scrollToTabs) { Detail("goblet_squat") }
     @Test fun detailStrengthCues() = shot("18-detail-squat-cues", before = scrollToTabs) { Detail("squat", DetailTab.CUES) }
     @Test fun detailYoga() = shot("19-detail-tree") { Detail("tree_pose") }
@@ -191,21 +205,24 @@ class ScreenshotsTest(private val look: Look) {
     @Test fun progress() = shot("28-progress-empty") { Frame(Routes.PROGRESS) { ProgressScreen {} } }
 
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }
+    @Test fun settingsCamera() = shot("29b-settings-camera-appearance", before = { rule.onNode(hasScrollAction()).performScrollToIndex(5) }) {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
+    }
+    @Test fun settingsMotion() = shot("29c-settings-motion-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(8) }) {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
+    }
     @Test fun settingsLower() = shot("30-settings-about", before = { rule.onNode(hasScrollAction()).performScrollToIndex(12) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
     @Test fun settingsRest() = shot("31-settings-rest-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, restSheetOpen = true)
     }
-    @Test fun licences() = shot("32-licences") {
-        LicencesScreen(
-            TestData.licences(),
-            listOf(
-                "Bricolage Grotesque" to TestData.ofl("OFL-BricolageGrotesque.txt"),
-                "Instrument Sans" to TestData.ofl("OFL-InstrumentSans.txt"),
-                "JetBrains Mono" to TestData.ofl("OFL-JetBrainsMono.txt"),
-            ),
-        ) {}
+    @Test fun licences() = shot("32-licences") { LicencesScreen({}, {}) }
+    @Test fun licencesLower() = shot("32b-licences-software", before = { rule.onNode(hasScrollAction()).performScrollToIndex(5) }) {
+        LicencesScreen({}, {})
+    }
+    @Test fun licenceReader() = shot("32c-licence-reader") {
+        LicenceReaderScreen("Bricolage Grotesque", TestData.ofl("OFL-BricolageGrotesque.txt")) {}
     }
     @Test fun moreApps() = shot("33-more-apps") { MoreAppsScreen({}, {}) }
 }

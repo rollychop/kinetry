@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package app.klabs.kinetry.ui.kit
 
 import androidx.compose.animation.animateColorAsState
@@ -11,6 +13,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -66,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtShape
@@ -101,7 +106,27 @@ fun screenMargin(): Dp = KtSpace.screenMargin(LocalConfiguration.current.screenW
 @Composable
 fun largeText(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
 
-/** Monospaced annotation (`KNEE 92°`), upper-cased in the current locale. */
+/** Scripts that must not be letter-spaced (Devanagari and other Indic, Arabic, Thai, CJK, Hangul). */
+private val untracked = Regex("[\\u0590-\\u0DFF\\u0E00-\\u0FFF\\u3040-\\u9FFF\\uAC00-\\uD7AF]")
+
+/** The separator between annotation tokens; lines may break only here. */
+const val ANNOTATION_SEP = " · "
+
+/**
+ * Keeps one annotation token together: a short token's spaces become no-break spaces
+ * (`60\u00A0S`, `EACH\u00A0SIDE`); a long one only glues numbers to their units.
+ */
+fun glueToken(token: String): String =
+    if (token.length <= 24) token.replace(' ', '\u00A0') else token.replace(Regex("(\\d) "), "$1\u00A0")
+
+/** The annotation style for [text]: no letter-spacing for scripts that tracking pulls apart. */
+fun annotationStyleFor(text: String, style: TextStyle): TextStyle =
+    if (untracked.containsMatchIn(text)) style.copy(letterSpacing = 0.sp) else style
+
+/**
+ * Monospaced annotation (`KNEE 92°`), upper-cased in the current locale. Text made of tokens joined
+ * by [ANNOTATION_SEP] wraps only between tokens, so `REST 60 S` never splits into `REST / 60 S`.
+ */
 @Composable
 fun AnnotationText(
     text: String,
@@ -112,15 +137,38 @@ fun AnnotationText(
     style: TextStyle = Kt.type.annotation,
 ) {
     val locale = androidx.compose.ui.text.intl.Locale.current
-    Text(
-        text.uppercase(Locale.forLanguageTag(locale.toLanguageTag())),
-        modifier = modifier,
-        style = style,
-        color = color,
-        maxLines = maxLines,
-        overflow = TextOverflow.Ellipsis,
-        textAlign = textAlign,
-    )
+    val upper = text.uppercase(Locale.forLanguageTag(locale.toLanguageTag()))
+    val st = annotationStyleFor(upper, style)
+    val tokens = upper.split(ANNOTATION_SEP).filter { it.isNotEmpty() }
+    if (tokens.size <= 1) {
+        Text(
+            glueToken(upper),
+            modifier = modifier,
+            style = st,
+            color = color,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = textAlign,
+        )
+        return
+    }
+    FlowRow(
+        modifier.semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(5.dp, if (textAlign == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start),
+    ) {
+        tokens.forEachIndexed { i, t ->
+            val last = i == tokens.lastIndex
+            val glued = glueToken(t) + if (last) "" else "\u00A0·"
+            val short = t.length <= 24
+            Text(
+                glued,
+                style = st,
+                color = color,
+                softWrap = !short,
+                maxLines = if (short) 1 else Int.MAX_VALUE,
+            )
+        }
+    }
 }
 
 /** A heading for screens: `headline` style, marked as a heading for TalkBack. */
@@ -236,7 +284,7 @@ fun KtButton(
         KtButtonStyle.Primary -> c.accent.copy(alpha = 0.86f)
         else -> c.surfaceSunk
     }
-    val fill by animateColorAsState(if (pressed) pressedBg else bg, label = "button")
+    val fill by animateColorAsState(if (pressed) pressedBg else bg, Kt.calmSpec(), label = "button")
     val disabled = !enabled
     Row(
         modifier
@@ -265,7 +313,7 @@ fun KtButton(
 
 /**
  * The signature plumb card: 20dp corners, tone-only elevation, and a 3dp vertical rule in [rule]
- * colour inset 12dp from the leading edge, running the full height.
+ * colour inset 12dp from the leading edge and 16dp from the top and bottom, so the corners never clip it.
  */
 @Composable
 fun PlumbCard(
@@ -287,7 +335,8 @@ fun PlumbCard(
                 val w = 3.dp.toPx()
                 val inset = 12.dp.toPx() + w / 2
                 val x = if (layoutDirection == LayoutDirection.Rtl) size.width - inset else inset
-                drawLine(rule, Offset(x, 0f), Offset(x, size.height), strokeWidth = w)
+                val inV = 16.dp.toPx()
+                drawLine(rule, Offset(x, inV), Offset(x, size.height - inV), strokeWidth = w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
             }
             .padding(start = 31.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
         content = content,
@@ -329,15 +378,15 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String?
             .fillMaxWidth()
             .heightIn(min = 32.dp)
             .semantics(mergeDescendants = true) { heading() },
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Bottom,
     ) {
-        // The words get most of the row; the hairline takes what is left.
-        AnnotationText(text, maxLines = 3, modifier = Modifier.weight(4f, fill = false))
+        // The words get most of the row; the hairline takes what is left, level with the last line.
+        AnnotationText(text, maxLines = 3, modifier = Modifier.weight(4f, fill = false).padding(bottom = 8.dp))
         Spacer(Modifier.width(12.dp))
-        Hairline(Modifier.weight(1f))
+        Hairline(Modifier.weight(1f).padding(bottom = 15.dp))
         if (trailing != null) {
             Spacer(Modifier.width(12.dp))
-            AnnotationText(trailing)
+            AnnotationText(trailing, Modifier.padding(bottom = 8.dp))
         }
     }
 }

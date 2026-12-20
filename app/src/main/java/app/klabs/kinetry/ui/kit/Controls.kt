@@ -82,8 +82,12 @@ fun KtChip(
     role: Role = Role.Checkbox,
 ) {
     val c = Kt.colors
-    val bg by animateColorAsState(if (selected) c.ink else c.surface, label = "chip")
-    val fg = if (selected) c.bg else c.ink
+    // A selected discipline chip keeps its discipline: container fill, marker in the line colour, a tick.
+    val dc = discipline?.let { c.of(it) }
+    val selBg = dc?.container ?: c.ink
+    val bg by animateColorAsState(if (selected) selBg else c.surface, Kt.calmSpec(), label = "chip")
+    val fg = if (selected) dc?.onContainer ?: c.bg else c.ink
+    val tick = selected && (showCheck || discipline != null)
     Row(
         modifier
             .minimumInteractiveComponentSize()
@@ -91,21 +95,27 @@ fun KtChip(
             .focusRing(KtShape.control)
             .clip(KtShape.control)
             .background(bg)
-            .then(if (selected) Modifier else Modifier.border(1.dp, c.outline, KtShape.control))
+            .then(
+                when {
+                    selected && dc != null -> Modifier.border(1.5.dp, dc.line, KtShape.control)
+                    selected -> Modifier
+                    else -> Modifier.border(1.dp, c.outline, KtShape.control)
+                },
+            )
             .then(
                 if (removable) Modifier.clickable(role = Role.Button, onClick = onClick)
                 else Modifier.selectable(selected, role = role, onClick = onClick),
             )
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
-            .padding(start = if (discipline != null || leadingIcon != null || (showCheck && selected)) 10.dp else 14.dp, end = if (removable) 8.dp else 14.dp),
+            .padding(start = if (discipline != null || leadingIcon != null || tick) 10.dp else 14.dp, end = if (removable) 8.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (showCheck && selected) {
+        if (tick) {
             Icon(Icons.Filled.Check, null, tint = fg, modifier = Modifier.size(18.dp))
         }
         if (discipline != null) {
-            DisciplineMarker(discipline, color = if (selected) c.bg else c.of(discipline).line)
+            DisciplineMarker(discipline, color = c.of(discipline).line)
         }
         if (leadingIcon != null) Icon(leadingIcon, null, tint = fg, modifier = Modifier.size(18.dp))
         Text(text, style = Kt.type.label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -113,15 +123,15 @@ fun KtChip(
     }
 }
 
-/** A horizontally scrolling row of chips with the screen margin at both ends. */
+/** A horizontally scrolling row of chips with the screen margin at the start (and [endPadding] at the end). */
 @Composable
-fun ChipRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun ChipRow(modifier: Modifier = Modifier, endPadding: androidx.compose.ui.unit.Dp? = null, content: @Composable () -> Unit) {
     val margin = screenMargin()
     Row(
         modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = margin),
+            .padding(start = margin, end = endPadding ?: margin),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) { content() }
@@ -179,6 +189,8 @@ fun <T> KtSegmented(
     selected: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    /** RadioButton for settings; Tab when the control switches content (detail tabs). */
+    role: Role = Role.RadioButton,
 ) {
     val c = Kt.colors
     Row(
@@ -192,7 +204,7 @@ fun <T> KtSegmented(
     ) {
         options.forEach { (value, label) ->
             val on = value == selected
-            val bg by animateColorAsState(if (on) c.ink else Color.Transparent, label = "segment")
+            val bg by animateColorAsState(if (on) c.ink else Color.Transparent, Kt.calmSpec(), label = "segment")
             Box(
                 Modifier
                     .weight(1f)
@@ -200,7 +212,7 @@ fun <T> KtSegmented(
                     .focusRing(RoundedCornerShape(9.dp))
                     .clip(RoundedCornerShape(9.dp))
                     .background(bg)
-                    .selectable(on, role = Role.RadioButton) { onSelect(value) }
+                    .selectable(on, role = role) { onSelect(value) }
                     .padding(horizontal = 6.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {

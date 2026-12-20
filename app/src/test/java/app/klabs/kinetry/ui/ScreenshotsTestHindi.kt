@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.klabs.kinetry.ui.screens.ExerciseDetailScreen
 import app.klabs.kinetry.ui.screens.LibraryScreen
+import app.klabs.kinetry.ui.screens.PlanDetailScreen
+import app.klabs.kinetry.ui.screens.PlansScreen
 import app.klabs.kinetry.ui.screens.SettingsScreen
 import app.klabs.kinetry.ui.screens.TodayScreen
 import app.klabs.kinetry.ui.glyph.LocalFreezeGlyphs
@@ -49,11 +51,23 @@ class ScreenshotsTestHindi {
         TodayScreen(TodayModel.state(repo, s, d), TodayModel.week(repo, s, d), d, {}, {}, {}, {}, {})
     }
 
+    @Test fun todayRest() = shot("06-today-rest-day") {
+        val s = TestData.planned
+        val d = TestData.thursday
+        TodayScreen(TodayModel.state(repo, s, d), TodayModel.week(repo, s, d), d, {}, {}, {}, {}, {})
+    }
+
+    @Test fun plans() = shot("23-plans") { PlansScreen(repo, null, TestData.wednesday) {} }
+
+    @Test fun planWeeks() = shot("26-plan-detail-weeks") {
+        PlanDetailScreen(repo, repo.program("upper_lower_4day")!!, null, TestData.wednesday, 0b0010101, {}, {}, {}, {})
+    }
+
     @Test fun library() = shot("11-library") { LibraryScreen(repo, LibraryQuery(), {}, {}) }
 
     @Test fun detail() = shot("16-detail-squat") {
         val e = repo.exercise("squat")!!
-        ExerciseDetailScreen(e, null, {}, {}, {}, {})
+        ExerciseDetailScreen(e, null, {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {})
     }
 
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }

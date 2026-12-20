@@ -25,6 +25,23 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
+import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
+import app.klabs.kinetry.ui.kit.DisciplineMarker
+import app.klabs.kinetry.ui.kit.KtSegmented
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,8 +78,6 @@ import app.klabs.kinetry.ui.kit.KtButtonStyle
 import app.klabs.kinetry.ui.kit.KtIconButton
 import app.klabs.kinetry.ui.kit.KtIcons
 import app.klabs.kinetry.ui.kit.KtScreen
-import app.klabs.kinetry.ui.kit.KtTabs
-import app.klabs.kinetry.ui.kit.KtTopBar
 import app.klabs.kinetry.ui.kit.SectionHeader
 import app.klabs.kinetry.ui.kit.screenMargin
 import app.klabs.kinetry.ui.levelLabel
@@ -96,23 +111,25 @@ fun ExerciseDetailScreen(
     exercise: Exercise,
     alternative: Exercise?,
     onBack: () -> Unit,
-    onCheckForm: () -> Unit,
-    onAddToWorkout: () -> Unit,
+    inNextSession: Boolean,
+    onToggleNext: () -> Unit,
     onOpenExercise: (Exercise) -> Unit,
     initialTab: DetailTab = DetailTab.HOW,
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val c = Kt.colors
     val margin = screenMargin()
     var tab by rememberSaveable(exercise.id) { mutableStateOf(initialTab) }
     var playing by rememberSaveable(exercise.id) { mutableStateOf(true) }
     val anim = rememberGlyph(exercise)
+    // The title row is item 1; once it has scrolled away, the bar shows the name instead.
+    val titleGone by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
+    val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
     KtScreen(
-        topBar = {
-            KtTopBar(onBack = onBack, annotation = disciplineLabel(exercise.discipline) + " · " + levelLabel(exercise.level))
-        },
-        bottomBar = { DetailBar(exercise, onCheckForm, onAddToWorkout) },
+        topBar = { DetailTopBar(exercise, titleGone, scrolled, onBack) },
+        bottomBar = { DetailBar(inNextSession, onToggleNext) },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 Box(Modifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f)) {
                     PoseGlyph(
@@ -159,7 +176,7 @@ fun ExerciseDetailScreen(
                 }
             }
             item {
-                KtTabs(
+                KtSegmented(
                     listOf(
                         DetailTab.HOW to stringResource(R.string.detail_tab_how),
                         DetailTab.CUES to stringResource(R.string.detail_tab_cues),
@@ -167,6 +184,7 @@ fun ExerciseDetailScreen(
                     ),
                     tab, { tab = it },
                     Modifier.padding(start = margin, end = margin, top = 24.dp, bottom = 8.dp),
+                    role = Role.Tab,
                 )
             }
             when (tab) {
@@ -180,6 +198,36 @@ fun ExerciseDetailScreen(
     }
 }
 
+/**
+ * A solid bar: back, then the discipline, which cross-fades to the exercise's name once the title
+ * has scrolled away. A hairline appears under it while the content is scrolled.
+ */
+@Composable
+private fun DetailTopBar(exercise: Exercise, titleGone: Boolean, scrolled: Boolean, onBack: () -> Unit) {
+    val c = Kt.colors
+    val reduce = Kt.reduceMotion
+    Column(Modifier.fillMaxWidth().background(c.bg)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 8.dp, end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
+            Spacer(Modifier.width(4.dp))
+            Crossfade(titleGone, Modifier.weight(1f), animationSpec = tween(if (reduce) 120 else 180), label = "bar-title") { gone ->
+                if (gone) {
+                    Text(exercise.name, style = Kt.type.titleS, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DisciplineMarker(exercise.discipline)
+                        AnnotationText(disciplineLabel(exercise.discipline), maxLines = 1)
+                    }
+                }
+            }
+        }
+        Hairline(color = if (scrolled) c.hairline else Color.Transparent)
+    }
+}
+
 @Composable
 private fun measureLine(e: Exercise): String {
     val level = levelLabel(e.level)
@@ -187,29 +235,38 @@ private fun measureLine(e: Exercise): String {
         Measure.REPS -> stringResource(R.string.detail_measure_reps)
         Measure.TIME -> stringResource(R.string.detail_measure_hold, e.defaultHoldSec ?: 30)
     }
-    val sides = if (e.sides) " · " + stringResource(R.string.detail_each_side) else ""
-    return "$level · $m$sides"
+    val sides = if (e.sides) ANNOTATION_SEP + stringResource(R.string.detail_each_side) else ""
+    return level + ANNOTATION_SEP + m + sides
 }
 
+/**
+ * The sticky bar: one full-width action that works today, adding the move to the next-session
+ * list (accent), or showing that it is already there (outlined, with a tick; tap to remove).
+ */
 @Composable
-private fun DetailBar(e: Exercise, onCheckForm: () -> Unit, onAdd: () -> Unit) {
+private fun DetailBar(added: Boolean, onToggle: () -> Unit) {
     val c = Kt.colors
     val margin = screenMargin()
     Column(Modifier.fillMaxWidth().background(c.bg)) {
         Hairline()
-        Row(
+        Box(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .navigationBarsPadding()
                 .padding(horizontal = margin, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            contentAlignment = Alignment.Center,
         ) {
-            if (e.hasCamera) {
-                KtButton(stringResource(R.string.detail_check_form), onCheckForm, Modifier.weight(1f), style = KtButtonStyle.Outlined, icon = KtIcons.Camera, tall = true)
+            if (added) {
+                val remove = stringResource(R.string.next_remove)
+                KtButton(
+                    stringResource(R.string.next_added), onToggle,
+                    Modifier.fillMaxWidth().semantics { stateDescription = remove },
+                    style = KtButtonStyle.Outlined, icon = Icons.Filled.Check, tall = true,
+                )
+            } else {
+                KtButton(stringResource(R.string.next_add), onToggle, Modifier.fillMaxWidth(), icon = Icons.Filled.Add, tall = true)
             }
-            KtButton(stringResource(R.string.detail_add_to_workout), onAdd, Modifier.weight(1f), tall = true)
         }
     }
 }
@@ -296,18 +353,23 @@ private fun CuesTab(e: Exercise) {
     val checks = cameraChecks(e)
     Column(Modifier.padding(horizontal = margin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         e.cues.forEach { cue ->
-            Row(
+            // The plumb rule runs the card's full height, inset from the corners.
+            val rule = c.of(e.discipline).line
+            Box(
                 Modifier
                     .fillMaxWidth()
                     .clip(KtShape.control)
                     .background(c.surface)
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                    .drawBehind {
+                        val w = 3.dp.toPx()
+                        val x = 12.dp.toPx() + w / 2
+                        val inset = 10.dp.toPx()
+                        drawLine(rule, Offset(x, inset), Offset(x, size.height - inset), strokeWidth = w, cap = StrokeCap.Round)
+                    }
+                    .padding(start = 28.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
                     .semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Box(Modifier.size(width = 3.dp, height = 20.dp).background(c.of(e.discipline).line))
-                Text(cue, style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f))
+                Text(cue, style = Kt.type.titleS, color = c.ink)
             }
         }
         if (checks.isNotEmpty()) {
@@ -325,10 +387,7 @@ private fun CuesTab(e: Exercise) {
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Icon(KtIcons.Camera, null, tint = c.ink, modifier = Modifier.size(22.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(cue, style = Kt.type.titleS, color = c.ink)
-                        AnnotationText(stringResource(R.string.detail_camera_checks_this))
-                    }
+                    Text(cue, style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f))
                 }
             }
         } else {

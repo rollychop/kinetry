@@ -47,7 +47,7 @@ class NavigationTest {
 
     @Test fun bottomBarSwitchesDestinations() {
         app()
-        rule.onNodeWithText("Start session").assertIsDisplayed()
+        rule.onNodeWithText("Open today's session").assertIsDisplayed()
         rule.onNodeWithText("Library").performClick()
         rule.onNodeWithText("Search moves, muscles, kit").assertIsDisplayed()
         rule.onNodeWithText("Plans").performClick()
@@ -61,9 +61,29 @@ class NavigationTest {
         rule.onNodeWithText("Library").performClick()
         rule.onNodeWithContentDescription("Bodyweight squat", substring = true).performClick()
         rule.onNodeWithText("How").assertIsDisplayed()
-        rule.onNodeWithText("Add to workout").assertIsDisplayed()
+        rule.onNodeWithText("Add to next session").performClick()
+        rule.onNodeWithText("In your next session").assertIsDisplayed()
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Search moves, muscles, kit").assertIsDisplayed()
+    }
+
+    @Test fun addedMovesShowOnToday() {
+        app()
+        rule.onNodeWithText("Library").performClick()
+        rule.onNodeWithContentDescription("Bodyweight squat", substring = true).performClick()
+        rule.onNodeWithText("Add to next session").performClick()
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.onNodeWithText("Today").performClick()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Your next session"))
+        rule.onNodeWithText("Your next session").assertIsDisplayed()
+    }
+
+    @Test fun formCheckOpensTheCameraSetup() {
+        app()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Check your squat with the camera"))
+        rule.onNodeWithText("Check your squat with the camera").performClick()
+        rule.onNodeWithText("Set up the camera coach").assertIsDisplayed()
+        rule.onNodeWithText("Camera coach is being finished.").assertIsDisplayed()
     }
 
     @Test fun todayGearOpensSettings() {

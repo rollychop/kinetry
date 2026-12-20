@@ -110,6 +110,7 @@
 
     <string name="unit_kg">कि.ग्रा.</string>
     <string name="unit_lb">पाउंड</string>
+    <string name="unit_seconds">से.</string>
     <string name="unit_min">मिनट</string>
     <string name="unit_minutes_short">%d मिनट</string>
 
@@ -119,16 +120,16 @@
     </plurals>
 
     <!-- आज -->
-    <string name="today_context_week">%2$s का हफ़्ता %1$d</string>
-    <string name="today_context_rest">आराम का दिन · %2$s का हफ़्ता %1$d</string>
+    <string name="today_context_week">हफ़्ता %1$d/%2$d</string>
+    <string name="today_context_rest">आराम का दिन · हफ़्ता %1$d/%2$d</string>
     <string name="today_context_upcoming">प्लान %s से शुरू</string>
     <string name="today_context_suggested">आज़माने के लिए पहला सेशन</string>
     <string name="today_rest_headline">आराम का दिन</string>
-    <string name="today_rest_body">आराम भी प्लान का हिस्सा है। अगला सेशन: %1$s, %2$s को।</string>
-    <string name="today_card_session">सेशन %1$d · %2$s</string>
+    <string name="today_rest_body">आराम भी प्लान का हिस्सा है। अच्छे से आराम करें, या हल्का रखें।</string>
+    <string name="today_card_session">इस हफ़्ते का सेशन %1$d/%2$d</string>
     <string name="today_card_next">अगला · %s</string>
     <string name="today_card_from">%s से</string>
-    <string name="today_start_session">सेशन शुरू करें</string>
+    <string name="today_start_session">आज का सेशन खोलें</string>
     <string name="today_this_week">इस हफ़्ते</string>
     <plurals name="today_planned">
         <item quantity="one">%d तय</item>
@@ -141,7 +142,6 @@
     <string name="camera_stays_on_phone">वीडियो इसी फ़ोन पर रहता है</string>
     <string name="session_full_body">पूरा शरीर</string>
     <string name="session_order">इसी क्रम में</string>
-    <string name="session_logging_soon">सेट दर्ज करना और आराम का टाइमर अगले बिल्ड में आएँगे। अभी हर एक्सरसाइज़ खोलकर देखें कि उसे कैसे करते हैं।</string>
     <string name="item_sets_reps">%1$d × %2$s</string>
     <string name="item_sets_hold">%1$d × %2$d से.</string>
     <string name="item_sets_hold_range">%1$d × %2$d–%3$d से.</string>
@@ -155,7 +155,7 @@
     <string name="library_filters">फ़िल्टर</string>
     <string name="library_filters_count">फ़िल्टर · %d</string>
     <string name="library_remove_filter">फ़िल्टर हटाएँ</string>
-    <string name="library_clear_filters">फ़िल्टर हटाएँ</string>
+    <string name="library_clear_filters">खोज और फ़िल्टर हटाएँ</string>
     <plurals name="library_results">
         <item quantity="one">%d नतीजा</item>
         <item quantity="other">%d नतीजे</item>
@@ -180,7 +180,7 @@
     <!-- एक्सरसाइज़ -->
     <string name="detail_pause">आकृति रोकें</string>
     <string name="detail_play">आकृति चलाएँ</string>
-    <string name="detail_fact_discipline">विधा</string>
+    <string name="detail_fact_discipline">प्रकार</string>
     <string name="detail_fact_equipment">उपकरण</string>
     <string name="detail_fact_works">किस पर असर</string>
     <string name="detail_measure_reps">रेप्स में गिनती</string>
@@ -195,7 +195,6 @@
     <string name="detail_alternative">आसान विकल्प</string>
     <string name="detail_safety">सुरक्षा</string>
     <string name="detail_camera_checks">कैमरा क्या जाँचता है</string>
-    <string name="detail_camera_checks_this">कैमरा इसे जाँचता है</string>
     <string name="detail_no_camera">कैमरा कोच अभी इसे नहीं जाँचता। ऊपर दिए संकेतों का पालन करें।</string>
     <string name="detail_history_empty">एक बार दर्ज करें, फिर यहाँ आपका रुझान दिखेगा।</string>
     <string name="detail_check_form">फ़ॉर्म जाँचें</string>
@@ -209,7 +208,7 @@
     </plurals>
     <string name="plans_active">आपका प्लान</string>
     <string name="plans_all">सभी प्लान</string>
-    <string name="plans_none_yet">अभी कोई प्लान नहीं। प्लान आपके हफ़्तों की रफ़्तार तय करते हैं।</string>
+    <string name="plans_none_yet">अपने हफ़्तों की रफ़्तार के लिए कोई एक चुनें।</string>
     <string name="plans_next">अगला: %s</string>
     <plurals name="plan_weeks">
         <item quantity="one">%d हफ़्ता</item>
@@ -240,15 +239,15 @@
 
     <!-- प्रगति -->
     <string name="progress_title">प्रगति</string>
-    <string name="progress_intro">आपका इतिहास, अनुमानित ताक़त और हर विधा के मिनट, सिर्फ़ आपके अपने पिछले रिकॉर्ड से तुलना करके।</string>
+    <string name="progress_intro">आपकी प्रगति, सिर्फ़ आपके अपने पिछले रिकॉर्ड से तुलना में।</string>
     <string name="progress_empty">आपका पहला सेशन यहाँ दिखेगा।</string>
     <string name="progress_start">सेशन शुरू करें</string>
 
     <!-- सेटिंग्स -->
     <string name="settings_title">सेटिंग्स</string>
-    <string name="settings_training">अभ्यास</string>
+    <string name="settings_training">ट्रेनिंग</string>
     <string name="settings_units">इकाई</string>
-    <string name="settings_plate">वज़न की बढ़त</string>
+    <string name="settings_plate">वज़न की बढ़त (%s)</string>
     <string name="settings_plate_sub">सबसे छोटा वज़न जो आप बढ़ा सकते हैं।</string>
     <string name="settings_rest">सामान्य आराम</string>
     <string name="settings_rest_sub">सेट के बीच, जब तक प्लान कुछ और न कहे।</string>
@@ -278,7 +277,7 @@
     <string name="settings_export">CSV या JSON में निर्यात</string>
     <string name="settings_import">आयात</string>
     <string name="settings_delete">सारा डेटा मिटाएँ</string>
-    <string name="settings_data_later">वर्कआउट लॉग के साथ आएगा</string>
+    <string name="settings_data_later">एक्सपोर्ट, इम्पोर्ट और डिलीट वर्कआउट लॉग के साथ आएँगे।</string>
     <string name="settings_about">ऐप के बारे में</string>
     <string name="settings_version">संस्करण</string>
     <string name="settings_privacy_title">निजता</string>
@@ -291,7 +290,7 @@
     <string name="licences_title">ओपन-सोर्स लाइसेंस</string>
     <string name="licences_intro">Kinetry इन फ़ॉन्ट, मॉडल और लाइब्रेरी से बना है। हर लाइसेंस इस ऐप में इनके इस्तेमाल की अनुमति देता है।</string>
     <string name="licences_fonts">फ़ॉन्ट</string>
-    <string name="licences_ofl">SIL Open Font License 1.1 · पढ़ने के लिए छुएँ</string>
+    <string name="licences_ofl">SIL Open Font License 1.1</string>
     <string name="licences_software">सॉफ़्टवेयर और मॉडल</string>
 
     <string name="more_apps_title">और ऐप</string>
@@ -301,14 +300,8 @@
     <string name="more_apps_offline">ऑफ़लाइन चलता है · कोई खाता नहीं</string>
     <string name="more_apps_open">Play Store में खोलें</string>
 
-    <string name="soon_camera_title">कैमरा कोच अगले बिल्ड में आएगा</string>
-    <string name="soon_camera_body">यह आपके रेप्स गिनेगा और एक बार में एक सीधी सलाह देगा, जब फ़ोन लगभग 2 मीटर दूर रखा हो। कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं, न सहेजी जाती हैं न भेजी जाती हैं।</string>
-    <string name="soon_workout_title">वर्कआउट, अभ्यास लॉग के साथ आएँगे</string>
-    <string name="soon_workout_body">जल्द ही आप लाइब्रेरी से वर्कआउट बनाकर हर सेट दर्ज कर सकेंगे। अभी, क्या करना है यह देखने के लिए प्लान का कोई सेशन खोलें।</string>
-
     <!-- पहली बार -->
     <string name="welcome_kicker">स्ट्रेंथ · योग · मोबिलिटी · कार्डियो</string>
-    <string name="welcome_say">उच्चारण: किन-ए-ट्री · काइनेटिक + ज्योमेट्री</string>
     <string name="welcome_body">हर एक्सरसाइज़ नाप-जोख वाली आकृति में, आपके हफ़्तों की रफ़्तार तय करने वाले प्लान, और एक कैमरा कोच जो सिर्फ़ इसी फ़ोन पर चलता है।</string>
     <string name="welcome_start">शुरू करें</string>
     <string name="first_run_step">चरण %1$d / %2$d</string>
@@ -340,4 +333,86 @@
     <string name="a11y_expanded">खुला हुआ</string>
     <string name="a11y_collapsed">बंद</string>
     <string name="a11y_progress_percent">%d प्रतिशत</string>
+
+    <string name="session_overview">सेशन</string>
+    <string name="session_begin">%s से शुरू करें</string>
+    <string name="session_how_to">सूची में ऊपर से नीचे चलें। हर एक्सरसाइज़ खोलकर उसके चरण और सलाह देखें।</string>
+    <string name="session_sets">%d सेट</string>
+
+    <string name="next_add">अगले सेशन में जोड़ें</string>
+    <string name="next_added">आपके अगले सेशन में</string>
+    <string name="next_remove">अगले सेशन से हटाएँ</string>
+    <string name="next_title">आपका अगला सेशन</string>
+    <string name="next_clear">सूची साफ़ करें</string>
+    <string name="next_empty_hint">लाइब्रेरी से जोड़ी गई एक्सरसाइज़ यहाँ जमा होती हैं।</string>
+
+    <string name="today_rest_mobility">छोटा मोबिलिटी फ़्लो आज़माएँ</string>
+    <string name="today_rest_train">फिर भी ट्रेनिंग करें</string>
+    <string name="today_next_on">अगला · %1$s · %2$s</string>
+    <string name="today_last_session">पिछला सेशन</string>
+    <string name="today_last_empty">पहला सेशन दर्ज होने के बाद यह कार्ड बताएगा कि वह कैसा रहा, सिर्फ़ आपके अपने पिछले रिकॉर्ड से तुलना में।</string>
+    <string name="today_pick_plan">प्लान चुनें</string>
+    <string name="today_no_plan_week">इस हफ़्ते कोई प्लान नहीं। जिस दिन चाहें ट्रेनिंग करें।</string>
+    <string name="today_plan_card">आपका प्लान</string>
+    <string name="a11y_day_done">%s सेशन पूरा</string>
+
+    <string name="camera_setup_title">कैमरा कोच तैयार करें</string>
+    <string name="camera_setup_steps_header">शुरू करने से पहले</string>
+    <string name="camera_setup_step1">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2 मीटर दूर टिकाएँ।</string>
+    <string name="camera_setup_step2">बगल से खड़े हों ताकि सिर से पैर तक पूरा शरीर दिखे।</string>
+    <string name="camera_setup_step3">रोशनी सामने से हो, पीछे से नहीं।</string>
+    <string name="camera_setup_checks">स्क्वाट में यह क्या जाँचता है</string>
+    <string name="camera_setup_privacy">तस्वीरें इसी फ़ोन पर पढ़ी जाती हैं, न सहेजी जाती हैं न भेजी जाती हैं। Kinetry को इंटरनेट की अनुमति नहीं है।</string>
+    <string name="camera_setup_start">कैमरा कोच शुरू करें</string>
+    <string name="camera_setup_finishing">कैमरा कोच तैयार किया जा रहा है।</string>
+
+    <string name="plans_continue">जारी रखें</string>
+    <string name="plans_active_tag">चालू</string>
+    <string name="plan_past_week">बीता हफ़्ता</string>
+    <string name="plan_more">और विकल्प</string>
+    <string name="plan_stop_title">%s रोकें?</string>
+    <string name="plan_stop_body">आज के लिए सुझाए गए सेशन फिर दिखेंगे। आप यह प्लान कभी भी दोबारा शुरू कर सकते हैं।</string>
+    <string name="plan_keep">प्लान रखें</string>
+    <string name="day_letter">दिन %s</string>
+    <string name="day_upper">ऊपरी %s</string>
+    <string name="day_lower">निचला %s</string>
+    <string name="day_circuit">सर्किट %s</string>
+    <string name="day_phase">चरण %s</string>
+    <string name="session_upper">ऊपरी शरीर</string>
+    <string name="session_lower">निचला शरीर</string>
+
+    <string name="settings_language">भाषा</string>
+    <string name="settings_language_sub">English या हिन्दी, फ़ोन की ऐप सेटिंग में चुनें।</string>
+
+    <string name="licences_reader_source">स्रोत</string>
+    <string name="licences_reader_licence">लाइसेंस</string>
+    <string name="licences_reader_version">संस्करण</string>
+    <string name="licences_apache_note">Apache License 2.0 का पूरा पाठ apache.org/licenses/LICENSE-2.0 पर है।</string>
+    <string name="licences_bsd_note">BSD 3-Clause License: कॉपीराइट सूचना रखते हुए इस्तेमाल और वितरण की अनुमति है।</string>
+
+    <plurals name="insight_e1rm_up">
+        <item quantity="one">%1$s का अनुमान %4$s हफ़्ते में %2$s %3$s बढ़ा</item>
+        <item quantity="other">%1$s का अनुमान %4$s हफ़्तों में %2$s %3$s बढ़ा</item>
+    </plurals>
+    <string name="insight_e1rm_steady">%1$s का अनुमान %2$s %3$s पर स्थिर</string>
+    <string name="insight_e1rm_below_best">%1$s का अनुमान %2$s %3$s। अब तक का सबसे अच्छा %4$s %3$s है।</string>
+    <string name="insight_e1rm_first">%1$s का अनुमान %2$s %3$s</string>
+    <plurals name="insight_volume_up">
+        <item quantity="one">%1$s की मात्रा आपके %3$s हफ़्ते के औसत से %2$s%% ज़्यादा</item>
+        <item quantity="other">%1$s की मात्रा आपके %3$s हफ़्तों के औसत से %2$s%% ज़्यादा</item>
+    </plurals>
+    <plurals name="insight_volume_up_by">
+        <item quantity="one">%1$s की मात्रा आपके %4$s हफ़्ते के औसत से %2$s %3$s ज़्यादा</item>
+        <item quantity="other">%1$s की मात्रा आपके %4$s हफ़्तों के औसत से %2$s %3$s ज़्यादा</item>
+    </plurals>
+    <string name="insight_volume_total">इस हफ़्ते %1$s की मात्रा: %2$s %3$s</string>
+    <plurals name="insight_minutes_up">
+        <item quantity="one">इस हफ़्ते %2$s का %1$s मिनट, पिछले हफ़्ते से %3$s ज़्यादा</item>
+        <item quantity="other">इस हफ़्ते %2$s के %1$s मिनट, पिछले हफ़्ते से %3$s ज़्यादा</item>
+    </plurals>
+    <plurals name="insight_minutes_total">
+        <item quantity="one">इस हफ़्ते %2$s का %1$s मिनट</item>
+        <item quantity="other">इस हफ़्ते %2$s के %1$s मिनट</item>
+    </plurals>
+    <string name="insight_no_data">अपना अनुमान देखने के लिए %s के कुछ सेट दर्ज करें।</string>
 </resources>

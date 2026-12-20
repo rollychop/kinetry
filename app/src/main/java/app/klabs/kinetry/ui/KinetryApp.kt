@@ -37,7 +37,8 @@ import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.ui.kit.BottomItem
 import app.klabs.kinetry.ui.kit.KtBottomBar
 import app.klabs.kinetry.ui.kit.KtIcons
-import app.klabs.kinetry.ui.screens.ComingSoonSheet
+import app.klabs.kinetry.ui.screens.CameraSetupScreen
+import app.klabs.kinetry.ui.screens.LicenceReaderScreen
 import app.klabs.kinetry.ui.screens.ExerciseDetailScreen
 import app.klabs.kinetry.ui.screens.LibraryScreen
 import app.klabs.kinetry.ui.screens.LicencesScreen
@@ -64,15 +65,16 @@ object Routes {
     const val SETTINGS = "settings"
     const val LICENCES = "licences"
     const val MORE_APPS = "more_apps"
+    const val LICENCE_TEXT = "licence/{index}"
+    const val CAMERA_SETUP = "camera_setup"
 
     val TOP = listOf(TODAY, LIBRARY, PROGRESS, PLANS)
 
     fun exercise(id: String) = "exercise/$id"
     fun plan(id: String) = "plan/$id"
     fun session(plan: String, day: Int) = "session/$plan/$day"
+    fun licence(index: Int) = "licence/$index"
 }
-
-private enum class Soon { CAMERA, WORKOUT }
 
 /** Opens a Play Store page: the store app if there is one, else the web page. Needs no network permission. */
 fun openStore(context: Context, packageId: String) {
@@ -102,7 +104,6 @@ fun KinetryApp(
     val today = remember { LocalDate.now() }
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: Routes.TODAY
-    var soon by rememberSaveable { mutableStateOf<Soon?>(null) }
     val reduce = Kt.reduceMotion
     val inMs = if (reduce) 120 else KtMotion.NAV_FADE_MS
     val outMs = if (reduce) 120 else 90
@@ -134,13 +135,18 @@ fun KinetryApp(
                 composable(Routes.TODAY) {
                     val state = remember(repo, settings, today) { TodayModel.state(repo, settings, today) }
                     val week = remember(repo, settings, today) { TodayModel.week(repo, settings, today) }
+                    val next = remember(repo, settings.nextSession) { settings.nextSession.mapNotNull(repo::exercise) }
                     TodayScreen(
                         state, week, today,
                         onStartSession = { nav.navigate(Routes.session(it.program.id, it.dayIndex)) },
                         onQuickStart = { d -> onLibrary(LibraryQuery().withDiscipline(d)); goTop(Routes.LIBRARY) },
-                        onFormCheck = { soon = Soon.CAMERA },
+                        onFormCheck = { nav.navigate(Routes.CAMERA_SETUP) },
                         onOpenPlan = { nav.navigate(Routes.plan(it)) },
                         onSettings = { nav.navigate(Routes.SETTINGS) },
+                        nextSession = next,
+                        onOpenExercise = { nav.navigate(Routes.exercise(it.id)) },
+                        onClearNext = { onSettings { it.copy(nextSession = emptyList()) } },
+                        onPickPlan = { goTop(Routes.PLANS) },
                     )
                 }
                 composable(Routes.LIBRARY) {
@@ -161,8 +167,12 @@ fun KinetryApp(
                         ExerciseDetailScreen(
                             ex, ex.alternativeId?.let(repo::exercise),
                             onBack = { nav.popBackStack() },
-                            onCheckForm = { soon = Soon.CAMERA },
-                            onAddToWorkout = { soon = Soon.WORKOUT },
+                            inNextSession = ex.id in settings.nextSession,
+                            onToggleNext = {
+                                onSettings { s ->
+                                    s.copy(nextSession = if (ex.id in s.nextSession) s.nextSession - ex.id else s.nextSession + ex.id)
+                                }
+                            },
                             onOpenExercise = { nav.navigate(Routes.exercise(it.id)) },
                         )
                     }
@@ -199,15 +209,17 @@ fun KinetryApp(
                     )
                 }
                 composable(Routes.LICENCES) {
-                    val text = remember { readAsset(context, "licenses/THIRD_PARTY_LICENSES.md") }
-                    val fonts = remember {
-                        listOf(
-                            "Bricolage Grotesque" to readAsset(context, "licenses/OFL-BricolageGrotesque.txt"),
-                            "Instrument Sans" to readAsset(context, "licenses/OFL-InstrumentSans.txt"),
-                            "JetBrains Mono" to readAsset(context, "licenses/OFL-JetBrainsMono.txt"),
-                        )
+                    LicencesScreen(onBack = { nav.popBackStack() }, onReadFont = { nav.navigate(Routes.licence(it)) })
+                }
+                composable(Routes.LICENCE_TEXT, arguments = listOf(navArgument("index") { type = NavType.IntType })) { e ->
+                    val font = Licences.fonts.getOrNull(e.arguments?.getInt("index") ?: -1)
+                    if (font != null) {
+                        val text = remember(font) { font.asset?.let { readAsset(context, it) }.orEmpty() }
+                        LicenceReaderScreen(font.name, text, onBack = { nav.popBackStack() })
                     }
-                    LicencesScreen(text, fonts, onBack = { nav.popBackStack() })
+                }
+                composable(Routes.CAMERA_SETUP) {
+                    CameraSetupScreen(repo.exercise("squat"), onBack = { nav.popBackStack() })
                 }
                 composable(Routes.MORE_APPS) {
                     MoreAppsScreen(onBack = { nav.popBackStack() }, onOpen = { openStore(context, it) })
@@ -217,19 +229,5 @@ fun KinetryApp(
         if (route in Routes.TOP) {
             KtBottomBar(items, route) { goTop(it) }
         }
-    }
-    when (soon) {
-        Soon.CAMERA -> ComingSoonSheet(
-            stringResource(R.string.soon_camera_title),
-            stringResource(R.string.soon_camera_body),
-            chip = stringResource(R.string.camera_stays_on_phone),
-            onDismiss = { soon = null },
-        )
-        Soon.WORKOUT -> ComingSoonSheet(
-            stringResource(R.string.soon_workout_title),
-            stringResource(R.string.soon_workout_body),
-            onDismiss = { soon = null },
-        )
-        null -> Unit
     }
 }

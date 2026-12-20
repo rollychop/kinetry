@@ -46,6 +46,8 @@ data class AppSettings(
     /** Weekdays chosen in first run, used as the default for Start plan. 0 = not chosen. */
     val preferredDaysMask: Int = 0,
     val activePlan: ActivePlan? = null,
+    /** Exercise ids added from the Library for the next session, in the order added. */
+    val nextSession: List<String> = emptyList(),
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -72,6 +74,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val planId = stringPreferencesKey("plan_id")
         val planStart = longPreferencesKey("plan_start_epoch_day")
         val planDays = intPreferencesKey("plan_days")
+        val next = stringPreferencesKey("next_session")
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -97,6 +100,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             p[K.disciplines] = s.disciplines.joinToString(",") { it.name }
             p[K.experience] = s.experience.name
             p[K.days] = s.preferredDaysMask
+            p[K.next] = s.nextSession.joinToString(",")
             val plan = s.activePlan
             if (plan == null) {
                 p.remove(K.planId); p.remove(K.planStart); p.remove(K.planDays)
@@ -131,6 +135,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             activePlan = if (planId != null && planStart != null && planDays != null && planDays in 1..0x7F) {
                 ActivePlan(planId, LocalDate.ofEpochDay(planStart), planDays)
             } else null,
+            nextSession = p[K.next].orEmpty().split(',').filter { it.isNotBlank() },
         )
     }
 }

@@ -49,27 +49,40 @@ data class LibraryQuery(val text: String = "", val filter: ContentFilter = Conte
 data class LibraryGroup(val section: LibrarySection?, val exercises: List<Exercise>)
 
 object LibraryModel {
+    private val squatLunge = setOf(
+        "squat", "squat_back", "squat_front", "squat_goblet", "split_squat", "split_squat_bench",
+        "lunge", "lunge_reverse", "step_up", "wall_sit", "calf_raise",
+    )
+    private val hinge = setOf("hinge", "good_morning", "deadlift", "rdl", "rdl_db", "kb_swing", "bridge", "bridge_single", "hip_thrust")
+    private val push = setOf(
+        "push_up", "push_up_knees", "push_up_incline", "pike_push_up", "bench_dip", "bench_press", "bench_press_db",
+        "incline_press_db", "overhead_press", "overhead_press_db",
+    )
+    private val pull = setOf("pull_up", "inverted_row", "row_barbell", "row_db", "lat_pulldown", "cable_row", "band_pull_apart")
+    private val arms = setOf("curl", "lateral_raise", "triceps_ext")
+    private val runs = setOf("run", "walk", "high_knees", "march", "butt_kicks", "jump_rope", "stair_climb")
     private val yogaStanding = setOf(
-        "stand", "chair", "warrior_1", "warrior_2", "tree", "triangle", "goddess", "balance_t",
-        "forward_fold", "side_bend", "squat", "lunge", "hinge", "quad_stretch", "split_squat",
+        "mountain", "tree", "warrior_1", "warrior_2", "warrior_3", "warrior_3_chair", "chair", "triangle", "goddess",
+        "forward_fold", "halfway_lift", "high_lunge", "side_angle", "reverse_warrior", "wide_fold", "pyramid", "garland",
+        "eagle", "dancer", "half_moon",
     )
     private val yogaSeated = setOf(
-        "seated", "seated_fold", "lying_stretch", "supine_twist", "bridge", "child", "boat",
-        "dead_bug", "leg_raise", "crunch",
+        "easy_pose", "staff", "seated_fold", "head_to_knee", "bound_angle", "boat", "seated_twist", "bridge",
+        "supine_twist", "happy_baby", "knees_to_chest", "legs_up_wall", "fish", "savasana",
     )
 
     fun sectionOf(e: Exercise): LibrarySection {
         val a = e.glyph.archetype
         return when (e.discipline) {
             Discipline.STRENGTH -> when (a) {
-                "squat", "lunge", "split_squat", "chair" -> LibrarySection.SQUAT_LUNGE
-                "hinge", "bridge" -> LibrarySection.HINGE
-                "push_up", "push_up_knees", "bench_press", "overhead_press" -> LibrarySection.PUSH
-                "row_bent", "pull_up" -> LibrarySection.PULL
-                "curl", "lateral_raise" -> LibrarySection.ARMS
+                in squatLunge -> LibrarySection.SQUAT_LUNGE
+                in hinge -> LibrarySection.HINGE
+                in push -> LibrarySection.PUSH
+                in pull -> LibrarySection.PULL
+                in arms -> LibrarySection.ARMS
                 else -> LibrarySection.CORE
             }
-            Discipline.CARDIO -> if (a == "run") LibrarySection.CARDIO_RUN else LibrarySection.CARDIO_CONDITIONING
+            Discipline.CARDIO -> if (a in runs) LibrarySection.CARDIO_RUN else LibrarySection.CARDIO_CONDITIONING
             Discipline.YOGA -> when (a) {
                 in yogaStanding -> LibrarySection.YOGA_STANDING
                 in yogaSeated -> LibrarySection.YOGA_SEATED
@@ -148,11 +161,17 @@ object SessionMath {
 
     /**
      * A headline for a plan day. Descriptive day names are used as they are ("Standing foundations",
-     * "Day B: hip opening" → "Hip opening"). Generic names ("Day A") become the trained regions
-     * ("Legs + core", or "Full body" for four or more), falling back to the plan's name.
+     * "Day B: hip opening" → "Hip opening"). "Upper 1" and "Lower 2" become [upper] and [lower]; other
+     * generic names ("Day A") become the trained regions ("Legs + core", or "Full body" for four or
+     * more), falling back to the plan's name.
      */
-    fun headline(info: SessionInfo, region: (BodyRegion) -> String, fullBody: String): String {
+    fun headline(
+        info: SessionInfo, region: (BodyRegion) -> String, fullBody: String,
+        upper: String = "Upper body", lower: String = "Lower body",
+    ): String {
         val name = info.day.name.trim()
+        if (name.startsWith("Upper ")) return upper
+        if (name.startsWith("Lower ")) return lower
         if (!generic.matches(name)) {
             val stripped = name.replace(prefixed, "")
             return stripped.replaceFirstChar { it.uppercaseChar() }
@@ -164,6 +183,17 @@ object SessionMath {
         val top = counts.entries.sortedWith(compareByDescending<Map.Entry<BodyRegion, Int>> { it.value }.thenBy { it.key.ordinal })
             .take(2).map { region(it.key) }
         return top.joinToString(" + ")
+    }
+
+    /** A plan day's short code as (kind, id): ("day", "A"), ("upper", "1"), ("phase", "2"); null if descriptive. */
+    fun dayCode(name: String): Pair<String, String>? {
+        val n = name.trim()
+        Regex("^Day ([A-Z0-9])(:.*)?$").find(n)?.let { return "day" to it.groupValues[1] }
+        Regex("^Upper (\\d)$").find(n)?.let { return "upper" to it.groupValues[1] }
+        Regex("^Lower (\\d)$").find(n)?.let { return "lower" to it.groupValues[1] }
+        Regex("^Circuit ([A-Z0-9])$").find(n)?.let { return "circuit" to it.groupValues[1] }
+        Regex("^Phase (\\d).*$").find(n)?.let { return "phase" to it.groupValues[1] }
+        return null
     }
 
     /**
@@ -195,8 +225,17 @@ sealed interface TodayState {
     data class Suggested(override val session: SessionInfo, val finishedPlan: Program?) : TodayState
 }
 
-/** A column of the week strip. [planned] is the discipline of a planned session that day. */
-data class WeekDay(val date: LocalDate, val planned: Discipline?, val isToday: Boolean, val isPast: Boolean)
+/**
+ * A column of the week strip. [planned] is the discipline of a planned session that day; [done] the
+ * disciplines logged that day (empty until the training log lands).
+ */
+data class WeekDay(
+    val date: LocalDate,
+    val planned: Discipline?,
+    val isToday: Boolean,
+    val isPast: Boolean,
+    val done: List<Discipline> = emptyList(),
+)
 
 object TodayModel {
     /** Starter plans per discipline, for people with no plan. */

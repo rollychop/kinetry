@@ -42,11 +42,10 @@ import app.klabs.kinetry.core.glyph.FittedFigure
 import app.klabs.kinetry.core.glyph.GlyphAnimation
 import app.klabs.kinetry.core.glyph.GlyphArchetype
 import app.klabs.kinetry.core.glyph.GlyphJoint
-import app.klabs.kinetry.core.glyph.GlyphKeyframe
 import app.klabs.kinetry.core.glyph.GlyphPoint
-import app.klabs.kinetry.core.glyph.GlyphPose
-import app.klabs.kinetry.core.glyph.GlyphView
 import app.klabs.kinetry.core.glyph.KeyAngle
+import app.klabs.kinetry.core.glyph.PropShape
+import app.klabs.kinetry.core.glyph.PropStyle
 import app.klabs.kinetry.core.glyph.Segment
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtMotion
@@ -76,43 +75,30 @@ fun rememberGlyph(exercise: Exercise): GlyphAnimation = remember(exercise.id) {
     Archetypes.forRef(exercise.glyph) ?: Archetypes.byId("stand")!!.animation()
 }
 
-/** Figures for empty states and the welcome screen, built from core's archetypes. */
+/** Figures for empty states, the rest day and the welcome screen, built from core's archetypes. */
 object Vignettes {
     private fun of(id: String) = Archetypes.byId(id)!!
 
     /** Arms out, palms up: "nothing here". */
-    val shrug: GlyphAnimation by lazy {
-        val pose = GlyphPose.sym(shoulder = 32.0, elbow = 78.0)
-        GlyphArchetype(
-            "shrug", GlyphView.FRONT,
-            listOf(GlyphKeyframe(pose), GlyphKeyframe(pose.copy(neck = 8.0))),
-            KeyAngle(GlyphJoint.ELBOW), Segment.ARMS, standing = true,
-        ).animation()
-    }
+    val shrug: GlyphAnimation by lazy { Archetypes.vignette("shrug")!!.animation() }
 
-    /** Lying on the back, knees bent, resting: empty history. */
-    val rest: GlyphAnimation by lazy { of("bridge").animation() }
+    /** Lying flat in savasana, arms resting by the body: empty history. */
+    val rest: GlyphAnimation by lazy { of("savasana").animation() }
 
-    /** Standing tall at ease: rest day. */
-    val stand: GlyphAnimation by lazy { of("stand").animation() }
+    /** Standing at ease with a water bottle: rest day. Frame 1 is the sip. */
+    val restDay: GlyphAnimation by lazy { Archetypes.vignette("stand_bottle")!!.animation() }
 
     /** Welcome: squat → forward fold → lunge. */
-    val welcome: GlyphAnimation by lazy {
-        val squat = of("squat").keyframes[1].pose
-        val fold = of("forward_fold").keyframes[1].pose
-        val lunge = of("lunge").keyframes[1].pose
-        GlyphArchetype(
-            "welcome", GlyphView.SIDE,
-            listOf(GlyphKeyframe(squat), GlyphKeyframe(fold), GlyphKeyframe(lunge)),
-            KeyAngle(GlyphJoint.KNEE), Segment.THIGHS, standing = true,
-        ).animation()
-    }
+    val welcome: GlyphAnimation by lazy { Archetypes.vignette("welcome")!!.animation() }
 
-    /** One representative figure per discipline, for quick-start tiles. */
+    /** Side-on squat for the camera setup diagram and the form-check card. */
+    val squat: GlyphAnimation by lazy { of("squat").animation() }
+
+    /** One representative figure per discipline, for quick-start tiles: (animation, keyframe). */
     fun forDiscipline(d: Discipline): Pair<GlyphAnimation, Int> = when (d) {
-        Discipline.STRENGTH -> of("squat").animation() to 1
+        Discipline.STRENGTH -> of("squat_back").animation() to 1
         Discipline.YOGA -> of("warrior_2").animation() to 1
-        Discipline.MOBILITY -> of("kneeling_lunge").animation() to 1
+        Discipline.MOBILITY -> of("low_lunge").animation() to 1
         Discipline.CARDIO -> of("run").animation() to 0
     }
 }
@@ -174,7 +160,7 @@ fun PoseGlyph(
     }
     val measurer = rememberTextMeasurer()
     val stem = angleStem(animation.archetype.keyAngle.joint).uppercase()
-    val labelStyle = Kt.type.annotation.copy(color = c.accentInk)
+    val labelStyle = Kt.type.annotation.copy(color = c.inkMuted)
     val workColor = working ?: discipline?.let { c.of(it).line } ?: ink
     val semantics = if (contentDescription != null) {
         Modifier.semantics { this.contentDescription = contentDescription; role = Role.Image }
@@ -186,6 +172,7 @@ fun PoseGlyph(
             .then(if (tile != null) Modifier.clip(KtShape.plate) else Modifier)
             .then(semantics),
     ) {
+        val plate = tile ?: c.bg
         if (tile != null) drawRect(tile)
         val pad = padding.toPx()
         val strokePx = stroke.toPx()
@@ -199,7 +186,9 @@ fun PoseGlyph(
         } else {
             // A still fills its plate; a loop keeps one scale for every phase so it doesn't pump.
             val (figure, frame) = when (motion) {
-                is GlyphMotion.Still -> animation.keyframe(Math.floorMod(motion.frame, legs).coerceIn(0, legs - 1)).let { it to it.bounds }
+                is GlyphMotion.Still -> animation.keyframe(Math.floorMod(motion.frame, legs).coerceIn(0, legs - 1)).let { f ->
+                    f to animation.props(f).fold(f.bounds) { acc, sh -> acc.union(sh.box) }
+                }
                 is GlyphMotion.Loop -> animation.figureAt(phase) to animation.bounds
             }
             listOf(figure.fit(size.width.toDouble(), size.height.toDouble(), pad.toDouble(), frame) to 0f)
@@ -209,9 +198,13 @@ fun PoseGlyph(
         drawLine(c.outline.copy(alpha = 0.7f), Offset(pad * 0.5f, ground), Offset(size.width - pad * 0.5f, ground), strokeWidth = 1.dp.toPx())
         figures.forEachIndexed { i, (fitted, dx) ->
             translate(left = dx) {
-                drawFigure(fitted, animation.archetype, ink, workColor, strokePx)
+                if (animation.mat) drawMat(fitted, animation, c.outline.copy(alpha = 0.55f), strokePx)
+                val props = animation.props(fitted.figure)
+                props.filter { !it.front }.forEach { drawProp(fitted, it, ink, workColor, c.inkMuted, plate, strokePx) }
+                drawFigure(fitted, animation.archetype, ink, workColor, strokePx, plate)
+                props.filter { it.front }.forEach { drawProp(fitted, it, ink, workColor, c.inkMuted, plate, strokePx) }
                 val annotate = showAngle && (!side || i == figures.size - 1)
-                if (annotate) drawAngle(fitted, animation.archetype.keyAngle, c.accent, c.bg, stem, measurer, labelStyle, tile ?: c.bg, dx)
+                if (annotate) drawAngle(fitted, animation.archetype.keyAngle, c.ink, c.inkMuted, stem, measurer, labelStyle, c.surfaceSunk, plate, dx)
             }
         }
         if (side) {
@@ -253,11 +246,61 @@ private fun DrawScope.drawGrid(color: Color, ground: Float) {
 
 private fun Vec2.o() = Offset(x.toFloat(), y.toFloat())
 
-private fun DrawScope.drawFigure(f: FittedFigure, a: GlyphArchetype, ink: Color, work: Color, stroke: Float) {
+/** A mat under a floor move: a short thick band on the ground line, just wider than the figure. */
+private fun DrawScope.drawMat(f: FittedFigure, anim: GlyphAnimation, color: Color, stroke: Float) {
+    val b = anim.bounds
+    val l = f.map(Vec2(b.left - 0.03, 1.0)).o()
+    val r = f.map(Vec2(b.right + 0.03, 1.0)).o()
+    val h = (stroke * 0.8f).coerceAtLeast(2.dp.toPx())
+    drawLine(color, Offset(l.x, l.y + h / 2), Offset(r.x, r.y + h / 2), strokeWidth = h, cap = StrokeCap.Round)
+}
+
+/** Draws one prop shape: bars in ink, plates outlined and filled with the plate colour, furniture muted. */
+private fun DrawScope.drawProp(f: FittedFigure, sh: PropShape, ink: Color, work: Color, muted: Color, plate: Color, stroke: Float) {
+    val thin = 1.5.dp.toPx()
+    when (sh) {
+        is PropShape.Line -> {
+            val (color, w) = when (sh.style) {
+                PropStyle.BAR -> ink to stroke * 0.75f
+                PropStyle.BAND -> work to thin
+                else -> muted to thin
+            }
+            drawLine(color, f.map(sh.a).o(), f.map(sh.b).o(), strokeWidth = w, cap = StrokeCap.Round)
+        }
+        is PropShape.Circle -> {
+            val c = f.map(sh.c).o()
+            val r = (sh.r * f.scale).toFloat()
+            if (sh.style == PropStyle.BAR) {
+                drawCircle(ink, r, c)
+            } else {
+                drawCircle(plate, r, c)
+                drawCircle(if (sh.style == PropStyle.FURNITURE) muted else ink, r, c, style = Stroke(if (sh.style == PropStyle.FURNITURE) thin else stroke * 0.6f))
+            }
+        }
+        is PropShape.Box -> {
+            val tl = f.map(Vec2(sh.rect.left, sh.rect.top)).o()
+            val br = f.map(Vec2(sh.rect.right, sh.rect.bottom)).o()
+            val corner = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+            val sz = Size(br.x - tl.x, br.y - tl.y)
+            if (sh.style == PropStyle.PLATE) {
+                drawRoundRect(plate, tl, sz, corner)
+                drawRoundRect(ink, tl, sz, corner, style = Stroke(stroke * 0.6f))
+            } else {
+                drawRoundRect(muted, tl, sz, corner, style = Stroke(thin))
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawFigure(f: FittedFigure, a: GlyphArchetype, ink: Color, work: Color, stroke: Float, plate: Color) {
     val fig = f.figure
     val head = f[GlyphPoint.HEAD].o()
     val r = f.headRadius.toFloat()
-    // Far side first, so the near side draws over it.
+    // Feet first (under the shins), then the far side, so the near side draws over it.
+    for (ft in f.feet.sortedBy { if (fig.isNear(it.side)) 1 else 0 }) {
+        val color = if (fig.isNear(ft.side)) ink else ink.copy(alpha = 0.45f)
+        drawLine(color, ft.ankle.o(), ft.toe.o(), strokeWidth = stroke, cap = StrokeCap.Round)
+    }
     val ordered = fig.segments.sortedBy { if (fig.isNear(it.side)) 1 else 0 }
     for (s in ordered) {
         val (p, q) = f.endpoints(s)
@@ -274,12 +317,19 @@ private fun DrawScope.drawFigure(f: FittedFigure, a: GlyphArchetype, ink: Color,
         val color = if (fig.isNear(s.side)) base else base.copy(alpha = 0.45f)
         drawLine(color, a0, b0, strokeWidth = stroke, cap = StrokeCap.Round)
     }
+    // The head is filled with the plate colour, so a bar or plate behind it never shows through.
+    drawCircle(plate, r, head)
     drawCircle(ink, r, head, style = Stroke(stroke))
 }
 
+/**
+ * The key-angle annotation (B6) in ink: a 1.5dp arc and vertex ring, and a muted mono label on a
+ * sunk plate. The label stays within 40dp of its vertex; if the tile edge pushes it further than
+ * 24dp from where it wants to be, a 1dp leader line joins it to the vertex.
+ */
 private fun DrawScope.drawAngle(
-    f: FittedFigure, key: KeyAngle, accent: Color, pin: Color, stem: String,
-    measurer: TextMeasurer, style: TextStyle, plate: Color, dx: Float,
+    f: FittedFigure, key: KeyAngle, ink: Color, muted: Color, stem: String,
+    measurer: TextMeasurer, style: TextStyle, labelPlate: Color, pin: Color, dx: Float,
 ) {
     val m = f.angle(key)
     if (m.degrees.isNaN()) return
@@ -292,10 +342,10 @@ private fun DrawScope.drawAngle(
     var sweep = tc - ta
     while (sweep > 180f) sweep -= 360f
     while (sweep <= -180f) sweep += 360f
-    drawArc(accent, ta, sweep, false, Offset(v.x - r, v.y - r), Size(2 * r, 2 * r), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+    drawArc(ink, ta, sweep, false, Offset(v.x - r, v.y - r), Size(2 * r, 2 * r), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
     drawCircle(pin, 3.5.dp.toPx(), v)
-    drawCircle(accent, 3.5.dp.toPx(), v, style = Stroke(1.5.dp.toPx()))
-    // Label outside the angle, on the far side of the bisector, kept inside the tile.
+    drawCircle(ink, 3.5.dp.toPx(), v, style = Stroke(1.5.dp.toPx()))
+    // Label outside the angle, on the far side of the bisector.
     val ua = unit(a - v)
     val uc = unit(cc - v)
     var b = unit(ua + uc)
@@ -304,17 +354,34 @@ private fun DrawScope.drawAngle(
     val layout = measurer.measure(text, style)
     val w = layout.size.width.toFloat()
     val h = layout.size.height.toFloat()
-    val gap = r + 10.dp.toPx() + maxOf(w, h) / 2
-    val center = Offset(v.x - b.x * gap, v.y - b.y * gap)
     val m4 = 4.dp.toPx()
-    val left = (center.x - w / 2).coerceIn(m4 - dx, size.width - dx - w - m4)
-    val top = (center.y - h / 2).coerceIn(m4, size.height - h - m4)
-    drawRoundRect(plate.copy(alpha = 0.92f), Offset(left - m4, top - 2.dp.toPx()), Size(w + 2 * m4, h + 4.dp.toPx()), CornerRadius(m4, m4))
-    drawText(layout, topLeft = Offset(left, top))
+    val gap = r + 8.dp.toPx() + maxOf(w, h) / 2
+    val want = Offset(v.x - b.x * gap, v.y - b.y * gap)
+    val left = (want.x - w / 2).coerceIn(m4 - dx, size.width - dx - w - m4)
+    val top = (want.y - h / 2).coerceIn(m4, size.height - h - m4)
+    var center = Offset(left + w / 2, top + h / 2)
+    // Never more than 40dp from the vertex.
+    val maxD = 40.dp.toPx() + maxOf(w, h) / 2
+    val d = (center - v).getDistance()
+    if (d > maxD) {
+        val u = unit(center - v)
+        center = Offset(v.x + u.x * maxD, v.y + u.y * maxD)
+    }
+    val lx = (center.x - w / 2).coerceIn(m4 - dx, size.width - dx - w - m4)
+    val ly = (center.y - h / 2).coerceIn(m4, size.height - h - m4)
+    val pushed = (Offset(lx + w / 2, ly + h / 2) - want).getDistance() > 24.dp.toPx()
+    if (pushed) {
+        // Leader from the arc to the nearest edge of the label plate.
+        val px = (v.x).coerceIn(lx - m4, lx + w + m4)
+        val py = (v.y).coerceIn(ly - 2.dp.toPx(), ly + h + 2.dp.toPx())
+        val u = unit(Offset(px, py) - v)
+        drawLine(muted, Offset(v.x + u.x * r, v.y + u.y * r), Offset(px, py), strokeWidth = 1.dp.toPx())
+    }
+    drawRoundRect(labelPlate, Offset(lx - m4, ly - 2.dp.toPx()), Size(w + 2 * m4, h + 4.dp.toPx()), CornerRadius(m4, m4))
+    drawText(layout, topLeft = Offset(lx, ly))
 }
 
 private fun unit(o: Offset): Offset {
     val l = o.getDistance()
     return if (l < 1e-3f) Offset.Zero else Offset(o.x / l, o.y / l)
 }
-

@@ -114,6 +114,7 @@
 
     <string name="unit_kg">kg</string>
     <string name="unit_lb">lb</string>
+    <string name="unit_seconds">s</string>
     <string name="unit_min">min</string>
     <string name="unit_minutes_short">%d min</string>
 
@@ -123,16 +124,16 @@
     </plurals>
 
     <!-- Today -->
-    <string name="today_context_week">Week %1$d of %2$s</string>
-    <string name="today_context_rest">Rest day · week %1$d of %2$s</string>
+    <string name="today_context_week">Week %1$d/%2$d</string>
+    <string name="today_context_rest">Rest day · week %1$d/%2$d</string>
     <string name="today_context_upcoming">Plan starts %s</string>
     <string name="today_context_suggested">A first session to try</string>
     <string name="today_rest_headline">Rest day</string>
-    <string name="today_rest_body">Recovery is part of the plan. Next up: %1$s on %2$s.</string>
-    <string name="today_card_session">Session %1$d · %2$s</string>
+    <string name="today_rest_body">Recovery is part of the plan. Rest well, or keep it light.</string>
+    <string name="today_card_session">Session %1$d of %2$d this week</string>
     <string name="today_card_next">Next · %s</string>
     <string name="today_card_from">From %s</string>
-    <string name="today_start_session">Start session</string>
+    <string name="today_start_session">Open today\'s session</string>
     <string name="today_this_week">This week</string>
     <plurals name="today_planned">
         <item quantity="one">%d planned</item>
@@ -145,7 +146,6 @@
     <string name="camera_stays_on_phone">Video stays on this phone</string>
     <string name="session_full_body">Full body</string>
     <string name="session_order">In this order</string>
-    <string name="session_logging_soon">Logging sets and the rest timer arrive in the next build. For now, open each move to see how it\'s done.</string>
     <string name="item_sets_reps">%1$d × %2$s</string>
     <string name="item_sets_hold">%1$d × %2$d s</string>
     <string name="item_sets_hold_range">%1$d × %2$d–%3$d s</string>
@@ -159,7 +159,7 @@
     <string name="library_filters">Filters</string>
     <string name="library_filters_count">Filters · %d</string>
     <string name="library_remove_filter">Remove filter</string>
-    <string name="library_clear_filters">Clear filters</string>
+    <string name="library_clear_filters">Clear search and filters</string>
     <plurals name="library_results">
         <item quantity="one">%d result</item>
         <item quantity="other">%d results</item>
@@ -184,7 +184,7 @@
     <!-- Exercise detail -->
     <string name="detail_pause">Pause the figure</string>
     <string name="detail_play">Play the figure</string>
-    <string name="detail_fact_discipline">Discipline</string>
+    <string name="detail_fact_discipline">Type</string>
     <string name="detail_fact_equipment">Equipment</string>
     <string name="detail_fact_works">Works</string>
     <string name="detail_measure_reps">Counted in reps</string>
@@ -199,7 +199,6 @@
     <string name="detail_alternative">Easier swap</string>
     <string name="detail_safety">Safety</string>
     <string name="detail_camera_checks">What the camera checks</string>
-    <string name="detail_camera_checks_this">Camera checks this</string>
     <string name="detail_no_camera">The camera coach doesn\'t check this move yet. Use the cues above.</string>
     <string name="detail_history_empty">Log this once to see your trend.</string>
     <string name="detail_check_form">Check form</string>
@@ -213,7 +212,7 @@
     </plurals>
     <string name="plans_active">Your plan</string>
     <string name="plans_all">All plans</string>
-    <string name="plans_none_yet">No plan yet. Plans pace your weeks for you.</string>
+    <string name="plans_none_yet">Pick one to pace your weeks.</string>
     <string name="plans_next">Next: %s</string>
     <plurals name="plan_weeks">
         <item quantity="one">%d week</item>
@@ -244,7 +243,7 @@
 
     <!-- Progress -->
     <string name="progress_title">Progress</string>
-    <string name="progress_intro">Your history, estimated strength and minutes per discipline, each compared only with your own past.</string>
+    <string name="progress_intro">Your progress, compared only with your own past.</string>
     <string name="progress_empty">Your first session will draw here.</string>
     <string name="progress_start">Start a session</string>
 
@@ -252,7 +251,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_training">Training</string>
     <string name="settings_units">Units</string>
-    <string name="settings_plate">Plate increment</string>
+    <string name="settings_plate">Plate increment (%s)</string>
     <string name="settings_plate_sub">The smallest jump in weight you can load.</string>
     <string name="settings_rest">Default rest</string>
     <string name="settings_rest_sub">Between sets, unless a plan says otherwise.</string>
@@ -282,7 +281,7 @@
     <string name="settings_export">Export CSV or JSON</string>
     <string name="settings_import">Import</string>
     <string name="settings_delete">Delete all data</string>
-    <string name="settings_data_later">Arrives with the workout log</string>
+    <string name="settings_data_later">Export, import and delete arrive with the workout log.</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_privacy_title">Privacy</string>
@@ -295,7 +294,7 @@
     <string name="licences_title">Open-source licences</string>
     <string name="licences_intro">Kinetry is built with these fonts, models and libraries. Each licence allows its use in this app.</string>
     <string name="licences_fonts">Fonts</string>
-    <string name="licences_ofl">SIL Open Font License 1.1 · tap to read</string>
+    <string name="licences_ofl">SIL Open Font License 1.1</string>
     <string name="licences_software">Software and models</string>
 
     <string name="more_apps_title">More apps</string>
@@ -306,14 +305,9 @@
     <string name="more_apps_open">Open in Play Store</string>
 
     <!-- Coming soon -->
-    <string name="soon_camera_title">Camera coach arrives in the next build</string>
-    <string name="soon_camera_body">It will count your reps and give one plain cue at a time, from your phone propped about 2 m away. Camera frames are processed on this phone and never stored or sent.</string>
-    <string name="soon_workout_title">Workouts arrive with the training log</string>
-    <string name="soon_workout_body">Soon you\'ll build a workout from the Library and log every set. For now, open a plan session to see what to do.</string>
 
     <!-- First run -->
     <string name="welcome_kicker">Strength · yoga · mobility · cardio</string>
-    <string name="welcome_say">Say kin-EH-tree · kinetic + geometry</string>
     <string name="welcome_body">Every move drawn as an annotated figure, plans that pace your weeks, and a camera coach that runs only on this phone.</string>
     <string name="welcome_start">Get started</string>
     <string name="first_run_step">Step %1$d of %2$d</string>
@@ -346,4 +340,94 @@
     <string name="a11y_expanded">Expanded</string>
     <string name="a11y_collapsed">Collapsed</string>
     <string name="a11y_progress_percent">%d percent</string>
+
+    <!-- Session overview -->
+    <string name="session_overview">Session</string>
+    <string name="session_begin">Begin with %s</string>
+    <string name="session_how_to">Work down the list. Open a move to see its steps and cues.</string>
+    <string name="session_sets">%d sets</string>
+
+    <!-- Next session list -->
+    <string name="next_add">Add to next session</string>
+    <string name="next_added">In your next session</string>
+    <string name="next_remove">Remove from next session</string>
+    <string name="next_title">Your next session</string>
+    <string name="next_clear">Clear list</string>
+    <string name="next_empty_hint">Moves you add from the Library collect here.</string>
+
+    <!-- Today extras -->
+    <string name="today_rest_mobility">Try a short mobility flow</string>
+    <string name="today_rest_train">Train anyway</string>
+    <string name="today_next_on">Next · %1$s · %2$s</string>
+    <string name="today_last_session">Last session</string>
+    <string name="today_last_empty">After your first logged session, this card says how it went, compared only with your own past.</string>
+    <string name="today_pick_plan">Pick a plan</string>
+    <string name="today_no_plan_week">No plan this week. Train any day you like.</string>
+    <string name="today_plan_card">Your plan</string>
+    <string name="a11y_day_done">%s session done</string>
+
+    <!-- Camera setup explainer -->
+    <string name="camera_setup_title">Set up the camera coach</string>
+    <string name="camera_setup_steps_header">Before you start</string>
+    <string name="camera_setup_step1">Prop the phone at hip height, about 2 m away.</string>
+    <string name="camera_setup_step2">Stand side-on so your whole body fits, head to feet.</string>
+    <string name="camera_setup_step3">Use good light in front of you, not behind.</string>
+    <string name="camera_setup_checks">What it checks on a squat</string>
+    <string name="camera_setup_privacy">Frames are read on this phone, never stored or sent. Kinetry has no internet permission.</string>
+    <string name="camera_setup_start">Start camera coach</string>
+    <string name="camera_setup_finishing">Camera coach is being finished.</string>
+
+    <!-- Plans extras -->
+    <string name="plans_continue">Continue</string>
+    <string name="plans_active_tag">Active</string>
+    <string name="plan_past_week">Past week</string>
+    <string name="plan_more">More options</string>
+    <string name="plan_stop_title">Stop %s?</string>
+    <string name="plan_stop_body">Today goes back to suggested sessions. You can start this plan again any time.</string>
+    <string name="plan_keep">Keep plan</string>
+    <string name="day_letter">Day %s</string>
+    <string name="day_upper">Upper %s</string>
+    <string name="day_lower">Lower %s</string>
+    <string name="day_circuit">Circuit %s</string>
+    <string name="day_phase">Phase %s</string>
+    <string name="session_upper">Upper body</string>
+    <string name="session_lower">Lower body</string>
+
+    <!-- Settings extras -->
+    <string name="settings_language">Language</string>
+    <string name="settings_language_sub">English or हिन्दी, set in your phone\'s app settings.</string>
+
+    <!-- Licences list -->
+    <string name="licences_reader_source">Source</string>
+    <string name="licences_reader_licence">Licence</string>
+    <string name="licences_reader_version">Version</string>
+    <string name="licences_apache_note">The full Apache License 2.0 text is at apache.org/licenses/LICENSE-2.0.</string>
+    <string name="licences_bsd_note">BSD 3-Clause License: use and redistribution are allowed with the copyright notice kept.</string>
+
+    <!-- Insights (one sentence above a chart or on the last-session card) -->
+    <plurals name="insight_e1rm_up">
+        <item quantity="one">%1$s estimate up %2$s %3$s in %4$s week</item>
+        <item quantity="other">%1$s estimate up %2$s %3$s in %4$s weeks</item>
+    </plurals>
+    <string name="insight_e1rm_steady">%1$s estimate steady at %2$s %3$s</string>
+    <string name="insight_e1rm_below_best">%1$s estimate %2$s %3$s. Your best so far is %4$s %3$s.</string>
+    <string name="insight_e1rm_first">%1$s estimate %2$s %3$s</string>
+    <plurals name="insight_volume_up">
+        <item quantity="one">%1$s volume up %2$s%% on your %3$s-week average</item>
+        <item quantity="other">%1$s volume up %2$s%% on your %3$s-week average</item>
+    </plurals>
+    <plurals name="insight_volume_up_by">
+        <item quantity="one">%1$s volume up %2$s %3$s on your %4$s-week average</item>
+        <item quantity="other">%1$s volume up %2$s %3$s on your %4$s-week average</item>
+    </plurals>
+    <string name="insight_volume_total">%1$s volume this week: %2$s %3$s</string>
+    <plurals name="insight_minutes_up">
+        <item quantity="one">%1$s minute of %2$s this week, %3$s more than last week</item>
+        <item quantity="other">%1$s minutes of %2$s this week, %3$s more than last week</item>
+    </plurals>
+    <plurals name="insight_minutes_total">
+        <item quantity="one">%1$s minute of %2$s this week</item>
+        <item quantity="other">%1$s minutes of %2$s this week</item>
+    </plurals>
+    <string name="insight_no_data">Log a few sets of %s to see your estimate.</string>
 </resources>

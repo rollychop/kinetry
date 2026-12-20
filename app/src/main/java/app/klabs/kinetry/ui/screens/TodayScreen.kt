@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +46,12 @@ import app.klabs.kinetry.ui.glyph.GlyphMotion
 import app.klabs.kinetry.ui.glyph.PoseGlyph
 import app.klabs.kinetry.ui.glyph.Vignettes
 import app.klabs.kinetry.ui.glyph.rememberGlyph
+import app.klabs.kinetry.core.content.Exercise
+import app.klabs.kinetry.ui.glyph.glyphDescription
+import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AngleArc
+import app.klabs.kinetry.ui.kit.KtButtonStyle
+import androidx.compose.ui.semantics.heading
 import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.DisciplineMarker
 import app.klabs.kinetry.ui.kit.DisciplineTag
@@ -85,7 +89,7 @@ fun shortDate(date: LocalDate): String {
 fun sessionHeadline(info: SessionInfo): String {
     val names = app.klabs.kinetry.core.content.BodyRegion.entries.associateWith { regionLabel(it) }
     val full = stringResource(R.string.session_full_body)
-    return SessionMath.headline(info, { names.getValue(it) }, full)
+    return SessionMath.headline(info, { names.getValue(it) }, full, stringResource(R.string.session_upper), stringResource(R.string.session_lower))
 }
 
 @Composable
@@ -98,20 +102,26 @@ fun TodayScreen(
     onFormCheck: () -> Unit,
     onOpenPlan: (String) -> Unit,
     onSettings: () -> Unit,
+    nextSession: List<Exercise> = emptyList(),
+    onOpenExercise: (Exercise) -> Unit = {},
+    onClearNext: () -> Unit = {},
+    onPickPlan: () -> Unit = {},
 ) {
     val margin = screenMargin()
     val info = state.session
+    // One mono line: the date and where you are in the plan. The plan's name lives on its card.
     val context = when (state) {
-        is TodayState.PlanSession -> stringResource(R.string.today_context_week, state.week, info.program.name)
-        is TodayState.PlanRest -> stringResource(R.string.today_context_rest, state.week, info.program.name)
+        is TodayState.PlanSession -> stringResource(R.string.today_context_week, state.week, state.weeks)
+        is TodayState.PlanRest -> stringResource(R.string.today_context_rest, state.week, state.weeks)
         is TodayState.PlanUpcoming -> stringResource(R.string.today_context_upcoming, shortDate(state.start))
-        is TodayState.Suggested -> stringResource(R.string.today_context_suggested)
+        is TodayState.Suggested -> null
     }
+    val annotation = listOfNotNull(shortDate(today), context).joinToString(ANNOTATION_SEP)
     KtScreen(
         navBarInset = false,
         topBar = {
-            KtTopBar(annotation = "${shortDate(today)} · $context") {
-                KtIconButton(Icons.Filled.Settings, stringResource(R.string.settings_title), onSettings)
+            KtTopBar(annotation = annotation) {
+                KtIconButton(KtIcons.Gear, stringResource(R.string.settings_title), onSettings)
             }
         },
     ) {
@@ -121,23 +131,22 @@ fun TodayScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Column(Modifier.padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (state is TodayState.PlanRest) {
-                        Headline(stringResource(R.string.today_rest_headline))
-                        Text(
-                            stringResource(R.string.today_rest_body, sessionHeadline(info), shortDate(state.nextDate)),
-                            style = Kt.type.body, color = Kt.colors.inkMuted,
-                        )
-                    } else {
-                        Headline(sessionHeadline(info))
-                        Text(info.program.name + " · " + info.day.name, style = Kt.type.bodyS, color = Kt.colors.inkMuted)
-                    }
+                Column(Modifier.padding(top = 4.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Headline(if (state is TodayState.PlanRest) stringResource(R.string.today_rest_headline) else sessionHeadline(info))
                 }
             }
-            item { SessionCard(state, onStartSession) }
-            item { Spacer(Modifier.height(20.dp)) }
-            item { WeekStrip(week, plan = state !is TodayState.Suggested) }
-            if (state is TodayState.PlanSession || state is TodayState.PlanRest) {
+            if (state is TodayState.PlanRest) {
+                item { RestDayCard(state, onTrain = { onStartSession(info) }, onMobility = { onQuickStart(Discipline.MOBILITY) }) }
+            } else {
+                item { SessionCard(state, onStartSession) }
+            }
+            if (nextSession.isNotEmpty()) {
+                item { NextSessionCard(nextSession, onOpenExercise, onClearNext) }
+            }
+            item { Spacer(Modifier.height(12.dp)) }
+            val planned = state is TodayState.PlanSession || state is TodayState.PlanRest
+            item { WeekStrip(week, plan = planned, onPickPlan = onPickPlan) }
+            if (planned) {
                 val (w, ws) = when (state) {
                     is TodayState.PlanSession -> state.week to state.weeks
                     is TodayState.PlanRest -> state.week to state.weeks
@@ -145,10 +154,11 @@ fun TodayScreen(
                 }
                 item { PlanProgressCard(info, w, ws) { onOpenPlan(info.program.id) } }
             }
-            item { Spacer(Modifier.height(20.dp)) }
+            item { LastSessionCard() }
+            item { Spacer(Modifier.height(12.dp)) }
             item { SectionHeader(stringResource(R.string.today_quick_start)) }
             item { QuickStart(onQuickStart) }
-            item { Spacer(Modifier.height(20.dp)) }
+            item { Spacer(Modifier.height(12.dp)) }
             item { FormCheckCard(onFormCheck) }
         }
     }
@@ -161,21 +171,22 @@ private fun SessionCard(state: TodayState, onStart: (SessionInfo) -> Unit) {
     val first = info.disciplines.firstOrNull() ?: Discipline.STRENGTH
     val big = largeText()
     val caption = when (state) {
-        is TodayState.PlanSession -> stringResource(R.string.today_card_session, state.number, info.day.name)
+        is TodayState.PlanSession -> stringResource(R.string.today_card_session, state.number, info.program.daysPerWeek)
         is TodayState.PlanRest -> stringResource(R.string.today_card_next, shortDate(state.nextDate))
         is TodayState.PlanUpcoming -> stringResource(R.string.today_card_next, shortDate(state.start))
-        is TodayState.Suggested -> stringResource(R.string.today_card_from, info.program.name)
+        is TodayState.Suggested -> stringResource(R.string.today_context_suggested)
     }
     PlumbCard(rule = c.of(first).line) {
-        AnnotationText(caption, maxLines = 2)
+        AnnotationText(caption)
         Spacer(Modifier.height(12.dp))
         val glyph: @Composable () -> Unit = {
             info.first?.let { ex ->
                 PoseGlyph(
                     rememberGlyph(ex),
-                    Modifier.size(if (big) 96.dp else 120.dp),
+                    if (big) Modifier.fillMaxWidth().height(140.dp) else Modifier.size(120.dp),
                     discipline = ex.discipline,
                     motion = GlyphMotion.Still(1),
+                    contentDescription = glyphDescription(ex, rememberGlyph(ex)),
                 )
             }
         }
@@ -207,11 +218,81 @@ private fun SessionCard(state: TodayState, onStart: (SessionInfo) -> Unit) {
 }
 
 /**
- * Seven days, Monday first. Planned days show a hollow marker; past planned days a hollow hairline
- * tick (never red, no streak count); today hangs on the plumb line.
+ * The rest day leads calmly: a figure with a water bottle, one sentence, when the next session is,
+ * and two quiet ways to move anyway. No accent here: nothing on a rest day is the main action.
  */
 @Composable
-private fun WeekStrip(days: List<WeekDay>, plan: Boolean) {
+private fun RestDayCard(state: TodayState.PlanRest, onTrain: () -> Unit, onMobility: () -> Unit) {
+    val c = Kt.colors
+    val big = largeText()
+    KtCard {
+        val figure: @Composable () -> Unit = {
+            PoseGlyph(
+                Vignettes.restDay,
+                if (big) Modifier.fillMaxWidth().height(120.dp) else Modifier.size(width = 96.dp, height = 120.dp),
+                motion = GlyphMotion.Still(1),
+                padding = 10.dp,
+            )
+        }
+        val words: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.today_rest_body),
+                    style = Kt.type.body, color = c.ink,
+                )
+                AnnotationText(stringResource(R.string.today_next_on, shortDate(state.nextDate), sessionHeadline(state.session)))
+            }
+        }
+        if (big) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { figure(); words() }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                figure()
+                Box(Modifier.weight(1f)) { words() }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        KtButton(stringResource(R.string.today_rest_mobility), onMobility, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined)
+        Spacer(Modifier.height(4.dp))
+        KtButton(stringResource(R.string.today_rest_train), onTrain, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
+    }
+}
+
+/** Moves added from the Library for next time. */
+@Composable
+private fun NextSessionCard(list: List<Exercise>, onOpen: (Exercise) -> Unit, onClear: () -> Unit) {
+    val c = Kt.colors
+    PlumbCard(rule = c.ink) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.next_title), style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { heading() })
+                AnnotationText(pluralStringResource(R.plurals.exercise_count, list.size, list.size))
+            }
+            KtButton(stringResource(R.string.next_clear), onClear, style = KtButtonStyle.Ghost)
+        }
+        Spacer(Modifier.height(4.dp))
+        list.forEach { e -> ExerciseRow(e, showMarker = false) { onOpen(e) } }
+    }
+}
+
+/** The last-session card: one interpretive sentence once there is a log (B8 Today 7). */
+@Composable
+private fun LastSessionCard() {
+    val c = Kt.colors
+    PlumbCard(rule = c.hairline) {
+        AnnotationText(stringResource(R.string.today_last_session))
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.today_last_empty), style = Kt.type.bodyS, color = c.inkMuted)
+    }
+}
+
+/**
+ * Seven days, Monday first. Done days show a filled discipline marker with a tick; planned days a
+ * hollow marker; past planned days a hollow hairline tick (never red, no streak count); today hangs
+ * on the plumb line. With no plan the strip is one quiet row and a link to pick a plan.
+ */
+@Composable
+private fun WeekStrip(days: List<WeekDay>, plan: Boolean, onPickPlan: () -> Unit) {
     val c = Kt.colors
     val planned = days.count { it.planned != null }
     val locale = Locale.getDefault()
@@ -220,67 +301,86 @@ private fun WeekStrip(days: List<WeekDay>, plan: Boolean) {
         trailing = if (plan) pluralStringResource(R.plurals.today_planned, planned, planned) else null,
     )
     Spacer(Modifier.height(8.dp))
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .clip(KtShape.card)
             .background(c.surface)
             .padding(horizontal = 6.dp, vertical = 12.dp),
     ) {
-        days.forEach { d ->
-            val dayName = d.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-            val letter = d.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
-            val status = when {
-                d.planned != null && d.isPast -> stringResource(R.string.a11y_day_was_planned, disciplineLabel(d.planned))
-                d.planned != null -> stringResource(R.string.a11y_day_planned, disciplineLabel(d.planned))
-                else -> stringResource(R.string.a11y_day_free)
-            }
-            val todayLabel = stringResource(R.string.a11y_today)
-            Column(
-                Modifier
-                    .weight(1f)
-                    .semantics(mergeDescendants = true) {
-                        contentDescription = listOfNotNull(if (d.isToday) todayLabel else null, "$dayName ${d.date.dayOfMonth}", status).joinToString(", ")
-                    }
-                    .drawBehind {
-                        if (d.isToday) {
-                            val x = size.width / 2
-                            drawLine(c.ink, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+        Row(Modifier.fillMaxWidth()) {
+            days.forEach { d ->
+                val dayName = d.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+                val letter = d.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale)
+                val status = when {
+                    d.done.isNotEmpty() -> stringResource(R.string.a11y_day_done, d.done.map { disciplineLabel(it) }.joinToString(", "))
+                    d.planned != null && d.isPast -> stringResource(R.string.a11y_day_was_planned, disciplineLabel(d.planned))
+                    d.planned != null -> stringResource(R.string.a11y_day_planned, disciplineLabel(d.planned))
+                    else -> stringResource(R.string.a11y_day_free)
+                }
+                val todayLabel = stringResource(R.string.a11y_today)
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = listOfNotNull(if (d.isToday) todayLabel else null, "$dayName ${d.date.dayOfMonth}", status).joinToString(", ")
                         }
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                val bg = if (d.isToday) c.ink else c.surface
-                AnnotationText(
-                    letter,
-                    color = if (d.isToday) c.surface else c.inkMuted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.background(bg).padding(horizontal = 4.dp, vertical = 1.dp),
-                )
-                Text(
-                    "${d.date.dayOfMonth}",
-                    style = if (d.isToday) Kt.type.titleS else Kt.type.bodyS,
-                    color = if (d.isPast) c.inkMuted else c.ink,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.background(c.surface).padding(horizontal = 2.dp),
-                )
-                Box(Modifier.size(16.dp).background(c.surface), contentAlignment = Alignment.Center) {
-                    val p = d.planned
-                    if (p != null) {
-                        if (d.isPast) {
-                            androidx.compose.foundation.Canvas(Modifier.size(12.dp)) {
-                                val w = 1.5.dp.toPx()
-                                drawLine(c.outline, Offset(size.width * 0.15f, size.height * 0.55f), Offset(size.width * 0.42f, size.height * 0.8f), strokeWidth = w)
-                                drawLine(c.outline, Offset(size.width * 0.42f, size.height * 0.8f), Offset(size.width * 0.88f, size.height * 0.2f), strokeWidth = w)
+                        .drawBehind {
+                            if (d.isToday) {
+                                val x = size.width / 2
+                                drawLine(c.ink, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
                             }
-                        } else {
-                            androidx.compose.foundation.Canvas(Modifier.size(12.dp)) {
-                                drawMarker(p, c.of(p).line, center, 10.dp.toPx(), filled = false)
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    val bg = if (d.isToday) c.ink else c.surface
+                    AnnotationText(
+                        letter,
+                        color = if (d.isToday) c.surface else c.inkMuted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.background(bg).padding(horizontal = 4.dp, vertical = 1.dp),
+                    )
+                    Text(
+                        "${d.date.dayOfMonth}",
+                        style = if (d.isToday) Kt.type.titleS else Kt.type.bodyS,
+                        color = if (d.isPast) c.inkMuted else c.ink,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.background(c.surface).padding(horizontal = 2.dp),
+                    )
+                    if (plan || d.done.isNotEmpty()) {
+                        Box(Modifier.size(18.dp).background(c.surface), contentAlignment = Alignment.Center) {
+                            val p = d.planned
+                            when {
+                                d.done.isNotEmpty() -> androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {
+                                    val done = d.done.first()
+                                    drawMarker(done, c.of(done).line, Offset(size.width * 0.38f, size.height * 0.5f), 10.dp.toPx(), filled = true)
+                                    val w = 1.5.dp.toPx()
+                                    drawLine(c.ink, Offset(size.width * 0.62f, size.height * 0.62f), Offset(size.width * 0.74f, size.height * 0.78f), strokeWidth = w)
+                                    drawLine(c.ink, Offset(size.width * 0.74f, size.height * 0.78f), Offset(size.width * 0.98f, size.height * 0.36f), strokeWidth = w)
+                                }
+                                p != null && d.isPast -> androidx.compose.foundation.Canvas(Modifier.size(12.dp)) {
+                                    val w = 1.5.dp.toPx()
+                                    drawLine(c.outline, Offset(size.width * 0.15f, size.height * 0.55f), Offset(size.width * 0.42f, size.height * 0.8f), strokeWidth = w)
+                                    drawLine(c.outline, Offset(size.width * 0.42f, size.height * 0.8f), Offset(size.width * 0.88f, size.height * 0.2f), strokeWidth = w)
+                                }
+                                p != null -> androidx.compose.foundation.Canvas(Modifier.size(12.dp)) {
+                                    drawMarker(p, c.of(p).line, center, 10.dp.toPx(), filled = false)
+                                }
                             }
                         }
                     }
                 }
+            }
+        }
+        if (!plan) {
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.today_no_plan_week), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.weight(1f))
+                KtButton(stringResource(R.string.today_pick_plan), onPickPlan, style = KtButtonStyle.Ghost)
             }
         }
     }
@@ -294,7 +394,7 @@ private fun PlanProgressCard(info: SessionInfo, week: Int, weeks: Int, onOpen: (
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             AngleArc((week - 1).toFloat() / weeks, Modifier.size(64.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AnnotationText(stringResource(R.string.plan_week_of, week, weeks))
+                AnnotationText(stringResource(R.string.today_plan_card) + ANNOTATION_SEP + stringResource(R.string.plan_week_of, week, weeks))
                 Text(info.program.name, style = Kt.type.titleS, color = c.ink)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted)
@@ -346,13 +446,9 @@ fun DisciplineTile(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(84.dp)
-                .clip(KtShape.plate)
-                .disciplinePattern(d, dc.line.copy(alpha = 0.22f)),
-        ) {
+        // The figure stands on a floor band in the discipline's pattern; the pattern never runs through it.
+        Box(Modifier.fillMaxWidth().height(84.dp).clip(KtShape.plate)) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(8.dp).disciplinePattern(d, dc.line.copy(alpha = 0.5f)))
             PoseGlyph(
                 anim, Modifier.fillMaxWidth().height(84.dp), motion = GlyphMotion.Still(frame),
                 tile = null, grid = false, ink = dc.onContainer, working = dc.line, padding = 8.dp,
@@ -392,7 +488,8 @@ fun DisciplineRowTile(d: Discipline, selected: Boolean? = null, onClick: () -> U
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(56.dp).clip(KtShape.plate).disciplinePattern(d, dc.line.copy(alpha = 0.22f))) {
+        Box(Modifier.size(56.dp).clip(KtShape.plate)) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(6.dp).disciplinePattern(d, dc.line.copy(alpha = 0.5f)))
             PoseGlyph(anim, Modifier.size(56.dp), motion = GlyphMotion.Still(frame), tile = null, grid = false, ink = dc.onContainer, working = dc.line, padding = 6.dp, stroke = 2.5.dp)
         }
         DisciplineMarker(d, color = dc.onContainer)
@@ -404,16 +501,29 @@ fun DisciplineRowTile(d: Discipline, selected: Boolean? = null, onClick: () -> U
 @Composable
 private fun FormCheckCard(onClick: () -> Unit) {
     val c = Kt.colors
-    val squat = remember { app.klabs.kinetry.core.glyph.Archetypes.byId("squat")!!.animation() }
+    val big = largeText()
     KtCard(onClick = onClick) {
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            PoseGlyph(squat, Modifier.size(72.dp), discipline = Discipline.STRENGTH, motion = GlyphMotion.Still(1), stroke = 2.5.dp, padding = 8.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val words: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.today_form_check_title), style = Kt.type.titleS, color = c.ink)
                 Text(stringResource(R.string.today_form_check_body), style = Kt.type.bodyS, color = c.inkMuted)
                 AnnotationText(stringResource(R.string.camera_stays_on_phone))
             }
-            Icon(KtIcons.Camera, null, tint = c.ink, modifier = Modifier.size(28.dp))
+        }
+        if (big) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    PoseGlyph(Vignettes.squat, Modifier.size(72.dp), discipline = Discipline.STRENGTH, motion = GlyphMotion.Still(1), stroke = 2.5.dp, padding = 8.dp)
+                    Icon(KtIcons.Camera, null, tint = c.ink, modifier = Modifier.size(28.dp))
+                }
+                words()
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                PoseGlyph(Vignettes.squat, Modifier.size(72.dp), discipline = Discipline.STRENGTH, motion = GlyphMotion.Still(1), stroke = 2.5.dp, padding = 8.dp)
+                Box(Modifier.weight(1f)) { words() }
+                Icon(KtIcons.Camera, null, tint = c.ink, modifier = Modifier.size(28.dp))
+            }
         }
     }
 }

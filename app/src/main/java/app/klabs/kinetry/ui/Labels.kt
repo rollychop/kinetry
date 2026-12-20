@@ -2,6 +2,7 @@ package app.klabs.kinetry.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.content.BodyRegion
@@ -9,6 +10,8 @@ import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.content.Equipment
 import app.klabs.kinetry.core.content.Level
 import app.klabs.kinetry.core.content.Muscle
+import app.klabs.kinetry.core.training.Insight
+import app.klabs.kinetry.core.training.InsightKind
 
 /* Display names for content enums. Exercise text itself stays English in v1 (content.md). */
 
@@ -134,4 +137,39 @@ fun sectionRes(s: LibrarySection): Int = when (s) {
     LibrarySection.MOBILITY_LOWER -> R.string.section_mobility_lower
     LibrarySection.MOBILITY_SPINE -> R.string.section_mobility_spine
     LibrarySection.MOBILITY_UPPER -> R.string.section_mobility_upper
+}
+
+/**
+ * A plan day's name for the UI: short codes are localised ("Day A" → "दिन A", "Phase 1 (weeks 1-3)" →
+ * "Phase 1"); descriptive names come from the content as they are.
+ */
+@Composable
+fun dayLabel(name: String): String {
+    val code = SessionMath.dayCode(name) ?: return name
+    return when (code.first) {
+        "day" -> stringResource(R.string.day_letter, code.second)
+        "upper" -> stringResource(R.string.day_upper, code.second)
+        "lower" -> stringResource(R.string.day_lower, code.second)
+        "circuit" -> stringResource(R.string.day_circuit, code.second)
+        else -> stringResource(R.string.day_phase, code.second)
+    }
+}
+
+/** An insight sentence from core, in the current language (plural forms where it has a quantity). */
+@Composable
+fun insightText(i: Insight): String {
+    val a = i.args.toTypedArray<Any>()
+    val q = i.quantity ?: 0
+    return when (i.kind) {
+        InsightKind.E1RM_UP -> pluralStringResource(R.plurals.insight_e1rm_up, q, *a)
+        InsightKind.E1RM_STEADY -> stringResource(R.string.insight_e1rm_steady, *a)
+        InsightKind.E1RM_BELOW_BEST -> stringResource(R.string.insight_e1rm_below_best, *a)
+        InsightKind.E1RM_FIRST -> stringResource(R.string.insight_e1rm_first, *a)
+        InsightKind.VOLUME_UP -> pluralStringResource(R.plurals.insight_volume_up, q, *a)
+        InsightKind.VOLUME_UP_BY -> pluralStringResource(R.plurals.insight_volume_up_by, q, *a)
+        InsightKind.VOLUME_TOTAL -> stringResource(R.string.insight_volume_total, *a)
+        InsightKind.MINUTES_UP -> pluralStringResource(R.plurals.insight_minutes_up, q, *a)
+        InsightKind.MINUTES_TOTAL -> pluralStringResource(R.plurals.insight_minutes_total, q, *a)
+        InsightKind.NO_DATA -> stringResource(R.string.insight_no_data, *a)
+    }
 }

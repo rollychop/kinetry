@@ -47,6 +47,46 @@ private fun PathBuilder.rect(l: Float, t: Float, r: Float, b: Float) {
 }
 
 object KtIcons {
+    /** Settings, as an outlined gear matching the 1.75dp nav icons. */
+    val Gear: ImageVector by lazy {
+        outline("Gear") {
+            moveTo(10.29f, 5.11f)
+            lineTo(10.63f, 2.90f)
+            lineTo(13.37f, 2.90f)
+            lineTo(13.71f, 5.11f)
+            lineTo(15.66f, 5.92f)
+            lineTo(17.47f, 4.60f)
+            lineTo(19.40f, 6.53f)
+            lineTo(18.08f, 8.34f)
+            lineTo(18.89f, 10.29f)
+            lineTo(21.10f, 10.63f)
+            lineTo(21.10f, 13.37f)
+            lineTo(18.89f, 13.71f)
+            lineTo(18.08f, 15.66f)
+            lineTo(19.40f, 17.47f)
+            lineTo(17.47f, 19.40f)
+            lineTo(15.66f, 18.08f)
+            lineTo(13.71f, 18.89f)
+            lineTo(13.37f, 21.10f)
+            lineTo(10.63f, 21.10f)
+            lineTo(10.29f, 18.89f)
+            lineTo(8.34f, 18.08f)
+            lineTo(6.53f, 19.40f)
+            lineTo(4.60f, 17.47f)
+            lineTo(5.92f, 15.66f)
+            lineTo(5.11f, 13.71f)
+            lineTo(2.90f, 13.37f)
+            lineTo(2.90f, 10.63f)
+            lineTo(5.11f, 10.29f)
+            lineTo(5.92f, 8.34f)
+            lineTo(4.60f, 6.53f)
+            lineTo(6.53f, 4.60f)
+            lineTo(8.34f, 5.92f)
+            close()
+            circle(12f, 12f, 3f)
+        }
+    }
+
     val Dumbbell: ImageVector by lazy {
         outline("Dumbbell") {
             line(7.5f, 12f, 16.5f, 12f)

@@ -57,6 +57,8 @@ fun TickRuler(
     description: String,
     tickLabel: (Int) -> String,
     modifier: Modifier = Modifier,
+    /** Unit after the step on the − and + buttons (`−15 s`). */
+    stepUnit: String = "",
 ) {
     val c = Kt.colors
     val count = (range.last - range.first) / step + 1
@@ -69,17 +71,17 @@ fun TickRuler(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val less = stringResource(R.string.common_decrease)
             val more = stringResource(R.string.common_increase)
-            KtButton("−$step", { change((current - step).coerceAtLeast(range.first)) }, style = KtButtonStyle.Outlined,
+            KtButton("−$step$stepUnit", { change((current - step).coerceAtLeast(range.first)) }, style = KtButtonStyle.Outlined,
                 modifier = Modifier.semantics { contentDescription = less })
             Text(readout, style = Kt.type.numeralM, color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).clearAndSetSemantics { })
-            KtButton("+$step", { change((current + step).coerceAtMost(range.last)) }, style = KtButtonStyle.Outlined,
+            KtButton("+$step$stepUnit", { change((current + step).coerceAtMost(range.last)) }, style = KtButtonStyle.Outlined,
                 modifier = Modifier.semantics { contentDescription = more })
         }
         Canvas(
             Modifier
                 .fillMaxWidth()
                 .height(64.dp)
-                .padding(horizontal = 12.dp)
+                .padding(horizontal = 24.dp)
                 .semantics {
                     contentDescription = description
                     stateDescription = readout
@@ -109,7 +111,8 @@ fun TickRuler(
                 if (isMajor(v)) {
                     drawLine(c.inkMuted, Offset(x, base), Offset(x, base - 16.dp.toPx()), strokeWidth = 1.5.dp.toPx())
                     val layout = measurer.measure(tickLabel(v), labelStyle)
-                    drawText(layout, topLeft = Offset((x - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width), base + 6.dp.toPx()))
+                    // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced.
+                    drawText(layout, topLeft = Offset(x - layout.size.width / 2f, base + 6.dp.toPx()))
                 } else {
                     drawLine(c.hairline, Offset(x, base), Offset(x, base - 8.dp.toPx()), strokeWidth = 1.dp.toPx())
                 }
