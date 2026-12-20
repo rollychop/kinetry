@@ -61,6 +61,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -141,8 +143,9 @@ fun AnnotationText(
     val st = annotationStyleFor(upper, style)
     val tokens = upper.split(ANNOTATION_SEP).filter { it.isNotEmpty() }
     if (tokens.size <= 1) {
+        // A lone annotation (a header, a label) may wrap between words; only numbers stay with their units.
         Text(
-            glueToken(upper),
+            upper.replace(Regex("(\\d) "), "$1\u00A0"),
             modifier = modifier,
             style = st,
             color = color,
@@ -153,7 +156,8 @@ fun AnnotationText(
         return
     }
     FlowRow(
-        modifier.semantics(mergeDescendants = true) {},
+        // Read as one line, with ordinary spaces, whatever the visual tokens are.
+        modifier.clearAndSetSemantics { this.text = androidx.compose.ui.text.AnnotatedString(upper) },
         horizontalArrangement = Arrangement.spacedBy(5.dp, if (textAlign == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start),
     ) {
         tokens.forEachIndexed { i, t ->
