@@ -243,7 +243,9 @@ fun KtSearchField(
                 Icon(Icons.Filled.Search, null, tint = c.inkMuted, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                    if (value.isEmpty()) Text(placeholder, style = Kt.type.body, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // At large text the long hint would be cut ("Search moves, muscle…"): say just "Search".
+                    val hint = if (largeText()) stringResource(R.string.search_short) else placeholder
+                    if (value.isEmpty()) Text(hint, style = Kt.type.body, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     inner()
                 }
                 if (value.isNotEmpty()) {

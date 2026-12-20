@@ -62,8 +62,8 @@ class NavigationTest {
         rule.onNodeWithText("Library").performClick()
         rule.onNodeWithContentDescription("Bodyweight squat", substring = true).performClick()
         rule.onNodeWithText("How").assertIsDisplayed()
-        rule.onNodeWithText("Add to next session").performClick()
-        rule.onNodeWithText("In your next session").assertIsDisplayed()
+        rule.onNodeWithText("Add to my next workout").performClick()
+        rule.onNodeWithText("In my next workout").assertIsDisplayed()
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Search moves, muscles, kit").assertIsDisplayed()
     }
@@ -72,11 +72,14 @@ class NavigationTest {
         app()
         rule.onNodeWithText("Library").performClick()
         rule.onNodeWithContentDescription("Bodyweight squat", substring = true).performClick()
-        rule.onNodeWithText("Add to next session").performClick()
+        rule.onNodeWithText("Add to my next workout").performClick()
         rule.onNodeWithContentDescription("Back").performClick()
         rule.onNodeWithText("Today").performClick()
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Your next session"))
-        rule.onNodeWithText("Your next session").assertIsDisplayed()
+        // The added move joins the next workout: counted on the session card, listed in its overview.
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("See the moves"))
+        rule.onNodeWithText("See the moves").performClick()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Added by you", ignoreCase = true))
+        rule.onNodeWithText("Added by you", ignoreCase = true).assertIsDisplayed()
     }
 
     @Test fun formCheckOpensTheCameraSetup() {
@@ -84,7 +87,7 @@ class NavigationTest {
         rule.onNode(hasScrollAction()).performScrollToNode(hasText("Check your squat with the camera"))
         rule.onNodeWithText("Check your squat with the camera").performClick()
         rule.onNodeWithText("Set up the camera coach").assertIsDisplayed()
-        rule.onNodeWithText("Camera coach is being finished.").assertIsDisplayed()
+        rule.onNodeWithText("The camera coach comes in a later update.").assertIsDisplayed()
     }
 
     @Test fun todayGearOpensSettings() {

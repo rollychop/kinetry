@@ -334,7 +334,7 @@
     <string name="a11y_progress_percent">%d प्रतिशत</string>
 
     <string name="session_overview">सेशन</string>
-    <string name="session_begin">%s से शुरू करें</string>
+    <string name="session_begin">%s खोलें</string>
     <string name="session_how_to">सूची में ऊपर से नीचे चलें। हर एक्सरसाइज़ खोलकर उसके चरण और सलाह देखें।</string>
     <string name="session_sets">%d सेट</string>
 
@@ -363,7 +363,7 @@
     <string name="camera_setup_checks">स्क्वाट में यह क्या जाँचता है</string>
     <string name="camera_setup_privacy">तस्वीरें इसी फ़ोन पर पढ़ी जाती हैं, न सहेजी जाती हैं न भेजी जाती हैं। Kinetry को इंटरनेट की अनुमति नहीं है।</string>
     <string name="camera_setup_start">कैमरा कोच शुरू करें</string>
-    <string name="camera_setup_finishing">कैमरा कोच तैयार किया जा रहा है।</string>
+    <string name="camera_setup_finishing">कैमरा कोच अगले अपडेट में आएगा।</string>
 
     <string name="plans_continue">जारी रखें</string>
     <string name="plans_active_tag">चालू</string>
@@ -751,4 +751,13 @@
         <item quantity="other">%1$d %2$s दिन</item>
     </plurals>
     <string name="progress_pr_short">रिकॉर्ड</string>
+    <plurals name="plan_day_templates">
+        <item quantity="one">%d दिन</item>
+        <item quantity="other">%d दिन</item>
+    </plurals>
+    <plurals name="finish_not_started">
+        <item quantity="one">%d एक्सरसाइज़ शुरू नहीं हुई।</item>
+        <item quantity="other">%d एक्सरसाइज़ शुरू नहीं हुईं।</item>
+    </plurals>
+    <string name="search_short">खोजें</string>
 </resources>

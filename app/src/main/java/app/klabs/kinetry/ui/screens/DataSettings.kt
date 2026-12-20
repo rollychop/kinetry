@@ -194,7 +194,8 @@ fun DataRows(ctrl: DataController) {
         KtRow(
             stringResource(R.string.settings_delete), subtitle = stringResource(R.string.data_delete_sub),
             onClick = { ctrl.sheet = DataSheet.Delete },
-            leading = { Icon(androidx.compose.material.icons.Icons.Filled.Delete, null, tint = Kt.colors.error) },
+            // Trailing, where the other rows have their chevron, so every title lines up.
+            trailing = { Icon(androidx.compose.material.icons.Icons.Filled.Delete, null, tint = Kt.colors.error) },
         )
     }
 }

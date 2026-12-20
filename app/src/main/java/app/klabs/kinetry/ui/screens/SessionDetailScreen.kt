@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -88,9 +89,13 @@ interface SessionEdits {
 @Composable
 fun StatCells(cells: List<Pair<String, String>>, modifier: Modifier = Modifier) {
     val c = Kt.colors
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Numerals share one baseline row even when a caption wraps at large text ("VOLUME (KG)").
+    Row(modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         cells.forEach { (label, value) ->
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) { },
+                verticalArrangement = Arrangement.spacedBy(2.dp, androidx.compose.ui.Alignment.Bottom),
+            ) {
                 AnnotationText(label)
                 Text(value, style = Kt.type.numeralM, color = c.ink, maxLines = 1)
             }

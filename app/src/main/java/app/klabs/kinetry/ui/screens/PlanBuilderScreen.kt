@@ -82,6 +82,7 @@ import app.klabs.kinetry.ui.kit.KtRow
 import app.klabs.kinetry.ui.kit.KtScreen
 import app.klabs.kinetry.ui.kit.KtSearchField
 import app.klabs.kinetry.ui.kit.KtSheet
+import app.klabs.kinetry.ui.kit.ChipRow
 import app.klabs.kinetry.ui.kit.KtToastHost
 import app.klabs.kinetry.ui.kit.rememberToast
 import app.klabs.kinetry.ui.kit.KtTopBar
@@ -403,9 +404,10 @@ fun LibraryPicker(content: ContentRepository, already: Set<String>, onDismiss: (
         SheetTitle(stringResource(R.string.builder_pick_title))
         KtSearchField(query, { query = it }, stringResource(R.string.library_search_hint))
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KtChip(stringResource(R.string.library_all), { discipline = null }, selected = discipline == null, role = Role.RadioButton)
-            DisciplineOrder.forEach { d -> KtChip(disciplineLabel(d), { discipline = if (discipline == d) null else d }, selected = discipline == d, discipline = d, role = Role.RadioButton) }
+        val sheetBg = if (c.isDark) c.surfaceSunk else c.surface
+        ChipRow(selected = discipline ?: "all", fade = true, startPadding = 0.dp, endPadding = 0.dp, fadeColor = sheetBg) {
+            KtChip(stringResource(R.string.library_all), { discipline = null }, Modifier.chipKey("all"), selected = discipline == null, role = Role.RadioButton)
+            DisciplineOrder.forEach { d -> KtChip(disciplineLabel(d), { discipline = if (discipline == d) null else d }, Modifier.chipKey(d), selected = discipline == d, discipline = d, role = Role.RadioButton) }
         }
         Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 520.dp), contentPadding = PaddingValues(bottom = 8.dp)) {

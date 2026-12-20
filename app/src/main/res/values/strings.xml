@@ -342,7 +342,7 @@
 
     <!-- Session overview -->
     <string name="session_overview">Session</string>
-    <string name="session_begin">Begin with %s</string>
+    <string name="session_begin">Open %s</string>
     <string name="session_how_to">Work down the list. Open a move to see its steps and cues.</string>
     <string name="session_sets">%d sets</string>
 
@@ -374,7 +374,7 @@
     <string name="camera_setup_checks">What it checks on a squat</string>
     <string name="camera_setup_privacy">Frames are read on this phone, never stored or sent. Kinetry has no internet permission.</string>
     <string name="camera_setup_start">Start camera coach</string>
-    <string name="camera_setup_finishing">Camera coach is being finished.</string>
+    <string name="camera_setup_finishing">The camera coach comes in a later update.</string>
 
     <!-- Plans extras -->
     <string name="plans_continue">Continue</string>
@@ -766,4 +766,13 @@
         <item quantity="other">%1$d %2$s days</item>
     </plurals>
     <string name="progress_pr_short">PR</string>
+    <plurals name="plan_day_templates">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="finish_not_started">
+        <item quantity="one">%d move not started.</item>
+        <item quantity="other">%d moves not started.</item>
+    </plurals>
+    <string name="search_short">Search</string>
 </resources>
