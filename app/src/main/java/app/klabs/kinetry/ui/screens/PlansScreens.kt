@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.pluralStringResource
@@ -622,9 +623,13 @@ fun SessionScreen(
     onBack: () -> Unit,
     onOpenExercise: (Exercise) -> Unit,
     onStart: (() -> Unit)? = null,
+    /** Moves added to "my next workout"; the player adds them after the plan's own moves. */
+    added: List<Exercise> = emptyList(),
+    onRemoveAdded: (Exercise) -> Unit = {},
 ) {
     val c = Kt.colors
     val margin = screenMargin()
+    val extra = if (onStart != null) added.filter { a -> info.lines.none { it.exercise.id == a.id } } else emptyList()
     KtScreen(
         topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.session_overview) + ANNOTATION_SEP + dayLabel(info.day.name)) },
         bottomBar = {
@@ -652,7 +657,11 @@ fun SessionScreen(
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.unit_min), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(bottom = 4.dp))
                         }
-                        AnnotationText(pluralStringResource(R.plurals.exercise_count, info.lines.size, info.lines.size), Modifier.padding(bottom = 6.dp))
+                        AnnotationText(
+                            if (extra.isNotEmpty()) pluralStringResource(R.plurals.exercise_count_added, info.lines.size + extra.size, info.lines.size, extra.size)
+                            else pluralStringResource(R.plurals.exercise_count, info.lines.size, info.lines.size),
+                            Modifier.padding(bottom = 6.dp),
+                        )
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) { info.disciplines.forEach { DisciplineTag(it) } }
                     Text(stringResource(if (onStart != null) R.string.session_how_to_log else R.string.session_how_to), style = Kt.type.bodyS, color = c.inkMuted)
@@ -665,6 +674,19 @@ fun SessionScreen(
                     Text("%02d".format(i + 1), style = Kt.type.annotation, color = c.inkMuted)
                     Box(Modifier.weight(1f)) {
                         ExerciseRow(line.exercise, trailing = itemPrescription(line.item), showMarker = false) { onOpenExercise(line.exercise) }
+                    }
+                }
+            }
+            if (extra.isNotEmpty()) {
+                item { SectionHeader(stringResource(R.string.session_added_by_you)) }
+                items(extra.size) { i ->
+                    val ex = extra[i]
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("%02d".format(info.lines.size + i + 1), style = Kt.type.annotation, color = c.inkMuted)
+                        Box(Modifier.weight(1f)) {
+                            ExerciseRow(ex, showMarker = false) { onOpenExercise(ex) }
+                        }
+                        KtIconButton(Icons.Filled.Close, stringResource(R.string.next_remove_named, ex.name), { onRemoveAdded(ex) })
                     }
                 }
             }

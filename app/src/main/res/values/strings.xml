@@ -347,10 +347,10 @@
     <string name="session_sets">%d sets</string>
 
     <!-- Next session list -->
-    <string name="next_add">Add to next session</string>
-    <string name="next_added">In your next session</string>
-    <string name="next_remove">Remove from next session</string>
-    <string name="next_title">Your next session</string>
+    <string name="next_add">Add to my next workout</string>
+    <string name="next_added">In my next workout</string>
+    <string name="next_remove">Remove from my next workout</string>
+    <string name="next_title">Your next workout</string>
     <string name="next_clear">Clear list</string>
     <string name="next_empty_hint">Moves you add from the Library collect here.</string>
 
@@ -400,7 +400,7 @@
     <string name="licences_reader_source">Source</string>
     <string name="licences_reader_licence">Licence</string>
     <string name="licences_reader_version">Version</string>
-    <string name="licences_apache_note">The full Apache License 2.0 text is at apache.org/licenses/LICENSE-2.0.</string>
+    <string name="licences_apache_note">Tap any row to read its notice and full licence. The texts are stored in the app, so they open without a connection.</string>
     <string name="licences_bsd_note">BSD 3-Clause License: use and redistribution are allowed with the copyright notice kept.</string>
 
     <!-- Insights (one sentence above a chart or on the last-session card) -->
@@ -693,4 +693,27 @@
     <string name="player_rest_paused">Paused</string>
     <string name="player_of_time">of %s</string>
     <string name="player_legend_done">Done</string>
+    <string name="detail_latest">Latest</string>
+    <string name="detail_best">Best</string>
+    <string name="detail_insight_first">Your first session of this move. Log it again to see a trend.</string>
+    <string name="detail_insight_below">%1$s under your best from %2$s.</string>
+    <string name="detail_insight_below_up">%1$s under your best from %2$s, and up %3$s over %4$d sessions.</string>
+    <string name="detail_view_all">View all %d</string>
+    <string name="detail_show_fewer">Show fewer</string>
+    <plurals name="detail_insight_best">
+        <item quantity="one">Your latest is your best so far.</item>
+        <item quantity="other">Your latest is your best of these %d sessions.</item>
+    </plurals>
+    <string name="session_added_by_you">Added by you</string>
+    <string name="next_remove_named">Remove %s from my next workout</string>
+    <plurals name="exercise_count_added">
+        <item quantity="one">%1$d + %2$d exercises</item>
+        <item quantity="other">%1$d + %2$d exercises</item>
+    </plurals>
+    <string name="builder_day_removed">%s removed</string>
+    <string name="builder_move_removed">%s removed</string>
+    <string name="builder_leave_title">Leave without saving?</string>
+    <string name="builder_leave_body">Your changes to this plan aren\'t saved yet.</string>
+    <string name="builder_leave">Leave without saving</string>
+    <string name="builder_keep_editing">Keep editing</string>
 </resources>

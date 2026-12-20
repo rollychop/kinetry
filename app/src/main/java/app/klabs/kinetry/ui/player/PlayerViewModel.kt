@@ -168,6 +168,9 @@ class PlayerViewModel(
     }
     private var closing = false
 
+    /** True when this session took the "my next workout" moves, so Save empties that list. */
+    private var includedNext = false
+
     init {
         if (autoLoad) viewModelScope.launch { load() }
         if (d.autoTick) {
@@ -202,7 +205,11 @@ class PlayerViewModel(
             is PlayerLaunch.PlanDay -> {
                 val program = program(l.programId)
                 val day = program?.days?.getOrNull(l.day)
-                items = day?.items.orEmpty().mapNotNull { i -> content.exercise(i.exerciseId)?.let { i to it } }
+                val planned = day?.items.orEmpty().mapNotNull { i -> content.exercise(i.exerciseId)?.let { i to it } }
+                // Moves added to "my next workout" run after the plan's own (shown in the session overview).
+                val added = settings.nextSession.filter { id -> planned.none { it.second.id == id } }.mapNotNull(content::exercise)
+                includedNext = settings.nextSession.isNotEmpty()
+                items = planned + added.map { PlayerEntries.defaultItem(it, settings.defaultRestSec) to it }
                 source = PlayerSource(listOfNotNull(program?.name, day?.name).joinToString(" · "), program?.id, l.day)
             }
             PlayerLaunch.Next, PlayerLaunch.Resume -> {
@@ -316,7 +323,7 @@ class PlayerViewModel(
         val s = _state.value ?: return null
         val session = Player.toSession(s, UUID.randomUUID().toString(), feel, d.clock())
         val id = if (session.sets.isNotEmpty()) d.training.save(session) else null
-        if (launch == PlayerLaunch.Next && id != null) d.updateSettings { it.copy(nextSession = emptyList()) }
+        if ((launch == PlayerLaunch.Next || includedNext) && id != null) d.updateSettings { it.copy(nextSession = emptyList()) }
         close()
         return id
     }

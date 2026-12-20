@@ -338,10 +338,10 @@
     <string name="session_how_to">सूची में ऊपर से नीचे चलें। हर एक्सरसाइज़ खोलकर उसके चरण और सलाह देखें।</string>
     <string name="session_sets">%d सेट</string>
 
-    <string name="next_add">अगले सेशन में जोड़ें</string>
-    <string name="next_added">आपके अगले सेशन में</string>
-    <string name="next_remove">अगले सेशन से हटाएँ</string>
-    <string name="next_title">आपका अगला सेशन</string>
+    <string name="next_add">मेरे अगले वर्कआउट में जोड़ें</string>
+    <string name="next_added">मेरे अगले वर्कआउट में</string>
+    <string name="next_remove">मेरे अगले वर्कआउट से हटाएँ</string>
+    <string name="next_title">आपका अगला वर्कआउट</string>
     <string name="next_clear">सूची साफ़ करें</string>
     <string name="next_empty_hint">लाइब्रेरी से जोड़ी गई एक्सरसाइज़ यहाँ जमा होती हैं।</string>
 
@@ -386,7 +386,7 @@
     <string name="licences_reader_source">स्रोत</string>
     <string name="licences_reader_licence">लाइसेंस</string>
     <string name="licences_reader_version">संस्करण</string>
-    <string name="licences_apache_note">Apache License 2.0 का पूरा पाठ apache.org/licenses/LICENSE-2.0 पर है।</string>
+    <string name="licences_apache_note">किसी भी पंक्ति पर टैप करके उसकी सूचना और पूरा लाइसेंस पढ़ें। ये टेक्स्ट ऐप में ही रखे हैं, इसलिए बिना इंटरनेट के खुलते हैं।</string>
     <string name="licences_bsd_note">BSD 3-Clause License: कॉपीराइट सूचना रखते हुए इस्तेमाल और वितरण की अनुमति है।</string>
 
     <plurals name="insight_e1rm_up">
@@ -678,4 +678,27 @@
     <string name="player_rest_paused">रुका हुआ</string>
     <string name="player_of_time">%s में से</string>
     <string name="player_legend_done">पूरा</string>
+    <string name="detail_latest">ताज़ा</string>
+    <string name="detail_best">सबसे अच्छा</string>
+    <string name="detail_insight_first">इस एक्सरसाइज़ का आपका पहला सेशन। ट्रेंड देखने के लिए इसे फिर से लॉग करें।</string>
+    <string name="detail_insight_below">%2$s के आपके सबसे अच्छे से %1$s कम।</string>
+    <string name="detail_insight_below_up">%2$s के आपके सबसे अच्छे से %1$s कम, और %4$d सेशन में %3$s ज़्यादा।</string>
+    <string name="detail_view_all">सभी %d देखें</string>
+    <string name="detail_show_fewer">कम दिखाएँ</string>
+    <plurals name="detail_insight_best">
+        <item quantity="one">आपका ताज़ा नतीजा अब तक का सबसे अच्छा है।</item>
+        <item quantity="other">आपका ताज़ा नतीजा इन %d सेशन में सबसे अच्छा है।</item>
+    </plurals>
+    <string name="session_added_by_you">आपने जोड़ा</string>
+    <string name="next_remove_named">%s को मेरे अगले वर्कआउट से हटाएँ</string>
+    <plurals name="exercise_count_added">
+        <item quantity="one">%1$d + %2$d एक्सरसाइज़</item>
+        <item quantity="other">%1$d + %2$d एक्सरसाइज़</item>
+    </plurals>
+    <string name="builder_day_removed">%s हटाया गया</string>
+    <string name="builder_move_removed">%s हटाया गया</string>
+    <string name="builder_leave_title">बिना सेव किए जाएँ?</string>
+    <string name="builder_leave_body">इस प्लान में किए बदलाव अभी सेव नहीं हुए हैं।</string>
+    <string name="builder_leave">बिना सेव किए जाएँ</string>
+    <string name="builder_keep_editing">बदलाव जारी रखें</string>
 </resources>

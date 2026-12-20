@@ -649,7 +649,6 @@ private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: Long, env: Pla
     if (next != null) NextPose(next, stringResource(R.string.player_up_next), atStart = true)
 }
 
-@Composable
 private enum class LegendKind { Work, Rest, Done }
 
 @Composable
@@ -867,7 +866,7 @@ private fun QueueSheet(state: PlayerState, env: PlayerEnv, actions: PlayerAction
     KtSheet(onDismiss) {
         SheetTitle(stringResource(R.string.player_queue_title), stringResource(R.string.player_queue_sub))
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            ReorderList(state.entries, { it.key }, onMove = { from, to -> actions.move(from, to) }) { index, e, handle ->
+            ReorderList(state.entries, { it.key }, onMove = { from, to -> actions.move(from, to) }) { index, e, handle, moveActions ->
                 val ex = env.exercise(e)
                 val current = index == state.cursor && state.phase !is Phase.Done
                 val done = state.doneCount(e.key)
@@ -890,6 +889,7 @@ private fun QueueSheet(state: PlayerState, env: PlayerEnv, actions: PlayerAction
                         }
                         .focusRing(KtShape.control)
                         .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_queue_go)) { actions.jumpTo(index); onDismiss() }
+                        .then(moveActions)
                         .padding(start = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

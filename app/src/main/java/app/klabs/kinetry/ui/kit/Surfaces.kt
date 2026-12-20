@@ -113,6 +113,8 @@ fun EmptyState(
     action: String? = null,
     onAction: () -> Unit = {},
     frame: Int = 0,
+    /** Outlined where another accent action is already on screen (B10: one accent per region). */
+    actionStyle: KtButtonStyle = KtButtonStyle.Primary,
 ) {
     Column(
         modifier.fillMaxWidth().padding(vertical = 24.dp),
@@ -132,7 +134,7 @@ fun EmptyState(
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 320.dp),
         )
-        if (action != null) KtButton(action, onAction)
+        if (action != null) KtButton(action, onAction, style = actionStyle)
     }
 }
 
