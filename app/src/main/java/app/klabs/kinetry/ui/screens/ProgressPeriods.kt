@@ -87,7 +87,8 @@ private fun groupedInt(v: Double): String = String.format(Locale.getDefault(), "
 @Composable
 fun volumeInsight(periods: List<Period>, range: ProgressRange, sessions: List<LogSession>, unit: WeightUnit, today: LocalDate): String {
     val u = unitLabel(unit)
-    fun amount(kg: Double) = stringResource(R.string.value_unit, groupedInt(Units.fromKg(kg, unit)), u)
+    val pattern = stringResource(R.string.value_unit, "\u0000", u)
+    fun amount(kg: Double) = pattern.replace("\u0000", groupedInt(Units.fromKg(kg, unit)))
     val cur = periods.lastOrNull()
     val earlier = periods.dropLast(1).map { it.volumeKg }.filter { it > 0 }.let { if (range == ProgressRange.Y1) it else it.takeLast(4) }
     val monthly = range == ProgressRange.Y1

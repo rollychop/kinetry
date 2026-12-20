@@ -569,10 +569,11 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
             data.weeks.forEach { w ->
                 // In the 4-week view a day cell is narrower than 48dp, so the whole week row is the target:
                 // it opens that week's sessions, and TalkBack reads the week as one line.
+                val names = DisciplineOrder.associateWith { disciplineLabel(it) }
                 val trained = (0L..6L).map { w.plusDays(it) }.filter { data.days[it].orEmpty().isNotEmpty() }
                 val weekSpoken = stringResource(R.string.progress_week_of, dayMonth(w)) + ": " + if (trained.isEmpty()) stringResource(R.string.a11y_day_rest)
                 else trained.joinToString(", ") { d ->
-                    d.dayOfWeek.getDisplayName(TextStyle.FULL, locale) + " " + data.days[d].orEmpty().joinToString(" ") { disciplineLabel(it) }
+                    d.dayOfWeek.getDisplayName(TextStyle.FULL, locale) + " " + data.days[d].orEmpty().joinToString(" ") { names.getValue(it) }
                 }
                 Row(
                     Modifier

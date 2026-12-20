@@ -185,9 +185,10 @@ object Archetypes {
             k(side(0, lb(96, 222), straight, lb(96, 222), lb(-2, -2))),
             k(side(20, lb(76, 202), lb(100, -34))),
         ),
+        // The bell at the chest: upper arms down and in front of the ribs, forearms straight up to it.
         stand("squat_goblet", knee, S.THIGHS, listOf(Prop.KETTLEBELL)).of(
-            k(side(0, lb(14, 168), straight, lb(14, 168), lb(-2, -2))),
-            k(squatBottom(lb(-14, 140), torso = 28)),
+            k(side(0, lb(28, 178), straight, lb(28, 178), lb(-2, -2))),
+            k(squatBottom(lb(48, 178), torso = 26)),
         ),
         stand("squat_jump", knee, S.LEGS).of(
             k(squatBottom(lb(-30, -20), torso = 40)),
@@ -243,17 +244,21 @@ object Archetypes {
             k(side(62, lb(-26, -26), lb(30, -22))),
             k(side(-4, lb(92, 92), lb(0, 0))),
         ),
+        // Still pictures use keyframe 1, so the hang comes second: straight arms, the bar under the
+        // shoulders at knee height. The pull is the first frame of the loop.
         stand("row_barbell", elbow, S.ARMS + core, listOf(Prop.BARBELL)).of(
+            k(side(66, lb(-104, 0), lb(24, -14))),
             k(side(66, lb(0, 0), lb(24, -14))),
-            k(side(66, lb(-128, 4), lb(24, -14))),
         ),
         stand("row_db", elbow, S.ARMS + core, listOf(Prop.DUMBBELLS)).of(
             k(side(66, lb(0, 0), lb(24, -14))),
             k(side(66, lb(-128, 4), lb(24, -14))),
         ),
+        // A soft stance (legs apart, knees unlocked) so the figure isn't a single line; the near arm
+        // curls while the far one hangs, which shows the elbow bend against a straight arm.
         stand("curl", elbow, S.ARMS, listOf(Prop.DUMBBELLS)).of(
-            k(side(0, lb(2, 4), straight, lb(0, 2), lb(-2, -2))),
-            k(side(0, lb(6, 150), straight, lb(4, 146), lb(-2, -2))),
+            k(side(0, lb(2, 4), lb(8, 2), lb(-2, 0), lb(-8, -10))),
+            k(side(0, lb(4, 150), lb(8, 2), lb(-2, 0), lb(-8, -10))),
         ),
         stand("triceps_ext", elbow, S.ARMS, listOf(Prop.DUMBBELL)).of(
             k(side(0, lb(164, 168), straight, lb(164, 168), lb(-2, -2))),
@@ -289,12 +294,13 @@ object Archetypes {
         ),
         // ---------- Standing yoga, side view ----------
         stand("chair", knee, S.THIGHS + S.ARMS).of(
-            k(side(0, armsUp, straight, armsUp, lb(-2, -2))),
+            k(side(0, lb(150, 158), straight, lb(146, 154), lb(-2, -2))),
             k(side(35, lb(132, 136), lb(50, -15), lb(132, 136), lb(50, -15))),
         ),
         stand("warrior_1", knee, S.THIGHS + S.ARMS).of(
             k(side(0, lb(8, 14), lb(62, -8), lb(4, 10), lb(-30, -34)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.55, 0.0))),
-            k(side(-4, armsUp, lb(76, -8), armsUp, lb(-40, -40)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.55, 0.0))),
+            // Arms up and a little forward, so they rise in front of the face rather than out of the head.
+            k(side(-4, lb(150, 158), lb(76, -8), lb(146, 154), lb(-40, -40)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.55, 0.0))),
         ),
         stand("high_lunge", knee, S.THIGHS + S.ARMS).of(
             k(splitBottom(lb(60, 40), lb(60, 40), torso = 20), pins = arrayOf(rearFoot)),
@@ -332,9 +338,10 @@ object Archetypes {
             k(side(0, lb(-40, 130), lb(22, 22), lb(-40, 130), lb(-24, -24))),
             k(side(138, lb(20, 20), lb(24, 24), lb(20, 20), lb(-24, -24)), pins = hands(P.L_ANKLE, -0.06, -0.02)),
         ),
+        // Deep squat, elbows pressed inside the knees, palms together at the chest.
         stand("garland", knee, S.THIGHS).of(
-            k(side(18, lb(50, 160), lb(118, -42)), pins = hands(P.NECK, 0.14, 0.14)),
-            k(side(14, lb(50, 160), lb(118, -42), neck = 4), pins = hands(P.NECK, 0.14, 0.13)),
+            k(side(18, lb(44, 150), lb(118, -42)), pins = hands(P.NECK, 0.07, 0.11)),
+            k(side(14, lb(44, 150), lb(118, -42), neck = 4), pins = hands(P.NECK, 0.07, 0.10)),
         ),
         stand("wgs", hipR, setOf(S.R_THIGH) + core, anchor = P.L_ANKLE).of(
             k(side(62, lb(10, 10), lb(84, -14), lb(10, 10), lb(-12, -95)),
@@ -521,9 +528,10 @@ object Archetypes {
             k(quadruped, P.L_WRIST to P.L_KNEE),
             k(side(90, lb(0, 0), lb(-90, -90), lb(90, 90), lb(0, -90)), P.L_WRIST to P.R_KNEE),
         ),
+        // Hips on the heels, the chest folded over the thighs, forehead down on the mat, arms long ahead.
         floor("child", hip, core, anchor = P.L_KNEE).of(
             k(side(0, lb(4, 4), lb(80, -90)), P.L_KNEE to P.L_ANKLE),
-            k(side(96, lb(92, 92), lb(80, -90)), P.L_KNEE to P.L_ANKLE),
+            k(side(94, lb(80, 86), lb(64, -90), neck = -12)),
         ),
         floor("puppy", shoulder, core, anchor = P.L_KNEE).of(
             k(quadruped, P.L_WRIST to P.L_KNEE),
@@ -576,11 +584,13 @@ object Archetypes {
             k(side(-28, lb(92, 92), lb(132, 90))),
             k(side(-34, lb(92, 92), lb(128, 128))),
         ),
+        // Both legs folded on the floor: the front thigh forward with its shin tucked back under it, the
+        // back thigh behind with its shin trailing along the mat. Sitting on the floor, not on a seat.
         floor("hip_90_90", hip, S.THIGHS, anchor = P.L_HIP).of(
-            k(side(0, lb(20, 20), lb(84, -6), lb(-20, -20), lb(-84, 6)),
-                pins = arrayOf(pin(P.L_WRIST, P.L_HIP, 0.04, 0.03), pin(P.R_WRIST, P.L_HIP, -0.1, 0.03))),
-            k(side(30, lb(60, 60), lb(84, -6), lb(-20, -20), lb(-84, 6)),
-                pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.0, 0.03), pin(P.R_WRIST, P.L_HIP, -0.1, 0.03))),
+            k(side(0, lb(20, 20), lb(88, -86), lb(-20, -20), lb(-70, -92)),
+                pins = arrayOf(pin(P.R_WRIST, P.L_HIP, -0.1, 0.0))),
+            k(side(30, lb(60, 60), lb(88, -86), lb(-20, -20), lb(-70, -92)),
+                pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.0, 0.0), pin(P.R_WRIST, P.L_HIP, -0.1, 0.0))),
         ),
         // Seated on a chair
         floor("chair_seated", hip, core, listOf(Prop.CHAIR), anchor = P.L_ANKLE).of(
@@ -678,9 +688,11 @@ object Archetypes {
             k(side(-90, lb(150, 150), lb(130, 40), lb(150, 150), lb(166, 90)),
                 pins = arrayOf(pin(P.L_ANKLE, P.R_KNEE, 0.0, -0.03), pin(P.L_WRIST, P.R_KNEE, -0.05, 0.04), pin(P.R_WRIST, P.R_KNEE, -0.05, 0.04))),
         ),
+        // On the back, knees bent; they lower to one side under the near hand. (An arm out to the side
+        // would point at the viewer, so the near hand rests on the knees instead of standing up.)
         floor("supine_twist", hip, core, anchor = P.L_HIP).of(
-            k(side(-90, lb(180, 180), lb(150, 70), lb(-100, -100), lb(150, 70))),
-            k(side(-90, lb(180, 180), lb(110, 30), lb(-100, -100), lb(116, 40))),
+            k(side(-90, lb(122, 112), lb(150, 70), lb(-96, -96), lb(150, 70))),
+            k(side(-90, lb(104, 96), lb(112, 30), lb(-96, -96), lb(118, 40))),
         ),
         floor("open_book", shoulder, core + setOf(S.L_UPPER_ARM, S.L_FOREARM), anchor = P.L_HIP).of(
             k(side(-90, lb(120, 120), lb(130, 40), lb(120, 120), lb(130, 40))),
@@ -703,15 +715,17 @@ object Archetypes {
             k(front(lb(0, 0), lb(-120, 0), lb(-66, -66), lb(-66, -66), torso = 66), P.L_WRIST to P.L_ANKLE),
             k(front(lb(0, 0), lb(180, 180), lb(-66, -66), lb(-66, -66), torso = 66), P.L_WRIST to P.L_ANKLE),
         ),
+        // Cross-legged: knees out and a little up, shins crossing at the ankles; elbows soft, hands on the knees.
         frontFloor("easy_pose", hip, core).of(
-            k(frontSym(lb(30, 30), lb(76, -100)), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.0, -0.03), pin(P.R_WRIST, P.R_KNEE, 0.0, -0.03))),
-            k(frontSym(lb(30, 30), lb(76, -100), neck = 4), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.0, -0.03), pin(P.R_WRIST, P.R_KNEE, 0.0, -0.03))),
+            k(frontSym(lb(14, 50), lb(66, -104)), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, -0.01, -0.035), pin(P.R_WRIST, P.R_KNEE, 0.01, -0.035))),
+            k(frontSym(lb(14, 50), lb(66, -104), neck = 4), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, -0.01, -0.035), pin(P.R_WRIST, P.R_KNEE, 0.01, -0.035))),
         ),
         frontFloor("bound_angle", knee, S.THIGHS).of(
-            k(frontSym(lb(30, 30), lb(70, -80)),
-                pins = arrayOf(pin(P.L_ANKLE, P.L_HIP, -0.05, 0.075), pin(P.R_ANKLE, P.R_HIP, 0.05, 0.075), pin(P.L_WRIST, P.L_ANKLE, 0.0, -0.02), pin(P.R_WRIST, P.R_ANKLE, 0.0, -0.02))),
-            k(frontSym(lb(30, 30), lb(78, -80)),
-                pins = arrayOf(pin(P.L_ANKLE, P.L_HIP, -0.05, 0.075), pin(P.R_ANKLE, P.R_HIP, 0.05, 0.075), pin(P.L_WRIST, P.L_ANKLE, 0.0, -0.02), pin(P.R_WRIST, P.R_ANKLE, 0.0, -0.02))),
+            k(frontSym(lb(24, -20), lb(70, -80)),
+                pins = arrayOf(pin(P.L_ANKLE, P.L_HIP, -0.05, 0.075), pin(P.R_ANKLE, P.R_HIP, 0.05, 0.075), pin(P.L_WRIST, P.L_HIP, 0.1, 0.035), pin(P.R_WRIST, P.R_HIP, -0.1, 0.035))),
+            // Hands rest on the thighs: arms reaching in to the feet read as one tall triangle at thumbnail size.
+            k(frontSym(lb(24, -20), lb(78, -80)),
+                pins = arrayOf(pin(P.L_ANKLE, P.L_HIP, -0.05, 0.075), pin(P.R_ANKLE, P.R_HIP, 0.05, 0.075), pin(P.L_WRIST, P.L_HIP, 0.1, 0.035), pin(P.R_WRIST, P.R_HIP, -0.1, 0.035))),
         ),
     )
 

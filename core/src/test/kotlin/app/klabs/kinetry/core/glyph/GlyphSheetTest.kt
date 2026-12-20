@@ -26,6 +26,16 @@ class GlyphSheetTest {
     fun renderSheets() {
         assumeTrue(outDir != null)
         val dir = File(outDir!!).apply { mkdirs() }
+        // KINETRY_GLYPH_ONLY=id,id,…: a large sheet of just those archetypes, every keyframe, for close checks.
+        System.getenv("KINETRY_GLYPH_ONLY")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.let { ids ->
+            val cells = ids.mapNotNull { Archetypes.byId(it) }.flatMap { a ->
+                val anim = a.animation()
+                anim.poses.indices.map { i -> Triple("${a.id}#$i", anim, i) }
+            }
+            sheet(File(dir, "focus.png"), cells, cw = 260, ch = 260, cols = 6)
+            sheet(File(dir, "focus-big.png"), cells.take(4), cw = 420, ch = 420, cols = 4)
+            sheet(File(dir, "focus-thumbs.png"), cells, cw = 90, ch = 90, cols = 12, labels = false)
+        }
         val archetypeCells = Archetypes.all.flatMap { a ->
             val anim = a.animation()
             anim.poses.indices.map { i -> Triple("${a.id}#$i", anim, i) }
