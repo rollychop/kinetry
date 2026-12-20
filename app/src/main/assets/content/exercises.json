@@ -99,17 +99,7 @@
    "breath": null,
    "alternativeId": "squat",
    "glyph": {
-    "archetype": "squat",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 40,
-       "l_elbow": 150,
-       "r_shoulder": 40,
-       "r_elbow": 150
-      }
-     }
-    ]
+    "archetype": "squat_back"
    },
    "camera": null
   },
@@ -156,20 +146,7 @@
    "breath": null,
    "alternativeId": "squat",
    "glyph": {
-    "archetype": "squat",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 80,
-       "l_elbow": 150,
-       "r_shoulder": 80,
-       "r_elbow": 150
-      },
-      "frames": [
-       0
-      ]
-     }
-    ]
+    "archetype": "squat_front"
    },
    "camera": null
   },
@@ -217,17 +194,7 @@
    "breath": null,
    "alternativeId": "squat",
    "glyph": {
-    "archetype": "squat",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 40,
-       "l_elbow": 140,
-       "r_shoulder": 40,
-       "r_elbow": 140
-      }
-     }
-    ]
+    "archetype": "squat_goblet"
    },
    "camera": {
     "id": "squat",
@@ -334,15 +301,7 @@
    "breath": null,
    "alternativeId": "split_squat",
    "glyph": {
-    "archetype": "split_squat",
-    "overrides": [
-     {
-      "angles": {
-       "r_hip": -40,
-       "r_knee": 100
-      }
-     }
-    ]
+    "archetype": "split_squat_bench"
    },
    "camera": null
   },
@@ -443,7 +402,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "lunge"
+    "archetype": "lunge_reverse"
    },
    "camera": {
     "id": "lunge",
@@ -546,20 +505,7 @@
    "breath": null,
    "alternativeId": "split_squat",
    "glyph": {
-    "archetype": "lunge",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 80,
-       "l_knee": 80,
-       "r_hip": -5,
-       "r_knee": 10
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "step_up"
    },
    "camera": null
   },
@@ -605,7 +551,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "chair"
+    "archetype": "wall_sit"
    },
    "camera": null
   },
@@ -647,7 +593,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand"
+    "archetype": "calf_raise"
    },
    "camera": null
   },
@@ -739,17 +685,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "hinge",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 150,
-       "l_elbow": 150,
-       "r_shoulder": 150,
-       "r_elbow": 150
-      }
-     }
-    ]
+    "archetype": "good_morning"
    },
    "camera": null
   },
@@ -800,20 +736,7 @@
    "breath": null,
    "alternativeId": "hip_hinge",
    "glyph": {
-    "archetype": "hinge",
-    "overrides": [
-     {
-      "angles": {
-       "l_knee": 45,
-       "r_knee": 45,
-       "l_hip": 95,
-       "r_hip": 95
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "deadlift"
    },
    "camera": null
   },
@@ -861,7 +784,7 @@
    "breath": null,
    "alternativeId": "bodyweight_good_morning",
    "glyph": {
-    "archetype": "hinge"
+    "archetype": "rdl"
    },
    "camera": null
   },
@@ -908,7 +831,7 @@
    "breath": null,
    "alternativeId": "bodyweight_good_morning",
    "glyph": {
-    "archetype": "hinge"
+    "archetype": "rdl_db"
    },
    "camera": null
   },
@@ -957,7 +880,7 @@
    "breath": null,
    "alternativeId": "glute_bridge",
    "glyph": {
-    "archetype": "hinge"
+    "archetype": "kb_swing"
    },
    "camera": null
   },
@@ -1054,15 +977,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "bridge",
-    "overrides": [
-     {
-      "angles": {
-       "r_hip": 150,
-       "r_knee": 0
-      }
-     }
-    ]
+    "archetype": "bridge_single"
    },
    "camera": null
   },
@@ -1109,7 +1024,7 @@
    "breath": null,
    "alternativeId": "glute_bridge",
    "glyph": {
-    "archetype": "bridge"
+    "archetype": "hip_thrust"
    },
    "camera": null
   },
@@ -1258,7 +1173,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "push_up"
+    "archetype": "push_up_incline"
    },
    "camera": {
     "id": "push_up",
@@ -1360,18 +1275,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "down_dog",
-    "overrides": [
-     {
-      "angles": {
-       "l_elbow": 80,
-       "r_elbow": 80
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "pike_push_up"
    },
    "camera": null
   },
@@ -1415,21 +1319,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": -40,
-       "l_elbow": 0,
-       "r_shoulder": -40,
-       "r_elbow": 0,
-       "l_hip": 90,
-       "r_hip": 90,
-       "l_knee": 90,
-       "r_knee": 90
-      }
-     }
-    ]
+    "archetype": "bench_dip"
    },
    "camera": null
   },
@@ -1520,7 +1410,7 @@
    "breath": null,
    "alternativeId": "push_up",
    "glyph": {
-    "archetype": "bench_press"
+    "archetype": "bench_press_db"
    },
    "camera": null
   },
@@ -1565,7 +1455,7 @@
    "breath": null,
    "alternativeId": "incline_push_up",
    "glyph": {
-    "archetype": "bench_press"
+    "archetype": "incline_press_db"
    },
    "camera": null
   },
@@ -1656,7 +1546,7 @@
    "breath": null,
    "alternativeId": "pike_push_up",
    "glyph": {
-    "archetype": "overhead_press"
+    "archetype": "overhead_press_db"
    },
    "camera": null
   },
@@ -1743,15 +1633,7 @@
    "breath": null,
    "alternativeId": "diamond_push_up",
    "glyph": {
-    "archetype": "curl",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 170,
-       "r_shoulder": 170
-      }
-     }
-    ]
+    "archetype": "triceps_ext"
    },
    "camera": null
   },
@@ -1935,14 +1817,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "bench_press",
-    "overrides": [
-     {
-      "angles": {
-       "torso": -75
-      }
-     }
-    ]
+    "archetype": "inverted_row"
    },
    "camera": null
   },
@@ -1989,7 +1864,7 @@
    "breath": null,
    "alternativeId": "inverted_row",
    "glyph": {
-    "archetype": "row_bent"
+    "archetype": "row_barbell"
    },
    "camera": null
   },
@@ -2037,7 +1912,7 @@
    "breath": null,
    "alternativeId": "inverted_row",
    "glyph": {
-    "archetype": "row_bent"
+    "archetype": "row_db"
    },
    "camera": null
   },
@@ -2083,17 +1958,7 @@
    "breath": null,
    "alternativeId": "inverted_row",
    "glyph": {
-    "archetype": "pull_up",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 90,
-       "r_hip": 90,
-       "l_knee": 90,
-       "r_knee": 90
-      }
-     }
-    ]
+    "archetype": "lat_pulldown"
    },
    "camera": null
   },
@@ -2139,19 +2004,7 @@
    "breath": null,
    "alternativeId": "inverted_row",
    "glyph": {
-    "archetype": "seated",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 90,
-       "r_shoulder": 90,
-       "l_hip": 90,
-       "r_hip": 90,
-       "l_knee": 20,
-       "r_knee": 20
-      }
-     }
-    ]
+    "archetype": "cable_row"
    },
    "camera": null
   },
@@ -2193,7 +2046,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "lateral_raise"
+    "archetype": "band_pull_apart"
    },
    "camera": null
   },
@@ -2284,7 +2137,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand"
+    "archetype": "farmer_carry"
    },
    "camera": null
   },
@@ -2513,7 +2366,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "boat"
+    "archetype": "hollow"
    },
    "camera": null
   },
@@ -2557,7 +2410,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "crunch"
+    "archetype": "bicycle_crunch"
    },
    "camera": null
   },
@@ -2602,7 +2455,7 @@
    "breath": null,
    "alternativeId": "dead_bug",
    "glyph": {
-    "archetype": "leg_raise"
+    "archetype": "hanging_knee_raise"
    },
    "camera": null
   },
@@ -2647,7 +2500,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "prone"
+    "archetype": "superman"
    },
    "camera": null
   },
@@ -2744,7 +2597,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "jump_jack"
+    "archetype": "step_jack"
    },
    "camera": {
     "id": "jumping_jack",
@@ -2796,7 +2649,7 @@
    "breath": null,
    "alternativeId": "march_in_place",
    "glyph": {
-    "archetype": "run"
+    "archetype": "high_knees"
    },
    "camera": null
   },
@@ -2841,7 +2694,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "run"
+    "archetype": "march"
    },
    "camera": null
   },
@@ -2886,7 +2739,7 @@
    "breath": null,
    "alternativeId": "march_in_place",
    "glyph": {
-    "archetype": "run"
+    "archetype": "butt_kicks"
    },
    "camera": null
   },
@@ -3072,7 +2925,7 @@
    "breath": null,
    "alternativeId": "squat",
    "glyph": {
-    "archetype": "squat"
+    "archetype": "squat_jump"
    },
    "camera": null
   },
@@ -3119,7 +2972,7 @@
    "breath": null,
    "alternativeId": "lateral_shuffle",
    "glyph": {
-    "archetype": "lunge"
+    "archetype": "skater"
    },
    "camera": null
   },
@@ -3165,7 +3018,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "squat"
+    "archetype": "lateral_shuffle"
    },
    "camera": null
   },
@@ -3211,7 +3064,7 @@
    "breath": null,
    "alternativeId": "mountain_climber",
    "glyph": {
-    "archetype": "plank"
+    "archetype": "plank_high"
    },
    "camera": null
   },
@@ -3257,7 +3110,7 @@
    "breath": null,
    "alternativeId": "high_knees",
    "glyph": {
-    "archetype": "run"
+    "archetype": "jump_rope"
    },
    "camera": null
   },
@@ -3303,17 +3156,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 60,
-       "l_elbow": 120,
-       "r_shoulder": 90,
-       "r_elbow": 10
-      }
-     }
-    ]
+    "archetype": "boxing"
    },
    "camera": null
   },
@@ -3360,7 +3203,7 @@
    "breath": null,
    "alternativeId": "high_knees",
    "glyph": {
-    "archetype": "squat"
+    "archetype": "tuck_jump"
    },
    "camera": null
   },
@@ -3404,7 +3247,7 @@
    "breath": null,
    "alternativeId": null,
    "glyph": {
-    "archetype": "run"
+    "archetype": "walk"
    },
    "camera": null
   },
@@ -3496,7 +3339,7 @@
    "breath": null,
    "alternativeId": "step_up",
    "glyph": {
-    "archetype": "lunge"
+    "archetype": "stair_climb"
    },
    "camera": null
   },
@@ -3543,7 +3386,7 @@
    "breath": "Breathe slowly through the nose; feel the ribs widen.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand"
+    "archetype": "mountain"
    },
    "camera": {
     "id": "mountain_pose",
@@ -3878,7 +3721,7 @@
    "breath": "Long exhales help steady the standing leg.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "balance_t"
+    "archetype": "warrior_3"
    },
    "camera": null
   },
@@ -4267,21 +4110,7 @@
    "breath": "Inhale as you lift; it prepares the next exhale.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "forward_fold",
-    "overrides": [
-     {
-      "angles": {
-       "torso": 95,
-       "l_hip": 95,
-       "r_hip": 95,
-       "l_shoulder": 95,
-       "r_shoulder": 95
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "halfway_lift"
    },
    "camera": null
   },
@@ -4328,7 +4157,7 @@
    "breath": "Inhale to lift tall; exhale to sink the hips.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "kneeling_lunge"
+    "archetype": "low_lunge"
    },
    "camera": null
   },
@@ -4376,18 +4205,7 @@
    "breath": "Breathe steadily into the upper chest.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lunge",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 175,
-       "r_shoulder": 175
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "high_lunge"
    },
    "camera": null
   },
@@ -4435,21 +4253,7 @@
    "breath": "Breathe into the top side of the ribs.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "warrior_2",
-    "overrides": [
-     {
-      "angles": {
-       "torso": -55,
-       "l_hip": -6,
-       "r_hip": 125,
-       "l_shoulder": 165,
-       "r_shoulder": 65
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "side_angle"
    },
    "camera": null
   },
@@ -4494,21 +4298,7 @@
    "breath": "Inhale as you reach up and back.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "warrior_2",
-    "overrides": [
-     {
-      "angles": {
-       "torso": 25,
-       "l_hip": 74,
-       "r_hip": 45,
-       "r_shoulder": 175,
-       "l_shoulder": 55
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "reverse_warrior"
    },
    "camera": null
   },
@@ -4554,7 +4344,7 @@
    "breath": "Exhale to fold, inhale to lengthen.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "forward_fold"
+    "archetype": "wide_fold"
    },
    "camera": null
   },
@@ -4600,18 +4390,7 @@
    "breath": "Inhale to lengthen, exhale to fold a little further.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "forward_fold",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 155,
-       "r_hip": 105
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "pyramid"
    },
    "camera": null
   },
@@ -4658,21 +4437,7 @@
    "breath": "Breathe into the back body and pelvic floor.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "squat",
-    "overrides": [
-     {
-      "angles": {
-       "torso": 20,
-       "l_knee": 150,
-       "r_knee": 150,
-       "l_hip": 140,
-       "r_hip": 140
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "garland"
    },
    "camera": null
   },
@@ -4719,17 +4484,7 @@
    "breath": "Breathe into the back of the shoulders.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "chair",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 90,
-       "r_shoulder": 90,
-       "l_elbow": 100,
-       "r_elbow": 100
-      }
-     }
-    ]
+    "archetype": "eagle"
    },
    "camera": null
   },
@@ -4776,7 +4531,7 @@
    "breath": "Long even breaths keep the balance steady.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "balance_t"
+    "archetype": "dancer"
    },
    "camera": null
   },
@@ -4823,7 +4578,7 @@
    "breath": "Breathe evenly; avoid holding your breath.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "balance_t"
+    "archetype": "half_moon"
    },
    "camera": null
   },
@@ -4867,7 +4622,7 @@
    "breath": "Breathe steadily through the nose.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "balance_t"
+    "archetype": "warrior_3_chair"
    },
    "camera": null
   },
@@ -4913,21 +4668,7 @@
    "breath": "Keep breathing; don't hold it.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "push_up",
-    "overrides": [
-     {
-      "angles": {
-       "l_elbow": 0,
-       "r_elbow": 0,
-       "torso": 78,
-       "l_shoulder": 78,
-       "r_shoulder": 78
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "plank_high"
    },
    "camera": {
     "id": "plank",
@@ -4975,17 +4716,7 @@
    "breath": "Exhale as you lower.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "push_up_knees",
-    "overrides": [
-     {
-      "angles": {
-       "torso": 80
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "knees_chest_chin"
    },
    "camera": null
   },
@@ -5030,7 +4761,7 @@
    "breath": "Exhale as you lower.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "push_up"
+    "archetype": "chaturanga"
    },
    "camera": null
   },
@@ -5077,7 +4808,7 @@
    "breath": "Inhale as you lift.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "cobra"
+    "archetype": "upward_dog"
    },
    "camera": null
   },
@@ -5285,15 +5016,7 @@
    "breath": "Breathe softly into the belly against the floor.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "cobra",
-    "overrides": [
-     {
-      "angles": {
-       "l_elbow": 90,
-       "r_elbow": 90
-      }
-     }
-    ]
+    "archetype": "sphinx"
    },
    "camera": null
   },
@@ -5338,7 +5061,7 @@
    "breath": "Inhale to lift; keep breathing while you hold.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "prone"
+    "archetype": "locust"
    },
    "camera": null
   },
@@ -5385,17 +5108,7 @@
    "breath": "Breathe into the belly; it may rock you gently.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "prone",
-    "overrides": [
-     {
-      "angles": {
-       "l_knee": 120,
-       "r_knee": 120,
-       "l_shoulder": -30,
-       "r_shoulder": -30
-      }
-     }
-    ]
+    "archetype": "bow"
    },
    "camera": null
   },
@@ -5482,18 +5195,7 @@
    "breath": "Breathe into the chest and armpits.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "child",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 90,
-       "r_hip": 90
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "puppy"
    },
    "camera": null
   },
@@ -5539,15 +5241,7 @@
    "breath": "Keep breathing steadily as the shoulders work.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "down_dog",
-    "overrides": [
-     {
-      "angles": {
-       "l_elbow": 90,
-       "r_elbow": 90
-      }
-     }
-    ]
+    "archetype": "dolphin"
    },
    "camera": null
   },
@@ -5592,7 +5286,7 @@
    "breath": "Breathe steadily; avoid breath holding.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "side_plank"
+    "archetype": "side_plank_high"
    },
    "camera": null
   },
@@ -5640,37 +5334,7 @@
    "breath": "Inhale to lift; keep breathing as you hold.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "kneeling_lunge",
-    "overrides": [
-     {
-      "frames": [
-       0
-      ],
-      "angles": {
-       "torso": 0,
-       "l_hip": 0,
-       "r_hip": 0,
-       "l_knee": 90,
-       "r_knee": 90,
-       "l_shoulder": 8,
-       "r_shoulder": 8
-      }
-     },
-     {
-      "frames": [
-       1
-      ],
-      "angles": {
-       "torso": -40,
-       "l_hip": -40,
-       "r_hip": -40,
-       "l_knee": 90,
-       "r_knee": 90,
-       "l_shoulder": -60,
-       "r_shoulder": -60
-      }
-     }
-    ]
+    "archetype": "camel"
    },
    "camera": null
   },
@@ -5712,7 +5376,7 @@
    "breath": "Breathe slowly in and out through the nose.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated"
+    "archetype": "easy_pose"
    },
    "camera": null
   },
@@ -5756,15 +5420,7 @@
    "breath": "Breathe calmly and evenly.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated_fold",
-    "overrides": [
-     {
-      "angles": {},
-      "frames": [
-       0
-      ]
-     }
-    ]
+    "archetype": "staff"
    },
    "camera": null
   },
@@ -5854,15 +5510,7 @@
    "breath": "Breathe into the back body.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated_fold",
-    "overrides": [
-     {
-      "angles": {
-       "r_hip": 60,
-       "r_knee": 150
-      }
-     }
-    ]
+    "archetype": "head_to_knee"
    },
    "camera": null
   },
@@ -5906,7 +5554,7 @@
    "breath": "Breathe slowly into the hips.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated"
+    "archetype": "bound_angle"
    },
    "camera": null
   },
@@ -5998,15 +5646,7 @@
    "breath": "Inhale to lengthen; exhale to turn.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated",
-    "overrides": [
-     {
-      "angles": {
-       "r_hip": 100,
-       "r_knee": 120
-      }
-     }
-    ]
+    "archetype": "seated_twist"
    },
    "camera": null
   },
@@ -6185,17 +5825,7 @@
    "breath": "Breathe slowly into the belly.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lying_stretch",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 140,
-       "l_knee": 100,
-       "r_hip": 140,
-       "r_knee": 100
-      }
-     }
-    ]
+    "archetype": "happy_baby"
    },
    "camera": null
   },
@@ -6235,17 +5865,7 @@
    "breath": "Exhale to draw the knees in; inhale to release slightly.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lying_stretch",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 140,
-       "l_knee": 130,
-       "r_hip": 140,
-       "r_knee": 130
-      }
-     }
-    ]
+    "archetype": "knees_to_chest"
    },
    "camera": null
   },
@@ -6289,17 +5909,7 @@
    "breath": "Slow, easy breaths.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lying_stretch",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 90,
-       "l_knee": 0,
-       "r_hip": 90,
-       "r_knee": 0
-      }
-     }
-    ]
+    "archetype": "legs_up_wall"
    },
    "camera": null
   },
@@ -6343,17 +5953,7 @@
    "breath": "Breathe into the front of the chest.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lying_stretch",
-    "overrides": [
-     {
-      "angles": {
-       "r_hip": 0,
-       "r_knee": 0,
-       "l_hip": 0,
-       "l_knee": 0
-      }
-     }
-    ]
+    "archetype": "fish"
    },
    "camera": null
   },
@@ -6393,17 +5993,7 @@
    "breath": "Let the breath return to its natural pace.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lying_stretch",
-    "overrides": [
-     {
-      "angles": {
-       "r_hip": 0,
-       "r_knee": 0,
-       "l_hip": 0,
-       "l_knee": 0
-      }
-     }
-    ]
+    "archetype": "savasana"
    },
    "camera": null
   },
@@ -6491,18 +6081,7 @@
    "breath": "Exhale as you rotate open.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lunge",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 170,
-       "r_shoulder": 80
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "wgs"
    },
    "camera": null
   },
@@ -6547,17 +6126,7 @@
    "breath": "Breathe slowly into the hips.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 90,
-       "l_knee": 90,
-       "r_hip": -90,
-       "r_knee": 90
-      }
-     }
-    ]
+    "archetype": "hip_90_90"
    },
    "camera": null
   },
@@ -6641,7 +6210,7 @@
    "breath": "Breathe slowly into the back of the leg.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lying_stretch"
+    "archetype": "lying_strap"
    },
    "camera": null
   },
@@ -6721,23 +6290,7 @@
    "breath": "Exhale to lean in a little more.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lunge",
-    "overrides": [
-     {
-      "angles": {
-       "torso": 15,
-       "l_hip": 40,
-       "l_knee": 40,
-       "r_hip": -20,
-       "r_knee": 0,
-       "l_shoulder": 95,
-       "r_shoulder": 95
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "calf_stretch"
    },
    "camera": null
   },
@@ -6775,7 +6328,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand"
+    "archetype": "ankle_circles"
    },
    "camera": null
   },
@@ -6814,18 +6367,7 @@
    "breath": "Breathe steadily.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lunge",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 60,
-       "l_knee": 110
-      },
-      "frames": [
-       1
-      ]
-     }
-    ]
+    "archetype": "knee_to_wall"
    },
    "camera": null
   },
@@ -6865,7 +6407,7 @@
    "breath": "Breathe into the upper back.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "cat_cow"
+    "archetype": "thread_needle"
    },
    "camera": null
   },
@@ -6908,7 +6450,7 @@
    "breath": "Exhale as you open.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "supine_twist"
+    "archetype": "open_book"
    },
    "camera": null
   },
@@ -6948,7 +6490,7 @@
    "breath": "Inhale to lift; exhale to return.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated"
+    "archetype": "chair_ext"
    },
    "camera": null
   },
@@ -6986,7 +6528,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated"
+    "archetype": "chair_seated"
    },
    "camera": null
   },
@@ -7027,7 +6569,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated"
+    "archetype": "neck_side"
    },
    "camera": null
   },
@@ -7067,7 +6609,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand"
+    "archetype": "shoulder_rolls"
    },
    "camera": null
   },
@@ -7108,17 +6650,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 90,
-       "l_elbow": 0,
-       "r_shoulder": 60,
-       "r_elbow": 110
-      }
-     }
-    ]
+    "archetype": "cross_body"
    },
    "camera": null
   },
@@ -7159,15 +6691,7 @@
    "breath": "Breathe into the chest.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": -60,
-       "l_elbow": 90
-      }
-     }
-    ]
+    "archetype": "doorway"
    },
    "camera": null
   },
@@ -7206,7 +6730,7 @@
    "breath": "Exhale as you pull.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lateral_raise"
+    "archetype": "band_pull_apart"
    },
    "camera": null
   },
@@ -7245,7 +6769,7 @@
    "breath": "Inhale up; exhale down.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "overhead_press"
+    "archetype": "wall_slides"
    },
    "camera": null
   },
@@ -7287,17 +6811,7 @@
    "breath": "Breathe into the outer hip.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "lying_stretch",
-    "overrides": [
-     {
-      "angles": {
-       "l_hip": 90,
-       "l_knee": 90,
-       "r_hip": 110,
-       "r_knee": 120
-      }
-     }
-    ]
+    "archetype": "figure_four"
    },
    "camera": null
   },
@@ -7339,7 +6853,7 @@
    "breath": "Breathe slowly.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "child"
+    "archetype": "frog"
    },
    "camera": null
   },
@@ -7378,7 +6892,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand"
+    "archetype": "hip_circles"
    },
    "camera": null
   },
@@ -7421,15 +6935,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "run",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 0,
-       "r_shoulder": 0
-      }
-     }
-    ]
+    "archetype": "leg_swings"
    },
    "camera": null
   },
@@ -7470,7 +6976,7 @@
    "breath": "Inhale tall, exhale twist.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated"
+    "archetype": "chair_twist"
    },
    "camera": null
   },
@@ -7553,15 +7059,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "curl",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 170,
-       "r_shoulder": 170
-      }
-     }
-    ]
+    "archetype": "overhead_triceps"
    },
    "camera": null
   },
@@ -7599,15 +7097,7 @@
    "breath": "Breathe naturally.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "stand",
-    "overrides": [
-     {
-      "angles": {
-       "l_shoulder": 90,
-       "l_elbow": 0
-      }
-     }
-    ]
+    "archetype": "wrist_stretch"
    },
    "camera": null
   },
@@ -7647,7 +7137,7 @@
    "breath": "Exhale to flatten; inhale to release.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "bridge"
+    "archetype": "pelvic_tilt"
    },
    "camera": null
   },
@@ -7687,7 +7177,7 @@
    "breath": "Breathe slowly into the hips.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "seated"
+    "archetype": "bound_angle"
    },
    "camera": null
   },

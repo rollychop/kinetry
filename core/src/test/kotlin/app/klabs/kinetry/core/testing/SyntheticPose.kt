@@ -1,7 +1,6 @@
 package app.klabs.kinetry.core.testing
 
 import app.klabs.kinetry.core.geom.Vec2
-import app.klabs.kinetry.core.glyph.Archetypes
 import app.klabs.kinetry.core.glyph.GlyphKinematics
 import app.klabs.kinetry.core.glyph.GlyphPoint
 import app.klabs.kinetry.core.glyph.GlyphPose
@@ -89,8 +88,8 @@ class SyntheticPose(
         const val FPS = 30
         const val FRAME_MS = 1000L / FPS
 
-        /** Baked keyframe poses of an archetype (level constraints applied). */
-        fun archetypePoses(id: String): List<GlyphPose> = Archetypes.byId(id)!!.animation().poses
+        /** Fixed test poses named after the archetypes they came from (see [CoachPoses]). */
+        fun archetypePoses(id: String): List<GlyphPose> = CoachPoses.of(id)
 
         /**
          * Cosine 0 → 1 → 0 profile over [periodMs], repeated: depth of the movement at [tMs].

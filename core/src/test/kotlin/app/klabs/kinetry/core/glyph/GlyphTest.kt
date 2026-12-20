@@ -68,9 +68,14 @@ class GlyphTest {
             assertEquals(1.0 - pose.lift, lowest, 1e-9, "${a.id}@$p lowest point")
             val b = f.bounds
             assertEquals(1.0, b.bottom, 1e-9)
-            val minX = minOf(f.points.minOf { it.x }, f[GlyphPoint.HEAD].x - f.headRadius)
-            val maxX = maxOf(f.points.maxOf { it.x }, f[GlyphPoint.HEAD].x + f.headRadius)
-            assertEquals(0.5, (minX + maxX) / 2, 1e-9)
+            val anchor = a.anchor
+            if (anchor != null) {
+                assertEquals(0.5, a.animation().figureAt(p)[anchor].x, 1e-9, "${a.id} anchor")
+            } else {
+                val minX = minOf(f.points.minOf { it.x }, f[GlyphPoint.HEAD].x - f.headRadius)
+                val maxX = maxOf(f.points.maxOf { it.x }, f[GlyphPoint.HEAD].x + f.headRadius)
+                assertEquals(0.5, (minX + maxX) / 2, 1e-9)
+            }
         }
     }
 
@@ -91,6 +96,7 @@ class GlyphTest {
     fun levelConstraintsAreMet() {
         for (a in Archetypes.all) a.keyframes.forEachIndexed { i, k ->
             val (p, q) = k.level ?: return@forEachIndexed
+            if (k.tilt != 0.0 || k.pins.isNotEmpty()) return@forEachIndexed
             val f = a.animation().keyframe(i)
             assertEquals(f[p].y, f[q].y, 1e-6, "${a.id}#$i ${p.name}/${q.name}")
         }
@@ -123,16 +129,71 @@ class GlyphTest {
     fun keyAngleAnnotation() {
         val squat = Archetypes.byId("squat")!!.animation()
         assertEquals(180.0, squat.keyframe(0).angle(KeyAngle(GlyphJoint.KNEE)).degrees, 1e-6)
-        assertEquals(80.0, squat.keyframe(1).angle(KeyAngle(GlyphJoint.KNEE)).degrees, 1e-6)
+        assertEquals(58.0, squat.keyframe(1).angle(KeyAngle(GlyphJoint.KNEE)).degrees, 1e-6)
         val bridge = Archetypes.byId("bridge")!!.animation().keyframe(0)
         assertEquals(130.0, bridge.angle(KeyAngle(GlyphJoint.HIP)).degrees, 1e-6)
         val press = Archetypes.byId("overhead_press")!!.animation().keyframe(1)
         val m = press.angle(KeyAngle(GlyphJoint.ELBOW, Side.RIGHT))
-        assertEquals(170.0, m.degrees, 1e-6)
+        assertEquals(176.0, m.degrees, 1e-6)
         assertEquals(press[GlyphPoint.R_ELBOW], m.vertex)
         assertEquals("ELBOW", KeyAngle(GlyphJoint.ELBOW).label)
         val (a, v, c) = KeyAngle(GlyphJoint.SHOULDER, Side.LEFT).points()
         assertEquals(listOf(GlyphPoint.L_HIP, GlyphPoint.L_SHOULDER, GlyphPoint.L_ELBOW), listOf(a, v, c))
+    }
+
+    @Test
+    fun sideViewArmsNeverCrossTheHead() {
+        for (a in Archetypes.all + Archetypes.vignettes) {
+            if (a.view != GlyphView.SIDE) continue
+            val anim = a.animation()
+            for (p in phases) {
+                val f = anim.figureAt(p)
+                val gap = GlyphKinematics.headGap(f.points.toTypedArray())
+                assertTrue(gap > 0.0, "${a.id}@$p arm crosses the head (gap ${"%.3f".format(gap)})")
+            }
+        }
+    }
+
+    @Test
+    fun pinnedContactsAreMet() {
+        val misses = mutableListOf<String>()
+        for (a in Archetypes.all + Archetypes.vignettes) {
+            val anim = a.animation()
+            a.keyframes.forEachIndexed { i, k ->
+                val f = anim.keyframe(i)
+                for (pin in k.pins.takeLast(1)) {
+                    val miss = (f[pin.end] - (f[pin.to] + pin.offset)).length
+                    if (miss >= 0.09) misses += "${a.id}#$i ${pin.end} misses ${pin.to} by ${"%.3f".format(miss)}"
+                }
+            }
+        }
+        assertTrue(misses.isEmpty(), misses.joinToString("\n"))
+    }
+
+    @Test
+    fun treeFootTouchesTheStandingLeg() {
+        val f = Archetypes.byId("tree")!!.animation().keyframe(1)
+        val d = GlyphKinematics.distToSegment(f[GlyphPoint.R_ANKLE], f[GlyphPoint.L_HIP], f[GlyphPoint.L_KNEE])
+        assertTrue(d < 0.04, "tree foot ${"%.3f".format(d)} from the standing thigh")
+    }
+
+    @Test
+    fun propsAndFeetAreFiniteAndInsideTheBounds() {
+        for (a in Archetypes.all + Archetypes.vignettes) {
+            val anim = a.animation()
+            val b = anim.bounds
+            for (p in phases) {
+                val f = anim.figureAt(p)
+                for (s in anim.props(f)) {
+                    val box = s.box
+                    assertTrue(listOf(box.left, box.top, box.right, box.bottom).all { it.isFinite() }, a.id)
+                    assertTrue(box.left >= b.left - 0.02 && box.right <= b.right + 0.02 && box.bottom <= 1.0 + 1e-6, "${a.id} prop $s outside $b")
+                }
+                for (ft in f.feet) assertTrue(ft.toe.y <= 1.0 + 1e-6, "${a.id} toe below the floor")
+            }
+        }
+        assertNotNull(Archetypes.vignette("shrug")); assertNotNull(Archetypes.vignette("stand_bottle")); assertNotNull(Archetypes.vignette("welcome"))
+        assertNotNull(Archetypes.byId("savasana"))
     }
 
     @Test

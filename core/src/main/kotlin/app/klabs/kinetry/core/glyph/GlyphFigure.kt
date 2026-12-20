@@ -58,6 +58,9 @@ data class KeyAngle(val joint: GlyphJoint, val side: Side = Side.LEFT) {
     val label: String get() = joint.name
 }
 
+/** A foot drawn from [ankle] to [toe]; [side] says which leg (far-side feet draw at 45%). */
+data class Foot(val side: Side, val ankle: Vec2, val toe: Vec2)
+
 /** An annotated angle ready to draw: an arc at [vertex] between the rays to [a] and [c]. */
 data class AngleMark(val a: Vec2, val vertex: Vec2, val c: Vec2, val degrees: Double)
 
@@ -111,13 +114,52 @@ class GlyphFigure internal constructor(
         return AngleMark(this[a], this[v], this[c], Geometry.interiorAngle(this[a], this[v], this[c]))
     }
 
-    /** Bounding box including the head circle and the ground line (y = 1). */
+    /**
+     * Feet, a drawing aid (not part of the 14-point model). Side view: the foot sits at a right angle
+     * to the shin, toward the front; if that would go through the floor, the toes touch the floor
+     * (heel down or raised), pointing forward, or back along a shin that lies on the floor. Front view: a short outward foot on the
+     * floor, or a pointed one in the air.
+     */
+    val feet: List<Foot> by lazy {
+        listOf(Side.LEFT, Side.RIGHT).map { s ->
+            val knee = this[if (s == Side.LEFT) GlyphPoint.L_KNEE else GlyphPoint.R_KNEE]
+            val ankle = this[if (s == Side.LEFT) GlyphPoint.L_ANKLE else GlyphPoint.R_ANKLE]
+            val shin = (ankle - knee).let { it * (1.0 / it.length.coerceAtLeast(1e-9)) }
+            val gap = 1.0 - ankle.y
+            val toe = if (view == GlyphView.FRONT) {
+                if (gap < 0.03) {
+                    val out = if (ankle.x >= pelvis.x) 1.0 else -1.0
+                    Vec2(ankle.x + out * GlyphKinematics.FOOT_FRONT, ankle.y)
+                } else {
+                    ankle + shin * minOf(GlyphKinematics.FOOT_FRONT, gap)
+                }
+            } else {
+                val f = GlyphKinematics.FOOT
+                val perp = Vec2(shin.y, -shin.x)
+                val free = ankle + perp * f
+                when {
+                    free.y <= 1.0 + 1e-9 -> free
+                    else -> {
+                        // Heel raised or shin steep: toes point forward. Shin flat on the floor
+                        // (kneeling, prone): the foot lies along it.
+                        val sx = if (gap > 0.02 || kotlin.math.abs(shin.y) > 0.5) 1.0 else if (shin.x < 0) -1.0 else 1.0
+                        val h = gap.coerceIn(0.0, f)
+                        Vec2(ankle.x + sx * kotlin.math.sqrt(f * f - h * h), ankle.y + h)
+                    }
+                }
+            }
+            Foot(s, ankle, toe)
+        }
+    }
+
+    /** Bounding box including the head circle, the feet and the ground line (y = 1). */
     val bounds: Rect
         get() {
             val r = headRadius
             val h = this[GlyphPoint.HEAD]
             var box = Rect(h.x - r, h.y - r, h.x + r, h.y + r)
             for (p in pts) box = box.union(Rect(p.x, p.y, p.x, p.y))
+            for (ft in feet) box = box.union(Rect(ft.toe.x, ft.toe.y, ft.toe.x, ft.toe.y))
             return box.union(Rect(box.left, 1.0, box.right, 1.0))
         }
 
@@ -166,7 +208,11 @@ class FittedFigure internal constructor(
         return AngleMark(map(m.a), map(m.vertex), map(m.c), m.degrees)
     }
 
-    private fun map(p: Vec2): Vec2 {
+    /** Feet in canvas positions. */
+    val feet: List<Foot> get() = figure.feet.map { Foot(it.side, map(it.ankle), map(it.toe)) }
+
+    /** Maps a glyph-unit point (e.g. from a prop shape) to the canvas. */
+    fun map(p: Vec2): Vec2 {
         val o = points[0]
         val h = figure[GlyphPoint.HEAD]
         return Vec2(o.x + (p.x - h.x) * scale, o.y + (p.y - h.y) * scale)

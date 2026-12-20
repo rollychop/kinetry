@@ -2,190 +2,750 @@ package app.klabs.kinetry.core.glyph
 
 import app.klabs.kinetry.core.content.GlyphRef
 import app.klabs.kinetry.core.geom.Side
+import app.klabs.kinetry.core.geom.Vec2
 import app.klabs.kinetry.core.glyph.GlyphPoint as P
-import app.klabs.kinetry.core.glyph.GlyphPose.Companion.sym
+import app.klabs.kinetry.core.glyph.GlyphProp as Prop
 import app.klabs.kinetry.core.glyph.Segment as S
 
 /**
  * The catalogue of pose-glyph archetypes. Every exercise names one in `glyph.archetype`
  * (validated by [app.klabs.kinetry.core.content.ContentRepository.validate]).
  *
- * Side-view archetypes face +x with the LEFT side nearest the viewer; for one-sided moves the
- * left (near) leg is the front or working leg. Front-view archetypes follow the yoga camera
- * convention: the RIGHT leg is the front or lifted leg.
+ * Poses are written with absolute segment directions (see [Lb]) and converted to joint angles,
+ * so a pose reads like a drawing. Side-view archetypes face +x with the LEFT side nearest the
+ * viewer; the near leg is the front or working leg. Front-view one-sided poses bend or lift the
+ * subject's RIGHT leg (screen-left), like the yoga camera targets.
  */
 object Archetypes {
     private val SIDE = GlyphView.SIDE
     private val FRONT = GlyphView.FRONT
 
-    private fun k(pose: GlyphPose, level: Pair<P, P>? = null) = GlyphKeyframe(pose, level)
+    /**
+     * A limb as two absolute directions in degrees: [u] for the upper arm or thigh, [l] for the
+     * forearm or shin. 0 = straight down, 90 = forward (+x, screen-right), 180 = up, -90 = back.
+     */
+    private data class Lb(val u: Double, val l: Double) {
+        /** Mirror image across the vertical (front view: the other side). */
+        val m: Lb get() = Lb(-u, -l)
+    }
 
-    private fun a(
-        id: String, view: GlyphView, key: KeyAngle, working: Set<S>, standing: Boolean,
-        vararg frames: GlyphKeyframe,
-    ) = GlyphArchetype(id, view, frames.toList(), key, working, standing)
+    private fun lb(u: Number, l: Number = u) = Lb(u.toDouble(), l.toDouble())
+
+    /** Side view. [torso] is the lean of pelvis→neck from vertical (+ forward, 90 = face down, -90 = face up). */
+    private fun side(
+        torso: Number, arm: Lb, leg: Lb, farArm: Lb = arm, farLeg: Lb = leg, neck: Number = 0, lift: Number = 0,
+    ): GlyphPose {
+        val t = torso.toDouble()
+        return GlyphPose(
+            torso = t, neck = neck.toDouble(),
+            lShoulder = arm.u + t, lElbow = arm.l - arm.u, lHip = leg.u + t, lKnee = leg.u - leg.l,
+            rShoulder = farArm.u + t, rElbow = farArm.l - farArm.u, rHip = farLeg.u + t, rKnee = farLeg.u - farLeg.l,
+            lift = lift.toDouble(),
+        )
+    }
+
+    /**
+     * Front view in screen directions. `l*` limbs are the subject's left (screen-right); [torso]
+     * leans the trunk toward screen-right.
+     */
+    private fun front(
+        lArm: Lb, rArm: Lb, lLeg: Lb, rLeg: Lb, torso: Number = 0, neck: Number = 0, lift: Number = 0,
+    ): GlyphPose {
+        val t = torso.toDouble()
+        return GlyphPose(
+            torso = t, neck = neck.toDouble(),
+            lShoulder = lArm.u + t, lElbow = lArm.l - lArm.u, lHip = lLeg.u + t, lKnee = lLeg.u - lLeg.l,
+            rShoulder = -t - rArm.u, rElbow = rArm.u - rArm.l, rHip = -t - rLeg.u, rKnee = rLeg.l - rLeg.u,
+            lift = lift.toDouble(),
+        )
+    }
+
+    /** Symmetric front view: [arm] and [leg] are the screen-right limbs, mirrored for the other side. */
+    private fun frontSym(arm: Lb, leg: Lb, neck: Number = 0, lift: Number = 0) =
+        front(arm, arm.m, leg, leg.m, 0, neck, lift)
+
+    private fun k(pose: GlyphPose, level: Pair<P, P>? = null, tilt: Number = 0, pins: Array<GlyphPin> = emptyArray()) =
+        GlyphKeyframe(pose, level, tilt.toDouble(), pins.toList())
+
+    private fun pin(end: P, to: P, dx: Number = 0, dy: Number = 0) = GlyphPin(end, to, Vec2(dx.toDouble(), dy.toDouble()))
+
+    /** Both wrists to the same spot. */
+    private fun hands(to: P, dx: Number = 0, dy: Number = 0) =
+        arrayOf(pin(P.L_WRIST, to, dx, dy), pin(P.R_WRIST, to, dx, dy))
+
+    private class B(
+        val id: String, val view: GlyphView, val key: KeyAngle, val working: Set<S>, val standing: Boolean,
+        val props: List<Prop> = emptyList(), val anchor: P? = null,
+    ) {
+        fun of(vararg frames: GlyphKeyframe) = GlyphArchetype(id, view, frames.toList(), key, working, standing, props, anchor)
+    }
+
+    private fun stand(id: String, key: KeyAngle, working: Set<S>, props: List<Prop> = emptyList(), anchor: P? = P.L_ANKLE) =
+        B(id, SIDE, key, working, true, props, anchor)
+
+    private fun floor(id: String, key: KeyAngle, working: Set<S>, props: List<Prop> = emptyList(), anchor: P? = null) =
+        B(id, SIDE, key, working, false, props, anchor)
+
+    private fun frontStand(id: String, key: KeyAngle, working: Set<S>, props: List<Prop> = emptyList()) =
+        B(id, FRONT, key, working, true, props)
+
+    private fun frontFloor(id: String, key: KeyAngle, working: Set<S>, props: List<Prop> = emptyList()) =
+        B(id, FRONT, key, working, false, props)
 
     private val knee = KeyAngle(GlyphJoint.KNEE)
+    private val kneeR = KeyAngle(GlyphJoint.KNEE, Side.RIGHT)
     private val hip = KeyAngle(GlyphJoint.HIP)
+    private val hipR = KeyAngle(GlyphJoint.HIP, Side.RIGHT)
     private val elbow = KeyAngle(GlyphJoint.ELBOW)
     private val shoulder = KeyAngle(GlyphJoint.SHOULDER)
+    private val shoulderR = KeyAngle(GlyphJoint.SHOULDER, Side.RIGHT)
     private val core = setOf(S.TORSO)
+    private val nearLeg = setOf(S.L_THIGH, S.L_SHIN)
 
-    // Reusable poses.
-    private val standing = sym(shoulder = 6.0, elbow = 8.0)
-    private val handsPlank = sym(torso = 66.0, shoulder = 66.0)
-    private val quadruped = sym(torso = 90.0, shoulder = 90.0, hip = 90.0, knee = 90.0)
-    private val lungeBottom = GlyphPose(
-        torso = 5.0, lShoulder = 15.0, lElbow = 15.0, lHip = 95.0, lKnee = 90.0,
-        rShoulder = -10.0, rElbow = 10.0, rHip = -10.0, rKnee = 80.0,
+    // Reusable limbs and poses.
+    private val straight = lb(0, 0)
+    private val upright = side(0, lb(3, 8), straight, lb(-3, 4), lb(-2, -2))
+    private val armsUp = lb(160, 166)
+
+    /** Plank on the hands: body line rises 25° from the ankles so straight arms reach the floor. */
+    private val plankHigh = side(64.6, lb(0, 0), lb(-64.6, -64.6))
+
+    /** Hands-and-knees: thighs vertical, shins on the floor, arms vertical. */
+    private val quadruped = side(90, lb(0, 0), lb(0, -90))
+
+    /** Lying on the back, knees bent, feet flat. */
+    private val supineKnees = side(-90, lb(88, 88), lb(140, -8))
+
+    private fun squatBottom(arm: Lb, torso: Number = 35, farArm: Lb = arm) =
+        side(torso, arm, lb(96, -26), farArm)
+
+    private fun splitBottom(arm: Lb, farArm: Lb = arm, torso: Number = 3) =
+        side(torso, arm, lb(82, -16), farArm, lb(-12, -95))
+
+    /** Rear (far) ankle of a split stance, heel raised, relative to the front ankle. */
+    private val rearFoot = pin(P.R_ANKLE, P.L_ANKLE, -0.43, -0.065)
+
+    private val lunge = B("lunge", SIDE, knee, S.THIGHS, true, anchor = P.R_ANKLE).of(
+        k(upright),
+        k(splitBottom(lb(-8, 6), lb(8, 14)), pins = arrayOf(rearFoot)),
     )
-    private val wideStance = sym(shoulder = 10.0, elbow = 5.0, hip = 30.0)
-    private val supineKnees = sym(torso = -90.0, shoulder = 0.0, hip = 50.0, knee = 100.0)
 
     /** Every archetype, in a stable order. */
     val all: List<GlyphArchetype> = listOf(
-        // Standing, side view
-        a("stand", SIDE, hip, core, true, k(standing), k(standing.copy(neck = 3.0, lShoulder = 10.0, rShoulder = 10.0))),
-        a("squat", SIDE, knee, S.THIGHS, true,
-            k(sym(shoulder = 25.0, elbow = 5.0)),
-            k(sym(torso = 40.0, shoulder = 130.0, hip = 120.0, knee = 100.0))),
-        a("hinge", SIDE, hip, core + S.THIGHS, true,
-            k(sym()),
-            k(sym(torso = 75.0, shoulder = 75.0, hip = 70.0, knee = 15.0))),
-        a("lunge", SIDE, knee, S.THIGHS, true, k(standing), k(lungeBottom)),
-        a("split_squat", SIDE, knee, S.THIGHS, true,
-            k(GlyphPose(lShoulder = 8.0, lElbow = 10.0, rShoulder = 8.0, rElbow = 10.0, lHip = 25.0, rHip = -25.0)),
-            k(lungeBottom)),
-        a("chair", SIDE, knee, S.THIGHS, true,
-            k(sym(shoulder = 170.0, elbow = 5.0)),
-            k(sym(torso = 35.0, shoulder = 160.0, elbow = 5.0, hip = 75.0, knee = 65.0))),
-        a("forward_fold", SIDE, hip, S.THIGHS + core, true,
-            k(sym(shoulder = 5.0)),
-            k(sym(torso = 130.0, shoulder = 110.0, hip = 130.0, knee = 5.0))),
-        a("warrior_1", SIDE, knee, S.THIGHS + S.ARMS, true,
-            k(GlyphPose(lShoulder = 10.0, rShoulder = 10.0, lHip = 30.0, rHip = -30.0)),
-            k(GlyphPose(lShoulder = 175.0, rShoulder = 175.0, lHip = 60.0, lKnee = 55.0, rHip = -42.0))),
-        a("balance_t", SIDE, hip, core + setOf(S.L_THIGH, S.R_THIGH, S.R_SHIN), true,
-            k(sym(shoulder = 175.0)),
-            k(GlyphPose(torso = 90.0, lShoulder = 175.0, rShoulder = 175.0, lHip = 90.0, lKnee = 5.0))),
-        a("quad_stretch", SIDE, KeyAngle(GlyphJoint.KNEE, Side.RIGHT), setOf(S.R_THIGH), true,
-            k(standing),
-            k(standing.copy(lShoulder = 20.0, rShoulder = -30.0, rElbow = 0.0, rHip = -5.0, rKnee = 150.0))),
-        a("run", SIDE, knee, S.LEGS, true,
-            k(GlyphPose(torso = 8.0, lShoulder = -30.0, lElbow = 80.0, rShoulder = 40.0, rElbow = 80.0, lHip = 40.0, lKnee = 20.0, rHip = -20.0, rKnee = 60.0)),
-            k(GlyphPose(torso = 8.0, lShoulder = 40.0, lElbow = 80.0, rShoulder = -30.0, rElbow = 80.0, lHip = -20.0, lKnee = 60.0, rHip = 40.0, rKnee = 20.0))),
-        a("curl", SIDE, elbow, S.ARMS, true, k(sym(elbow = 5.0)), k(sym(shoulder = 5.0, elbow = 135.0))),
-        a("row_bent", SIDE, elbow, S.ARMS + core, true,
-            k(sym(torso = 60.0, shoulder = 60.0, hip = 55.0, knee = 20.0)),
-            k(sym(torso = 60.0, shoulder = -40.0, elbow = 100.0, hip = 55.0, knee = 20.0))),
-        // Standing, front view
-        a("jump_jack", FRONT, shoulder, S.ARMS + S.LEGS, true,
-            k(sym(shoulder = 10.0, hip = 4.0)),
-            k(sym(shoulder = 160.0, elbow = 10.0, hip = 22.0, lift = 0.02))),
-        a("overhead_press", FRONT, elbow, S.ARMS, true,
-            k(sym(shoulder = 60.0, elbow = 120.0)), k(sym(shoulder = 165.0, elbow = 10.0))),
-        a("lateral_raise", FRONT, shoulder, setOf(S.L_UPPER_ARM, S.R_UPPER_ARM), true,
-            k(sym(shoulder = 8.0, elbow = 10.0)), k(sym(shoulder = 88.0, elbow = 10.0))),
-        a("side_bend", FRONT, KeyAngle(GlyphJoint.SHOULDER, Side.RIGHT), core, true,
-            k(sym(shoulder = 170.0)),
-            k(GlyphPose(torso = 25.0, lShoulder = 160.0, rShoulder = 170.0, lHip = 25.0, rHip = -25.0))),
-        a("tree", FRONT, KeyAngle(GlyphJoint.KNEE, Side.RIGHT), S.LEGS, true,
-            k(GlyphPose(lShoulder = 30.0, lElbow = 130.0, rShoulder = 30.0, rElbow = 130.0, lHip = 3.0, rHip = 60.0, rKnee = 150.0)),
-            k(GlyphPose(lShoulder = 170.0, lElbow = 10.0, rShoulder = 170.0, rElbow = 10.0, lHip = 3.0, rHip = 60.0, rKnee = 150.0))),
-        a("warrior_2", FRONT, KeyAngle(GlyphJoint.KNEE, Side.RIGHT), S.THIGHS + S.ARMS, true,
-            k(wideStance),
-            k(GlyphPose(lShoulder = 90.0, rShoulder = 90.0, lHip = 49.0, rHip = 70.0, rKnee = 80.0))),
-        a("triangle", FRONT, KeyAngle(GlyphJoint.HIP, Side.RIGHT), core + S.LEGS, true,
-            k(sym(shoulder = 90.0, hip = 30.0)),
-            k(GlyphPose(torso = -65.0, lShoulder = 90.0, rShoulder = 90.0, lHip = -35.0, rHip = 95.0))),
-        a("goddess", FRONT, knee, S.THIGHS, true,
-            k(sym(shoulder = 10.0, hip = 35.0)),
-            k(sym(shoulder = 90.0, elbow = 90.0, hip = 60.0, knee = 75.0))),
-        a("pull_up", FRONT, elbow, S.ARMS + core, false,
-            k(sym(shoulder = 170.0, elbow = 5.0, lift = 0.05)),
-            k(sym(shoulder = 120.0, elbow = 110.0, lift = 0.185))),
-        // Floor, hands or forearms down
-        a("push_up", SIDE, elbow, S.ARMS, false,
-            k(handsPlank, P.L_WRIST to P.L_ANKLE),
-            k(sym(torso = 81.0, shoulder = -19.0, elbow = 100.0), P.L_WRIST to P.L_ANKLE)),
-        a("push_up_knees", SIDE, elbow, S.ARMS, false,
-            k(sym(torso = 60.0, shoulder = 60.0, knee = 90.0), P.L_WRIST to P.L_KNEE),
-            k(sym(torso = 75.0, shoulder = -15.0, elbow = 100.0, knee = 90.0), P.L_WRIST to P.L_KNEE)),
-        a("plank", SIDE, hip, core + S.THIGHS, false,
-            k(sym(torso = 77.0, shoulder = 77.0, elbow = 90.0), P.L_ELBOW to P.L_ANKLE),
-            k(sym(torso = 77.0, shoulder = 77.0, elbow = 90.0, neck = 5.0), P.L_ELBOW to P.L_ANKLE)),
-        a("side_plank", FRONT, hip, core, false,
-            k(GlyphPose(torso = 70.0, lShoulder = 70.0, lElbow = 90.0, rShoulder = 20.0), P.L_ELBOW to P.L_ANKLE),
-            k(GlyphPose(torso = 70.0, lShoulder = 70.0, lElbow = 90.0, rShoulder = 160.0), P.L_ELBOW to P.L_ANKLE)),
-        a("mountain_climber", SIDE, hip, S.LEGS + core, false,
-            k(handsPlank.copy(lHip = 90.0, lKnee = 100.0), P.L_WRIST to P.R_ANKLE),
-            k(handsPlank.copy(rHip = 90.0, rKnee = 100.0), P.L_WRIST to P.L_ANKLE)),
-        a("burpee", SIDE, hip, S.LEGS + S.ARMS, false,
-            k(standing),
-            k(sym(torso = 45.0, shoulder = 45.0, hip = 135.0, knee = 135.0)),
-            k(handsPlank, P.L_WRIST to P.L_ANKLE),
-            k(sym(shoulder = 170.0, lift = 0.05))),
-        a("down_dog", SIDE, hip, core + S.THIGHS, false,
-            k(handsPlank, P.L_WRIST to P.L_ANKLE),
-            k(sym(torso = 140.0, shoulder = 170.0, hip = 105.0, knee = 10.0), P.L_WRIST to P.L_ANKLE)),
-        a("cat_cow", SIDE, hip, core, false,
-            k(quadruped.copy(torso = 95.0, neck = -20.0), P.L_WRIST to P.L_KNEE),
-            k(quadruped.copy(torso = 85.0, neck = 25.0), P.L_WRIST to P.L_KNEE)),
-        a("bird_dog", SIDE, hip, core + setOf(S.L_THIGH, S.L_SHIN, S.R_UPPER_ARM, S.R_FOREARM), false,
+        // ---------- Standing, side view ----------
+        stand("calf_raise", knee, setOf(S.L_SHIN, S.R_SHIN)).of(
+            k(side(0, lb(0, 2), straight, lb(-2, 0), lb(-2, -2))),
+            k(side(0, lb(0, 2), straight, lb(-2, 0), lb(-2, -2), lift = 0.04)),
+        ),
+        stand("ankle_circles", knee, nearLeg, anchor = P.R_ANKLE).of(
+            k(side(0, lb(-35, 62), lb(38, 18), lb(-35, 62), straight)),
+            k(side(0, lb(-35, 62), lb(38, -8), lb(-35, 62), straight)),
+        ),
+        stand("farmer_carry", hip, core + S.ARMS, listOf(Prop.DUMBBELLS), anchor = null).of(
+            k(side(0, lb(1, 1), lb(16, 4), lb(-1, -1), lb(-16, -30))),
+            k(side(0, lb(1, 1), lb(-16, -30), lb(-1, -1), lb(16, 4))),
+        ),
+        stand("walk", knee, S.LEGS, anchor = null).of(
+            k(side(4, lb(-16, -6), lb(20, 6), lb(18, 36), lb(-16, -34))),
+            k(side(4, lb(18, 36), lb(-16, -34), lb(-16, -6), lb(20, 6))),
+        ),
+        stand("run", knee, S.LEGS, anchor = null).of(
+            k(side(10, lb(-38, 52), lb(58, -10), lb(40, 128), lb(-28, -96), lift = 0.03)),
+            k(side(10, lb(40, 128), lb(-28, -96), lb(-38, 52), lb(58, -10), lift = 0.03)),
+        ),
+        stand("high_knees", hip, S.THIGHS, anchor = null).of(
+            k(side(2, lb(-40, 48), lb(98, -6), lb(42, 140), lb(-4, -10), lift = 0.02)),
+            k(side(2, lb(42, 140), lb(-4, -10), lb(-40, 48), lb(98, -6), lift = 0.02)),
+        ),
+        stand("march", hip, S.THIGHS, anchor = null).of(
+            k(side(0, lb(-22, 20), lb(72, -2), lb(24, 70), lb(-2, -2))),
+            k(side(0, lb(24, 70), lb(-2, -2), lb(-22, 20), lb(72, -2))),
+        ),
+        stand("butt_kicks", knee, S.LEGS, anchor = null).of(
+            k(side(6, lb(-30, 50), lb(-12, -168), lb(30, 120), lb(2, -4), lift = 0.02)),
+            k(side(6, lb(30, 120), lb(2, -4), lb(-30, 50), lb(-12, -168), lift = 0.02)),
+        ),
+        stand("jump_rope", knee, S.LEGS + setOf(S.L_FOREARM, S.R_FOREARM)).of(
+            k(side(2, lb(8, 62), lb(6, -12), lb(8, 62), lb(6, -12))),
+            k(side(2, lb(8, 62), lb(0, -4), lb(8, 62), lb(0, -4), lift = 0.06)),
+        ),
+        stand("boxing", elbow, S.ARMS).of(
+            k(side(6, lb(28, 158), lb(10, -2), lb(18, 150), lb(-16, -14))),
+            k(side(10, lb(88, 90), lb(10, -2), lb(18, 150), lb(-16, -14))),
+        ),
+        stand("squat", knee, S.THIGHS).of(
+            k(side(0, lb(8, 14), straight, lb(4, 10), lb(-2, -2))),
+            k(squatBottom(lb(86, 92))),
+        ),
+        stand("squat_back", knee, S.THIGHS, listOf(Prop.BARBELL_BACK)).of(
+            k(side(0, lb(-42, 150), straight, lb(-42, 150), lb(-2, -2))),
+            k(squatBottom(lb(-84, 108), torso = 42)),
+        ),
+        stand("squat_front", knee, S.THIGHS, listOf(Prop.BARBELL_FRONT)).of(
+            k(side(0, lb(96, 222), straight, lb(96, 222), lb(-2, -2))),
+            k(side(20, lb(76, 202), lb(100, -34))),
+        ),
+        stand("squat_goblet", knee, S.THIGHS, listOf(Prop.KETTLEBELL)).of(
+            k(side(0, lb(14, 168), straight, lb(14, 168), lb(-2, -2))),
+            k(squatBottom(lb(-14, 140), torso = 28)),
+        ),
+        stand("squat_jump", knee, S.LEGS).of(
+            k(squatBottom(lb(-30, -20), torso = 40)),
+            k(side(0, lb(162, 168), lb(0, -8), lb(158, 164), lb(-4, -12), lift = 0.07)),
+        ),
+        stand("tuck_jump", hip, S.THIGHS).of(
+            k(side(20, lb(-30, -20), lb(55, -30))),
+            k(side(12, lb(80, 104), lb(150, -2), lb(80, 104), lb(144, -8), lift = 0.18)),
+        ),
+        stand("split_squat", knee, S.THIGHS).of(
+            k(side(0, lb(-8, 6), lb(34, -10), lb(8, 14), lb(-20, -40)), pins = arrayOf(rearFoot)),
+            k(splitBottom(lb(-8, 6), lb(8, 14)), pins = arrayOf(rearFoot)),
+        ),
+        stand("split_squat_bench", knee, S.THIGHS, listOf(Prop.BENCH_REAR_FOOT, Prop.DUMBBELLS)).of(
+            k(side(2, lb(1, 1), lb(26, -6), lb(-1, -1), lb(-30, -120)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.5, -0.24))),
+            k(side(4, lb(1, 1), lb(82, -14), lb(-1, -1), lb(-5, -150)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.5, -0.24))),
+        ),
+        lunge,
+        lunge.copy(id = "lunge_reverse", anchor = P.L_ANKLE),
+        stand("step_up", knee, nearLeg, listOf(Prop.STEP, Prop.DUMBBELLS)).of(
+            k(side(12, lb(1, 1), lb(58, -2), lb(-1, -1), lb(-10, -14)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.24, 0.16))),
+            k(side(0, lb(1, 1), lb(0, 0), lb(-1, -1), lb(74, -2), lift = 0.16)),
+        ),
+        stand("stair_climb", knee, S.LEGS, listOf(Prop.STEP)).of(
+            k(side(10, lb(-24, 10), lb(58, -2), lb(24, 70), lb(-10, -14)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.24, 0.16))),
+            k(side(4, lb(24, 70), lb(0, 0), lb(-24, 10), lb(74, -2), lift = 0.16)),
+        ),
+        stand("wall_sit", knee, S.THIGHS, listOf(Prop.WALL_BACK)).of(
+            k(side(0, lb(24, 80), lb(90, 0), lb(24, 80), lb(88, 0))),
+            k(side(0, lb(30, 88), lb(90, 0), lb(30, 88), lb(88, 0), neck = 3)),
+        ),
+        stand("hinge", hip, core + S.THIGHS).of(
+            k(side(0, lb(2, 2), straight, lb(-2, -2), lb(-2, -2))),
+            k(side(72, lb(4, 4), lb(12, -6), lb(0, 0), lb(10, -6))),
+        ),
+        stand("good_morning", hip, core + S.THIGHS).of(
+            k(side(0, lb(150, -100), straight, lb(150, -100), lb(-2, -2))),
+            k(side(72, lb(78, -172), lb(12, -6), lb(78, -172), lb(10, -6))),
+        ),
+        stand("deadlift", hip, core + S.THIGHS, listOf(Prop.BARBELL)).of(
+            k(side(0, lb(2, 2), straight, lb(0, 0), lb(-2, -2))),
+            k(side(52, lb(2, 2), lb(66, -30), lb(0, 0), lb(64, -30))),
+        ),
+        stand("rdl", hip, core + S.THIGHS, listOf(Prop.BARBELL)).of(
+            k(side(0, lb(2, 2), straight, lb(0, 0), lb(-2, -2))),
+            k(side(76, lb(2, 2), lb(14, -6), lb(0, 0), lb(12, -6))),
+        ),
+        stand("rdl_db", hip, core + S.THIGHS, listOf(Prop.DUMBBELLS)).of(
+            k(side(0, lb(2, 2), straight, lb(0, 0), lb(-2, -2))),
+            k(side(76, lb(2, 2), lb(14, -6), lb(0, 0), lb(12, -6))),
+        ),
+        stand("kb_swing", hip, core + S.THIGHS, listOf(Prop.KETTLEBELL)).of(
+            k(side(62, lb(-26, -26), lb(30, -22))),
+            k(side(-4, lb(92, 92), lb(0, 0))),
+        ),
+        stand("row_barbell", elbow, S.ARMS + core, listOf(Prop.BARBELL)).of(
+            k(side(66, lb(0, 0), lb(24, -14))),
+            k(side(66, lb(-128, 4), lb(24, -14))),
+        ),
+        stand("row_db", elbow, S.ARMS + core, listOf(Prop.DUMBBELLS)).of(
+            k(side(66, lb(0, 0), lb(24, -14))),
+            k(side(66, lb(-128, 4), lb(24, -14))),
+        ),
+        stand("curl", elbow, S.ARMS, listOf(Prop.DUMBBELLS)).of(
+            k(side(0, lb(2, 4), straight, lb(0, 2), lb(-2, -2))),
+            k(side(0, lb(6, 150), straight, lb(4, 146), lb(-2, -2))),
+        ),
+        stand("triceps_ext", elbow, S.ARMS, listOf(Prop.DUMBBELL)).of(
+            k(side(0, lb(164, 168), straight, lb(164, 168), lb(-2, -2))),
+            k(side(0, lb(162, -12), straight, lb(162, -12), lb(-2, -2))),
+        ),
+        stand("overhead_triceps", elbow, setOf(S.L_UPPER_ARM, S.L_FOREARM)).of(
+            k(side(0, lb(164, 168), straight, lb(150, 150), lb(-2, -2)), pins = arrayOf(pin(P.R_WRIST, P.L_ELBOW, 0.0, 0.02))),
+            k(side(0, lb(166, -10), straight, lb(150, 150), lb(-2, -2)), pins = arrayOf(pin(P.R_WRIST, P.L_ELBOW, 0.0, 0.02))),
+        ),
+        stand("wrist_stretch", elbow, setOf(S.L_FOREARM)).of(
+            k(side(0, lb(86, 88), straight, lb(60, 90), lb(-2, -2)), pins = arrayOf(pin(P.R_WRIST, P.L_WRIST, 0.03, 0.03))),
+            k(side(0, lb(86, 88), straight, lb(60, 90), lb(-2, -2), neck = 3), pins = arrayOf(pin(P.R_WRIST, P.L_WRIST, 0.035, 0.05))),
+        ),
+        stand("doorway", shoulder, setOf(S.L_UPPER_ARM), listOf(Prop.DOOR_FRAME)).of(
+            k(side(0, lb(-88, 178), lb(4, 0), lb(2, 4), lb(-6, -8))),
+            k(side(8, lb(-92, 172), lb(22, 0), lb(2, 4), lb(-16, -22))),
+        ),
+        stand("quad_stretch", kneeR, setOf(S.R_THIGH, S.R_SHIN), listOf(Prop.WALL_FRONT)).of(
+            k(side(0, lb(78, 84), straight, lb(-30, -20), lb(-20, -150)), pins = arrayOf(pin(P.R_WRIST, P.R_ANKLE))),
+            k(side(0, lb(78, 84), straight, lb(-30, -20), lb(-25, -165)), pins = arrayOf(pin(P.R_WRIST, P.R_ANKLE))),
+        ),
+        stand("leg_swings", hip, nearLeg, anchor = P.R_ANKLE).of(
+            k(side(0, lb(84, 86), lb(62, 56), lb(-20, -10), straight)),
+            k(side(4, lb(84, 86), lb(-34, -38), lb(-20, -10), straight)),
+        ),
+        stand("calf_stretch", knee, setOf(S.R_SHIN), listOf(Prop.WALL_FRONT)).of(
+            k(side(22, lb(70, 76), lb(24, -12), lb(70, 76), lb(-24, -24))),
+            k(side(26, lb(66, 72), lb(30, -18), lb(66, 72), lb(-26, -26))),
+        ),
+        stand("knee_to_wall", knee, nearLeg, listOf(Prop.WALL_FRONT)).of(
+            k(side(8, lb(80, 86), lb(28, -12), lb(80, 86), lb(-22, -24))),
+            k(side(10, lb(74, 82), lb(56, -34), lb(74, 82), lb(-22, -24))),
+        ),
+        // ---------- Standing yoga, side view ----------
+        stand("chair", knee, S.THIGHS + S.ARMS).of(
+            k(side(0, armsUp, straight, armsUp, lb(-2, -2))),
+            k(side(35, lb(132, 136), lb(50, -15), lb(132, 136), lb(50, -15))),
+        ),
+        stand("warrior_1", knee, S.THIGHS + S.ARMS).of(
+            k(side(0, lb(8, 14), lb(62, -8), lb(4, 10), lb(-30, -34)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.55, 0.0))),
+            k(side(-4, armsUp, lb(76, -8), armsUp, lb(-40, -40)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.55, 0.0))),
+        ),
+        stand("high_lunge", knee, S.THIGHS + S.ARMS).of(
+            k(splitBottom(lb(60, 40), lb(60, 40), torso = 20), pins = arrayOf(rearFoot)),
+            k(splitBottom(armsUp, armsUp, torso = 0), pins = arrayOf(rearFoot)),
+        ),
+        stand("warrior_3", hip, core + S.LEGS).of(
+            k(side(0, armsUp, straight, armsUp, lb(-12, -12))),
+            k(side(90, lb(90, 90), straight, lb(90, 90), lb(-90, -90))),
+        ),
+        stand("warrior_3_chair", hip, core + S.LEGS, listOf(Prop.CHAIR_HANDS)).of(
+            k(side(70, lb(46, 46), straight, lb(46, 46), lb(-70, -70))),
+            k(side(88, lb(40, 40), straight, lb(40, 40), lb(-88, -88))),
+        ),
+        stand("dancer", hipR, setOf(S.R_THIGH, S.R_SHIN) + core).of(
+            k(side(10, lb(150, 156), straight, lb(-40, -40), lb(-30, -170)), pins = arrayOf(pin(P.R_WRIST, P.R_ANKLE))),
+            k(side(30, lb(130, 134), straight, lb(-60, -60), lb(-100, 165)), pins = arrayOf(pin(P.R_WRIST, P.R_ANKLE))),
+        ),
+        stand("eagle", knee, S.THIGHS + S.ARMS).of(
+            k(side(14, lb(92, 178), lb(50, -24), lb(86, 176), lb(76, 6))),
+            k(side(20, lb(92, 178), lb(58, -28), lb(86, 176), lb(84, 10), neck = 3)),
+        ),
+        stand("forward_fold", hip, S.THIGHS + core).of(
+            k(side(0, armsUp, straight, armsUp, lb(-2, -2))),
+            k(side(150, lb(30, 30), lb(4, -2), lb(30, 30), lb(4, -2)), pins = hands(P.L_ANKLE, 0.09, -0.03)),
+        ),
+        stand("halfway_lift", hip, S.THIGHS + core).of(
+            k(side(150, lb(30, 30), lb(4, -2)), pins = hands(P.L_ANKLE, 0.09, -0.03)),
+            k(side(92, lb(10, 10), lb(8, -4)), pins = hands(P.L_KNEE, 0.03, 0.09)),
+        ),
+        stand("wide_fold", hip, S.THIGHS + core).of(
+            k(side(0, lb(20, 20), lb(16, 16), lb(20, 20), lb(-16, -16))),
+            k(side(140, lb(20, 20), lb(18, 18), lb(20, 20), lb(-14, -14)), pins = hands(P.L_ANKLE, -0.12, -0.02)),
+        ),
+        stand("pyramid", hip, S.THIGHS + core).of(
+            k(side(0, lb(-40, 130), lb(22, 22), lb(-40, 130), lb(-24, -24))),
+            k(side(138, lb(20, 20), lb(24, 24), lb(20, 20), lb(-24, -24)), pins = hands(P.L_ANKLE, -0.06, -0.02)),
+        ),
+        stand("garland", knee, S.THIGHS).of(
+            k(side(18, lb(50, 160), lb(118, -42)), pins = hands(P.NECK, 0.14, 0.14)),
+            k(side(14, lb(50, 160), lb(118, -42), neck = 4), pins = hands(P.NECK, 0.14, 0.13)),
+        ),
+        stand("wgs", hipR, setOf(S.R_THIGH) + core, anchor = P.L_ANKLE).of(
+            k(side(62, lb(10, 10), lb(84, -14), lb(10, 10), lb(-12, -95)),
+                pins = arrayOf(rearFoot, pin(P.L_WRIST, P.L_ANKLE, -0.09, 0.0), pin(P.R_WRIST, P.L_ANKLE, -0.09, 0.0))),
+            k(side(62, lb(10, 10), lb(84, -14), lb(-170, -170), lb(-12, -95)),
+                pins = arrayOf(rearFoot, pin(P.L_WRIST, P.L_ANKLE, -0.09, 0.0))),
+        ),
+        // ---------- Standing, front view ----------
+        frontStand("mountain", hip, core).of(
+            k(frontSym(lb(8, 10), lb(-1, -1))),
+            k(frontSym(lb(16, 22), lb(-1, -1))),
+        ),
+        frontStand("jump_jack", shoulder, S.ARMS + S.LEGS).of(
+            k(frontSym(lb(8, 10), lb(2, 2))),
+            k(frontSym(lb(150, 160), lb(18, 18), lift = 0.03)),
+        ),
+        frontStand("step_jack", shoulder, S.ARMS + S.LEGS).of(
+            k(frontSym(lb(8, 10), lb(2, 2))),
+            k(front(lb(150, 160), lb(-150, -160), lb(2, 2), lb(-24, -24))),
+        ),
+        frontStand("lateral_shuffle", knee, S.THIGHS).of(
+            k(frontSym(lb(24, 70), lb(36, 6))),
+            k(front(lb(24, 70), lb(-24, -70), lb(18, 4), lb(-42, -8), torso = -6, lift = 0.02)),
+        ),
+        frontStand("skater", kneeR, S.LEGS).of(
+            k(front(lb(-40, -60), lb(-60, -70), lb(10, 22), lb(-24, 2), torso = -10)),
+            k(front(lb(60, 70), lb(40, 60), lb(24, -2), lb(-10, -22), torso = 10, lift = 0.02)),
+        ),
+        frontStand("hip_circles", hip, core).of(
+            k(front(lb(38, -48), lb(-38, 48), lb(8, 8), lb(-8, -8), torso = 7)),
+            k(front(lb(38, -48), lb(-38, 48), lb(8, 8), lb(-8, -8), torso = -7)),
+        ),
+        frontStand("shoulder_rolls", shoulder, setOf(S.SHOULDERS)).of(
+            k(frontSym(lb(6, 8), lb(-1, -1))),
+            k(frontSym(lb(12, 14), lb(-1, -1), neck = 0)),
+        ),
+        frontStand("overhead_press", elbow, S.ARMS, listOf(Prop.BARBELL)).of(
+            k(frontSym(lb(38, 176), lb(4, 4))),
+            k(frontSym(lb(168, 172), lb(4, 4))),
+        ),
+        frontStand("overhead_press_db", elbow, S.ARMS, listOf(Prop.DUMBBELLS)).of(
+            k(frontSym(lb(70, 178), lb(4, 4))),
+            k(frontSym(lb(166, 172), lb(4, 4))),
+        ),
+        frontStand("lateral_raise", shoulder, setOf(S.L_UPPER_ARM, S.R_UPPER_ARM), listOf(Prop.DUMBBELLS)).of(
+            k(frontSym(lb(10, 12), lb(3, 3))),
+            k(frontSym(lb(86, 90), lb(3, 3))),
+        ),
+        frontStand("band_pull_apart", shoulder, S.ARMS, listOf(Prop.BAND)).of(
+            k(frontSym(lb(60, -150), lb(3, 3))),
+            k(frontSym(lb(90, 92), lb(3, 3))),
+        ),
+        frontStand("wall_slides", shoulder, S.ARMS).of(
+            k(frontSym(lb(72, 158), lb(3, 3))),
+            k(frontSym(lb(150, 156), lb(3, 3))),
+        ),
+        frontStand("cross_body", shoulderR, setOf(S.L_UPPER_ARM)).of(
+            k(front(lb(-84, -88), lb(-20, 70), lb(3, 3), lb(-3, -3)), pins = arrayOf(pin(P.R_WRIST, P.L_ELBOW))),
+            k(front(lb(-88, -90), lb(-20, 70), lb(3, 3), lb(-3, -3), neck = -3), pins = arrayOf(pin(P.R_WRIST, P.L_ELBOW, 0.02, 0.0))),
+        ),
+        frontStand("neck_side", shoulder, setOf(S.NECK)).of(
+            k(front(lb(160, -100), lb(-6, -8), lb(3, 3), lb(-3, -3), neck = 8), pins = arrayOf(pin(P.L_WRIST, P.HEAD, -0.07, -0.02))),
+            k(front(lb(160, -100), lb(-6, -8), lb(3, 3), lb(-3, -3), neck = 26), pins = arrayOf(pin(P.L_WRIST, P.HEAD, -0.07, -0.02))),
+        ),
+        frontStand("side_bend", shoulderR, core).of(
+            k(frontSym(lb(168, 174), lb(3, 3))),
+            k(front(lb(150, 146), lb(158, 154), lb(3, 3), lb(-3, -3), torso = 24)),
+        ),
+        frontStand("tree", kneeR, S.LEGS).of(
+            k(front(lb(30, -150), lb(-30, 150), lb(-1, -1), lb(-60, 30)),
+                pins = arrayOf(pin(P.R_ANKLE, P.L_KNEE, -0.025, -0.07), pin(P.L_WRIST, P.NECK, 0.0, 0.13), pin(P.R_WRIST, P.NECK, 0.0, 0.13))),
+            k(front(lb(168, 174), lb(-168, -174), lb(-1, -1), lb(-60, 30)),
+                pins = arrayOf(pin(P.R_ANKLE, P.L_KNEE, -0.025, -0.07))),
+        ),
+        frontStand("warrior_2", kneeR, S.THIGHS + S.ARMS).of(
+            k(front(lb(20, 20), lb(-20, -20), lb(36, 36), lb(-34, -34))),
+            k(front(lb(90, 90), lb(-90, -90), lb(50, 50), lb(-72, 0))),
+        ),
+        frontStand("reverse_warrior", kneeR, S.THIGHS + core).of(
+            k(front(lb(90, 90), lb(-90, -90), lb(50, 50), lb(-72, 0))),
+            k(front(lb(30, 20), lb(-196, -200), lb(50, 50), lb(-72, 0), torso = 22)),
+        ),
+        frontStand("side_angle", kneeR, S.THIGHS + core).of(
+            k(front(lb(90, 90), lb(-90, -90), lb(50, 50), lb(-72, 0))),
+            k(front(lb(232, 232), lb(-20, 20), lb(52, 52), lb(-74, -2), torso = -55),
+                pins = arrayOf(pin(P.R_WRIST, P.R_KNEE, 0.02, -0.035))),
+        ),
+        frontStand("triangle", hipR, core + S.LEGS).of(
+            k(front(lb(90, 90), lb(-90, -90), lb(34, 34), lb(-34, -34))),
+            k(front(lb(155, 155), lb(-25, -25), lb(34, 34), lb(-34, -34), torso = -65)),
+        ),
+        frontStand("goddess", knee, S.THIGHS).of(
+            k(frontSym(lb(12, 14), lb(30, 30))),
+            k(frontSym(lb(92, 178), lb(70, -5))),
+        ),
+        frontStand("half_moon", hipR, core + S.LEGS).of(
+            k(front(lb(160, 166), lb(-160, -166), lb(3, 3), lb(-3, -3))),
+            k(front(lb(180, 180), lb(0, 0), lb(90, 90), lb(0, 0), torso = -90)),
+        ),
+        frontStand("pull_up", elbow, S.ARMS + core, listOf(Prop.PULLUP_BAR)).of(
+            k(frontSym(lb(158, 160), lb(-2, -2), lift = 0.03)),
+            k(frontSym(lb(98, 186), lb(-2, -2), lift = 0.16)),
+        ),
+        // ---------- Floor, side view ----------
+        floor("push_up", elbow, S.ARMS, anchor = P.L_ANKLE).of(
+            k(plankHigh, P.L_WRIST to P.L_ANKLE),
+            k(side(80, lb(-128, 24), lb(-80, -80)), pins = hands(P.L_ANKLE, 0.66, 0.0)),
+        ),
+        floor("push_up_knees", elbow, S.ARMS, anchor = P.L_KNEE).of(
+            k(side(51, lb(0, 0), lb(-51, -130)), P.L_WRIST to P.L_KNEE),
+            k(side(74, lb(-128, 24), lb(-74, -140)), pins = hands(P.L_KNEE, 0.44, 0.0)),
+        ),
+        floor("push_up_incline", elbow, S.ARMS, listOf(Prop.BENCH_HANDS), anchor = P.L_ANKLE).of(
+            k(side(40, lb(10, 10), lb(-40, -40)), pins = hands(P.L_ANKLE, 0.52, -0.28)),
+            k(side(57, lb(-128, 24), lb(-57, -57)), pins = hands(P.L_ANKLE, 0.52, -0.28)),
+        ),
+        floor("plank_high", hip, core + S.THIGHS, anchor = P.L_ANKLE).of(
+            k(plankHigh, P.L_WRIST to P.L_ANKLE),
+            k(plankHigh.copy(neck = 6.0), P.L_WRIST to P.L_ANKLE),
+        ),
+        floor("chaturanga", elbow, S.ARMS + core, anchor = P.L_ANKLE).of(
+            k(plankHigh, P.L_WRIST to P.L_ANKLE),
+            k(side(84, lb(-150, 10), lb(-84, -84)), pins = hands(P.L_ANKLE, 0.6, 0.0)),
+        ),
+        floor("plank", hip, core + S.THIGHS, anchor = P.L_ANKLE).of(
+            k(side(76.8, lb(0, 90), lb(-76.8, -76.8)), P.L_ELBOW to P.L_ANKLE),
+            k(side(76.8, lb(0, 90), lb(-76.8, -76.8), neck = 6), P.L_ELBOW to P.L_ANKLE),
+        ),
+        floor("mountain_climber", hip, S.LEGS + core, anchor = P.L_WRIST).of(
+            k(side(64.6, lb(0, 0), lb(40, -50), lb(0, 0), lb(-64.6, -64.6)), P.L_WRIST to P.R_ANKLE),
+            k(side(64.6, lb(0, 0), lb(-64.6, -64.6), lb(0, 0), lb(40, -50)), P.L_WRIST to P.L_ANKLE),
+        ),
+        floor("burpee", hip, S.LEGS + S.ARMS).of(
+            k(upright),
+            k(side(55, lb(10, 10), lb(120, -40)), pins = hands(P.L_ANKLE, 0.18, 0.0)),
+            k(plankHigh, P.L_WRIST to P.L_ANKLE),
+            k(side(0, lb(162, 168), lb(0, -6), lb(158, 164), lb(-4, -10), lift = 0.06)),
+        ),
+        floor("pike_push_up", elbow, S.ARMS + core, anchor = P.L_ANKLE).of(
+            k(side(138, lb(36, 36), lb(-36, -36)), P.L_WRIST to P.L_ANKLE),
+            k(side(158, lb(-30, 60), lb(-36, -36)), pins = hands(P.L_ANKLE, 0.56, 0.0)),
+        ),
+        floor("down_dog", hip, core + S.THIGHS, anchor = P.L_ANKLE).of(
+            k(plankHigh, P.L_WRIST to P.L_ANKLE),
+            k(side(140, lb(40, 40), lb(-36, -36)), P.L_WRIST to P.L_ANKLE),
+        ),
+        floor("dolphin", hip, core + S.THIGHS, anchor = P.L_ANKLE).of(
+            k(side(76.8, lb(0, 90), lb(-76.8, -76.8)), P.L_ELBOW to P.L_ANKLE),
+            k(side(140, lb(16, 92), lb(-36, -36)), P.L_WRIST to P.L_ANKLE),
+        ),
+        floor("cobra", hip, core, anchor = P.L_ANKLE).of(
+            k(side(84, lb(-140, 20), lb(-90, -90)), pins = hands(P.L_ANKLE, 0.6, 0.0)),
+            k(side(56, lb(-60, 10), lb(-88, -88), neck = -12), pins = hands(P.L_ANKLE, 0.62, 0.0)),
+        ),
+        floor("upward_dog", hip, core, anchor = P.L_ANKLE).of(
+            k(side(84, lb(-140, 20), lb(-90, -90)), pins = hands(P.L_ANKLE, 0.66, 0.0)),
+            k(side(34, lb(0, 0), lb(-82, -82), neck = -14), pins = hands(P.L_ANKLE, 0.7, 0.0)),
+        ),
+        floor("sphinx", hip, core, anchor = P.L_ANKLE).of(
+            k(side(84, lb(10, 94), lb(-90, -90)), P.L_ELBOW to P.L_ANKLE),
+            k(side(68, lb(0, 90), lb(-90, -90), neck = -6), P.L_ELBOW to P.L_ANKLE),
+        ),
+        floor("locust", hip, core + S.THIGHS, anchor = P.L_HIP).of(
+            k(side(90, lb(-90, -90), lb(-90, -90))),
+            k(side(76, lb(-104, -106), lb(-102, -102), neck = -6)),
+        ),
+        floor("superman", hip, core + S.THIGHS, anchor = P.L_HIP).of(
+            k(side(90, lb(90, 90), lb(-90, -90))),
+            k(side(78, lb(104, 106), lb(-102, -102), neck = -6)),
+        ),
+        floor("bow", hipR, core + S.THIGHS, anchor = P.L_HIP).of(
+            k(side(80, lb(-100, -100), lb(-100, 115)), pins = hands(P.L_ANKLE)),
+            k(side(60, lb(-120, -120), lb(-120, 120), neck = -8), pins = hands(P.L_ANKLE)),
+        ),
+        floor("cat_cow", hip, core, anchor = P.L_KNEE).of(
+            k(quadruped.copy(neck = -26.0), P.L_WRIST to P.L_KNEE),
+            k(quadruped.copy(neck = 34.0), P.L_WRIST to P.L_KNEE, tilt = 4),
+        ),
+        floor("thread_needle", shoulder, core + setOf(S.L_UPPER_ARM), anchor = P.L_KNEE).of(
+            k(quadruped, P.R_WRIST to P.L_KNEE),
+            k(side(108, lb(-70, -70), lb(18, -90), lb(30, 30), lb(18, -90), neck = 10), pins = arrayOf(pin(P.R_WRIST, P.L_KNEE, 0.42, 0.0))),
+        ),
+        floor("bird_dog", hip, core + nearLeg + setOf(S.R_UPPER_ARM, S.R_FOREARM), anchor = P.R_KNEE).of(
             k(quadruped, P.L_WRIST to P.L_KNEE),
-            k(quadruped.copy(rShoulder = 180.0, lHip = 0.0, lKnee = 0.0), P.L_WRIST to P.R_KNEE)),
-        a("child", SIDE, hip, core, false,
-            k(sym(shoulder = 10.0, hip = 90.0, knee = 175.0), P.L_KNEE to P.L_ANKLE),
-            k(sym(torso = 80.0, shoulder = 180.0, hip = 150.0, knee = 160.0), P.L_KNEE to P.L_ANKLE)),
-        a("kneeling_lunge", SIDE, KeyAngle(GlyphJoint.HIP, Side.RIGHT), setOf(S.R_THIGH), false,
-            k(GlyphPose(lShoulder = 8.0, rShoulder = 8.0, lHip = 90.0, lKnee = 90.0, rHip = -20.0, rKnee = 70.0)),
-            k(GlyphPose(lShoulder = 175.0, rShoulder = 175.0, lHip = 100.0, lKnee = 105.0, rHip = -35.0, rKnee = 55.0))),
-        a("pigeon", SIDE, KeyAngle(GlyphJoint.HIP, Side.RIGHT), S.THIGHS, false,
-            k(GlyphPose(lShoulder = 10.0, rShoulder = 10.0, lHip = 80.0, lKnee = 150.0, rHip = -80.0)),
-            k(GlyphPose(torso = 75.0, lShoulder = 170.0, rShoulder = 170.0, lHip = 155.0, lKnee = 150.0, rHip = -5.0))),
-        // Floor, lying or seated
-        a("cobra", SIDE, hip, core, false,
-            k(sym(torso = 90.0, shoulder = -60.0, elbow = 150.0), P.L_HIP to P.L_ANKLE),
-            k(sym(torso = 40.0, shoulder = 30.0, elbow = 80.0, hip = -50.0), P.L_KNEE to P.L_ANKLE)),
-        a("prone", SIDE, hip, core + S.THIGHS, false,
-            k(sym(torso = 90.0, shoulder = 180.0), P.L_WRIST to P.L_ANKLE),
-            k(sym(torso = 80.0, shoulder = 175.0, hip = -15.0))),
-        a("bridge", SIDE, hip, core + S.THIGHS, false,
-            k(supineKnees),
-            k(sym(torso = -90.0, shoulder = -25.0, hip = 10.0, knee = 95.0), P.L_SHOULDER to P.L_ANKLE)),
-        a("crunch", SIDE, hip, core, false,
-            k(supineKnees.copy(lShoulder = 10.0, rShoulder = 10.0)),
-            k(sym(torso = -60.0, shoulder = 30.0, hip = 80.0, knee = 100.0))),
-        a("dead_bug", SIDE, KeyAngle(GlyphJoint.HIP, Side.RIGHT), core, false,
-            k(sym(torso = -90.0, shoulder = 90.0, hip = 90.0, knee = 90.0)),
-            k(sym(torso = -90.0, shoulder = 90.0, hip = 90.0, knee = 90.0).copy(lShoulder = 170.0, rHip = 15.0, rKnee = 5.0))),
-        a("lying_stretch", SIDE, hip, setOf(S.L_THIGH, S.L_SHIN), false,
-            k(sym(torso = -90.0)),
-            k(sym(torso = -90.0).copy(lShoulder = 60.0, rShoulder = 60.0, lHip = 80.0))),
-        a("supine_twist", SIDE, hip, core, false,
-            k(supineKnees.copy(lShoulder = 90.0, rShoulder = 90.0)),
-            k(sym(torso = -90.0, shoulder = 90.0, hip = 85.0, knee = 90.0))),
-        a("bench_press", SIDE, elbow, S.ARMS, false,
-            k(sym(torso = -90.0, shoulder = 90.0, knee = 90.0)),
-            k(sym(torso = -90.0, shoulder = -60.0, elbow = 150.0, knee = 90.0))),
-        a("leg_raise", SIDE, hip, core + S.THIGHS, false,
-            k(sym(shoulder = 180.0, lift = 0.05)),
-            k(sym(shoulder = 180.0, hip = 95.0, knee = 90.0, lift = 0.24))),
-        a("boat", SIDE, hip, core + S.THIGHS, false,
-            k(sym(torso = -10.0, shoulder = 80.0, hip = 115.0, knee = 125.0)),
-            k(sym(torso = -35.0, shoulder = 55.0, hip = 95.0, knee = 10.0))),
-        a("seated", SIDE, hip, core, false,
-            k(sym(shoulder = 40.0, elbow = 40.0, hip = 90.0, knee = 165.0)),
-            k(sym(shoulder = 40.0, elbow = 40.0, hip = 90.0, knee = 165.0, neck = 5.0))),
-        a("seated_fold", SIDE, hip, core + S.THIGHS, false,
-            k(sym(shoulder = 10.0, hip = 90.0)),
-            k(sym(torso = 60.0, shoulder = 150.0, hip = 150.0))),
+            k(side(90, lb(0, 0), lb(-90, -90), lb(90, 90), lb(0, -90)), P.L_WRIST to P.R_KNEE),
+        ),
+        floor("child", hip, core, anchor = P.L_KNEE).of(
+            k(side(0, lb(4, 4), lb(80, -90)), P.L_KNEE to P.L_ANKLE),
+            k(side(96, lb(92, 92), lb(80, -90)), P.L_KNEE to P.L_ANKLE),
+        ),
+        floor("puppy", shoulder, core, anchor = P.L_KNEE).of(
+            k(quadruped, P.L_WRIST to P.L_KNEE),
+            k(side(118, lb(100, 100), lb(4, -90)), pins = hands(P.L_KNEE, 0.5, 0.0)),
+        ),
+        floor("frog", hip, S.THIGHS, anchor = P.L_KNEE).of(
+            k(side(90, lb(0, 90), lb(0, -90)), P.L_ELBOW to P.L_KNEE),
+            k(side(78, lb(10, 92), lb(-24, -90)), P.L_ELBOW to P.L_KNEE),
+        ),
+        floor("knees_chest_chin", elbow, core, anchor = P.L_KNEE).of(
+            k(quadruped, P.L_WRIST to P.L_KNEE),
+            k(side(124, lb(-170, 10), lb(-10, -90)), pins = hands(P.L_KNEE, 0.4, 0.0)),
+        ),
+        floor("low_lunge", hipR, setOf(S.R_THIGH), anchor = P.L_ANKLE).of(
+            k(side(0, lb(56, 10), lb(90, -10), lb(56, 10), lb(-19.4, -90))),
+            k(side(-6, armsUp, lb(90, -10), armsUp, lb(-26, -90)), P.R_KNEE to P.L_ANKLE),
+        ),
+        floor("kneeling_lunge", hipR, setOf(S.R_THIGH), anchor = P.L_ANKLE).of(
+            k(side(0, lb(-35, 62), lb(90, -10), lb(-35, 62), lb(-19.4, -90))),
+            k(side(-4, lb(-35, 62), lb(96, -16), lb(-35, 62), lb(-28, -90)), P.R_KNEE to P.L_ANKLE),
+        ),
+        floor("camel", hip, core, anchor = P.L_KNEE).of(
+            k(side(0, lb(-30, 70), lb(0, -90)), P.L_KNEE to P.L_ANKLE, 0, hands(P.L_HIP, -0.06, 0.02)),
+            k(side(-42, lb(-150, -150), lb(16, -90), neck = -30), P.L_KNEE to P.L_ANKLE, 0, hands(P.L_ANKLE, 0.0, -0.03)),
+        ),
+        floor("pigeon", hipR, S.THIGHS, anchor = P.L_KNEE).of(
+            k(side(0, lb(0, 0), lb(76, -100), lb(0, 0), lb(-86, -88)), pins = hands(P.L_KNEE, -0.12, 0.0)),
+            k(side(100, lb(100, 100), lb(76, -100), lb(100, 100), lb(-86, -88)), pins = hands(P.L_KNEE, 0.4, 0.0)),
+        ),
+        // Seated
+        floor("staff", hip, core, anchor = P.L_HIP).of(
+            k(side(0, lb(0, 0), lb(90, 90)), pins = hands(P.L_HIP, -0.05, 0.03)),
+            k(side(0, lb(0, 0), lb(90, 90), neck = 4), pins = hands(P.L_HIP, -0.05, 0.03)),
+        ),
+        floor("seated_fold", hip, core + S.THIGHS, anchor = P.L_HIP).of(
+            k(side(0, lb(170, 172), lb(90, 90))),
+            k(side(64, lb(92, 92), lb(90, 90), neck = 8), pins = hands(P.L_ANKLE, -0.02, -0.03)),
+        ),
+        floor("head_to_knee", hip, core + nearLeg, anchor = P.L_HIP).of(
+            k(side(0, lb(170, 172), lb(90, 90), farLeg = lb(70, -110))),
+            k(side(62, lb(92, 92), lb(90, 90), farLeg = lb(70, -110), neck = 8), pins = hands(P.L_ANKLE, -0.02, -0.03)),
+        ),
+        floor("seated_twist", hip, core, anchor = P.L_HIP).of(
+            k(side(0, lb(30, 30), lb(140, -8), lb(-20, -20), lb(90, 90)),
+                pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.02, 0.06), pin(P.R_WRIST, P.L_HIP, -0.16, 0.0))),
+            k(side(0, lb(30, 30), lb(140, -8), lb(-20, -20), lb(90, 90), neck = -10),
+                pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.02, 0.06), pin(P.R_WRIST, P.L_HIP, -0.18, 0.0))),
+        ),
+        floor("boat", hip, core + S.THIGHS, anchor = P.L_HIP).of(
+            k(side(-28, lb(92, 92), lb(132, 90))),
+            k(side(-34, lb(92, 92), lb(128, 128))),
+        ),
+        floor("hip_90_90", hip, S.THIGHS, anchor = P.L_HIP).of(
+            k(side(0, lb(20, 20), lb(84, -6), lb(-20, -20), lb(-84, 6)),
+                pins = arrayOf(pin(P.L_WRIST, P.L_HIP, 0.04, 0.03), pin(P.R_WRIST, P.L_HIP, -0.1, 0.03))),
+            k(side(30, lb(60, 60), lb(84, -6), lb(-20, -20), lb(-84, 6)),
+                pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.0, 0.03), pin(P.R_WRIST, P.L_HIP, -0.1, 0.03))),
+        ),
+        // Seated on a chair
+        floor("chair_seated", hip, core, listOf(Prop.CHAIR), anchor = P.L_ANKLE).of(
+            k(side(0, lb(14, 70), lb(88, 0)), pins = hands(P.L_KNEE, -0.04, -0.02)),
+            k(side(0, lb(14, 70), lb(88, 0), neck = -16), pins = hands(P.L_KNEE, -0.04, -0.02)),
+        ),
+        floor("chair_ext", hip, core, listOf(Prop.CHAIR), anchor = P.L_ANKLE).of(
+            k(side(0, lb(150, -100), lb(88, 0)), pins = hands(P.HEAD, -0.07, 0.0)),
+            k(side(-18, lb(150, -100), lb(88, 0), neck = -10), pins = hands(P.HEAD, -0.07, 0.0)),
+        ),
+        floor("chair_twist", hip, core, listOf(Prop.CHAIR), anchor = P.L_ANKLE).of(
+            k(side(0, lb(30, 80), lb(88, 0)), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.0, -0.03), pin(P.R_WRIST, P.L_KNEE, -0.04, -0.02))),
+            k(side(0, lb(30, 80), lb(88, 0), neck = 10), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.02, -0.02), pin(P.R_WRIST, P.L_HIP, -0.12, -0.12))),
+        ),
+        // Lying on the back
+        floor("savasana", hip, core, anchor = P.L_HIP).of(
+            k(side(-90, lb(76, 76), lb(84, 84))),
+            k(side(-90, lb(76, 76), lb(84, 84), neck = 2)),
+        ),
+        floor("bridge", hip, core + S.THIGHS, anchor = P.L_ANKLE).of(
+            k(supineKnees, P.L_SHOULDER to P.L_ANKLE),
+            k(side(-114, lb(88, 88), lb(112, -6)), P.L_SHOULDER to P.L_ANKLE),
+        ),
+        floor("bridge_single", hip, core + setOf(S.R_THIGH), anchor = P.R_ANKLE).of(
+            k(side(-90, lb(88, 88), lb(140, 140), lb(88, 88), lb(140, -8)), P.L_SHOULDER to P.R_ANKLE),
+            k(side(-114, lb(88, 88), lb(112, 112), lb(88, 88), lb(112, -6)), P.L_SHOULDER to P.R_ANKLE),
+        ),
+        floor("pelvic_tilt", hip, core, anchor = P.L_ANKLE).of(
+            k(supineKnees, P.L_SHOULDER to P.L_ANKLE),
+            k(side(-97, lb(88, 88), lb(134, -8)), P.L_SHOULDER to P.L_ANKLE),
+        ),
+        floor("hip_thrust", hip, core + S.THIGHS, listOf(Prop.BENCH_SHOULDERS, Prop.BARBELL_HIPS), anchor = P.L_SHOULDER).of(
+            k(side(-58, lb(60, 100), lb(114, -14)), pins = hands(P.L_HIP, 0.02, -0.07)),
+            k(side(-90, lb(60, 100), lb(90, 0)), pins = hands(P.L_HIP, 0.02, -0.07)),
+        ),
+        floor("bicycle_crunch", hip, core + S.THIGHS, anchor = P.L_HIP).of(
+            k(side(-64, lb(150, -100), lb(146, 74), lb(150, -100), lb(100, 100)), pins = hands(P.HEAD, -0.07, 0.0)),
+            k(side(-64, lb(150, -100), lb(100, 100), lb(150, -100), lb(146, 74)), pins = hands(P.HEAD, -0.07, 0.0)),
+        ),
+        floor("hollow", hip, core + S.THIGHS, anchor = P.L_HIP).of(
+            k(side(-80, lb(-112, -112), lb(98, 98))),
+            k(side(-72, lb(-104, -104), lb(106, 106))),
+        ),
+        floor("dead_bug", hipR, core + setOf(S.R_THIGH, S.R_SHIN, S.L_UPPER_ARM, S.L_FOREARM), anchor = P.L_HIP).of(
+            k(side(-90, lb(180, 180), lb(180, 90))),
+            k(side(-90, lb(-100, -100), lb(180, 90), lb(180, 180), lb(100, 100))),
+        ),
+        floor("bench_press", elbow, S.ARMS, listOf(Prop.BENCH, Prop.BARBELL), anchor = P.L_ANKLE).of(
+            k(side(-90, lb(180, 180), lb(78, 0))),
+            k(side(-90, lb(0, 0), lb(78, 0)), pins = hands(P.L_SHOULDER, 0.06, -0.075)),
+        ),
+        floor("bench_press_db", elbow, S.ARMS, listOf(Prop.BENCH, Prop.DUMBBELLS), anchor = P.L_ANKLE).of(
+            k(side(-90, lb(180, 180), lb(78, 0))),
+            k(side(-90, lb(0, 0), lb(78, 0)), pins = hands(P.L_SHOULDER, 0.04, -0.06)),
+        ),
+        floor("incline_press_db", elbow, S.ARMS, listOf(Prop.BENCH_INCLINE, Prop.DUMBBELLS), anchor = P.L_ANKLE).of(
+            k(side(-40, lb(172, 174), lb(86, 0))),
+            k(side(-40, lb(10, 10), lb(86, 0)), pins = hands(P.L_SHOULDER, 0.07, -0.07)),
+        ),
+        floor("lat_pulldown", elbow, S.ARMS, listOf(Prop.SEAT, Prop.CABLE_BAR), anchor = P.L_ANKLE).of(
+            k(side(-6, lb(166, 170), lb(88, 0))),
+            k(side(-12, lb(-6, 168), lb(88, 0))),
+        ),
+        floor("cable_row", elbow, S.ARMS, listOf(Prop.SEAT, Prop.CABLE_BAR), anchor = P.L_ANKLE).of(
+            k(side(10, lb(86, 88), lb(84, 40))),
+            k(side(-6, lb(-70, 90), lb(84, 40))),
+        ),
+        floor("bench_dip", elbow, S.ARMS, listOf(Prop.BENCH_HANDS), anchor = P.L_ANKLE).of(
+            k(side(-6, lb(-14, -14), lb(84, 0)), pins = hands(P.L_ANKLE, -0.3, -0.26)),
+            k(side(-6, lb(-120, -10), lb(72, -10)), pins = hands(P.L_ANKLE, -0.3, -0.26)),
+        ),
+        floor("inverted_row", elbow, S.ARMS, listOf(Prop.PULLUP_BAR), anchor = P.L_ANKLE).of(
+            k(side(-66, lb(180, 180), lb(66, 66))),
+            k(side(-46, lb(150, 60), lb(46, 46)), pins = hands(P.L_ANKLE, -0.68, -0.623)),
+        ),
+        floor("hanging_knee_raise", hip, core + S.THIGHS, listOf(Prop.PULLUP_BAR), anchor = P.L_WRIST).of(
+            k(side(0, lb(168, 168), lb(0, 0), lb(168, 168), lb(-2, -2), lift = 0.02)),
+            k(side(-6, lb(168, 168), lb(96, -2), lb(168, 168), lb(92, -6), lift = 0.29)),
+        ),
+        floor("happy_baby", hip, S.THIGHS, anchor = P.L_HIP).of(
+            k(side(-90, lb(140, 140), lb(-105, 180)), pins = hands(P.L_ANKLE)),
+            k(side(-90, lb(140, 140), lb(-110, 176), neck = 3), pins = hands(P.L_ANKLE)),
+        ),
+        floor("knees_to_chest", hip, S.THIGHS, anchor = P.L_HIP).of(
+            k(side(-90, lb(140, 140), lb(170, 100)), pins = hands(P.L_KNEE, 0.03, 0.05)),
+            k(side(-90, lb(140, 140), lb(-160, 110)), pins = hands(P.L_KNEE, 0.03, 0.05)),
+        ),
+        floor("lying_strap", hip, nearLeg, listOf(Prop.STRAP), anchor = P.L_HIP).of(
+            k(side(-90, lb(150, 160), lb(150, 150), lb(88, 88), lb(86, 86))),
+            k(side(-90, lb(160, 170), lb(184, 184), lb(88, 88), lb(86, 86))),
+        ),
+        floor("figure_four", hip, S.THIGHS, anchor = P.L_HIP).of(
+            k(side(-90, lb(150, 150), lb(130, 40), lb(150, 150), lb(150, 90)),
+                pins = arrayOf(pin(P.L_ANKLE, P.R_KNEE, 0.0, -0.03), pin(P.L_WRIST, P.R_KNEE, -0.05, 0.04), pin(P.R_WRIST, P.R_KNEE, -0.05, 0.04))),
+            k(side(-90, lb(150, 150), lb(130, 40), lb(150, 150), lb(166, 90)),
+                pins = arrayOf(pin(P.L_ANKLE, P.R_KNEE, 0.0, -0.03), pin(P.L_WRIST, P.R_KNEE, -0.05, 0.04), pin(P.R_WRIST, P.R_KNEE, -0.05, 0.04))),
+        ),
+        floor("supine_twist", hip, core, anchor = P.L_HIP).of(
+            k(side(-90, lb(180, 180), lb(150, 70), lb(-100, -100), lb(150, 70))),
+            k(side(-90, lb(180, 180), lb(110, 30), lb(-100, -100), lb(116, 40))),
+        ),
+        floor("open_book", shoulder, core + setOf(S.L_UPPER_ARM, S.L_FOREARM), anchor = P.L_HIP).of(
+            k(side(-90, lb(120, 120), lb(130, 40), lb(120, 120), lb(130, 40))),
+            k(side(-90, lb(-120, -120), lb(130, 40), lb(120, 120), lb(130, 40))),
+        ),
+        floor("legs_up_wall", hip, S.THIGHS, listOf(Prop.WALL_FRONT), anchor = P.L_HIP).of(
+            k(side(-90, lb(-96, -96), lb(180, 180))),
+            k(side(-90, lb(-96, -96), lb(180, 180), neck = 2)),
+        ),
+        floor("fish", hip, core, anchor = P.L_HIP).of(
+            k(side(-90, lb(80, 80), lb(85, 85))),
+            k(side(-66, lb(10, 92), lb(86, 86), neck = -50), P.L_ELBOW to P.L_ANKLE),
+        ),
+        // ---------- Floor, front view ----------
+        frontFloor("side_plank", hip, core).of(
+            k(front(lb(0, 90), lb(-120, 0), lb(-69, -69), lb(-69, -69), torso = 69), P.L_ELBOW to P.L_ANKLE),
+            k(front(lb(0, 90), lb(180, 180), lb(-69, -69), lb(-69, -69), torso = 69), P.L_ELBOW to P.L_ANKLE),
+        ),
+        frontFloor("side_plank_high", hip, core).of(
+            k(front(lb(0, 0), lb(-120, 0), lb(-66, -66), lb(-66, -66), torso = 66), P.L_WRIST to P.L_ANKLE),
+            k(front(lb(0, 0), lb(180, 180), lb(-66, -66), lb(-66, -66), torso = 66), P.L_WRIST to P.L_ANKLE),
+        ),
+        frontFloor("easy_pose", hip, core).of(
+            k(frontSym(lb(30, 30), lb(76, -100)), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.0, -0.03), pin(P.R_WRIST, P.R_KNEE, 0.0, -0.03))),
+            k(frontSym(lb(30, 30), lb(76, -100), neck = 4), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.0, -0.03), pin(P.R_WRIST, P.R_KNEE, 0.0, -0.03))),
+        ),
+        frontFloor("bound_angle", knee, S.THIGHS).of(
+            k(frontSym(lb(30, 30), lb(70, -80)),
+                pins = arrayOf(pin(P.L_ANKLE, P.L_HIP, -0.05, 0.075), pin(P.R_ANKLE, P.R_HIP, 0.05, 0.075), pin(P.L_WRIST, P.L_ANKLE, 0.0, -0.02), pin(P.R_WRIST, P.R_ANKLE, 0.0, -0.02))),
+            k(frontSym(lb(30, 30), lb(78, -80)),
+                pins = arrayOf(pin(P.L_ANKLE, P.L_HIP, -0.05, 0.075), pin(P.R_ANKLE, P.R_HIP, 0.05, 0.075), pin(P.L_WRIST, P.L_ANKLE, 0.0, -0.02), pin(P.R_WRIST, P.R_ANKLE, 0.0, -0.02))),
+        ),
     )
 
+    /**
+     * Figures that are not exercises: empty states and the welcome screen. Not validated against
+     * the content, and not returned by [byId].
+     */
+    val vignettes: List<GlyphArchetype> by lazy {
+        val fold = byId("forward_fold")!!.keyframes[1]
+        listOf(
+            B("shrug", FRONT, elbow, S.ARMS, true).of(
+                k(frontSym(lb(36, 118), lb(2, 2))),
+                k(frontSym(lb(32, 112), lb(2, 2), neck = 8)),
+            ),
+            B("stand_bottle", SIDE, elbow, setOf(S.L_UPPER_ARM, S.L_FOREARM), true, listOf(Prop.BOTTLE), P.L_ANKLE).of(
+                k(side(0, lb(4, 30), straight, lb(-4, 4), lb(-6, -6))),
+                k(side(-4, lb(36, 170), straight, lb(-4, 4), lb(-6, -6), neck = -16)),
+            ),
+            B("welcome", SIDE, knee, S.THIGHS, true, anchor = P.L_ANKLE).of(
+                k(squatBottom(lb(86, 92))),
+                fold,
+                k(splitBottom(lb(-8, 6), lb(8, 14)), pins = arrayOf(rearFoot)),
+            ),
+        )
+    }
+
     private val byIdMap = all.associateBy { it.id }
+    private val vignetteMap by lazy { vignettes.associateBy { it.id } }
 
     /** The archetype with this id, or null. */
     fun byId(id: String): GlyphArchetype? = byIdMap[id]
+
+    /** A vignette (empty state, welcome) by id: `shrug`, `stand_bottle`, `welcome`. */
+    fun vignette(id: String): GlyphArchetype? = vignetteMap[id]
 
     /** All ids. */
     val ids: Set<String> get() = byIdMap.keys
