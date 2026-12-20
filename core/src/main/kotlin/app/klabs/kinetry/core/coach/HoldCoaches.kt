@@ -5,6 +5,7 @@ import app.klabs.kinetry.core.content.CameraView
 import app.klabs.kinetry.core.content.JointTarget
 import app.klabs.kinetry.core.geom.Side
 import app.klabs.kinetry.core.pose.Angles
+import app.klabs.kinetry.core.pose.FrameTime
 import app.klabs.kinetry.core.pose.JointAngleExtractor
 import app.klabs.kinetry.core.pose.JointAngles
 import app.klabs.kinetry.core.pose.JointId
@@ -19,10 +20,13 @@ enum class PlankStyle { FOREARM, HIGH }
 
 /**
  * Plank hold, side view at floor level. In pose when the signed body line (shoulder–hip–ankle) is
- * 165–195°, the shoulder–ankle line is within 30° of horizontal, and the elbow is 70–110° (forearm)
- * or ≥ 150° (high plank). Only in-pose time counts ([HoldTimer]).
- * Faults: sag → "Lift your hips in line" (safety), pike → "Lower your hips in line",
- * shoulders not over elbows (forearm) → "Shoulders over elbows", bent arms (high) → "Straighten your arms".
+ * 165–195°, the shoulder–ankle line is within 30° of horizontal (also the "ready" gate), and the
+ * elbow is 70–110° (forearm) or ≥ 150° (high plank). The body line and the elbow are smoothed.
+ * Only in-pose time counts ([HoldTimer], 1 s grace).
+ * Faults: sag → "Lift your hips in line" (safety), pike → "Lower your hips in line"; forearm plank:
+ * shoulders more than 15% of upper-arm length ahead of the elbows, or elbow outside 70–110°, →
+ * "Shoulders over elbows", arms straight → "Lower onto your forearms"; high plank: bent arms →
+ * "Straighten your arms".
  */
 class PlankCoach(
     private val style: PlankStyle = PlankStyle.FOREARM,
@@ -32,63 +36,89 @@ class PlankCoach(
     override val kind = CameraKind.HOLD
     override val view = CameraView.SIDE
     override val keyLabel = "HIP"
+    override val requiredLandmarks: IntArray =
+        if (style == PlankStyle.HIGH) ExerciseCoach.ARMS else intArrayOf(PoseLandmark.LEFT_ELBOW)
     private val p = thresholds.plank
     private val extractor = JointAngleExtractor()
-    private val timer = HoldTimer(thresholds.hold.startDelayMs, thresholds.hold.graceMs)
-    private val filter = OneEuroFilter(thresholds.timing.filterMinCutoff, thresholds.timing.filterBeta)
-    private var lastMs: Long? = null
+    private val timer = HoldTimer(thresholds.hold.startDelayMs, thresholds.hold.graceMs, thresholds.timing.gapMs)
+    private val lineFilter = OneEuroFilter(thresholds.timing.filterMinCutoff, thresholds.timing.filterBeta)
+    private val elbowFilter = OneEuroFilter(thresholds.timing.filterMinCutoff, thresholds.timing.filterBeta)
+    private var lastMs = NONE
+    private var lastFrameMs = NONE
+    private var lastOut: CoachFrame? = null
+    private val faults = ArrayList<Cue>(3)
 
     override fun update(frame: PoseFrame): CoachFrame {
         val t = frame.timestampMs
+        lastOut?.let { if (FrameTime.isStale(t, lastFrameMs)) return it }
+        lastFrameMs = t
         val angles = extractor.extract(frame)
         val side = angles.side ?: Side.LEFT
         val i = PoseLandmark.of(side)
-        val faults = mutableListOf<Cue>()
+        faults.clear()
         var inPose = false
         var line: Double? = null
-        if (VisibilityGate.allUsable(frame, intArrayOf(i.shoulder, i.hip, i.ankle))) {
+        var tracking = false
+        var ready = false
+        val rawElbow = angles.of(side).elbow
+        if (VisibilityGate.allUsable(frame, i.shoulder, i.hip, i.ankle) && rawElbow != null) {
+            tracking = true
             val sh = frame.point(i.shoulder)
             val ankle = frame.point(i.ankle)
             val raw = Angles.bodyLine(sh, frame.point(i.hip), ankle).signed
-            lastMs?.let { if (t - it > thresholds.timing.gapMs) filter.reset() }
+            if (lastMs != NONE && (t - lastMs > thresholds.timing.gapMs || t < lastMs)) { lineFilter.reset(); elbowFilter.reset() }
             lastMs = t
-            line = filter.filter(raw, t)
-            val horizontal = Angles.segmentAngleFromHorizontal(sh, ankle) <= p.horizontalMax
-            val straight = line in p.lineMin..p.lineMax
-            val elbow = angles.of(side).elbow
-            val armsOk = when (style) {
-                PlankStyle.FOREARM -> elbow != null && elbow in p.forearmElbowMin..p.forearmElbowMax
-                PlankStyle.HIGH -> elbow != null && elbow >= p.highElbowMin
-            }
-            if (horizontal) {
-                if (line < p.lineMin) faults += CueKey.HIPS_SAG.cue
-                if (line > p.lineMax) faults += CueKey.HIPS_HIGH.cue
-                when (style) {
-                    PlankStyle.FOREARM -> if (elbow != null && (!armsOk || !stacked(frame, side))) faults += CueKey.STACK_SHOULDERS.cue
-                    PlankStyle.HIGH -> if (elbow != null && !armsOk) faults += CueKey.STRAIGHTEN_ARMS.cue
+            val l = lineFilter.filter(raw, t)
+            val elbow = elbowFilter.filter(rawElbow, t)
+            line = l.takeIf { it.isFinite() }
+            ready = Angles.segmentAngleFromHorizontal(sh, ankle) <= p.horizontalMax
+            if (ready && line != null && elbow.isFinite()) {
+                val straight = l in p.lineMin..p.lineMax
+                val armsOk = when (style) {
+                    PlankStyle.FOREARM -> elbow in p.forearmElbowMin..p.forearmElbowMax
+                    PlankStyle.HIGH -> elbow >= p.highElbowMin
                 }
+                if (l < p.lineMin) faults += CueKey.HIPS_SAG.cue
+                if (l > p.lineMax) faults += CueKey.HIPS_HIGH.cue
+                when (style) {
+                    PlankStyle.FOREARM -> when {
+                        elbow >= p.forearmStraightArm -> faults += CueKey.FOREARMS_DOWN.cue
+                        !armsOk || !stacked(frame, side) -> faults += CueKey.STACK_SHOULDERS.cue
+                    }
+                    PlankStyle.HIGH -> if (!armsOk) faults += CueKey.STRAIGHTEN_ARMS.cue
+                }
+                inPose = straight && armsOk
             }
-            inPose = horizontal && straight && armsOk
         }
         val phase = timer.update(t, inPose)
         return CoachFrame(
             timestampMs = t, reps = 0, noReps = 0, holdMs = timer.heldMs, repPhase = null, holdPhase = phase,
-            keyAngle = line, side = angles.side, faults = faults, oneShots = emptyList(), event = null,
-        )
+            keyAngle = line, side = angles.side, faults = if (faults.isEmpty()) emptyList() else ArrayList(faults),
+            oneShots = emptyList(), event = null, tracking = tracking, ready = ready,
+        ).also { lastOut = it }
     }
 
+    /** Shoulders not too far ahead of the elbows, in the facing direction (head vs hips). */
     private fun stacked(frame: PoseFrame, side: Side): Boolean {
         val i = PoseLandmark.of(side)
-        if (!VisibilityGate.allUsable(frame, intArrayOf(i.shoulder, i.elbow))) return true
+        if (!VisibilityGate.allUsable(frame, i.shoulder, i.elbow)) return true
+        val head = frame.position(PoseLandmark.NOSE) ?: return true
+        val hip = frame.position(i.hip) ?: return true
+        val dir = if (head.x >= hip.x) 1.0 else -1.0
         val sh = frame.point(i.shoulder)
         val el = frame.point(i.elbow)
-        return abs(sh.x - el.x) <= p.stackTolerance * (sh - el).length
+        return (sh.x - el.x) * dir <= p.stackTolerance * (sh - el).length
     }
 
     override fun traces(): List<RepTrace> = emptyList()
 
     override fun reset() {
-        timer.reset(); filter.reset(); extractor.reset(); lastMs = null
+        timer.reset(); lineFilter.reset(); elbowFilter.reset(); extractor.reset()
+        lastMs = NONE; lastFrameMs = NONE; lastOut = null
+    }
+
+    private companion object {
+        const val NONE = Long.MIN_VALUE
     }
 }
 
@@ -109,62 +139,96 @@ enum class HoldSide {
  *
  * - Front view: joints are anatomical. Data assumes the right leg is front/lifted; [HoldSide.LEFT]
  *   mirrors every joint (and "left"/"right" in the cue text). [HoldSide.AUTO] uses whichever
- *   orientation has the smaller total error, switching only when the other is clearly better.
+ *   orientation has the smaller total error: the better one on the first measurable frame, then
+ *   switching only when the other has been clearly better for [SWITCH_HOLD_MS]. Time held is also kept per side ([heldMs]).
  * - Side view: `left_*` joints mean the side nearer the camera.
  * - In pose when every joint is visible and within tolerance; the [HoldTimer] counts in-pose time
- *   (0.5 s start delay, 0.5 s grace by default).
+ *   (0.5 s start delay, 1 s grace by default). With a joint hidden the frame is not tracking.
  * - A joint outside its tolerance raises its `cueIfLow` / `cueIfHigh` (alignment priority), with key
  *   `pose.<exercise>.<joint>.low|high`.
  */
 class PoseHoldCoach(
     override val id: String,
     override val view: CameraView,
-    private val targets: List<JointTarget>,
+    targets: List<JointTarget>,
     private val holdSide: HoldSide = HoldSide.AUTO,
     private val thresholds: CoachThresholds = CoachThresholds(),
 ) : ExerciseCoach {
     override val kind = CameraKind.HOLD
-    override val keyLabel: String = targets.firstOrNull()?.let { JointId.fromKey(it.joint) }?.let(::label) ?: "HOLD"
-    private val parsed = targets.map { (JointId.fromKey(it.joint) ?: error("unknown joint ${it.joint}")) to it }
+
+    /** One target with its cues precomputed for both orientations. */
+    private class Target(val joint: JointId, val target: Double, val tolerance: Double, val low: Array<Cue>, val high: Array<Cue>)
+
+    private val parsed: List<Target> = targets.map { t ->
+        val joint = JointId.fromKey(t.joint) ?: error("unknown joint ${t.joint}")
+        require(t.tolerance > 0 && t.tolerance.isFinite()) { "tolerance must be positive for ${t.joint}" }
+        fun cue(mirror: Boolean, low: Boolean): Cue {
+            val j = if (mirror) joint.mirrored else joint
+            val text = if (low) t.cueIfLow else t.cueIfHigh
+            val shown = if (mirror && view == CameraView.FRONT) swapSides(text) else text
+            return Cue("pose.$id.${j.key}.${if (low) "low" else "high"}", shown, CuePriority.ALIGNMENT)
+        }
+        Target(joint, t.target, t.tolerance, arrayOf(cue(false, true), cue(true, true)), arrayOf(cue(false, false), cue(true, false)))
+    }
+    override val keyLabel: String = parsed.firstOrNull()?.let { label(it.joint) } ?: "HOLD"
+    override val requiredLandmarks: IntArray = when {
+        parsed.any { it.joint.isElbow } -> ExerciseCoach.ARMS
+        parsed.any { it.joint.isShoulder } -> intArrayOf(PoseLandmark.LEFT_ELBOW)
+        else -> ExerciseCoach.NO_LANDMARKS
+    }
     private val extractor = JointAngleExtractor(thresholds.hold.minVisibility)
-    private val timer = HoldTimer(thresholds.hold.startDelayMs, thresholds.hold.graceMs)
-    private val filters = HashMap<JointId, OneEuroFilter>()
-    private var lastMs: Long? = null
+    private val timer = HoldTimer(thresholds.hold.startDelayMs, thresholds.hold.graceMs, thresholds.timing.gapMs)
+    private val filters = Array(JointId.entries.size) { OneEuroFilter(thresholds.timing.filterMinCutoff, thresholds.timing.filterBeta) }
+    private val smoothed = DoubleArray(JointId.entries.size)
+    private val faults = ArrayList<Cue>(4)
+    private var lastMs = NONE
+    private var lastFrameMs = NONE
+    private var lastOut: CoachFrame? = null
     private var mirrored = holdSide == HoldSide.LEFT
+    private var challengerSince = NONE
+    private var oriented = false
+    private val heldBySide = LongArray(2)
 
     /** The side the pose is being done on (the front/lifted leg), as currently judged. */
     val workingSide: Side get() = if (mirrored) Side.LEFT else Side.RIGHT
 
+    /** Counted hold time with [side] as the working side. */
+    fun heldMs(side: Side): Long = heldBySide[side.ordinal]
+
     override fun update(frame: PoseFrame): CoachFrame {
         val t = frame.timestampMs
+        lastOut?.let { if (FrameTime.isStale(t, lastFrameMs)) return it }
+        lastFrameMs = t
         val angles = extractor.extract(frame)
-        if (lastMs?.let { t - it > thresholds.timing.gapMs } == true) filters.values.forEach { it.reset() }
+        if (lastMs != NONE && (t - lastMs > thresholds.timing.gapMs || t < lastMs)) filters.forEach { it.reset() }
         lastMs = t
-        val smoothed = HashMap<JointId, Double>()
         for (j in JointId.entries) {
-            val raw = measure(angles, j) ?: continue
-            smoothed[j] = filters.getOrPut(j) { OneEuroFilter(thresholds.timing.filterMinCutoff, thresholds.timing.filterBeta) }.filter(raw, t)
+            val raw = measure(angles, j)
+            smoothed[j.ordinal] = if (raw == null || !raw.isFinite()) Double.NaN else filters[j.ordinal].filter(raw, t)
         }
-        if (view == CameraView.FRONT && holdSide == HoldSide.AUTO) chooseOrientation(smoothed)
-        val faults = mutableListOf<Cue>()
+        if (view == CameraView.FRONT && holdSide == HoldSide.AUTO) chooseOrientation(t)
+        faults.clear()
         var allVisible = true
         var key: Double? = null
-        for ((idx, pair) in parsed.withIndex()) {
-            val (joint, target) = pair
-            val j = if (mirrored) joint.mirrored else joint
-            val v = smoothed[j]
-            if (idx == 0) key = v
-            if (v == null) { allVisible = false; continue }
+        val m = if (mirrored) 1 else 0
+        for ((idx, target) in parsed.withIndex()) {
+            val j = if (mirrored) target.joint.mirrored else target.joint
+            val v = smoothed[j.ordinal]
+            if (idx == 0) key = v.takeUnless { it.isNaN() }
+            if (v.isNaN()) { allVisible = false; continue }
             val diff = v - target.target
-            if (abs(diff) > target.tolerance) faults += cue(j, target, low = diff < 0)
+            if (abs(diff) > target.tolerance) faults += if (diff < 0) target.low[m] else target.high[m]
         }
         val inPose = allVisible && faults.isEmpty()
+        val before = timer.heldMs
         val phase = timer.update(t, inPose)
+        heldBySide[workingSide.ordinal] += timer.heldMs - before
         return CoachFrame(
             timestampMs = t, reps = 0, noReps = 0, holdMs = timer.heldMs, repPhase = null, holdPhase = phase,
-            keyAngle = key, side = angles.side, faults = if (allVisible) faults else emptyList(),
-            oneShots = emptyList(), event = null,
-        )
+            keyAngle = key, side = angles.side,
+            faults = if (allVisible && faults.isNotEmpty()) ArrayList(faults) else emptyList(),
+            oneShots = emptyList(), event = null, tracking = allVisible, workingSide = workingSide,
+        ).also { lastOut = it }
     }
 
     /** Front view: anatomical joint. Side view: `left_*`/`right_*` both mean the near side. */
@@ -180,38 +244,52 @@ class PoseHoldCoach(
         }
     }
 
-    private fun error(values: Map<JointId, Double>, mirror: Boolean): Double? {
+    private fun error(mirror: Boolean): Double {
         var sum = 0.0
-        for ((joint, target) in parsed) {
-            val v = values[if (mirror) joint.mirrored else joint] ?: return null
+        for (target in parsed) {
+            val v = smoothed[(if (mirror) target.joint.mirrored else target.joint).ordinal]
+            if (v.isNaN()) return Double.NaN
             sum += abs(v - target.target) / target.tolerance
         }
         return sum
     }
 
-    private fun chooseOrientation(values: Map<JointId, Double>) {
-        val asIs = error(values, false) ?: return
-        val mir = error(values, true) ?: return
+    private fun chooseOrientation(t: Long) {
+        val asIs = error(false)
+        val mir = error(true)
+        if (asIs.isNaN() || mir.isNaN()) { challengerSince = NONE; return }
+        if (!oriented) {
+            // First judgement: take the better fit at once.
+            oriented = true
+            if (asIs != mir) mirrored = mir < asIs
+            return
+        }
         val mine = if (mirrored) mir else asIs
         val other = if (mirrored) asIs else mir
-        if (other + SWITCH_MARGIN < mine) mirrored = !mirrored
-    }
-
-    private fun cue(j: JointId, t: JointTarget, low: Boolean): Cue {
-        val text = if (low) t.cueIfLow else t.cueIfHigh
-        val shown = if (mirrored && view == CameraView.FRONT) swapSides(text) else text
-        return Cue("pose.$id.${j.key}.${if (low) "low" else "high"}", shown, CuePriority.ALIGNMENT)
+        if (other + SWITCH_MARGIN < mine) {
+            if (challengerSince == NONE) challengerSince = t
+            if (t - challengerSince >= SWITCH_HOLD_MS) { mirrored = !mirrored; challengerSince = NONE }
+        } else {
+            challengerSince = NONE
+        }
     }
 
     override fun traces(): List<RepTrace> = emptyList()
 
     override fun reset() {
-        timer.reset(); filters.clear(); extractor.reset(); lastMs = null; mirrored = holdSide == HoldSide.LEFT
+        timer.reset(); filters.forEach { it.reset() }; extractor.reset()
+        lastMs = NONE; lastFrameMs = NONE; lastOut = null; mirrored = holdSide == HoldSide.LEFT
+        challengerSince = NONE; oriented = false; heldBySide.fill(0)
     }
 
     companion object {
         /** Total normalised error the other orientation must beat the current one by. */
         private const val SWITCH_MARGIN = 0.5
+
+        /** How long the other orientation must keep winning before switching. */
+        const val SWITCH_HOLD_MS = 500L
+
+        private const val NONE = Long.MIN_VALUE
 
         private fun label(j: JointId) = when (j) {
             JointId.LEFT_KNEE, JointId.RIGHT_KNEE -> "KNEE"

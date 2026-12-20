@@ -57,31 +57,52 @@ object PoseLandmark {
     class SideIndex(
         val shoulder: Int, val elbow: Int, val wrist: Int, val hip: Int,
         val knee: Int, val ankle: Int, val heel: Int, val footIndex: Int,
-    )
+    ) {
+        /** Shoulder, elbow, wrist, hip, knee, ankle (side-selection score). */
+        val main: IntArray = intArrayOf(shoulder, elbow, wrist, hip, knee, ankle)
+
+        /** Shoulder, hip, knee, ankle (framing). */
+        val body: IntArray = intArrayOf(shoulder, hip, knee, ankle)
+    }
 
     val LEFT = SideIndex(LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST, LEFT_HIP, LEFT_KNEE, LEFT_ANKLE, LEFT_HEEL, LEFT_FOOT_INDEX)
     val RIGHT = SideIndex(RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST, RIGHT_HIP, RIGHT_KNEE, RIGHT_ANKLE, RIGHT_HEEL, RIGHT_FOOT_INDEX)
 
     /** Indices for [side]. */
     fun of(side: Side): SideIndex = if (side == Side.LEFT) LEFT else RIGHT
+
+    /**
+     * The same body landmark on [side], for a left-side index of the body (11–32; left indices are
+     * odd, the right one is the next index). Face landmarks are returned unchanged.
+     */
+    fun onSide(leftIndex: Int, side: Side): Int =
+        if (side == Side.RIGHT && leftIndex in LEFT_SHOULDER..RIGHT_FOOT_INDEX && leftIndex % 2 == 1) leftIndex + 1 else leftIndex
 }
 
 /**
  * One frame of pose landmarks.
  *
+ * **Landmarks must come from the unmirrored camera image** (the analysis buffer as the sensor saw
+ * it). Mirror only when drawing the overlay for the front camera. Front-view coaches use anatomical
+ * left and right (and say "left"/"right" in cues), so feeding a mirrored bitmap, as some samples do,
+ * swaps every left/right cue.
+ *
+ * @property timestampMs frame time; should increase from frame to frame (see [FrameTime] for how
+ *   duplicate, late and restarted timestamps are handled).
  * @property landmarks 33 landmarks, or empty when no person was found.
- * @property width image width in pixels; angles are computed in pixel space so a 16:9 frame isn't skewed.
- * @property height image height in pixels.
+ * @property width width in pixels of the image the landmarks were normalised to (after rotation);
+ *   must be positive. Angles are computed in pixel space so a 16:9 frame isn't skewed.
+ * @property height height in pixels of that image; must be positive.
  */
 data class PoseFrame(
     val timestampMs: Long,
     val landmarks: List<Landmark>,
-    val width: Int = 1,
-    val height: Int = 1,
+    val width: Int,
+    val height: Int,
 ) {
     init {
         require(landmarks.isEmpty() || landmarks.size == PoseLandmark.COUNT) { "expected 0 or 33 landmarks" }
-        require(width > 0 && height > 0) { "bad image size" }
+        require(width > 0 && height > 0) { "image width and height must be positive (got ${width}x$height)" }
     }
 
     /** True when no person was detected. */
@@ -92,6 +113,14 @@ data class PoseFrame(
 
     /** Landmark [i] in pixel space. */
     fun point(i: Int): Vec2 = landmarks[i].let { Vec2(it.x.toDouble() * width, it.y.toDouble() * height) }
+
+    /**
+     * Landmark [i] in pixel space if its *position* can be trusted (finite, in frame, visibility at
+     * least [minVisibility]), else null. Looser than the angle gate: see
+     * [VisibilityGate.MIN_VISIBILITY_FOR_POSITION].
+     */
+    fun position(i: Int, minVisibility: Float = VisibilityGate.MIN_VISIBILITY_FOR_POSITION): Vec2? =
+        if (!isEmpty && VisibilityGate.usable(landmarks[i], minVisibility)) point(i) else null
 
     /** Midpoint of two landmarks in pixel space. */
     fun mid(i: Int, j: Int): Vec2 = Vec2.mid(point(i), point(j))

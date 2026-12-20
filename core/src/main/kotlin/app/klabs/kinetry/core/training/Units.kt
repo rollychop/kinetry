@@ -26,8 +26,16 @@ object Units {
     fun toKg(value: Double, unit: WeightUnit): Double = if (unit == WeightUnit.KG) value else lbToKg(value)
 }
 
-/** How a bar is loaded: plates for one side, and what couldn't be matched. */
-data class PlateLoad(val perSide: List<Double>, val total: Double, val remainder: Double)
+/**
+ * How a bar is loaded: plates for one side, and what couldn't be matched.
+ * @property total what the bar actually weighs loaded this way.
+ * @property remainder target − [total]: positive when the plates can't make up the target exactly,
+ *   negative when the target is below the empty bar ([belowBar]).
+ */
+data class PlateLoad(val perSide: List<Double>, val total: Double, val remainder: Double) {
+    /** True when the target is lighter than the empty bar. */
+    val belowBar: Boolean get() = remainder < -1e-9
+}
 
 /** Rounding to loadable weights. All values are in the user's unit. */
 object Plates {
@@ -52,11 +60,12 @@ object Plates {
 
     /**
      * Greedy plate breakdown for [total] on a [bar] using [plates] (each available in pairs, any number).
-     * [PlateLoad.remainder] is the part of [total] that couldn't be loaded.
+     * [PlateLoad.remainder] is the part of [total] that couldn't be loaded; it is negative when
+     * [total] is below the empty bar.
      */
     fun load(total: Double, bar: Double, plates: List<Double>): PlateLoad {
         var perSide = (total - bar) / 2
-        if (perSide <= 0) return PlateLoad(emptyList(), bar, 0.0)
+        if (perSide <= 0) return PlateLoad(emptyList(), bar, round((total - bar) * 1e6) / 1e6)
         val used = mutableListOf<Double>()
         for (p in plates.sortedDescending()) {
             while (perSide + 1e-9 >= p) {

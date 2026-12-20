@@ -11,8 +11,9 @@ Run from the repo root (isolated mode, no site packages needed):
 
     python3 -I tools/build_content.py [--research DIR] [--out DIR] [--check]
 
---check validates and compares with the files on disk without writing, and
-exits non-zero if they differ (useful in CI).
+The research files are vendored in tools/research/ so the shipped JSON can be
+checked anywhere. --check validates and compares with the files on disk without
+writing, and exits non-zero if they differ (useful in CI).
 """
 
 import argparse
@@ -23,7 +24,7 @@ import sys
 from collections import Counter
 
 SCHEMA = 1
-DEFAULT_RESEARCH = "/mnt/project-files/fitness-app/research"
+DEFAULT_RESEARCH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "research")
 
 DISCIPLINES = {"strength", "cardio", "yoga", "mobility"}
 LEVELS = {"beginner", "intermediate", "advanced"}
@@ -58,6 +59,27 @@ OVERRIDE_KEYS = {
 RENAMES = {
     ("yoga", "side_plank"): "side_plank_pose",
     ("mobility", "band_pull_apart"): "band_pull_apart_flow",
+}
+
+# Display names must be unique; these renamed ids also get a distinct name.
+NAME_OVERRIDES = {
+    "side_plank_pose": "Side plank (yoga)",
+    "band_pull_apart_flow": "Band pull-apart flow",
+}
+
+# Wording fixes to research text: id -> {field: {index: new text}}.
+TEXT_FIXES = {
+    "burpee": {"steps": {3: "Jump or step your feet forward to your hands."}},
+    "step_back_burpee": {"steps": {2: "Step your feet forward, one at a time, to your hands."}},
+}
+
+# Plans whose progression text phases the days in (the day names don't say so):
+# program id -> {day index: (fromWeek, toWeek)}. Every week needs at least one day.
+PHASES = {
+    # "Weeks 1-2 day A only; weeks 3-4 alternate A and B."
+    "hips_lower_back": {0: (1, 4), 1: (3, 4)},
+    # "Weeks 1-2 day A; weeks 3-4 move to day B."
+    "balance_builder": {0: (1, 2), 1: (3, 4)},
 }
 
 # Strength/cardio moves done one side at a time (the research file has no `sides` field).
@@ -383,6 +405,9 @@ def build(research_dir):
                         "restSec": int(it["restSec"]),
                     })
                 fw, tw = week_range(d["name"])
+                phase = PHASES.get(p["id"], {}).get(len(days))
+                if phase:
+                    fw, tw = phase
                 days.append({"name": clean_text(d["name"]), "fromWeek": fw, "toWeek": tw, "items": items})
             programs.append({
                 "id": p["id"],
@@ -417,7 +442,7 @@ def build(research_dir):
             alt = sc_ren.get(alt, alt) if alt else None
             exercises.append({
                 "id": eid,
-                "name": clean_text(e["name"]),
+                "name": NAME_OVERRIDES.get(eid, clean_text(e["name"])),
                 "sanskrit": clean_text(e.get("sanskrit")) or None,
                 "discipline": e["category"],
                 "equipment": list(e["equipment"]),
@@ -438,7 +463,19 @@ def build(research_dir):
                 "camera": camera_for(eid, targets),
             })
 
+    for e in exercises:
+        for field, fixes in TEXT_FIXES.get(e["id"], {}).items():
+            for i, text in fixes.items():
+                e[field][i] = text
+
     by_id = {e["id"]: e for e in exercises}
+    # "reps/hold per side" follows the exercise: a one-sided move is always planned per side.
+    for p in programs:
+        for d in p["days"]:
+            for it in d["items"]:
+                ex = by_id.get(it["exerciseId"])
+                if ex is not None:
+                    it["perSide"] = bool(ex["sides"])
     for p in programs:
         counts = Counter(by_id[it["exerciseId"]]["discipline"] for d in p["days"] for it in d["items"] if it["exerciseId"] in by_id)
         p["disciplines"] = [k for k, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
@@ -454,6 +491,7 @@ def validate(exercises, programs, targets):
     pids = Counter(p["id"] for p in programs)
     errors += [f"duplicate program id {i}" for i, n in pids.items() if n > 1]
     known = set(ids)
+    by_id = {e["id"]: e for e in exercises}
     for e in exercises:
         where = f"exercise {e['id']}"
         if not re.fullmatch(r"[a-z0-9_]+", e["id"]):
@@ -479,8 +517,9 @@ def validate(exercises, programs, targets):
             bad = set(ov["angles"]) - OVERRIDE_KEYS
             if bad:
                 errors.append(f"{where}: bad override keys {sorted(bad)}")
+            # The upper bound depends on the archetype's keyframe count; the Kotlin validator checks it.
             for fr in ov.get("frames", []):
-                if not isinstance(fr, int) or fr < 0 or fr > 3:
+                if not isinstance(fr, int) or fr < 0:
                     errors.append(f"{where}: bad override frame {fr}")
         c = e["camera"]
         if c:
@@ -491,6 +530,8 @@ def validate(exercises, programs, targets):
                     errors.append(f"{where}: camera joint {t['joint']}")
                 if not (0 <= t["target"] <= 180) or not (0 < t["tolerance"] <= 90):
                     errors.append(f"{where}: camera target out of range")
+    names = Counter(e["name"].strip().lower() for e in exercises)
+    errors += [f"exercise name {n!r} used {k} times" for n, k in names.items() if k > 1]
     for tid in targets:
         if tid not in known:
             errors.append(f"camera target for unknown exercise {tid}")
@@ -518,6 +559,15 @@ def validate(exercises, programs, targets):
                     errors.append(f"{where}: bad sets/rest for {ex}")
                 if (it["reps"] is None) == (it["holdSec"] is None):
                     errors.append(f"{where}: {ex} needs exactly one of reps/holdSec")
+                if it["holdSec"] is not None and it["holdSec"] <= 0:
+                    errors.append(f"{where}: {ex} hold must be positive")
+                if it["holdSecMax"] is not None and (it["holdSec"] is None or it["holdSecMax"] < it["holdSec"]):
+                    errors.append(f"{where}: {ex} bad hold range")
+                if it["perSide"] != by_id[ex]["sides"]:
+                    errors.append(f"{where}: {ex} perSide does not match the exercise's sides")
+        for w in range(1, p["weeks"] + 1):
+            if not any((d["fromWeek"] is None or d["fromWeek"] <= w) and (d["toWeek"] is None or w <= d["toWeek"]) for d in p["days"]):
+                errors.append(f"{where}: no day in week {w}")
     if errors:
         fail("content validation failed:\n  " + "\n  ".join(errors))
 

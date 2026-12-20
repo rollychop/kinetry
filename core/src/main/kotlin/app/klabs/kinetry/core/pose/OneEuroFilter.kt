@@ -36,13 +36,19 @@ class OneEuroFilter(
 
     /**
      * Filters sample [x] taken at [timestampMs]. The first sample passes through unchanged.
-     * A timestamp that does not move forward also returns [x] and restarts the filter at it.
+     *
+     * A sample whose timestamp does not move forward (a duplicate or late frame) is ignored: the
+     * previous output is returned and the state is unchanged, so one bad frame can't cause a spike.
+     * A timestamp more than [FrameTime.CLOCK_RESET_MS] behind restarts the filter at [x].
+     * A non-finite [x] is ignored the same way (NaN before the first sample).
      */
     fun filter(x: Double, timestampMs: Long): Double {
-        if (xPrev.isNaN() || timestampMs <= tPrev) {
+        if (!x.isFinite()) return xPrev
+        if (xPrev.isNaN() || FrameTime.isClockReset(timestampMs, tPrev)) {
             xPrev = x; dxPrev = 0.0; tPrev = timestampMs
             return x
         }
+        if (timestampMs <= tPrev) return xPrev
         val te = (timestampMs - tPrev) / 1000.0
         val dx = (x - xPrev) / te
         val aD = alpha(dCutoff, te)

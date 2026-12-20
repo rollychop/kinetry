@@ -19,6 +19,20 @@ object VisibilityGate {
     fun allUsable(frame: PoseFrame, indices: IntArray, minVisibility: Float = MIN_VISIBILITY): Boolean =
         !frame.isEmpty && indices.all { usable(frame[it], minVisibility) }
 
+    /** [allUsable] for two landmarks, without allocating. */
+    fun allUsable(frame: PoseFrame, a: Int, b: Int, minVisibility: Float = MIN_VISIBILITY): Boolean =
+        !frame.isEmpty && usable(frame[a], minVisibility) && usable(frame[b], minVisibility)
+
+    /** [allUsable] for three landmarks, without allocating. */
+    fun allUsable(frame: PoseFrame, a: Int, b: Int, c: Int, minVisibility: Float = MIN_VISIBILITY): Boolean =
+        !frame.isEmpty && usable(frame[a], minVisibility) && usable(frame[b], minVisibility) && usable(frame[c], minVisibility)
+
+    /**
+     * Visibility for a landmark's *position* only (e.g. which ankle is in front), not for angles or
+     * cues. MediaPipe still estimates an occluded far-side joint with visibility 0.3–0.5.
+     */
+    const val MIN_VISIBILITY_FOR_POSITION = 0.25f
+
     /** Mean visibility of [indices] (0 for an empty frame). */
     fun meanVisibility(frame: PoseFrame, indices: IntArray): Double =
         if (frame.isEmpty || indices.isEmpty()) 0.0 else indices.sumOf { frame[it].visibility.toDouble() } / indices.size
@@ -77,8 +91,11 @@ class SideSelector(
     companion object {
         /** Visibility score of one side. */
         fun score(frame: PoseFrame, side: Side): Double {
+            if (frame.isEmpty) return 0.0
             val s = PoseLandmark.of(side)
-            return VisibilityGate.meanVisibility(frame, intArrayOf(s.shoulder, s.elbow, s.wrist, s.hip, s.knee, s.ankle))
+            var sum = 0.0
+            for (i in s.main) sum += frame[i].visibility.toDouble()
+            return sum / s.main.size
         }
     }
 }

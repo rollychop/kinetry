@@ -121,11 +121,18 @@ class OneEuroFilterTest {
     }
 
     @Test
-    fun resetAndNonIncreasingTimestampsRestart() {
+    fun resetAndNonIncreasingTimestampsKeepTheOutput() {
         val f = OneEuroFilter()
         f.filter(0.0, 0)
-        f.filter(10.0, 100)
-        assertEquals(50.0, f.filter(50.0, 100), "same timestamp restarts at the sample")
+        val y = f.filter(10.0, 100)
+        assertEquals(y, f.filter(50.0, 100), "a duplicate timestamp keeps the previous output")
+        assertEquals(y, f.filter(140.0, 40), "a late timestamp keeps the previous output")
+        assertEquals(y, f.filter(Double.NaN, 200), "a NaN sample keeps the previous output")
+        // The state was untouched: the next sample filters from y.
+        val next = f.filter(10.0, 133)
+        assertTrue(next > y && next < 10.0)
+        // A clock restart (far behind) starts over at the sample.
+        assertEquals(3.0, f.filter(3.0, 133 - 20_000))
         f.reset()
         assertEquals(7.0, f.filter(7.0, 5000))
         assertFailsWith<IllegalArgumentException> { OneEuroFilter(minCutoff = 0.0) }
@@ -217,7 +224,7 @@ class VisibilityAndSideTest {
 
     @Test
     fun poseFrameValidation() {
-        assertFailsWith<IllegalArgumentException> { PoseFrame(0, List(10) { Landmark(0f, 0f) }) }
+        assertFailsWith<IllegalArgumentException> { PoseFrame(0, List(10) { Landmark(0f, 0f) }, 100, 100) }
         assertFailsWith<IllegalArgumentException> { PoseFrame(0, emptyList(), 0, 10) }
         assertEquals(Side.RIGHT, Side.LEFT.other)
         assertEquals(PoseLandmark.RIGHT_ANKLE, PoseLandmark.of(Side.RIGHT).ankle)
