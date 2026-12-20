@@ -12,6 +12,8 @@ import app.klabs.kinetry.data.TimerInfo
 import app.klabs.kinetry.data.TrainingRepository
 import app.klabs.kinetry.data.db.KinetryDatabase
 import app.klabs.kinetry.ui.TestData
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -136,8 +138,8 @@ class PlayerFixesTest {
         vm.logSet()
         vm.finish()
         runBlocking {
-            val a = kotlinx.coroutines.async(kotlinx.coroutines.Dispatchers.Default) { vm.save(4) }
-            val b = kotlinx.coroutines.async(kotlinx.coroutines.Dispatchers.Default) { vm.save(4) }
+            val a = async(Dispatchers.Default) { vm.save(4) }
+            val b = async(Dispatchers.Default) { vm.save(4) }
             assertEquals(a.await(), b.await())
         }
         assertEquals(1, runBlocking { log.historyNow() }.size)

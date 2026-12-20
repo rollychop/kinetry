@@ -29,8 +29,11 @@ data class CustomPlanData(
     /** The plan's id where built-in plans have theirs ("custom-12"). */
     val programId: String get() = CustomPlans.programId(id)
 
+    /** As a [Program], with the days' stored names (blank ones get the English label). */
+    fun toProgram(disciplineOf: (String) -> Discipline?): Program = toProgram(disciplineOf, null)
+
     /** As a [Program]; [dayName] labels each day by its position (0 = "Day A"), else blank names get the English label. */
-    fun toProgram(disciplineOf: (String) -> Discipline?, dayName: ((Int) -> String)? = null): Program {
+    fun toProgram(disciplineOf: (String) -> Discipline?, dayName: ((Int) -> String)?): Program {
         val counts = days.flatMap { d -> d.items.mapNotNull { disciplineOf(it.exerciseId) } }.groupingBy { it }.eachCount()
         val disciplines = counts.entries.sortedWith(compareByDescending<Map.Entry<Discipline, Int>> { it.value }.thenBy { it.key.ordinal }).map { it.key }
         return Program(
