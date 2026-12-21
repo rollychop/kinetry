@@ -5,10 +5,16 @@ import java.util.Locale
 
 /** Text normalisation and scoring for [ContentRepository.search]. */
 internal object SearchIndex {
-    private val marks = Regex("\\p{Mn}+")
+    // All combining marks, not just non-spacing ones: Devanagari vowel signs (ा, ि, ो) are spacing
+    // marks (Mc) and would otherwise split a Hindi word ("स्क्वाट") into pieces.
+    private val marks = Regex("\\p{M}+")
     private val nonWord = Regex("[^\\p{L}\\p{N}]+")
 
-    /** Lower-case, accent-free, words separated by single spaces ("Vṛkṣāsana" → "vrksasana"). */
+    /**
+     * Lower-case, accent-free, words separated by single spaces ("Vṛkṣāsana" → "vrksasana").
+     * Hindi keeps one token per word, without vowel signs ("स्क्वाट" → "सकवट"), so spelling
+     * variants of vowels and nuktas still match.
+     */
     fun normalize(text: String): String =
         Normalizer.normalize(text, Normalizer.Form.NFD)
             .replace(marks, "")
