@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestHindi" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-21T00:27:08.045Z" hostname="runnervmee2he" time="13.742">
+  <properties/>
+  <testcase name="todayRest" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="8.195"/>
+  <testcase name="playerStrength" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.737"/>
+  <testcase name="detail" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.36"/>
+  <testcase name="finish" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.739"/>
+  <testcase name="progress" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.434"/>
+  <testcase name="plans" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.317"/>
+  <testcase name="today" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.279"/>
+  <testcase name="library" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.425"/>
+  <testcase name="progressTable" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.312"/>
+  <testcase name="plansCustom" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.307"/>
+  <testcase name="playerInterval" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.3"/>
+  <testcase name="settings" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.252"/>
+  <testcase name="progressCharts" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.221"/>
+  <testcase name="planBuilder" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.23"/>
+  <testcase name="planWeeks" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.239"/>
+  <testcase name="playerHold" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.168"/>
+  <testcase name="playerRest" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.221"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

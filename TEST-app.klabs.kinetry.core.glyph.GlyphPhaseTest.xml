@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.glyph.GlyphPhaseTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-21T00:16:33.818Z" hostname="runnervmee2he" time="1.173">
+  <properties/>
+  <testcase name="keyPhasesAreFiniteAndInsideTheBounds" classname="app.klabs.kinetry.core.glyph.GlyphPhaseTest" time="0.232"/>
+  <testcase name="fittedKeyPhasesStayInTheCanvas" classname="app.klabs.kinetry.core.glyph.GlyphPhaseTest" time="0.109"/>
+  <testcase name="fineSamplingStaysWithinTheBounds" classname="app.klabs.kinetry.core.glyph.GlyphPhaseTest" time="0.831"/>
+  <testcase name="outOfRangePhasesWrap" classname="app.klabs.kinetry.core.glyph.GlyphPhaseTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
