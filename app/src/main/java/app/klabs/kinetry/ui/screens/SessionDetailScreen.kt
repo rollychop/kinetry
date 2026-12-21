@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
@@ -153,15 +154,21 @@ fun SessionDetailScreen(
                         }
                     }
                 }
+                if (session.sets.isEmpty()) {
+                    // The last set was deleted: offer to delete the session too (Undo on the toast still brings the set back).
+                    item(key = "empty") { EmptySessionOffer(onDelete = { edits.deleteSession() }) }
+                }
                 byMove.forEach { sets ->
                     val id = sets.first().exerciseId
                     val name = content.exercise(id)?.name ?: id
                     item(key = "h${sets.first().order}") { SectionHeader(name, Modifier.padding(top = 8.dp)) }
                     item(key = "t${sets.first().order}") { LoggedSetTable(sets, unit) { editing = it.id } }
                 }
-                item {
-                    Spacer(Modifier.height(16.dp))
-                    DangerButton(stringResource(R.string.session_delete), { confirmDelete = true })
+                if (session.sets.isNotEmpty()) {
+                    item {
+                        Spacer(Modifier.height(16.dp))
+                        DangerButton(stringResource(R.string.session_delete), { confirmDelete = true })
+                    }
                 }
             }
         }
@@ -200,6 +207,28 @@ fun SessionDetailScreen(
             Spacer(Modifier.height(8.dp))
             KtButton(stringResource(R.string.finish_keep), { confirmDelete = false }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
         }
+    }
+}
+
+/** A session with no sets left: one plain card that says so and offers Delete session (no second ask). */
+@Composable
+private fun EmptySessionOffer(onDelete: () -> Unit) {
+    val c = Kt.colors
+    Column(
+        Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            Modifier.semantics(mergeDescendants = true) { },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Info, null, tint = c.inkMuted, modifier = Modifier.size(20.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.session_empty_title), style = Kt.type.titleS, color = c.ink)
+                Text(stringResource(R.string.session_empty_body), style = Kt.type.bodyS, color = c.inkMuted)
+            }
+        }
+        DangerButton(stringResource(R.string.session_delete), onDelete)
     }
 }
 

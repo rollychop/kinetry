@@ -41,6 +41,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import app.klabs.kinetry.ui.kit.ToastSlip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,13 +86,17 @@ fun FinishSheet(
     onBack: () -> Unit,
     onDiscard: () -> Unit,
     initialFeel: Int? = null,
+    /** Save is running: its button reads "Saving…" and nothing on the sheet takes a tap. */
+    saving: Boolean = false,
+    /** The last Save failed: an ink slip above Save says so, with Try again. */
+    saveFailed: Boolean = false,
 ) {
     val c = Kt.colors
     var feel by rememberSaveable { mutableStateOf(initialFeel) }
     var confirm by rememberSaveable { mutableStateOf(false) }
     val haptics = rememberHaptics(env.settings.haptics)
     val empty = state.sets.isEmpty()
-    KtSheet(onDismiss = onBack) {
+    KtSheet(onDismiss = { if (!saving) onBack() }) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             SheetTitle(
                 if (state.allDone) stringResource(R.string.finish_title_done) else stringResource(R.string.finish_title_early),
@@ -133,13 +139,23 @@ fun FinishSheet(
                 KtButton(stringResource(R.string.finish_leave), onDiscard, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
             }
             else -> {
-                KtButton(stringResource(R.string.finish_save), { onSave(feel) }, Modifier.fillMaxWidth(), tall = true)
+                if (saveFailed && !saving) {
+                    ToastSlip(
+                        stringResource(R.string.player_save_failed), stringResource(R.string.common_try_again),
+                        Modifier.padding(bottom = 8.dp), icon = Icons.Filled.Info, onAction = { onSave(feel) },
+                    )
+                }
+                val busy = stringResource(R.string.finish_saving)
+                KtButton(
+                    if (saving) busy else stringResource(R.string.finish_save), { onSave(feel) },
+                    Modifier.fillMaxWidth().semantics { if (saving) stateDescription = busy }, tall = true, enabled = !saving,
+                )
                 Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!state.allDone || state.phase !is Phase.Done) {
-                        KtButton(stringResource(R.string.finish_back), onBack, Modifier.weight(1f), style = KtButtonStyle.Ghost)
+                        KtButton(stringResource(R.string.finish_back), onBack, Modifier.weight(1f), style = KtButtonStyle.Ghost, enabled = !saving)
                     }
-                    KtButton(stringResource(R.string.finish_discard), { confirm = true }, Modifier.weight(1f), style = KtButtonStyle.Ghost)
+                    KtButton(stringResource(R.string.finish_discard), { confirm = true }, Modifier.weight(1f), style = KtButtonStyle.Ghost, enabled = !saving)
                 }
             }
         }

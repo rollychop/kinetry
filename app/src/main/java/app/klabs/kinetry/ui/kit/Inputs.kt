@@ -350,7 +350,6 @@ fun rememberToast(): ToastState = remember { ToastState() }
  */
 @Composable
 fun KtToastHost(state: ToastState, modifier: Modifier = Modifier) {
-    val c = Kt.colors
     val reduce = Kt.reduceMotion
     LaunchedEffect(state.serial) {
         if (state.message != null) {
@@ -364,34 +363,51 @@ fun KtToastHost(state: ToastState, modifier: Modifier = Modifier) {
         enter = if (reduce) fadeIn(tween(120)) else slideInVertically(tween(220, easing = KtMotion.emphasizedDecelerate)) { it / 2 } + fadeIn(),
         exit = if (reduce) fadeOut(tween(120)) else slideOutVertically(tween(160, easing = KtMotion.emphasizedAccelerate)) { it / 2 } + fadeOut(),
     ) {
-        val text = state.message.orEmpty()
-        Row(
-            Modifier
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .widthIn(max = 560.dp)
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clip(KtShape.control)
-                .background(c.ink)
-                .padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text, style = Kt.type.bodyS, color = c.bg,
-                modifier = Modifier.weight(1f).padding(vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            )
-            val action = state.action
-            if (action != null) {
-                Box(
-                    Modifier
-                        .heightIn(min = 48.dp)
-                        .clip(KtShape.control)
-                        .clickable(role = Role.Button) { state.act() }
-                        .padding(horizontal = 14.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(action, style = Kt.type.label, color = c.bg)
-                }
+        ToastSlip(state.message.orEmpty(), state.action, onAction = { state.act() })
+    }
+}
+
+/**
+ * The toast's ink slip on its own: paper text, an optional leading icon (an error carries the Info icon
+ * with its words, B2) and a text action. For a message that has to stay in view inside a sheet.
+ */
+@Composable
+fun ToastSlip(
+    text: String,
+    action: String? = null,
+    modifier: Modifier = Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    onAction: () -> Unit = {},
+) {
+    val c = Kt.colors
+    Row(
+        modifier
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .widthIn(max = 560.dp)
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(KtShape.control)
+            .background(c.ink)
+            .padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            androidx.compose.material3.Icon(icon, null, tint = c.bg, modifier = Modifier.padding(end = 12.dp).size(20.dp))
+        }
+        Text(
+            text, style = Kt.type.bodyS, color = c.bg,
+            modifier = Modifier.weight(1f).padding(vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (action != null) {
+            Box(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(KtShape.control)
+                    .clickable(role = Role.Button, onClick = onAction)
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(action, style = Kt.type.label, color = c.bg)
             }
         }
     }

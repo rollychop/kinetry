@@ -18,7 +18,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -83,6 +82,7 @@ fun PlayerRoute(
     val closed by vm.closed.collectAsStateWithLifecycle()
     val unfinished by vm.unfinished.collectAsStateWithLifecycle()
     val saveFailed by vm.saveFailed.collectAsStateWithLifecycle()
+    val saving by vm.saving.collectAsStateWithLifecycle()
     val summary by vm.summaryState.collectAsStateWithLifecycle()
     LaunchedEffect(closed) { if (closed) onClose() }
 
@@ -91,8 +91,14 @@ fun PlayerRoute(
         Box(Modifier.fillMaxSize().background(Kt.colors.bg))
         return
     }
-    val timed = s.phase is Phase.Resting || (s.phase as? Phase.Timing)?.startedAt != null
-    // The timers are drawn on the player's own (monotonic) clock, and only while the screen is shown.
+    val timed = when (val p = s.phase) {
+        is Phase.Resting -> p.pausedLeftMs == null
+        is Phase.Timing -> p.startedAt != null
+        else -> false
+    }
+    // The timers are drawn on the player's own (monotonic) clock, and only while the screen is shown:
+    // 10 a second while one runs, else once a second for the elapsed time. Only the parts that show a
+    // time read it (PlayerScreen takes it as a function), so the rest of the screen doesn't redraw.
     var now by remember { mutableLongStateOf(vm.now()) }
     val lifecycle = LocalLifecycleOwner.current
     LaunchedEffect(timed, lifecycle) {
@@ -114,14 +120,15 @@ fun PlayerRoute(
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     }
     val env = remember(content, settings) { PlayerEnv(content, settings, vm::previous) }
-    val failedText = stringResource(R.string.player_save_failed)
     PlayerScreen(
         state = s,
-        now = now,
+        now = { now },
         env = env,
         actions = vm,
         summary = summary,
         onSave = { feel -> vm.requestSave(feel) },
+        saving = saving,
+        saveFailed = saveFailed,
         onDiscard = { vm.requestDiscard() },
         onCamera = onCamera,
         askNotifications = needsAsk,
@@ -131,10 +138,4 @@ fun PlayerRoute(
         },
     )
     unfinished?.let { other -> UnfinishedPrompt(other, onResume = vm::resumeUnfinished, onDiscard = vm::discardUnfinished) }
-    if (saveFailed) {
-        LaunchedEffect(Unit) {
-            android.widget.Toast.makeText(context, failedText, android.widget.Toast.LENGTH_LONG).show()
-            vm.clearSaveFailed()
-        }
-    }
 }

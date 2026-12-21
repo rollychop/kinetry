@@ -31,4 +31,9 @@
     <string name="session_empty_title">No sets left</string>
     <string name="session_empty_body">This session has no sets now. Delete it?</string>
     <string name="data_working">Working on it…</string>
+    <string name="finish_saving">Saving…</string>
+    <string name="common_try_again">Try again</string>
+    <string name="unfinished_discard_title">Discard the unfinished workout?</string>
+    <string name="unfinished_discard_body">The sets logged in it won\'t be saved.</string>
+    <string name="unfinished_discard_confirm">Discard unfinished workout</string>
 </resources>

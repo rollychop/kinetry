@@ -27,4 +27,9 @@
     <string name="session_empty_title">कोई सेट नहीं बचा</string>
     <string name="session_empty_body">इस सेशन में अब कोई सेट नहीं है। इसे हटाएँ?</string>
     <string name="data_working">काम चल रहा है…</string>
+    <string name="finish_saving">सहेजा जा रहा है…</string>
+    <string name="common_try_again">फिर से कोशिश करें</string>
+    <string name="unfinished_discard_title">अधूरा वर्कआउट हटाएँ?</string>
+    <string name="unfinished_discard_body">उसमें दर्ज सेट सहेजे नहीं जाएँगे।</string>
+    <string name="unfinished_discard_confirm">अधूरा वर्कआउट हटाएँ</string>
 </resources>

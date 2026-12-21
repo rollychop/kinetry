@@ -258,7 +258,7 @@ abstract class ScreenshotsBase(private val look: Look) {
         scroll: androidx.compose.foundation.ScrollState? = null,
     ) {
         app.klabs.kinetry.ui.player.PlayerScreen(
-            fixture.first, fixture.second, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None,
+            fixture.first, { fixture.second }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None,
             summary = summary, onSave = {}, onDiscard = {}, onCamera = {}, editSetId = editSetId,
             // Starts past the end (clamped to it): scrolling to a node at 1.6x text never settled.
             scroll = scroll ?: androidx.compose.foundation.rememberScrollState(if (scrolledToEnd) 100_000 else 0),

@@ -23,6 +23,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.size
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.log.ExportFile
 import app.klabs.kinetry.core.log.ImportError
@@ -175,22 +178,39 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
     )
 }
 
-/** The four Data rows. */
+/**
+ * The four Data rows. While an export, import or delete runs they're greyed and don't take a tap, and a
+ * "Working on it…" line with a small ink spinner heads the group (announced once).
+ */
 @Composable
 fun DataRows(ctrl: DataController) {
     val margin = screenMargin()
+    val busy = ctrl.busy
+    val on = !busy
     RowGroup(Modifier.padding(horizontal = margin)) {
-        KtRow(stringResource(R.string.data_export_json), subtitle = stringResource(R.string.data_export_json_sub), chevron = true, onClick = ctrl.exportJson)
+        if (busy) {
+            KtRow(
+                stringResource(R.string.data_working),
+                Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
+                leading = {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        Modifier.size(20.dp), color = Kt.colors.ink, strokeWidth = 2.dp, trackColor = Kt.colors.hairline,
+                    )
+                },
+            )
+            RowDivider()
+        }
+        KtRow(stringResource(R.string.data_export_json), subtitle = stringResource(R.string.data_export_json_sub), chevron = true, onClick = ctrl.exportJson, enabled = on)
         RowDivider()
-        KtRow(stringResource(R.string.data_export_csv), subtitle = stringResource(R.string.data_export_csv_sub), chevron = true, onClick = ctrl.exportCsv)
+        KtRow(stringResource(R.string.data_export_csv), subtitle = stringResource(R.string.data_export_csv_sub), chevron = true, onClick = ctrl.exportCsv, enabled = on)
         RowDivider()
-        KtRow(stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_sub), chevron = true, onClick = ctrl.import)
+        KtRow(stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_sub), chevron = true, onClick = ctrl.import, enabled = on)
         RowDivider()
         KtRow(
             stringResource(R.string.settings_delete), subtitle = stringResource(R.string.data_delete_sub),
-            onClick = { ctrl.sheet = DataSheet.Delete },
+            onClick = { ctrl.sheet = DataSheet.Delete }, enabled = on,
             // Trailing, where the other rows have their chevron, so every title lines up.
-            trailing = { Icon(androidx.compose.material.icons.Icons.Filled.Delete, null, tint = Kt.colors.error) },
+            trailing = { Icon(androidx.compose.material.icons.Icons.Filled.Delete, null, tint = if (on) Kt.colors.error else Kt.colors.inkMuted) },
         )
     }
 }

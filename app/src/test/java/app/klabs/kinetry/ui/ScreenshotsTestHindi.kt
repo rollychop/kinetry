@@ -74,7 +74,7 @@ class ScreenshotsTestHindi {
 
     @Test fun playerStrength() = shot("34-player-strength") {
         val (st, now) = M2Fixtures.strength
-        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
     }
 
     @Test fun progress() = shot("39-progress") {
@@ -83,22 +83,22 @@ class ScreenshotsTestHindi {
 
     @Test fun finish() = shot("38-finish-summary-pr") {
         val (st, now, sum) = M2Fixtures.finished
-        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, sum, {}, {}, {})
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, sum, {}, {}, {})
     }
 
     @Test fun playerRest() = shot("35-player-rest") {
         val (st, now) = M2Fixtures.resting
-        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
     }
 
     @Test fun playerHold() = shot("36-player-hold") {
         val (st, now) = M2Fixtures.hold
-        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
     }
 
     @Test fun playerInterval() = shot("37-player-interval") {
         val (st, now) = M2Fixtures.interval
-        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
     }
 
     @Test fun progressCharts() = shot("41-progress-volume-minutes") {

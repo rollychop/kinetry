@@ -146,7 +146,8 @@ private fun PlayerEnv.discipline(e: PlayerEntry): Discipline = exercise(e)?.disc
 @Composable
 fun PlayerScreen(
     state: PlayerState,
-    now: Long,
+    /** The player's clock; read only by the timer, the arc and the elapsed time, so the rest doesn't redraw as it ticks. */
+    now: () -> Long,
     env: PlayerEnv,
     actions: PlayerActions,
     summary: SessionSummary?,
@@ -159,6 +160,8 @@ fun PlayerScreen(
     queueOpen: Boolean = false,
     editSetId: Long? = null,
     scroll: ScrollState = rememberScrollState(),
+    saving: Boolean = false,
+    saveFailed: Boolean = false,
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -185,15 +188,7 @@ fun PlayerScreen(
         if (state.sets.size > lastSets) haptics.confirm()
         lastSets = state.sets.size
     }
-    val restLeft = Player.restRemaining(state, now)
-    val restSec = ((restLeft + 999) / 1000).toInt()
-    var wasResting by remember { mutableStateOf(state.phase is Phase.Resting) }
-    LaunchedEffect(restSec, state.phase is Phase.Resting) {
-        val resting = state.phase is Phase.Resting
-        if (resting && restSec in 1..3) haptics.tick()
-        if (wasResting && !resting) haptics.confirm()
-        wasResting = resting
-    }
+    RestHaptics(state, now, haptics)
 
     Box(Modifier.fillMaxSize()) {
         KtScreen(
@@ -262,28 +257,20 @@ fun PlayerScreen(
             onSave = onSave,
             onBack = { summaryHidden = true; actions.resume() },
             onDiscard = onDiscard,
+            saving = saving,
+            saveFailed = saveFailed,
         )
     }
 }
 
 @Composable
-private fun PlayerTopBar(state: PlayerState, now: Long, env: PlayerEnv, onClose: () -> Unit, onQueue: () -> Unit) {
-    val elapsed = elapsedClock(now - state.startedAt)
+private fun PlayerTopBar(state: PlayerState, now: () -> Long, env: PlayerEnv, onClose: () -> Unit, onQueue: () -> Unit) {
     val done = state.sets.size
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             KtIconButton(Icons.Filled.Close, stringResource(R.string.player_close), onClose)
             Spacer(Modifier.weight(1f))
-            val elapsedA11y = stringResource(R.string.player_elapsed, elapsed)
-            // A stopwatch vector says the clock counts up (elapsed), not down.
-            Row(
-                Modifier.clearAndSetSemantics { contentDescription = elapsedA11y },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(KtIcons.Timer, null, tint = Kt.colors.inkMuted, modifier = Modifier.size(16.dp))
-                AnnotationText(elapsed, color = Kt.colors.ink)
-            }
+            ElapsedClock(state.startedAt, now)
             Spacer(Modifier.weight(1f))
             KtIconButton(Icons.AutoMirrored.Filled.List, stringResource(R.string.player_queue), onQueue)
         }
@@ -293,6 +280,35 @@ private fun PlayerTopBar(state: PlayerState, now: Long, env: PlayerEnv, onClose:
             Modifier.padding(horizontal = screenMargin()),
         )
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+/** The session's elapsed time; the only part of the top bar that reads the clock. */
+@Composable
+private fun ElapsedClock(startedAt: Long, now: () -> Long) {
+    val elapsed = elapsedClock(now() - startedAt)
+    val elapsedA11y = stringResource(R.string.player_elapsed, elapsed)
+    // A stopwatch vector says the clock counts up (elapsed), not down.
+    Row(
+        Modifier.clearAndSetSemantics { contentDescription = elapsedA11y },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(KtIcons.Timer, null, tint = Kt.colors.inkMuted, modifier = Modifier.size(16.dp))
+        AnnotationText(elapsed, color = Kt.colors.ink)
+    }
+}
+
+/** Haptics (B7) for the rest: ticks at 3, 2, 1 and a confirm when it ends. Draws nothing. */
+@Composable
+private fun RestHaptics(state: PlayerState, now: () -> Long, haptics: app.klabs.kinetry.ui.Haptics) {
+    val resting = state.phase is Phase.Resting
+    val restSec = if (resting) ((Player.restRemaining(state, now()) + 999) / 1000).toInt() else 0
+    var wasResting by remember { mutableStateOf(resting) }
+    LaunchedEffect(restSec, resting) {
+        if (resting && restSec in 1..3 && (state.phase as? Phase.Resting)?.pausedLeftMs == null) haptics.tick()
+        if (wasResting && !resting) haptics.confirm()
+        wasResting = resting
     }
 }
 
@@ -526,14 +542,12 @@ private fun SetRow(
 // ---------------------------------------------------------------- hold
 
 @Composable
-private fun HoldBody(state: PlayerState, e: PlayerEntry, now: Long, env: PlayerEnv) {
+private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: PlayerEnv) {
     val c = Kt.colors
     val ex = env.exercise(e) ?: return
     val anim = rememberGlyph(ex)
     val timing = state.phase as? Phase.Timing
     val target = if (timing != null) Player.timerTarget(state) else (e.holdSec ?: 30) * 1000L
-    val elapsed = Player.timerElapsed(state, now)
-    val left = (target - elapsed).coerceAtLeast(0)
     val side = timing?.side ?: if (state.firstSideSec != null) 1 else 0
     val running = timing?.startedAt != null
     Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
@@ -550,7 +564,7 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: Long, env: PlayerE
         }.joinToString(ANNOTATION_SEP)
         AnnotationText(label, color = c.ink)
         // During the side switch the rest card counts down; the figure keeps the next side's full time.
-        TimerNumeral(if (state.phase is Phase.Resting) target else left, null, running)
+        if (state.phase is Phase.Resting) TimerNumeral(target, null, running) else HoldNumeral(state, target, now, running)
         AnnotationText(stringResource(R.string.player_of_time, clock(target)))
     }
     BreathBlock()
@@ -559,6 +573,13 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: Long, env: PlayerE
         val nx = env.exercise(next)
         if (nx != null) NextPose(nx, stringResource(R.string.player_next_pose))
     }
+}
+
+/** The hold's time left; its own scope, so only the figure redraws as the clock ticks. */
+@Composable
+private fun HoldNumeral(state: PlayerState, target: Long, now: () -> Long, running: Boolean) {
+    val left = (target - Player.timerElapsed(state, now())).coerceAtLeast(0)
+    TimerNumeral(left, null, running)
 }
 
 /** The breathing guide with its mono rhythm and the word for now (not announced: it would never stop). */
@@ -614,19 +635,11 @@ private fun NextPose(next: Exercise, caption: String, atStart: Boolean = false) 
 // ---------------------------------------------------------------- interval
 
 @Composable
-private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: Long, env: PlayerEnv) {
+private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: PlayerEnv) {
     val c = Kt.colors
     val ex = env.exercise(e) ?: return
     val done = state.doneCount(e.key)
     val resting = state.phase is Phase.Resting
-    val target = if (state.phase is Phase.Timing) Player.timerTarget(state) else (e.holdSec ?: 30) * 1000L
-    val elapsed = Player.timerElapsed(state, now)
-    val rest = state.phase as? Phase.Resting
-    val progress = when {
-        resting && rest != null -> 1f - Player.restRemaining(state, now).toFloat() / (rest.endsAt - rest.startedAt).coerceAtLeast(1)
-        else -> (elapsed.toFloat() / target).coerceIn(0f, 1f)
-    }
-    val ms = if (resting) Player.restRemaining(state, now) else (target - elapsed).coerceAtLeast(0)
     PoseGlyph(
         rememberGlyph(ex), Modifier.fillMaxWidth().height(200.dp), discipline = ex.discipline,
         motion = GlyphMotion.Still(1), stroke = 4.dp, padding = 18.dp, contentDescription = glyphDescription(ex, rememberGlyph(ex)),
@@ -636,12 +649,9 @@ private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: Long, env: Pla
         val label = if (resting) stringResource(R.string.player_rest) + ANNOTATION_SEP + stringResource(R.string.player_round_next, round, e.sets)
         else stringResource(R.string.player_work) + ANNOTATION_SEP + stringResource(R.string.player_round_of, round, e.sets)
         AnnotationText(label, color = c.ink)
-        TimerNumeral(ms, null, state.phase is Phase.Resting || (state.phase as? Phase.Timing)?.startedAt != null)
+        IntervalNumeral(state, e, now)
     }
-    BlockBar(
-        e, done, progress, resting, ex.discipline,
-        stringResource(R.string.a11y_blocks, done, e.sets),
-    )
+    IntervalBar(state, e, done, ex.discipline, now)
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LegendSwatch(ex.discipline, stringResource(R.string.player_work), LegendKind.Work)
         LegendSwatch(ex.discipline, stringResource(R.string.player_rest), LegendKind.Rest)
@@ -649,6 +659,36 @@ private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: Long, env: Pla
     }
     val next = state.entries.drop(state.cursor + 1).firstOrNull { state.isOpen(it) }?.let { env.exercise(it) }
     if (next != null) NextPose(next, stringResource(R.string.player_up_next), atStart = true)
+}
+
+/** Where the block or the rest between blocks stands, 0..1, and the time left in it. */
+private fun intervalClock(state: PlayerState, e: PlayerEntry, now: Long): Pair<Float, Long> {
+    val rest = state.phase as? Phase.Resting
+    if (rest != null) {
+        val left = Player.restRemaining(state, now)
+        return (1f - left.toFloat() / (rest.endsAt - rest.startedAt).coerceAtLeast(1)) to left
+    }
+    val target = if (state.phase is Phase.Timing) Player.timerTarget(state) else (e.holdSec ?: 30) * 1000L
+    val elapsed = Player.timerElapsed(state, now)
+    return (elapsed.toFloat() / target).coerceIn(0f, 1f) to (target - elapsed).coerceAtLeast(0)
+}
+
+@Composable
+private fun IntervalNumeral(state: PlayerState, e: PlayerEntry, now: () -> Long) {
+    val running = when (val p = state.phase) {
+        is Phase.Resting -> p.pausedLeftMs == null
+        is Phase.Timing -> p.startedAt != null
+        else -> false
+    }
+    TimerNumeral(intervalClock(state, e, now()).second, null, running)
+}
+
+@Composable
+private fun IntervalBar(state: PlayerState, e: PlayerEntry, done: Int, d: Discipline, now: () -> Long) {
+    BlockBar(
+        e, done, intervalClock(state, e, now()).first, state.phase is Phase.Resting, d,
+        stringResource(R.string.a11y_blocks, done, e.sets),
+    )
 }
 
 private enum class LegendKind { Work, Rest, Done }
@@ -686,7 +726,7 @@ private fun LegendSwatch(d: Discipline, label: String, kind: LegendKind) {
 // ---------------------------------------------------------------- bottom panel and rest
 
 @Composable
-private fun BottomPanel(state: PlayerState, now: Long, env: PlayerEnv, actions: PlayerActions, onSummary: () -> Unit) {
+private fun BottomPanel(state: PlayerState, now: () -> Long, env: PlayerEnv, actions: PlayerActions, onSummary: () -> Unit) {
     val e = state.current
     val phase = state.phase
     when {
@@ -778,13 +818,28 @@ private fun RestControls(actions: PlayerActions, paused: Boolean) {
  * Skip, and what comes next. TalkBack hears the rest once when it starts, at 10 s left and at the end.
  */
 @Composable
-private fun RestCard(state: PlayerState, now: Long, env: PlayerEnv, actions: PlayerActions) {
+private fun RestCard(state: PlayerState, now: () -> Long, env: PlayerEnv, actions: PlayerActions) {
     val c = Kt.colors
     val rest = state.phase as Phase.Resting
-    val left = Player.restRemaining(state, now)
+    val next = nextLine(state, env)
+    val paused = rest.pausedLeftMs != null
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        RestDial(state, rest, now)
+        if (next != null) {
+            // Readable at arm's length: 16sp ink, not a muted caption.
+            Text(next, style = Kt.type.titleS, color = c.ink, textAlign = TextAlign.Center)
+        }
+        RestControls(actions, paused)
+    }
+}
+
+/** The arc and the countdown: the only part of the rest card that reads the clock. */
+@Composable
+private fun RestDial(state: PlayerState, rest: Phase.Resting, now: () -> Long) {
+    val c = Kt.colors
+    val left = Player.restRemaining(state, now())
     val total = (rest.endsAt - rest.startedAt).coerceAtLeast(1)
     val sec = ((left + 999) / 1000).toInt()
-    val next = nextLine(state, env)
     val big = largeText()
     val paused = rest.pausedLeftMs != null
     val announce = when {
@@ -793,7 +848,7 @@ private fun RestCard(state: PlayerState, now: Long, env: PlayerEnv, actions: Pla
         sec <= 10 -> stringResource(R.string.player_rest_ten)
         else -> stringResource(R.string.player_rest_started, clock(total))
     }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(if (big) 150.dp else 170.dp), contentAlignment = Alignment.Center) {
             RestArc(left.toFloat() / total, Modifier.fillMaxSize())
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 8.dp)) {
@@ -809,11 +864,6 @@ private fun RestCard(state: PlayerState, now: Long, env: PlayerEnv, actions: Pla
                 TimerNumeral(left, null, !paused)
             }
         }
-        if (next != null) {
-            // Readable at arm's length: 16sp ink, not a muted caption.
-            Text(next, style = Kt.type.titleS, color = c.ink, textAlign = TextAlign.Center)
-        }
-        RestControls(actions, paused)
     }
 }
 

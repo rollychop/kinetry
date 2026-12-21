@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -174,6 +175,13 @@ fun SettingsScreen(
                         checked = settings.voiceCues, onCheckedChange = { v -> onChange { it.copy(voiceCues = v) } },
                         leading = { Icon(KtIcons.Voice, null, tint = Kt.colors.ink) },
                     )
+                    RowDivider()
+                    KtRow(
+                        stringResource(R.string.settings_rest_over), subtitle = stringResource(R.string.settings_rest_over_sub),
+                        checked = settings.restOverAlert, onCheckedChange = { v -> onChange { it.copy(restOverAlert = v) } },
+                    )
+                    RowDivider()
+                    RestNotificationsRow()
                 }
             }
             item { Header(R.string.settings_camera) }
@@ -501,4 +509,36 @@ fun MoreAppsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             }
         }
     }
+}
+
+/**
+ * Whether the rest countdown can show as a notification. The app can't turn it on itself: when it's off
+ * the row says so and opens the system's notification settings for Kinetry. Read again on every return.
+ */
+@Composable
+private fun RestNotificationsRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    fun allowed() = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+    var on by remember { mutableStateOf(allowed()) }
+    androidx.compose.runtime.LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { on = allowed() }
+    }
+    KtRow(
+        stringResource(R.string.settings_notifications),
+        subtitle = if (on) null else stringResource(R.string.settings_notifications_off),
+        value = if (on) stringResource(R.string.settings_notifications_on) else null,
+        chevron = !on,
+        onClick = if (on) null else {
+            {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            }
+        },
+    )
 }
