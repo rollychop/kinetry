@@ -568,7 +568,7 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
         val tall = range == ProgressRange.W4
         val big = app.klabs.kinetry.ui.kit.largeText()
         Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-            Spacer(Modifier.width(if (big) 36.dp else 52.dp))
+            Spacer(Modifier.width(if (big) 46.dp else 52.dp))
             java.time.DayOfWeek.entries.forEach { d ->
                 AnnotationText(d.getDisplayName(TextStyle.NARROW, locale), Modifier.weight(1f), textAlign = TextAlign.Center)
             }
@@ -603,7 +603,7 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
                         newMonth -> w.month.getDisplayName(TextStyle.SHORT, locale).uppercase(locale) + "\n" + w.dayOfMonth
                         else -> "${w.dayOfMonth}"
                     }
-                    AnnotationText(label, Modifier.width(if (big) 36.dp else 52.dp), maxLines = if (big) 2 else 1)
+                    AnnotationText(label, Modifier.width(if (big) 46.dp else 52.dp), maxLines = if (big) 2 else 1)
                     for (i in 0L..6L) {
                         val d = w.plusDays(i)
                         val ds = data.days[d].orEmpty()
