@@ -30,7 +30,8 @@ class LogModelTest {
         val run = history.first()
         assertEquals("run-2026-12-15", run.uid)
         val minutes = LogModel.lastInsight(run, history, repo, today, WeightUnit.KG, zone, names)!!
-        assertTrue(minutes.kind == InsightKind.MINUTES_TOTAL || minutes.kind == InsightKind.MINUTES_UP)
+        // About the session itself, not the week.
+        assertTrue(minutes.kind in setOf(InsightKind.SESSION_MINUTES, InsightKind.SESSION_LONGER, InsightKind.SESSION_LONGEST))
         assertEquals("cardio", minutes.args[1])
         val lift = history.first { it.uid.startsWith("lift-") }
         val e1rm = LogModel.lastInsight(lift, history, repo, today, WeightUnit.KG, zone, names)!!

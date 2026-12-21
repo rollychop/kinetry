@@ -173,7 +173,6 @@ fun SettingsScreen(
                     KtRow(
                         stringResource(R.string.settings_voice), subtitle = stringResource(R.string.settings_voice_sub),
                         checked = settings.voiceCues, onCheckedChange = { v -> onChange { it.copy(voiceCues = v) } },
-                        leading = { Icon(KtIcons.Voice, null, tint = Kt.colors.ink) },
                     )
                     RowDivider()
                     KtRow(
@@ -195,7 +194,6 @@ fun SettingsScreen(
                     KtRow(
                         stringResource(R.string.settings_mirror), subtitle = stringResource(R.string.settings_mirror_sub),
                         checked = settings.cameraMirror, onCheckedChange = { v -> onChange { it.copy(cameraMirror = v) } },
-                        leading = { Icon(KtIcons.CameraFlip, null, tint = Kt.colors.ink) },
                     )
                     RowDivider()
                     KtRow(

@@ -11,6 +11,7 @@
     <string name="timer_work_title">वर्क</string>
     <string name="timer_switch_title">दूसरी तरफ़ बदलें</string>
     <string name="timer_paused">%1$s · रुका हुआ</string>
+    <string name="rest_paused_title">आराम रुका है</string>
 
     <string name="settings_rest_over">आराम ख़त्म होने पर बताएँ</string>
     <string name="settings_rest_over_sub">Kinetry पीछे चल रहा हो तो हल्का कंपन</string>

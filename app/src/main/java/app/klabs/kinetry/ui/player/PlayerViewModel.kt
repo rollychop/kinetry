@@ -111,6 +111,11 @@ class PlayerDeps(
     /** The settings as they change (the app's store), so the ViewModel never holds a screen's stale copy. */
     val settingsFlow: Flow<AppSettings>? = null,
     val text: PlayerText = PlayerText(),
+    /**
+     * Where Save runs, so leaving the screen (the ViewModel cleared) can't cancel it between the insert and
+     * clearing the draft. The app passes [app.klabs.kinetry.data.AppScope]; null runs it in the ViewModel's scope.
+     */
+    val saveScope: CoroutineScope? = null,
 )
 
 /** Everything the player screen can ask for. */
@@ -206,6 +211,12 @@ class PlayerViewModel(
     private var settingsNow: AppSettings? = null
 
     /**
+     * The content names come from: the screen hands in the current language's copy ([useContent]), since
+     * this ViewModel outlives the activity a language switch recreates (notifications then follow the switch).
+     */
+    private var content: ContentRepository = d.content
+
+    /**
      * Draft writes, in order, off the main thread: the latest state replaces any not yet written, and
      * a clear (on Save or Discard) always lands after the last write.
      */
@@ -227,9 +238,6 @@ class PlayerViewModel(
     /** True once this player has written the draft (or it is the draft): later states always follow. */
     private var ownsDraft = launch == PlayerLaunch.Resume
 
-    /** This player took up the unfinished workout instead of the one it was opened for. */
-    private var resumedOther = false
-
     /** When Log set last logged a set, so a quick second tap is dropped (rest 0 leaves the button in place). */
     private var lastLogAt: Long? = null
 
@@ -237,9 +245,6 @@ class PlayerViewModel(
     private var savedId: Long? = null
     private var summaryJob: Job? = null
     private var timerShowing = false
-
-    /** True when this session took the "my next workout" moves, so Save empties that list. */
-    private var includedNext = false
 
     init {
         if (autoLoad) viewModelScope.launch { load() }
@@ -257,7 +262,19 @@ class PlayerViewModel(
         }
     }
 
-    private fun isTimed(s: PlayerState): Boolean = s.phase is Phase.Resting || (s.phase as? Phase.Timing)?.startedAt != null
+    /** A rest counting down or a timer running; a paused rest or timer needs no ticks (N4). */
+    private fun isTimed(s: PlayerState): Boolean = when (val p = s.phase) {
+        is Phase.Resting -> p.pausedLeftMs == null
+        is Phase.Timing -> p.startedAt != null
+        else -> false
+    }
+
+    /** Names in notifications follow the app's language: the screen calls this with each content it shows. */
+    fun useContent(repo: ContentRepository) {
+        if (repo === content) return
+        content = repo
+        _state.value?.let { refreshRestAlert() }
+    }
 
     /** The player's time now, for drawing timers (the same clock the state uses). */
     fun now(): Long = d.clock()
@@ -268,12 +285,17 @@ class PlayerViewModel(
         previousCache.clear()
         if (settingsNow == null) settingsNow = runCatching { d.settings() }.getOrNull()
         val saved = handle.get<String>(KEY)?.let(Player::fromJson)
-        val onDisk = if (saved == null) d.training.draftNow()?.let(Player::fromJson) else null
-        val draft = if (launch == PlayerLaunch.Resume) onDisk else null
-        if (saved == null && launch != PlayerLaunch.Resume) {
+        if (saved != null && saved.sets.isNotEmpty()) ownsDraft = true
+        // The draft on disk is read whenever it may be another workout's: always when nothing was saved,
+        // and after process death while this one has no sets yet, so a "Resume or discard?" that was
+        // open when the process died comes back (N1).
+        val onDisk = if (saved == null || !ownsDraft) readDraft() else null
+        val sameWorkout = saved != null && onDisk != null && onDisk.startedAt == saved.startedAt && onDisk.uid == saved.uid
+        if (sameWorkout) ownsDraft = true
+        val draft = if (launch == PlayerLaunch.Resume && saved == null) onDisk else null
+        if (launch != PlayerLaunch.Resume && !ownsDraft && !sameWorkout) {
             _unfinished.value = onDisk?.takeIf { it.sets.isNotEmpty() }
         }
-        if (saved != null && saved.sets.isNotEmpty()) ownsDraft = true
         val s = saved ?: draft ?: build()
         _state.value = s
         persist(s)
@@ -283,10 +305,22 @@ class PlayerViewModel(
         refreshSummary(s)
     }
 
+    /**
+     * The draft on disk, or null. A draft whose session is already in the log (Save went through but the
+     * draft wasn't cleared) is cleared here instead of being offered again (N2).
+     */
+    private suspend fun readDraft(): PlayerState? {
+        val disk = d.training.draftNow()?.let(Player::fromJson) ?: return null
+        if (disk.uid.isNotEmpty() && history.any { it.uid == disk.uid }) {
+            runCatching { d.training.clearDraft() }
+            return null
+        }
+        return disk
+    }
+
     private suspend fun build(): PlayerState {
         val settings = settingsNow ?: d.settings()
         val now = d.clock()
-        val content = d.content
         val items: List<Pair<ProgramItem, app.klabs.kinetry.core.content.Exercise>>
         val source: PlayerSource
         when (val l = launch) {
@@ -296,18 +330,17 @@ class PlayerViewModel(
                 val planned = day?.items.orEmpty().mapNotNull { i -> content.exercise(i.exerciseId)?.let { i to it } }
                 // Moves added to "my next workout" run after the plan's own (shown in the session overview).
                 val added = settings.nextSession.filter { id -> planned.none { it.second.id == id } }.mapNotNull(content::exercise)
-                includedNext = settings.nextSession.isNotEmpty()
                 items = planned + added.map { PlayerEntries.defaultItem(it, settings.defaultRestSec) to it }
                 val title = when {
                     program != null && day != null -> d.text.two(program.name, day.name)
                     else -> program?.name.orEmpty()
                 }
-                source = PlayerSource(title, program?.id, l.day)
+                source = PlayerSource(title, program?.id, l.day, includesNext = settings.nextSession.isNotEmpty())
             }
             PlayerLaunch.Next, PlayerLaunch.Resume -> {
                 val list = settings.nextSession.mapNotNull(content::exercise)
                 items = list.map { PlayerEntries.defaultItem(it, settings.defaultRestSec) to it }
-                source = PlayerSource(titleOf(list.map { it.name }))
+                source = PlayerSource(titleOf(list.map { it.name }), includesNext = list.isNotEmpty())
             }
             is PlayerLaunch.Single -> {
                 val e = content.exercise(l.exerciseId)
@@ -325,9 +358,9 @@ class PlayerViewModel(
     }
 
     private suspend fun program(id: String): Program? {
-        d.content.program(id)?.let { return it }
+        content.program(id)?.let { return it }
         val customId = CustomPlans.idOf(id) ?: return null
-        return d.training.customPlans.first().firstOrNull { it.id == customId }?.toProgram({ d.content.exercise(it)?.discipline })
+        return d.training.customPlans.first().firstOrNull { it.id == customId }?.toProgram({ content.exercise(it)?.discipline })
     }
 
     private fun titleOf(names: List<String>): String = when (names.size) {
@@ -341,9 +374,9 @@ class PlayerViewModel(
 
     /** Takes up the unfinished workout instead of the new one. */
     fun resumeUnfinished() {
-        val other = _unfinished.value ?: return
+        // Moved on to now first, so a rest that ran out while it waited doesn't flash its notification (N7).
+        val other = _unfinished.value?.let { Player.tick(it, d.clock()) } ?: return
         _unfinished.value = null
-        resumedOther = true
         ownsDraft = true
         val old = _state.value
         _state.value = other
@@ -380,10 +413,11 @@ class PlayerViewModel(
         val wasCounting = was != null && was.pausedLeftMs == null
         when {
             counting && !now!!.switchSide && (!wasCounting || restKey(old) != restKey(new)) -> alertRest(new)
-            // Ran out by the clock: the "rest over" alert. Skipped, ended or paused: the notification goes.
+            // Ran out by the clock: the "rest over" alert. Skipped or ended: the notification goes.
             wasCounting && now == null ->
                 if (byClock && !was!!.switchSide) restInfo(old)?.let(d.alerts::restRanOut) ?: d.alerts.restEnded() else d.alerts.restEnded()
-            wasCounting && !counting -> d.alerts.restEnded()
+            // Paused: a still "Rest paused" notification stays, so the lock screen still says where things are (N4).
+            wasCounting && !counting -> restInfo(new)?.let(d.alerts::restPaused) ?: d.alerts.restEnded()
         }
         if (old.phase != new.phase || old.cursor != new.cursor) showTimer(new)
     }
@@ -396,7 +430,7 @@ class PlayerViewModel(
         if (rest.switchSide) return null
         val e = s.current ?: return null
         return RestInfo(
-            rest.endsAt, d.content.exercise(e.exerciseId)?.name.orEmpty(), s.setIndex + 1, maxOf(e.sets, s.setIndex + 1),
+            rest.endsAt, content.exercise(e.exerciseId)?.name.orEmpty(), s.setIndex + 1, maxOf(e.sets, s.setIndex + 1),
             remainingMs = Player.restRemaining(s, d.clock()),
             alertWhenOver = settingsNow?.restOverAlert ?: true,
         )
@@ -404,14 +438,14 @@ class PlayerViewModel(
 
     private fun alertRest(s: PlayerState) {
         val rest = s.phase as? Phase.Resting ?: return
-        if (rest.pausedLeftMs != null) return
-        restInfo(s)?.let(d.alerts::restStarted)
+        val info = restInfo(s) ?: return
+        if (rest.pausedLeftMs != null) d.alerts.restPaused(info) else d.alerts.restStarted(info)
     }
 
     /** The ongoing timer notification for a hold, a work block or a side switch; hidden otherwise. */
     private fun showTimer(s: PlayerState) {
         val e = s.current
-        val name = e?.let { d.content.exercise(it.exerciseId)?.name }.orEmpty()
+        val name = e?.let { content.exercise(it.exerciseId)?.name }.orEmpty()
         val now = d.clock()
         val info = when (val p = s.phase) {
             is Phase.Timing -> e?.let {
@@ -420,7 +454,11 @@ class PlayerViewModel(
                     Player.timerElapsed(s, now), Player.timerTarget(s), p.startedAt != null,
                 )
             }
-            is Phase.Resting -> if (p.switchSide) TimerInfo(name, TimerInfo.Kind.SWITCH, now - p.startedAt, p.endsAt - p.startedAt, true) else null
+            // A paused switch shows as paused, its time left frozen (N3).
+            is Phase.Resting -> if (p.switchSide) {
+                val total = p.endsAt - p.startedAt
+                TimerInfo(name, TimerInfo.Kind.SWITCH, total - Player.restRemaining(s, now), total, p.pausedLeftMs == null)
+            } else null
             else -> null
         }
         if (info != null) {
@@ -538,7 +576,9 @@ class PlayerViewModel(
         try {
             val session = Player.toSession(s, s.uid, feel, d.clock())
             val id = if (session.sets.isNotEmpty()) d.training.save(session, Player.cameraResults(s, s.uid)) else null
-            if ((launch == PlayerLaunch.Next || includedNext) && !resumedOther && id != null) runCatching { d.updateSettings { it.copy(nextSession = emptyList()) } }
+            // Whether this workout took the "my next workout" moves is kept in its state, so a workout
+            // resumed after the app closed (or the one taken up instead) clears the list too (N5).
+            if (s.source.includesNext && id != null) runCatching { d.updateSettings { it.copy(nextSession = emptyList()) } }
             savedId = id
             close()
             id
@@ -552,10 +592,11 @@ class PlayerViewModel(
         }
     }
 
-    /** [save] in the ViewModel's scope, so leaving the screen can't cancel it half-way. */
+    /** [save] in the app's scope (on the main thread), so leaving the screen can't cancel it half-way (N2). */
     fun requestSave(feel: Int?) {
         if (_saving.value || closing) return
-        viewModelScope.launch { save(feel) }
+        val scope = d.saveScope
+        if (scope != null) scope.launch(Dispatchers.Main.immediate) { save(feel) } else viewModelScope.launch { save(feel) }
     }
 
     /** The user has seen the save error. */
@@ -571,9 +612,13 @@ class PlayerViewModel(
 
     private suspend fun close() {
         closing = true
-        val done = CompletableDeferred<Unit>()
-        writes.send(Write.Clear(done))
-        done.await()
+        // The draft on disk is cleared only when it is this workout's: Leave or Discard while another
+        // workout waits to be resumed must not delete that one (N1).
+        if (ownsDraft && _unfinished.value == null) {
+            val done = CompletableDeferred<Unit>()
+            writes.send(Write.Clear(done))
+            done.await()
+        }
         handle.remove<String>(KEY)
         d.alerts.restEnded()
         d.alerts.timerHidden()

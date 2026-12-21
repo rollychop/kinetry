@@ -76,6 +76,7 @@ import app.klabs.kinetry.ui.kit.KtRow
 import app.klabs.kinetry.ui.kit.KtScreen
 import app.klabs.kinetry.ui.kit.KtSearchField
 import app.klabs.kinetry.ui.kit.KtSheet
+import app.klabs.kinetry.ui.kit.fadeBottomEdge
 import app.klabs.kinetry.ui.kit.SectionHeader
 import app.klabs.kinetry.ui.kit.SheetTitle
 import app.klabs.kinetry.ui.kit.focusRing
@@ -321,7 +322,9 @@ fun FiltersSheet(
     val count = remember(draft) { LibraryModel.results(repo, draft).size }
     val f = draft.filter
     KtSheet(onDismiss) {
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        // The list fades out above the buttons while there is more below, instead of a hard cut.
+        val listScroll = rememberScrollState()
+        Column(Modifier.weight(1f, fill = false).fadeBottomEdge(listScroll).verticalScroll(listScroll)) {
             SheetTitle(stringResource(R.string.filters_title))
             SectionHeader(stringResource(R.string.filters_equipment))
             Spacer(Modifier.height(8.dp))

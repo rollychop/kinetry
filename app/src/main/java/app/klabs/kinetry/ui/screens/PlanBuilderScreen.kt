@@ -75,6 +75,8 @@ import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.DragHandle
 import app.klabs.kinetry.ui.kit.Hairline
 import app.klabs.kinetry.ui.kit.KtButton
+import app.klabs.kinetry.ui.kit.largeText
+import app.klabs.kinetry.ui.kit.stickyBarPadding
 import app.klabs.kinetry.ui.kit.KtButtonStyle
 import app.klabs.kinetry.ui.kit.KtChip
 import app.klabs.kinetry.ui.kit.KtIconButton
@@ -173,20 +175,38 @@ fun PlanBuilderScreen(
                 if (onDelete != null) KtIconButton(Icons.Filled.MoreVert, stringResource(R.string.plan_more), { menu = true })
             }
         },
-        bottomBar = {
+        // Add moves sits in the sticky bar beside Save, so the day's main action is never under the bar
+        // however long the day gets (outlined, so Save keeps the one accent).
+        stickyBar = {
             Column(Modifier.fillMaxWidth().background(c.bg)) {
                 Hairline()
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (!valid) {
                         Text(stringResource(R.string.builder_needs), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 6.dp))
                     }
-                    KtButton(stringResource(R.string.builder_save), { onSave(plan) }, Modifier.fillMaxWidth(), tall = true, enabled = valid)
+                    val add: @Composable (Modifier) -> Unit = { m ->
+                        KtButton(stringResource(R.string.builder_add_moves), { picker = true }, m, style = KtButtonStyle.Outlined, icon = Icons.Filled.Add, tall = true)
+                    }
+                    val save: @Composable (Modifier) -> Unit = { m ->
+                        KtButton(stringResource(R.string.builder_save), { onSave(plan) }, m, tall = true, enabled = valid)
+                    }
+                    if (largeText()) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            add(Modifier.fillMaxWidth())
+                            save(Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            add(Modifier.weight(1f))
+                            save(Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         },
     ) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).padding(bottom = 24.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).stickyBarPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
@@ -256,8 +276,6 @@ fun PlanBuilderScreen(
                     )
                 }
             }
-            KtButton(stringResource(R.string.builder_add_moves), { picker = true }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, icon = Icons.Filled.Add, tall = true)
-            Spacer(Modifier.height(16.dp))
         }
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {

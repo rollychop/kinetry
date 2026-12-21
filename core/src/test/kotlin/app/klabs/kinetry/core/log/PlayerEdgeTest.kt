@@ -171,14 +171,44 @@ class PlayerEdgeTest {
         assertEquals(sec(619), s.sets.single().completedAt)
     }
 
-    @Test fun backgroundCatchUpThroughBothSidesAndSeveralSets() {
+    @Test fun backgroundCatchUpStopsAtTheSideInProgress() {
         var s = Player.start(src, listOf(hold(1, perSide = true, sets = 2, rest = 20)), t0)
         s = Player.startTimer(s, t0)
-        // Set 1: 30 + 5 + 30 = 65 s, then 20 s rest. Set 2 waits for Start (holds don't auto-start).
+        // An hour away (M13): side 1 ran to its 30 s, but side 2 was never seen to start, so it isn't
+        // logged as held: it waits at 0:00, paused, and no set is logged yet.
         s = Player.tick(s, sec(3600))
-        assertEquals(1, s.sets.size)
-        assertEquals(sec(65), s.sets[0].completedAt)
-        assertEquals(Phase.Ready, s.phase)
+        assertTrue(s.sets.isEmpty())
+        assertEquals(30, s.firstSideSec)
+        val t = s.phase as Phase.Timing
+        assertEquals(1, t.side)
+        assertNull(t.startedAt)
+        assertEquals(0L, Player.timerElapsed(s, sec(3600)))
+        // Start side 2 on return and hold 20 s: the set is the shorter side, as actually done.
+        s = Player.startTimer(s, sec(3700))
+        s = Player.logSet(s, sec(3720))
+        assertEquals(20, s.sets.single().holdSec)
+        assertTrue((s.phase as Phase.Resting).endsAt == sec(3740))
+    }
+
+    @Test fun aSwitchSeenOnTimeStillStartsSideTwoByItself() {
+        var s = Player.start(src, listOf(hold(1, perSide = true)), t0)
+        s = Player.startTimer(s, t0)
+        s = Player.tick(s, sec(30))
+        // The foreground ticks see the switch end within a moment: side 2 runs from the switch's end.
+        s = Player.tick(s, sec(35) + 250)
+        assertEquals(sec(35), (s.phase as Phase.Timing).startedAt)
+        s = Player.tick(s, sec(65))
+        assertEquals(30, s.sets.single().holdSec)
+    }
+
+    @Test fun aPausedSwitchIsNotCaughtUp() {
+        var s = Player.start(src, listOf(hold(1, perSide = true)), t0)
+        s = Player.startTimer(s, t0)
+        s = Player.tick(s, sec(30))
+        s = Player.pauseRest(s, sec(32))
+        s = Player.tick(s, sec(3600))
+        assertEquals(3_000L, Player.restRemaining(s, sec(3600)))
+        assertTrue(s.sets.isEmpty())
     }
 
     // ---- intervals ----

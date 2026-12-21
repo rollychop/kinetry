@@ -200,10 +200,14 @@ fun KinetryApp(
                     val next = remember(repo, settings.nextSession) { settings.nextSession.mapNotNull(repo::exercise) }
                     val names = DisciplineOrder.associateWith { disciplineLabel(it).lowercase() }
                     val last = history.firstOrNull()
-                    val insight = rememberOffMain(last, history, settings.unit, today, zone, inline = small) {
+                    // repo and names are keys too: after a language switch the insight is worked out again in the new language (N6).
+                    val insight = rememberOffMain(last, history, settings.unit, today, zone, repo, names, inline = small) {
                         last?.let { LogModel.lastInsight(it, history, repo, today, settings.unit, zone) { d -> names.getValue(d) } }
                     }
-                    val draft = remember(draftJson) { draftJson?.let(Player::fromJson)?.takeIf { it.sets.isNotEmpty() } }
+                    // A draft whose session is already saved (its clear didn't land) isn't offered again (N2).
+                    val draft = remember(draftJson, history) {
+                        draftJson?.let(Player::fromJson)?.takeIf { d -> d.sets.isNotEmpty() && (d.uid.isEmpty() || history.none { it.uid == d.uid }) }
+                    }
                     val info = state.session
                     val doneToday = history.firstOrNull { it.date(zone) == today && it.planId == info.program.id && it.planDay == info.dayIndex }
                     TodayScreen(

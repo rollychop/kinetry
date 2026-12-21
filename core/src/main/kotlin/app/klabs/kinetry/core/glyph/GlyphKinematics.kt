@@ -33,7 +33,7 @@ object GlyphKinematics {
     const val SHOULDER_DROP = 0.06
 
     /** Side view: arm lines keep at least this gap (figure heights) from the head circle. */
-    const val HEAD_CLEARANCE = 0.028
+    const val HEAD_CLEARANCE = 0.055
 
     /** Side-view foot length (drawn from the ankle; see [GlyphFigure.feet]). */
     const val FOOT = 0.08
@@ -101,7 +101,11 @@ object GlyphKinematics {
      * direction with more room.
      */
     internal fun clearHead(pose: GlyphPose): GlyphPose {
-        if (headGap(raw(pose, GlyphView.SIDE)) >= HEAD_CLEARANCE) return pose
+        val g0 = headGap(raw(pose, GlyphView.SIDE))
+        if (g0 >= HEAD_CLEARANCE) return pose
+        // If no tilt reaches the full clearance, the one with the widest gap wins.
+        var best = pose
+        var bestGap = g0
         var d = 3.0
         while (d <= 60.0) {
             val back = pose.copy(neck = pose.neck - d)
@@ -109,9 +113,11 @@ object GlyphKinematics {
             val gb = headGap(raw(back, GlyphView.SIDE))
             val gf = headGap(raw(fwd, GlyphView.SIDE))
             if (gb >= HEAD_CLEARANCE || gf >= HEAD_CLEARANCE) return if (gb >= gf) back else fwd
+            if (gb > bestGap + 1e-9) { best = back; bestGap = gb }
+            if (gf > bestGap + 1e-9) { best = fwd; bestGap = gf }
             d += 3.0
         }
-        return pose
+        return best
     }
 
     internal fun clearHeadIfSide(pose: GlyphPose, view: GlyphView) = if (view == GlyphView.SIDE) clearHead(pose) else pose

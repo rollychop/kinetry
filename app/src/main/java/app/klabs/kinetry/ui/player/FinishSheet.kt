@@ -59,6 +59,7 @@ import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
 import app.klabs.kinetry.ui.kit.KtSheet
+import app.klabs.kinetry.ui.kit.fadeBottomEdge
 import app.klabs.kinetry.ui.kit.SectionHeader
 import app.klabs.kinetry.ui.kit.SheetTitle
 import app.klabs.kinetry.ui.kit.focusRing
@@ -97,7 +98,9 @@ fun FinishSheet(
     val haptics = rememberHaptics(env.settings.haptics)
     val empty = state.sets.isEmpty()
     KtSheet(onDismiss = { if (!saving) onBack() }) {
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        // The list fades out above the buttons while there is more below, instead of a hard cut.
+        val listScroll = rememberScrollState()
+        Column(Modifier.weight(1f, fill = false).fadeBottomEdge(listScroll).verticalScroll(listScroll)) {
             SheetTitle(
                 if (state.allDone) stringResource(R.string.finish_title_done) else stringResource(R.string.finish_title_early),
                 annotation = state.source.title.takeIf { it.isNotBlank() },

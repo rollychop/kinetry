@@ -15,6 +15,7 @@
     <string name="timer_work_title">Work</string>
     <string name="timer_switch_title">Switch sides</string>
     <string name="timer_paused">%1$s · paused</string>
+    <string name="rest_paused_title">Rest paused</string>
 
     <string name="settings_rest_over">Alert when a rest ends</string>
     <string name="settings_rest_over_sub">A short buzz if Kinetry is in the background</string>

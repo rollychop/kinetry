@@ -71,11 +71,31 @@ class TrainingRepository(
     /**
      * Saves [session] with the camera coach's results for some of its sets ([CameraResultData.order] and
      * [CameraResultData.setIndex] name the set; [CameraResultData.sessionUid] is ignored). Like [save],
-     * a session already here is not saved again, results included.
+     * a session already here is not saved again, results included; but sets it has that the saved copy
+     * lacks (a saved workout whose draft lingered, resumed and saved again) are added, so none is dropped.
      */
     suspend fun save(session: LogSession, cameraResults: List<CameraResultData>): Long = db.withTransaction {
-        sessions.idOf(session.uid) ?: insert(session).also { id -> insertCameraResults(id, cameraResults) }
+        val existing = sessions.idOf(session.uid) ?: return@withTransaction insert(session).also { id -> insertCameraResults(id, cameraResults) }
+        val have = sessions.setsOf(existing).map { setKey(it.exerciseId, it.completedAt) }.toHashSet()
+        val missing = session.sets.filter { setKey(it.exerciseId, it.completedAt) !in have }
+        if (missing.isNotEmpty()) {
+            val taken = sessions.setsOf(existing).map { it.position to it.setIndex }.toHashSet()
+            // A new set keeps its place when it is free; otherwise it goes after its exercise's last set.
+            val placed = missing.map { m ->
+                var idx = m.setIndex
+                while ((m.order to idx) in taken) idx++
+                taken += m.order to idx
+                m to idx
+            }
+            sessions.insertSets(placed.map { (m, idx) -> toEntity(m.copy(id = 0, setIndex = idx), existing) })
+            val moved = placed.associate { (m, idx) -> (m.order to m.setIndex) to idx }
+            insertCameraResults(existing, cameraResults.mapNotNull { c -> moved[c.order to c.setIndex]?.let { c.copy(setIndex = it) } })
+            session.endedAt?.let { sessions.extendEnd(existing, it) }
+        }
+        existing
     }
+
+    private fun setKey(exerciseId: String, completedAt: Long) = "$exerciseId@$completedAt"
 
     private suspend fun insertCameraResults(sessionId: Long, results: List<CameraResultData>) {
         if (results.isEmpty()) return

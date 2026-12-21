@@ -187,6 +187,10 @@ fun Headline(text: String, modifier: Modifier = Modifier, style: TextStyle = Kt.
  * A screen: paper background, status-bar and side insets, content at most 640dp wide and centred.
  * [navBarInset] adds the system navigation bar's height at the bottom when there is no [bottomBar]
  * (screens under the app's own bottom bar pass false, since the bar handles it).
+ *
+ * [stickyBar] is a bar laid over the bottom of the content (it handles the navigation bar itself):
+ * the content scrolls under it and fades into it, and must end with [stickyBarPadding] so its last
+ * item can always scroll clear of the bar. [bottomBar] is the older form, stacked below the content.
  */
 @Composable
 fun KtScreen(
@@ -194,6 +198,7 @@ fun KtScreen(
     topBar: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     navBarInset: Boolean = true,
+    stickyBar: (@Composable () -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
@@ -206,8 +211,12 @@ fun KtScreen(
     ) {
         Column(Modifier.widthIn(max = KtSpace.maxContent).fillMaxSize()) {
             topBar?.invoke()
-            Box(Modifier.weight(1f).fillMaxWidth(), content = content)
-            if (bottomBar != null) bottomBar() else if (navBarInset) Spacer(Modifier.navigationBarsPadding())
+            if (stickyBar != null) {
+                StickyBarLayout(stickyBar, Modifier.weight(1f).fillMaxWidth(), content)
+            } else {
+                Box(Modifier.weight(1f).fillMaxWidth(), content = content)
+                if (bottomBar != null) bottomBar() else if (navBarInset) Spacer(Modifier.navigationBarsPadding())
+            }
         }
     }
 }
@@ -318,7 +327,9 @@ fun KtButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val tint = if (disabled) c.inkMuted else fg
-        if (icon != null) {
+        // At large text a label may wrap to two lines, which would leave the icon floating at the start
+        // of the block (UI re-check minor 15): the words carry the meaning, so the icon goes.
+        if (icon != null && !largeText()) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }

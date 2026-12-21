@@ -32,11 +32,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
+import app.klabs.kinetry.core.geom.Rect as GeomRect
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.content.Exercise
 import app.klabs.kinetry.core.geom.Vec2
+import app.klabs.kinetry.core.glyph.AngleLabelPlacer
 import app.klabs.kinetry.core.glyph.Archetypes
 import app.klabs.kinetry.core.glyph.FittedFigure
 import app.klabs.kinetry.core.glyph.GlyphAnimation
@@ -146,6 +150,13 @@ fun PoseGlyph(
     contentDescription: String? = null,
     /** Fill behind the head and joints; defaults to the tile (or the background). Transparent for an outline. */
     plateColor: Color? = null,
+    /**
+     * A control laid over the tile's bottom-end corner (the hero's pause button), with its margin: the
+     * angle label never goes under it (M2 major 1).
+     */
+    avoidBottomEnd: DpSize? = null,
+    /** Room over the head when it differs from [padding]: a hero tile draws the figure larger with less. */
+    topPadding: Dp? = null,
 ) {
     val c = Kt.colors
     val reduce = Kt.reduceMotion
@@ -180,13 +191,14 @@ fun PoseGlyph(
         val plate = plateColor ?: tile ?: c.bg
         if (tile != null) drawRect(tile)
         val pad = padding.toPx()
+        val padTop = (topPadding ?: padding).toPx().toDouble()
         val strokePx = stroke.toPx()
         val side = loop != null && reduce
         val figures: List<Pair<FittedFigure, Float>> = if (side) {
             // Reduced motion: first and last keyframes side by side, an arrow between.
             val half = (size.width - 24.dp.toPx()) / 2
-            val first = animation.keyframe(0).fit(half.toDouble(), size.height.toDouble(), pad.toDouble(), animation.bounds)
-            val last = animation.keyframe(legs - 1).fit(half.toDouble(), size.height.toDouble(), pad.toDouble(), animation.bounds)
+            val first = animation.keyframe(0).fit(half.toDouble(), size.height.toDouble(), pad.toDouble(), animation.bounds, padTop)
+            val last = animation.keyframe(legs - 1).fit(half.toDouble(), size.height.toDouble(), pad.toDouble(), animation.bounds, padTop)
             listOf(first to 0f, last to half + 24.dp.toPx())
         } else {
             // A still fills its plate; a loop keeps one scale for every phase so it doesn't pump.
@@ -196,7 +208,7 @@ fun PoseGlyph(
                 }
                 is GlyphMotion.Loop -> animation.figureAt(phase) to animation.bounds
             }
-            listOf(figure.fit(size.width.toDouble(), size.height.toDouble(), pad.toDouble(), frame) to 0f)
+            listOf(figure.fit(size.width.toDouble(), size.height.toDouble(), pad.toDouble(), frame, padTop) to 0f)
         }
         val ground = figures.first().first.groundY.toFloat()
         if (grid) drawGrid(c.hairline, ground)
@@ -209,7 +221,7 @@ fun PoseGlyph(
                 drawFigure(fitted, animation.archetype, ink, workColor, strokePx, plate)
                 props.filter { it.front }.forEach { drawProp(fitted, it, ink, workColor, c.inkMuted, plate, strokePx) }
                 val annotate = showAngle && (!side || i == figures.size - 1)
-                if (annotate) drawAngle(fitted, animation.archetype.keyAngle, c.ink, c.inkMuted, stem, measurer, labelStyle, c.surfaceSunk, plate, dx, props, strokePx)
+                if (annotate) drawAngle(fitted, animation.archetype.keyAngle, c.ink, c.inkMuted, stem, measurer, labelStyle, c.surfaceSunk, plate, dx, props, strokePx, avoidBoxes(avoidBottomEnd))
             }
         }
         if (side) {
@@ -222,6 +234,16 @@ fun PoseGlyph(
             drawLine(c.inkMuted, Offset(x1, y), Offset(x1 - 5.dp.toPx(), y + 4.dp.toPx()), strokeWidth = w, cap = StrokeCap.Round)
         }
     }
+}
+
+/** The bottom-end corner box [corner] covers, in canvas pixels (bottom-start in RTL). */
+private fun DrawScope.avoidBoxes(corner: DpSize?): List<GeomRect> {
+    if (corner == null) return emptyList()
+    val w = corner.width.toPx().toDouble()
+    val h = corner.height.toPx().toDouble()
+    val W = size.width.toDouble()
+    val H = size.height.toDouble()
+    return listOf(if (layoutDirection == LayoutDirection.Rtl) GeomRect(0.0, H - h, w, H) else GeomRect(W - w, H - h, W, H))
 }
 
 /** A sunk plate with the 16dp ruled grid, for collages and setup diagrams. */
@@ -342,7 +364,7 @@ private fun DrawScope.drawFigure(f: FittedFigure, a: GlyphArchetype, ink: Color,
 private fun DrawScope.drawAngle(
     f: FittedFigure, key: KeyAngle, ink: Color, muted: Color, stem: String,
     measurer: TextMeasurer, style: TextStyle, labelPlate: Color, pin: Color, dx: Float,
-    props: List<PropShape>, stroke: Float,
+    props: List<PropShape>, stroke: Float, avoid: List<GeomRect> = emptyList(),
 ) {
     val m = f.angle(key)
     if (m.degrees.isNaN()) return
@@ -358,69 +380,20 @@ private fun DrawScope.drawAngle(
     drawArc(ink, ta, sweep, false, Offset(v.x - r, v.y - r), Size(2 * r, 2 * r), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
     drawCircle(pin, 3.5.dp.toPx(), v)
     drawCircle(ink, 3.5.dp.toPx(), v, style = Stroke(1.5.dp.toPx()))
-    // The label goes at the first spot, in order, whose plate (inflated 4dp) misses every limb, the
-    // head and any prop (M1 major B): outside the angle on the bisector, the bisector turned ±45°,
-    // below the vertex, then beside the ground line. A spot far from the bisector gets a leader.
-    val ua = unit(a - v)
-    val uc = unit(cc - v)
-    var b = unit(ua + uc)
-    if (b == Offset.Zero) b = Offset(-ua.y, ua.x)
+    // The label's spot comes from core's AngleLabelPlacer (shared with the tests): clear of every limb,
+    // the head, props and the [avoid] boxes (a control over the tile), else at least clear of the controls.
     val text = "$stem ${m.degrees.roundToInt()}°"
     val layout = measurer.measure(text, style)
     val w = layout.size.width.toFloat()
     val h = layout.size.height.toFloat()
     val m4 = 4.dp.toPx()
-    // Distance from the vertex that leaves the plate 6dp clear of the arc along direction u.
-    fun gapFor(u: Offset) = r + 6.dp.toPx() + kotlin.math.abs(u.x) * (w / 2 + m4) + kotlin.math.abs(u.y) * (h / 2 + 2.dp.toPx())
-    val out = Offset(-b.x, -b.y)
-    fun turned(o: Offset, deg: Float): Offset {
-        val t = Math.toRadians(deg.toDouble())
-        val cs = cos(t).toFloat(); val sn = sin(t).toFloat()
-        return Offset(o.x * cs - o.y * sn, o.x * sn + o.y * cs)
-    }
-    val ground = f.groundY.toFloat()
-    val gap = gapFor(out)
-    val candidates = listOf(
-        v + out * gap,
-        turned(out, 45f).let { v + it * gapFor(it) },
-        turned(out, -45f).let { v + it * gapFor(it) },
-        Offset(v.x, v.y + gapFor(Offset(0f, 1f))),
-        Offset(v.x + r + w / 2 + 8.dp.toPx(), ground - h / 2 - m4),
-        Offset(v.x - r - w / 2 - 8.dp.toPx(), ground - h / 2 - m4),
-    )
-    // What the label must not cover, in canvas pixels.
-    val segs = f.figure.segments.map { sg -> f.endpoints(sg).let { (p, q) -> p.o() to q.o() } } +
-        props.flatMap { sh ->
-            when (sh) {
-                is PropShape.Line -> listOf(f.map(sh.a).o() to f.map(sh.b).o())
-                else -> {
-                    val bx = sh.box
-                    val tl = f.map(Vec2(bx.left, bx.top)).o(); val br = f.map(Vec2(bx.right, bx.bottom)).o()
-                    listOf(tl to Offset(br.x, tl.y), Offset(br.x, tl.y) to br, br to Offset(tl.x, br.y), Offset(tl.x, br.y) to tl, tl to br)
-                }
-            }
-        }
-    val head = f[app.klabs.kinetry.core.glyph.GlyphPoint.HEAD].o()
-    val headR = (f.headRadius).toFloat() + stroke / 2
-    fun place(c0: Offset): Rect {
-        val l = (c0.x - w / 2).coerceIn(m4 - dx, size.width - dx - w - m4)
-        val t = (c0.y - h / 2).coerceIn(m4, size.height - h - m4)
-        return Rect(l, t, l + w, t + h)
-    }
-    fun clear(rect: Rect): Boolean {
-        val inflate = m4 + stroke / 2
-        val big = Rect(rect.left - m4 - inflate, rect.top - 2.dp.toPx() - inflate, rect.right + m4 + inflate, rect.bottom + 2.dp.toPx() + inflate)
-        if (segs.any { (p, q) -> segmentHitsRect(p, q, big) }) return false
-        val nx = head.x.coerceIn(big.left, big.right); val ny = head.y.coerceIn(big.top, big.bottom)
-        return (Offset(nx, ny) - head).getDistance() > headR
-    }
-    val want = v + out * gap
-    val spot = candidates.map(::place).firstOrNull(::clear) ?: place(want)
-    val lx = spot.left
-    val ly = spot.top
-    // A leader whenever the plate isn't on the bisector, or sits well away from the arc.
-    val pushed = (spot.center - want).getDistance() > 24.dp.toPx() || (spot.center - v).getDistance() > r + 30.dp.toPx() + maxOf(w, h) / 2
-    if (pushed) {
+    val spot = AngleLabelPlacer.place(
+        f, key, props, w.toDouble(), h.toDouble(), size.width.toDouble(), size.height.toDouble(), dx.toDouble(), stroke.toDouble(),
+        AngleLabelPlacer.Metrics.forDensity(density.toDouble()), avoid,
+    ) ?: return
+    val lx = spot.box.left.toFloat()
+    val ly = spot.box.top.toFloat()
+    if (spot.leader) {
         // Leader from the arc to the nearest edge of the label plate.
         val px = (v.x).coerceIn(lx - m4, lx + w + m4)
         val py = (v.y).coerceIn(ly - 2.dp.toPx(), ly + h + 2.dp.toPx())
@@ -429,21 +402,6 @@ private fun DrawScope.drawAngle(
     }
     drawRoundRect(labelPlate, Offset(lx - m4, ly - 2.dp.toPx()), Size(w + 2 * m4, h + 4.dp.toPx()), CornerRadius(m4, m4))
     drawText(layout, topLeft = Offset(lx, ly))
-}
-
-/** True when the segment [p]–[q] touches [r] (Liang–Barsky clip). */
-private fun segmentHitsRect(p: Offset, q: Offset, r: Rect): Boolean {
-    var t0 = 0f
-    var t1 = 1f
-    val dx = q.x - p.x
-    val dy = q.y - p.y
-    fun clip(den: Float, num: Float): Boolean {
-        if (den == 0f) return num <= 0f
-        val t = num / den
-        if (den < 0f) { if (t > t1) return false; if (t > t0) t0 = t } else { if (t < t0) return false; if (t < t1) t1 = t }
-        return true
-    }
-    return clip(-dx, p.x - r.left) && clip(dx, r.right - p.x) && clip(-dy, p.y - r.top) && clip(dy, r.bottom - p.y) && t0 <= t1
 }
 
 private fun unit(o: Offset): Offset {

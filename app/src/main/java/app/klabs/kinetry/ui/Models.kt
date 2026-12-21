@@ -361,9 +361,9 @@ object LogModel {
         }
         val main = last.sets.mapNotNull { repo.exercise(it.exerciseId)?.discipline }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
             ?: return null
-        val week = TrainingStats.weekStart(today)
-        fun minutesIn(from: LocalDate): Int = history.filter { val d = it.date(zone); !d.isBefore(from) && d.isBefore(from.plusDays(7)) }
-            .sumOf { ProgressModel.minutesOf(it) { id -> repo.exercise(id)?.discipline }[main] ?: 0 }
-        return Insights.minutes(disciplineName(main), minutesIn(week), minutesIn(week.minusWeeks(1)))
+        // About this session, not the week (UI re-check minor 16): its minutes against earlier sessions.
+        fun minutes(s: LogSession): Int = ProgressModel.minutesOf(s) { id -> repo.exercise(id)?.discipline }[main] ?: 0
+        val earlier = history.filter { it.uid != last.uid && it.startedAt < last.startedAt }.sortedBy { it.startedAt }.map(::minutes)
+        return Insights.session(disciplineName(main), minutes(last), earlier)
     }
 }

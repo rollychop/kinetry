@@ -8,6 +8,8 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -97,14 +99,20 @@ val KtTypography = KtType(
     headline = TextStyle(
         fontFamily = bricolage(650, 100f, 28f), fontWeight = FontWeight(650),
         fontSize = 28.sp, lineHeight = 34.sp,
+        // Long names wrap at a hyphen or syllable, never mid-word ("Downward-f / acing", B9.3).
+        lineBreak = LineBreak.Heading, hyphens = Hyphens.Auto,
     ),
     title = TextStyle(
         fontFamily = bricolage(600, 100f, 20f), fontWeight = FontWeight(600),
         fontSize = 20.sp, lineHeight = 26.sp,
+        // Long names wrap at a hyphen or syllable, never mid-word ("Downward-f / acing", B9.3).
+        lineBreak = LineBreak.Heading, hyphens = Hyphens.Auto,
     ),
     titleS = TextStyle(
         fontFamily = instrument(600), fontWeight = FontWeight(600),
         fontSize = 16.sp, lineHeight = 22.sp,
+        // Long names wrap at a hyphen or syllable, never mid-word ("Downward-f / acing", B9.3).
+        lineBreak = LineBreak.Heading, hyphens = Hyphens.Auto,
     ),
     body = TextStyle(
         fontFamily = instrument(400), fontWeight = FontWeight(400),

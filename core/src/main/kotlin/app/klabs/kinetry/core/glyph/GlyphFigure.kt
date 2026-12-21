@@ -169,10 +169,12 @@ class GlyphFigure internal constructor(
      *
      * @param frame the glyph-unit box to fit; pass [GlyphAnimation.bounds] so every keyframe uses
      *   the same scale while animating. Defaults to this figure's own [bounds].
+     * @param top padding above the figure when it differs from [padding] (a hero tile needs less room
+     *   over the head than at the sides, so the figure can be drawn larger).
      */
-    fun fit(width: Double, height: Double, padding: Double, frame: Rect = bounds): FittedFigure {
+    fun fit(width: Double, height: Double, padding: Double, frame: Rect = bounds, top: Double = padding): FittedFigure {
         val w = (width - 2 * padding).coerceAtLeast(1e-6)
-        val h = (height - 2 * padding).coerceAtLeast(1e-6)
+        val h = (height - padding - top).coerceAtLeast(1e-6)
         val scale = minOf(w / frame.width.coerceAtLeast(1e-6), h / frame.height.coerceAtLeast(1e-6))
         val ox = padding + (w - frame.width * scale) / 2 - frame.left * scale
         val oy = height - padding - frame.bottom * scale

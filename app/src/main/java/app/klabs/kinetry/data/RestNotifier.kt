@@ -55,6 +55,9 @@ interface RestAlerts {
     /** The rest ran out by itself (not skipped or ended by the user). */
     fun restRanOut(info: RestInfo) = restEnded()
 
+    /** The rest was paused: a still "Rest paused" notification instead of the countdown, and no alarm. */
+    fun restPaused(info: RestInfo) = restEnded()
+
     /** A hold, work block or side switch is being timed (or was paused). */
     fun timerShown(info: TimerInfo) = Unit
     fun timerHidden() = Unit
@@ -107,6 +110,30 @@ class RestNotifier(context: Context) : RestAlerts {
     override fun restEnded() {
         manager.cancel(ID)
         cancelOver()
+    }
+
+    override fun restPaused(info: RestInfo) {
+        cancelOver()
+        if (!allowed(app)) {
+            manager.cancel(ID)
+            return
+        }
+        channels(app)
+        manager.cancel(OVER_ID)
+        val n = NotificationCompat.Builder(app, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_rest)
+            .setContentTitle(app.getString(R.string.rest_paused_title))
+            .setContentText(app.getString(R.string.rest_next_line, info.nextName, info.nextSet, info.nextSets))
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(false)
+            .apply { openApp(app)?.let(::setContentIntent) }
+            .build()
+        post(ID, n)
     }
 
     override fun restRanOut(info: RestInfo) {

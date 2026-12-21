@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
+import app.klabs.kinetry.ui.kit.stickyBarContentPadding
+import app.klabs.kinetry.ui.kit.stickyBarPadding
 import app.klabs.kinetry.ui.kit.DisciplineMarker
 import app.klabs.kinetry.ui.kit.KtSegmented
 import androidx.compose.material3.Icon
@@ -59,6 +61,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.coach.CueKey
@@ -143,9 +146,9 @@ fun ExerciseDetailScreen(
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
     KtScreen(
         topBar = { DetailTopBar(exercise, titleGone, scrolled, onBack) },
-        bottomBar = { DetailBar(inNextSession, onToggleNext, onCheckForm) },
+        stickyBar = { DetailBar(inNextSession, onToggleNext, onCheckForm) },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = stickyBarContentPadding()) {
             item {
                 Box(Modifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f)) {
                     PoseGlyph(
@@ -155,8 +158,12 @@ fun ExerciseDetailScreen(
                         motion = GlyphMotion.Loop(playing = playing, startPhase = 1.0 / anim.poses.size),
                         stroke = 5.dp,
                         showAngle = true,
-                        padding = 24.dp,
+                        padding = 20.dp,
+                        // Less room over the head, so the figure fills more of the tile (M1 minor 15).
+                        topPadding = 8.dp,
                         contentDescription = glyphDescription(exercise, anim),
+                        // The pause button's 48dp disc, 8dp in from the corner, plus 8dp: the label keeps out.
+                        avoidBottomEnd = if (Kt.reduceMotion) null else DpSize(64.dp, 64.dp),
                     )
                     if (!Kt.reduceMotion) {
                         KtIconButton(

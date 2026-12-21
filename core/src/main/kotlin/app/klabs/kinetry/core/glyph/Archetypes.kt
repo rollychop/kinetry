@@ -256,9 +256,11 @@ object Archetypes {
         ),
         // A soft stance (legs apart, knees unlocked) so the figure isn't a single line; the near arm
         // curls while the far one hangs, which shows the elbow bend against a straight arm.
+        // Soft knees, a staggered stance and the elbows a touch ahead of the body, so the side view
+        // reads as a person curling, not a thin "1" (M1 minor 16).
         stand("curl", elbow, S.ARMS, listOf(Prop.DUMBBELLS)).of(
-            k(side(0, lb(2, 4), lb(8, 2), lb(-2, 0), lb(-8, -10))),
-            k(side(0, lb(4, 150), lb(8, 2), lb(-2, 0), lb(-8, -10))),
+            k(side(4, lb(12, 14), lb(10, 2), lb(8, 10), lb(-8, -12))),
+            k(side(4, lb(14, 150), lb(10, 2), lb(8, 10), lb(-8, -12))),
         ),
         stand("triceps_ext", elbow, S.ARMS, listOf(Prop.DUMBBELL)).of(
             k(side(0, lb(164, 168), straight, lb(164, 168), lb(-2, -2))),

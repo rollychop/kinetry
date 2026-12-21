@@ -46,6 +46,10 @@ interface SessionDao {
     @Update
     suspend fun update(session: WorkoutSessionEntity)
 
+    /** Moves a session's end later (never earlier), for sets added to it after it was saved. */
+    @Query("UPDATE workout_session SET endedAt = :endedAt WHERE id = :id AND (endedAt IS NULL OR endedAt < :endedAt)")
+    suspend fun extendEnd(id: Long, endedAt: Long)
+
     @Update
     suspend fun updateSet(set: LoggedSetEntity)
 

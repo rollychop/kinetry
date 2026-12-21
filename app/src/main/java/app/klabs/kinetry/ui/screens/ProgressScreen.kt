@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.semantics.role
+import app.klabs.kinetry.ui.kit.largeText
 import app.klabs.kinetry.ui.kit.ChipRow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -266,7 +267,8 @@ fun ProgressScreen(
                 }
             }
             if (data.volume.any { it.second > 0 }) {
-                item { SectionHeader(stringResource(R.string.progress_volume), Modifier.padding(top = 8.dp)) }
+                // At 1Y the bars are months, so the title says so.
+                item { SectionHeader(stringResource(if (range == ProgressRange.Y1) R.string.progress_volume_monthly else R.string.progress_volume), Modifier.padding(top = 8.dp)) }
                 item { VolumeCard(data, periods, range, unit, today, Chart.VOLUME.name in tables) { toggle(Chart.VOLUME) } }
             }
             if (data.minutes.any { it.total > 0 }) {
@@ -457,7 +459,7 @@ private fun E1rmCard(
         },
         rows = {
             ChartTable(
-                listOf(stringResource(R.string.progress_col_day), stringResource(R.string.progress_col_estimate, u)),
+                listOf(stringResource(R.string.progress_col_day), stringResource(if (largeText()) R.string.progress_col_estimate_short else R.string.progress_col_estimate, u)),
                 points.asReversed().map { (d, kg) -> listOf(dayMonth(d), estimateNumber(kg, unit)) },
                 best = points.asReversed().withIndex().maxByOrNull { it.value.second }?.index?.takeIf { points.size > 1 },
             )

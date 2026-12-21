@@ -95,7 +95,8 @@ class ScreenshotsTestHindi {
     }
 
     @Test fun finish() = shot("38-finish-summary-pr") {
-        val (st, now, sum) = M2Fixtures.finished
+        val (st0, now, sum) = M2Fixtures.finished
+        val (st, _) = hi(st0 to now)
         app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, sum, {}, {}, {})
     }
 
@@ -135,7 +136,7 @@ class ScreenshotsTestHindi {
     }
 
     @Test fun unfinishedPrompt() = shot("50-unfinished-prompt") {
-        val (st, now) = hi(M2Fixtures.hold)
+        val (st, now) = hi(M2Fixtures.opened)
         app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
         app.klabs.kinetry.ui.player.UnfinishedPrompt(hi(M2Fixtures.strength).first, {}, {})
     }

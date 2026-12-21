@@ -112,6 +112,9 @@ import app.klabs.kinetry.ui.kit.PillStepper
 import app.klabs.kinetry.ui.kit.ReorderList
 import app.klabs.kinetry.ui.kit.SectionHeader
 import app.klabs.kinetry.ui.kit.SheetTitle
+import app.klabs.kinetry.ui.kit.LocalStickyBar
+import app.klabs.kinetry.ui.kit.StickyBarGap
+import app.klabs.kinetry.ui.kit.stickyBarPadding
 import app.klabs.kinetry.ui.kit.ToastState
 import app.klabs.kinetry.ui.kit.WeightRuler
 import app.klabs.kinetry.ui.kit.drawPatternRect
@@ -196,7 +199,7 @@ fun PlayerScreen(
             topBar = {
                 PlayerTopBar(state, now, env, onClose = { actions.finish() }, onQueue = { queue = true })
             },
-            bottomBar = {
+            stickyBar = {
                 Column(Modifier.fillMaxWidth().background(c.bg)) {
                     if (askNotifications && state.phase is Phase.Resting) NotificationAsk(onNotifications)
                     Hairline()
@@ -211,8 +214,9 @@ fun PlayerScreen(
                     .fillMaxSize()
                     .verticalScroll(scroll)
                     .padding(horizontal = margin)
-                    .padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .stickyBarPadding(),
+                // A hold's figure, timer, breath and next pose fit above the bar at 1.0x (tighter rhythm there).
+                verticalArrangement = Arrangement.spacedBy(if (entry?.kind == WorkKind.HOLD && !largeText()) 12.dp else 16.dp),
             ) {
                 if (entry != null) {
                     ExerciseHeader(state, entry, env, onCamera)
@@ -466,13 +470,13 @@ private fun SetRow(
 ) {
     val c = Kt.colors
     val dc = c.of(discipline)
-    // After a set is logged, keep the next row 16dp clear of the Log set bar (large text pushes it down).
+    // The next set's row is kept 16dp clear of the sticky Log set bar, which the content scrolls under:
+    // when the screen opens on it (large text pushes it down) and whenever the cursor moves to it.
     val requester = remember { BringIntoViewRequester() }
     var rowHeight by remember { mutableIntStateOf(0) }
-    val clearance = with(LocalDensity.current) { 16.dp.toPx() }
-    val firstLogged = remember { loggedCount }
-    LaunchedEffect(isNext, loggedCount) {
-        if (isNext && loggedCount != firstLogged && rowHeight > 0) {
+    val clearance = with(LocalDensity.current) { (LocalStickyBar.current + StickyBarGap).toPx() }
+    LaunchedEffect(isNext, loggedCount, rowHeight > 0, clearance) {
+        if (isNext && rowHeight > 0) {
             requester.bringIntoView(Rect(0f, 0f, 1f, rowHeight + clearance))
         }
     }
@@ -552,10 +556,10 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: P
     val target = if (timing != null) Player.timerTarget(state) else (e.holdSec ?: 30) * 1000L
     val side = timing?.side ?: if (state.firstSideSec != null) 1 else 0
     val running = timing?.startedAt != null
-    Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f)) {
+    Box(Modifier.fillMaxWidth().aspectRatio(if (largeText()) 16f / 10f else 2f)) {
         PoseGlyph(
             anim, Modifier.fillMaxSize(), discipline = ex.discipline,
-            motion = GlyphMotion.Still(-1), stroke = 5.dp, showAngle = true, padding = 20.dp,
+            motion = GlyphMotion.Still(-1), stroke = 5.dp, showAngle = true, padding = 16.dp,
             contentDescription = glyphDescription(ex, anim),
         )
     }

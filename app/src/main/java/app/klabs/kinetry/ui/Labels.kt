@@ -181,6 +181,9 @@ fun insightText(i: Insight): String {
         InsightKind.VOLUME_TOTAL -> stringResource(R.string.insight_volume_total, *a)
         InsightKind.MINUTES_UP -> pluralStringResource(R.plurals.insight_minutes_up, q, *a)
         InsightKind.MINUTES_TOTAL -> pluralStringResource(R.plurals.insight_minutes_total, q, *a)
+        InsightKind.SESSION_LONGER -> pluralStringResource(R.plurals.insight_session_longer, q, *a)
+        InsightKind.SESSION_LONGEST -> pluralStringResource(R.plurals.insight_session_longest, q, *a)
+        InsightKind.SESSION_MINUTES -> pluralStringResource(R.plurals.insight_session_minutes, q, *a)
         InsightKind.NO_DATA -> stringResource(R.string.insight_no_data, *a)
     }
 }

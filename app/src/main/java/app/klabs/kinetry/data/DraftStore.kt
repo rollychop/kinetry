@@ -50,8 +50,9 @@ class FileDraftStore(private val file: File, private val legacy: DraftStore? = n
             if (text == null && old != null) {
                 val moved = runCatching { old.get() }.getOrNull()
                 if (moved != null) {
-                    withContext(Dispatchers.IO) { runCatching { write(moved) } }
-                    runCatching { old.clear() }
+                    // The old copy goes only once the file holds it, so a failed write can't lose the draft.
+                    val written = withContext(Dispatchers.IO) { runCatching { write(moved) }.isSuccess }
+                    if (written) runCatching { old.clear() }
                 }
                 text = moved
             }

@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -21,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -75,11 +78,13 @@ private class Frame(val left: Float, val top: Float, val right: Float, val botto
 private fun DrawScope.frame(
     gs: List<Float>, label: (Float) -> String, measurer: TextMeasurer, style: TextStyle,
     hairline: Color, outline: Color, xFirst: String?, xLast: String?, xRow: Boolean = false,
+    /** Room above the plot, for a label that must sit above the tallest bar. */
+    headroom: Float = 14.dp.toPx(),
 ): Frame {
     val labels = gs.map { measurer.measure(label(it), style) }
     val labelW = (labels.maxOfOrNull { it.size.width } ?: 0) + 8.dp.toPx()
     val xh = if (xFirst != null || xRow) measurer.measure("0", style).size.height + 6.dp.toPx() else 0f
-    val top = 14.dp.toPx()
+    val top = headroom
     val bottom = size.height - xh
     val f = Frame(labelW, top, size.width - 12.dp.toPx(), bottom, gs.first(), gs.last())
     gs.forEachIndexed { i, g ->
@@ -121,6 +126,44 @@ private fun DrawScope.lastPoint(
         val cx = (p.x - cl.size.width / 2f).coerceIn(0f, size.width - cl.size.width)
         drawText(cl, topLeft = Offset(cx, (y - cl.size.height).coerceAtLeast(0f)))
     }
+}
+
+/** The last bar's value label (and its SO FAR caption): measured once for the headroom, then drawn. */
+private class BarLabel(val value: TextLayoutResult, val caption: TextLayoutResult?) {
+    val width: Float get() = max(value.size.width, caption?.size?.width ?: 0).toFloat()
+    val height: Float get() = (value.size.height + (caption?.size?.height ?: 0)).toFloat()
+}
+
+private fun DrawScope.measureBarLabel(text: String, caption: String?, measurer: TextMeasurer, style: TextStyle, textFace: TextStyle) =
+    BarLabel(measurer.measure(text, style), caption?.let { measurer.measure(it, style.forText(it, textFace)) })
+
+/** Headroom above the plot so [label] always fits above the tallest bar (gap, plate and dot included). */
+private fun DrawScope.headroomFor(label: BarLabel): Float = label.height + BAR_LABEL_GAP.toPx() + 2 * PLATE_INSET.toPx() + 2.dp.toPx()
+
+private val BAR_LABEL_GAP = 8.dp
+private val PLATE_INSET = 2.dp
+
+/**
+ * The current bar's dot and its value (with the SO FAR caption above it) on a surface plate (M2 major 2):
+ * end-aligned to the bar's end edge, never reaching past the chart, and lifted above every bar the
+ * plate spans, so ink digits never sit on a neighbour's fill or pattern.
+ */
+private fun DrawScope.barLabel(bar: Rect, bars: List<Rect>, label: BarLabel, accent: Color, plate: Color, rtl: Boolean) {
+    val dot = Offset(bar.center.x, bar.top)
+    drawCircle(plate, 6.dp.toPx(), dot)
+    drawCircle(accent, 4.5.dp.toPx(), dot)
+    val inset = PLATE_INSET.toPx()
+    val w = label.width
+    val h = label.height
+    val left = (if (rtl) bar.left else bar.right - w).coerceIn(inset, (size.width - w - inset).coerceAtLeast(inset))
+    val spanL = left - inset
+    val spanR = left + w + inset
+    val clear = bars.filter { it.right >= spanL && it.left <= spanR }.minOfOrNull { it.top } ?: bar.top
+    val top = (minOf(clear, bar.top) - BAR_LABEL_GAP.toPx() - h - inset).coerceAtLeast(inset)
+    drawRoundRect(plate, Offset(left - inset, top - inset), Size(w + 2 * inset, h + 2 * inset), CornerRadius(2 * inset, 2 * inset))
+    fun xOf(t: TextLayoutResult) = if (rtl) left else left + w - t.size.width
+    label.caption?.let { drawText(it, topLeft = Offset(xOf(it), top)) }
+    drawText(label.value, topLeft = Offset(xOf(label.value), top + (label.caption?.size?.height ?: 0)))
 }
 
 /**
@@ -227,27 +270,27 @@ fun BarChart(
     Canvas(modifier.fillMaxWidth().height(height).chartSemantics(description)) {
         if (values.isEmpty()) return@Canvas
         val gs = guides(0f, max(values.max(), 1f), zeroBased = true)
-        val f = if (xLabels != null) frame(gs, valueLabel, measurer, style, c.hairline, c.outline, null, null, xRow = true)
-        else frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast)
+        val label = measureBarLabel(valueLabel(values.last()), partialLast, measurer, strong, face)
+        val room = headroomFor(label)
+        val f = if (xLabels != null) frame(gs, valueLabel, measurer, style, c.hairline, c.outline, null, null, xRow = true, headroom = room)
+        else frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast, headroom = room)
         val rtl = layoutDirection == LayoutDirection.Rtl
         val slot = f.width / values.size
         val w = (slot * 0.62f).coerceAtMost(28.dp.toPx())
-        var lastTop: Offset? = null
         val centers = values.indices.map { i -> (f.left + slot * (i + 0.5f)).let { if (rtl) size.width - it else it } }
+        val bars = values.mapIndexed { i, v -> Rect(centers[i] - w / 2, f.y(v * reveal), centers[i] + w / 2, f.bottom) }
         values.forEachIndexed { i, v ->
-            val cx = centers[i]
-            val top = f.y(v * reveal)
+            val b = bars[i]
             if (v > 0f) {
                 if (i == values.lastIndex && partialLast != null) {
-                    partialRect(discipline, dc.container, dc.line, c.ink, Offset(cx - w / 2, top), Size(w, f.bottom - top))
+                    partialRect(discipline, dc.container, dc.line, c.ink, b.topLeft, b.size)
                 } else {
-                    drawPatternRect(discipline, dc.container, dc.line, Offset(cx - w / 2, top), Size(w, f.bottom - top))
+                    drawPatternRect(discipline, dc.container, dc.line, b.topLeft, b.size)
                 }
             }
-            if (i == values.lastIndex && v > 0f) lastTop = Offset(cx, top)
         }
         if (xLabels != null) slotLabels(f, centers, xLabels, measurer, style, face)
-        lastTop?.let { lastPoint(it, valueLabel(values.last()), c.accent, measurer, strong, c.surface, partialLast, face) }
+        if (values.last() > 0f) barLabel(bars.last(), bars, label, c.accent, c.surface, rtl)
     }
 }
 
@@ -274,13 +317,16 @@ fun StackedBarChart(
         if (stacks.isEmpty()) return@Canvas
         val totals = stacks.map { s -> s.sumOf { it.second.toDouble() }.toFloat() }
         val gs = guides(0f, max(totals.max(), 1f), zeroBased = true)
-        val f = if (xLabels != null) frame(gs, valueLabel, measurer, style, c.hairline, c.outline, null, null, xRow = true)
-        else frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast)
+        val label = measureBarLabel(valueLabel(totals.last()), partialLast, measurer, strong, face)
+        val room = headroomFor(label)
+        val f = if (xLabels != null) frame(gs, valueLabel, measurer, style, c.hairline, c.outline, null, null, xRow = true, headroom = room)
+        else frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast, headroom = room)
         val rtl = layoutDirection == LayoutDirection.Rtl
         val slot = f.width / stacks.size
         val w = (slot * 0.62f).coerceAtMost(28.dp.toPx())
         val gap = 1.5.dp.toPx()
         val centers = stacks.indices.map { i -> (f.left + slot * (i + 0.5f)).let { if (rtl) size.width - it else it } }
+        val bars = ArrayList<Rect>(stacks.size)
         stacks.forEachIndexed { i, segs ->
             val cx = centers[i]
             val partial = i == stacks.lastIndex && partialLast != null
@@ -294,11 +340,10 @@ fun StackedBarChart(
                 if (partial) partialRect(d, dc.container, dc.line, c.ink, tl, sz) else drawPatternRect(d, dc.container, dc.line, tl, sz)
                 base -= h
             }
-            if (i == stacks.lastIndex && totals[i] > 0f) {
-                lastPoint(Offset(cx, base), valueLabel(totals[i]), c.accent, measurer, strong, c.surface, partialLast, face)
-            }
+            bars += Rect(cx - w / 2, base, cx + w / 2, f.bottom)
         }
         if (xLabels != null) slotLabels(f, centers, xLabels, measurer, style, face)
+        if (totals.last() > 0f) barLabel(bars.last(), bars, label, c.accent, c.surface, rtl)
     }
 }
 

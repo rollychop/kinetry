@@ -117,6 +117,11 @@ data class PlayerSource(
     val title: String,
     val planId: String? = null,
     val planDay: Int? = null,
+    /**
+     * True when the workout took the "my next workout" moves, so saving it empties that list. Kept with
+     * the draft, so a workout resumed after the app closed still clears the list when it is saved.
+     */
+    val includesNext: Boolean = false,
 )
 
 /**
@@ -195,6 +200,12 @@ object Player {
 
     /** A second Log set this soon after the last set is a double tap, not a set. */
     const val LOG_DEBOUNCE_MS = 600L
+
+    /**
+     * A side switch noticed this late was missed (the app was frozen or closed while it ran out); the
+     * player ticks four times a second while it is running, so a seen switch is never this late.
+     */
+    const val CATCH_UP_GRACE_MS = 2_000L
 
     fun start(source: PlayerSource, entries: List<PlayerEntry>, now: Long, uid: String = ""): PlayerState =
         PlayerState(source, now, entries, cursor = 0, phase = if (entries.isEmpty()) Phase.Done else Phase.Ready, uid = uid)
@@ -424,6 +435,10 @@ object Player {
             is Phase.Resting -> when {
                 p.pausedLeftMs != null -> s
                 now < p.startedAt -> s.copy(phase = p.copy(startedAt = now, endsAt = now + (p.endsAt - p.startedAt)))
+                // Catch-up after the app was frozen or closed: side 1 ran to its target, but nobody saw the
+                // switch, so side 2 waits at 0:00 for Start instead of being logged as held (M13).
+                now >= p.endsAt && p.switchSide && s.current?.kind == WorkKind.HOLD && now - p.endsAt > CATCH_UP_GRACE_MS ->
+                    s.copy(phase = Phase.Timing(side = 1, startedAt = null))
                 now >= p.endsAt -> endRest(s, p, p.endsAt)
                 else -> s
             }

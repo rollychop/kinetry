@@ -215,7 +215,7 @@
         <item quantity="other">%d हफ़्ते</item>
     </plurals>
     <string name="plan_per_week">हफ़्ते में %d बार</string>
-    <string name="plan_week_of">हफ़्ता %1$d / %2$d</string>
+    <string name="plan_week_of">हफ़्ता %1$d/%2$d</string>
     <string name="plan_detail_label">प्लान</string>
     <string name="plan_progression">यह कैसे आगे बढ़ता है</string>
     <string name="plan_weeks_header">हफ़्ता दर हफ़्ता</string>
@@ -303,7 +303,7 @@
     <string name="welcome_kicker">स्ट्रेंथ · योग · मोबिलिटी · कार्डियो</string>
     <string name="welcome_body">हर एक्सरसाइज़ नाप-जोख वाली आकृति में, आपके हफ़्तों की रफ़्तार तय करने वाले प्लान, और एक कैमरा कोच जो सिर्फ़ इसी फ़ोन पर चलता है।</string>
     <string name="welcome_start">शुरू करें</string>
-    <string name="first_run_step">चरण %1$d / %2$d</string>
+    <string name="first_run_step">चरण %1$d/%2$d</string>
     <string name="first_run_practise_title">आप क्या अभ्यास करते हैं?</string>
     <string name="first_run_practise_body">जो चाहें चुनें। इससे सिर्फ़ आपके पहले सुझाव तय होते हैं।</string>
     <string name="first_run_basics_title">आपकी शुरुआत</string>
@@ -409,6 +409,18 @@
     <plurals name="insight_minutes_total">
         <item quantity="one">इस हफ़्ते %2$s का %1$s मिनट</item>
         <item quantity="other">इस हफ़्ते %2$s के %1$s मिनट</item>
+    </plurals>
+    <plurals name="insight_session_longer">
+        <item quantity="one">पिछले %2$s सेशन से %1$s मिनट ज़्यादा</item>
+        <item quantity="other">पिछले %2$s सेशन से %1$s मिनट ज़्यादा</item>
+    </plurals>
+    <plurals name="insight_session_longest">
+        <item quantity="one">अब तक का सबसे लंबा %2$s सेशन: %1$s मिनट</item>
+        <item quantity="other">अब तक का सबसे लंबा %2$s सेशन: %1$s मिनट</item>
+    </plurals>
+    <plurals name="insight_session_minutes">
+        <item quantity="one">%2$s का %1$s मिनट</item>
+        <item quantity="other">%2$s के %1$s मिनट</item>
     </plurals>
     <string name="insight_no_data">अपना अनुमान देखने के लिए %s के कुछ सेट दर्ज करें।</string>
     <!-- सामान्य (M2) -->
@@ -535,6 +547,7 @@
     </plurals>
     <string name="progress_e1rm">ताक़त का अनुमान</string>
     <string name="progress_volume">हफ़्ते का वॉल्यूम</string>
+    <string name="progress_volume_monthly">महीने का वॉल्यूम</string>
     <string name="progress_volume_name">कुल</string>
     <string name="progress_minutes">मिनट</string>
     <string name="progress_training_word">ट्रेनिंग</string>
@@ -547,6 +560,7 @@
     <string name="progress_col_day">दिन</string>
     <string name="progress_col_week">हफ़्ता</string>
     <string name="progress_col_estimate">अनुमान (%s)</string>
+    <string name="progress_col_estimate_short">अनु. (%s)</string>
     <string name="progress_col_volume">वॉल्यूम (%s)</string>
     <string name="progress_open_session">सेशन खोलें</string>
     <string name="session_untitled">वर्कआउट</string>

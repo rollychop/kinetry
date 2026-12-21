@@ -80,6 +80,8 @@ import app.klabs.kinetry.ui.glyph.PoseGlyph
 import app.klabs.kinetry.ui.glyph.rememberGlyph
 import app.klabs.kinetry.ui.dayLabel
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
+import app.klabs.kinetry.ui.kit.stickyBarContentPadding
+import app.klabs.kinetry.ui.kit.stickyBarPadding
 import app.klabs.kinetry.ui.kit.AngleArc
 import app.klabs.kinetry.ui.kit.KtIconButton
 import app.klabs.kinetry.ui.kit.KtIcons
@@ -314,7 +316,7 @@ fun PlanDetailScreen(
                 if (isActive || onEdit != null) KtIconButton(Icons.Filled.MoreVert, stringResource(R.string.plan_more), { menu = true })
             }
         },
-        bottomBar = {
+        stickyBar = {
             Column(Modifier.fillMaxWidth().background(c.bg)) {
                 Hairline()
                 Row(
@@ -331,7 +333,7 @@ fun PlanDetailScreen(
             }
         },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = stickyBarPadding()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { PlanCollage(repo, program, Modifier.fillMaxWidth().height(132.dp), gap = 8.dp) }
             item {
                 Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -648,8 +650,8 @@ fun SessionScreen(
     val extra = if (onStart != null) added.filter { a -> info.lines.none { it.exercise.id == a.id } } else emptyList()
     KtScreen(
         topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.session_overview) + ANNOTATION_SEP + dayLabel(info.day.name)) },
-        bottomBar = {
-            info.first?.let { first ->
+        stickyBar = info.first?.let { first ->
+            @Composable {
                 Column(Modifier.fillMaxWidth().background(c.bg)) {
                     Hairline()
                     Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp)) {
@@ -663,7 +665,7 @@ fun SessionScreen(
             }
         },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = stickyBarPadding()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Column(Modifier.padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Headline(sessionHeadline(info))

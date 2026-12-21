@@ -35,6 +35,9 @@ object M2Fixtures {
         return Player.start(PlayerSource("${p.name} · ${p.days[day].name}", p.id, day), entries, t0)
     }
 
+    /** A yoga flow just opened: nothing timed or logged yet (the "Resume or discard?" prompt waits over it). */
+    val opened: Pair<PlayerState, Long> by lazy { start("beginner_yoga_4wk", 0) to t0 }
+
     /** Squat, two sets logged, ready for the third (9 minutes in). */
     val strength: Pair<PlayerState, Long> by lazy {
         var s = start("beginner_barbell_linear", 0)

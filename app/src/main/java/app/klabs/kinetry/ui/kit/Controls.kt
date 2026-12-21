@@ -195,18 +195,29 @@ fun ChipRow(
             verticalAlignment = Alignment.CenterVertically,
         ) { scope.content() }
         if (fade) {
-            if (scroll.value > 0) {
-                Box(
-                    Modifier.align(Alignment.CenterStart).size(width = 24.dp, height = 48.dp)
-                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(bg, androidx.compose.ui.graphics.Color.Transparent))),
-                )
-            }
-            if (scroll.value < scroll.maxValue) {
-                Box(
-                    Modifier.align(Alignment.CenterEnd).size(width = 24.dp, height = 48.dp)
-                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, bg))),
-                )
-            }
+            // 32dp fades the full height of the row (chips grow at large text), so a chip passing an edge
+            // fades out instead of being cut (UI re-check minor 10).
+            val atStart = scroll.value > 0
+            val atEnd = scroll.value < scroll.maxValue
+            Box(
+                Modifier.matchParentSize().drawBehind {
+                    val w = 32.dp.toPx().coerceAtMost(size.width / 2)
+                    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+                    val clear = androidx.compose.ui.graphics.Color.Transparent
+                    // "Start" and "end" follow the layout direction; scroll.value counts from the start.
+                    fun edge(left: Boolean) {
+                        val x0 = if (left) 0f else size.width - w
+                        val colors = if (left) listOf(bg, clear) else listOf(clear, bg)
+                        drawRect(
+                            androidx.compose.ui.graphics.Brush.horizontalGradient(colors, startX = x0, endX = x0 + w),
+                            topLeft = androidx.compose.ui.geometry.Offset(x0, 0f),
+                            size = androidx.compose.ui.geometry.Size(w, size.height),
+                        )
+                    }
+                    if (atStart) edge(left = !rtl)
+                    if (atEnd) edge(left = rtl)
+                },
+            )
         }
     }
 }

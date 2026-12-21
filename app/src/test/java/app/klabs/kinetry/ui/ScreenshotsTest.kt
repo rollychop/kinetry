@@ -308,11 +308,11 @@ abstract class ScreenshotsBase(private val look: Look) {
         Player(s to now, sum, saveFailed = true)
     }
     @Test fun unfinishedPrompt() = shot("50-unfinished-prompt") {
-        Player(M2Fixtures.hold)
+        Player(M2Fixtures.opened)
         app.klabs.kinetry.ui.player.UnfinishedPrompt(M2Fixtures.strength.first, {}, {})
     }
     @Test fun unfinishedDiscard() = shot("50b-unfinished-discard") {
-        Player(M2Fixtures.hold)
+        Player(M2Fixtures.opened)
         app.klabs.kinetry.ui.player.UnfinishedPrompt(M2Fixtures.strength.first, {}, {}, initialConfirm = true)
     }
 

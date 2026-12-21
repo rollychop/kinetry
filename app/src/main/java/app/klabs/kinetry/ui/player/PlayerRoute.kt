@@ -33,6 +33,7 @@ import app.klabs.kinetry.core.log.Phase
 import app.klabs.kinetry.core.log.WorkKind
 import app.klabs.kinetry.ui.camera.CameraSetCodec
 import app.klabs.kinetry.data.AppContainer
+import app.klabs.kinetry.data.AppScope
 import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.data.RestNotifier
 import app.klabs.kinetry.data.TrainingRepository
@@ -75,6 +76,7 @@ fun PlayerRoute(
                         updateSettings = { f -> store.update(f) },
                         alerts = RestNotifier(app),
                         settingsFlow = store.settings,
+                        saveScope = AppScope,
                         text = PlayerText(
                             two = { a, b -> app.getString(R.string.session_title_two, a, b) },
                             more = { a, b, n -> app.getString(R.string.session_title_more, a, b, n) },
@@ -84,6 +86,8 @@ fun PlayerRoute(
             }
         },
     )
+    // The ViewModel outlives the activity a language switch recreates: hand it each content shown (N6).
+    LaunchedEffect(vm, content) { vm.useContent(content) }
     val state by vm.state.collectAsStateWithLifecycle()
     val closed by vm.closed.collectAsStateWithLifecycle()
     val unfinished by vm.unfinished.collectAsStateWithLifecycle()

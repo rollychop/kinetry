@@ -336,4 +336,14 @@ class InsightsTest {
         assertEquals("20 minutes of yoga this week", Insights.minutes("yoga", 20, 30).text)
         assertEquals(InsightKind.MINUTES_TOTAL, Insights.minutes("yoga", 20, 0).kind)
     }
+
+    @Test fun sessionInsightTalksAboutTheSessionItself() {
+        assertEquals(InsightKind.SESSION_MINUTES, Insights.session("cardio", 26, emptyList()).kind)
+        val longer = Insights.session("cardio", 26, listOf(30, 22))
+        assertEquals(InsightKind.SESSION_LONGER, longer.kind)
+        assertEquals("4 minutes longer than your last cardio session", longer.text)
+        assertEquals("Your longest cardio session so far: 31 minutes", Insights.session("cardio", 31, listOf(30, 22)).text)
+        // Shorter than last time: no drop is mentioned.
+        assertEquals("20 minutes of cardio", Insights.session("cardio", 20, listOf(30, 22)).text)
+    }
 }

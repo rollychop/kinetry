@@ -49,6 +49,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.navigationBarsPadding
+import app.klabs.kinetry.ui.kit.stickyBarPadding
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
@@ -143,15 +146,23 @@ fun FirstRunScreen(
 private fun Welcome(onStart: () -> Unit, onSkip: () -> Unit) {
     val c = Kt.colors
     val margin = screenMargin()
-    KtScreen {
-        Column(Modifier.fillMaxSize()) {
+    KtScreen(
+        topBar = {
             Row(Modifier.fillMaxWidth().padding(start = margin, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
                 KtButton(stringResource(R.string.common_skip), onSkip, style = KtButtonStyle.Ghost)
             }
+        },
+        stickyBar = {
+            Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 12.dp)) {
+                KtButton(stringResource(R.string.welcome_start), onStart, Modifier.fillMaxWidth(), tall = true)
+            }
+        },
+    ) {
+        Column(Modifier.fillMaxSize()) {
             // The figure and words sit in the middle of the screen, not at the top with a gap below.
             Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = margin),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).stickyBarPadding(),
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
                 PoseGlyph(
@@ -168,9 +179,6 @@ private fun Welcome(onStart: () -> Unit, onSkip: () -> Unit) {
                 AnnotationText(stringResource(R.string.welcome_kicker))
                 Text(stringResource(R.string.welcome_body), style = Kt.type.body, color = c.ink)
             }
-            Box(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 12.dp)) {
-                KtButton(stringResource(R.string.welcome_start), onStart, Modifier.fillMaxWidth(), tall = true)
-            }
         }
     }
 }
@@ -185,8 +193,8 @@ private fun StepFrame(
     content: @Composable () -> Unit,
 ) {
     val margin = screenMargin()
-    KtScreen {
-        Column(Modifier.fillMaxSize()) {
+    KtScreen(
+        topBar = {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
                 Spacer(Modifier.width(4.dp))
@@ -195,18 +203,21 @@ private fun StepFrame(
                 AnnotationText(stringResource(R.string.first_run_step, step, 3), Modifier.weight(1f))
                 KtButton(stringResource(R.string.common_skip), onSkip, style = KtButtonStyle.Ghost)
             }
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = margin, end = margin, top = 8.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) { content() }
+        },
+        stickyBar = {
             Column(Modifier.fillMaxWidth().background(Kt.colors.bg)) {
                 Hairline()
-                Box(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 12.dp)) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 12.dp)) {
                     KtButton(next, onNext, Modifier.fillMaxWidth(), tall = true)
                 }
             }
-        }
+        },
+    ) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(start = margin, end = margin, top = 8.dp).stickyBarPadding(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) { content() }
     }
 }
 
@@ -244,8 +255,17 @@ private fun BasicsStep(
             Triple(Experience.REGULAR, R.string.experience_regular, R.string.experience_regular_sub),
         ).forEach { (value, title, sub) -> OptionCard(stringResource(title), stringResource(sub), experience == value) { onExperience(value) } }
     }
-    SectionHeader(stringResource(R.string.settings_units))
-    KtSegmented(listOf(WeightUnit.KG to stringResource(R.string.unit_kg), WeightUnit.LB to stringResource(R.string.unit_lb)), unit, onUnit)
+    val units = listOf(WeightUnit.KG to stringResource(R.string.unit_kg), WeightUnit.LB to stringResource(R.string.unit_lb))
+    if (largeText()) {
+        SectionHeader(stringResource(R.string.settings_units))
+        KtSegmented(units, unit, onUnit)
+    } else {
+        // At 1.0x the units sit beside their label, so the week's day toggles stay above the Next bar.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            AnnotationText(stringResource(R.string.settings_units), Modifier.weight(1f).semantics { heading() })
+            KtSegmented(units, unit, onUnit, Modifier.width(184.dp))
+        }
+    }
     SectionHeader(stringResource(R.string.first_run_days))
     WeekdayToggles(days, onDays)
     Text(stringResource(R.string.first_run_days_note), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
@@ -354,6 +374,8 @@ fun SetupDiagram(modifier: Modifier = Modifier) {
             Modifier.align(Alignment.BottomEnd).fillMaxHeight().width(88.dp),
             discipline = Discipline.STRENGTH,
             motion = GlyphMotion.Still(0),
+            // A neutral diagram: the whole figure in ink, no discipline colour (M1 minor 17).
+            working = c.ink,
             tile = null, grid = false, padding = 16.dp,
         )
     }

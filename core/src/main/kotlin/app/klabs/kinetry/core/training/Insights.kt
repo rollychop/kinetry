@@ -44,6 +44,15 @@ enum class InsightKind(val key: String) {
 
     /** args: name. "Log a few sets of Squat to see your estimate." */
     NO_DATA("insight.no_data"),
+
+    /** args: more, discipline, minutes. quantity = more. "4 minutes longer than your last cardio session". */
+    SESSION_LONGER("insight.session_longer"),
+
+    /** args: minutes, discipline. quantity = minutes. "Your longest cardio session so far: 26 minutes". */
+    SESSION_LONGEST("insight.session_longest"),
+
+    /** args: minutes, discipline. quantity = minutes. "26 minutes of cardio". */
+    SESSION_MINUTES("insight.session_minutes"),
 }
 
 /**
@@ -88,6 +97,9 @@ object Insights {
             InsightKind.MINUTES_UP -> "${plural(a[0].toInt(), "minute", "minutes")} of ${a[1]} this week, ${a[2]} more than last week"
             InsightKind.MINUTES_TOTAL -> "${plural(a[0].toInt(), "minute", "minutes")} of ${a[1]} this week"
             InsightKind.NO_DATA -> "Log a few sets of ${a[0]} to see your estimate."
+            InsightKind.SESSION_LONGER -> "${plural(a[0].toInt(), "minute", "minutes")} longer than your last ${a[1]} session"
+            InsightKind.SESSION_LONGEST -> "Your longest ${a[1]} session so far: ${plural(a[0].toInt(), "minute", "minutes")}"
+            InsightKind.SESSION_MINUTES -> "${plural(a[0].toInt(), "minute", "minutes")} of ${a[1]}"
         }
     }
 
@@ -136,6 +148,25 @@ object Insights {
             }
         }
         return Insight(InsightKind.VOLUME_TOTAL, listOf(name, total.toString(), unit.symbol))
+    }
+
+    /**
+     * About one session (Today's last-session card): its minutes in its main discipline, set against the
+     * earlier sessions of that discipline ([earlier], oldest first). Longer than every one of at least two
+     * earlier sessions: the longest so far; longer than the last: by how much; else just its minutes. A
+     * shorter session is never framed as a drop.
+     */
+    fun session(discipline: String, minutes: Int, earlier: List<Int>): Insight {
+        val prev = earlier.filter { it > 0 }
+        return when {
+            prev.size >= 2 && minutes > prev.max() ->
+                Insight(InsightKind.SESSION_LONGEST, listOf(minutes.toString(), discipline), minutes)
+            prev.isNotEmpty() && minutes > prev.last() -> {
+                val more = minutes - prev.last()
+                Insight(InsightKind.SESSION_LONGER, listOf(more.toString(), discipline, minutes.toString()), more)
+            }
+            else -> Insight(InsightKind.SESSION_MINUTES, listOf(minutes.toString(), discipline), minutes)
+        }
     }
 
     /** Minutes in a discipline this week, mentioning last week only when this week is higher. */

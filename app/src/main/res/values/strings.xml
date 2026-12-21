@@ -425,6 +425,18 @@
         <item quantity="one">%1$s minute of %2$s this week</item>
         <item quantity="other">%1$s minutes of %2$s this week</item>
     </plurals>
+    <plurals name="insight_session_longer">
+        <item quantity="one">%1$s minute longer than your last %2$s session</item>
+        <item quantity="other">%1$s minutes longer than your last %2$s session</item>
+    </plurals>
+    <plurals name="insight_session_longest">
+        <item quantity="one">Your longest %2$s session so far: %1$s minute</item>
+        <item quantity="other">Your longest %2$s session so far: %1$s minutes</item>
+    </plurals>
+    <plurals name="insight_session_minutes">
+        <item quantity="one">%1$s minute of %2$s</item>
+        <item quantity="other">%1$s minutes of %2$s</item>
+    </plurals>
     <string name="insight_no_data">Log a few sets of %s to see your estimate.</string>
     <!-- Common (M2) -->
     <string name="common_save">Save</string>
@@ -550,6 +562,7 @@
     </plurals>
     <string name="progress_e1rm">Strength estimate</string>
     <string name="progress_volume">Weekly volume</string>
+    <string name="progress_volume_monthly">Monthly volume</string>
     <string name="progress_volume_name">Total</string>
     <string name="progress_minutes">Minutes</string>
     <string name="progress_training_word">training</string>
@@ -562,6 +575,7 @@
     <string name="progress_col_day">Day</string>
     <string name="progress_col_week">Week of</string>
     <string name="progress_col_estimate">Estimate (%s)</string>
+    <string name="progress_col_estimate_short">Est. (%s)</string>
     <string name="progress_col_volume">Volume (%s)</string>
     <string name="progress_open_session">open session</string>
     <string name="session_untitled">Workout</string>
