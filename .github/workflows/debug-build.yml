@@ -4,6 +4,8 @@ on:
   push:
     # main publishes a prerelease; wip/ branches only check that the build passes.
     branches: [main, 'wip/**']
+    # Docs-only pushes don't build.
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 permissions:

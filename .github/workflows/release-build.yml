@@ -1,0 +1,49 @@
+name: Release build
+
+# Signed release APK and AAB on every code push to main, put on a GitHub release.
+# Signed with the TEST key in app/upload-test.jks. Replace it with a real upload key before Play (docs/TODO.md).
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-build
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KT_UPLOAD_KEYSTORE: ${{ github.workspace }}/app/upload-test.jks
+      KT_KEYSTORE_PASSWORD: kinetry-test
+      KT_KEY_ALIAS: kinetry-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Signed release APK and AAB
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease :app:bundleRelease
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          APK="kinetry-${VERSION}-release-${GITHUB_RUN_NUMBER}.apk"
+          AAB="kinetry-${VERSION}-release-${GITHUB_RUN_NUMBER}.aab"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          cp app/build/outputs/bundle/release/app-release.aab "$AAB"
+          gh release create "release-${GITHUB_RUN_NUMBER}" "$APK" "$AAB" \
+            --target "$GITHUB_SHA" \
+            --title "Release build ${GITHUB_RUN_NUMBER} (test key)" \
+            --notes "Signed with the test key in the repo, not for Play. From ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)"
