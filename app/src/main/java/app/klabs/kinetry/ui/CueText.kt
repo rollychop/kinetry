@@ -25,7 +25,7 @@ import java.util.Locale
  * The words for a camera coach cue in the UI's language, shown and spoken.
  *
  * - The fixed rep and hold cues ([CueKey]) and framing lines ([FramingStatus]) are string resources
- *   (`values*/strings_cues.xml`, key with dots as underscores: `cue.go_lower` → `cue_go_lower`).
+ *   (`values/strings_cues.xml` and its translations, key with dots as underscores: `cue.go_lower` → `cue_go_lower`).
  * - A yoga hold's cue is data (`pose.<id>.<joint>.low`): its text is looked up, mirrored sides included,
  *   in `content/<lang>/cues.json` (`poseCues`, keyed by the English text), else stays English.
  */
