@@ -299,9 +299,10 @@ class PoseHoldCoach(
             JointId.TORSO_LEAN -> "TORSO"
         }
 
-        private val sideWord = Regex("\\b(left|right|Left|Right)\\b")
+        // A whole word only, and never the "right" of "right angle" / "right-angle" (90°, not a side).
+        private val sideWord = Regex("\\b(left|right|Left|Right)\\b(?![\\s-]+angles?\\b)")
 
-        /** Swaps the words left and right, keeping capitalisation. */
+        /** Swaps the words left and right as sides, keeping capitalisation ("right angle" stays). */
         fun swapSides(text: String): String = text.replace(sideWord) {
             when (it.value) {
                 "left" -> "right"; "right" -> "left"; "Left" -> "Right"; else -> "Left"

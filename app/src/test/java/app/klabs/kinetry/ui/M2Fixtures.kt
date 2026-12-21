@@ -23,8 +23,10 @@ object M2Fixtures {
     private val repo get() = TestData.repo
     private val history get() = TestData.history
 
-    fun env(settings: app.klabs.kinetry.data.AppSettings = TestData.planned) =
-        PlayerEnv(repo, settings) { ProgressModel.lastSets(history, it) }
+    fun env(
+        settings: app.klabs.kinetry.data.AppSettings = TestData.planned,
+        content: app.klabs.kinetry.core.content.ContentRepository = repo,
+    ) = PlayerEnv(content, settings) { ProgressModel.lastSets(history, it) }
 
     private fun start(programId: String, day: Int): PlayerState {
         val p = repo.program(programId)!!

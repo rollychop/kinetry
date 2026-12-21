@@ -43,7 +43,16 @@ class ScreenshotsTestHindi {
         captureScreenRoboImage("build/screens/$name-hindi.png")
     }
 
-    private val repo get() = TestData.repo
+    /** Hindi content (names, cues, plans), as the app loads it when the UI is in Hindi. */
+    private val repo get() = TestData.repoHi
+
+    /** A player fixture with its title in Hindi too (the fixtures are built from the English plan names). */
+    private fun hi(f: Pair<app.klabs.kinetry.core.log.PlayerState, Long>): Pair<app.klabs.kinetry.core.log.PlayerState, Long> {
+        val (st, now) = f
+        val p = st.source.planId?.let(repo::program) ?: return f
+        val day = st.source.planDay?.let { p.days.getOrNull(it) } ?: return f
+        return st.copy(source = st.source.copy(title = "${p.name} · ${day.name}")) to now
+    }
 
     @Test fun today() = shot("05-today") {
         val s = TestData.planned
@@ -73,8 +82,8 @@ class ScreenshotsTestHindi {
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }
 
     @Test fun playerStrength() = shot("34-player-strength") {
-        val (st, now) = M2Fixtures.strength
-        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        val (st, now) = hi(M2Fixtures.strength)
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
     }
 
     @Test fun progress() = shot("39-progress") {
@@ -83,22 +92,22 @@ class ScreenshotsTestHindi {
 
     @Test fun finish() = shot("38-finish-summary-pr") {
         val (st, now, sum) = M2Fixtures.finished
-        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, sum, {}, {}, {})
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, sum, {}, {}, {})
     }
 
     @Test fun playerRest() = shot("35-player-rest") {
-        val (st, now) = M2Fixtures.resting
-        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        val (st, now) = hi(M2Fixtures.resting)
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
     }
 
     @Test fun playerHold() = shot("36-player-hold") {
-        val (st, now) = M2Fixtures.hold
-        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        val (st, now) = hi(M2Fixtures.hold)
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
     }
 
     @Test fun playerInterval() = shot("37-player-interval") {
-        val (st, now) = M2Fixtures.interval
-        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        val (st, now) = hi(M2Fixtures.interval)
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
     }
 
     @Test fun progressCharts() = shot("41-progress-volume-minutes") {
@@ -119,6 +128,12 @@ class ScreenshotsTestHindi {
         val prog = M2Fixtures.customPlan.toProgram { repo.exercise(it)?.discipline }
         val active = app.klabs.kinetry.data.ActivePlan(prog.id, TestData.plan.start, 0b0010101)
         PlansScreen(repo, active, TestData.wednesday, custom = listOf(prog), doneInPlan = 6) {}
+    }
+
+    @Test fun unfinishedPrompt() = shot("47-unfinished-prompt") {
+        val (st, now) = hi(M2Fixtures.hold)
+        app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        app.klabs.kinetry.ui.player.UnfinishedPrompt(hi(M2Fixtures.strength).first, {}, {})
     }
 
     @Test fun planBuilder() = shot("45-plan-builder") {

@@ -20,6 +20,15 @@ object TestData {
         ContentRepository.load(ContentSource(File(dir, "exercises.json").readText(), File(dir, "programs.json").readText()))
     }
 
+    /** The same content with the shipped Hindi text over it, as the app loads it for a Hindi UI. */
+    val repoHi: ContentRepository by lazy {
+        val dir = File("src/main/assets/content")
+        ContentRepository.load(
+            ContentSource(File(dir, "exercises.json").readText(), File(dir, "programs.json").readText()),
+            app.klabs.kinetry.core.content.ContentOverride(File(dir, "hi/exercises.json").readText(), File(dir, "hi/programs.json").readText()),
+        )
+    }
+
     /** A Wednesday: a session day for a Mon/Wed/Fri plan started on Monday 30 Nov. */
     val wednesday: LocalDate = LocalDate.of(2026, 12, 16)
 

@@ -52,14 +52,17 @@ class AppContainer(context: Context) {
 
     /** Content in the app's current language, loaded once per language (reloaded after a language switch). */
     val content: ContentRepository
-        get() {
-            val lang = ContentLoader.appLocale(app).language
-            loaded?.let { (l, repo) -> if (l == lang) return repo }
-            return synchronized(this) {
-                loaded?.takeIf { it.first == lang }?.second
-                    ?: ContentLoader.load(app, ContentLoader.appLocale(app)).also { loaded = lang to it }
-            }
+        get() = content(ContentLoader.appLocale(app))
+
+    /** Content for [locale]'s language: the cached copy when it's the same language, else a fresh load. */
+    fun content(locale: Locale): ContentRepository {
+        val lang = locale.language
+        loaded?.let { (l, repo) -> if (l == lang) return repo }
+        return synchronized(this) {
+            loaded?.takeIf { it.first == lang }?.second
+                ?: ContentLoader.load(app, locale).also { loaded = lang to it }
         }
+    }
     val settings: SettingsStore = SettingsStore(app)
     val db: KinetryDatabase by lazy { KinetryDatabase.build(app) }
 

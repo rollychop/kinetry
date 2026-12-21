@@ -256,12 +256,15 @@ abstract class ScreenshotsBase(private val look: Look) {
         scrolledToEnd: Boolean = false,
         editSetId: Long? = null,
         scroll: androidx.compose.foundation.ScrollState? = null,
+        saving: Boolean = false,
+        saveFailed: Boolean = false,
     ) {
         app.klabs.kinetry.ui.player.PlayerScreen(
             fixture.first, { fixture.second }, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None,
             summary = summary, onSave = {}, onDiscard = {}, onCamera = {}, editSetId = editSetId,
             // Starts past the end (clamped to it): scrolling to a node at 1.6x text never settled.
             scroll = scroll ?: androidx.compose.foundation.rememberScrollState(if (scrolledToEnd) 100_000 else 0),
+            saving = saving, saveFailed = saveFailed,
         )
     }
 
@@ -291,6 +294,22 @@ abstract class ScreenshotsBase(private val look: Look) {
         val (s, now, sum) = M2Fixtures.finished
         Player(s to now, sum)
     }
+    @Test fun finishSaving() = shot("38c-finish-saving") {
+        val (s, now, sum) = M2Fixtures.finished
+        Player(s to now, sum, saving = true)
+    }
+    @Test fun finishSaveFailed() = shot("38d-finish-save-failed") {
+        val (s, now, sum) = M2Fixtures.finished
+        Player(s to now, sum, saveFailed = true)
+    }
+    @Test fun unfinishedPrompt() = shot("47-unfinished-prompt") {
+        Player(M2Fixtures.hold)
+        app.klabs.kinetry.ui.player.UnfinishedPrompt(M2Fixtures.strength.first, {}, {})
+    }
+    @Test fun unfinishedDiscard() = shot("47b-unfinished-discard") {
+        Player(M2Fixtures.hold)
+        app.klabs.kinetry.ui.player.UnfinishedPrompt(M2Fixtures.strength.first, {}, {}, initialConfirm = true)
+    }
 
     @Composable
     private fun Progress(tables: Boolean = false, filter: app.klabs.kinetry.core.content.Discipline? = null, range: app.klabs.kinetry.core.log.ProgressRange = app.klabs.kinetry.core.log.ProgressRange.W4) =
@@ -315,6 +334,14 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun sessionDetail() = shot("44-session-detail") {
         app.klabs.kinetry.ui.screens.SessionDetailScreen(
             history.first { it.planId == "beginner_barbell_linear" }, repo, TestData.planned, repo::program, {},
+            app.klabs.kinetry.ui.screens.SessionEdits.None, zone = utc,
+        )
+    }
+
+    @Test fun sessionEmpty() = shot("44b-session-empty") {
+        val s = history.first { it.planId == "beginner_barbell_linear" }
+        app.klabs.kinetry.ui.screens.SessionDetailScreen(
+            s.copy(sets = emptyList()), repo, TestData.planned, repo::program, {},
             app.klabs.kinetry.ui.screens.SessionEdits.None, zone = utc,
         )
     }

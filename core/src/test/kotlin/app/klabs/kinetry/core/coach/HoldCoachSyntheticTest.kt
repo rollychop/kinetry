@@ -148,6 +148,17 @@ class HoldCoachSyntheticTest {
     }
 
     @Test
+    fun swapSidesLeavesRightAnglesAlone() {
+        assertEquals("Bend your right elbow to a right angle.", PoseHoldCoach.swapSides("Bend your left elbow to a right angle."))
+        assertEquals("Keep the left knee at a right-angle", PoseHoldCoach.swapSides("Keep the right knee at a right-angle"))
+        assertEquals("Two right angles, left side", PoseHoldCoach.swapSides("Two right angles, right side"))
+        // Whole words only, and swapping twice gives the text back.
+        assertEquals("Upright, bright, leftover", PoseHoldCoach.swapSides("Upright, bright, leftover"))
+        val s = "Left arm up, right knee at a right angle."
+        assertEquals(s, PoseHoldCoach.swapSides(PoseHoldCoach.swapSides(s)))
+    }
+
+    @Test
     fun warriorTwoHoldsBothSides() {
         val gen = SyntheticPose(GlyphView.FRONT, jitterPx = 1.0)
         val w2 = archetypePoses("warrior_2")[1]

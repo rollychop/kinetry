@@ -28,6 +28,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val vm: AppViewModel = viewModel()
+            // Content follows the UI language: read it again when the locale changes (the ViewModel stays).
+            val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+            androidx.compose.runtime.LaunchedEffect(locale) { vm.useLocale(locale) }
             val settings by vm.settings.collectAsStateWithLifecycle()
             val repo by vm.content.collectAsStateWithLifecycle()
             val library by vm.library.collectAsStateWithLifecycle()
