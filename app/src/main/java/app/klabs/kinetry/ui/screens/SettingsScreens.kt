@@ -524,21 +524,20 @@ private fun RestNotificationsRow() {
     androidx.compose.runtime.LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { on = allowed() }
     }
+    val openSettings: () -> Unit = {
+        runCatching {
+            context.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
     KtRow(
         stringResource(R.string.settings_notifications),
         subtitle = if (on) null else stringResource(R.string.settings_notifications_off),
         value = if (on) stringResource(R.string.settings_notifications_on) else null,
         chevron = !on,
-        onClick = if (on) null else {
-            {
-                runCatching {
-                    context.startActivity(
-                        android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
-                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                }
-            }
-        },
+        onClick = if (on) null else openSettings,
     )
 }
