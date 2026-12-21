@@ -566,6 +566,7 @@
     <string name="session_untitled">वर्कआउट</string>
     <string name="session_felt">लगा: %s</string>
     <string name="session_delete">सेशन हटाएँ</string>
+    <string name="session_edit_hint">किसी सेट को बदलने या हटाने के लिए उस पर टैप करें।</string>
     <string name="session_delete_title">यह सेशन हटाएँ?</string>
     <string name="session_delete_body">इसके सेट भी हट जाएँगे। यह वापस नहीं होगा।</string>
     <string name="session_start">सेशन शुरू करें</string>

@@ -581,6 +581,7 @@
     <string name="session_untitled">Workout</string>
     <string name="session_felt">Felt %s</string>
     <string name="session_delete">Delete session</string>
+    <string name="session_edit_hint">Tap a set to change or delete it.</string>
     <string name="session_delete_title">Delete this session?</string>
     <string name="session_delete_body">Its sets go too. This can\'t be undone.</string>
     <string name="session_start">Start session</string>

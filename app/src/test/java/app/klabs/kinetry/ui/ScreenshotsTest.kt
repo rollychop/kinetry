@@ -207,7 +207,8 @@ abstract class ScreenshotsBase(private val look: Look) {
 
     @Test fun plans() = shot("23-plans") { Frame(Routes.PLANS) { PlansScreen(repo, null, TestData.wednesday) {} } }
     @Test fun plansActive() = shot("24-plans-active") {
-        Frame(Routes.PLANS) { PlansScreen(repo, TestData.plan, TestData.wednesday) {} }
+        // Week 3 of a three-days-a-week plan: the two weeks before it done (fixture kept consistent, minor 22).
+        Frame(Routes.PLANS) { PlansScreen(repo, TestData.plan, TestData.wednesday, doneInPlan = 6) {} }
     }
     @Test fun planDetail() = shot("25-plan-detail") { Plan("upper_lower_4day") }
     @Test fun planDetailWeeks() = shot("26-plan-detail-weeks", before = { rule.onNode(hasScrollAction()).performScrollToIndex(5) }) {
