@@ -76,14 +76,19 @@ class MediaPipeLandmarker private constructor(private val landmarker: PoseLandma
 /**
  * CameraX analyzer: turns each RGBA frame upright (rotating by the frame's rotationDegrees, never
  * mirroring) and offers it to the [pipeline], which drops it while a detection is running. The proxy is
- * always closed. Bitmaps are reused frame to frame: only one detection runs at a time, and the result
- * comes back before the next frame is converted. Runs on the analysis executor (one thread).
+ * always closed, and a frame that can't be converted is reported and dropped, never thrown. Bitmaps are
+ * reused frame to frame. That is safe even when the pipeline's busy timeout lets a second detection start
+ * before the first answered: MediaPipe copies the bitmap's pixels into its own packet synchronously,
+ * inside detectAsync (BitmapImageBuilder → createRgbaImage → memcpy), so a later frame written into the
+ * same bitmap can't change a detection in flight. Runs on the analysis executor (one thread).
  */
 class PoseAnalyzer(private val pipeline: CoachPipeline<Bitmap>) : ImageAnalysis.Analyzer {
     private var raw: Bitmap? = null
     private var upright: Bitmap? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val matrix = Matrix()
+    private var canvas: Canvas? = null
+    private var canvasFor: Bitmap? = null
     private var lastTs = 0L
 
     override fun analyze(image: ImageProxy) {
@@ -117,7 +122,8 @@ class PoseAnalyzer(private val pipeline: CoachPipeline<Bitmap>) : ImageAnalysis.
             180 -> matrix.postTranslate(w.toFloat(), h.toFloat())
             270 -> matrix.postTranslate(0f, w.toFloat())
         }
-        Canvas(out).drawBitmap(src, matrix, paint)
+        val c = canvas?.takeIf { canvasFor === out } ?: Canvas(out).also { canvas = it; canvasFor = out }
+        c.drawBitmap(src, matrix, paint)
         return out
     }
 }

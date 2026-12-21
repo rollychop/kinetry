@@ -28,19 +28,38 @@ import java.util.Locale
  *   (`values/strings_cues.xml` and its translations, key with dots as underscores: `cue.go_lower` → `cue_go_lower`).
  * - A yoga hold's cue is data (`pose.<id>.<joint>.low`): its text is looked up, mirrored sides included,
  *   in `content/<lang>/cues.json` (`poseCues`, keyed by the English text), else stays English.
+ *
+ * [of] gives the live words (the 2–4-word form, B8) for the camera screen and the voice; [long] gives
+ * the full sentence for the exercise page, the permission explainer and the summary.
  */
 class CueText internal constructor(
     private val string: (Int) -> String,
     private val poseCues: Map<String, String>,
 ) {
-    /** The text to show (and speak) for [cue]. */
+    /** The live words to show (and speak) for [cue]. */
     fun of(cue: Cue): String {
+        CueKey.fromKey(cue.key)?.let { return string(stringRes(it)) }
+        framingByKey[cue.key]?.let { return string(stringRes(it)) }
+        return poseCues[cue.live] ?: poseCues[cue.text] ?: cue.live
+    }
+
+    /** The full sentence for [cue] (a yoga cue's long form; the fixed cues have one form). */
+    fun long(cue: Cue): String {
         CueKey.fromKey(cue.key)?.let { return string(stringRes(it)) }
         framingByKey[cue.key]?.let { return string(stringRes(it)) }
         return poseCues[cue.text] ?: cue.text
     }
 
     fun of(status: FramingStatus): String = string(stringRes(status))
+
+    /**
+     * The framing line, naming the body part that is out of view for "Step back" ([missing] is one of
+     * [app.klabs.kinetry.camera.FramingMeter]'s part bits, or null).
+     */
+    fun of(status: FramingStatus, missing: Int?): String {
+        if (status != FramingStatus.STEP_BACK || missing == null) return of(status)
+        return string(stepBackRes(missing) ?: return of(status))
+    }
 
     companion object {
         private val framingByKey = FramingStatus.entries.associateBy { it.key }
@@ -49,7 +68,8 @@ class CueText internal constructor(
         val English = CueText({ id -> englishById[id].orEmpty() }, emptyMap())
 
         private val englishById: Map<Int, String> by lazy {
-            CueKey.entries.associate { stringRes(it) to it.text } + FramingStatus.entries.associate { stringRes(it) to it.text }
+            CueKey.entries.associate { stringRes(it) to it.short } + FramingStatus.entries.associate { stringRes(it) to it.text } +
+                PARTS.toList().mapNotNull { p -> stepBackRes(p)?.let { it to "Step back: ${partName(p)} not visible" } }
         }
 
         /** Loads the cue words for [locale]'s language; read off the main thread (it parses a JSON asset). */
@@ -96,6 +116,27 @@ class CueText internal constructor(
             CueKey.LONGER_STEP -> R.string.cue_longer_step
             CueKey.FEET_FURTHER -> R.string.cue_feet_further
             CueKey.HEELS_CLOSER -> R.string.cue_heels_closer
+        }
+
+        private val PARTS = app.klabs.kinetry.camera.FramingMeter.PARTS
+
+        private fun partName(p: Int): String = when (p) {
+            app.klabs.kinetry.camera.FramingMeter.HEAD -> "head"
+            app.klabs.kinetry.camera.FramingMeter.SHOULDERS -> "shoulders"
+            app.klabs.kinetry.camera.FramingMeter.HIPS -> "hips"
+            app.klabs.kinetry.camera.FramingMeter.KNEES -> "knees"
+            else -> "feet"
+        }
+
+        /** "Step back: feet not visible" and the like, for a framing meter part bit. */
+        @StringRes
+        fun stepBackRes(part: Int): Int? = when (part) {
+            app.klabs.kinetry.camera.FramingMeter.HEAD -> R.string.framing_step_back_head
+            app.klabs.kinetry.camera.FramingMeter.SHOULDERS -> R.string.framing_step_back_shoulders
+            app.klabs.kinetry.camera.FramingMeter.HIPS -> R.string.framing_step_back_hips
+            app.klabs.kinetry.camera.FramingMeter.KNEES -> R.string.framing_step_back_knees
+            app.klabs.kinetry.camera.FramingMeter.FEET -> R.string.framing_step_back_feet
+            else -> null
         }
 
         @StringRes

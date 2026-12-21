@@ -126,6 +126,9 @@ data class JointTarget(
     val tolerance: Double,
     val cueIfLow: String,
     val cueIfHigh: String,
+    /** The 2–4-word live forms of [cueIfLow] / [cueIfHigh] (camera screen and voice). */
+    val cueShortIfLow: String? = null,
+    val cueShortIfHigh: String? = null,
 )
 
 /**

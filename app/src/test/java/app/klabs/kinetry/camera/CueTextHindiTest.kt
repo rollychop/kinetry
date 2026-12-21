@@ -68,6 +68,32 @@ class CueTextHindiTest {
         assertTrue("yoga cues without Hindi:\n${missing.joinToString("\n")}", missing.isEmpty())
     }
 
+    @Test fun everyYogaCueIsShownShortInHindiOnBothSides() {
+        // The live screen and the voice use the 2–4-word form; each has Hindi, mirrored sides included.
+        val missing = mutableListOf<String>()
+        for (e in TestData.repo.cameraExercises()) {
+            val spec = e.camera!!
+            if (spec.targets.isEmpty()) continue
+            for (c in app.klabs.kinetry.core.coach.PoseHoldCoach(e.id, spec.view, spec.targets).allCues()) {
+                val shown = hindi.of(c)
+                if (!devanagari.containsMatchIn(shown) || shown.length > 30) missing += "${e.id}: ${c.live} → $shown"
+            }
+        }
+        assertTrue("short yoga cues without their own Hindi:\n${missing.joinToString("\n")}", missing.isEmpty())
+    }
+
+    @Test fun cameraChecksReadInHindi() {
+        // The permission explainer and the exercise page list what the coach checks: no English leaks.
+        val ids = listOf("squat", "push_up", "lunge", "tree_pose", "warrior_2", "plank")
+        for (id in ids) {
+            val e = TestData.repo.exercise(id) ?: continue
+            for (c in app.klabs.kinetry.ui.screens.cameraChecks(e)) {
+                val w = hindi.long(c)
+                assertTrue("$id: '$w'", devanagari.containsMatchIn(w))
+            }
+        }
+    }
+
     @Test fun mirroredYogaCuesSaySidesTheOtherWayRoundInHindiToo() {
         // "Bend your left elbow…" and its mirror must not read the same in Hindi.
         for (e in TestData.repo.cameraExercises()) {
@@ -89,7 +115,7 @@ class CueTextHindiTest {
         for (k in CueKey.entries) assertEquals(hindi.of(k.cue), spokenWords(k.cue, hindi, english = false, switchSides = switch))
         assertEquals(switch, spokenWords(CoachPipeline.SWITCH_SIDES, hindi, english = false, switchSides = switch))
         // No Hindi voice: whole English sentences, never a mix.
-        for (k in CueKey.entries) assertEquals(k.text, spokenWords(k.cue, hindi, english = true, switchSides = switch))
+        for (k in CueKey.entries) assertEquals(k.short, spokenWords(k.cue, hindi, english = true, switchSides = switch))
         assertEquals("Switch sides", spokenWords(CoachPipeline.SWITCH_SIDES, hindi, english = true, switchSides = switch))
     }
 

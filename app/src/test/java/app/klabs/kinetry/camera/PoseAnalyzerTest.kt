@@ -9,7 +9,6 @@ import app.klabs.kinetry.core.coach.Coaches
 import app.klabs.kinetry.ui.TestData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -220,8 +219,6 @@ class PoseAnalyzerTest {
         runCatching { PoseAnalyzer(p).analyze(f.proxy()) }
         assertEquals(1, f.closed)
     }
-
-    @Ignore("BUG: PoseAnalyzer.analyze lets a conversion failure (ImageProxy.toBitmap throwing) escape onto the CameraX analysis thread, which would crash the app; it should report it and drop the frame")
     @Test fun aFrameThatCannotBeConvertedDoesNotThrow() {
         val p = pipeline()
         p.attach(Recorder(p))

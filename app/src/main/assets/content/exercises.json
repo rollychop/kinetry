@@ -3399,35 +3399,45 @@
       "target": 175,
       "tolerance": 10,
       "cueIfLow": "Straighten your left leg.",
-      "cueIfHigh": "Soften your left knee slightly."
+      "cueIfHigh": "Soften your left knee slightly.",
+      "cueShortIfLow": "Straighten left leg",
+      "cueShortIfHigh": "Soften left knee"
      },
      {
       "joint": "right_knee",
       "target": 175,
       "tolerance": 10,
       "cueIfLow": "Straighten your right leg.",
-      "cueIfHigh": "Soften your right knee slightly."
+      "cueIfHigh": "Soften your right knee slightly.",
+      "cueShortIfLow": "Straighten right leg",
+      "cueShortIfHigh": "Soften right knee"
      },
      {
       "joint": "left_hip",
       "target": 175,
       "tolerance": 10,
       "cueIfLow": "Stand tall; bring your hips under you.",
-      "cueIfHigh": "Stand tall; bring your hips under you."
+      "cueIfHigh": "Stand tall; bring your hips under you.",
+      "cueShortIfLow": "Hips under you",
+      "cueShortIfHigh": "Hips under you"
      },
      {
       "joint": "right_hip",
       "target": 175,
       "tolerance": 10,
       "cueIfLow": "Stand tall; bring your hips under you.",
-      "cueIfHigh": "Stand tall; bring your hips under you."
+      "cueIfHigh": "Stand tall; bring your hips under you.",
+      "cueShortIfLow": "Hips under you",
+      "cueShortIfHigh": "Hips under you"
      },
      {
       "joint": "torso_lean",
       "target": 0,
       "tolerance": 8,
       "cueIfLow": "Stand upright.",
-      "cueIfHigh": "Lift your chest and stand upright."
+      "cueIfHigh": "Lift your chest and stand upright.",
+      "cueShortIfLow": "Stand upright",
+      "cueShortIfHigh": "Lift your chest"
      }
     ]
    }
@@ -3491,28 +3501,36 @@
       "target": 175,
       "tolerance": 10,
       "cueIfLow": "Straighten your standing leg.",
-      "cueIfHigh": "Soften your standing knee slightly."
+      "cueIfHigh": "Soften your standing knee slightly.",
+      "cueShortIfLow": "Straighten standing leg",
+      "cueShortIfHigh": "Soften standing knee"
      },
      {
       "joint": "right_knee",
       "target": 60,
       "tolerance": 35,
       "cueIfLow": "Lower your foot a little on the leg.",
-      "cueIfHigh": "Bend your lifted knee more and bring the foot higher."
+      "cueIfHigh": "Bend your lifted knee more and bring the foot higher.",
+      "cueShortIfLow": "Foot a bit lower",
+      "cueShortIfHigh": "Lifted foot higher"
      },
      {
       "joint": "right_hip",
       "target": 135,
       "tolerance": 25,
       "cueIfLow": "Let the lifted knee drop a bit lower.",
-      "cueIfHigh": "Open the lifted knee out to the side."
+      "cueIfHigh": "Open the lifted knee out to the side.",
+      "cueShortIfLow": "Drop lifted knee",
+      "cueShortIfHigh": "Open knee out"
      },
      {
       "joint": "torso_lean",
       "target": 0,
       "tolerance": 10,
       "cueIfLow": "Stand upright.",
-      "cueIfHigh": "Bring your upper body back to center."
+      "cueIfHigh": "Bring your upper body back to center.",
+      "cueShortIfLow": "Stand upright",
+      "cueShortIfHigh": "Back to center"
      }
     ]
    }
@@ -3628,49 +3646,63 @@
       "target": 100,
       "tolerance": 20,
       "cueIfLow": "Ease up; your front knee is bending too far.",
-      "cueIfHigh": "Bend your front knee more."
+      "cueIfHigh": "Bend your front knee more.",
+      "cueShortIfLow": "Ease the front knee",
+      "cueShortIfHigh": "Bend front knee more"
      },
      {
       "joint": "left_knee",
       "target": 175,
       "tolerance": 10,
       "cueIfLow": "Straighten your back leg.",
-      "cueIfHigh": "Soften your back knee slightly."
+      "cueIfHigh": "Soften your back knee slightly.",
+      "cueShortIfLow": "Straighten back leg",
+      "cueShortIfHigh": "Soften back knee"
      },
      {
       "joint": "left_shoulder",
       "target": 90,
       "tolerance": 15,
       "cueIfLow": "Raise your left arm to shoulder height.",
-      "cueIfHigh": "Lower your left arm to shoulder height."
+      "cueIfHigh": "Lower your left arm to shoulder height.",
+      "cueShortIfLow": "Left arm higher",
+      "cueShortIfHigh": "Left arm lower"
      },
      {
       "joint": "right_shoulder",
       "target": 90,
       "tolerance": 15,
       "cueIfLow": "Raise your right arm to shoulder height.",
-      "cueIfHigh": "Lower your right arm to shoulder height."
+      "cueIfHigh": "Lower your right arm to shoulder height.",
+      "cueShortIfLow": "Right arm higher",
+      "cueShortIfHigh": "Right arm lower"
      },
      {
       "joint": "left_elbow",
       "target": 170,
       "tolerance": 15,
       "cueIfLow": "Straighten your left arm.",
-      "cueIfHigh": "Straighten your left arm."
+      "cueIfHigh": "Straighten your left arm.",
+      "cueShortIfLow": "Straighten left arm",
+      "cueShortIfHigh": "Straighten left arm"
      },
      {
       "joint": "right_elbow",
       "target": 170,
       "tolerance": 15,
       "cueIfLow": "Straighten your right arm.",
-      "cueIfHigh": "Straighten your right arm."
+      "cueIfHigh": "Straighten your right arm.",
+      "cueShortIfLow": "Straighten right arm",
+      "cueShortIfHigh": "Straighten right arm"
      },
      {
       "joint": "torso_lean",
       "target": 0,
       "tolerance": 10,
       "cueIfLow": "Keep your upper body upright.",
-      "cueIfHigh": "Center your upper body between your legs."
+      "cueIfHigh": "Center your upper body between your legs.",
+      "cueShortIfLow": "Stay upright",
+      "cueShortIfHigh": "Center your body"
      }
     ]
    }
@@ -3785,35 +3817,45 @@
       "target": 115,
       "tolerance": 20,
       "cueIfLow": "Rise up a little; knees are too bent.",
-      "cueIfHigh": "Bend your knees more."
+      "cueIfHigh": "Bend your knees more.",
+      "cueShortIfLow": "Rise up a little",
+      "cueShortIfHigh": "Bend knees more"
      },
      {
       "joint": "left_hip",
       "target": 105,
       "tolerance": 20,
       "cueIfLow": "Lift your chest a little.",
-      "cueIfHigh": "Send your hips further back."
+      "cueIfHigh": "Send your hips further back.",
+      "cueShortIfLow": "Chest up a little",
+      "cueShortIfHigh": "Hips further back"
      },
      {
       "joint": "torso_lean",
       "target": 35,
       "tolerance": 15,
       "cueIfLow": "Lean forward a little from the hips.",
-      "cueIfHigh": "Lift your chest more upright."
+      "cueIfHigh": "Lift your chest more upright.",
+      "cueShortIfLow": "Lean forward slightly",
+      "cueShortIfHigh": "Chest more upright"
      },
      {
       "joint": "left_shoulder",
       "target": 160,
       "tolerance": 25,
       "cueIfLow": "Reach your arms higher.",
-      "cueIfHigh": "Bring your arms beside your ears."
+      "cueIfHigh": "Bring your arms beside your ears.",
+      "cueShortIfLow": "Arms higher",
+      "cueShortIfHigh": "Arms by your ears"
      },
      {
       "joint": "left_elbow",
       "target": 170,
       "tolerance": 15,
       "cueIfLow": "Straighten your arms.",
-      "cueIfHigh": "Straighten your arms."
+      "cueIfHigh": "Straighten your arms.",
+      "cueShortIfLow": "Straighten your arms",
+      "cueShortIfHigh": "Straighten your arms"
      }
     ]
    }
@@ -3877,42 +3919,54 @@
       "target": 172,
       "tolerance": 10,
       "cueIfLow": "Straighten your back leg.",
-      "cueIfHigh": "Soften your back knee slightly."
+      "cueIfHigh": "Soften your back knee slightly.",
+      "cueShortIfLow": "Straighten back leg",
+      "cueShortIfHigh": "Soften back knee"
      },
      {
       "joint": "right_knee",
       "target": 170,
       "tolerance": 12,
       "cueIfLow": "Straighten your front leg.",
-      "cueIfHigh": "Soften your front knee slightly."
+      "cueIfHigh": "Soften your front knee slightly.",
+      "cueShortIfLow": "Straighten front leg",
+      "cueShortIfHigh": "Soften front knee"
      },
      {
       "joint": "torso_lean",
       "target": 65,
       "tolerance": 20,
       "cueIfLow": "Tilt your upper body further over the front leg.",
-      "cueIfHigh": "Rise up a little and lengthen your side."
+      "cueIfHigh": "Rise up a little and lengthen your side.",
+      "cueShortIfLow": "Lean over front leg",
+      "cueShortIfHigh": "Lengthen your side"
      },
      {
       "joint": "left_shoulder",
       "target": 90,
       "tolerance": 20,
       "cueIfLow": "Reach your top arm further up.",
-      "cueIfHigh": "Line your top arm up with your shoulders."
+      "cueIfHigh": "Line your top arm up with your shoulders.",
+      "cueShortIfLow": "Top arm higher",
+      "cueShortIfHigh": "Top arm in line"
      },
      {
       "joint": "right_shoulder",
       "target": 90,
       "tolerance": 20,
       "cueIfLow": "Reach your lower arm toward your leg.",
-      "cueIfHigh": "Line your lower arm up with your shoulders."
+      "cueIfHigh": "Line your lower arm up with your shoulders.",
+      "cueShortIfLow": "Lower arm to leg",
+      "cueShortIfHigh": "Lower arm in line"
      },
      {
       "joint": "left_elbow",
       "target": 170,
       "tolerance": 15,
       "cueIfLow": "Straighten your top arm.",
-      "cueIfHigh": "Straighten your top arm."
+      "cueIfHigh": "Straighten your top arm.",
+      "cueShortIfLow": "Straighten top arm",
+      "cueShortIfHigh": "Straighten top arm"
      }
     ]
    }
@@ -3976,49 +4030,63 @@
       "target": 105,
       "tolerance": 20,
       "cueIfLow": "Rise up a little.",
-      "cueIfHigh": "Bend your knees more."
+      "cueIfHigh": "Bend your knees more.",
+      "cueShortIfLow": "Rise up a little",
+      "cueShortIfHigh": "Bend knees more"
      },
      {
       "joint": "right_knee",
       "target": 105,
       "tolerance": 20,
       "cueIfLow": "Rise up a little.",
-      "cueIfHigh": "Bend your knees more."
+      "cueIfHigh": "Bend your knees more.",
+      "cueShortIfLow": "Rise up a little",
+      "cueShortIfHigh": "Bend knees more"
      },
      {
       "joint": "left_hip",
       "target": 115,
       "tolerance": 20,
       "cueIfLow": "Rise up a little.",
-      "cueIfHigh": "Sink your hips lower."
+      "cueIfHigh": "Sink your hips lower.",
+      "cueShortIfLow": "Rise up a little",
+      "cueShortIfHigh": "Sink hips lower"
      },
      {
       "joint": "right_hip",
       "target": 115,
       "tolerance": 20,
       "cueIfLow": "Rise up a little.",
-      "cueIfHigh": "Sink your hips lower."
+      "cueIfHigh": "Sink your hips lower.",
+      "cueShortIfLow": "Rise up a little",
+      "cueShortIfHigh": "Sink hips lower"
      },
      {
       "joint": "left_elbow",
       "target": 90,
       "tolerance": 20,
       "cueIfLow": "Open your left elbow a little.",
-      "cueIfHigh": "Bend your left elbow to a right angle."
+      "cueIfHigh": "Bend your left elbow to a right angle.",
+      "cueShortIfLow": "Open left elbow",
+      "cueShortIfHigh": "Left elbow to 90°"
      },
      {
       "joint": "right_elbow",
       "target": 90,
       "tolerance": 20,
       "cueIfLow": "Open your right elbow a little.",
-      "cueIfHigh": "Bend your right elbow to a right angle."
+      "cueIfHigh": "Bend your right elbow to a right angle.",
+      "cueShortIfLow": "Open right elbow",
+      "cueShortIfHigh": "Right elbow to 90°"
      },
      {
       "joint": "torso_lean",
       "target": 0,
       "tolerance": 10,
       "cueIfLow": "Keep your upper body upright.",
-      "cueIfHigh": "Lift your chest upright."
+      "cueIfHigh": "Lift your chest upright.",
+      "cueShortIfLow": "Stay upright",
+      "cueShortIfHigh": "Lift chest upright"
      }
     ]
    }
@@ -4870,28 +4938,36 @@
       "target": 165,
       "tolerance": 20,
       "cueIfLow": "Straighten your legs a little more.",
-      "cueIfHigh": "Soften your knees a little."
+      "cueIfHigh": "Soften your knees a little.",
+      "cueShortIfLow": "Straighten legs more",
+      "cueShortIfHigh": "Soften your knees"
      },
      {
       "joint": "left_hip",
       "target": 75,
       "tolerance": 20,
       "cueIfLow": "Walk your feet back a little.",
-      "cueIfHigh": "Lift your hips higher."
+      "cueIfHigh": "Lift your hips higher.",
+      "cueShortIfLow": "Feet back a little",
+      "cueShortIfHigh": "Hips higher"
      },
      {
       "joint": "left_shoulder",
       "target": 160,
       "tolerance": 20,
       "cueIfLow": "Push the floor away and reach your chest toward your legs.",
-      "cueIfHigh": "Ease off; let your shoulders relax."
+      "cueIfHigh": "Ease off; let your shoulders relax.",
+      "cueShortIfLow": "Chest toward legs",
+      "cueShortIfHigh": "Relax your shoulders"
      },
      {
       "joint": "left_elbow",
       "target": 170,
       "tolerance": 12,
       "cueIfLow": "Straighten your arms.",
-      "cueIfHigh": "Keep a tiny bend in the elbows."
+      "cueIfHigh": "Keep a tiny bend in the elbows.",
+      "cueShortIfLow": "Straighten your arms",
+      "cueShortIfHigh": "Soften your elbows"
      }
     ]
    }
@@ -4952,28 +5028,36 @@
       "target": 140,
       "tolerance": 30,
       "cueIfLow": "Lift your chest a little higher.",
-      "cueIfHigh": "Bend your elbows more and lower slightly."
+      "cueIfHigh": "Bend your elbows more and lower slightly.",
+      "cueShortIfLow": "Chest a bit higher",
+      "cueShortIfHigh": "Lower slightly"
      },
      {
       "joint": "left_hip",
       "target": 155,
       "tolerance": 15,
       "cueIfLow": "Lift your chest a bit more.",
-      "cueIfHigh": "Lower a little; ease the lower back."
+      "cueIfHigh": "Lower a little; ease the lower back.",
+      "cueShortIfLow": "Lift chest more",
+      "cueShortIfHigh": "Ease the lower back"
      },
      {
       "joint": "left_knee",
       "target": 175,
       "tolerance": 10,
       "cueIfLow": "Stretch your legs straight along the mat.",
-      "cueIfHigh": "Stretch your legs straight along the mat."
+      "cueIfHigh": "Stretch your legs straight along the mat.",
+      "cueShortIfLow": "Legs long on mat",
+      "cueShortIfHigh": "Legs long on mat"
      },
      {
       "joint": "left_shoulder",
       "target": 30,
       "tolerance": 20,
       "cueIfLow": "Bring your hands a little further forward.",
-      "cueIfHigh": "Draw your elbows back by your ribs."
+      "cueIfHigh": "Draw your elbows back by your ribs.",
+      "cueShortIfLow": "Hands further forward",
+      "cueShortIfHigh": "Elbows by your ribs"
      }
     ]
    }

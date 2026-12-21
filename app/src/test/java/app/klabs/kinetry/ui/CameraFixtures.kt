@@ -43,7 +43,9 @@ object CameraFixtures {
         raise: Float = RAISE, until: ((CoachFeed) -> Boolean)? = null,
     ): CoachPipeline<PoseFrame> {
         var now = 0L
-        val p = CoachPipeline<PoseFrame>(Coaches.session(exercise.camera!!), Executor { it.run() }, { now }, oneSided = oneSided, holdTargetSec = 30)
+        val p = CoachPipeline<PoseFrame>(
+            Coaches.session(exercise.camera!!), Executor { it.run() }, { now }, oneSided = oneSided, holdTargetSec = 30, spec = exercise.camera,
+        )
         p.attach(Echo(p))
         if (live) p.startNow()
         for (f0 in frames) {
@@ -87,6 +89,11 @@ object CameraFixtures {
     /** Setup, someone too close: head out of frame. */
     fun setupNotFramed(): CoachFeed = run(squatEx, side(scale = 1250.0).run(0, 1500, { squat(0.0) }), live = false, raise = 0f).feed.value
 
+    /** Setup for a front-view move (jumping jack), standing too close: feet out of frame. */
+    fun setupNotFramedFront(): CoachFeed = run(
+        jackEx, front(scale = 1100.0).run(0, 1500, { archetypePoses("jump_jack")[0] }), live = false, raise = -0.06f,
+    ).feed.value
+
     /** Setup, framed long enough: the countdown at 2. */
     fun setupCountdown(): CoachFeed = run(squatEx, side().run(0, 2400, { squat(0.0) }), live = false).feed.value
 
@@ -106,6 +113,23 @@ object CameraFixtures {
         })
         return run(
             squatEx, frames,
+            until = { f -> f.state?.cue?.key == app.klabs.kinetry.core.coach.CueKey.CHEST_UP.key && (f.state?.keyAngle ?: 180.0) < 120.0 },
+        ).feed.value
+    }
+
+    /** Leaning too far, filmed in landscape (960×720): "Chest up" with the hip flagged beside the side rail. */
+    fun squatLeanLandscape(): CoachFeed {
+        val gen = SyntheticPose(GlyphView.SIDE, jitterPx = 1.0, width = 960, height = 720, scalePx = 400.0)
+        val stand = 1000L
+        val frames = gen.run(0, stand + 5 * PERIOD, { t ->
+            val local = t - stand
+            if (local < 0) squat(0.0) else {
+                val d = 0.95 * cycle(local % PERIOD, PERIOD)
+                if (local < 2 * PERIOD) squat(d) else leaning(d)
+            }
+        })
+        return run(
+            squatEx, frames, raise = 0.12f,
             until = { f -> f.state?.cue?.key == app.klabs.kinetry.core.coach.CueKey.CHEST_UP.key && (f.state?.keyAngle ?: 180.0) < 120.0 },
         ).feed.value
     }
@@ -163,4 +187,5 @@ object CameraFixtures {
     private val squatEx get() = TestData.repo.exercise("squat")!!
     private val plankEx get() = TestData.repo.exercise("plank")!!
     private val treeEx get() = TestData.repo.exercise("tree_pose")!!
+    private val jackEx get() = TestData.repo.exercise("jumping_jack")!!
 }

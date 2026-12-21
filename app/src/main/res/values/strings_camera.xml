@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera coach strings added in the M3 fixes. Hindi in values-hi/strings_camera.xml. -->
+<resources>
+    <!-- Setup: "Step back" naming the part that is out of view (B8). -->
+    <string name="framing_step_back_head">Step back: head not visible</string>
+    <string name="framing_step_back_shoulders">Step back: shoulders not visible</string>
+    <string name="framing_step_back_hips">Step back: hips not visible</string>
+    <string name="framing_step_back_knees">Step back: knees not visible</string>
+    <string name="framing_step_back_feet">Step back: feet not visible</string>
+
+    <!-- The framing meter's mono label (a body ruler, head to feet). -->
+    <string name="coach_meter_head_out">Head out</string>
+    <string name="coach_meter_shoulders_out">Shoulders out</string>
+    <string name="coach_meter_hips_out">Hips out</string>
+    <string name="coach_meter_knees_out">Knees out</string>
+    <string name="coach_meter_feet_out">Feet out</string>
+    <string name="coach_meter_low_light">Low light</string>
+    <string name="coach_meter_turn">Turn side-on</string>
+    <string name="coach_meter_face">Face camera</string>
+    <string name="coach_meter_nobody">No one</string>
+    <string name="coach_meter_a11y">Framing: %1$s. %2$d of 5 body parts in view.</string>
+
+    <string name="coach_voice_failed">Voice isn\'t available on this phone, so cues buzz instead.</string>
+    <string name="voice_english_badge" translatable="false">EN</string>
+    <string name="coach_voice_english_a11y">Cues spoken in English</string>
+    <string name="coach_try_again">Try again</string>
+    <string name="coach_left_next">Left side next</string>
+    <string name="coach_right_next">Right side next</string>
+    <string name="coach_hold_progress_a11y">%1$d of %2$d seconds</string>
+    <string name="camera_on_device_short">On-device only</string>
+
+    <!-- The summary chart: bars are how deep each rep went, against the target line. -->
+    <string name="coach_chart_deeper">Deeper ↑</string>
+    <string name="coach_chart_higher">Higher ↑</string>
+    <string name="coach_chart_target_le">Target ≤%d°</string>
+    <string name="coach_chart_target_ge">Target ≥%d°</string>
+    <string name="coach_chart_target_line">Target</string>
+    <string name="coach_chart_col_rep">Rep</string>
+    <string name="coach_chart_col_angle">Angle</string>
+    <string name="coach_chart_col_result">Result</string>
+
+    <string name="coach_weight_last">Saved with the weight you logged last time. Change it in History if it was different.</string>
+    <string name="coach_weight_none">Saved without a weight. Add it in History.</string>
+
+    <!-- The permission explainer: step 2 follows the exercise's camera view. -->
+    <string name="camera_setup_step2_side">Stand side-on to the phone, either side, so your whole body fits, head to feet.</string>
+    <string name="camera_setup_step2_front">Face the phone so your whole body fits, head to feet.</string>
+    <string name="camera_setup_step2_floor">Get down side-on to the phone, either side, so your whole body fits.</string>
+    <string name="camera_diagram_a11y">Seen from above: the phone, about 2 metres away, and where to stand and face.</string>
+    <string name="camera_diagram_distance">≈ 2 m</string>
+    <string name="camera_diagram_phone">Phone</string>
+    <string name="perm_open_settings">Open settings</string>
+</resources>

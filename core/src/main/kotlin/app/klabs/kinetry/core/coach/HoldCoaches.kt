@@ -165,11 +165,15 @@ class PoseHoldCoach(
         fun cue(mirror: Boolean, low: Boolean): Cue {
             val j = if (mirror) joint.mirrored else joint
             val text = if (low) t.cueIfLow else t.cueIfHigh
-            val shown = if (mirror && view == CameraView.FRONT) swapSides(text) else text
-            return Cue("pose.$id.${j.key}.${if (low) "low" else "high"}", shown, CuePriority.ALIGNMENT)
+            val short = if (low) t.cueShortIfLow else t.cueShortIfHigh
+            fun sided(s: String) = if (mirror && view == CameraView.FRONT) swapSides(s) else s
+            return Cue("pose.$id.${j.key}.${if (low) "low" else "high"}", sided(text), CuePriority.ALIGNMENT, short?.let(::sided))
         }
         Target(joint, t.target, t.tolerance, arrayOf(cue(false, true), cue(true, true)), arrayOf(cue(false, false), cue(true, false)))
     }
+    /** Every cue this hold can show, both orientations (tests and the content checks). */
+    fun allCues(): List<Cue> = parsed.flatMap { it.low.toList() + it.high.toList() }
+
     override val keyLabel: String = parsed.firstOrNull()?.let { label(it.joint) } ?: "HOLD"
     override val requiredLandmarks: IntArray = when {
         parsed.any { it.joint.isElbow } -> ExerciseCoach.ARMS

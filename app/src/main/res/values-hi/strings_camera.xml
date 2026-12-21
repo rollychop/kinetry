@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- कैमरा कोच (M3 सुधार). Keys match values/strings_camera.xml. -->
+<resources>
+    <string name="framing_step_back_head">पीछे हटें: सिर नहीं दिख रहा</string>
+    <string name="framing_step_back_shoulders">पीछे हटें: कंधे नहीं दिख रहे</string>
+    <string name="framing_step_back_hips">पीछे हटें: कूल्हे नहीं दिख रहे</string>
+    <string name="framing_step_back_knees">पीछे हटें: घुटने नहीं दिख रहे</string>
+    <string name="framing_step_back_feet">पीछे हटें: पैर नहीं दिख रहे</string>
+
+    <string name="coach_meter_head_out">सिर बाहर</string>
+    <string name="coach_meter_shoulders_out">कंधे बाहर</string>
+    <string name="coach_meter_hips_out">कूल्हे बाहर</string>
+    <string name="coach_meter_knees_out">घुटने बाहर</string>
+    <string name="coach_meter_feet_out">पैर बाहर</string>
+    <string name="coach_meter_low_light">कम रोशनी</string>
+    <string name="coach_meter_turn">बगल से खड़े हों</string>
+    <string name="coach_meter_face">सामने देखें</string>
+    <string name="coach_meter_nobody">कोई नहीं</string>
+    <string name="coach_meter_a11y">फ़्रेम: %1$s। 5 में से %2$d हिस्से दिख रहे हैं।</string>
+
+    <string name="coach_voice_failed">इस फ़ोन पर आवाज़ नहीं है, इसलिए संकेत कंपन से मिलेंगे।</string>
+    <string name="coach_voice_english_a11y">संकेत अंग्रेज़ी में बोले जा रहे हैं</string>
+    <string name="coach_try_again">फिर कोशिश करें</string>
+    <string name="coach_left_next">अब बाईं तरफ़</string>
+    <string name="coach_right_next">अब दाईं तरफ़</string>
+    <string name="coach_hold_progress_a11y">%2$d में से %1$d सेकंड</string>
+    <string name="camera_on_device_short">सिर्फ़ फ़ोन पर</string>
+
+    <string name="coach_chart_deeper">और गहरा ↑</string>
+    <string name="coach_chart_higher">और ऊपर ↑</string>
+    <string name="coach_chart_target_le">लक्ष्य ≤%d°</string>
+    <string name="coach_chart_target_ge">लक्ष्य ≥%d°</string>
+    <string name="coach_chart_target_line">लक्ष्य</string>
+    <string name="coach_chart_col_rep">रेप</string>
+    <string name="coach_chart_col_angle">कोण</string>
+    <string name="coach_chart_col_result">नतीजा</string>
+
+    <string name="coach_weight_last">पिछली बार का वज़न लगाकर सहेजा गया। अलग था तो इतिहास में बदलें।</string>
+    <string name="coach_weight_none">बिना वज़न के सहेजा गया। इतिहास में जोड़ें।</string>
+
+    <string name="camera_setup_step2_side">फ़ोन की ओर बगल करके खड़े हों, कोई भी तरफ़, ताकि सिर से पैर तक पूरा शरीर दिखे।</string>
+    <string name="camera_setup_step2_front">फ़ोन की ओर मुँह करके खड़े हों, ताकि सिर से पैर तक पूरा शरीर दिखे।</string>
+    <string name="camera_setup_step2_floor">फ़ोन की ओर बगल करके नीचे आएँ, कोई भी तरफ़, ताकि पूरा शरीर दिखे।</string>
+    <string name="camera_diagram_a11y">ऊपर से देखा गया: फ़ोन, लगभग 2 मीटर दूर, और कहाँ खड़े हों व किधर मुँह करें।</string>
+    <string name="camera_diagram_distance">≈ 2 मीटर</string>
+    <string name="camera_diagram_phone">फ़ोन</string>
+    <string name="perm_open_settings">सेटिंग्स खोलें</string>
+</resources>

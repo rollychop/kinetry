@@ -80,7 +80,7 @@ Discipline text on its own container also passes: light 5.38 / 4.69 / 4.90 / 5.1
 - Success is never shown by green alone. A completed set uses the discipline container fill **and** a check glyph.
 - Camera coach chrome is **always dark, whatever the theme**:
   - Scrim `#000000` at 72% alpha. Worst case over a white wall this blends to about `#474747`: white text on it is above 8.4:1.
-  - Live numerals use `#FFFFFF` with a 2dp `#000000` 40% halo.
+  - Live numerals use `#FFFFFF` with a soft `#000000` 60% halo (amended in M3 fixes: 40% washed out in front of a white wall, screenshot 58).
   - The accent on the near-black chip is 6.83:1.
 - Map tokens into `MaterialTheme.colorScheme`:
   - primary = accent, onPrimary = onAccent;
@@ -114,6 +114,7 @@ Ship each family's `OFL.txt` in `assets/licenses/` and list all three on Setting
 | `bodyS` | Instrument Sans | 14 (20) | 400 | Secondary text (never smaller for sentences) |
 | `label` | Instrument Sans | 15 (20) | 600 | Buttons, chips, tabs. Sentence case, never ALL CAPS |
 | `cue` | Instrument Sans | 24 (30) | 650 | The single live camera cue |
+| `cueXL` (camera only) | Instrument Sans, wdth 85 | 44 (1.1×), auto-size 30–44, 2 lines max | 700 | The live camera cue and the setup framing line. Read from 2 m: a 20/20 eye resolves about 2.9 mm, and comfortable reading needs 2–3× that; 44sp gives a cap height of about 5 mm on a 420 ppi phone (24sp gave 2.7 mm). Live cues are 2–4-word imperatives (English ≤ 4 words / 24 characters, Hindi ≤ 5 words / 30), checked by `LiveCueLengthTest`. |
 | `annotation` | JetBrains Mono | 12 (16) | 500, UPPERCASE, +0.06em | `KNEE 92°`, `SET 2/4`, section headers, chart ticks. Minimum size anywhere in the app is 12sp |
 
 Use sp everywhere (never dp for text). Numerals use `TextAutoSize` (Compose `BasicText(autoSize = ...)`) so that at 1.6× font scale they shrink to fit instead of clipping.
@@ -271,7 +272,7 @@ Navigation: a bottom bar with 4 labelled destinations: **Today · Library · Pro
   - the framing meter (below);
   - a big 3-2-1 countdown in `numeralXL` once the full body is visible for 1s.
 - **Skeleton overlay:**
-  - white 4dp strokes with a 2dp black 40% halo, 6dp joint dots;
+  - white 4dp strokes with a 2dp black 60% halo (was 40%; see the numerals above), 6dp joint dots;
   - the tracked joint shows its angle arc plus an `annotation` label (`KNEE 87°`) in a scrim pill;
   - the joint behind the current cue turns into an **accent ring + diamond marker**. That is two cues beyond colour, and it is paired with the cue text.
 - **Rep count:** top-centre `numeralXL` white with halo, `/ 10` target in 60% white beside it, and the rep-bump motion.

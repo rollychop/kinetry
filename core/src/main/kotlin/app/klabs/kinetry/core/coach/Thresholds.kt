@@ -65,7 +65,11 @@ data class CoachThresholds(
     data class Lunge(
         val rest: Double = 160.0,
         val start: Double = 140.0,
-        val peak: Double = 100.0,
+        /**
+         * Front-knee depth for a counted rep. 105° (research: 100°) leaves margin for a 15 fps phone that
+         * also loses frames: the smoothed angle lags the true bottom by a few degrees there.
+         */
+        val peak: Double = 105.0,
         val backKneeMax: Double = 130.0,
         val torsoLeanMax: Double = 25.0,
         val frontShinMax: Double = 35.0,

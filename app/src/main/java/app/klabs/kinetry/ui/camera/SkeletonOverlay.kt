@@ -14,13 +14,18 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.klabs.kinetry.camera.CoachFeed
 import app.klabs.kinetry.camera.CoachJoints
+import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.ViewMapper
-import app.klabs.kinetry.core.pose.PoseFrame
+import app.klabs.kinetry.core.coach.FramingStatus
 import app.klabs.kinetry.core.pose.PoseLandmark
 import app.klabs.kinetry.ui.theme.Kt
 import kotlin.math.abs
@@ -32,12 +37,24 @@ import kotlin.math.roundToInt
 object CameraChrome {
     /** Scrim behind chrome text: black at 72%. */
     val scrim = Color(0xB8000000)
+
+    /** Scrim behind the cue card: black at 88%, so bones behind it never cross the words. */
+    val card = Color(0xE0000000)
     val white = Color.White
 
-    /** 2dp halo under white strokes and numerals: black at 40%. */
+    /** 2dp halo under white strokes: black at 40%. */
     val halo = Color(0x66000000)
+
+    /**
+     * The soft halo under the big numerals and the skeleton: black at 60% (B8 amendment), so white still
+     * reads in front of a white wall or a window (screenshot 58).
+     */
+    val numeralHalo = Color(0x99000000)
     val muted = Color.White.copy(alpha = 0.7f)
     val dim = Color.White.copy(alpha = 0.6f)
+
+    /** Graphite (B1/B2) behind the coach's own pages (the error screen). */
+    val graphite = Color(0xFF121211)
 }
 
 /** Bones drawn for the camera skeleton (BlazePose indices), the face left out. */
@@ -52,33 +69,44 @@ private val JOINTS = intArrayOf(11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28)
 private const val SOLID = 0.5f
 private const val FAINT = 0.25f
 
+/** Room the camera chrome takes at each edge (the count, the cue card, a landscape side rail): labels keep out of it. */
+data class ChromeInsets(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val end: Dp = 0.dp)
+
 /**
  * The live skeleton over the preview (B8): white 4dp strokes with a 2dp black halo and 6dp joint dots,
- * the key angle's arc with a `KNEE 87°` pill, and the joint behind the current cue as an accent ring
- * with a diamond. [dashed] (tracking lost) draws the strokes dashed. Decorative for TalkBack: the
- * count and the cue say the same in words.
+ * the key angle's arc with a `KNEE 87°` pill, and the joint behind the current cue as an accent double
+ * ring with a diamond. Tracking lost (or not framed in setup) draws the strokes dashed. Decorative for
+ * TalkBack: the count and the cue say the same in words.
+ *
+ * [frame] is read while drawing, never while composing, so a new camera frame only redraws this layer.
+ * [stem] is the key angle's name (`KNEE`); the pill keeps clear of [insets].
  */
 @Composable
 fun SkeletonOverlay(
-    frame: PoseFrame?,
+    frame: () -> CoachFeed?,
     mirror: Boolean,
     modifier: Modifier = Modifier,
-    dashed: Boolean = false,
-    key: CoachJoints.Triple? = null,
-    keyLabel: String? = null,
-    flagged: List<Int> = emptyList(),
+    stem: String? = null,
+    insets: ChromeInsets = ChromeInsets(),
 ) {
     val measurer = rememberTextMeasurer()
     val accent = Kt.colors.accent
     val labelStyle = Kt.type.annotation.copy(color = CameraChrome.white)
+    val draw = remember { OverlayCache() }
     Canvas(modifier.clearAndSetSemantics { }) {
-        val f = frame ?: return@Canvas
+        val feed = frame() ?: return@Canvas
+        val f = feed.pose ?: return@Canvas
         if (f.isEmpty) return@Canvas
-        val map = ViewMapper(f.width, f.height, 0, size.width, size.height, mirror)
-        val pts = Array(PoseLandmark.COUNT) { map.map(f[it].x, f[it].y) }
+        val live = feed.phase == CoachPhase.LIVE || feed.phase == CoachPhase.ENDED
+        val state = feed.state
+        val paused = live && state != null && (!state.tracking || state.framing != FramingStatus.OK)
+        val dashed = paused || (!live && feed.framing != FramingStatus.OK)
+        val map = draw.mapper(f.width, f.height, size.width, size.height, mirror)
+        val pts = draw.points
+        for (i in 0 until PoseLandmark.COUNT) pts[i] = map.map(f[i].x, f[i].y)
         val stroke = 4.dp.toPx()
         val haloW = stroke + 4.dp.toPx()
-        val dash = if (dashed) PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 8.dp.toPx())) else null
+        val dash = if (dashed) draw.dash(10.dp.toPx(), 8.dp.toPx()) else null
         fun vis(i: Int) = f[i].visibility
         // Halo first, then the white strokes, so crossings stay clean.
         for (pass in 0..1) {
@@ -87,7 +115,7 @@ fun SkeletonOverlay(
                 if (v < FAINT) continue
                 val alpha = if (v >= SOLID) 1f else 0.45f
                 if (pass == 0) {
-                    drawLine(CameraChrome.halo.copy(alpha = 0.4f * alpha), pts[a], pts[b], haloW, StrokeCap.Round, dash)
+                    drawLine(CameraChrome.halo.copy(alpha = 0.6f * alpha), pts[a], pts[b], haloW, StrokeCap.Round, dash)
                 } else {
                     drawLine(CameraChrome.white.copy(alpha = alpha), pts[a], pts[b], stroke, StrokeCap.Round, dash)
                 }
@@ -109,10 +137,10 @@ fun SkeletonOverlay(
             val d = toHead.getDistance()
             if (maxOf(ls, rs) >= FAINT && d > r) {
                 val end = shoulder + toHead * ((d - r) / d)
-                drawLine(CameraChrome.halo.copy(alpha = 0.4f * alpha), shoulder, end, haloW, StrokeCap.Round, dash)
+                drawLine(CameraChrome.halo.copy(alpha = 0.6f * alpha), shoulder, end, haloW, StrokeCap.Round, dash)
                 drawLine(CameraChrome.white.copy(alpha = alpha), shoulder, end, stroke, StrokeCap.Round, dash)
             }
-            drawCircle(CameraChrome.halo.copy(alpha = 0.4f * alpha), r, pts[0], style = Stroke(haloW, pathEffect = dash))
+            drawCircle(CameraChrome.halo.copy(alpha = 0.6f * alpha), r, pts[0], style = Stroke(haloW, pathEffect = dash))
             drawCircle(CameraChrome.white.copy(alpha = alpha), r, pts[0], style = Stroke(stroke, pathEffect = dash))
         }
         for (i in JOINTS) {
@@ -120,18 +148,58 @@ fun SkeletonOverlay(
             drawCircle(CameraChrome.halo, 5.dp.toPx(), pts[i])
             drawCircle(CameraChrome.white, 3.dp.toPx(), pts[i])
         }
-        if (key != null && !dashed) drawKeyAngle(pts, key, keyLabel, measurer, labelStyle, map)
-        for (i in flagged) {
+        val marks = feed.marks ?: return@Canvas
+        if (!live || dashed) return@Canvas
+        val key = marks.key
+        if (key != null) {
+            val label = stem?.let { angleLabel(it, marks.keyAngle) }
+            drawKeyAngle(pts, key, label, measurer, labelStyle, map, draw, f.timestampMs, insets)
+        }
+        for (i in marks.flagged) {
             if (vis(i) < FAINT) continue
             drawFlag(pts[i], accent)
         }
     }
 }
 
-/** The key angle: a 2dp arc at the vertex, then the angle pill outside the angle. */
+/**
+ * What the overlay keeps between frames instead of allocating it each time: the mapper, the points,
+ * the dash effect, the last angle label's layout, and which side of the joint the pill sits on.
+ */
+private class OverlayCache {
+    val points = Array(PoseLandmark.COUNT) { Offset.Zero }
+    private var mapper: ViewMapper? = null
+    private var dash: PathEffect? = null
+    private var dashOn = 0f
+    var label: String? = null
+    var layout: TextLayoutResult? = null
+
+    /** -1 or 1: the pill's side of the joint, and since when the other side has been wanted. */
+    var pillSide = 0f
+    var flipWantedSince = Long.MIN_VALUE
+
+    fun mapper(w: Int, h: Int, vw: Float, vh: Float, mirror: Boolean): ViewMapper {
+        val m = mapper
+        if (m != null && m.matches(w, h, vw, vh, mirror)) return m
+        return ViewMapper(w, h, 0, vw, vh, mirror).also { mapper = it }
+    }
+
+    fun dash(on: Float, off: Float): PathEffect {
+        val d = dash
+        if (d != null && dashOn == on) return d
+        dashOn = on
+        return PathEffect.dashPathEffect(floatArrayOf(on, off)).also { dash = it }
+    }
+}
+
+/**
+ * The key angle: a 2dp arc at the vertex, then the angle pill outside the angle. The pill changes side
+ * only after the other side has been wanted for [PILL_FLIP_MS], so it doesn't hop as the limbs cross, and
+ * it stays clear of the chrome ([insets]).
+ */
 private fun DrawScope.drawKeyAngle(
     pts: Array<Offset>, t: CoachJoints.Triple, label: String?, measurer: TextMeasurer,
-    style: androidx.compose.ui.text.TextStyle, map: ViewMapper,
+    style: androidx.compose.ui.text.TextStyle, map: ViewMapper, cache: OverlayCache, now: Long, insets: ChromeInsets,
 ) {
     val v = pts[t.vertex]
     val u1 = unit(pts[t.a] - v)
@@ -147,29 +215,46 @@ private fun DrawScope.drawKeyAngle(
     drawArc(CameraChrome.halo, a1, sweep, false, box.topLeft, box.size, style = Stroke(5.dp.toPx(), cap = StrokeCap.Round))
     drawArc(CameraChrome.white, a1, sweep, false, box.topLeft, box.size, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
     if (label == null) return
-    val text = measurer.measure(label, style)
+    // Whole degrees, so the layout is measured again only when the number changes.
+    val text = if (label == cache.label && cache.layout != null) cache.layout!! else measurer.measure(label, style).also { cache.label = label; cache.layout = it }
     val padH = 8.dp.toPx()
     val padV = 4.dp.toPx()
     val w = text.size.width + 2 * padH
     val h = text.size.height + 2 * padV
-    // Outside the angle: opposite the bisector, clear of the arc.
+    // Outside the angle: opposite the bisector, clear of the arc, on a side that changes only after a while.
     val bis = unit(u1 + u2).let { if (it == Offset.Zero) Offset(0f, -1f) else it }
-    val out = Offset(-bis.x, -bis.y)
+    var out = Offset(-bis.x, -bis.y)
+    val wanted = if (out.x >= 0f) 1f else -1f
+    if (cache.pillSide == 0f) cache.pillSide = wanted
+    if (wanted != cache.pillSide) {
+        if (cache.flipWantedSince == Long.MIN_VALUE) cache.flipWantedSince = now
+        if (now - cache.flipWantedSince >= PILL_FLIP_MS) { cache.pillSide = wanted; cache.flipWantedSince = Long.MIN_VALUE }
+    } else {
+        cache.flipWantedSince = Long.MIN_VALUE
+    }
+    if (out.x * cache.pillSide < 0f) out = Offset(-out.x, out.y)
     val gap = r + 10.dp.toPx() + abs(out.x) * w / 2 + abs(out.y) * h / 2
     var c = v + out * gap
     val m = 8.dp.toPx()
-    c = Offset(c.x.coerceIn(w / 2 + m, map.viewWidth - w / 2 - m), c.y.coerceIn(h / 2 + m, map.viewHeight - h / 2 - m))
+    val maxX = (map.viewWidth - insets.end.toPx() - w / 2 - m).coerceAtLeast(w / 2 + m)
+    val minY = insets.top.toPx() + h / 2 + m
+    val maxY = (map.viewHeight - insets.bottom.toPx() - h / 2 - m).coerceAtLeast(minY)
+    c = Offset(c.x.coerceIn(w / 2 + m, maxX), c.y.coerceIn(minY, maxY))
     val tl = Offset(c.x - w / 2, c.y - h / 2)
     drawRoundRect(CameraChrome.scrim, tl, Size(w, h), CornerRadius(h / 2, h / 2))
     drawText(text, topLeft = Offset(tl.x + padH, tl.y + padV))
 }
 
-/** The flagged joint: an accent ring with a diamond at its upper right (two cues beyond colour). */
+/**
+ * The flagged joint: a 22dp accent ring (4dp) with a white inner hairline, so it reads as a double ring
+ * without hue, and a diamond at its upper right (two cues beyond colour).
+ */
 private fun DrawScope.drawFlag(p: Offset, accent: Color) {
-    val r = 15.dp.toPx()
-    drawCircle(CameraChrome.halo, r, p, style = Stroke(6.dp.toPx()))
-    drawCircle(accent, r, p, style = Stroke(3.dp.toPx()))
-    val d = 7.dp.toPx()
+    val r = 22.dp.toPx()
+    drawCircle(CameraChrome.halo, r, p, style = Stroke(7.dp.toPx()))
+    drawCircle(accent, r, p, style = Stroke(4.dp.toPx()))
+    drawCircle(CameraChrome.white, r - 3.dp.toPx(), p, style = Stroke(2.dp.toPx()))
+    val d = 10.dp.toPx()
     val c = p + Offset(r * 0.72f + d * 0.6f, -(r * 0.72f + d * 0.6f))
     val diamond = Path().apply {
         moveTo(c.x, c.y - d); lineTo(c.x + d, c.y); lineTo(c.x, c.y + d); lineTo(c.x - d, c.y); close()
@@ -177,6 +262,9 @@ private fun DrawScope.drawFlag(p: Offset, accent: Color) {
     drawPath(diamond, CameraChrome.halo, style = Stroke(3.dp.toPx()))
     drawPath(diamond, accent)
 }
+
+/** How long the angle pill waits before moving to the other side of its joint. */
+private const val PILL_FLIP_MS = 500L
 
 private fun unit(o: Offset): Offset {
     val l = hypot(o.x, o.y)

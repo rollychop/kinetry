@@ -9,6 +9,8 @@ import app.klabs.kinetry.core.coach.FramingStatus
 import app.klabs.kinetry.core.coach.NoRepReason
 import app.klabs.kinetry.core.coach.RepEvent
 import app.klabs.kinetry.core.coach.SessionSummary
+import app.klabs.kinetry.core.content.CameraSpec
+import app.klabs.kinetry.core.content.CameraView
 import app.klabs.kinetry.core.geom.Side
 import app.klabs.kinetry.core.pose.Landmark
 import app.klabs.kinetry.core.pose.PoseFrame
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.io.Closeable
 import java.util.concurrent.Executor
 import java.util.concurrent.RejectedExecutionException
+import kotlin.math.floor
 
 /**
  * A pose detector that answers later (MediaPipe's LIVE_STREAM mode). [I] is its input: a bitmap in the
@@ -65,21 +68,51 @@ enum class CoachPhase {
  *
  * @property countdown 3, 2 or 1 during the countdown.
  * @property framing during setup, the (lightly debounced) framing check; when live, the coach's.
- * @property segments 0–5: head, shoulders, hips, knees and feet in frame (the framing meter).
+ * @property regions which of the five body parts are in frame and seen clearly, as bits of
+ *   [FramingMeter.HEAD] … [FramingMeter.FEET] (the framing meter's body ruler).
  * @property state the coach's state, once live.
  * @property pose the latest landmarks.
+ * @property marks the key angle's joints and the joints behind the current cue (computed on the coach
+ *   thread, so the overlay only draws).
  * @property switchSides true for a moment when a one-sided hold has done its first side.
  */
 data class CoachFeed(
     val phase: CoachPhase = CoachPhase.SETUP,
     val countdown: Int? = null,
     val framing: FramingStatus = FramingStatus.NO_PERSON,
-    val segments: Int = 0,
+    val regions: Int = 0,
     val state: CoachState? = null,
     val pose: PoseFrame? = null,
     val switchSides: Boolean = false,
     val fps: Float = 0f,
     val inferenceMs: Float = 0f,
+    val marks: CoachMarks? = null,
+) {
+    /** 0–5: how many of head, shoulders, hips, knees and feet the camera sees. */
+    val segments: Int get() = Integer.bitCount(regions and FramingMeter.ALL)
+
+    /**
+     * The part of this feed the camera chrome shows (count, cue, phase, meter, whole seconds held), without
+     * what changes every frame (landmarks, angles, timing; the performance tag reads those from the full
+     * feed). Equal for two frames that look the same apart from the skeleton, so the chrome recomposes
+     * only on a rep, a cue or a phase change.
+     */
+    fun chrome(): CoachFeed = copy(
+        pose = null, marks = null, fps = 0f, inferenceMs = 0f,
+        state = state?.let { s ->
+            s.copy(timestampMs = 0, holdSeconds = floor(s.holdSeconds), keyAngle = null, event = null, spoken = null)
+        },
+    )
+}
+
+/**
+ * What the skeleton overlay marks: the key angle ([key], [keyAngle]) and the joints behind the cue
+ * ([flagged]); both as landmark indices.
+ */
+data class CoachMarks(
+    val key: CoachJoints.Triple?,
+    val keyAngle: Double?,
+    val flagged: List<Int>,
 )
 
 /** Moments the screen reacts to once each (haptics, voice, TalkBack, motion). */
@@ -114,8 +147,14 @@ class CoachPipeline<I>(
     private val holdTargetSec: Int = 30,
     private val minPublishMs: Long = 33,
     private val busyTimeoutMs: Long = 600,
+    /** The exercise's camera spec, for the overlay's marks ([CoachFeed.marks]); null leaves them out. */
+    private val spec: CameraSpec? = null,
 ) {
-    private var landmarker: Landmarker<I>? = null
+    /**
+     * Written by [attach] and [close], read by [offer]. In the app all three run on [executor] (the camera
+     * analysis thread too), so a close never races a detection in flight; volatile for the tests' threads.
+     */
+    @Volatile private var landmarker: Landmarker<I>? = null
     private val _feed = MutableStateFlow(CoachFeed())
     val feed: StateFlow<CoachFeed> = _feed.asStateFlow()
     private val _events = MutableSharedFlow<CoachEvent>(extraBufferCapacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -127,6 +166,14 @@ class CoachPipeline<I>(
 
     @Volatile private var busySince = NONE
     @Volatile private var stopped = false
+    @Volatile private var closed = false
+
+    /** [clock] time of the last detection result (or [Long.MIN_VALUE]): a detector error is only fatal without results. */
+    @Volatile var lastResultAt = NONE
+        private set
+
+    /** The pipeline's clock, now. */
+    fun now(): Long = clock()
 
     // Only touched on the executor.
     private val gate = SetupGate()
@@ -147,8 +194,21 @@ class CoachPipeline<I>(
     @Volatile var dropped = 0
         private set
 
+    /**
+     * Hands over the detector once it has been created. If the pipeline was closed meanwhile (the user left
+     * while the model was loading), the new detector is closed at once instead of leaking a graph.
+     */
     fun attach(l: Landmarker<I>) {
+        if (closed) {
+            runCatching { l.close() }
+            return
+        }
         landmarker = l
+        // close() ran between the check and the write: it saw no detector, so close this one here.
+        if (closed && landmarker === l) {
+            landmarker = null
+            runCatching { l.close() }
+        }
     }
 
     /**
@@ -165,7 +225,17 @@ class CoachPipeline<I>(
             dropped++
             return false
         }
-        val input = make() ?: return false
+        // The conversion can throw (an unexpected image format, out of memory): report it, drop the frame and
+        // keep going; never let it escape onto the camera's analysis thread.
+        val input = try {
+            make()
+        } catch (e: Exception) {
+            onError(e)
+            return false
+        } catch (e: OutOfMemoryError) {
+            onError(e)
+            return false
+        } ?: return false
         busySince = now
         offered++
         try {
@@ -181,7 +251,8 @@ class CoachPipeline<I>(
     /** The detector's answer; may come on any thread. */
     fun onResult(r: PoseResult) {
         busySince = NONE
-        if (stopped) return
+        if (stopped || closed) return
+        lastResultAt = clock()
         onThread { process(r) }
     }
 
@@ -194,9 +265,13 @@ class CoachPipeline<I>(
         }
     }
 
-    /** The detector failed. A failure on one frame isn't fatal; the screen shows it if no frames come. */
+    /**
+     * The detector failed. A failure on one frame isn't fatal: the camera keeps running, and the screen
+     * gives up only when no result has come for a while after it ([lastResultAt]).
+     */
     fun onError(t: Throwable) {
         busySince = NONE
+        if (closed) return
         _error.value = t
     }
 
@@ -263,9 +338,21 @@ class CoachPipeline<I>(
         if (!important && lastPublish != NONE && now - lastPublish < minPublishMs) return
         lastPublish = now
         _feed.value = CoachFeed(
-            phase = phase, countdown = countdown, framing = framing, segments = FramingMeter.segments(frame, session.coach.view),
+            phase = phase, countdown = countdown, framing = framing, regions = FramingMeter.regions(frame, session.coach.view),
             state = state, pose = frame, switchSides = switching, fps = stats.fps, inferenceMs = stats.inferenceMs,
+            marks = marks(state, frame),
         )
+    }
+
+    /** The overlay's key angle and flagged joints for [state] (live only), or null without a spec. */
+    private fun marks(state: CoachState?, frame: PoseFrame): CoachMarks? {
+        val spec = spec ?: return null
+        if (phase != CoachPhase.LIVE || state == null || frame.isEmpty) return null
+        val key = runCatching { CoachJoints.keyTriple(spec, state.keyLabel, state.keyAngle, frame, state.workingSide) }.getOrNull()
+        val paused = !state.tracking || state.framing != FramingStatus.OK
+        val cue = state.cue?.takeIf { it.priority != CuePriority.INFO }
+        val flagged = if (paused || cue == null) emptyList() else runCatching { CoachJoints.flagged(spec, cue, frame, state.side) }.getOrDefault(emptyList())
+        return CoachMarks(key, state.keyAngle, flagged)
     }
 
     private fun debounceFraming(raw: FramingStatus, t: Long): FramingStatus {
@@ -310,11 +397,16 @@ class CoachPipeline<I>(
     /** True once [end] was called. */
     val isEnded: Boolean get() = stopped
 
-    /** Closes the detector. */
+    /**
+     * Closes the detector. Call it on [executor] (the camera's analysis thread), so it runs after any
+     * detection being handed over: MediaPipe's close isn't synchronised with its detectAsync.
+     */
     fun close() {
         stopped = true
-        runCatching { landmarker?.close() }
+        closed = true
+        val l = landmarker
         landmarker = null
+        runCatching { l?.close() }
     }
 
     companion object {
@@ -344,8 +436,17 @@ class SetupGate(
     private var framedSince = NONE
     private var unframedSince = NONE
     private var countdownAt = NONE
+    private var last = NONE
+    private var lastStatus = Status(CoachPhase.SETUP, null)
 
     fun update(t: Long, framed: Boolean): Status {
+        // A late (older) frame changes nothing: the 3-2-1 never counts back up.
+        if (last != NONE && t <= last) return lastStatus
+        // No frames for a while (the app was in the background): the countdown starts again from setup.
+        if (last != NONE && t - last > loseMs && phase != CoachPhase.LIVE) {
+            phase = CoachPhase.SETUP; framedSince = NONE; countdownAt = NONE; unframedSince = NONE
+        }
+        last = t
         when (phase) {
             CoachPhase.SETUP -> {
                 if (!framed) framedSince = NONE
@@ -365,7 +466,7 @@ class SetupGate(
             else -> Unit
         }
         val left = if (phase == CoachPhase.COUNTDOWN) ((countdownMs - (t - countdownAt) + 999) / 1000).toInt().coerceIn(1, 3) else null
-        return Status(phase, left)
+        return Status(phase, left).also { lastStatus = it }
     }
 
     fun forceLive() {
@@ -377,8 +478,21 @@ class SetupGate(
     }
 }
 
-/** The framing meter's five segments: head, shoulders, hips, knees, feet. */
+/**
+ * The framing meter's body ruler: head, shoulders, hips, knees and feet, each in frame *and* seen clearly
+ * (a part that is there but dim, in low light, doesn't light its segment).
+ */
 object FramingMeter {
+    const val HEAD = 1
+    const val SHOULDERS = 2
+    const val HIPS = 4
+    const val KNEES = 8
+    const val FEET = 16
+    const val ALL = HEAD or SHOULDERS or HIPS or KNEES or FEET
+
+    /** The parts from the top down, with their bits. */
+    val PARTS = intArrayOf(HEAD, SHOULDERS, HIPS, KNEES, FEET)
+
     private val groups = listOf(
         intArrayOf(PoseLandmark.NOSE, PoseLandmark.NOSE),
         intArrayOf(PoseLandmark.LEFT_SHOULDER, PoseLandmark.RIGHT_SHOULDER),
@@ -387,15 +501,32 @@ object FramingMeter {
         intArrayOf(PoseLandmark.LEFT_ANKLE, PoseLandmark.RIGHT_ANKLE),
     )
 
-    /** How many of the five parts are in frame (side view: either side; front view: both). */
-    fun segments(frame: PoseFrame, view: app.klabs.kinetry.core.content.CameraView): Int {
+    /** Which parts are in frame and seen (side view: either side; front view: both), as bits. */
+    fun regions(frame: PoseFrame, view: CameraView): Int {
         if (frame.isEmpty) return 0
         fun ok(i: Int): Boolean {
             val l = frame[i]
-            return l.presence >= 0.5f && l.x in 0.02f..0.98f && l.y in 0.02f..0.98f
+            return l.presence >= 0.5f && l.visibility >= 0.5f && l.x in 0.02f..0.98f && l.y in 0.02f..0.98f
         }
-        return groups.count { (a, b) ->
-            if (view == app.klabs.kinetry.core.content.CameraView.FRONT) ok(a) && ok(b) else ok(a) || ok(b)
+        var bits = 0
+        for ((n, g) in groups.withIndex()) {
+            val (a, b) = g
+            val seen = if (view == CameraView.FRONT) ok(a) && ok(b) else ok(a) || ok(b)
+            if (seen) bits = bits or PARTS[n]
         }
+        return bits
+    }
+
+    /** How many of the five parts are in frame. */
+    fun segments(frame: PoseFrame, view: CameraView): Int = Integer.bitCount(regions(frame, view))
+
+    /**
+     * The part to name in "Step back: … not visible": the feet first (most often cut off), then the head,
+     * then whatever else is missing; null when all five are seen.
+     */
+    fun missing(regions: Int): Int? = when {
+        regions and FEET == 0 -> FEET
+        regions and HEAD == 0 -> HEAD
+        else -> PARTS.firstOrNull { regions and it == 0 }
     }
 }

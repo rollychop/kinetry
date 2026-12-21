@@ -14,6 +14,9 @@ interface SpeechEngine {
     /** True once the engine is ready to speak. */
     val ready: Boolean
 
+    /** True when the phone has no working text-to-speech: cues are then shown and felt, never heard. */
+    val failed: Boolean get() = false
+
     /** Speaks [text] now, cutting off whatever is being said (never queued behind it). */
     fun speakNow(text: String)
 
@@ -74,6 +77,13 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
     @Volatile override var ready: Boolean = false
         private set
 
+    @Volatile override var failed: Boolean = false
+        private set
+
+    /** Each utterance's id; focus is given back only when the latest one ends (a flushed one ends late). */
+    private val nextId = java.util.concurrent.atomic.AtomicLong()
+    @Volatile private var latest = ""
+
     /** True when the phone has no voice for the app's language and English is spoken instead. */
     @Volatile var usesEnglish: Boolean = false
         private set
@@ -92,16 +102,24 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
                 }
                 t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) = Unit
-                    override fun onDone(utteranceId: String?) = release()
+                    override fun onDone(utteranceId: String?) = ended(utteranceId)
 
                     @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) = release()
-                    override fun onError(utteranceId: String?, errorCode: Int) = release()
-                    override fun onStop(utteranceId: String?, interrupted: Boolean) = release()
+                    override fun onError(utteranceId: String?) = ended(utteranceId)
+                    override fun onError(utteranceId: String?, errorCode: Int) = ended(utteranceId)
+                    override fun onStop(utteranceId: String?, interrupted: Boolean) = ended(utteranceId)
                 })
                 ready = true
+            } else {
+                // No engine, or it couldn't start: the screen says so and the cues tick instead.
+                failed = true
             }
         }
+    }
+
+    /** An utterance ended; a cue cut off by the next one ends after that one started, so it keeps the focus. */
+    private fun ended(id: String?) {
+        if (id == latest) release()
     }
 
     private fun release() {
@@ -110,11 +128,15 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
 
     override fun speakNow(text: String) {
         val t = tts ?: return
+        val id = "cue-${nextId.incrementAndGet()}"
+        latest = id
+        // Spoken even if focus is refused (a call, say): the cue is short, and ducking is a courtesy.
         audio.requestAudioFocus(focus)
-        t.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), "cue")
+        if (t.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) != TextToSpeech.SUCCESS) release()
     }
 
     override fun stop() {
+        latest = ""
         tts?.stop()
         release()
     }

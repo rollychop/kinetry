@@ -11,8 +11,8 @@ enum class FramingStatus(val key: String, val text: String) {
     OK("framing.ok", "You're in frame"),
     NO_PERSON("framing.no_person", "Step into view"),
     STEP_BACK("framing.step_back", "Step back"),
-    MORE_LIGHT("framing.more_light", "Need more light"),
-    TURN_SIDE("framing.turn_side", "Turn sideways"),
+    MORE_LIGHT("framing.more_light", "More light needed"),
+    TURN_SIDE("framing.turn_side", "Turn side-on"),
     FACE_CAMERA("framing.face_camera", "Face the camera");
 
     /** This status as an info cue. */

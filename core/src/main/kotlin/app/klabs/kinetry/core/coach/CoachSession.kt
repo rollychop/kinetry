@@ -48,6 +48,8 @@ data class CoachState(
  *
  * @property traces every attempt with its key-angle min/max (empty for holds).
  * @property mostFrequentCue the fault cue shown most often (never "Looks good" or an info cue), or null.
+ * @property totalSeconds active time, frame to frame; a gap with no frames (the app in the background)
+ *   counts at most 2 s.
  * @property holdSecondsBySide for one-sided yoga holds, counted time per working side (empty otherwise).
  */
 data class SessionSummary(
@@ -95,6 +97,7 @@ class CoachSession(
     private var notReadySince = NONE
     private var firstMs = NONE
     private var lastMs = NONE
+    private var activeMs = 0L
     private var last: CoachFrame? = null
     private var lastState: CoachState? = null
     private var started = false
@@ -106,6 +109,9 @@ class CoachSession(
         if (prev != null && FrameTime.isStale(t, lastMs)) return if (prev.spoken == null && prev.event == null) prev else prev.copy(spoken = null, event = null)
         if (firstMs == NONE) firstMs = t
         if (lastMs != NONE && FrameTime.isClockReset(t, lastMs)) firstMs = t - (lastMs - firstMs)
+        // Active time: frame to frame, but a long gap (the app in the background, the camera stopped)
+        // counts only up to MAX_FRAME_GAP_MS.
+        if (lastMs != NONE && t > lastMs) activeMs += minOf(t - lastMs, MAX_FRAME_GAP_MS)
         lastMs = t
         val speakFraming = updateFraming(FramingCheck.check(frame, coach.view, thresholds.framing, coach.requiredLandmarks), t)
         val f = coach.update(frame)
@@ -193,7 +199,7 @@ class CoachSession(
             traces = traces,
             mostFrequentCue = top,
             holdSeconds = (f?.holdMs ?: 0) / 1000.0,
-            totalSeconds = if (firstMs == NONE) 0.0 else (lastMs - firstMs) / 1000.0,
+            totalSeconds = if (firstMs == NONE) 0.0 else activeMs / 1000.0,
             holdSecondsBySide = bySide,
         )
     }
@@ -203,11 +209,14 @@ class CoachSession(
         coach.reset(); arbiter.reset(); cueByKey.clear()
         framing = FramingStatus.OK; framingCandidate = null; framingSpeakPending = false
         untrackedSince = NONE; untrackedSpoken = false; notReadySince = NONE
-        firstMs = NONE; lastMs = NONE; last = null; lastState = null; started = false
+        firstMs = NONE; lastMs = NONE; activeMs = 0L; last = null; lastState = null; started = false
     }
 
     private companion object {
         const val NONE = Long.MIN_VALUE
+
+        /** Longest frame-to-frame gap counted as active time (longer: the app was away). */
+        const val MAX_FRAME_GAP_MS = 2000L
 
         /** Out of the start posture this long before "Get into the start position" shows. */
         const val GET_READY_AFTER_MS = 300L

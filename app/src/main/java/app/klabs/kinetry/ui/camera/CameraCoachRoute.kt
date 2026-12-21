@@ -7,11 +7,16 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.hardware.display.DisplayManager
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Size
+import android.view.Display
 import android.view.Surface
+import android.view.View
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,7 +32,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,10 +46,13 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -61,16 +68,21 @@ import app.klabs.kinetry.camera.PoseAnalyzer
 import app.klabs.kinetry.core.coach.Coaches
 import app.klabs.kinetry.core.coach.Cue
 import app.klabs.kinetry.core.coach.CuePriority
+import app.klabs.kinetry.core.coach.NoRepReason
+import app.klabs.kinetry.core.coach.RepTrace
 import app.klabs.kinetry.core.coach.SessionSummary
 import app.klabs.kinetry.core.content.CameraKind
 import app.klabs.kinetry.core.content.CameraSpec
 import app.klabs.kinetry.core.content.CameraView
 import app.klabs.kinetry.core.content.Exercise
+import app.klabs.kinetry.core.geom.Side
 import app.klabs.kinetry.core.log.CameraLog
 import app.klabs.kinetry.core.log.CameraSet
+import app.klabs.kinetry.core.log.PlayerEntries
 import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.data.TrainingRepository
 import app.klabs.kinetry.ui.CueText
+import app.klabs.kinetry.ui.kit.KeepScreenOn
 import app.klabs.kinetry.ui.rememberCueText
 import app.klabs.kinetry.ui.rememberHaptics
 import app.klabs.kinetry.ui.theme.KinetryTheme
@@ -78,13 +90,21 @@ import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.ReduceMotionChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -96,6 +116,9 @@ enum class CoachOrigin { STANDALONE, PLAYER }
  * One camera set: the coach session, its single worker thread (camera analysis, detection results and
  * every coach update), the MediaPipe landmarker, the end summary and saving it. The camera itself is
  * bound by the screen, which hands frames to [analyzer].
+ *
+ * The ended set survives the app being killed in the background ([saved]): the summary comes back
+ * as it was, still to be saved or discarded.
  */
 class CoachViewModel(
     context: Context,
@@ -105,6 +128,7 @@ class CoachViewModel(
     private val training: TrainingRepository,
     holdTargetSec: Int,
     private val wallClock: () -> Long = System::currentTimeMillis,
+    private val saved: SavedStateHandle? = null,
 ) : ViewModel() {
     private val app = context.applicationContext
     val executor: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "kinetry-coach").apply { priority = Thread.NORM_PRIORITY + 1 } }
@@ -112,12 +136,20 @@ class CoachViewModel(
         Coaches.session(spec), executor, SystemClock::uptimeMillis,
         oneSided = exercise.sides && spec.view == CameraView.FRONT && spec.kind == CameraKind.HOLD,
         holdTargetSec = holdTargetSec,
+        spec = spec,
     )
     val analyzer = PoseAnalyzer(pipeline)
 
     private val _startFailed = MutableStateFlow(false)
     /** True when the landmarker (or the camera) couldn't start: the screen offers to log by hand. */
     val startFailed: StateFlow<Boolean> = _startFailed.asStateFlow()
+
+    private val _detectorFailed = MutableStateFlow(false)
+    /**
+     * True when the detector reported an error and then gave no result for [DETECTOR_GRACE_MS]. One bad
+     * frame (even the very first) isn't fatal: the camera keeps running and the next result clears it.
+     */
+    val detectorFailed: StateFlow<Boolean> = _detectorFailed.asStateFlow()
 
     private val _summary = MutableStateFlow<SessionSummary?>(null)
     val summary: StateFlow<SessionSummary?> = _summary.asStateFlow()
@@ -127,19 +159,58 @@ class CoachViewModel(
     private val _saveFailed = MutableStateFlow(false)
     val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
 
-    /** Using the GPU delegate (the performance overlay says which). */
-    var gpu = false
-        private set
+    private val _lastWeightKg = MutableStateFlow<Double?>(null)
+    /** For a loaded move saved on its own (goblet squat): the weight last logged for it, saved with the set. */
+    val lastWeightKg: StateFlow<Double?> = _lastWeightKg.asStateFlow()
 
-    private var startedAt = 0L
-    private var savedUid: String? = null
+    /** The move takes a load (it is logged with a weight). */
+    val weighted: Boolean = PlayerEntries.isWeighted(exercise)
+
+    private var startedAt = saved?.get<Long>(KEY_STARTED) ?: 0L
+    private var savedUid: String? = saved?.get<String>(KEY_UID)
+
+    /** Saved, or handed back to the workout: every later Save does nothing. */
+    @Volatile private var done = saved?.get<Boolean>(KEY_DONE) ?: false
+
+    /** The screen has been left once (a second tap on Close, Save or Discard must not pop again). */
+    private var left = false
+
+    @Volatile private var attached = false
 
     init {
+        val restored = saved?.get<String>(KEY_SUMMARY)?.let(SummaryCodec::decode)
+        if (restored != null) {
+            // Back after the app was killed with the summary up: show it again; nothing to detect.
+            _summary.value = restored
+            pipeline.close()
+        } else {
+            createLandmarker()
+        }
+        watchErrors()
+    }
+
+    private fun createLandmarker() {
         executor.execute {
             try {
                 pipeline.attach(MediaPipeLandmarker.create(app, pipeline))
+                attached = true
             } catch (e: Throwable) {
                 _startFailed.value = true
+            }
+        }
+    }
+
+    /** Gives up on the detector only when an error is followed by no result at all for a while. */
+    private fun watchErrors() {
+        viewModelScope.launch {
+            var watch: Job? = null
+            pipeline.error.collect { e ->
+                if (e == null || watch?.isActive == true) return@collect
+                watch = launch {
+                    val at = pipeline.now()
+                    delay(DETECTOR_GRACE_MS)
+                    if (pipeline.lastResultAt < at && _summary.value == null) _detectorFailed.value = true
+                }
             }
         }
     }
@@ -148,35 +219,79 @@ class CoachViewModel(
         _startFailed.value = true
     }
 
+    /** Try again from the error screen: the camera is bound again, and the model loaded again if it never loaded. */
+    fun retry() {
+        _detectorFailed.value = false
+        if (_startFailed.value) {
+            _startFailed.value = false
+            if (!attached) createLandmarker()
+        }
+    }
+
     /** Counting began (the countdown ended). */
     fun started() {
         startedAt = wallClock()
+        saved?.set(KEY_STARTED, startedAt)
     }
 
     /** Ends the set and shows its summary. */
     fun end() {
-        if (pipeline.isEnded) return
-        pipeline.end { s -> _summary.value = s }
+        if (pipeline.isEnded || _summary.value != null) return
+        pipeline.end { s ->
+            _summary.value = s
+            saved?.let { h -> viewModelScope.launch { h[KEY_SUMMARY] = SummaryCodec.encode(s) } }
+        }
+        if (weighted && origin == CoachOrigin.STANDALONE) {
+            viewModelScope.launch {
+                _lastWeightKg.value = runCatching { withContext(Dispatchers.IO) { lastWeight() } }.getOrNull()
+            }
+        }
     }
+
+    private suspend fun lastWeight(): Double? = training.historyNow()
+        .sortedByDescending { it.endedAt ?: it.startedAt }
+        .firstNotNullOfOrNull { s -> s.sets.lastOrNull { it.exerciseId == exercise.id && it.weightKg != null }?.weightKg }
 
     /** The set as it will be logged (null before the end). */
     fun cameraSet(): CameraSet? = _summary.value?.let { CameraLog.fromSummary(it, spec.kind == CameraKind.HOLD) }
 
+    /** True the first time only: the screen leaves (pops) once, however many taps arrive. */
+    fun leave(): Boolean {
+        if (left) return false
+        left = true
+        return true
+    }
+
+    /** The set to hand back to the workout in progress, once: a second Save hands nothing back. */
+    fun handBack(): CameraSet? {
+        if (origin != CoachOrigin.PLAYER || done) return null
+        val set = cameraSet()?.takeIf(CameraLog::hasWork) ?: return null
+        markDone()
+        return set
+    }
+
+    private fun markDone() {
+        done = true
+        saved?.set(KEY_DONE, true)
+    }
+
     /**
      * Saves the set alone (from Today or the exercise page) as a one-set session with its camera result.
-     * Returns true when saved; a second call saves nothing more.
+     * Returns true when saved; any later call (a second tap) saves nothing and returns false.
      */
     suspend fun saveStandalone(title: String): Boolean {
-        if (origin != CoachOrigin.STANDALONE || _saving.value) return false
+        if (origin != CoachOrigin.STANDALONE || _saving.value || done) return false
         val set = cameraSet()?.takeIf(CameraLog::hasWork) ?: return false
         _saving.value = true
         _saveFailed.value = false
         return try {
-            val uid = savedUid ?: UUID.randomUUID().toString().also { savedUid = it }
+            val uid = savedUid ?: UUID.randomUUID().toString().also { savedUid = it; saved?.set(KEY_UID, it) }
             val end = wallClock()
             val begin = if (startedAt > 0) startedAt else end - set.activeSec * 1000L
-            val (session, result) = CameraLog.standaloneSession(uid, title, exercise.id, set, begin, end)
+            val weight = if (weighted) _lastWeightKg.value ?: runCatching { withContext(Dispatchers.IO) { lastWeight() } }.getOrNull() else null
+            val (session, result) = CameraLog.standaloneSession(uid, title, exercise.id, set, begin, end, weightKg = weight)
             withContext(Dispatchers.IO) { training.save(session, listOf(result)) }
+            markDone()
             true
         } catch (e: CancellationException) {
             throw e
@@ -189,17 +304,119 @@ class CoachViewModel(
     }
 
     override fun onCleared() {
-        pipeline.close()
+        // On the coach thread, after any frame being handed to MediaPipe (and after a model still loading:
+        // attach() then closes it). MediaPipe's close isn't synchronised with detectAsync.
+        runCatching { executor.execute { pipeline.close() } }.onFailure { pipeline.close() }
         executor.shutdown()
+    }
+
+    companion object {
+        /** How long a detector error may go without any result before the screen gives up. */
+        const val DETECTOR_GRACE_MS = 3000L
+        private const val KEY_SUMMARY = "coach_summary"
+        private const val KEY_STARTED = "coach_started_at"
+        private const val KEY_UID = "coach_saved_uid"
+        private const val KEY_DONE = "coach_done"
     }
 }
 
-/** The JSON a camera set goes back to the player in (through the back stack's saved state). */
+/**
+ * The JSON a camera set goes back to the player in (through the back stack's saved state): the
+ * [CameraSet] fields, plus `exerciseId` when given, so the player never logs it to another move.
+ */
 object CameraSetCodec {
     const val KEY = "camera_set"
-    private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+    private const val EXERCISE = "exerciseId"
+    private val json = Json { ignoreUnknownKeys = true }
+
     fun encode(set: CameraSet): String = json.encodeToString(CameraSet.serializer(), set)
+
+    /** [set], made for exercise [exerciseId]. */
+    fun encode(set: CameraSet, exerciseId: String): String {
+        val fields = json.encodeToJsonElement(CameraSet.serializer(), set).jsonObject
+        return JsonObject(fields + (EXERCISE to JsonPrimitive(exerciseId))).toString()
+    }
+
     fun decode(text: String?): CameraSet? = text?.let { runCatching { json.decodeFromString(CameraSet.serializer(), it) }.getOrNull() }
+
+    /** The set in [text] if it was made for [exerciseId] (or names no exercise, as older builds wrote it). */
+    fun decodeFor(text: String?, exerciseId: String?): CameraSet? {
+        if (text == null) return null
+        val set = decode(text) ?: return null
+        val named = runCatching { json.parseToJsonElement(text).jsonObject[EXERCISE]?.jsonPrimitive?.content }.getOrNull()
+        return if (named == null || exerciseId == null || named == exerciseId) set else null
+    }
+}
+
+/** A [SessionSummary] as saved state (process death with the summary up). */
+@Serializable
+private data class SavedSummary(
+    val coachId: String,
+    val reps: Int,
+    val noReps: Int,
+    val noRepsByReason: Map<String, Int> = emptyMap(),
+    val repsBySide: Map<String, Int> = emptyMap(),
+    val traces: List<SavedTrace> = emptyList(),
+    val cueKey: String? = null,
+    val cueText: String? = null,
+    val cueShort: String? = null,
+    val cuePriority: String? = null,
+    val holdSeconds: Double = 0.0,
+    val totalSeconds: Double = 0.0,
+    val holdBySide: Map<String, Double> = emptyMap(),
+)
+
+@Serializable
+private data class SavedTrace(
+    val i: Int,
+    val ok: Boolean,
+    val why: String? = null,
+    val start: Long = 0,
+    val end: Long = 0,
+    val min: Double,
+    val max: Double,
+    val side: String? = null,
+)
+
+/** Saves and restores a [SessionSummary] for the coach's saved state. */
+object SummaryCodec {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun encode(s: SessionSummary): String = json.encodeToString(
+        SavedSummary.serializer(),
+        SavedSummary(
+            coachId = s.coachId, reps = s.reps, noReps = s.noReps,
+            noRepsByReason = s.noRepsByReason.mapKeys { it.key.name },
+            repsBySide = s.repsBySide.mapKeys { it.key.name },
+            traces = s.traces.map { SavedTrace(it.index, it.counted, it.reason?.name, it.startMs, it.endMs, it.minAngle, it.maxAngle, it.side?.name) },
+            cueKey = s.mostFrequentCue?.key, cueText = s.mostFrequentCue?.text, cueShort = s.mostFrequentCue?.short,
+            cuePriority = s.mostFrequentCue?.priority?.name,
+            holdSeconds = s.holdSeconds, totalSeconds = s.totalSeconds,
+            holdBySide = s.holdSecondsBySide.mapKeys { it.key.name },
+        ),
+    )
+
+    fun decode(text: String): SessionSummary? = runCatching {
+        val s = json.decodeFromString(SavedSummary.serializer(), text)
+        fun side(n: String?): Side? = n?.let { v -> Side.entries.firstOrNull { it.name == v } }
+        fun reason(n: String?): NoRepReason? = n?.let { v -> NoRepReason.entries.firstOrNull { it.name == v } }
+        val key = s.cueKey
+        val cueText = s.cueText
+        SessionSummary(
+            coachId = s.coachId, reps = s.reps, noReps = s.noReps,
+            noRepsByReason = s.noRepsByReason.mapNotNull { (k, v) -> reason(k)?.let { it to v } }.toMap(),
+            repsBySide = s.repsBySide.mapNotNull { (k, v) -> side(k)?.let { it to v } }.toMap(),
+            traces = s.traces.map { RepTrace(it.i, it.ok, reason(it.why), it.start, it.end, it.min, it.max, side(it.side)) },
+            mostFrequentCue = if (key != null && cueText != null) {
+                Cue(key, cueText, CuePriority.entries.firstOrNull { it.name == s.cuePriority } ?: CuePriority.ALIGNMENT, s.cueShort)
+            } else {
+                null
+            },
+            holdSeconds = s.holdSeconds,
+            totalSeconds = s.totalSeconds,
+            holdSecondsBySide = s.holdBySide.mapNotNull { (k, v) -> side(k)?.let { it to v } }.toMap(),
+        )
+    }.getOrNull()
 }
 
 private fun Context.findActivity(): Activity? {
@@ -215,6 +432,9 @@ private fun Context.findActivity(): Activity? {
  * The camera coach as a destination: the permission explainer on first entry (B8), the denied state,
  * then the coach in its always-dark chrome, with CameraX bound to this screen's lifecycle, voice,
  * haptics and keep-screen-on; the end summary saves (or hands the set to the player).
+ *
+ * Every way out (Close, Save, Discard, Log manually, Back) leaves once: a second tap during the exit
+ * animation is dropped, so it can never pop the screen underneath.
  *
  * @param target reps aimed for, or seconds for a hold (`/ 10`, `/ 0:30`); null for none.
  */
@@ -234,27 +454,39 @@ fun CameraCoachRoute(
     val context = LocalContext.current
     fun has() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var granted by remember { mutableStateOf(has()) }
+    // Android won't show its prompt again (denied twice, or "don't ask again"): the button opens Settings.
+    var settingsOnly by remember { mutableStateOf(false) }
     val change by rememberUpdatedState(onSettings)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         granted = ok
         change { it.copy(cameraAsked = true) }
+        if (!ok) {
+            val activity = context.findActivity()
+            settingsOnly = activity != null && !activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+        }
     }
     // Back from the phone's settings with the camera allowed.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { granted = has() }
+    // Leaving only while this screen is resumed: a second tap during the exit animation does nothing.
+    val close = dropUnlessResumed { onClose() }
+    val manual = dropUnlessResumed { onManual() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val playerSet by rememberUpdatedState(onPlayerSet)
+    val handBack: (CameraSet) -> Unit = { set -> if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) playerSet(set) }
     when {
         granted -> {
             val dark = if (Kt.reduceMotion) ReduceMotionChoice.ON else ReduceMotionChoice.OFF
             KinetryTheme(darkTheme = true, reduceMotion = dark) {
-                CoachContent(exercise, spec, origin, target, settings, onSettings, training, onClose, onManual, onPlayerSet)
+                CoachContent(exercise, spec, origin, target, settings, onSettings, training, close, manual, handBack)
             }
         }
         !settings.cameraAsked -> CameraPermissionScreen(
-            exercise, onAllow = { launcher.launch(Manifest.permission.CAMERA) }, onManual = onManual, onBack = onClose,
+            exercise, onAllow = { launcher.launch(Manifest.permission.CAMERA) }, onManual = manual, onBack = close,
         )
         else -> CameraDeniedScreen(
             onAllow = {
-                val activity = context.findActivity()
-                if (activity != null && activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
+                // Ask first: after a one-time grant expired or a dismissed prompt, Android asks again.
+                if (!settingsOnly) {
                     launcher.launch(Manifest.permission.CAMERA)
                 } else {
                     runCatching {
@@ -265,7 +497,7 @@ fun CameraCoachRoute(
                     }
                 }
             },
-            onManual = onManual, onBack = onClose,
+            onManual = manual, onBack = close, openSettings = settingsOnly,
         )
     }
 }
@@ -288,39 +520,68 @@ private fun CoachContent(
     val holdTarget = if (isHold) target ?: exercise.defaultHoldSec ?: DEFAULT_HOLD_SEC else DEFAULT_HOLD_SEC
     val vm: CoachViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { CoachViewModel(context, exercise, spec, origin, training, holdTarget) }
+            initializer { CoachViewModel(context, exercise, spec, origin, training, holdTarget, saved = createSavedStateHandle()) }
         },
     )
+    // Each way out goes once (the view model remembers), on top of the route's resumed-only guard.
+    val closeNow by rememberUpdatedState(onClose)
+    val manualNow by rememberUpdatedState(onManual)
+    val close: () -> Unit = remember(vm) { { if (vm.leave()) closeNow() } }
+    val manual: () -> Unit = remember(vm) { { if (vm.leave()) manualNow() } }
     val failed by vm.startFailed.collectAsStateWithLifecycle()
-    val feed by vm.pipeline.feed.collectAsStateWithLifecycle()
-    val detectorError by vm.pipeline.error.collectAsStateWithLifecycle()
+    val detectorFailed by vm.detectorFailed.collectAsStateWithLifecycle()
+    // Two views of the feed: every frame for the skeleton (read only while drawing, so a new frame only
+    // redraws it), and the chrome's part, which changes on a rep, a cue or a phase change.
+    val frames = vm.pipeline.feed.collectAsStateWithLifecycle()
+    val chromeFlow = remember(vm) { vm.pipeline.feed.map { it.chrome() }.distinctUntilChanged() }
+    val feed by chromeFlow.collectAsStateWithLifecycle(remember(vm) { vm.pipeline.feed.value.chrome() })
     val summary by vm.summary.collectAsStateWithLifecycle()
     val saving by vm.saving.collectAsStateWithLifecycle()
     val saveFailed by vm.saveFailed.collectAsStateWithLifecycle()
-    if (failed || (detectorError != null && feed.pose == null)) {
-        CoachErrorScreen(onManual = onManual, onBack = onClose)
+    val lastWeight by vm.lastWeightKg.collectAsStateWithLifecycle()
+    // The detector stopped answering mid-set: end the set, so what was counted can still be saved.
+    LaunchedEffect(detectorFailed) { if (detectorFailed) vm.end() }
+    val beforeLive = feed.phase == CoachPhase.SETUP || feed.phase == CoachPhase.COUNTDOWN
+    if (summary == null && (failed || (detectorFailed && beforeLive))) {
+        CoachErrorScreen(onManual = manual, onBack = close, onRetry = vm::retry)
         return
     }
+
+    // Keep the screen on while the coach is open (Settings → Camera coach → Keep screen on); counted,
+    // so the player underneath keeps it on too.
+    KeepScreenOn(settings.cameraKeepOn)
+
     val cueText = rememberCueText()
     val haptics by rememberUpdatedState(rememberHaptics(settings.haptics))
     val scope = rememberCoroutineScope()
     val locale = LocalConfiguration.current.locales[0]
-    val speech = remember(locale) { AndroidSpeech(context, locale) }
-    val speaker = remember(speech) { CueSpeaker(speech, settings.voiceCues) }
-    DisposableEffect(speech) { onDispose { speaker.shutdown() } }
-    SideEffect { speaker.enabled = settings.voiceCues }
-
-    // Keep the screen on while the coach is open (Settings → Camera coach → Keep screen on).
-    val view = LocalView.current
-    DisposableEffect(settings.cameraKeepOn) {
-        view.keepScreenOn = settings.cameraKeepOn
-        onDispose { view.keepScreenOn = false }
+    // The voice engine only exists while voice cues are on.
+    val speech = remember(locale, settings.voiceCues) { if (settings.voiceCues) AndroidSpeech(context, locale) else null }
+    val speaker = remember(speech) { speech?.let { CueSpeaker(it, true) } }
+    DisposableEffect(speaker) { onDispose { speaker?.shutdown() } }
+    // The engine starts in the background; follow it until it is ready or has failed.
+    var voice by remember(speech) { mutableStateOf(VoiceState()) }
+    LaunchedEffect(speech) {
+        val s = speech ?: return@LaunchedEffect
+        repeat(VOICE_POLLS) {
+            voice = VoiceState(ready = s.ready, failed = s.failed, english = s.usesEnglish)
+            if (s.ready || s.failed) return@LaunchedEffect
+            delay(VOICE_POLL_MS)
+        }
+        voice = VoiceState(failed = !s.ready, ready = s.ready, english = s.usesEnglish)
+    }
+    val voiceWorks = settings.voiceCues && !voice.failed
+    // TalkBack users hear the cue from the voice already; the card then doesn't announce it again.
+    val talkBack = remember {
+        (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
     }
 
     var noRep by remember { mutableStateOf<NoRepFlash?>(null) }
     var noRepKey by remember { mutableIntStateOf(0) }
-    val voiceOn by rememberUpdatedState(settings.voiceCues)
+    val voiceOn by rememberUpdatedState(voiceWorks)
     val words by rememberUpdatedState(cueText)
+    val english by rememberUpdatedState(voice.english)
+    val talker by rememberUpdatedState(speaker)
     val switchWords = context.getString(R.string.coach_switch_sides)
     LaunchedEffect(vm) {
         vm.pipeline.events.collect { e ->
@@ -338,12 +599,11 @@ private fun CoachContent(
                     }
                 }
                 is CoachEvent.CueChanged -> {
+                    // No voice (off, or the phone has none): the cue is felt as a tick instead.
                     val cue = e.cue
                     if (!voiceOn && cue != null && cue.priority != CuePriority.INFO) haptics.tick()
                 }
-                is CoachEvent.Speak -> {
-                    speaker.say(spokenWords(e.cue, words, speech.usesEnglish, switchWords))
-                }
+                is CoachEvent.Speak -> talker?.say(spokenWords(e.cue, words, english, switchWords))
                 CoachEvent.SwitchSides -> haptics.confirm()
             }
         }
@@ -351,12 +611,15 @@ private fun CoachContent(
 
     val ended = feed.phase == CoachPhase.ENDED || summary != null
     var confirmDiscard by remember { mutableStateOf(false) }
+    val sum = summary
+    val hasWork = sum != null && CameraLog.hasWork(CameraLog.fromSummary(sum, isHold))
     BackHandler {
         when {
-            summary != null -> confirmDiscard = !confirmDiscard
+            // Nothing worth keeping: Back simply leaves.
+            sum != null -> if (hasWork) confirmDiscard = !confirmDiscard else close()
             ended -> Unit
             feed.phase == CoachPhase.LIVE -> vm.end()
-            else -> onClose()
+            else -> close()
         }
     }
 
@@ -367,26 +630,31 @@ private fun CoachContent(
         mirror = front && settings.cameraMirror, showSkeleton = settings.cameraSkeleton,
         voiceOn = settings.voiceCues, showPerf = settings.cameraPerf,
         repTarget = if (isHold) null else target ?: DEFAULT_REPS, holdTargetSec = if (isHold) holdTarget else null,
-        noRep = noRep, voiceInEnglish = speech.usesEnglish, canFlip = canFlip, gpu = vm.gpu,
+        noRep = noRep, voiceInEnglish = voice.english, canFlip = canFlip,
+        voiceFailed = settings.voiceCues && voice.failed, announceCues = !(talkBack && voiceWorks && voice.ready),
     )
-    CoachScreen(
-        ui, cueText,
-        actions = object : CoachActions {
+    val phase by rememberUpdatedState(feed.phase)
+    val update by rememberUpdatedState(onSettings)
+    val actions = remember(vm) {
+        object : CoachActions {
             override fun end() {
-                if (feed.phase == CoachPhase.LIVE) vm.end() else onClose()
+                if (phase == CoachPhase.LIVE) vm.end() else close()
             }
-            override fun flip() = onSettings { it.copy(cameraFront = !it.cameraFront) }
-            override fun toggleVoice() = onSettings { it.copy(voiceCues = !it.voiceCues) }
-        },
-        preview = {
+            override fun flip() = update { it.copy(cameraFront = !it.cameraFront) }
+            override fun toggleVoice() = update { it.copy(voiceCues = !it.voiceCues) }
+        }
+    }
+    val mirror = settings.cameraMirror
+    val preview: @Composable () -> Unit = {
+        run {
             if (!ended) {
                 CameraPreview(
-                    vm, front, settings.cameraMirror,
+                    vm, front, mirror,
                     // A phone with one camera: use the one it has; with none that works, offer to log by hand.
                     onNoCamera = {
                         if (canFlip) {
                             canFlip = false
-                            onSettings { it.copy(cameraFront = !front) }
+                            update { it.copy(cameraFront = !front) }
                         } else {
                             vm.cameraFailed()
                         }
@@ -396,26 +664,40 @@ private fun CoachContent(
             } else {
                 FakePreview()
             }
-        },
-        overlay = summary?.let { s ->
+        }
+    }
+    CoachScreen(
+        ui, cueText, actions = actions, preview = preview,
+        frames = remember(frames) { { frames.value } },
+        overlay = sum?.let { s ->
             @Composable {
                 CoachSummarySheet(
-                    SummaryUi(exercise, spec, s, origin == CoachOrigin.PLAYER, saving, saveFailed, confirmDiscard),
+                    SummaryUi(
+                        exercise, spec, s, origin == CoachOrigin.PLAYER, saving, saveFailed, confirmDiscard,
+                        weightNote = when {
+                            !vm.weighted || origin == CoachOrigin.PLAYER -> null
+                            lastWeight != null -> WeightNote.LAST
+                            else -> WeightNote.NONE
+                        },
+                    ),
                     cueText,
                     onSave = {
                         if (origin == CoachOrigin.PLAYER) {
-                            vm.cameraSet()?.takeIf(CameraLog::hasWork)?.let(onPlayerSet)
+                            vm.handBack()?.let { set -> if (vm.leave()) onPlayerSet(set) }
                         } else {
-                            scope.launch { if (vm.saveStandalone(exercise.name)) onClose() }
+                            scope.launch { if (vm.saveStandalone(exercise.name)) close() }
                         }
                     },
-                    onDiscard = onClose,
+                    onDiscard = close,
                     onConfirmDiscard = { confirmDiscard = it },
                 )
             }
         },
     )
 }
+
+/** The voice engine as the screen knows it. */
+private data class VoiceState(val ready: Boolean = false, val failed: Boolean = false, val english: Boolean = false)
 
 /** The words to speak: the cue's own on-screen words, or English ones when the phone has no voice for the language. */
 fun spokenWords(cue: Cue, cueText: CueText, english: Boolean, switchSides: String): String = when {
@@ -424,15 +706,25 @@ fun spokenWords(cue: Cue, cueText: CueText, english: Boolean, switchSides: Strin
     else -> cueText.of(cue)
 }
 
+/** The display's rotation now ([Surface.ROTATION_0] … 270), from the view's display, else the context's. */
+private fun displayRotation(view: View, context: Context): Int {
+    val display: Display? = view.display ?: if (Build.VERSION.SDK_INT >= 30) runCatching { context.display }.getOrNull() else null
+    if (display != null) return display.rotation
+    @Suppress("DEPRECATION")
+    return (context.getSystemService(Context.WINDOW_SERVICE) as? android.view.WindowManager)?.defaultDisplay?.rotation ?: Surface.ROTATION_0
+}
+
 /**
  * CameraX preview (FILL_CENTER, TextureView so the Compose overlay sits on top) and analysis (RGBA,
  * keep only the latest frame, about 640×480, the same 4:3 as the preview so both crop alike), bound to
- * this screen's lifecycle and rebound when the camera is flipped. The analysis rotation follows the
- * display, so landscape works without restarting.
+ * this screen's lifecycle and rebound when the camera is flipped. The rotation follows the display
+ * through a display listener, so landscape works without restarting, a 180° turn (landscape to reverse
+ * landscape, which changes no configuration) included.
  */
 @Composable
 private fun CameraPreview(vm: CoachViewModel, front: Boolean, mirror: Boolean, onNoCamera: () -> Unit, onFailed: () -> Unit) {
     val context = LocalContext.current
+    val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember {
         PreviewView(context).apply {
@@ -442,19 +734,30 @@ private fun CameraPreview(vm: CoachViewModel, front: Boolean, mirror: Boolean, o
     }
     // The front preview is a mirror image by default; "Mirror preview" off shows it as others see you.
     previewView.scaleX = if (front && !mirror) -1f else 1f
-    val orientation = LocalConfiguration.current.orientation
     val holder = remember { arrayOfNulls<Any>(2) }
-    LaunchedEffect(orientation) {
-        val rotation = previewView.display?.rotation ?: Surface.ROTATION_0
-        (holder[0] as? ImageAnalysis)?.targetRotation = rotation
-        (holder[1] as? Preview)?.targetRotation = rotation
+    DisposableEffect(view) {
+        val dm = context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
+        val listener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) = Unit
+            override fun onDisplayRemoved(displayId: Int) = Unit
+            override fun onDisplayChanged(displayId: Int) {
+                val rotation = displayRotation(view, context)
+                (holder[0] as? ImageAnalysis)?.targetRotation = rotation
+                (holder[1] as? Preview)?.targetRotation = rotation
+            }
+        }
+        dm?.registerDisplayListener(listener, null)
+        onDispose { dm?.unregisterDisplayListener(listener) }
     }
     val noCamera by rememberUpdatedState(onNoCamera)
     val failed by rememberUpdatedState(onFailed)
     DisposableEffect(front, lifecycleOwner) {
         val future = ProcessCameraProvider.getInstance(context)
         var provider: ProcessCameraProvider? = null
+        var disposed = false
         future.addListener({
+            // Disposed before CameraX was ready (a quick flip, or Close during the first start): bind nothing.
+            if (disposed) return@addListener
             try {
                 val p = future.get().also { provider = it }
                 val selector = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
@@ -462,7 +765,7 @@ private fun CameraPreview(vm: CoachViewModel, front: Boolean, mirror: Boolean, o
                     noCamera()
                     return@addListener
                 }
-                val rotation = previewView.display?.rotation ?: Surface.ROTATION_0
+                val rotation = displayRotation(view, context)
                 val ratio = AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY
                 val preview = Preview.Builder()
                     .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(ratio).build())
@@ -490,6 +793,7 @@ private fun CameraPreview(vm: CoachViewModel, front: Boolean, mirror: Boolean, o
             }
         }, ContextCompat.getMainExecutor(context))
         onDispose {
+            disposed = true
             (holder[0] as? ImageAnalysis)?.clearAnalyzer()
             holder[0] = null
             holder[1] = null
@@ -506,4 +810,6 @@ const val DEFAULT_REPS = 10
 const val DEFAULT_HOLD_SEC = 30
 
 private const val NO_REP_SHOW_MS = 1500L
+private const val VOICE_POLL_MS = 200L
+private const val VOICE_POLLS = 25
 private val ANALYSIS_SIZE = Size(640, 480)

@@ -435,7 +435,7 @@ fun KinetryApp(
                                 if (origin == CoachOrigin.STANDALONE) play(PlayerLaunch.Single(ex.id))
                             },
                             onPlayerSet = { set ->
-                                nav.previousBackStackEntry?.savedStateHandle?.set(CameraSetCodec.KEY, CameraSetCodec.encode(set))
+                                nav.previousBackStackEntry?.savedStateHandle?.set(CameraSetCodec.KEY, CameraSetCodec.encode(set, ex.id))
                                 nav.popBackStack()
                             },
                         )

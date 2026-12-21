@@ -788,7 +788,7 @@
     </plurals>
     <string name="search_short">Search</string>
     <!-- Camera coach (M3) -->
-    <string name="coach_setup_side">Prop your phone at hip height, about 2&#160;m away, side-on</string>
+    <string name="coach_setup_side">Prop your phone at hip height, about 2&#160;m away, side-on. Either side to the phone.</string>
     <string name="coach_setup_front">Prop your phone at hip height, about 2&#160;m away, facing you</string>
     <string name="coach_setup_floor">Set your phone low, near the floor, about 2&#160;m away, side-on</string>
     <string name="coach_hold_still">Hold still, starting…</string>
@@ -820,7 +820,7 @@
     <string name="coach_checks_on">What it checks on %s</string>
     <string name="coach_summary_annotation">Camera set</string>
     <string name="coach_counted">Counted</string>
-    <string name="coach_flagged">Flagged</string>
+    <string name="coach_flagged">No rep</string>
     <string name="coach_left_right">Left · right</string>
     <string name="coach_held">Held</string>
     <string name="coach_insight_all">All %d reps reached the target depth.</string>
@@ -843,7 +843,7 @@
     <string name="coach_save_failed">Couldn\'t save the set. Try again.</string>
     <string name="coach_error_title">The camera coach can\'t start</string>
     <string name="coach_error_body">This phone couldn\'t start the camera or the pose model. You can still log the set by hand.</string>
-    <string name="perm_body">The coach needs the camera to count reps and check your form. Frames are read on this phone, never stored or sent.</string>
+    <string name="perm_body">The coach needs the camera to count reps and check your form.</string>
     <string name="perm_allow">Allow camera</string>
     <string name="perm_manual">Log manually instead</string>
     <string name="perm_denied">Camera access is off. Allow it in your phone\'s settings to use the coach.</string>

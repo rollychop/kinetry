@@ -48,7 +48,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,7 +63,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -179,12 +177,8 @@ fun PlayerScreen(
     LaunchedEffect(finished) { if (!finished) summaryHidden = false }
     val deletedLabel = stringResource(R.string.common_undo)
 
-    // B8: keep the screen on while the player is open.
-    val view = LocalView.current
-    DisposableEffect(view) {
-        view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
-    }
+    // B8: keep the screen on while the player is open (counted, so the camera coach can hand back).
+    app.klabs.kinetry.ui.kit.KeepScreenOn()
 
     // Haptics (B7): confirm on each logged set and when a rest ends, ticks at 3, 2, 1.
     var lastSets by remember { mutableIntStateOf(state.sets.size) }
