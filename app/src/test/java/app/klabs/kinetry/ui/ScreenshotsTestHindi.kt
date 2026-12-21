@@ -130,7 +130,7 @@ class ScreenshotsTestHindi {
         PlansScreen(repo, active, TestData.wednesday, custom = listOf(prog), doneInPlan = 6) {}
     }
 
-    @Test fun unfinishedPrompt() = shot("47-unfinished-prompt") {
+    @Test fun unfinishedPrompt() = shot("48-unfinished-prompt") {
         val (st, now) = hi(M2Fixtures.hold)
         app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
         app.klabs.kinetry.ui.player.UnfinishedPrompt(hi(M2Fixtures.strength).first, {}, {})

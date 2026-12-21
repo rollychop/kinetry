@@ -363,7 +363,7 @@ fun KtToastHost(state: ToastState, modifier: Modifier = Modifier) {
         enter = if (reduce) fadeIn(tween(120)) else slideInVertically(tween(220, easing = KtMotion.emphasizedDecelerate)) { it / 2 } + fadeIn(),
         exit = if (reduce) fadeOut(tween(120)) else slideOutVertically(tween(160, easing = KtMotion.emphasizedAccelerate)) { it / 2 } + fadeOut(),
     ) {
-        ToastSlip(state.message.orEmpty(), state.action, onAction = { state.act() })
+        ToastSlip(state.message.orEmpty(), state.action, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), onAction = { state.act() })
     }
 }
 
@@ -382,7 +382,6 @@ fun ToastSlip(
     val c = Kt.colors
     Row(
         modifier
-            .padding(horizontal = 16.dp, vertical = 12.dp)
             .widthIn(max = 560.dp)
             .fillMaxWidth()
             .heightIn(min = 56.dp)
