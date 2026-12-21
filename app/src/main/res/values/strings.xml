@@ -792,6 +792,7 @@
     <string name="coach_rep_a11y">Rep %d</string>
     <string name="coach_held_a11y">Held %d seconds</string>
     <string name="coach_hold">Hold</string>
+    <string name="coach_hold_goal">Goal %s</string>
     <string name="coach_side_left">Left side</string>
     <string name="coach_side_right">Right side</string>
     <string name="coach_switch_sides">Switch sides</string>

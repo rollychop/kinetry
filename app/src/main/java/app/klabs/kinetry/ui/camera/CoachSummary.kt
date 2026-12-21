@@ -240,11 +240,13 @@ private fun RepChart(sum: SessionSummary, target: RepTarget) {
     val counted = traces.count { it.counted }
     val a11y = stringResource(R.string.coach_chart_a11y, traces.size, counted)
     val big = largeText()
-    val height = if (big) 220.dp else 180.dp
+    val height = if (big) 240.dp else 200.dp
     Canvas(Modifier.fillMaxWidth().height(height).clearAndSetSemantics { contentDescription = a11y }) {
         val labelH = measurer.measure("0°", small).size.height.toFloat()
         val bottom = size.height - labelH - 6.dp.toPx()
-        val topPad = 8.dp.toPx()
+        val tl = measurer.measure(targetText, small)
+        // A band at the top keys the dashed target line: never hidden behind a bar.
+        val topPad = tl.size.height + 14.dp.toPx()
         val values = traces.map { target.progress(it).coerceIn(0.06, 1.6) }
         val maxV = maxOf(1.2, values.maxOrNull() ?: 1.0)
         fun y(v: Double) = (bottom - (bottom - topPad) * (v / maxV)).toFloat()
@@ -256,9 +258,11 @@ private fun RepChart(sum: SessionSummary, target: RepTarget) {
         val ty = y(1.0)
         drawLine(c.ink.copy(alpha = 0.7f), Offset(0f, ty), Offset(size.width, ty), strokeWidth = 1.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
-        val tl = measurer.measure(targetText, small)
-        drawRect(c.surfaceSunk, Offset(size.width - tl.size.width - 6.dp.toPx(), ty - tl.size.height - 4.dp.toPx()), Size(tl.size.width + 6.dp.toPx(), tl.size.height.toFloat()))
-        drawText(tl, topLeft = Offset(size.width - tl.size.width.toFloat(), ty - tl.size.height - 4.dp.toPx()))
+        val keyY = tl.size.height / 2f
+        val keyX = size.width - tl.size.width - 28.dp.toPx()
+        drawLine(c.ink.copy(alpha = 0.7f), Offset(keyX, keyY), Offset(keyX + 20.dp.toPx(), keyY), strokeWidth = 1.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+        drawText(tl, topLeft = Offset(size.width - tl.size.width.toFloat(), 0f))
         val showAngles = slot >= measurer.measure("188°", small).size.width + 4.dp.toPx()
         traces.forEachIndexed { i, t ->
             val cx = slot * i + slot / 2

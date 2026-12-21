@@ -93,12 +93,27 @@ fun SkeletonOverlay(
                 }
             }
         }
-        // The head: a ring round the nose, sized from the shoulders.
-        if (vis(PoseLandmark.NOSE) >= SOLID) {
-            val sw = (pts[11] - pts[12]).getDistance()
-            val r = (sw * 0.22f).coerceIn(10.dp.toPx(), 28.dp.toPx())
-            drawCircle(CameraChrome.halo, r, pts[0], style = Stroke(haloW, pathEffect = dash))
-            drawCircle(CameraChrome.white, r, pts[0], style = Stroke(stroke, pathEffect = dash))
+        // The head: a ring round the nose, and a neck from the shoulders to it.
+        val nose = vis(PoseLandmark.NOSE)
+        if (nose >= FAINT) {
+            val alpha = if (nose >= SOLID) 1f else 0.45f
+            val ls = vis(11); val rs = vis(12)
+            val shoulder = when {
+                ls >= SOLID && rs >= SOLID -> (pts[11] + pts[12]) / 2f
+                ls >= rs -> pts[11]
+                else -> pts[12]
+            }
+            val torso = (shoulder - (pts[23] + pts[24]) / 2f).getDistance()
+            val r = (torso * 0.16f).coerceIn(9.dp.toPx(), 26.dp.toPx())
+            val toHead = pts[0] - shoulder
+            val d = toHead.getDistance()
+            if (maxOf(ls, rs) >= FAINT && d > r) {
+                val end = shoulder + toHead * ((d - r) / d)
+                drawLine(CameraChrome.halo.copy(alpha = 0.4f * alpha), shoulder, end, haloW, StrokeCap.Round, dash)
+                drawLine(CameraChrome.white.copy(alpha = alpha), shoulder, end, stroke, StrokeCap.Round, dash)
+            }
+            drawCircle(CameraChrome.halo.copy(alpha = 0.4f * alpha), r, pts[0], style = Stroke(haloW, pathEffect = dash))
+            drawCircle(CameraChrome.white.copy(alpha = alpha), r, pts[0], style = Stroke(stroke, pathEffect = dash))
         }
         for (i in JOINTS) {
             if (vis(i) < SOLID) continue

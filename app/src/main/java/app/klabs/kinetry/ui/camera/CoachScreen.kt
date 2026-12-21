@@ -95,6 +95,7 @@ import app.klabs.kinetry.ui.CueText
 import app.klabs.kinetry.ui.glyph.GlyphMotion
 import app.klabs.kinetry.ui.glyph.PoseGlyph
 import app.klabs.kinetry.ui.glyph.rememberGlyph
+import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.KtIcons
 import app.klabs.kinetry.ui.kit.focusRing
@@ -185,7 +186,7 @@ fun CoachScreen(
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         preview()
-        if (!live) Ghost(ui.exercise, Modifier.align(Alignment.Center))
+        if (!live) Ghost(ui.exercise, Modifier.align(Alignment.TopCenter))
         val pose = feed.pose
         if (ui.showSkeleton && pose != null) {
             val stem = state?.keyLabel?.let { angleStemFor(it) }
@@ -215,16 +216,31 @@ fun CoachScreen(
                 FramingMeter(feed.segments, feed.framing, Modifier.align(Alignment.TopEnd))
             }
             feed.countdown?.let { Countdown(it, Modifier.align(Alignment.Center)) }
-            Column(
-                Modifier.align(Alignment.BottomCenter).widthIn(max = 560.dp).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (live) {
-                    CueCard(ui, cueText, paused)
-                } else {
-                    SetupCard(ui, cueText)
+            if (landscape) {
+                // Landscape: one row, so the picture keeps most of the height.
+                Row(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    EndButton(live, actions)
+                    Box(Modifier.weight(1f).widthIn(max = 560.dp)) {
+                        if (live) CueCard(ui, cueText, paused) else SetupCard(ui, cueText)
+                    }
+                    SideControls(ui, actions)
                 }
-                Controls(ui, live, actions)
+            } else {
+                Column(
+                    Modifier.align(Alignment.BottomCenter).widthIn(max = 560.dp).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (live) CueCard(ui, cueText, paused) else SetupCard(ui, cueText)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        EndButton(live, actions)
+                        Spacer(Modifier.weight(1f))
+                        SideControls(ui, actions)
+                    }
+                }
             }
         }
         overlay?.invoke()
@@ -249,7 +265,7 @@ private fun Ghost(exercise: Exercise, modifier: Modifier) {
     val ghost = Color.White.copy(alpha = 0.42f)
     PoseGlyph(
         rememberGlyph(exercise),
-        modifier.fillMaxWidth(0.78f).fillMaxHeight(0.56f),
+        modifier.padding(top = 88.dp).fillMaxWidth(0.72f).fillMaxHeight(0.5f),
         motion = GlyphMotion.Still(0),
         stroke = 3.dp,
         grid = false,
@@ -257,6 +273,7 @@ private fun Ghost(exercise: Exercise, modifier: Modifier) {
         ink = ghost,
         working = ghost,
         padding = 8.dp,
+        plateColor = Color.Transparent,
     )
 }
 
@@ -273,13 +290,15 @@ private fun Chip(text: String, modifier: Modifier = Modifier) {
 /** The 5-segment framing meter with its short text (B8: top right). */
 @Composable
 private fun FramingMeter(segments: Int, framing: FramingStatus, modifier: Modifier = Modifier) {
-    val label = if (segments >= 5) stringResource(R.string.coach_meter_in_frame) else stringResource(R.string.coach_meter_parts, segments)
+    // The short text is the count of parts in view; the card below names the problem in words.
+    val words = if (segments >= 5) stringResource(R.string.coach_meter_in_frame) else stringResource(R.string.coach_meter_parts, segments)
+    val label = "$segments/5"
     Column(
         modifier
             .clip(RoundedCornerShape(12.dp))
             .background(CameraChrome.scrim)
             .padding(horizontal = 10.dp, vertical = 8.dp)
-            .clearAndSetSemantics { contentDescription = label },
+            .clearAndSetSemantics { contentDescription = words },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -335,14 +354,17 @@ private fun RepCount(reps: Int, target: Int?, paused: Boolean, noRep: NoRepFlash
     val scale = remember { Animatable(1f) }
     val bump = remember { Animatable(0f) }
     val shake = remember { Animatable(0f) }
+    // Bump only for a rep counted while this is on screen, never for the count it opens with.
+    val first = remember { intArrayOf(reps) }
+    val counted = reps > first[0]
     LaunchedEffect(reps) {
-        if (reps == 0 || reduce) return@LaunchedEffect
+        if (!counted || reduce) return@LaunchedEffect
         bump.snapTo(0f)
         scale.animateTo(1.12f, tween(90))
         scale.animateTo(1f, KtMotion.spatialBouncy())
     }
     LaunchedEffect(reps, reduce) {
-        if (reps == 0 || reduce) return@LaunchedEffect
+        if (!counted || reduce) return@LaunchedEffect
         bump.snapTo(0f)
         bump.animateTo(1f, tween(140))
         bump.animateTo(0f, tween(180))
@@ -402,7 +424,7 @@ private fun RepCount(reps: Int, target: Int?, paused: Boolean, noRep: NoRepFlash
                 )
             }
         }
-        FlashRule(reps, Modifier.width(96.dp))
+        FlashRule(if (counted) reps else 0, Modifier.width(96.dp))
         Spacer(Modifier.height(6.dp))
         val note = when {
             noRep != null -> stringResource(R.string.coach_no_rep_why, stringResource(noRepReason(noRep.reason)))
@@ -439,13 +461,6 @@ private fun HoldCount(ui: CoachUi, paused: Boolean, modifier: Modifier) {
             verticalAlignment = Alignment.Bottom,
         ) {
             Text(clock(held), style = Kt.type.numeralL.copy(shadow = Shadow(CameraChrome.halo, Offset.Zero, 8f)), color = Color.White, maxLines = 1)
-            ui.holdTargetSec?.let {
-                Text(
-                    "/ " + clock(it),
-                    style = Kt.type.numeralM.copy(shadow = Shadow(CameraChrome.halo, Offset.Zero, 6f)),
-                    color = CameraChrome.dim, modifier = Modifier.padding(start = 6.dp, bottom = 6.dp), maxLines = 1,
-                )
-            }
         }
         Spacer(Modifier.height(8.dp))
         val note = when {
@@ -454,7 +469,7 @@ private fun HoldCount(ui: CoachUi, paused: Boolean, modifier: Modifier) {
                 if (state.workingSide == Side.LEFT) R.string.coach_side_left else R.string.coach_side_right,
             )
             else -> stringResource(R.string.coach_hold)
-        }
+        }.let { n -> ui.holdTargetSec?.let { n + ANNOTATION_SEP + stringResource(R.string.coach_hold_goal, clock(it)) } ?: n }
         Row(
             Modifier.clip(RoundedCornerShape(10.dp)).background(CameraChrome.scrim).padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -574,32 +589,35 @@ private fun CueCard(ui: CoachUi, cueText: CueText, paused: Boolean) {
     }
 }
 
-/** End (56dp text button on the scrim), then camera flip and the voice toggle (56dp each). */
+/** End: a 56dp text button on the scrim (Close during setup). */
 @Composable
-private fun Controls(ui: CoachUi, live: Boolean, actions: CoachActions) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        val endLabel = stringResource(if (live) R.string.coach_end else R.string.coach_close)
-        Box(
-            Modifier
-                .heightIn(min = 56.dp)
-                .widthIn(min = 96.dp)
-                .focusRing(CircleShape)
-                .clip(CircleShape)
-                .background(CameraChrome.scrim)
-                .clickable(role = Role.Button, onClickLabel = endLabel, onClick = actions::end)
-                .padding(horizontal = 24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(endLabel, style = Kt.type.label, color = Color.White, maxLines = 1)
-        }
-        Spacer(Modifier.weight(1f))
+private fun EndButton(live: Boolean, actions: CoachActions) {
+    val endLabel = stringResource(if (live) R.string.coach_end else R.string.coach_close)
+    Box(
+        Modifier
+            .heightIn(min = 56.dp)
+            .widthIn(min = 96.dp)
+            .focusRing(CircleShape)
+            .clip(CircleShape)
+            .background(CameraChrome.scrim)
+            .clickable(role = Role.Button, onClick = actions::end)
+            .padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(endLabel, style = Kt.type.label, color = Color.White, maxLines = 1)
+    }
+}
+
+/** Camera flip and the voice toggle, 56dp each. */
+@Composable
+private fun SideControls(ui: CoachUi, actions: CoachActions) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (ui.canFlip) {
             RoundControl(
                 KtIcons.CameraFlip,
                 stringResource(if (ui.frontCamera) R.string.coach_use_back else R.string.coach_use_front),
                 null, actions::flip,
             )
-            Spacer(Modifier.width(12.dp))
         }
         RoundControl(
             if (ui.voiceOn) KtIcons.Voice else KtIcons.VoiceOff,

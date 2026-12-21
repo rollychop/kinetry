@@ -109,7 +109,7 @@ class ScreenshotsTestCamera : CameraShotsBase("dark") {
     @Test fun error() = shot("56-coach-cant-start") { CoachErrorScreen({}, {}) }
 
     @Config(qualifiers = "w800dp-h360dp-xxhdpi")
-    @Test fun landscape() = shot("57-coach-landscape") { Coach(ui("squat", CameraFixtures.squatMidRep())) }
+    @Test fun landscape() = shot("57-coach-landscape") { Coach(ui("squat", CameraFixtures.squatLandscape())) }
 }
 
 @RunWith(RobolectricTestRunner::class)

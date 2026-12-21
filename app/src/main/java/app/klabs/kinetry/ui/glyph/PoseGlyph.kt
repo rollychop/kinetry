@@ -144,6 +144,8 @@ fun PoseGlyph(
     working: Color? = null,
     padding: Dp = 12.dp,
     contentDescription: String? = null,
+    /** Fill behind the head and joints; defaults to the tile (or the background). Transparent for an outline. */
+    plateColor: Color? = null,
 ) {
     val c = Kt.colors
     val reduce = Kt.reduceMotion
@@ -175,7 +177,7 @@ fun PoseGlyph(
             .then(if (tile != null) Modifier.clip(KtShape.plate) else Modifier)
             .then(semantics),
     ) {
-        val plate = tile ?: c.bg
+        val plate = plateColor ?: tile ?: c.bg
         if (tile != null) drawRect(tile)
         val pad = padding.toPx()
         val strokePx = stroke.toPx()

@@ -33,21 +33,32 @@ object CameraFixtures {
         override fun close() = Unit
     }
 
-    /** The pipeline after [frames]; [live] skips setup. */
-    private fun run(exercise: Exercise, frames: List<PoseFrame>, live: Boolean = true, oneSided: Boolean = false): CoachPipeline<PoseFrame> {
+    /**
+     * The pipeline after [frames] (raised by [raise] of the image height, as a person standing mid-frame
+     * would be; the synthetic figure stands on the bottom edge). [live] skips setup; [until] stops at
+     * the first published state it accepts.
+     */
+    private fun run(
+        exercise: Exercise, frames: List<PoseFrame>, live: Boolean = true, oneSided: Boolean = false,
+        raise: Float = RAISE, until: ((CoachFeed) -> Boolean)? = null,
+    ): CoachPipeline<PoseFrame> {
         var now = 0L
         val p = CoachPipeline<PoseFrame>(Coaches.session(exercise.camera!!), Executor { it.run() }, { now }, oneSided = oneSided, holdTargetSec = 30)
         p.attach(Echo(p))
         if (live) p.startNow()
-        for (f in frames) {
+        for (f0 in frames) {
+            val f = if (raise == 0f || f0.isEmpty) f0 else f0.copy(landmarks = f0.landmarks.map { it.copy(y = it.y - raise) })
             now = f.timestampMs
             p.offer(f.timestampMs) { f }
+            if (until != null && until(p.feed.value)) break
         }
         return p
     }
 
-    private fun side(scale: Double = 560.0, jitter: Double = 1.0) = SyntheticPose(GlyphView.SIDE, jitterPx = jitter, width = W, height = H, scalePx = scale)
-    private fun front(scale: Double = 560.0) = SyntheticPose(GlyphView.FRONT, jitterPx = 1.0, width = W, height = H, scalePx = scale)
+    private const val RAISE = 0.24f
+
+    private fun side(scale: Double = 500.0, jitter: Double = 1.0) = SyntheticPose(GlyphView.SIDE, jitterPx = jitter, width = W, height = H, scalePx = scale)
+    private fun front(scale: Double = 500.0) = SyntheticPose(GlyphView.FRONT, jitterPx = 1.0, width = W, height = H, scalePx = scale)
 
     private val squatPoses = archetypePoses("squat")
     private fun squat(t: Double) = GlyphPose.lerp(squatPoses[0], squatPoses[1], t)
@@ -74,16 +85,19 @@ object CameraFixtures {
     )
 
     /** Setup, someone too close: head out of frame. */
-    fun setupNotFramed(): CoachFeed = run(squatEx, side(scale = 820.0).run(0, 1500, { squat(0.0) }), live = false).feed.value
+    fun setupNotFramed(): CoachFeed = run(squatEx, side(scale = 1250.0).run(0, 1500, { squat(0.0) }), live = false, raise = 0f).feed.value
 
     /** Setup, framed long enough: the countdown at 2. */
     fun setupCountdown(): CoachFeed = run(squatEx, side().run(0, 2400, { squat(0.0) }), live = false).feed.value
 
-    /** Three clean reps, then most of the way down the fourth. */
+    /** Seven clean reps, then most of the way down the eighth. */
     fun squatMidRep(): CoachFeed = run(squatEx, squatFrames(listOf(0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95), tailMs = 560)).feed.value
 
     /** Leaning too far: "Chest up" with the hip flagged. */
-    fun squatLean(): CoachFeed = run(squatEx, squatFrames(listOf(0.95, 0.95), tailMs = 700, pose = ::leaning)).feed.value
+    fun squatLean(): CoachFeed = run(
+        squatEx, squatFrames(listOf(0.95, 0.95, 0.95, 0.95), tailMs = 1400, pose = ::leaning),
+        until = { f -> f.state?.cue?.key == app.klabs.kinetry.core.coach.CueKey.CHEST_UP.key && (f.state?.keyAngle ?: 180.0) < 120.0 },
+    ).feed.value
 
     /** Tracking lost (dim light): the dashed skeleton and PAUSED. */
     fun squatPaused(): CoachFeed {
@@ -100,7 +114,13 @@ object CameraFixtures {
     fun plank(): CoachFeed {
         val p0 = GlyphPose.sym(torso = 77.0, shoulder = 77.0, elbow = 90.0)
         val gen = side(scale = 470.0)
-        return run(plankEx, gen.run(0, 25_000, { p0 }, GlyphPoint.L_ELBOW to GlyphPoint.L_ANKLE)).feed.value
+        return run(plankEx, gen.run(0, 25_000, { p0 }, GlyphPoint.L_ELBOW to GlyphPoint.L_ANKLE), raise = 0.3f).feed.value
+    }
+
+    /** Seven reps and most of the eighth, filmed in landscape (960×720). */
+    fun squatLandscape(): CoachFeed {
+        val gen = SyntheticPose(GlyphView.SIDE, jitterPx = 1.0, width = 960, height = 720, scalePx = 520.0)
+        return run(squatEx, squatFrames(listOf(0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95), tailMs = 560, gen = gen), raise = 0.1f).feed.value
     }
 
     /** Tree pose on the right leg, about 12 s. */

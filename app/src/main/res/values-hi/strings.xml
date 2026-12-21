@@ -777,6 +777,7 @@
     <string name="coach_rep_a11y">रेप %d</string>
     <string name="coach_held_a11y">%d सेकंड होल्ड</string>
     <string name="coach_hold">होल्ड</string>
+    <string name="coach_hold_goal">लक्ष्य %s</string>
     <string name="coach_side_left">बायाँ हिस्सा</string>
     <string name="coach_side_right">दायाँ हिस्सा</string>
     <string name="coach_switch_sides">अब दूसरी तरफ़</string>
