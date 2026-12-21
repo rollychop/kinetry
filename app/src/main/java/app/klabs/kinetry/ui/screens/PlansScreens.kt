@@ -192,9 +192,10 @@ fun PlansScreen(
                     Text(stringResource(R.string.plans_none_yet), style = Kt.type.body, color = Kt.colors.inkMuted, modifier = Modifier.padding(bottom = 8.dp))
                 }
             }
-            item { SectionHeader(stringResource(R.string.plans_yours), trailing = custom.size.takeIf { it > 0 }?.toString()) }
-            // The active plan is shown once, at the top.
-            items(custom.filter { it.id != active?.programId }, key = { it.id }) { p -> PlanCard(repo, p, active = false) { onOpen(p) } }
+            // The active plan is shown once, at the top; the count is what is listed here.
+            val others = custom.filter { it.id != active?.programId }
+            item { SectionHeader(stringResource(R.string.plans_yours), trailing = others.size.takeIf { it > 0 }?.toString()) }
+            items(others, key = { it.id }) { p -> PlanCard(repo, p, active = false) { onOpen(p) } }
             item { BuildCard(empty = custom.isEmpty(), onBuild) }
             item { Spacer(Modifier.height(12.dp)) }
             item { SectionHeader(stringResource(R.string.plans_all)) }

@@ -368,7 +368,8 @@ private fun DrawScope.drawAngle(
     val w = layout.size.width.toFloat()
     val h = layout.size.height.toFloat()
     val m4 = 4.dp.toPx()
-    val gap = r + 8.dp.toPx() + maxOf(w, h) / 2
+    // Distance from the vertex that leaves the plate 6dp clear of the arc along direction u.
+    fun gapFor(u: Offset) = r + 6.dp.toPx() + kotlin.math.abs(u.x) * (w / 2 + m4) + kotlin.math.abs(u.y) * (h / 2 + 2.dp.toPx())
     val out = Offset(-b.x, -b.y)
     fun turned(o: Offset, deg: Float): Offset {
         val t = Math.toRadians(deg.toDouble())
@@ -376,13 +377,14 @@ private fun DrawScope.drawAngle(
         return Offset(o.x * cs - o.y * sn, o.x * sn + o.y * cs)
     }
     val ground = f.groundY.toFloat()
+    val gap = gapFor(out)
     val candidates = listOf(
         v + out * gap,
-        v + turned(out, 45f) * gap,
-        v + turned(out, -45f) * gap,
-        Offset(v.x, v.y + gap),
-        Offset(v.x + gap, ground - h / 2 - m4),
-        Offset(v.x - gap, ground - h / 2 - m4),
+        turned(out, 45f).let { v + it * gapFor(it) },
+        turned(out, -45f).let { v + it * gapFor(it) },
+        Offset(v.x, v.y + gapFor(Offset(0f, 1f))),
+        Offset(v.x + r + w / 2 + 8.dp.toPx(), ground - h / 2 - m4),
+        Offset(v.x - r - w / 2 - 8.dp.toPx(), ground - h / 2 - m4),
     )
     // What the label must not cover, in canvas pixels.
     val segs = f.figure.segments.map { sg -> f.endpoints(sg).let { (p, q) -> p.o() to q.o() } } +
@@ -414,7 +416,8 @@ private fun DrawScope.drawAngle(
     val spot = candidates.map(::place).firstOrNull(::clear) ?: place(want)
     val lx = spot.left
     val ly = spot.top
-    val pushed = (spot.center - want).getDistance() > 24.dp.toPx()
+    // A leader whenever the plate isn't on the bisector, or sits well away from the arc.
+    val pushed = (spot.center - want).getDistance() > 24.dp.toPx() || (spot.center - v).getDistance() > r + 30.dp.toPx() + maxOf(w, h) / 2
     if (pushed) {
         // Leader from the arc to the nearest edge of the label plate.
         val px = (v.x).coerceIn(lx - m4, lx + w + m4)

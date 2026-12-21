@@ -60,6 +60,12 @@ fun guides(lo: Float, hi: Float, zeroBased: Boolean): List<Float> {
     return listOf(min, top)
 }
 
+/** Indic text in a chart label is set in the text face: mono spaces leave wide gaps in Devanagari. */
+private val indic = Regex("[\\u0900-\\u0DFF]")
+
+private fun TextStyle.forText(t: String, textFace: TextStyle): TextStyle =
+    if (indic.containsMatchIn(t)) copy(fontFamily = textFace.fontFamily, letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified) else this
+
 /** The plot area left after the y labels, and the y mapping. */
 private class Frame(val left: Float, val top: Float, val right: Float, val bottom: Float, val lo: Float, val hi: Float) {
     fun y(v: Float): Float = bottom - (v - lo) / (hi - lo).coerceAtLeast(1e-6f) * (bottom - top)
@@ -97,26 +103,33 @@ private fun DrawScope.frame(
 
 /**
  * The emphasised last point: accent dot with its value above in mono, kept inside the chart. A
- * [caption] (SO FAR on a week still running) sits on the same line, after the value.
+ * [caption] (SO FAR on a week still running) sits on a line above the value.
  */
 private fun DrawScope.lastPoint(
     p: Offset, text: String, accent: Color, measurer: TextMeasurer, style: TextStyle, surface: Color, caption: String? = null,
+    textFace: TextStyle = style,
 ) {
     drawCircle(surface, 6.dp.toPx(), p)
     drawCircle(accent, 4.5.dp.toPx(), p)
-    val l = measurer.measure(if (caption != null) "$text $caption" else text, style)
+    val l = measurer.measure(text, style)
     val x = (p.x - l.size.width / 2f).coerceIn(0f, size.width - l.size.width)
     val y = (p.y - l.size.height - 8.dp.toPx()).coerceAtLeast(0f)
     drawText(l, topLeft = Offset(x, y))
+    if (caption != null) {
+        // The caption stacks above the value, so the pair stays about one bar wide.
+        val cl = measurer.measure(caption, style.forText(caption, textFace))
+        val cx = (p.x - cl.size.width / 2f).coerceIn(0f, size.width - cl.size.width)
+        drawText(cl, topLeft = Offset(cx, (y - cl.size.height).coerceAtLeast(0f)))
+    }
 }
 
 /**
  * One label under each bar slot, left out where it would touch its neighbour; the last slot's label
  * always shows. [centers] are in drawing order (already mirrored for RTL).
  */
-private fun DrawScope.slotLabels(f: Frame, centers: List<Float>, labels: List<String>, measurer: TextMeasurer, style: TextStyle) {
+private fun DrawScope.slotLabels(f: Frame, centers: List<Float>, labels: List<String>, measurer: TextMeasurer, style: TextStyle, textFace: TextStyle = style) {
     if (labels.isEmpty()) return
-    val ms = labels.map { measurer.measure(it, style) }
+    val ms = labels.map { measurer.measure(it, style.forText(it, textFace)) }
     val gap = 6.dp.toPx()
     val widest = ms.maxOf { it.size.width } + gap
     val slot = if (centers.size > 1) kotlin.math.abs(centers[1] - centers[0]) else widest
@@ -206,6 +219,7 @@ fun BarChart(
 ) {
     val c = Kt.colors
     val dc = c.of(discipline)
+    val face = Kt.type.label
     val measurer = rememberTextMeasurer()
     val style = Kt.type.annotation.copy(color = c.inkMuted)
     val strong = Kt.type.annotation.copy(color = c.ink)
@@ -232,8 +246,8 @@ fun BarChart(
             }
             if (i == values.lastIndex && v > 0f) lastTop = Offset(cx, top)
         }
-        if (xLabels != null) slotLabels(f, centers, xLabels, measurer, style)
-        lastTop?.let { lastPoint(it, valueLabel(values.last()), c.accent, measurer, strong, c.surface, partialLast) }
+        if (xLabels != null) slotLabels(f, centers, xLabels, measurer, style, face)
+        lastTop?.let { lastPoint(it, valueLabel(values.last()), c.accent, measurer, strong, c.surface, partialLast, face) }
     }
 }
 
@@ -251,6 +265,7 @@ fun StackedBarChart(
     partialLast: String? = null,
 ) {
     val c = Kt.colors
+    val face = Kt.type.label
     val measurer = rememberTextMeasurer()
     val style = Kt.type.annotation.copy(color = c.inkMuted)
     val strong = Kt.type.annotation.copy(color = c.ink)
@@ -280,10 +295,10 @@ fun StackedBarChart(
                 base -= h
             }
             if (i == stacks.lastIndex && totals[i] > 0f) {
-                lastPoint(Offset(cx, base), valueLabel(totals[i]), c.accent, measurer, strong, c.surface, partialLast)
+                lastPoint(Offset(cx, base), valueLabel(totals[i]), c.accent, measurer, strong, c.surface, partialLast, face)
             }
         }
-        if (xLabels != null) slotLabels(f, centers, xLabels, measurer, style)
+        if (xLabels != null) slotLabels(f, centers, xLabels, measurer, style, face)
     }
 }
 

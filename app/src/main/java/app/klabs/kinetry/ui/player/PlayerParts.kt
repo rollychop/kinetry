@@ -178,9 +178,9 @@ fun BlockBar(
             }
             drawPath(m, c.ink)
         }
-        fun check(center: Offset) {
-            val u = 6.dp.toPx()
-            drawCircle(c.surface, 9.dp.toPx(), center)
+        fun check(center: Offset, small: Boolean) {
+            val u = (if (small) 4 else 6).dp.toPx()
+            drawCircle(c.surface, (if (small) 6 else 9).dp.toPx(), center)
             val p = Path().apply {
                 moveTo(center.x - u * 0.75f, center.y)
                 lineTo(center.x - u * 0.2f, center.y + u * 0.55f)
@@ -195,7 +195,7 @@ fun BlockBar(
             when {
                 i < done -> {
                     drawPatternRect(discipline, dc.container, dc.line, wr.topLeft, wr.size)
-                    if (wr.width >= 20.dp.toPx()) check(wr.center)
+                    if (wr.width >= 11.dp.toPx()) check(wr.center, small = wr.width < 20.dp.toPx())
                     else drawLine(c.ink, Offset(wr.left, wr.bottom - 1.dp.toPx()), Offset(wr.right, wr.bottom - 1.dp.toPx()), strokeWidth = 2.dp.toPx())
                 }
                 isCurrent -> {

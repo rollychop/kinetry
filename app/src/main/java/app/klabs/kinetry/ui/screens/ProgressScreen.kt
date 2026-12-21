@@ -664,6 +664,8 @@ private fun YearStrip(data: ProgressData, today: LocalDate, summary: String) {
         data.weeks.forEachIndexed { wi, w ->
             val first = wi == 0 || w.month != data.weeks[wi - 1].month
             if (!first) return@forEachIndexed
+            // A month that only starts the strip with a week or two gets no letter (it would crowd the next).
+            if (wi == 0 && data.weeks.take(3).drop(1).any { it.month != w.month }) return@forEachIndexed
             val m = w.plusDays(6).month.takeIf { wi == 0 } ?: w.month
             val name = m.getDisplayName(TextStyle.NARROW, locale).uppercase(locale)
             val l = measurer.measure(name, style)

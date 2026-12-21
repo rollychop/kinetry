@@ -200,7 +200,8 @@ fun PlanBuilderScreen(
                 caption = stringResource(R.string.builder_weeks),
                 shown = pluralStringResource(R.plurals.plan_weeks, weeks, weeks),
             )
-            SectionHeader(stringResource(R.string.builder_days), trailing = stringResource(R.string.plan_per_week, days.size))
+            // Day templates, not a frequency: the training days are picked when the plan starts.
+            SectionHeader(stringResource(R.string.builder_days), trailing = pluralStringResource(R.plurals.plan_day_templates, days.size, days.size))
             // Wraps instead of scrolling, so "+ Add day" is never cut off at large text.
             FlowRow(
                 Modifier.fillMaxWidth(),

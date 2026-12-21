@@ -410,9 +410,10 @@ private fun SetTable(state: PlayerState, e: PlayerEntry, env: PlayerEnv, onEdit:
     val input = state.input(e)
     val pendingKg = if (e.weighted) input.weightKg?.let { weightNumber(it, unit) } else null
     val pendingReps = (input.reps ?: e.repsMin)?.toString()
+    val setCol = if (largeText()) 60.dp else 44.dp
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
-            AnnotationText(stringResource(R.string.player_col_set), Modifier.width(44.dp))
+            AnnotationText(stringResource(R.string.player_col_set), Modifier.width(setCol))
             AnnotationText(stringResource(R.string.player_col_prev), Modifier.weight(1.3f))
             if (e.weighted) AnnotationText(unitLabel(unit), Modifier.weight(1f), textAlign = TextAlign.End)
             AnnotationText(stringResource(R.string.player_col_reps), Modifier.weight(1f), textAlign = TextAlign.End)
@@ -470,6 +471,7 @@ private fun SetRow(
     val kg = set?.weightKg?.let { weightNumber(it, unit) } ?: pendingKg ?: "–"
     val reps = set?.reps?.toString() ?: pendingReps ?: "–"
     val pending = !done && isNext
+    val setCol = if (largeText()) 60.dp else 44.dp
     val spoken = when {
         set != null && weighted && set.weightKg != null -> stringResource(R.string.a11y_set_done_weight, index + 1, weightText(set.weightKg!!, unit), set.reps ?: 0)
         set != null -> stringResource(R.string.a11y_set_done, index + 1, set.reps ?: 0)
@@ -501,7 +503,7 @@ private fun SetRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val ink = if (done) dc.onContainer else c.ink
-        Text("${index + 1}", style = Kt.type.titleS, color = ink, modifier = Modifier.width(44.dp))
+        Text("${index + 1}", style = Kt.type.titleS, color = ink, modifier = Modifier.width(setCol))
         Text(prev, style = Kt.type.bodyS, color = if (done) dc.onContainer else c.inkMuted, modifier = Modifier.weight(1.3f), maxLines = 1)
         // The set to log next shows the values it will log, muted until it is done.
         val valueInk = if (pending) c.inkMuted else ink
@@ -716,7 +718,7 @@ private fun TimerActions(e: PlayerEntry, running: Boolean, actions: PlayerAction
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             val end = if (e.kind == WorkKind.HOLD) stringResource(R.string.player_end_hold) else stringResource(R.string.player_end_round)
-            KtButton(end, { actions.logSet() }, Modifier.weight(1f), style = KtButtonStyle.Ghost, icon = Icons.Filled.Check)
+            KtButton(end, { actions.logSet() }, Modifier.weight(1f), style = KtButtonStyle.Ghost, icon = if (largeText()) null else Icons.Filled.Check)
             KtButton(
                 stringResource(R.string.player_rest_more), { actions.extendTimer(15) },
                 Modifier.weight(1f).semantics { contentDescription = more }, style = KtButtonStyle.Outlined,

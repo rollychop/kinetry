@@ -63,8 +63,9 @@ object Periods {
             val minutes = HashMap<Discipline, Int>()
             inMonth.forEach { s -> ProgressModel.minutesOf(s, disciplineOf).forEach { (d, v) -> minutes[d] = (minutes[d] ?: 0) + v } }
             val name = m.month.getDisplayName(TextStyle.SHORT, locale).uppercase(locale).trimEnd('.')
-            // The year goes on the first month and on each January, so a year view never reads as reversed.
-            val label = if (i == 0 || m.monthValue == 1) "$name '" + "%02d".format(m.year % 100) else name
+            // The year goes on the current month (always labelled) and on each January, so a year view
+            // never reads as reversed.
+            val label = if (i == 11 || m.monthValue == 1) "$name '" + "%02d".format(m.year % 100) else name
             Period(m.atDay(1), m.atEndOfMonth(), label, inMonth.sumOf { it.volumeKg }, minutes.filterValues { it > 0 }, partial = m == now)
         }
     }
