@@ -14,6 +14,8 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:
+- [ ] **Squat reps not counted on a real phone (side view).** At the bottom (knee 56–94°) the cue flips to "Get into position" and the counter stays 0. Fix prompt:
+  > In `core/.../coach` (squat coach, `RepCounter`, ready gate in `CoachThresholds`): check the start-position gate only before the first rep, not during a rep; use the leg nearer the camera (higher visibility) and keep it for the set; smooth the knee angle (One Euro); count a rep going below 100° then back above 160° with hysteresis; during short visibility dropouts hold the last good angle instead of resetting; add unit tests with a side-view squat whose far leg is hidden and knee reaches 56–94°, at 15 and 30 fps. Keep the other coaches' tests green.
 - [ ] **X2:** a pose result that arrives after End is dropped (`camera/` pipeline). Low impact.
 - [ ] **X3:** a camera set handed back to the player is matched by exercise only, not by entry, and a mismatch is dropped with no message (`PlayerRoute` decode).
 - [ ] **X4:** Retry after a detector error can create a second landmarker and leak the first. Close the old one on the coach executor before creating a new one.
@@ -34,3 +36,6 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [ ] GPU delegate for MediaPipe (CPU only now).
 - [ ] Health Connect sync (optional, v1.1).
 - [ ] Cobra pose camera targets need checking on real people (the stick figure can't reach them).
+
+## Last (later, not now)
+- [ ] **Optional session recording for tuning.** Let the user record a coach session on the phone (video with the skeleton overlay, plus a landmark and angle log) and export it, so the rep thresholds can be improved from real clips. Opt-in, stored only on the phone; the app keeps no internet permission.
