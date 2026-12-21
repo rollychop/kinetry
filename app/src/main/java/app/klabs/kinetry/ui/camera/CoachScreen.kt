@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+
 package app.klabs.kinetry.ui.camera
 
 import androidx.annotation.StringRes

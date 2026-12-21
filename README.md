@@ -22,7 +22,7 @@ Screenshots of every screen (light, dark, large text) are added here as each mil
 
 ## Docs
 
-- [Plan](docs/plan.md) · [Design spec](docs/design.md) · [Pose research](docs/research-pose.md) · [Third-party licences](THIRD_PARTY_LICENSES.md)
+- [Plan](docs/plan.md) · [Design spec](docs/design.md) · [Pose research](docs/research-pose.md) · [Real-phone checks](docs/real-phone-tests.md) · [Third-party licences](THIRD_PARTY_LICENSES.md)
 
 ## Build
 
