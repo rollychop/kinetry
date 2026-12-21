@@ -283,16 +283,19 @@ private fun DetailBar(added: Boolean, onToggle: () -> Unit, onCheckForm: (() -> 
     val stacked = largeText()
     Column(Modifier.fillMaxWidth().background(c.bg)) {
         Hairline()
+        // Beside Check form the row is too narrow for "+ Add to my next workout" on one line, and a
+        // wrapped label leaves its icon floating (minor 15): there the words go alone.
+        val shared = onCheckForm != null && !stacked
         val addNext: @Composable (Modifier) -> Unit = { m ->
             if (added) {
                 val remove = stringResource(R.string.next_remove)
                 KtButton(
                     stringResource(R.string.next_added), onToggle,
                     m.semantics { stateDescription = remove },
-                    style = KtButtonStyle.Outlined, icon = Icons.Filled.Check, tall = true,
+                    style = KtButtonStyle.Outlined, icon = if (shared) null else Icons.Filled.Check, tall = true,
                 )
             } else {
-                KtButton(stringResource(R.string.next_add), onToggle, m, icon = Icons.Filled.Add, tall = true)
+                KtButton(stringResource(R.string.next_add), onToggle, m, icon = if (shared) null else Icons.Filled.Add, tall = true)
             }
         }
         val checkForm: @Composable (Modifier) -> Unit = { m ->
