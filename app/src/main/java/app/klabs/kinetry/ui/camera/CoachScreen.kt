@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
@@ -344,8 +345,22 @@ private fun angleStemFor(label: String): String? {
 private fun Ghost(exercise: Exercise, modifier: Modifier) {
     val ghost = Color.White.copy(alpha = 0.6f)
     Box(modifier.clearAndSetSemantics { }) {
+        // A dark halo layer under the white figure, so it shows on a white wall too.
+        val glyph = rememberGlyph(exercise)
         PoseGlyph(
-            rememberGlyph(exercise),
+            glyph,
+            Modifier.fillMaxSize().padding(bottom = 6.dp),
+            motion = GlyphMotion.Still(0),
+            stroke = 8.dp,
+            grid = false,
+            tile = null,
+            ink = CameraChrome.halo,
+            working = CameraChrome.halo,
+            padding = 0.dp,
+            plateColor = Color.Transparent,
+        )
+        PoseGlyph(
+            glyph,
             Modifier.fillMaxSize().padding(bottom = 6.dp),
             motion = GlyphMotion.Still(0),
             stroke = 4.dp,
@@ -487,6 +502,24 @@ private fun cueXL(): TextStyle {
     }
 }
 
+/**
+ * A live numeral (the count, the hold timer): white over a dark outline and a soft halo, so it reads in
+ * front of a white wall or a window as well as in a dim room (screenshot 58). [style] carries the colour.
+ */
+@Composable
+private fun OutlinedNumeral(text: String, style: TextStyle, modifier: Modifier, autoSize: TextAutoSize? = null, outline: Dp = 3.dp) {
+    val px = with(LocalDensity.current) { outline.toPx() }
+    Box(modifier.clearAndSetSemantics { }) {
+        BasicText(
+            text,
+            style = style.copy(color = CameraChrome.numeralHalo, shadow = null, drawStyle = Stroke(width = px, join = StrokeJoin.Round)),
+            maxLines = 1,
+            autoSize = autoSize,
+        )
+        BasicText(text, style = style, maxLines = 1, autoSize = autoSize)
+    }
+}
+
 /** One live line in [cueXL], auto-sized 30–44sp, at most two lines. */
 @Composable
 private fun CueLine(text: String, color: Color, modifier: Modifier = Modifier) {
@@ -560,21 +593,17 @@ private fun RepCount(reps: Int, target: Int?, paused: Boolean, noRep: NoRepFlash
                 },
                 label = "rep-count",
             ) { n ->
-                BasicText(
-                    n.toString(),
-                    Modifier.height(h).scale(scale.value).clearAndSetSemantics { },
-                    style = style,
-                    maxLines = 1,
+                OutlinedNumeral(
+                    n.toString(), style, Modifier.height(h).scale(scale.value),
                     autoSize = TextAutoSize.StepBased(minFontSize = 64.sp, maxFontSize = 120.sp),
                 )
             }
             if (target != null) {
-                Text(
+                OutlinedNumeral(
                     stringResource(R.string.coach_of_target, target),
-                    style = Kt.type.numeralM.copy(shadow = Shadow(CameraChrome.numeralHalo, Offset.Zero, 12f)),
-                    color = CameraChrome.dim,
-                    modifier = Modifier.padding(start = 6.dp, bottom = 14.dp).clearAndSetSemantics { },
-                    maxLines = 1,
+                    Kt.type.numeralM.copy(shadow = Shadow(CameraChrome.numeralHalo, Offset.Zero, 12f), color = CameraChrome.dim),
+                    Modifier.padding(start = 6.dp, bottom = 14.dp),
+                    outline = 2.dp,
                 )
             }
         }
@@ -619,7 +648,7 @@ private fun HoldCount(ui: CoachUi, paused: Boolean, modifier: Modifier) {
             Modifier.alpha(if (paused) 0.4f else 1f).clearAndSetSemantics { contentDescription = words },
             verticalAlignment = Alignment.Bottom,
         ) {
-            Text(clock(held), style = Kt.type.numeralL.copy(shadow = Shadow(CameraChrome.numeralHalo, Offset.Zero, 16f)), color = Color.White, maxLines = 1)
+            OutlinedNumeral(clock(held), Kt.type.numeralL.copy(shadow = Shadow(CameraChrome.numeralHalo, Offset.Zero, 16f), color = Color.White), Modifier)
         }
         val goal = ui.holdTargetSec
         if (goal != null && goal > 0) {
