@@ -8,21 +8,74 @@ Strength, yoga, mobility and cardio in one offline Android app, with a camera fo
 
 | Milestone | State |
 |---|---|
-| M0 Foundation: plan, licences, build, CI | in progress |
-| M1 Library and plans | not started |
-| M2 Training log and progress | not started |
-| M3 Camera coach | not started |
-| M4 Polish, Hindi, release drafts | not started |
+| M0 Foundation: plan, licences, build, CI | done (reviewed) |
+| M1 Library and plans | done (reviewed) |
+| M2 Training log and progress | done (reviewed) |
+| M3 Camera coach | done (reviewed); thresholds still need real-phone tuning |
+| M4 Polish, Hindi, release drafts | Hindi in; privacy, listing, Data safety and release drafts written; real-phone tests not run yet |
 
-Debug APKs: see [Releases](../../releases) (prereleases named "Debug build N").
+Debug APKs: see [Releases](../../releases) (prereleases named "Debug build N"). Nothing is on Play yet.
+
+## Features
+
+- **Library**: 151 exercises (53 strength, 50 yoga, 30 mobility, 18 cardio) with steps, cues, common mistakes, easier and harder versions, and a stick-figure diagram drawn in code. Search and filters.
+- **Plans**: 16 built-in plans, beginner to intermediate, on the days you pick; a plan builder for your own.
+- **Workout player**: sets with weight (kg/lb), reps or hold time; rest timer with -15/+15/skip and a notification countdown; interval timer for cardio; breathing guide for yoga; finish summary with personal records.
+- **Progress**: history calendar, estimated one-rep max per lift, weekly volume, minutes per discipline, camera form trend and PRs; every chart has a one-line summary and a table view.
+- **Camera form coach**: squat, lunge, push-up, glute bridge, jumping jack and plank, plus 8 yoga poses (mountain, tree, warrior II, chair, triangle, goddess, downward dog, cobra). Live skeleton, rep count or hold timer, one plain cue at a time, framing meter, spoken cues and haptics. On-device MediaPipe Pose Landmarker lite.
+- **Settings and data**: units, timers, voice, haptics, theme, reduce motion, English or Hindi, export (JSON/CSV), import, delete all, licences, safety note, More apps.
+- **Private**: no account, no ads, no analytics, no internet permission.
 
 ## Screens
 
-Screenshots of every screen (light, dark, large text) are added here as each milestone passes review.
+Light and dark theme for each screen, from the screenshot tests in CI.
+
+| Screen | Light | Dark |
+|---|---|---|
+| **Today**<br>Today's session from your plan, with a camera check one tap away. | <img src="docs/screens/today-light.png" width="200" alt="Today, light theme"> | <img src="docs/screens/today-dark.png" width="200" alt="Today, dark theme"> |
+| **Library**<br>151 exercises with search, discipline chips and filters. | <img src="docs/screens/library-light.png" width="200" alt="Library, light theme"> | <img src="docs/screens/library-dark.png" width="200" alt="Library, dark theme"> |
+| **Exercise detail**<br>Steps, cues, mistakes and the stick-figure diagram. | <img src="docs/screens/exercise-detail-light.png" width="200" alt="Exercise detail, light theme"> | <img src="docs/screens/exercise-detail-dark.png" width="200" alt="Exercise detail, dark theme"> |
+| **Plans**<br>16 built-in plans and your own. | <img src="docs/screens/plans-light.png" width="200" alt="Plans, light theme"> | <img src="docs/screens/plans-dark.png" width="200" alt="Plans, dark theme"> |
+| **Plan detail**<br>Weeks, days and exercises before you start a plan. | <img src="docs/screens/plan-detail-light.png" width="200" alt="Plan detail, light theme"> | <img src="docs/screens/plan-detail-dark.png" width="200" alt="Plan detail, dark theme"> |
+| **Workout player**<br>Logging weight and reps for a set. | <img src="docs/screens/player-light.png" width="200" alt="Workout player, light theme"> | <img src="docs/screens/player-dark.png" width="200" alt="Workout player, dark theme"> |
+| **Rest timer**<br>Countdown with -15, +15 and skip. | <img src="docs/screens/rest-light.png" width="200" alt="Rest timer, light theme"> | <img src="docs/screens/rest-dark.png" width="200" alt="Rest timer, dark theme"> |
+| **Hold**<br>Timed hold for yoga and mobility. | <img src="docs/screens/hold-light.png" width="200" alt="Hold, light theme"> | <img src="docs/screens/hold-dark.png" width="200" alt="Hold, dark theme"> |
+| **Interval**<br>Work and rest rounds for cardio. | <img src="docs/screens/interval-light.png" width="200" alt="Interval, light theme"> | <img src="docs/screens/interval-dark.png" width="200" alt="Interval, dark theme"> |
+| **Finish**<br>Session summary with personal records. | <img src="docs/screens/finish-light.png" width="200" alt="Finish, light theme"> | <img src="docs/screens/finish-dark.png" width="200" alt="Finish, dark theme"> |
+| **Progress**<br>Calendar, lift and volume charts, each with a one-line summary. | <img src="docs/screens/progress-light.png" width="200" alt="Progress, light theme"> | <img src="docs/screens/progress-dark.png" width="200" alt="Progress, dark theme"> |
+| **Session**<br>One past session, set by set. | <img src="docs/screens/session-light.png" width="200" alt="Session, light theme"> | <img src="docs/screens/session-dark.png" width="200" alt="Session, dark theme"> |
+| **Plan builder**<br>Build your own plan day by day. | <img src="docs/screens/plan-builder-light.png" width="200" alt="Plan builder, light theme"> | <img src="docs/screens/plan-builder-dark.png" width="200" alt="Plan builder, dark theme"> |
+| **Settings**<br>Units, timers, voice, haptics, theme, language and data. | <img src="docs/screens/settings-light.png" width="200" alt="Settings, light theme"> | <img src="docs/screens/settings-dark.png" width="200" alt="Settings, dark theme"> |
+| **Camera setup**<br>Where to put the phone, before the coach starts. | <img src="docs/screens/camera-setup-light.png" width="200" alt="Camera setup, light theme"> | <img src="docs/screens/camera-setup-dark.png" width="200" alt="Camera setup, dark theme"> |
+| **Camera coach**<br>Live skeleton and rep count. | <img src="docs/screens/camera-live-light.png" width="200" alt="Camera coach, light theme"> | <img src="docs/screens/camera-live-dark.png" width="200" alt="Camera coach, dark theme"> |
+| **Camera cue**<br>A flagged rep with one plain cue. | <img src="docs/screens/camera-fault-light.png" width="200" alt="Camera cue, light theme"> | <img src="docs/screens/camera-fault-dark.png" width="200" alt="Camera cue, dark theme"> |
+| **Camera hold**<br>A yoga pose timed while you hold it. | <img src="docs/screens/camera-hold-light.png" width="200" alt="Camera hold, light theme"> | <img src="docs/screens/camera-hold-dark.png" width="200" alt="Camera hold, dark theme"> |
+| **Camera summary**<br>Reps, flagged reps and the main cue, saved to the log. | <img src="docs/screens/camera-summary-light.png" width="200" alt="Camera summary, light theme"> | <img src="docs/screens/camera-summary-dark.png" width="200" alt="Camera summary, dark theme"> |
+| **First run**<br>Welcome and the safety note. | <img src="docs/screens/first-run-light.png" width="200" alt="First run, light theme"> | <img src="docs/screens/first-run-dark.png" width="200" alt="First run, dark theme"> |
+
+## What was tested and what wasn't
+
+**Tested on the build machine and in CI**
+- About 800 unit tests: `:core` (content, plans, e1RM and PRs, export/import, pose maths, rep counters, hold timers, cue rules, glyphs) and `:app` (Room and migrations, player and coach view models, camera save, voice and haptics), run on every push.
+- The camera pipeline with synthetic landmarks fed through the app's real frame path.
+- Robolectric screenshots of every screen in light, dark, large text and Hindi, reviewed by the UI critic each milestone.
+- CI fails if the merged manifest gains `INTERNET`, and builds the R8-shrunk release APK.
+
+**Not tested yet (needs a real phone)**
+- Frame rate, battery and heat on low-end and mid-range phones.
+- Rep and form thresholds on real people: they are starting values from research, not tuned.
+- Real camera mirroring, rotation and framing, TTS voices (English and Hindi), TalkBack, haptics.
+- Zero network traffic measured on a device (the manifest check is in CI; traffic is not).
+- A Play-signed release build. A native-speaker read of the Hindi text.
+
+The full list is in [real-phone-tests.md](docs/real-phone-tests.md).
 
 ## Docs
 
-- [Plan](docs/plan.md) · [Design spec](docs/design.md) · [Pose research](docs/research-pose.md) · [Real-phone checks](docs/real-phone-tests.md) · [Third-party licences](THIRD_PARTY_LICENSES.md)
+- [Plan](docs/plan.md) · [Design spec](docs/design.md) · [Content notes](docs/content.md)
+- [Pose research](docs/research-pose.md) · [Research sources](docs/research-sources.md) · [Third-party licences](THIRD_PARTY_LICENSES.md)
+- [Real-phone checks](docs/real-phone-tests.md)
+- Release drafts (not published): [Privacy policy](docs/privacy-policy.md) · [Store listing](docs/store-listing.md) · [Data safety, content rating, Health apps](docs/data-safety.md) · [Release checklist](docs/release-checklist.md)
 
 ## Build
 
@@ -32,8 +85,8 @@ Screenshots of every screen (light, dark, large text) are added here as each mil
 
 ## Privacy
 
-No account, no internet permission. Camera frames are processed on the phone and never stored or sent.
+No account, no internet permission. Camera frames are processed on the phone and never stored or sent. The training log stays on the phone; Android's own backup may copy it to your Google account if device backup is on. See the [privacy policy draft](docs/privacy-policy.md).
 
 ## Safety
 
-Kinetry gives general exercise guidance, not medical advice. Check with a doctor or physio before starting if you have an injury or health condition, and stop if you feel pain.
+Kinetry gives general exercise guidance, not medical advice. Check with a doctor or physio before starting if you have an injury or health condition, and stop if you feel pain, dizziness or shortness of breath.

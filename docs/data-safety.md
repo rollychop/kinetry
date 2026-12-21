@@ -1,0 +1,85 @@
+# Kinetry: Play Data safety, content rating and Health apps (drafts)
+
+> **DRAFT — not published.** Answers for the current build (v0.1.0). Check them against Play Console's live questions when you fill the forms in; the wording there changes.
+
+## 1. Data safety form
+
+### Why the answer is "no data collected or shared"
+
+Play counts data as **collected** when it is sent off the device by the app, and **shared** when it goes to a third party. Kinetry can't do either:
+
+- The manifest removes `INTERNET` and `ACCESS_NETWORK_STATE` (`tools:node="remove"`), so no library can open a network connection. CI fails a build whose merged manifest contains `INTERNET` (`.github/workflows/debug-build.yml`).
+- No account, no ads SDK, no analytics, no crash reporting, no billing.
+- MediaPipe's usage metrics (Google's Clearcut/datatransport, see [research-pose.md](research-pose.md) §2.3) can't be sent without `INTERNET`. Zero traffic still needs checking on a real phone: [real-phone-tests.md](real-phone-tests.md) check 12.
+- Processing on the phone (camera frames, pose landmarks, the training log) is not collection under Play's definition, because it never leaves the device.
+- Export files are made on the phone and saved through Android's file picker where the user chooses; that is the user's own action, not the app sending data.
+- Android Auto Backup copies the log and settings to the user's own Google account backup when they have backup on (`backup_rules.xml`, `data_extraction_rules.xml`; the workout in progress in `no_backup/` is excluded). This is Android's service under the user's control, not data the developer receives. **To confirm:** Play's help on whether Auto Backup must be declared; the privacy policy discloses it either way.
+
+### Answers
+
+| Question | Answer |
+|---|---|
+| Does your app collect or share any of the required user data types? | **No** |
+| Is all of the user data collected by your app encrypted in transit? | Not asked once "No" is chosen (no data leaves the app). |
+| Do you provide a way for users to request that their data is deleted? | Not asked once "No" is chosen. In the app: Settings → Data → Delete all data removes every session, set and custom plan; settings stay until the app's storage is cleared or it is uninstalled. |
+| Committed to Play Families Policy | No (not a children's app). |
+| Independent security review | No. |
+
+### Security practices (for the policy and listing, not a form claim)
+
+- No network access at all, so nothing is in transit.
+- Data sits in the app's private storage (Room database, DataStore), readable only by the app on a normal, non-rooted phone. The database is not separately encrypted; don't claim "encrypted at rest".
+- Exported files are plain JSON/CSV; anyone with the file can read it.
+
+### If INTERNET is ever added, these answers must change
+
+Adding ads, a billing server, cloud sync, crash reporting or anything else that puts `INTERNET` back in the merged manifest means:
+
+1. MediaPipe's metrics can then reach Google. The MediaPipe ToS make the developer responsible for users' informed consent: add a consent notice before the camera coach first runs, or build MediaPipe without the metrics transport.
+2. Redo this form: declare MediaPipe's app performance / diagnostics and app info data as collected (and whatever the new SDK collects), whether it's shared, encryption in transit, and deletion.
+3. Update [privacy-policy.md](privacy-policy.md), the in-app privacy line ("Kinetry has no internet permission", `privacy_line` and `camera_setup_privacy` in strings, English and Hindi), the store listing's "Private by design" section and the README.
+4. Remove the CI check only on purpose, and replace it with a check of what is allowed.
+
+Play Billing alone runs through the Play Store app over IPC and is expected not to need `INTERNET` (not verified, research-pose.md §2.3); check the merged manifest after adding it.
+
+## 2. Content rating questionnaire (IARC)
+
+| Item | Answer |
+|---|---|
+| Email for rating notices | hello@klabs.in |
+| Category | All other app types (a utility/fitness app, not a game). If offered, "Reference, News, or Educational" is not a better fit. |
+| Violence, blood, fear | No |
+| Sexuality, nudity | No (stick-figure diagrams only, no photos) |
+| Language (profanity, crude humour) | No |
+| Controlled substances (drugs, alcohol, tobacco) | No |
+| Gambling, simulated gambling | No |
+| Users can interact or exchange content | No |
+| Shares the user's location with others | No |
+| Allows purchases of digital goods | No for v1 (update if a paid unlock is added) |
+| Unrestricted web access | No |
+| Hate speech, crime | No |
+
+Expected result: the lowest rating in each region (e.g. Everyone / PEGI 3 / 3+). Not guaranteed; the rating is whatever IARC returns.
+
+## 3. Target audience and content
+
+- Target age groups: **18 and over** suggested (the safety note tells people to check with a doctor; aiming at under-13s would bring in the Families policy). Choosing 13+ is possible but means a closer review for teens.
+- Ads: **No ads.**
+- App access: **All functionality is available without special access** (no login).
+- News app: No. Government app: No. Financial features: None.
+
+## 4. Health apps declaration
+
+Play Console asks every app (App content → Health apps) whether it has health features.
+
+- Select the fitness / activity-tracking type of feature only (workout logging, exercise guidance). Wording in Console: pick the option closest to "Activity and fitness".
+- **Not** a medical device; no diagnosis, treatment, monitoring of a condition, medication, or clinical claims. The listing and app carry the safety note and make no medical claims.
+- **Health Connect is not used in v1** (no Health Connect permissions in the manifest), so no Health Connect declaration is needed now. If v1.1 writes sessions to Health Connect, it needs its own declaration (permissions used and why) and an update to the privacy policy and this form.
+- The camera is used for form checking on the phone only; no images are stored or sent. No body measurements, heart rate or other sensor data are read.
+
+## 5. Other permissions checks
+
+- No `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM` is declared: the rest alarm uses an exact alarm only when the system already allows it, otherwise an inexact one. No exact-alarm declaration needed.
+- No foreground service, so no foreground service type declaration.
+- `POST_NOTIFICATIONS`: asked for when the first rest starts; no declaration needed.
+- `CAMERA`: normal runtime permission; no declaration needed. The camera feature is marked not required, so phones without a camera can still install.
