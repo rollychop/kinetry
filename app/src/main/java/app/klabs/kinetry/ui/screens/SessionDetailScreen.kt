@@ -136,14 +136,23 @@ fun SessionDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item {
-                    // The session's header is a plumb card in its main discipline's colour (minor 12).
+                    // The session's header is a plumb card in its main discipline's colour (minor 12); the
+                    // big numbers sit under it at full width, so they never clip.
                     val ds = disciplinesOf(session, content)
-                    PlumbCard(ds.firstOrNull()?.let { c.of(it).line } ?: c.ink) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Headline(sessionTitle(session, content, programOf))
-                        if (ds.isNotEmpty()) {
-                            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                ds.forEach { app.klabs.kinetry.ui.kit.DisciplineTag(it) }
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        PlumbCard(ds.firstOrNull()?.let { c.of(it).line } ?: c.ink) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Headline(sessionTitle(session, content, programOf))
+                                if (ds.isNotEmpty()) {
+                                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        ds.forEach { app.klabs.kinetry.ui.kit.DisciplineTag(it) }
+                                    }
+                                }
+                                session.feel?.let { f ->
+                                    AnnotationText(stringResource(R.string.session_felt, stringResource(FeelLabels[(f - 1).coerceIn(0, 4)])), color = c.ink)
+                                }
+                                // Says that the sets below can be changed or deleted (they open an edit sheet).
+                                if (session.sets.isNotEmpty()) Text(stringResource(R.string.session_edit_hint), style = Kt.type.bodyS, color = c.inkMuted)
                             }
                         }
                         StatCells(
@@ -153,12 +162,6 @@ fun SessionDetailScreen(
                                 if (session.volumeKg > 0) add(stringResource(R.string.finish_volume, unitLabel(unit)) to grouped(Units.fromKg(session.volumeKg, unit)))
                             },
                         )
-                        session.feel?.let { f ->
-                            AnnotationText(stringResource(R.string.session_felt, stringResource(FeelLabels[(f - 1).coerceIn(0, 4)])), color = c.ink)
-                        }
-                        // Says that the sets below can be changed or deleted (they open an edit sheet).
-                        if (session.sets.isNotEmpty()) Text(stringResource(R.string.session_edit_hint), style = Kt.type.bodyS, color = c.inkMuted)
-                    }
                     }
                 }
                 if (session.sets.isEmpty()) {
