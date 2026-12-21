@@ -164,8 +164,12 @@ class PoseAnalyzerTest {
         assertEquals(1, f.closed)
     }
 
-    /** A colour unique to each pixel of an 8×6 frame. */
-    private fun unique(x: Int, y: Int) = Color.rgb(20 + x * 25, 20 + y * 30, 200)
+    /**
+     * A colour unique to each pixel of an 8×6 frame. Red and blue carry the same value: Robolectric's
+     * host graphics lay ARGB_8888 out as BGRA (a phone uses RGBA, as CameraX's buffer is), and this test
+     * is about where pixels land, not channel order.
+     */
+    private fun unique(x: Int, y: Int) = Color.rgb(20 + x * 25, 20 + y * 30, 20 + x * 25)
 
     private fun near(a: Int, b: Int) =
         abs(Color.red(a) - Color.red(b)) <= 3 && abs(Color.green(a) - Color.green(b)) <= 3 && abs(Color.blue(a) - Color.blue(b)) <= 3
@@ -188,7 +192,8 @@ class PoseAnalyzerTest {
                 val (ux, uy) = m.upright((x + 0.5f) / w, (y + 0.5f) / h)
                 val px = (ux * uw).toInt().coerceIn(0, uw - 1)
                 val py = (uy * uh).toInt().coerceIn(0, uh - 1)
-                assertTrue("rot $rot: sensor ($x,$y) should be at ($px,$py)", near(unique(x, y), out.getPixel(px, py)))
+                val got = out.getPixel(px, py)
+                assertTrue("rot $rot: sensor ($x,$y) should be at ($px,$py): want ${Integer.toHexString(unique(x, y))} got ${Integer.toHexString(got)}", near(unique(x, y), got))
             }
         }
     }
