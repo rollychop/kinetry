@@ -123,7 +123,8 @@ class PlayerFixesTest {
         val vm = vm(squatDay, repo = broken)
         vm.logSet()
         vm.finish()
-        brokenDb.close()
+        // The disk "fails": the sets table is gone, so the insert throws.
+        brokenDb.openHelper.writableDatabase.execSQL("DROP TABLE logged_set")
         assertNull(runBlocking { vm.save(3) })
         assertTrue(vm.saveFailed.value)
         assertFalse(vm.closed.value)
@@ -131,6 +132,7 @@ class PlayerFixesTest {
         assertEquals(1, vm.state.value!!.sets.size)
         // The uid was fixed on the first try, so a retry can't add a second copy.
         assertTrue(vm.state.value!!.uid.isNotEmpty())
+        brokenDb.close()
     }
 
     @Test fun twoSavesAtOnceStoreOneSession() {
