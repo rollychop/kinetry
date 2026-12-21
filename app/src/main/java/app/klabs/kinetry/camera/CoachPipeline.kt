@@ -201,7 +201,8 @@ class CoachPipeline<I>(
     }
 
     private fun process(r: PoseResult) {
-        if (stopped) return
+        // Frames handed over before end() still count; end() itself runs after them on this thread.
+        if (phase == CoachPhase.ENDED) return
         val frame = runCatching {
             PoseFrame(r.timestampMs, r.landmarks.takeIf { it.size == PoseLandmark.COUNT }.orEmpty(), r.width, r.height)
         }.getOrNull() ?: return

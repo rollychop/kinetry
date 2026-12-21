@@ -100,8 +100,10 @@ class NavigationTest {
         app()
         rule.onNode(hasScrollAction()).performScrollToNode(hasText("Check your squat with the camera"))
         rule.onNodeWithText("Check your squat with the camera").performClick()
+        // First entry without the camera permission: the explainer, before any system prompt.
         rule.onNodeWithText("Set up the camera coach").assertIsDisplayed()
-        rule.onNodeWithText("The camera coach comes in a later update.").assertIsDisplayed()
+        rule.onNodeWithText("Allow camera").assertIsDisplayed()
+        rule.onNodeWithText("Log manually instead").assertIsDisplayed()
     }
 
     @Test fun todayGearOpensSettings() {
