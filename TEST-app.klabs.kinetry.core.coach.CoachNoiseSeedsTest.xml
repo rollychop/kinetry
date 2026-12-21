@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-21T05:34:04.785Z" hostname="runnervmee2he" time="4.644">
+  <properties/>
+  <testcase name="stillStandingNeverCounts" classname="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" time="1.332"/>
+  <testcase name="pushUp" classname="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" time="0.314"/>
+  <testcase name="lowEndPhoneLosingFramesStaysWithinOnePerTen" classname="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" time="0.263"/>
+  <testcase name="holds" classname="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" time="1.93"/>
+  <testcase name="lunge" classname="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" time="0.177"/>
+  <testcase name="squat" classname="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" time="0.196"/>
+  <testcase name="gluteBridge" classname="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" time="0.211"/>
+  <testcase name="jumpingJack" classname="app.klabs.kinetry.core.coach.CoachNoiseSeedsTest" time="0.208"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
