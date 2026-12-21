@@ -130,8 +130,8 @@ object CameraFixtures {
 
     /** Seven reps and most of the eighth, filmed in landscape (960×720). */
     fun squatLandscape(): CoachFeed {
-        val gen = SyntheticPose(GlyphView.SIDE, jitterPx = 1.0, width = 960, height = 720, scalePx = 520.0)
-        return run(squatEx, squatFrames(listOf(0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95), tailMs = 560, gen = gen), raise = 0.1f).feed.value
+        val gen = SyntheticPose(GlyphView.SIDE, jitterPx = 1.0, width = 960, height = 720, scalePx = 400.0)
+        return run(squatEx, squatFrames(listOf(0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95), tailMs = 560, gen = gen), raise = 0.12f).feed.value
     }
 
     /** Tree pose on the right leg, about 12 s. */

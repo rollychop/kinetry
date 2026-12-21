@@ -205,10 +205,12 @@ fun CoachScreen(
             Box(Modifier.fillMaxWidth().align(Alignment.TopCenter)) {
                 if (ui.showPerf) PerfTag(feed, ui.gpu, Modifier.align(Alignment.TopStart))
                 if (live && state != null) {
+                    // Landscape: the count moves to the corner, off the person in the middle of the picture.
+                    val at = if (landscape) Alignment.TopStart else Alignment.TopCenter
                     if (ui.isHold) {
-                        HoldCount(ui, paused, Modifier.align(Alignment.TopCenter))
+                        HoldCount(ui, paused, Modifier.align(at))
                     } else {
-                        RepCount(state.reps, ui.repTarget, paused, ui.noRep, landscape, Modifier.align(Alignment.TopCenter))
+                        RepCount(state.reps, ui.repTarget, paused, ui.noRep, landscape, Modifier.align(at))
                     }
                 } else {
                     Chip(stringResource(R.string.camera_stays_on_phone), Modifier.align(Alignment.TopStart).padding(top = 6.dp, end = 88.dp))
