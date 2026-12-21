@@ -69,7 +69,7 @@ class CueText internal constructor(
 
         private val englishById: Map<Int, String> by lazy {
             CueKey.entries.associate { stringRes(it) to it.short } + FramingStatus.entries.associate { stringRes(it) to it.text } +
-                PARTS.mapNotNull { p -> stepBackRes(p)?.let { it to "Step back: ${partName(p)} not visible" } }
+                PARTS.toList().mapNotNull { p -> stepBackRes(p)?.let { it to "Step back: ${partName(p)} not visible" } }
         }
 
         /** Loads the cue words for [locale]'s language; read off the main thread (it parses a JSON asset). */
