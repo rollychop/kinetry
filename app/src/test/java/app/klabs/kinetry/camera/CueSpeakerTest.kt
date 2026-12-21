@@ -1,6 +1,7 @@
 package app.klabs.kinetry.camera
 
 import app.klabs.kinetry.core.coach.CueKey
+import app.klabs.kinetry.core.coach.CuePriority
 import app.klabs.kinetry.ui.CueText
 import app.klabs.kinetry.ui.camera.spokenWords
 import org.junit.Assert.assertEquals
@@ -85,5 +86,45 @@ class CueSpeakerTest {
         assertEquals("Chest up", spokenWords(cue, hindi, english = true, switchSides = "अब दूसरी तरफ़"))
         assertEquals("अब दूसरी तरफ़", spokenWords(CoachPipeline.SWITCH_SIDES, hindi, english = false, switchSides = "अब दूसरी तरफ़"))
         assertEquals("Switch sides", spokenWords(CoachPipeline.SWITCH_SIDES, hindi, english = true, switchSides = "अब दूसरी तरफ़"))
+    }
+
+    @Test fun repTalkUsesMilestonesAndCheersForTenRepSet() {
+        val talk = RepTalk.English
+        val lines = (1..11).map { talk.rep(it, target = 10) }
+        assertEquals(
+            listOf(
+                "1! Let's go!",
+                "2",
+                "3! Nice!",
+                "4",
+                "5! Halfway there!",
+                "6! Keep pushing!",
+                "7",
+                "8! Two more!",
+                "9! One more!",
+                "10! Set complete!",
+                "11! Bonus rep!",
+            ),
+            lines,
+        )
+    }
+
+    @Test fun repTalkWithoutTargetUsesCheersOnly() {
+        val talk = RepTalk.English
+        assertEquals("1! Let's go!", talk.rep(1, target = null))
+        assertEquals("2", talk.rep(2, target = null))
+        assertEquals("3! Nice!", talk.rep(3, target = null))
+        assertEquals("5", talk.rep(5, target = null))
+        assertEquals("6! Keep pushing!", talk.rep(6, target = null))
+        assertEquals("9! Strong!", talk.rep(9, target = null))
+        assertEquals("12! Nice!", talk.rep(12, target = null))
+    }
+
+    @Test fun infoCuesWaitAfterSpokenRepWhileFormCuesInterrupt() {
+        assertFalse(RepTalk.shouldSpeakCue(CuePriority.INFO, nowMs = 2_500L, lastRepSpokenMs = 1_000L))
+        assertTrue(RepTalk.shouldSpeakCue(CuePriority.INFO, nowMs = 1_000L + RepTalk.REP_SPEECH_GUARD_MS, lastRepSpokenMs = 1_000L))
+        assertTrue(RepTalk.shouldSpeakCue(CuePriority.INFO, nowMs = 500L, lastRepSpokenMs = 0L))
+        assertTrue(RepTalk.shouldSpeakCue(CuePriority.ALIGNMENT, nowMs = 1_050L, lastRepSpokenMs = 1_000L))
+        assertTrue(RepTalk.shouldSpeakCue(CuePriority.SAFETY, nowMs = 1_050L, lastRepSpokenMs = 1_000L))
     }
 }

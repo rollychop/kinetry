@@ -65,6 +65,7 @@ import app.klabs.kinetry.camera.CoachPipeline
 import app.klabs.kinetry.camera.CueSpeaker
 import app.klabs.kinetry.camera.MediaPipeLandmarker
 import app.klabs.kinetry.camera.PoseAnalyzer
+import app.klabs.kinetry.camera.RepTalk
 import app.klabs.kinetry.core.coach.Coaches
 import app.klabs.kinetry.core.coach.Cue
 import app.klabs.kinetry.core.coach.CuePriority
@@ -585,13 +586,29 @@ private fun CoachContent(
     val words by rememberUpdatedState(cueText)
     val english by rememberUpdatedState(voice.english)
     val talker by rememberUpdatedState(speaker)
+    val localizedRepTalk = remember(context, locale) { RepTalk.load(context) }
+    val repTalk by rememberUpdatedState(if (voice.english) RepTalk.English else localizedRepTalk)
+    val spokenRepTarget by rememberUpdatedState(if (isHold) null else target ?: DEFAULT_REPS)
     val switchWords = context.getString(R.string.coach_switch_sides)
     LaunchedEffect(vm) {
+        var lastRepSpokenAt = 0L
         vm.pipeline.events.collect { e ->
             when (e) {
-                is CoachEvent.Countdown -> haptics.tick()
-                CoachEvent.Started -> { vm.started(); haptics.confirm() }
-                is CoachEvent.Rep -> haptics.confirm()
+                is CoachEvent.Countdown -> {
+                    haptics.tick()
+                    talker?.say(e.n.toString())
+                }
+                CoachEvent.Started -> {
+                    vm.started()
+                    haptics.confirm()
+                    talker?.say(repTalk.go)
+                }
+                is CoachEvent.Rep -> {
+                    haptics.confirm()
+                    if (talker?.say(repTalk.rep(e.reps, spokenRepTarget)) == true) {
+                        lastRepSpokenAt = SystemClock.elapsedRealtime()
+                    }
+                }
                 is CoachEvent.NoRep -> {
                     haptics.reject()
                     val k = ++noRepKey
@@ -606,7 +623,11 @@ private fun CoachContent(
                     val cue = e.cue
                     if (!voiceOn && cue != null && cue.priority != CuePriority.INFO) haptics.tick()
                 }
-                is CoachEvent.Speak -> talker?.say(spokenWords(e.cue, words, english, switchWords))
+                is CoachEvent.Speak -> {
+                    if (RepTalk.shouldSpeakCue(e.cue.priority, SystemClock.elapsedRealtime(), lastRepSpokenAt)) {
+                        talker?.say(spokenWords(e.cue, words, english, switchWords))
+                    }
+                }
                 CoachEvent.SwitchSides -> haptics.confirm()
             }
         }

@@ -50,4 +50,16 @@
     <string name="camera_diagram_distance">≈ 2 m</string>
     <string name="camera_diagram_phone">Phone</string>
     <string name="perm_open_settings">Open settings</string>
+
+    <!-- Motivating voice rep count & countdown lines. -->
+    <string name="coach_voice_go">Go!</string>
+    <string name="coach_voice_rep_start">%1$d! Let\'s go!</string>
+    <string name="coach_voice_rep_halfway">%1$d! Halfway there!</string>
+    <string name="coach_voice_rep_two_left">%1$d! Two more!</string>
+    <string name="coach_voice_rep_one_left">%1$d! One more!</string>
+    <string name="coach_voice_rep_done">%1$d! Set complete!</string>
+    <string name="coach_voice_rep_bonus">%1$d! Bonus rep!</string>
+    <string name="coach_voice_rep_cheer_1">%1$d! Nice!</string>
+    <string name="coach_voice_rep_cheer_2">%1$d! Keep pushing!</string>
+    <string name="coach_voice_rep_cheer_3">%1$d! Strong!</string>
 </resources>

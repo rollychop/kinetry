@@ -7,6 +7,8 @@ import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import app.klabs.kinetry.R
+import app.klabs.kinetry.core.coach.CuePriority
 import java.util.Locale
 
 /** A text-to-speech engine as the [CueSpeaker] uses it (Android's TextToSpeech in the app, a fake in tests). */
@@ -55,6 +57,71 @@ class CueSpeaker(private val engine: SpeechEngine, enabled: Boolean) {
     fun stop() = engine.stop()
 
     fun shutdown() = engine.shutdown()
+}
+
+/**
+ * Short, motivating spoken lines for rep counts and countdowns. Uses the same English fallback
+ * rule as [app.klabs.kinetry.ui.CueText] when the phone has no voice for the app's language.
+ */
+data class RepTalk(
+    val go: String,
+    val start: String,
+    val halfway: String,
+    val twoLeft: String,
+    val oneLeft: String,
+    val done: String,
+    val bonus: String,
+    val cheers: List<String>,
+) {
+    /** Spoken line for completed rep [reps] toward an optional [target]. */
+    fun rep(reps: Int, target: Int?): String {
+        val template = when {
+            target != null && target > 0 && reps == target -> done
+            target != null && target > 0 && reps > target -> bonus
+            target != null && target >= 4 && reps == target - 1 -> oneLeft
+            target != null && target >= 5 && reps == target - 2 -> twoLeft
+            target != null && target >= 6 && reps == target / 2 -> halfway
+            reps == 1 -> start
+            reps % 3 == 0 && cheers.isNotEmpty() -> cheers[(reps / 3 - 1) % cheers.size]
+            else -> return reps.toString()
+        }
+        return template.replace("%1\$d", reps.toString())
+    }
+
+    companion object {
+        /** How long a spoken rep count shields itself from low-priority INFO cues like "Looks good". */
+        const val REP_SPEECH_GUARD_MS = 1_800L
+
+        /** True when a cue should be spoken now (never lets INFO cues cut off a fresh rep count). */
+        fun shouldSpeakCue(priority: CuePriority, nowMs: Long, lastRepSpokenMs: Long): Boolean =
+            priority != CuePriority.INFO || lastRepSpokenMs == 0L || nowMs - lastRepSpokenMs >= REP_SPEECH_GUARD_MS
+
+        val English = RepTalk(
+            go = "Go!",
+            start = "%1\$d! Let's go!",
+            halfway = "%1\$d! Halfway there!",
+            twoLeft = "%1\$d! Two more!",
+            oneLeft = "%1\$d! One more!",
+            done = "%1\$d! Set complete!",
+            bonus = "%1\$d! Bonus rep!",
+            cheers = listOf("%1\$d! Nice!", "%1\$d! Keep pushing!", "%1\$d! Strong!"),
+        )
+
+        fun load(context: Context): RepTalk = RepTalk(
+            go = context.getString(R.string.coach_voice_go),
+            start = context.getString(R.string.coach_voice_rep_start),
+            halfway = context.getString(R.string.coach_voice_rep_halfway),
+            twoLeft = context.getString(R.string.coach_voice_rep_two_left),
+            oneLeft = context.getString(R.string.coach_voice_rep_one_left),
+            done = context.getString(R.string.coach_voice_rep_done),
+            bonus = context.getString(R.string.coach_voice_rep_bonus),
+            cheers = listOf(
+                context.getString(R.string.coach_voice_rep_cheer_1),
+                context.getString(R.string.coach_voice_rep_cheer_2),
+                context.getString(R.string.coach_voice_rep_cheer_3),
+            ),
+        )
+    }
 }
 
 /**
