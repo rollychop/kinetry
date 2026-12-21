@@ -70,6 +70,8 @@ data class DraftSet(
     val durationSec: Int? = null,
     val completedAt: Long,
     val source: SetSource = SetSource.MANUAL,
+    /** What the camera coach recorded, for a set logged from the camera (saved as its camera result). */
+    val camera: CameraSet? = null,
 )
 
 /** The weight and reps chosen for an entry's next set. */
@@ -295,6 +297,33 @@ object Player {
         }
     }
 
+    /**
+     * Logs the current move's next set from the camera coach: reps (with the chosen weight) for a
+     * strength move, the good-form time for a hold, reps and active time for an interval. The camera
+     * timed both sides of a one-sided hold itself, so the set is logged whole. Ignored when [set] holds
+     * no work or the workout is done. A rest or timer in progress is replaced by the rest after this set.
+     */
+    fun logCameraSet(s: PlayerState, now: Long, set: CameraSet): PlayerState {
+        val e = s.current ?: return s
+        if (s.phase is Phase.Done || !CameraLog.hasWork(set)) return s
+        val clean = s.copy(firstSideSec = null)
+        return when (e.kind) {
+            WorkKind.STRENGTH -> record(clean, e, now, weightKg = if (e.weighted) s.input(e).weightKg else null, reps = set.reps, camera = set)
+            WorkKind.HOLD -> record(clean, e, now, holdSec = set.holdSec ?: set.activeSec, camera = set)
+            WorkKind.INTERVAL -> record(
+                clean, e, now, reps = set.reps.takeIf { set.holdSec == null }, durationSec = set.holdSec ?: set.activeSec, camera = set,
+            )
+        }
+    }
+
+    /** Camera results of the sets in [s], placed as [toSession] places their sets, for session [uid]. */
+    fun cameraResults(s: PlayerState, uid: String): List<CameraResultData> {
+        val order = s.entries.map { it.key }.filter { k -> s.sets.any { it.entryKey == k } }
+        return order.flatMapIndexed { o, k ->
+            s.setsOf(k).mapNotNull { d -> d.camera?.let { CameraLog.result(uid, o, d.setIndex, d.exerciseId, it) } }
+        }
+    }
+
     private fun completeSide(s: PlayerState, e: PlayerEntry, side: Int, sec: Int, at: Long): PlayerState {
         if (e.sides == 2 && side == 0) {
             return s.copy(
@@ -313,8 +342,12 @@ object Player {
     private fun record(
         s: PlayerState, e: PlayerEntry, at: Long,
         weightKg: Double? = null, reps: Int? = null, holdSec: Int? = null, durationSec: Int? = null,
+        camera: CameraSet? = null,
     ): PlayerState {
-        val set = DraftSet(s.nextId, e.key, e.exerciseId, s.doneCount(e.key), weightKg, reps, holdSec, durationSec, at)
+        val set = DraftSet(
+            s.nextId, e.key, e.exerciseId, s.doneCount(e.key), weightKg, reps, holdSec, durationSec, at,
+            source = if (camera != null) SetSource.CAMERA else SetSource.MANUAL, camera = camera,
+        )
         val logged = s.copy(sets = s.sets + set, nextId = s.nextId + 1)
         return advanceAfterSet(logged, e, at)
     }

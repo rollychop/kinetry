@@ -74,6 +74,8 @@ android {
     // Room's schema files, so DbMigrationTest can build each old version under Robolectric, which
     // reads the app's own assets. Debug builds only; release builds don't carry them.
     sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
+    // core's synthetic pose frames (built from the pose glyphs), shared with the camera coach's tests.
+    sourceSets.getByName("test").java.srcDir("$rootDir/core/src/test/kotlin/app/klabs/kinetry/core/testing")
     // The pose model is read straight from the APK.
     androidResources { noCompress += listOf("task", "tflite") }
     testOptions {

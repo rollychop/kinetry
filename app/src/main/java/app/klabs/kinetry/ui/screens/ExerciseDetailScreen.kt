@@ -79,6 +79,7 @@ import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
 import app.klabs.kinetry.ui.kit.KtIconButton
 import app.klabs.kinetry.ui.kit.KtIcons
+import app.klabs.kinetry.ui.kit.largeText
 import app.klabs.kinetry.ui.kit.KtScreen
 import app.klabs.kinetry.ui.kit.SectionHeader
 import app.klabs.kinetry.ui.kit.screenMargin
@@ -129,6 +130,8 @@ fun ExerciseDetailScreen(
     unit: WeightUnit = WeightUnit.KG,
     onLogNow: () -> Unit = {},
     zone: ZoneId = ZoneId.systemDefault(),
+    /** Opens the camera coach; null for moves the coach doesn't support (no button then). */
+    onCheckForm: (() -> Unit)? = null,
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -140,7 +143,7 @@ fun ExerciseDetailScreen(
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
     KtScreen(
         topBar = { DetailTopBar(exercise, titleGone, scrolled, onBack) },
-        bottomBar = { DetailBar(inNextSession, onToggleNext) },
+        bottomBar = { DetailBar(inNextSession, onToggleNext, onCheckForm) },
     ) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
@@ -267,28 +270,44 @@ private fun measureLine(e: Exercise): String {
  * list (accent), or showing that it is already there (outlined, with a tick; tap to remove).
  */
 @Composable
-private fun DetailBar(added: Boolean, onToggle: () -> Unit) {
+private fun DetailBar(added: Boolean, onToggle: () -> Unit, onCheckForm: (() -> Unit)?) {
     val c = Kt.colors
     val margin = screenMargin()
+    val stacked = largeText()
     Column(Modifier.fillMaxWidth().background(c.bg)) {
         Hairline()
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .navigationBarsPadding()
-                .padding(horizontal = margin, vertical = 8.dp),
-            contentAlignment = Alignment.Center,
-        ) {
+        val addNext: @Composable (Modifier) -> Unit = { m ->
             if (added) {
                 val remove = stringResource(R.string.next_remove)
                 KtButton(
                     stringResource(R.string.next_added), onToggle,
-                    Modifier.fillMaxWidth().semantics { stateDescription = remove },
+                    m.semantics { stateDescription = remove },
                     style = KtButtonStyle.Outlined, icon = Icons.Filled.Check, tall = true,
                 )
             } else {
-                KtButton(stringResource(R.string.next_add), onToggle, Modifier.fillMaxWidth(), icon = Icons.Filled.Add, tall = true)
+                KtButton(stringResource(R.string.next_add), onToggle, m, icon = Icons.Filled.Add, tall = true)
+            }
+        }
+        val checkForm: @Composable (Modifier) -> Unit = { m ->
+            if (onCheckForm != null) {
+                KtButton(stringResource(R.string.detail_check_form), onCheckForm, m, style = KtButtonStyle.Outlined, icon = KtIcons.Camera, tall = true)
+            }
+        }
+        val pad = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .navigationBarsPadding()
+            .padding(horizontal = margin, vertical = 8.dp)
+        when {
+            onCheckForm == null -> Box(pad, contentAlignment = Alignment.Center) { addNext(Modifier.fillMaxWidth()) }
+            stacked -> Column(pad, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                addNext(Modifier.fillMaxWidth())
+                checkForm(Modifier.fillMaxWidth())
+            }
+            // B8: outlined Check form, then the accent Add.
+            else -> Row(pad, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                checkForm(Modifier)
+                addNext(Modifier.weight(1f))
             }
         }
     }

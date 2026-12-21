@@ -171,6 +171,21 @@ object KtIcons {
         }
     }
 
+    /** Voice cues off: the speaker with a cross where the sound waves were. */
+    val VoiceOff: ImageVector by lazy {
+        outline("VoiceOff") {
+            moveTo(3.5f, 9.5f)
+            lineTo(7f, 9.5f)
+            lineTo(11f, 6f)
+            lineTo(11f, 18f)
+            lineTo(7f, 14.5f)
+            lineTo(3.5f, 14.5f)
+            close()
+            line(15f, 9.5f, 20f, 14.5f)
+            line(20f, 9.5f, 15f, 14.5f)
+        }
+    }
+
     /** Stepper minus (B5 stroke), paired with [Plus] so both glyphs have the same weight. */
     val Minus: ImageVector by lazy {
         outline("Minus") { line(5f, 12f, 19f, 12f) }

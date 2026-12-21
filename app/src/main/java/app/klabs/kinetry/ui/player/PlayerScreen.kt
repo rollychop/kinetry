@@ -78,6 +78,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
+import app.klabs.kinetry.ui.hasCoach
 import app.klabs.kinetry.core.content.ContentRepository
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.content.Exercise
@@ -334,7 +335,8 @@ private fun ExerciseHeader(state: PlayerState, e: PlayerEntry, env: PlayerEnv, o
             AnnotationText(parts.joinToString(ANNOTATION_SEP))
             Text(ex.name, style = Kt.type.title, color = c.ink, modifier = Modifier.semantics { heading() })
         }
-        KtIconButton(KtIcons.Camera, stringResource(R.string.player_camera), onCamera)
+        // Only moves the camera coach supports get the way in.
+        if (hasCoach(ex)) KtIconButton(KtIcons.Camera, stringResource(R.string.player_camera), onCamera)
     }
 }
 

@@ -11,6 +11,7 @@ import app.klabs.kinetry.core.log.DraftSet
 import app.klabs.kinetry.core.log.LogSession
 import app.klabs.kinetry.core.log.LogSet
 import app.klabs.kinetry.core.log.Phase
+import app.klabs.kinetry.core.log.CameraSet
 import app.klabs.kinetry.core.log.Player
 import app.klabs.kinetry.core.log.PlayerEntries
 import app.klabs.kinetry.core.log.PlayerSource
@@ -486,6 +487,9 @@ class PlayerViewModel(
         if ((_state.value?.sets?.size ?: 0) > before) lastLogAt = now
     }
 
+    /** Logs the current move's set from the camera coach (its result comes back when the coach closes). */
+    fun logCameraSet(set: CameraSet) = act { Player.logCameraSet(it, d.clock(), set) }
+
     override fun startTimer() = act { Player.startTimer(it, d.clock()) }
     override fun pauseTimer() = act { Player.pauseTimer(it, d.clock()) }
     override fun adjustRest(deltaSec: Int) = act { Player.adjustRest(it, deltaSec, d.clock()) }
@@ -533,7 +537,7 @@ class PlayerViewModel(
         _saveFailed.value = false
         try {
             val session = Player.toSession(s, s.uid, feel, d.clock())
-            val id = if (session.sets.isNotEmpty()) d.training.save(session) else null
+            val id = if (session.sets.isNotEmpty()) d.training.save(session, Player.cameraResults(s, s.uid)) else null
             if ((launch == PlayerLaunch.Next || includedNext) && !resumedOther && id != null) runCatching { d.updateSettings { it.copy(nextSession = emptyList()) } }
             savedId = id
             close()

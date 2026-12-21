@@ -66,7 +66,36 @@ class TrainingRepository(
      * Saves a finished session with its sets; returns its id. Saving a session whose uid is already here
      * (a second tap on Save, a retry after an error) returns that session's id and adds nothing.
      */
-    suspend fun save(session: LogSession): Long = db.withTransaction { sessions.idOf(session.uid) ?: insert(session) }
+    suspend fun save(session: LogSession): Long = save(session, emptyList())
+
+    /**
+     * Saves [session] with the camera coach's results for some of its sets ([CameraResultData.order] and
+     * [CameraResultData.setIndex] name the set; [CameraResultData.sessionUid] is ignored). Like [save],
+     * a session already here is not saved again, results included.
+     */
+    suspend fun save(session: LogSession, cameraResults: List<CameraResultData>): Long = db.withTransaction {
+        sessions.idOf(session.uid) ?: insert(session).also { id -> insertCameraResults(id, cameraResults) }
+    }
+
+    private suspend fun insertCameraResults(sessionId: Long, results: List<CameraResultData>) {
+        if (results.isEmpty()) return
+        val setIds = sessions.setsOf(sessionId).associate { (it.position to it.setIndex) to it.id }
+        cameras.insertAll(
+            results.mapNotNull { c ->
+                setIds[c.order to c.setIndex]?.let { setId ->
+                    CameraResultEntity(
+                        setId = setId, exerciseId = c.exerciseId, reps = c.reps, flaggedReps = c.flaggedReps,
+                        topCue = c.topCue, angleTraceJson = c.angleTraceJson,
+                    )
+                }
+            },
+        )
+    }
+
+    /** The camera results of a set (empty for a set logged by hand). */
+    suspend fun cameraResults(setId: Long): List<CameraResultData> = cameras.forSet(setId).map {
+        CameraResultData("", 0, 0, it.exerciseId, it.reps, it.flaggedReps, it.topCue, it.angleTraceJson)
+    }
 
     private suspend fun insert(session: LogSession): Long {
         val id = sessions.insert(

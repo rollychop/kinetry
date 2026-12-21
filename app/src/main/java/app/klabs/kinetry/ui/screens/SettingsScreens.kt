@@ -202,6 +202,11 @@ fun SettingsScreen(
                         stringResource(R.string.settings_keep_on), subtitle = stringResource(R.string.settings_keep_on_sub),
                         checked = settings.cameraKeepOn, onCheckedChange = { v -> onChange { it.copy(cameraKeepOn = v) } },
                     )
+                    RowDivider()
+                    KtRow(
+                        stringResource(R.string.settings_perf), subtitle = stringResource(R.string.settings_perf_sub),
+                        checked = settings.cameraPerf, onCheckedChange = { v -> onChange { it.copy(cameraPerf = v) } },
+                    )
                 }
             }
             item { Header(R.string.settings_appearance) }

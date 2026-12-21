@@ -30,6 +30,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.content.ContentRepository
 import app.klabs.kinetry.core.log.Phase
+import app.klabs.kinetry.core.log.WorkKind
+import app.klabs.kinetry.ui.camera.CameraSetCodec
 import app.klabs.kinetry.data.AppContainer
 import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.data.RestNotifier
@@ -51,7 +53,11 @@ fun PlayerRoute(
     onSettings: ((AppSettings) -> AppSettings) -> Unit,
     training: TrainingRepository,
     onClose: () -> Unit,
-    onCamera: () -> Unit,
+    /** Opens the camera coach for an exercise, with the reps (or hold seconds) aimed for. */
+    onCamera: (exerciseId: String, target: Int?) -> Unit,
+    /** A camera set handed back by the coach (JSON), not yet logged. */
+    cameraSet: String? = null,
+    onCameraSetUsed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val change by rememberUpdatedState(onSettings)
@@ -85,6 +91,13 @@ fun PlayerRoute(
     val saving by vm.saving.collectAsStateWithLifecycle()
     val summary by vm.summaryState.collectAsStateWithLifecycle()
     LaunchedEffect(closed) { if (closed) onClose() }
+
+    // A set the camera coach handed back: log it once, then clear it.
+    LaunchedEffect(cameraSet, state != null) {
+        if (cameraSet == null || state == null) return@LaunchedEffect
+        CameraSetCodec.decode(cameraSet)?.let(vm::logCameraSet)
+        onCameraSetUsed()
+    }
 
     val s = state
     if (s == null) {
@@ -130,7 +143,16 @@ fun PlayerRoute(
         saving = saving,
         saveFailed = saveFailed,
         onDiscard = { vm.requestDiscard() },
-        onCamera = onCamera,
+        onCamera = {
+            s.current?.let { e ->
+                val target = when (e.kind) {
+                    WorkKind.STRENGTH -> s.input(e).reps ?: e.repsMax
+                    WorkKind.HOLD -> e.holdSec
+                    WorkKind.INTERVAL -> null
+                }
+                onCamera(e.exerciseId, target)
+            }
+        },
         askNotifications = needsAsk,
         onNotifications = { allow ->
             if (allow && Build.VERSION.SDK_INT >= 33) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)

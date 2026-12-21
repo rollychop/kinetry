@@ -38,7 +38,9 @@ import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.ui.kit.BottomItem
 import app.klabs.kinetry.ui.kit.KtBottomBar
 import app.klabs.kinetry.ui.kit.KtIcons
-import app.klabs.kinetry.ui.screens.CameraSetupScreen
+import app.klabs.kinetry.ui.camera.CameraCoachRoute
+import app.klabs.kinetry.ui.camera.CameraSetCodec
+import app.klabs.kinetry.ui.camera.CoachOrigin
 import app.klabs.kinetry.ui.screens.LicenceReaderScreen
 import app.klabs.kinetry.ui.screens.ExerciseDetailScreen
 import app.klabs.kinetry.ui.screens.LibraryScreen
@@ -87,7 +89,7 @@ object Routes {
     const val LICENCES = "licences"
     const val MORE_APPS = "more_apps"
     const val LICENCE_TEXT = "licence/{index}"
-    const val CAMERA_SETUP = "camera_setup"
+    const val COACH = "coach/{id}/{from}?target={target}"
     const val PLAYER = "player/{kind}/{arg}/{day}"
     const val LOGGED = "logged/{id}"
     const val BUILDER = "builder/{id}"
@@ -100,6 +102,10 @@ object Routes {
     fun licence(index: Int) = "licence/$index"
     fun logged(id: Long) = "logged/$id"
     fun builder(id: Long) = "builder/$id"
+
+    /** The camera coach for exercise [id]; [target] is the reps (or hold seconds) aimed for. */
+    fun coach(id: String, from: CoachOrigin = CoachOrigin.STANDALONE, target: Int? = null) =
+        "coach/$id/${from.name}" + (target?.takeIf { it > 0 }?.let { "?target=$it" } ?: "")
 }
 
 /** Opens a Play Store page: the store app if there is one, else the web page. Needs no network permission. */
@@ -112,6 +118,13 @@ fun openStore(context: Context, packageId: String) {
     }
     go("market://details?id=$packageId") || go("https://play.google.com/store/apps/details?id=$packageId")
 }
+
+/** The exercise behind Today's "Check your squat with the camera" card. */
+const val FORM_CHECK_EXERCISE = "squat"
+
+/** True when the camera coach can coach [e] (camera-unsupported moves never show a way in). */
+fun hasCoach(e: app.klabs.kinetry.core.content.Exercise): Boolean =
+    e.camera?.let(app.klabs.kinetry.core.coach.Coaches::supports) == true
 
 private fun readAsset(context: Context, path: String): String =
     runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }.getOrDefault("")
@@ -197,7 +210,7 @@ fun KinetryApp(
                         state, week, today,
                         onStartSession = ::playDay,
                         onQuickStart = { d -> onLibrary(LibraryQuery().withDiscipline(d)); goTop(Routes.LIBRARY) },
-                        onFormCheck = { nav.navigate(Routes.CAMERA_SETUP) },
+                        onFormCheck = { nav.navigate(Routes.coach(FORM_CHECK_EXERCISE)) },
                         onOpenPlan = { nav.navigate(Routes.plan(it)) },
                         onSettings = { nav.navigate(Routes.SETTINGS) },
                         nextSession = next,
@@ -248,6 +261,7 @@ fun KinetryApp(
                             onOpenExercise = { nav.navigate(Routes.exercise(it.id)) },
                             history = history, unit = settings.unit, zone = zone,
                             onLogNow = { play(PlayerLaunch.Single(ex.id)) },
+                            onCheckForm = if (hasCoach(ex)) { { nav.navigate(Routes.coach(ex.id)) } } else null,
                         )
                     }
                 }
@@ -301,10 +315,13 @@ fun KinetryApp(
                     val launch = remember(e) {
                         PlayerLaunch.from(e.arguments?.getString("kind"), e.arguments?.getString("arg"), e.arguments?.getInt("day") ?: 0)
                     }
+                    val cameraJson by e.savedStateHandle.getStateFlow<String?>(CameraSetCodec.KEY, null).collectAsStateWithLifecycle()
                     PlayerRoute(
                         launch, repo, settings, onSettings, log,
                         onClose = { nav.popBackStack() },
-                        onCamera = { nav.navigate(Routes.CAMERA_SETUP) },
+                        onCamera = { id, target -> nav.navigate(Routes.coach(id, CoachOrigin.PLAYER, target)) { launchSingleTop = true } },
+                        cameraSet = cameraJson,
+                        onCameraSetUsed = { e.savedStateHandle[CameraSetCodec.KEY] = null },
                     )
                 }
                 composable(Routes.LOGGED, arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
@@ -394,8 +411,31 @@ fun KinetryApp(
                         )
                     }
                 }
-                composable(Routes.CAMERA_SETUP) {
-                    CameraSetupScreen(repo.exercise("squat"), onBack = { nav.popBackStack() })
+                composable(
+                    Routes.COACH,
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.StringType },
+                        navArgument("from") { type = NavType.StringType },
+                        navArgument("target") { type = NavType.IntType; defaultValue = -1 },
+                    ),
+                ) { e ->
+                    val ex = repo.exercise(e.arguments?.getString("id").orEmpty())
+                    val origin = CoachOrigin.entries.firstOrNull { it.name == e.arguments?.getString("from") } ?: CoachOrigin.STANDALONE
+                    val target = e.arguments?.getInt("target")?.takeIf { it > 0 }
+                    if (ex != null && hasCoach(ex)) {
+                        CameraCoachRoute(
+                            ex, origin, target, settings, onSettings, log,
+                            onClose = { nav.popBackStack() },
+                            onManual = {
+                                nav.popBackStack()
+                                if (origin == CoachOrigin.STANDALONE) play(PlayerLaunch.Single(ex.id))
+                            },
+                            onPlayerSet = { set ->
+                                nav.previousBackStackEntry?.savedStateHandle?.set(CameraSetCodec.KEY, CameraSetCodec.encode(set))
+                                nav.popBackStack()
+                            },
+                        )
+                    }
                 }
                 composable(Routes.MORE_APPS) {
                     MoreAppsScreen(onBack = { nav.popBackStack() }, onOpen = { openStore(context, it) })

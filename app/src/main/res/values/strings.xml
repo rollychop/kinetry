@@ -371,10 +371,7 @@
     <string name="camera_setup_step1">Prop the phone at hip height, about 2 m away.</string>
     <string name="camera_setup_step2">Stand side-on so your whole body fits, head to feet.</string>
     <string name="camera_setup_step3">Use good light in front of you, not behind.</string>
-    <string name="camera_setup_checks">What it checks on a squat</string>
     <string name="camera_setup_privacy">Frames are read on this phone, never stored or sent. Kinetry has no internet permission.</string>
-    <string name="camera_setup_start">Start camera coach</string>
-    <string name="camera_setup_finishing">The camera coach comes in a later update.</string>
 
     <!-- Plans extras -->
     <string name="plans_continue">Continue</string>
@@ -775,4 +772,65 @@
         <item quantity="other">%d moves not started.</item>
     </plurals>
     <string name="search_short">Search</string>
+    <!-- Camera coach (M3) -->
+    <string name="coach_setup_side">Prop your phone at hip height, about 2 m away, side-on</string>
+    <string name="coach_setup_front">Prop your phone at hip height, about 2 m away, facing you</string>
+    <string name="coach_setup_floor">Set your phone low, near the floor, about 2 m away, side-on</string>
+    <string name="coach_hold_still">Hold still, starting…</string>
+    <string name="coach_meter_in_frame">In frame</string>
+    <string name="coach_meter_parts">%d/5 in view</string>
+    <string name="coach_countdown_a11y">Starting in %d</string>
+    <string name="coach_reps">Reps</string>
+    <string name="coach_of_target">/ %d</string>
+    <string name="coach_paused">Paused</string>
+    <string name="coach_no_rep_why">No rep · %s</string>
+    <string name="coach_why_depth">Depth</string>
+    <string name="coach_why_lockout">Lockout</string>
+    <string name="coach_why_fast">Too fast</string>
+    <string name="coach_why_slow">Too slow</string>
+    <string name="coach_why_range">Range</string>
+    <string name="coach_rep_a11y">Rep %d</string>
+    <string name="coach_held_a11y">Held %d seconds</string>
+    <string name="coach_hold">Hold</string>
+    <string name="coach_side_left">Left side</string>
+    <string name="coach_side_right">Right side</string>
+    <string name="coach_switch_sides">Switch sides</string>
+    <string name="coach_voice_english">This phone has no voice for your language, so cues are spoken in English.</string>
+    <string name="coach_end">End</string>
+    <string name="coach_close">Close</string>
+    <string name="coach_use_back">Use the back camera</string>
+    <string name="coach_use_front">Use the front camera</string>
+    <string name="coach_perf">%1$d fps · %2$d ms · %3$s</string>
+    <string name="coach_checks_on">What it checks on %s</string>
+    <string name="coach_summary_annotation">Camera set</string>
+    <string name="coach_counted">Counted</string>
+    <string name="coach_flagged">Flagged</string>
+    <string name="coach_left_right">Left · right</string>
+    <string name="coach_held">Held</string>
+    <string name="coach_insight_all">All %d reps reached the target depth.</string>
+    <string name="coach_insight_some">%1$d of %2$d attempts reached the target depth.</string>
+    <string name="coach_insight_none">No reps were counted this time.</string>
+    <string name="coach_insight_hold">You held good form for %d seconds.</string>
+    <string name="coach_insight_no_hold">The hold didn\'t start: the timer counts only time in the pose.</string>
+    <string name="coach_chart_header">Depth per rep</string>
+    <string name="coach_chart_target">Target %d°</string>
+    <string name="coach_chart_a11y">Bar chart of %1$d attempts; %2$d reached the target depth.</string>
+    <string name="coach_shallow">Shallow</string>
+    <string name="coach_top_cue">Most frequent cue</string>
+    <string name="coach_no_cue">No fault cue came up.</string>
+    <string name="coach_save">Save to log</string>
+    <string name="coach_add_to_workout">Add to this workout</string>
+    <string name="coach_discard">Discard</string>
+    <string name="coach_discard_q">Discard this set? Nothing is saved.</string>
+    <string name="coach_keep">Keep it</string>
+    <string name="coach_nothing">Nothing was counted, so there\'s nothing to save.</string>
+    <string name="coach_save_failed">Couldn\'t save the set. Try again.</string>
+    <string name="coach_error_title">The camera coach can\'t start</string>
+    <string name="coach_error_body">This phone couldn\'t start the camera or the pose model. You can still log the set by hand.</string>
+    <string name="perm_body">The coach needs the camera to count reps and check your form. Frames are read on this phone, never stored or sent.</string>
+    <string name="perm_allow">Allow camera</string>
+    <string name="perm_manual">Log manually instead</string>
+    <string name="perm_denied">Camera access is off. Allow it in your phone\'s settings to use the coach.</string>
+    <string name="settings_perf">Show performance</string>
+    <string name="settings_perf_sub">Frames per second and detection time over the camera.</string>
 </resources>

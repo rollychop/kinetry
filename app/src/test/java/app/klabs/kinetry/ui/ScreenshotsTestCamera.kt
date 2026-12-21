@@ -1,0 +1,136 @@
+package app.klabs.kinetry.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.junit4.createComposeRule
+import app.klabs.kinetry.camera.CoachFeed
+import app.klabs.kinetry.core.coach.NoRepReason
+import app.klabs.kinetry.core.coach.SessionSummary
+import app.klabs.kinetry.core.content.ContentRepository
+import app.klabs.kinetry.ui.camera.CoachActions
+import app.klabs.kinetry.ui.camera.CoachErrorScreen
+import app.klabs.kinetry.ui.camera.CoachScreen
+import app.klabs.kinetry.ui.camera.CoachSummarySheet
+import app.klabs.kinetry.ui.camera.CoachUi
+import app.klabs.kinetry.ui.camera.FakePreview
+import app.klabs.kinetry.ui.camera.NoRepFlash
+import app.klabs.kinetry.ui.camera.SummaryUi
+import app.klabs.kinetry.ui.glyph.LocalFreezeGlyphs
+import app.klabs.kinetry.ui.theme.KinetryTheme
+import app.klabs.kinetry.ui.theme.ReduceMotionChoice
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The camera coach's screens (always dark chrome), with a flat stand-in for the camera picture and
+ * synthetic landmarks run through the real pipeline and coach. Pictures: build/screens/5x-coach-*.png.
+ */
+abstract class CameraShotsBase(private val suffix: String, private val hindi: Boolean = false) {
+    @get:Rule val rule = createComposeRule()
+
+    @Before fun onlyWhenAsked() {
+        assumeTrue(System.getProperty("kt.screens") == "true")
+    }
+
+    protected val repo: ContentRepository get() = if (hindi) TestData.repoHi else TestData.repo
+
+    protected fun shot(name: String, advanceMs: Long = 3_000, content: @Composable () -> Unit) {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            KinetryTheme(darkTheme = true, reduceMotion = ReduceMotionChoice.OFF) {
+                CompositionLocalProvider(LocalFreezeGlyphs provides true) { content() }
+            }
+        }
+        rule.mainClock.advanceTimeBy(advanceMs)
+        captureScreenRoboImage("build/screens/$name-$suffix.png")
+    }
+
+    /** The UI's cue words, read now (the app reads the cue file in the background). */
+    @Composable
+    private fun cueText(): CueText {
+        val context = LocalContext.current
+        val locale = LocalConfiguration.current.locales[0]
+        return remember(locale) { CueText.load(context, locale) }
+    }
+
+    @Composable
+    protected fun Coach(ui: CoachUi, summary: SummaryUi? = null) {
+        val words = cueText()
+        CoachScreen(
+            ui, words, CoachActions.None, preview = { FakePreview() },
+            overlay = summary?.let { s -> @Composable { CoachSummarySheet(s, words, {}, {}, {}) } },
+        )
+    }
+
+    protected fun ui(id: String, feed: CoachFeed, hold: Int? = null, noRep: NoRepFlash? = null, perf: Boolean = false) =
+        CameraFixtures.ui(repo, id, feed, hold = hold).copy(noRep = noRep, showPerf = perf)
+
+    protected fun summary(id: String, s: SessionSummary, fromPlayer: Boolean = false, confirm: Boolean = false): SummaryUi {
+        val e = repo.exercise(id)!!
+        return SummaryUi(e, e.camera!!, s, fromPlayer = fromPlayer, confirmDiscard = confirm)
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi")
+class ScreenshotsTestCamera : CameraShotsBase("dark") {
+    @Test fun setupNotFramed() = shot("51-coach-setup") { Coach(ui("squat", CameraFixtures.setupNotFramed())) }
+    @Test fun setupCountdown() = shot("51b-coach-countdown") { Coach(ui("squat", CameraFixtures.setupCountdown())) }
+    @Test fun liveMidRep() = shot("52-coach-live-squat") { Coach(ui("squat", CameraFixtures.squatMidRep())) }
+    @Test fun liveFault() = shot("52b-coach-fault-chest-up") { Coach(ui("squat", CameraFixtures.squatLean())) }
+    @Test fun livePaused() = shot("52c-coach-paused") { Coach(ui("squat", CameraFixtures.squatPaused())) }
+    @Test fun liveNoRep() = shot("52d-coach-no-rep", advanceMs = 110) {
+        Coach(ui("squat", CameraFixtures.squatNoRep(), noRep = NoRepFlash(NoRepReason.DEPTH, 1)))
+    }
+    @Test fun livePerf() = shot("52e-coach-performance") { Coach(ui("squat", CameraFixtures.squatMidRep(), perf = true)) }
+    @Test fun plank() = shot("53-coach-plank-hold") { Coach(ui("plank", CameraFixtures.plank(), hold = 30)) }
+    @Test fun tree() = shot("54-coach-tree-hold") { Coach(ui("tree_pose", CameraFixtures.tree(), hold = 30)) }
+    @Test fun treeSwitch() = shot("54b-coach-tree-switch-sides") { Coach(ui("tree_pose", CameraFixtures.treeSwitch(), hold = 30)) }
+    @Test fun summaryReps() = shot("55-coach-summary") {
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()))
+    }
+    @Test fun summaryPlayer() = shot("55b-coach-summary-discard") {
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary(), fromPlayer = true, confirm = true))
+    }
+    @Test fun summaryHold() = shot("55c-coach-summary-hold") {
+        Coach(ui("tree_pose", CameraFixtures.tree(), hold = 30), summary("tree_pose", CameraFixtures.treeSummary(), fromPlayer = true))
+    }
+    @Test fun error() = shot("56-coach-cant-start") { CoachErrorScreen({}, {}) }
+
+    @Config(qualifiers = "w800dp-h360dp-xxhdpi")
+    @Test fun landscape() = shot("57-coach-landscape") { Coach(ui("squat", CameraFixtures.squatMidRep())) }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 1.6f)
+class ScreenshotsTestCameraBig : CameraShotsBase("big-text") {
+    @Test fun setupCountdown() = shot("51b-coach-countdown") { Coach(ui("squat", CameraFixtures.setupCountdown())) }
+    @Test fun liveFault() = shot("52b-coach-fault-chest-up") { Coach(ui("squat", CameraFixtures.squatLean())) }
+    @Test fun summaryReps() = shot("55-coach-summary") {
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()))
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "hi-w360dp-h800dp-xxhdpi")
+class ScreenshotsTestCameraHindi : CameraShotsBase("hindi", hindi = true) {
+    @Test fun setupCountdown() = shot("51b-coach-countdown") { Coach(ui("squat", CameraFixtures.setupCountdown())) }
+    @Test fun liveFault() = shot("52b-coach-fault-chest-up") { Coach(ui("squat", CameraFixtures.squatLean())) }
+    @Test fun tree() = shot("54-coach-tree-hold") { Coach(ui("tree_pose", CameraFixtures.tree(), hold = 30)) }
+    @Test fun summaryReps() = shot("55-coach-summary") {
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()))
+    }
+}

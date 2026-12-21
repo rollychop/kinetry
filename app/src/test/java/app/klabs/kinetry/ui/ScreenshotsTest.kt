@@ -21,7 +21,8 @@ import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.ui.kit.BottomItem
 import app.klabs.kinetry.ui.kit.KtBottomBar
 import app.klabs.kinetry.ui.kit.KtIcons
-import app.klabs.kinetry.ui.screens.CameraSetupScreen
+import app.klabs.kinetry.ui.camera.CameraDeniedScreen
+import app.klabs.kinetry.ui.camera.CameraPermissionScreen
 import app.klabs.kinetry.ui.screens.LicenceReaderScreen
 import app.klabs.kinetry.ui.screens.DetailTab
 import app.klabs.kinetry.ui.screens.ExerciseDetailScreen
@@ -134,7 +135,10 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Composable
     private fun Detail(id: String, tab: DetailTab = DetailTab.HOW, added: Boolean = false) {
         val e = repo.exercise(id)!!
-        ExerciseDetailScreen(e, e.alternativeId?.let(repo::exercise), {}, inNextSession = added, onToggleNext = {}, onOpenExercise = {}, initialTab = tab)
+        ExerciseDetailScreen(
+            e, e.alternativeId?.let(repo::exercise), {}, inNextSession = added, onToggleNext = {}, onOpenExercise = {}, initialTab = tab,
+            onCheckForm = if (hasCoach(e)) ({}) else null,
+        )
     }
 
     @Composable
@@ -161,10 +165,11 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun todayNext() = shot("08b-today-next-session") {
         Today(TestData.planned.copy(nextSession = listOf("goblet_squat", "plank", "downward_dog")), TestData.wednesday)
     }
-    @Test fun cameraSetup() = shot("09-camera-setup") { CameraSetupScreen(repo.exercise("squat"), {}) }
-    @Test fun cameraSetupLower() = shot("09b-camera-setup-lower", before = { rule.onNode(hasScrollAction()).performScrollToIndex(8) }) {
-        CameraSetupScreen(repo.exercise("squat"), {})
+    @Test fun cameraPermission() = shot("09-camera-permission") { CameraPermissionScreen(repo.exercise("squat")!!, {}, {}, {}) }
+    @Test fun cameraPermissionLower() = shot("09b-camera-permission-lower", before = { rule.onNode(hasScrollAction()).performScrollToIndex(9) }) {
+        CameraPermissionScreen(repo.exercise("squat")!!, {}, {}, {})
     }
+    @Test fun cameraDenied() = shot("09c-camera-denied") { CameraDeniedScreen({}, {}, {}) }
     @Test fun session() = shot("10-session") {
         SessionScreen(SessionInfo.of(repo, repo.program("beginner_bodyweight_3day")!!, 0), {}, {}, onStart = {})
     }

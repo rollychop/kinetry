@@ -38,6 +38,12 @@ data class AppSettings(
     val cameraSkeleton: Boolean = true,
     val cameraMirror: Boolean = true,
     val cameraKeepOn: Boolean = true,
+    /** Settings → Camera coach → Show performance: frames per second and detection time over the camera. */
+    val cameraPerf: Boolean = false,
+    /** The camera coach uses the front camera (the phone faces the user); false: the back camera. */
+    val cameraFront: Boolean = true,
+    /** True once the camera permission has been explained and asked for (the explainer shows only before). */
+    val cameraAsked: Boolean = false,
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
     val reduceMotion: ReduceMotionChoice = ReduceMotionChoice.SYSTEM,
     val onboarded: Boolean = false,
@@ -69,6 +75,9 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val skeleton = booleanPreferencesKey("camera_skeleton")
         val mirror = booleanPreferencesKey("camera_mirror")
         val keepOn = booleanPreferencesKey("camera_keep_on")
+        val perf = booleanPreferencesKey("camera_perf")
+        val front = booleanPreferencesKey("camera_front")
+        val camAsked = booleanPreferencesKey("camera_asked")
         val theme = stringPreferencesKey("theme")
         val motion = stringPreferencesKey("reduce_motion")
         val onboarded = booleanPreferencesKey("onboarded")
@@ -100,6 +109,9 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             p[K.skeleton] = s.cameraSkeleton
             p[K.mirror] = s.cameraMirror
             p[K.keepOn] = s.cameraKeepOn
+            p[K.perf] = s.cameraPerf
+            p[K.front] = s.cameraFront
+            p[K.camAsked] = s.cameraAsked
             p[K.theme] = s.theme.name
             p[K.motion] = s.reduceMotion.name
             p[K.onboarded] = s.onboarded
@@ -134,6 +146,9 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             cameraSkeleton = p[K.skeleton] ?: d.cameraSkeleton,
             cameraMirror = p[K.mirror] ?: d.cameraMirror,
             cameraKeepOn = p[K.keepOn] ?: d.cameraKeepOn,
+            cameraPerf = p[K.perf] ?: d.cameraPerf,
+            cameraFront = p[K.front] ?: d.cameraFront,
+            cameraAsked = p[K.camAsked] ?: d.cameraAsked,
             theme = enumOr(p[K.theme], d.theme),
             reduceMotion = enumOr(p[K.motion], d.reduceMotion),
             onboarded = p[K.onboarded] ?: d.onboarded,

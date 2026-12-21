@@ -1,0 +1,172 @@
+package app.klabs.kinetry.ui.camera
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import app.klabs.kinetry.camera.CoachJoints
+import app.klabs.kinetry.camera.ViewMapper
+import app.klabs.kinetry.core.pose.PoseFrame
+import app.klabs.kinetry.core.pose.PoseLandmark
+import app.klabs.kinetry.ui.theme.Kt
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
+import kotlin.math.roundToInt
+
+/** Camera chrome colours (B2): always dark, whatever the theme. */
+object CameraChrome {
+    /** Scrim behind chrome text: black at 72%. */
+    val scrim = Color(0xB8000000)
+    val white = Color.White
+
+    /** 2dp halo under white strokes and numerals: black at 40%. */
+    val halo = Color(0x66000000)
+    val muted = Color.White.copy(alpha = 0.7f)
+    val dim = Color.White.copy(alpha = 0.6f)
+}
+
+/** Bones drawn for the camera skeleton (BlazePose indices), the face left out. */
+val SKELETON_BONES: List<Pair<Int, Int>> = listOf(
+    11 to 12, 11 to 13, 13 to 15, 12 to 14, 14 to 16, 11 to 23, 12 to 24, 23 to 24,
+    23 to 25, 25 to 27, 27 to 29, 29 to 31, 27 to 31, 24 to 26, 26 to 28, 28 to 30, 30 to 32, 28 to 32,
+)
+
+private val JOINTS = intArrayOf(11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28)
+
+/** Landmark visibility above which a bone is drawn solid; between the two it is drawn faint. */
+private const val SOLID = 0.5f
+private const val FAINT = 0.25f
+
+/**
+ * The live skeleton over the preview (B8): white 4dp strokes with a 2dp black halo and 6dp joint dots,
+ * the key angle's arc with a `KNEE 87°` pill, and the joint behind the current cue as an accent ring
+ * with a diamond. [dashed] (tracking lost) draws the strokes dashed. Decorative for TalkBack: the
+ * count and the cue say the same in words.
+ */
+@Composable
+fun SkeletonOverlay(
+    frame: PoseFrame?,
+    mirror: Boolean,
+    modifier: Modifier = Modifier,
+    dashed: Boolean = false,
+    key: CoachJoints.Triple? = null,
+    keyLabel: String? = null,
+    flagged: List<Int> = emptyList(),
+) {
+    val measurer = rememberTextMeasurer()
+    val accent = Kt.colors.accent
+    val labelStyle = Kt.type.annotation.copy(color = CameraChrome.white)
+    Canvas(modifier.clearAndSetSemantics { }) {
+        val f = frame ?: return@Canvas
+        if (f.isEmpty) return@Canvas
+        val map = ViewMapper(f.width, f.height, 0, size.width, size.height, mirror)
+        val pts = Array(PoseLandmark.COUNT) { map.map(f[it].x, f[it].y) }
+        val stroke = 4.dp.toPx()
+        val haloW = stroke + 4.dp.toPx()
+        val dash = if (dashed) PathEffect.dashPathEffect(floatArrayOf(10.dp.toPx(), 8.dp.toPx())) else null
+        fun vis(i: Int) = f[i].visibility
+        // Halo first, then the white strokes, so crossings stay clean.
+        for (pass in 0..1) {
+            for ((a, b) in SKELETON_BONES) {
+                val v = minOf(vis(a), vis(b))
+                if (v < FAINT) continue
+                val alpha = if (v >= SOLID) 1f else 0.45f
+                if (pass == 0) {
+                    drawLine(CameraChrome.halo.copy(alpha = 0.4f * alpha), pts[a], pts[b], haloW, StrokeCap.Round, dash)
+                } else {
+                    drawLine(CameraChrome.white.copy(alpha = alpha), pts[a], pts[b], stroke, StrokeCap.Round, dash)
+                }
+            }
+        }
+        // The head: a ring round the nose, sized from the shoulders.
+        if (vis(PoseLandmark.NOSE) >= SOLID) {
+            val sw = (pts[11] - pts[12]).getDistance()
+            val r = (sw * 0.22f).coerceIn(10.dp.toPx(), 28.dp.toPx())
+            drawCircle(CameraChrome.halo, r, pts[0], style = Stroke(haloW, pathEffect = dash))
+            drawCircle(CameraChrome.white, r, pts[0], style = Stroke(stroke, pathEffect = dash))
+        }
+        for (i in JOINTS) {
+            if (vis(i) < SOLID) continue
+            drawCircle(CameraChrome.halo, 5.dp.toPx(), pts[i])
+            drawCircle(CameraChrome.white, 3.dp.toPx(), pts[i])
+        }
+        if (key != null && !dashed) drawKeyAngle(pts, key, keyLabel, measurer, labelStyle, map)
+        for (i in flagged) {
+            if (vis(i) < FAINT) continue
+            drawFlag(pts[i], accent)
+        }
+    }
+}
+
+/** The key angle: a 2dp arc at the vertex, then the angle pill outside the angle. */
+private fun DrawScope.drawKeyAngle(
+    pts: Array<Offset>, t: CoachJoints.Triple, label: String?, measurer: TextMeasurer,
+    style: androidx.compose.ui.text.TextStyle, map: ViewMapper,
+) {
+    val v = pts[t.vertex]
+    val u1 = unit(pts[t.a] - v)
+    val u2 = unit(pts[t.c] - v)
+    if (u1 == Offset.Zero || u2 == Offset.Zero) return
+    val r = 30.dp.toPx()
+    val a1 = Math.toDegrees(atan2(u1.y, u1.x).toDouble()).toFloat()
+    val a2 = Math.toDegrees(atan2(u2.y, u2.x).toDouble()).toFloat()
+    var sweep = a2 - a1
+    while (sweep > 180f) sweep -= 360f
+    while (sweep < -180f) sweep += 360f
+    val box = Rect(v.x - r, v.y - r, v.x + r, v.y + r)
+    drawArc(CameraChrome.halo, a1, sweep, false, box.topLeft, box.size, style = Stroke(5.dp.toPx(), cap = StrokeCap.Round))
+    drawArc(CameraChrome.white, a1, sweep, false, box.topLeft, box.size, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+    if (label == null) return
+    val text = measurer.measure(label, style)
+    val padH = 8.dp.toPx()
+    val padV = 4.dp.toPx()
+    val w = text.size.width + 2 * padH
+    val h = text.size.height + 2 * padV
+    // Outside the angle: opposite the bisector, clear of the arc.
+    val bis = unit(u1 + u2).let { if (it == Offset.Zero) Offset(0f, -1f) else it }
+    val out = Offset(-bis.x, -bis.y)
+    val gap = r + 10.dp.toPx() + abs(out.x) * w / 2 + abs(out.y) * h / 2
+    var c = v + out * gap
+    val m = 8.dp.toPx()
+    c = Offset(c.x.coerceIn(w / 2 + m, map.viewWidth - w / 2 - m), c.y.coerceIn(h / 2 + m, map.viewHeight - h / 2 - m))
+    val tl = Offset(c.x - w / 2, c.y - h / 2)
+    drawRoundRect(CameraChrome.scrim, tl, Size(w, h), CornerRadius(h / 2, h / 2))
+    drawText(text, topLeft = Offset(tl.x + padH, tl.y + padV))
+}
+
+/** The flagged joint: an accent ring with a diamond at its upper right (two cues beyond colour). */
+private fun DrawScope.drawFlag(p: Offset, accent: Color) {
+    val r = 15.dp.toPx()
+    drawCircle(CameraChrome.halo, r, p, style = Stroke(6.dp.toPx()))
+    drawCircle(accent, r, p, style = Stroke(3.dp.toPx()))
+    val d = 7.dp.toPx()
+    val c = p + Offset(r * 0.72f + d * 0.6f, -(r * 0.72f + d * 0.6f))
+    val diamond = Path().apply {
+        moveTo(c.x, c.y - d); lineTo(c.x + d, c.y); lineTo(c.x, c.y + d); lineTo(c.x - d, c.y); close()
+    }
+    drawPath(diamond, CameraChrome.halo, style = Stroke(3.dp.toPx()))
+    drawPath(diamond, accent)
+}
+
+private fun unit(o: Offset): Offset {
+    val l = hypot(o.x, o.y)
+    return if (l < 1e-3f) Offset.Zero else Offset(o.x / l, o.y / l)
+}
+
+/** `KNEE 87°`: the coach's label and the angle, rounded. */
+fun angleLabel(stem: String, degrees: Double?): String? = degrees?.takeIf { it.isFinite() }?.let { "$stem ${it.roundToInt()}°" }

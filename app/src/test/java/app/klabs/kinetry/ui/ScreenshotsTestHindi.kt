@@ -76,7 +76,11 @@ class ScreenshotsTestHindi {
 
     @Test fun detail() = shot("16-detail-squat") {
         val e = repo.exercise("squat")!!
-        ExerciseDetailScreen(e, null, {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {})
+        ExerciseDetailScreen(e, null, {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {}, onCheckForm = {})
+    }
+
+    @Test fun cameraPermission() = shot("09-camera-permission") {
+        app.klabs.kinetry.ui.camera.CameraPermissionScreen(repo.exercise("squat")!!, {}, {}, {})
     }
 
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }

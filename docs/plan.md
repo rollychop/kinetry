@@ -45,6 +45,12 @@ Today · Library · Exercise detail · Workout player (strength / hold / interva
 
 MediaPipe Pose Landmarker lite (`pose_landmarker_lite.task`, Apache 2.0, bundled, SHA-256 `59929e1d…d574a`), 33 landmarks. Angles from 2D image coordinates, smoothed with a One Euro filter, gated on landmark visibility, using the side nearer the camera. Reps counted by a hysteresis state machine per exercise; holds timed while the pose stays inside its targets. One cue at a time, safety first, then depth, then tempo, with a 400 ms persistence and 1.5 s minimum display. Thresholds are starting values from `research-pose.md` and need tuning on real reps. What a single 2D camera cannot judge (e.g. push-up elbow flare) is not checked.
 
+The camera coach (M3) runs CameraX (preview + RGBA analysis at about 640×480, keep-only-latest) into MediaPipe in LIVE_STREAM mode on one worker thread: frames are rotated upright, never mirrored, dropped while a detection runs, and every coach update, the summary included, happens on that thread; the screen gets at most 30 states a second plus every rep, no-rep and cue as an event. Landmarks are mirrored only for drawing the front camera. Voice cues use Android's offline TextToSpeech (flush, never queued; English voice and words when the phone has no voice for the app's language).
+
+### Real-phone checks
+
+Frame rate on a low-end phone, battery over 10 minutes, threshold tuning on real reps, front/back mirroring, TTS voices present and no network traffic, among others: see [real-phone-tests.md](real-phone-tests.md).
+
 ## Milestones
 
 Each milestone is done only after it passes the code reviewer, the UI/UX critic (screenshots of every screen in light, dark and 1.6x text) and the tester, and CI is green. Each one ends with a debug APK prerelease and fresh README screenshots.
