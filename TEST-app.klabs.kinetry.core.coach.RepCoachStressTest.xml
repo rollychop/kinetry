@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.RepCoachStressTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-21T01:10:44.306Z" hostname="runnervmee2he" time="9.66">
+  <properties/>
+  <testcase name="bouncingAtTheBottomCountsOnce" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.092"/>
+  <testcase name="duplicatedFramesDoNotDoubleCount" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.262"/>
+  <testcase name="walkingPastTheCameraNeverCountsReps" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.063"/>
+  <testcase name="irregularTimestampsDoNotChangeTheCount" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.142"/>
+  <testcase name="nanInfiniteAndOutOfRangeLandmarksAreTreatedAsHidden" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.424"/>
+  <testcase name="walkingPastTheCameraLogsNoNoReps" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.063"/>
+  <testcase name="aFrameOfAllNanLandmarksIsHarmless" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.017"/>
+  <testcase name="nearSideVisibilityFlickerDoesNotChangeTheCount" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.079"/>
+  <testcase name="walkingTowardTheCameraCountsNothing" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.037"/>
+  <testcase name="leavingTheFrameForLongerThanTheGapAbandonsOnlyThatRep" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.021"/>
+  <testcase name="deepBouncesThatStayBelowTheStartLineCountOnce" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.025"/>
+  <testcase name="pausingTenSecondsAtTheTopBetweenRepsStillCounts" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.311"/>
+  <testcase name="pushUpCountsFastToSlowRepsAtEveryFrameRate" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="2.835"/>
+  <testcase name="jumpingJackCountsSteadyRepsAtEveryFrameRate" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="2.689"/>
+  <testcase name="jumpingJackCountsAtNormalTempo" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.078"/>
+  <testcase name="standingStillForAMinuteCountsNothing" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.528"/>
+  <testcase name="droppedFramesDoNotChangeTheCount" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.058"/>
+  <testcase name="squatCountsFastToSlowRepsAtEveryFrameRate" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.85"/>
+  <testcase name="feetCutOffByTheFrameEdgeCountsNothingAndSaysStepBack" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.004"/>
+  <testcase name="restingElevenSecondsAtTheBottomIsTooSlowNotARep" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.006"/>
+  <testcase name="bridgeCountsNormalToSlowRepsAtEveryFrameRate" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.576"/>
+  <testcase name="turningRoundMidSetKeepsCounting" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.016"/>
+  <testcase name="occasionalBackwardsTimestampsDoNotChangeTheCount" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.01"/>
+  <testcase name="lungeCountsFastToSlowRepsAtEveryFrameRate" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.428"/>
+  <testcase name="steppingPartlyOutOfFrameBrieflyKeepsTheRep" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.003"/>
+  <testcase name="facingTheOtherWayCountsTheSame" classname="app.klabs.kinetry.core.coach.RepCoachStressTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
