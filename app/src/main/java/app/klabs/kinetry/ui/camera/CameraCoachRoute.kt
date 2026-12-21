@@ -526,8 +526,11 @@ private fun CoachContent(
     // Each way out goes once (the view model remembers), on top of the route's resumed-only guard.
     val closeNow by rememberUpdatedState(onClose)
     val manualNow by rememberUpdatedState(onManual)
-    val close: () -> Unit = remember(vm) { { if (vm.leave()) closeNow() } }
-    val manual: () -> Unit = remember(vm) { { if (vm.leave()) manualNow() } }
+    // Check the screen is resumed before claiming the one-shot exit, so an early tap can't use it up.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val resumed: () -> Boolean = remember(lifecycle) { { lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) } }
+    val close: () -> Unit = remember(vm) { { if (resumed() && vm.leave()) closeNow() } }
+    val manual: () -> Unit = remember(vm) { { if (resumed() && vm.leave()) manualNow() } }
     val failed by vm.startFailed.collectAsStateWithLifecycle()
     val detectorFailed by vm.detectorFailed.collectAsStateWithLifecycle()
     // Two views of the feed: every frame for the skeleton (read only while drawing, so a new frame only
@@ -683,7 +686,7 @@ private fun CoachContent(
                     cueText,
                     onSave = {
                         if (origin == CoachOrigin.PLAYER) {
-                            vm.handBack()?.let { set -> if (vm.leave()) onPlayerSet(set) }
+                            if (resumed()) vm.handBack()?.let { set -> if (vm.leave()) onPlayerSet(set) }
                         } else {
                             scope.launch { if (vm.saveStandalone(exercise.name)) close() }
                         }
