@@ -35,6 +35,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -81,7 +82,7 @@ import app.klabs.kinetry.ui.glyph.rememberGlyph
 import app.klabs.kinetry.ui.dayLabel
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.stickyBarContentPadding
-import app.klabs.kinetry.ui.kit.stickyBarPadding
+import app.klabs.kinetry.ui.kit.stickyBarBottom
 import app.klabs.kinetry.ui.kit.AngleArc
 import app.klabs.kinetry.ui.kit.KtIconButton
 import app.klabs.kinetry.ui.kit.KtIcons
@@ -230,7 +231,7 @@ private fun PlanCard(repo: ContentRepository, p: Program, active: Boolean, onCli
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     p.disciplines.forEach { DisciplineTag(it) }
                 }
-                if (p.summary.isNotBlank()) Text(p.summary, style = Kt.type.bodyS, color = c.inkMuted, maxLines = if (big) 6 else 4, overflow = TextOverflow.Ellipsis)
+                if (p.summary.isNotBlank()) Text(p.summary, style = Kt.type.bodyS, color = c.inkMuted, maxLines = if (big) 6 else 5, overflow = TextOverflow.Ellipsis)
             }
         }
         if (big) {
@@ -333,7 +334,7 @@ fun PlanDetailScreen(
             }
         },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = stickyBarPadding()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = stickyBarBottom()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { PlanCollage(repo, program, Modifier.fillMaxWidth().height(132.dp), gap = 8.dp) }
             item {
                 Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -444,6 +445,8 @@ private fun WeekRow(
                 }
                 AnnotationText(note, color = if (current) c.ink else c.inkMuted)
             }
+            // A past week carries a check (its done state is a shape, not only the muted words).
+            if (past) Icon(Icons.Filled.Check, null, tint = c.ink, modifier = Modifier.size(20.dp))
             Icon(Icons.Filled.KeyboardArrowDown, null, tint = c.inkMuted, modifier = Modifier.rotate(turn))
         }
         AnimatedVisibility(
@@ -452,9 +455,11 @@ private fun WeekRow(
             exit = if (reduce) fadeOut(tween(120)) else shrinkVertically() + fadeOut(),
         ) {
             Column(Modifier.padding(bottom = 8.dp)) {
+                // Under the current week's plumb rule the rows start past it, so 01, 02… never touch it.
+                val start = if (current) 28.dp else 16.dp
                 sessions.forEachIndexed { i, s ->
-                    Hairline(Modifier.padding(start = 16.dp))
-                    SessionRow(i + 1, s) { onOpenSession(s.dayIndex) }
+                    Hairline(Modifier.padding(start = start))
+                    SessionRow(i + 1, s, start) { onOpenSession(s.dayIndex) }
                 }
             }
         }
@@ -462,7 +467,7 @@ private fun WeekRow(
 }
 
 @Composable
-private fun SessionRow(number: Int, info: SessionInfo, onClick: () -> Unit) {
+private fun SessionRow(number: Int, info: SessionInfo, start: androidx.compose.ui.unit.Dp = 16.dp, onClick: () -> Unit) {
     val c = Kt.colors
     val headline = sessionHeadline(info)
     Row(
@@ -471,7 +476,7 @@ private fun SessionRow(number: Int, info: SessionInfo, onClick: () -> Unit) {
             .heightIn(min = 64.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {}
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(start = start, end = 16.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -665,7 +670,7 @@ fun SessionScreen(
             }
         },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = stickyBarPadding()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = stickyBarBottom()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Column(Modifier.padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Headline(sessionHeadline(info))

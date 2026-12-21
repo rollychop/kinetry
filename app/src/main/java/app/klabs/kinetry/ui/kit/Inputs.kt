@@ -380,26 +380,22 @@ fun ToastSlip(
     onAction: () -> Unit = {},
 ) {
     val c = Kt.colors
-    Row(
-        modifier
-            .widthIn(max = 560.dp)
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(KtShape.control)
-            .background(c.ink)
-            .padding(start = 16.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            androidx.compose.material3.Icon(icon, null, tint = c.bg, modifier = Modifier.padding(end = 12.dp).size(20.dp))
+    val stacked = largeText() && action != null
+    val words: @Composable (Modifier) -> Unit = { m ->
+        Row(m, verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) {
+                androidx.compose.material3.Icon(icon, null, tint = c.bg, modifier = Modifier.padding(end = 12.dp).size(20.dp))
+            }
+            Text(
+                text, style = Kt.type.bodyS, color = c.bg,
+                modifier = Modifier.weight(1f).padding(vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
         }
-        Text(
-            text, style = Kt.type.bodyS, color = c.bg,
-            modifier = Modifier.weight(1f).padding(vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        )
+    }
+    val act: @Composable (Modifier) -> Unit = { m ->
         if (action != null) {
             Box(
-                Modifier
+                m
                     .heightIn(min = 48.dp)
                     .clip(KtShape.control)
                     .clickable(role = Role.Button, onClick = onAction)
@@ -408,6 +404,25 @@ fun ToastSlip(
             ) {
                 Text(action, style = Kt.type.label, color = c.bg)
             }
+        }
+    }
+    val slip = modifier
+        .widthIn(max = 560.dp)
+        .fillMaxWidth()
+        .heightIn(min = 56.dp)
+        .clip(KtShape.control)
+        .background(c.ink)
+        .padding(start = 16.dp, end = 4.dp)
+    if (stacked) {
+        // At large text the action gets its own line under the words, so the slip stays short (minor 21).
+        Column(slip) {
+            words(Modifier.fillMaxWidth().padding(end = 12.dp))
+            act(Modifier.align(Alignment.End))
+        }
+    } else {
+        Row(slip, verticalAlignment = Alignment.CenterVertically) {
+            words(Modifier.weight(1f))
+            act(Modifier)
         }
     }
 }

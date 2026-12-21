@@ -453,8 +453,11 @@ private fun E1rmCard(
         chart = {
             LineChart(
                 values, description, { v -> estimateNumber(Units.toKg(v.toDouble(), unit), unit) },
-                xFirst = points.firstOrNull()?.first?.let { dayMonth(it).uppercase(Locale.getDefault()) },
-                xLast = points.lastOrNull()?.first?.let { dayMonth(it).uppercase(Locale.getDefault()) },
+                // A date under each week's first point (UI re-check minor 11), where they fit.
+                xLabels = points.mapIndexed { i, (d, _) ->
+                    val week = d.with(java.time.DayOfWeek.MONDAY)
+                    if (i == 0 || points[i - 1].first.with(java.time.DayOfWeek.MONDAY) != week || i == points.lastIndex) dayMonth(d).uppercase(Locale.getDefault()) else null
+                },
             )
         },
         rows = {
@@ -572,7 +575,7 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
         }
         Spacer(Modifier.height(4.dp))
         Column(if (tall) Modifier else Modifier.clearAndSetSemantics { contentDescription = summary }) {
-            data.weeks.forEach { w ->
+            data.weeks.forEachIndexed { wi, w ->
                 // In the 4-week view a day cell is narrower than 48dp, so the whole week row is the target:
                 // it opens that week's sessions, and TalkBack reads the week as one line.
                 val names = DisciplineOrder.associateWith { disciplineLabel(it) }
@@ -592,7 +595,15 @@ private fun Calendar(data: ProgressData, range: ProgressRange, today: LocalDate,
                         .then(if (tall) Modifier.clearAndSetSemantics { contentDescription = weekSpoken; if (trained.isNotEmpty()) role = Role.Button } else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    AnnotationText(if (big) "${w.dayOfMonth}" else dayMonth(w).uppercase(locale), Modifier.width(if (big) 36.dp else 52.dp), maxLines = 1)
+                    // At large text the label column is narrow: the day alone, with the month above it on
+                    // the first row and wherever the month changes, so no row loses its month (minor 19).
+                    val newMonth = wi == 0 || data.weeks[wi - 1].month != w.month
+                    val label = when {
+                        !big -> dayMonth(w).uppercase(locale)
+                        newMonth -> w.month.getDisplayName(TextStyle.SHORT, locale).uppercase(locale) + "\n" + w.dayOfMonth
+                        else -> "${w.dayOfMonth}"
+                    }
+                    AnnotationText(label, Modifier.width(if (big) 36.dp else 52.dp), maxLines = if (big) 2 else 1)
                     for (i in 0L..6L) {
                         val d = w.plusDays(i)
                         val ds = data.days[d].orEmpty()

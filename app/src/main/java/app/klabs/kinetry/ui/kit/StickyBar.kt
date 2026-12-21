@@ -32,7 +32,7 @@ import app.klabs.kinetry.ui.theme.Kt
 
 /**
  * The height of the sticky bar laid over the bottom of the enclosing [KtScreen]'s content (its
- * navigation-bar inset included), or 0 when there is none. Read it through [stickyBarPadding].
+ * navigation-bar inset included), or 0 when there is none. Read it through [stickyBarBottom].
  */
 val LocalStickyBar = compositionLocalOf { 0.dp }
 
@@ -45,17 +45,17 @@ val StickyBarGap: Dp = 16.dp
  * Without a bar it is a plain 24dp end margin.
  */
 @Composable
-fun stickyBarPadding(): Dp {
+fun stickyBarBottom(): Dp {
     val bar = LocalStickyBar.current
     return if (bar > 0.dp) bar + StickyBarGap else 24.dp
 }
 
-/** [stickyBarPadding] as a modifier, for a `Column` with `verticalScroll`. Put it after the scroll. */
-fun Modifier.stickyBarPadding(): Modifier = composed { padding(bottom = stickyBarPadding()) }
+/** [stickyBarBottom] as a modifier, for a `Column` with `verticalScroll`. Put it after the scroll. */
+fun Modifier.stickyBarPadding(): Modifier = composed { padding(bottom = stickyBarBottom()) }
 
-/** [stickyBarPadding] as `contentPadding` for a `LazyColumn`, with optional [top]. */
+/** [stickyBarBottom] as `contentPadding` for a `LazyColumn`, with optional [top]. */
 @Composable
-fun stickyBarContentPadding(top: Dp = 0.dp): PaddingValues = PaddingValues(top = top, bottom = stickyBarPadding())
+fun stickyBarContentPadding(top: Dp = 0.dp): PaddingValues = PaddingValues(top = top, bottom = stickyBarBottom())
 
 /** Test tag of every sticky bar, so screenshot tests can check nothing ends under it. */
 const val STICKY_BAR_TAG = "kt-sticky-bar"

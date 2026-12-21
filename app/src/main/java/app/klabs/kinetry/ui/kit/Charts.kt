@@ -166,6 +166,24 @@ private fun DrawScope.barLabel(bar: Rect, bars: List<Rect>, label: BarLabel, acc
     drawText(label.value, topLeft = Offset(xOf(label.value), top + (label.caption?.size?.height ?: 0)))
 }
 
+/** Labels under points: the last always, the others from the end back where they don't touch the next one drawn. */
+private fun DrawScope.pointLabels(f: Frame, xs: List<Float>, labels: List<String?>, measurer: TextMeasurer, style: TextStyle) {
+    val gap = 6.dp.toPx()
+    var edge = Float.POSITIVE_INFINITY // left edge of the label drawn last (we walk from the end)
+    var edgeR = Float.NEGATIVE_INFINITY // its right edge (for RTL, where x falls as i rises)
+    for (i in labels.indices.reversed()) {
+        val t = labels[i] ?: continue
+        val m = measurer.measure(t, style)
+        val x = (xs[i] - m.size.width / 2f).coerceIn(0f, size.width - m.size.width)
+        val r = x + m.size.width
+        val clear = i == labels.lastIndex || r + gap <= edge || x >= edgeR + gap
+        if (!clear) continue
+        drawText(m, topLeft = Offset(x, f.bottom + 4.dp.toPx()))
+        edge = minOf(edge, x)
+        edgeR = maxOf(edgeR, r)
+    }
+}
+
 /**
  * One label under each bar slot, left out where it would touch its neighbour; the last slot's label
  * always shows. [centers] are in drawing order (already mirrored for RTL).
@@ -216,6 +234,11 @@ fun LineChart(
     xFirst: String? = null,
     xLast: String? = null,
     height: Dp = 168.dp,
+    /**
+     * A label per point (null for none), instead of [xFirst] / [xLast]: each is drawn where it doesn't
+     * touch the one before it, and the last always shows (a week mark under each week's first point).
+     */
+    xLabels: List<String?>? = null,
 ) {
     val c = Kt.colors
     val measurer = rememberTextMeasurer()
@@ -227,7 +250,8 @@ fun LineChart(
         val lo = values.min() * 0.97f
         val hi = values.max() * 1.02f
         val gs = guides(lo, hi, zeroBased = false)
-        val f = frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast)
+        val f = if (xLabels != null) frame(gs, valueLabel, measurer, style, c.hairline, c.outline, null, null, xRow = true)
+        else frame(gs, valueLabel, measurer, style, c.hairline, c.outline, xFirst, xLast)
         val rtl = layoutDirection == LayoutDirection.Rtl
         fun x(i: Int): Float {
             val t = if (values.size == 1) 1f else i / (values.size - 1f)
@@ -240,6 +264,7 @@ fun LineChart(
             drawPath(path, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         pts.dropLast(1).forEach { drawCircle(color, 2.5.dp.toPx(), it) }
+        if (xLabels != null) pointLabels(f, pts.map { it.x }, xLabels, measurer, style)
         lastPoint(pts.last(), valueLabel(values.last()), c.accent, measurer, strong, c.surface)
     }
 }
