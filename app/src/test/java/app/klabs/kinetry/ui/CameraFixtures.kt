@@ -94,10 +94,21 @@ object CameraFixtures {
     fun squatMidRep(): CoachFeed = run(squatEx, squatFrames(listOf(0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95), tailMs = 560)).feed.value
 
     /** Leaning too far: "Chest up" with the hip flagged. */
-    fun squatLean(): CoachFeed = run(
-        squatEx, squatFrames(listOf(0.95, 0.95, 0.95, 0.95), tailMs = 1400, pose = ::leaning),
-        until = { f -> f.state?.cue?.key == app.klabs.kinetry.core.coach.CueKey.CHEST_UP.key && (f.state?.keyAngle ?: 180.0) < 120.0 },
-    ).feed.value
+    fun squatLean(): CoachFeed {
+        // Two good reps, then leaning: "Chest up" on the third.
+        val stand = 1000L
+        val frames = side().run(0, stand + 5 * PERIOD, { t ->
+            val local = t - stand
+            if (local < 0) squat(0.0) else {
+                val d = 0.95 * cycle(local % PERIOD, PERIOD)
+                if (local < 2 * PERIOD) squat(d) else leaning(d)
+            }
+        })
+        return run(
+            squatEx, frames,
+            until = { f -> f.state?.cue?.key == app.klabs.kinetry.core.coach.CueKey.CHEST_UP.key && (f.state?.keyAngle ?: 180.0) < 120.0 },
+        ).feed.value
+    }
 
     /** Tracking lost (dim light): the dashed skeleton and PAUSED. */
     fun squatPaused(): CoachFeed {
@@ -113,7 +124,7 @@ object CameraFixtures {
     /** A forearm plank held about 24 s. */
     fun plank(): CoachFeed {
         val p0 = GlyphPose.sym(torso = 77.0, shoulder = 77.0, elbow = 90.0)
-        val gen = side(scale = 470.0)
+        val gen = side(scale = 380.0)
         return run(plankEx, gen.run(0, 25_000, { p0 }, GlyphPoint.L_ELBOW to GlyphPoint.L_ANKLE), raise = 0.3f).feed.value
     }
 
@@ -124,10 +135,10 @@ object CameraFixtures {
     }
 
     /** Tree pose on the right leg, about 12 s. */
-    fun tree(): CoachFeed = run(treeEx, front().run(0, 13_000, { archetypePoses("tree")[1] }), oneSided = true).feed.value
+    fun tree(): CoachFeed = run(treeEx, front().run(0, 13_000, { archetypePoses("tree")[1] }), oneSided = true, raise = 0.16f).feed.value
 
     /** Tree pose as the first side completes: "Switch sides". */
-    fun treeSwitch(): CoachFeed = run(treeEx, front().run(0, 31_200, { archetypePoses("tree")[1] }), oneSided = true).feed.value
+    fun treeSwitch(): CoachFeed = run(treeEx, front().run(0, 31_200, { archetypePoses("tree")[1] }), oneSided = true, raise = 0.16f).feed.value
 
     /** The end summary of eight squats, two of them shallow. */
     fun squatSummary(): SessionSummary {

@@ -317,14 +317,14 @@
     <string name="first_run_days">जिन दिनों आप अभ्यास कर सकते हैं</string>
     <string name="first_run_days_note">प्लान शुरू करते समय काम आएगा। छोटे सेशन भी गिने जाते हैं।</string>
     <string name="first_run_camera_title">कैमरा कोच से मिलिए</string>
-    <string name="first_run_camera_body">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2 मीटर दूर, बगल से रखें। यह रेप्स गिनता है और एक बार में एक सीधी सलाह दिखाता है।</string>
+    <string name="first_run_camera_body">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर, बगल से रखें। यह रेप्स गिनता है और एक बार में एक सीधी सलाह दिखाता है।</string>
     <string name="first_run_camera_permission">Kinetry कैमरे की अनुमति तभी माँगेगा जब आप पहली बार कोच खोलेंगे, अभी नहीं।</string>
     <string name="setup_distance">≈ 2 मी</string>
     <string name="setup_hip_height">कूल्हे की ऊँचाई</string>
 
     <string name="a11y_glyph">%1$s दिखाती रेखा-आकृति, %2$s %3$d डिग्री पर</string>
     <string name="a11y_welcome_glyph">स्क्वाट से आगे झुकने और फिर लंज में जाती रेखा-आकृति</string>
-    <string name="a11y_setup_diagram">चित्र: कूल्हे की ऊँचाई पर स्टैंड पर रखा फ़ोन, बगल से खड़े व्यक्ति से लगभग 2 मीटर दूर</string>
+    <string name="a11y_setup_diagram">चित्र: कूल्हे की ऊँचाई पर स्टैंड पर रखा फ़ोन, बगल से खड़े व्यक्ति से लगभग 2&#160;मीटर दूर</string>
     <string name="a11y_today">आज</string>
     <string name="a11y_day_planned">%s सेशन तय है</string>
     <string name="a11y_day_was_planned">%s सेशन तय था</string>
@@ -357,7 +357,7 @@
 
     <string name="camera_setup_title">कैमरा कोच तैयार करें</string>
     <string name="camera_setup_steps_header">शुरू करने से पहले</string>
-    <string name="camera_setup_step1">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2 मीटर दूर टिकाएँ।</string>
+    <string name="camera_setup_step1">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर टिकाएँ।</string>
     <string name="camera_setup_step2">बगल से खड़े हों ताकि सिर से पैर तक पूरा शरीर दिखे।</string>
     <string name="camera_setup_step3">रोशनी सामने से हो, पीछे से नहीं।</string>
     <string name="camera_setup_privacy">तस्वीरें इसी फ़ोन पर पढ़ी जाती हैं, न सहेजी जाती हैं न भेजी जाती हैं। Kinetry को इंटरनेट की अनुमति नहीं है।</string>
@@ -758,9 +758,9 @@
     </plurals>
     <string name="search_short">खोजें</string>
     <!-- कैमरा कोच (M3) -->
-    <string name="coach_setup_side">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2 मीटर दूर रखें और बगल से खड़े हों</string>
-    <string name="coach_setup_front">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2 मीटर दूर रखें और उसकी ओर मुँह करें</string>
-    <string name="coach_setup_floor">फ़ोन को नीचे, फ़र्श के पास, लगभग 2 मीटर दूर रखें और बगल से रहें</string>
+    <string name="coach_setup_side">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर रखें और बगल से खड़े हों</string>
+    <string name="coach_setup_front">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर रखें और उसकी ओर मुँह करें</string>
+    <string name="coach_setup_floor">फ़ोन को नीचे, फ़र्श के पास, लगभग 2&#160;मीटर दूर रखें और बगल से रहें</string>
     <string name="coach_hold_still">स्थिर रहें, शुरू हो रहा है…</string>
     <string name="coach_meter_in_frame">फ़्रेम में</string>
     <string name="coach_meter_parts">%d/5 दिख रहे</string>

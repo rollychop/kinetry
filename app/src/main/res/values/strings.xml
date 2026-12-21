@@ -323,7 +323,7 @@
     <string name="first_run_days">Days you can train</string>
     <string name="first_run_days_note">Used when you start a plan. Short sessions count too.</string>
     <string name="first_run_camera_title">Meet the camera coach</string>
-    <string name="first_run_camera_body">Prop your phone at hip height, about 2 m away, side-on. It counts reps and shows one plain cue at a time.</string>
+    <string name="first_run_camera_body">Prop your phone at hip height, about 2&#160;m away, side-on. It counts reps and shows one plain cue at a time.</string>
     <string name="first_run_camera_permission">Kinetry asks for the camera only when you first open the coach, not now.</string>
     <string name="setup_distance">≈ 2 m</string>
     <string name="setup_hip_height">Hip height</string>
@@ -368,7 +368,7 @@
     <!-- Camera setup explainer -->
     <string name="camera_setup_title">Set up the camera coach</string>
     <string name="camera_setup_steps_header">Before you start</string>
-    <string name="camera_setup_step1">Prop the phone at hip height, about 2 m away.</string>
+    <string name="camera_setup_step1">Prop the phone at hip height, about 2&#160;m away.</string>
     <string name="camera_setup_step2">Stand side-on so your whole body fits, head to feet.</string>
     <string name="camera_setup_step3">Use good light in front of you, not behind.</string>
     <string name="camera_setup_privacy">Frames are read on this phone, never stored or sent. Kinetry has no internet permission.</string>
@@ -773,9 +773,9 @@
     </plurals>
     <string name="search_short">Search</string>
     <!-- Camera coach (M3) -->
-    <string name="coach_setup_side">Prop your phone at hip height, about 2 m away, side-on</string>
-    <string name="coach_setup_front">Prop your phone at hip height, about 2 m away, facing you</string>
-    <string name="coach_setup_floor">Set your phone low, near the floor, about 2 m away, side-on</string>
+    <string name="coach_setup_side">Prop your phone at hip height, about 2&#160;m away, side-on</string>
+    <string name="coach_setup_front">Prop your phone at hip height, about 2&#160;m away, facing you</string>
+    <string name="coach_setup_floor">Set your phone low, near the floor, about 2&#160;m away, side-on</string>
     <string name="coach_hold_still">Hold still, starting…</string>
     <string name="coach_meter_in_frame">In frame</string>
     <string name="coach_meter_parts">%d/5 in view</string>

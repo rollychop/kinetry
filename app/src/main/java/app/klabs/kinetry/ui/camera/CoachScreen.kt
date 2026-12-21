@@ -211,7 +211,7 @@ fun CoachScreen(
                         RepCount(state.reps, ui.repTarget, paused, ui.noRep, landscape, Modifier.align(Alignment.TopCenter))
                     }
                 } else {
-                    Chip(stringResource(R.string.camera_stays_on_phone), Modifier.align(Alignment.TopCenter).padding(top = 6.dp))
+                    Chip(stringResource(R.string.camera_stays_on_phone), Modifier.align(Alignment.TopStart).padding(top = 6.dp, end = 88.dp))
                 }
                 FramingMeter(feed.segments, feed.framing, Modifier.align(Alignment.TopEnd))
             }
@@ -488,7 +488,7 @@ private fun SideDots(working: Side, switching: Boolean) {
         val r = 4.dp.toPx()
         val ys = size.height / 2
         listOf(Side.LEFT to r, Side.RIGHT to size.width - r).forEach { (s, x) ->
-            val filled = (s == working) != switching
+            val filled = s == working
             if (filled) drawCircle(Color.White, r, Offset(x, ys)) else drawCircle(Color.White, r - 0.75.dp.toPx(), Offset(x, ys), style = Stroke(1.5.dp.toPx()))
         }
     }
@@ -661,7 +661,7 @@ private fun PerfTag(feed: CoachFeed, gpu: Boolean, modifier: Modifier) {
 fun FakePreview(modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize().clearAndSetSemantics { }) {
         drawRect(Color(0xFF3A3936))
-        val floor = size.height * 0.80f
+        val floor = size.height * 0.72f
         drawRect(Color(0xFF2B2A27), topLeft = Offset(0f, floor), size = androidx.compose.ui.geometry.Size(size.width, size.height - floor))
         drawLine(Color(0xFF4A4945), Offset(0f, floor), Offset(size.width, floor), strokeWidth = 2.dp.toPx())
     }
