@@ -114,6 +114,7 @@ Ship each family's `OFL.txt` in `assets/licenses/` and list all three on Setting
 | `bodyS` | Instrument Sans | 14 (20) | 400 | Secondary text (never smaller for sentences) |
 | `label` | Instrument Sans | 15 (20) | 600 | Buttons, chips, tabs. Sentence case, never ALL CAPS |
 | `cue` | Instrument Sans | 24 (30) | 650 | The single live camera cue |
+| `cueXL` (camera only) | Instrument Sans, wdth 85 | 44 (1.1×), auto-size 30–44, 2 lines max | 700 | The live camera cue and the setup framing line. Read from 2 m: a 20/20 eye resolves about 2.9 mm, and comfortable reading needs 2–3× that; 44sp gives a cap height of about 5 mm on a 420 ppi phone (24sp gave 2.7 mm). Live cues are 2–4-word imperatives (English ≤ 4 words / 24 characters, Hindi ≤ 5 words / 30), checked by `LiveCueLengthTest`. |
 | `annotation` | JetBrains Mono | 12 (16) | 500, UPPERCASE, +0.06em | `KNEE 92°`, `SET 2/4`, section headers, chart ticks. Minimum size anywhere in the app is 12sp |
 
 Use sp everywhere (never dp for text). Numerals use `TextAutoSize` (Compose `BasicText(autoSize = ...)`) so that at 1.6× font scale they shrink to fit instead of clipping.

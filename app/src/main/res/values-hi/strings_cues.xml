@@ -2,22 +2,22 @@
 <!-- कैमरा कोच के संकेत (हिंदी). Keys match values/strings_cues.xml. -->
 <resources>
     <string name="cue_looks_good">बढ़िया, ऐसे ही</string>
-    <string name="cue_keep_in_view">पूरा शरीर कैमरे में रखें</string>
-    <string name="cue_get_ready">शुरुआती पोज़िशन में आएँ</string>
-    <string name="cue_hips_sag">कूल्हे ऊपर उठाकर सीध में लाएँ</string>
+    <string name="cue_keep_in_view">पूरा शरीर फ़्रेम में</string>
+    <string name="cue_get_ready">शुरुआती पोज़िशन लें</string>
+    <string name="cue_hips_sag">कूल्हे ऊपर, सीध में</string>
     <string name="cue_dont_arch">कमर को पीछे न मोड़ें</string>
     <string name="cue_go_lower">थोड़ा और नीचे जाएँ</string>
     <string name="cue_stand_tall">पूरा सीधा खड़े हों</string>
-    <string name="cue_chest_lower">सीना फ़र्श के और पास लाएँ</string>
+    <string name="cue_chest_lower">सीना फ़र्श के पास</string>
     <string name="cue_straighten_arms">बाँहें सीधी करें</string>
     <string name="cue_back_knee_lower">पीछे का घुटना नीचे लाएँ</string>
     <string name="cue_hips_higher">कूल्हे और ऊपर उठाएँ</string>
-    <string name="cue_hands_overhead">हाथ पूरे ऊपर तक ले जाएँ</string>
+    <string name="cue_hands_overhead">हाथ पूरे ऊपर</string>
     <string name="cue_feet_wider">पैर और चौड़े खोलें</string>
     <string name="cue_slow_down">थोड़ा धीरे करें</string>
     <string name="cue_chest_up">सीना ऊपर</string>
     <string name="cue_heels_down">एड़ियाँ नीचे रखें</string>
-    <string name="cue_hips_high">कूल्हे नीचे करके सीध में लाएँ</string>
+    <string name="cue_hips_high">कूल्हे नीचे, सीध में</string>
     <string name="cue_stack_shoulders">कंधे कोहनियों के ठीक ऊपर</string>
     <string name="cue_forearms_down">कोहनियों के बल आ जाएँ</string>
     <string name="cue_stay_tall">सीधे रहें</string>
@@ -28,6 +28,6 @@
     <string name="framing_no_person">कैमरे के सामने आएँ</string>
     <string name="framing_step_back">थोड़ा पीछे हटें</string>
     <string name="framing_more_light">और रोशनी चाहिए</string>
-    <string name="framing_turn_side">कैमरे की ओर बगल करके खड़े हों</string>
+    <string name="framing_turn_side">बगल से खड़े हों</string>
     <string name="framing_face_camera">कैमरे की ओर मुँह करें</string>
 </resources>

@@ -96,7 +96,8 @@ class HindiContentTest {
             .jsonObject.getValue("poseCues").jsonObject.mapValues { it.value.jsonPrimitive.content }
         val shown = english.cameraExercises().flatMap { e ->
             val c = e.camera!!
-            c.targets.flatMap { listOf(it.cueIfLow, it.cueIfHigh) }
+            // The full sentences (exercise page, summary) and the short live forms (camera screen, voice).
+            c.targets.flatMap { listOfNotNull(it.cueIfLow, it.cueIfHigh, it.cueShortIfLow, it.cueShortIfHigh) }
                 .flatMap { if (c.view == CameraView.FRONT) listOf(it, PoseHoldCoach.swapSides(it)) else listOf(it) }
         }.toSet()
         assertEquals(shown, cues.keys, "every text a yoga hold can show (mirrored too) has exactly one entry")

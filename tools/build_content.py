@@ -328,6 +328,80 @@ class BuildError(Exception):
     pass
 
 
+# Live (camera screen and voice) forms of the yoga target cues: 2-4 word imperatives (design B8).
+# The full sentence stays for the exercise page and the summary. Hindi for both is in content/hi/cues.json.
+CUE_SHORT = {
+    'Straighten your left leg.': 'Straighten left leg',
+    'Soften your left knee slightly.': 'Soften left knee',
+    'Straighten your right leg.': 'Straighten right leg',
+    'Soften your right knee slightly.': 'Soften right knee',
+    'Stand tall; bring your hips under you.': 'Hips under you',
+    'Stand upright.': 'Stand upright',
+    'Lift your chest and stand upright.': 'Lift your chest',
+    'Straighten your standing leg.': 'Straighten standing leg',
+    'Soften your standing knee slightly.': 'Soften standing knee',
+    'Lower your foot a little on the leg.': 'Foot a bit lower',
+    'Bend your lifted knee more and bring the foot higher.': 'Lifted foot higher',
+    'Let the lifted knee drop a bit lower.': 'Drop lifted knee',
+    'Open the lifted knee out to the side.': 'Open knee out',
+    'Bring your upper body back to center.': 'Back to center',
+    'Ease up; your front knee is bending too far.': 'Ease the front knee',
+    'Bend your front knee more.': 'Bend front knee more',
+    'Straighten your back leg.': 'Straighten back leg',
+    'Soften your back knee slightly.': 'Soften back knee',
+    'Raise your left arm to shoulder height.': 'Left arm higher',
+    'Lower your left arm to shoulder height.': 'Left arm lower',
+    'Raise your right arm to shoulder height.': 'Right arm higher',
+    'Lower your right arm to shoulder height.': 'Right arm lower',
+    'Straighten your left arm.': 'Straighten left arm',
+    'Straighten your right arm.': 'Straighten right arm',
+    'Keep your upper body upright.': 'Stay upright',
+    'Center your upper body between your legs.': 'Center your body',
+    'Rise up a little; knees are too bent.': 'Rise up a little',
+    'Bend your knees more.': 'Bend knees more',
+    'Lift your chest a little.': 'Chest up a little',
+    'Send your hips further back.': 'Hips further back',
+    'Lean forward a little from the hips.': 'Lean forward slightly',
+    'Lift your chest more upright.': 'Chest more upright',
+    'Reach your arms higher.': 'Arms higher',
+    'Bring your arms beside your ears.': 'Arms by your ears',
+    'Straighten your arms.': 'Straighten your arms',
+    'Straighten your legs a little more.': 'Straighten legs more',
+    'Soften your knees a little.': 'Soften your knees',
+    'Walk your feet back a little.': 'Feet back a little',
+    'Lift your hips higher.': 'Hips higher',
+    'Push the floor away and reach your chest toward your legs.': 'Chest toward legs',
+    'Ease off; let your shoulders relax.': 'Relax your shoulders',
+    'Keep a tiny bend in the elbows.': 'Soften your elbows',
+    'Lift your chest a little higher.': 'Chest a bit higher',
+    'Bend your elbows more and lower slightly.': 'Lower slightly',
+    'Lift your chest a bit more.': 'Lift chest more',
+    'Lower a little; ease the lower back.': 'Ease the lower back',
+    'Stretch your legs straight along the mat.': 'Legs long on mat',
+    'Bring your hands a little further forward.': 'Hands further forward',
+    'Draw your elbows back by your ribs.': 'Elbows by your ribs',
+    'Straighten your front leg.': 'Straighten front leg',
+    'Soften your front knee slightly.': 'Soften front knee',
+    'Tilt your upper body further over the front leg.': 'Lean over front leg',
+    'Rise up a little and lengthen your side.': 'Lengthen your side',
+    'Reach your top arm further up.': 'Top arm higher',
+    'Line your top arm up with your shoulders.': 'Top arm in line',
+    'Reach your lower arm toward your leg.': 'Lower arm to leg',
+    'Line your lower arm up with your shoulders.': 'Lower arm in line',
+    'Straighten your top arm.': 'Straighten top arm',
+    'Rise up a little.': 'Rise up a little',
+    'Sink your hips lower.': 'Sink hips lower',
+    'Open your left elbow a little.': 'Open left elbow',
+    'Bend your left elbow to a right angle.': 'Left elbow to 90°',
+    'Open your right elbow a little.': 'Open right elbow',
+    'Bend your right elbow to a right angle.': 'Right elbow to 90°',
+    'Lift your chest upright.': 'Lift chest upright',
+}
+
+SHORT_MAX_WORDS = 4
+SHORT_MAX_CHARS = 24
+
+
 def fail(msg):
     raise BuildError(msg)
 
@@ -373,6 +447,17 @@ def glyph_for(eid):
     return {"archetype": archetype, "overrides": overrides}
 
 
+def short_cue(text):
+    """The live form of a yoga cue (CUE_SHORT), checked: at most 4 words and 24 characters, no punctuation."""
+    long = clean_text(text)
+    short = CUE_SHORT.get(long)
+    if short is None:
+        fail(f"no short (live) form for cue {long!r}: add it to CUE_SHORT")
+    if len(short.split()) > SHORT_MAX_WORDS or len(short) > SHORT_MAX_CHARS or re.search(r"[.,;:!?]", short):
+        fail(f"short cue {short!r} must be at most {SHORT_MAX_WORDS} words, {SHORT_MAX_CHARS} characters, no punctuation")
+    return short
+
+
 def camera_for(eid, targets):
     if eid in CAMERA:
         spec = dict(CAMERA[eid])
@@ -390,6 +475,8 @@ def camera_for(eid, targets):
             "tolerance": j["tolerance"],
             "cueIfLow": clean_text(j["cueIfLow"]),
             "cueIfHigh": clean_text(j["cueIfHigh"]),
+            "cueShortIfLow": short_cue(j["cueIfLow"]),
+            "cueShortIfHigh": short_cue(j["cueIfHigh"]),
         })
     return {"id": eid, "kind": "hold", "view": t["view"], "variant": None, "targets": joints}
 

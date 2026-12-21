@@ -95,7 +95,8 @@ fun PlayerRoute(
     // A set the camera coach handed back: log it once, then clear it.
     LaunchedEffect(cameraSet, state != null) {
         if (cameraSet == null || state == null) return@LaunchedEffect
-        CameraSetCodec.decode(cameraSet)?.let(vm::logCameraSet)
+        // Logged only to the move it was filmed for (the player may have moved on meanwhile).
+        CameraSetCodec.decodeFor(cameraSet, state?.current?.exerciseId)?.let(vm::logCameraSet)
         onCameraSetUsed()
     }
 

@@ -15,8 +15,8 @@ import androidx.compose.ui.geometry.Offset
  *   Landmarks themselves always come from the unmirrored image, so anatomical left stays left.
  */
 class ViewMapper(
-    imageWidth: Int,
-    imageHeight: Int,
+    private val imageWidth: Int,
+    private val imageHeight: Int,
     private val rotationDegrees: Int,
     val viewWidth: Float,
     val viewHeight: Float,
@@ -61,6 +61,10 @@ class ViewMapper(
         val x = if (mirror) 1f - ux else ux
         return Offset(left + x * drawnW, top + uy * drawnH)
     }
+
+    /** True when this mapper was made for these sizes, unrotated (so it can be reused from frame to frame). */
+    fun matches(w: Int, h: Int, vw: Float, vh: Float, mirror: Boolean): Boolean =
+        rotationDegrees == 0 && w == imageWidth && h == imageHeight && vw == viewWidth && vh == viewHeight && mirror == this.mirror
 
     /** True when [o] is inside the view (a landmark in a cropped-away strip is not). */
     fun inView(o: Offset): Boolean = o.x in 0f..viewWidth && o.y in 0f..viewHeight

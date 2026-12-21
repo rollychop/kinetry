@@ -98,7 +98,6 @@ class CoachNoiseSeedsTest {
         repCase("jumping_jack", GlyphView.FRONT, 8, 900) { t -> if (t < 0) a else lerp(a, b, cycle(t, 900)) }
     }
 
-    @org.junit.Ignore("BUG (tuning): on a low-end phone (15 fps) that also loses 10% of frames, at 1% noise the lunge flags 2 of 6 good reps as DEPTH no-reps on one seed in 8 (jumping jack and bridge stay within 1 per 10); re-check thresholds with real-phone check #4")
     @Test fun lowEndPhoneLosingFramesStaysWithinOnePerTen() {
         filming = lowEnd
         squat(); pushUp(); gluteBridge(); jumpingJack(); lunge()

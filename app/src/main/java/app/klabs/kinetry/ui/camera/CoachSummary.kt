@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +43,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -62,6 +62,7 @@ import app.klabs.kinetry.core.geom.Side
 import app.klabs.kinetry.core.log.CameraLog
 import app.klabs.kinetry.ui.CueText
 import app.klabs.kinetry.ui.kit.AnnotationText
+import app.klabs.kinetry.ui.kit.Hairline
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
@@ -69,6 +70,9 @@ import app.klabs.kinetry.ui.kit.largeText
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtShape
 import kotlin.math.roundToInt
+
+/** What the summary says about the weight a loaded move (goblet squat) is saved with on its own. */
+enum class WeightNote { LAST, NONE }
 
 /** The end summary's inputs. [fromPlayer]: Save adds the set to the workout in progress. */
 data class SummaryUi(
@@ -79,6 +83,7 @@ data class SummaryUi(
     val saving: Boolean = false,
     val saveFailed: Boolean = false,
     val confirmDiscard: Boolean = false,
+    val weightNote: WeightNote? = null,
 ) {
     val isHold: Boolean get() = spec.kind == CameraKind.HOLD
     val hasWork: Boolean get() = CameraLog.hasWork(CameraLog.fromSummary(summary, isHold))
@@ -136,9 +141,14 @@ fun CoachSummarySheet(
                 Spacer(Modifier.height(24.dp))
                 AnnotationText(stringResource(R.string.coach_chart_header))
                 Spacer(Modifier.height(10.dp))
-                RepChart(sum, target)
-                Spacer(Modifier.height(8.dp))
-                Legend()
+                // Large text: a table, so no number is lost (B9.3); otherwise bars against the target line.
+                if (largeText()) {
+                    RepTable(sum, target)
+                } else {
+                    RepChart(sum, target)
+                    Spacer(Modifier.height(8.dp))
+                    Legend()
+                }
             }
             Spacer(Modifier.height(24.dp))
             AnnotationText(stringResource(R.string.coach_top_cue))
@@ -159,7 +169,7 @@ fun CoachSummarySheet(
                         val d = size.width / 2
                         drawPath(Path().apply { moveTo(d, 0f); lineTo(2 * d, d); lineTo(d, 2 * d); lineTo(0f, d); close() }, c.ink)
                     }
-                    Text(cueWords(top, cueText), style = Kt.type.titleS, color = c.ink)
+                    Text(cueText.long(top), style = Kt.type.titleS, color = c.ink)
                 } else {
                     Text(stringResource(R.string.coach_no_cue), style = Kt.type.bodyS, color = c.inkMuted)
                 }
@@ -221,9 +231,28 @@ private fun insight(s: SummaryUi): String {
     }
 }
 
+/** The short upright word for why an attempt didn't count (`SHALLOW` for depth and range). */
+@Composable
+private fun reasonWords(): Map<NoRepReason, String> {
+    val shallow = stringResource(R.string.coach_shallow).uppercase()
+    return NoRepReason.entries.associateWith { r ->
+        if (r == NoRepReason.DEPTH || r == NoRepReason.RANGE) shallow else stringResource(noRepReason(r)).uppercase()
+    }
+}
+
+/** `TARGET ≤100°` for a bend (lower is deeper), `TARGET ≥165°` for a lift. */
+@Composable
+private fun targetWords(target: RepTarget): String = stringResource(
+    if (target.target < target.top) R.string.coach_chart_target_le else R.string.coach_chart_target_ge,
+    target.target.roundToInt(),
+).uppercase()
+
 /**
- * Per-attempt bars of how far the key angle got toward the target depth, with the target as a dashed
- * line. Counted reps are solid; flagged ones are hatched and labelled (`SHALLOW`, `FAST`…).
+ * Per-attempt bars of how far each rep went toward the target (bar height is depth reached, so a deeper
+ * rep is a taller bar), with the target as a dashed line keyed `TARGET ≤100°` and a `DEEPER ↑` axis tag.
+ * Rep numbers sit under the bars and each bar's angle above it, where it fits. Counted reps are solid;
+ * flagged ones are hatched and carry an upright `SHALLOW` (or a footnote letter when the word doesn't
+ * fit the bar, explained under the chart). No label is ever turned on its side.
  */
 @Composable
 private fun RepChart(sum: SessionSummary, target: RepTarget) {
@@ -232,71 +261,122 @@ private fun RepChart(sum: SessionSummary, target: RepTarget) {
     val small = Kt.type.annotation.copy(color = c.inkMuted)
     val label = Kt.type.annotation.copy(color = c.ink)
     val traces = sum.traces.takeLast(MAX_BARS)
-    val shallow = stringResource(R.string.coach_shallow).uppercase()
-    val reasons = NoRepReason.entries.associateWith { r ->
-        if (r == NoRepReason.DEPTH || r == NoRepReason.RANGE) shallow else stringResource(noRepReason(r)).uppercase()
-    }
-    val targetText = stringResource(R.string.coach_chart_target, target.target.roundToInt()).uppercase()
+    val reasons = reasonWords()
+    val targetText = targetWords(target)
+    val axisText = stringResource(if (target.target < target.top) R.string.coach_chart_deeper else R.string.coach_chart_higher).uppercase()
     val counted = traces.count { it.counted }
     val a11y = stringResource(R.string.coach_chart_a11y, traces.size, counted)
-    val big = largeText()
-    val height = if (big) 240.dp else 200.dp
-    Canvas(Modifier.fillMaxWidth().height(height).clearAndSetSemantics { contentDescription = a11y }) {
-        val labelH = measurer.measure("0°", small).size.height.toFloat()
-        val bottom = size.height - labelH - 6.dp.toPx()
-        val tl = measurer.measure(targetText, small)
-        // A band at the top keys the dashed target line: never hidden behind a bar.
-        val topPad = tl.size.height + 14.dp.toPx()
-        val values = traces.map { target.progress(it).coerceIn(0.06, 1.6) }
-        val maxV = maxOf(1.2, values.maxOrNull() ?: 1.0)
-        fun y(v: Double) = (bottom - (bottom - topPad) * (v / maxV)).toFloat()
-        val n = traces.size
-        val slot = size.width / n
-        val barW = (slot * 0.62f).coerceIn(6.dp.toPx(), 28.dp.toPx())
-        // Baseline and the target line with its label.
-        drawLine(c.hairline, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
-        val ty = y(1.0)
-        drawLine(c.ink.copy(alpha = 0.7f), Offset(0f, ty), Offset(size.width, ty), strokeWidth = 1.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
-        val keyY = tl.size.height / 2f
-        val keyX = size.width - tl.size.width - 28.dp.toPx()
-        drawLine(c.ink.copy(alpha = 0.7f), Offset(keyX, keyY), Offset(keyX + 20.dp.toPx(), keyY), strokeWidth = 1.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
-        drawText(tl, topLeft = Offset(size.width - tl.size.width.toFloat(), 0f))
-        val showAngles = slot >= measurer.measure("188°", small).size.width + 4.dp.toPx()
-        traces.forEachIndexed { i, t ->
-            val cx = slot * i + slot / 2
-            val top = y(values[i])
-            val left = cx - barW / 2
-            val r = CornerRadius(3.dp.toPx(), 3.dp.toPx())
-            if (t.counted) {
-                drawRoundRect(c.ink, Offset(left, top), Size(barW, bottom - top), r)
-            } else {
-                drawRoundRect(c.ink, Offset(left, top), Size(barW, bottom - top), r, style = Stroke(1.5.dp.toPx()))
-                clipRect(left, top, left + barW, bottom) {
-                    val step = 5.dp.toPx()
-                    var x = left - (bottom - top)
-                    while (x < left + barW) {
-                        drawLine(c.ink.copy(alpha = 0.7f), Offset(x, bottom), Offset(x + (bottom - top), top), strokeWidth = 1.dp.toPx())
-                        x += step
+    val first = sum.traces.size - traces.size
+    // Upright reason words above the flagged bars when every one fits its bar's slot; else footnote letters.
+    val widest = traces.filter { !it.counted }.maxOfOrNull { measurer.measure(reasons[it.reason ?: NoRepReason.DEPTH].orEmpty(), label).size.width } ?: 0
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val letters = traces.isNotEmpty() && widest > constraints.maxWidth / traces.size
+    Column {
+        Canvas(Modifier.fillMaxWidth().height(220.dp).clearAndSetSemantics { contentDescription = a11y }) {
+            val numH = measurer.measure("0", small).size.height.toFloat()
+            val bottom = size.height - numH - 6.dp.toPx()
+            val tl = measurer.measure(targetText, small)
+            val axis = measurer.measure(axisText, small)
+            // A band at the top for the axis tag and the target key: never hidden behind a bar.
+            val topPad = maxOf(tl.size.height, axis.size.height) + 30.dp.toPx()
+            val values = traces.map { target.progress(it).coerceIn(0.06, 1.6) }
+            val maxV = maxOf(1.2, values.maxOrNull() ?: 1.0)
+            fun y(v: Double) = (bottom - (bottom - topPad) * (v / maxV)).toFloat()
+            val n = traces.size
+            val slot = size.width / n
+            val barW = (slot * 0.62f).coerceIn(6.dp.toPx(), 28.dp.toPx())
+            drawText(axis, topLeft = Offset(0f, 0f))
+            // Baseline and the target line with its key.
+            drawLine(c.hairline, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
+            val ty = y(1.0)
+            val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+            drawLine(c.ink.copy(alpha = 0.7f), Offset(0f, ty), Offset(size.width, ty), strokeWidth = 1.dp.toPx(), pathEffect = dash)
+            val keyY = tl.size.height / 2f
+            val keyX = size.width - tl.size.width - 28.dp.toPx()
+            drawLine(c.ink.copy(alpha = 0.7f), Offset(keyX, keyY), Offset(keyX + 20.dp.toPx(), keyY), strokeWidth = 1.dp.toPx(), pathEffect = dash)
+            drawText(tl, topLeft = Offset(size.width - tl.size.width.toFloat(), 0f))
+            val angleFits = slot >= measurer.measure("188°", small).size.width + 4.dp.toPx()
+            var footnote = 0
+            traces.forEachIndexed { i, t ->
+                val cx = slot * i + slot / 2
+                val top = y(values[i])
+                val left = cx - barW / 2
+                val r = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+                if (t.counted) {
+                    drawRoundRect(c.ink, Offset(left, top), Size(barW, bottom - top), r)
+                } else {
+                    drawRoundRect(c.ink, Offset(left, top), Size(barW, bottom - top), r, style = Stroke(1.5.dp.toPx()))
+                    clipRect(left, top, left + barW, bottom) {
+                        val step = 5.dp.toPx()
+                        var x = left - (bottom - top)
+                        while (x < left + barW) {
+                            drawLine(c.ink.copy(alpha = 0.7f), Offset(x, bottom), Offset(x + (bottom - top), top), strokeWidth = 1.dp.toPx())
+                            x += step
+                        }
                     }
                 }
-                val why = reasons[t.reason ?: NoRepReason.DEPTH] ?: shallow
-                val text = measurer.measure(why, label)
-                // Upright text above the bar when it fits the slot, else turned on its side.
-                if (text.size.width <= slot) {
-                    drawText(text, topLeft = Offset(cx - text.size.width / 2f, (top - text.size.height - 4.dp.toPx()).coerceAtLeast(0f)))
-                } else {
-                    val px = cx
-                    val py = (top - 4.dp.toPx() - text.size.width / 2f).coerceAtLeast(text.size.width / 2f)
-                    rotate(-90f, Offset(px, py)) {
-                        drawText(text, topLeft = Offset(px - text.size.width / 2f, py - text.size.height / 2f))
-                    }
+                // Above the bar: the reason for a flagged one (upright, or its footnote letter), else the angle.
+                val above = when {
+                    !t.counted -> if (letters) footnoteLetter(footnote++) else reasons[t.reason ?: NoRepReason.DEPTH].orEmpty()
+                    angleFits -> "${target.reached(t).roundToInt()}°"
+                    else -> null
+                }
+                if (above != null) {
+                    val a = measurer.measure(above, if (t.counted) small else label)
+                    drawText(a, topLeft = Offset(cx - a.size.width / 2f, (top - a.size.height - 4.dp.toPx()).coerceAtLeast(topPad - a.size.height)))
+                }
+                // Under the bar: the rep's number.
+                val num = measurer.measure("${first + i + 1}", small)
+                if (num.size.width <= slot || (first + i + 1) % 5 == 0) {
+                    drawText(num, topLeft = Offset(cx - num.size.width / 2f, bottom + 4.dp.toPx()))
                 }
             }
-            if (showAngles) {
-                val a = measurer.measure("${target.reached(t).roundToInt()}°", small)
-                drawText(a, topLeft = Offset(cx - a.size.width / 2f, bottom + 4.dp.toPx()))
+        }
+        // The footnote letters, when a reason didn't fit its bar.
+        if (letters) {
+            val notes = traces.filter { !it.counted }.mapIndexed { k, t -> "${footnoteLetter(k)} ${reasons[t.reason ?: NoRepReason.DEPTH]}" }
+            if (notes.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                AnnotationText(notes.joinToString(ANNOTATION_SEP))
+            }
+        }
+    }
+    }
+}
+
+private fun footnoteLetter(i: Int): String = ('a' + (i % 26)).toString()
+
+/**
+ * The chart as a table, for large text (B9.3: nothing lost): one row per attempt, `REP 3 · 121° · SHALLOW`,
+ * with the target above it.
+ */
+@Composable
+private fun RepTable(sum: SessionSummary, target: RepTarget) {
+    val c = Kt.colors
+    val reasons = reasonWords()
+    val first = sum.traces.size - minOf(sum.traces.size, MAX_BARS)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        AnnotationText(targetWords(target))
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            AnnotationText(stringResource(R.string.coach_chart_col_rep), Modifier.weight(0.8f))
+            AnnotationText(stringResource(R.string.coach_chart_col_angle), Modifier.weight(1f))
+            AnnotationText(stringResource(R.string.coach_chart_col_result), Modifier.weight(1.6f))
+        }
+        Hairline()
+        val counted = stringResource(R.string.coach_counted)
+        sum.traces.takeLast(MAX_BARS).forEachIndexed { i, t ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) { },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("${first + i + 1}", style = Kt.type.body, color = c.ink, modifier = Modifier.weight(0.8f))
+                Text("${target.reached(t).roundToInt()}°", style = Kt.type.body, color = c.ink, modifier = Modifier.weight(1f))
+                Text(
+                    if (t.counted) counted else reasons[t.reason ?: NoRepReason.DEPTH].orEmpty(),
+                    style = if (t.counted) Kt.type.body else Kt.type.titleS, color = if (t.counted) c.inkMuted else c.ink,
+                    modifier = Modifier.weight(1.6f),
+                )
             }
         }
     }
@@ -327,6 +407,16 @@ private fun Legend() {
     }
 }
 
+/** The weight a loaded move was saved with when filmed on its own (goblet squat). */
+@Composable
+private fun WeightLine(note: WeightNote) {
+    Text(
+        stringResource(if (note == WeightNote.LAST) R.string.coach_weight_last else R.string.coach_weight_none),
+        style = Kt.type.bodyS, color = Kt.colors.inkMuted,
+    )
+    Spacer(Modifier.height(12.dp))
+}
+
 @Composable
 private fun Actions(s: SummaryUi, onSave: () -> Unit, onDiscard: () -> Unit, onConfirmDiscard: (Boolean) -> Unit) {
     val c = Kt.colors
@@ -343,6 +433,7 @@ private fun Actions(s: SummaryUi, onSave: () -> Unit, onDiscard: () -> Unit, onC
         Text(stringResource(R.string.coach_nothing), style = Kt.type.bodyS, color = c.inkMuted)
         Spacer(Modifier.height(12.dp))
     }
+    if (s.hasWork && s.weightNote != null) WeightLine(s.weightNote)
     if (s.saveFailed) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Filled.Info, null, tint = c.error, modifier = Modifier.size(20.dp))

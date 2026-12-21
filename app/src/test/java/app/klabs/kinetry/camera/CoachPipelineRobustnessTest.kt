@@ -166,8 +166,6 @@ class CoachPipelineRobustnessTest {
         assertEquals(0, ev.filterIsInstance<CoachEvent.NoRep>().size)
         assertEquals(4, summaryOf(p).reps)
     }
-
-    @Ignore("BUG (low): a late result during the countdown makes the 3-2-1 jump back up (SetupGate has no stale-frame check); MediaPipe answers in order, so only a misbehaving detector triggers it")
     @Test fun lateResultsDuringTheCountdownNeverCountItBackUp() {
         val p = pipeline()
         p.attach(Manual(p).apply { auto = true })
@@ -319,8 +317,6 @@ class CoachPipelineRobustnessTest {
         p.onResult(PoseResult(20, good.landmarks, 1280, 720, 10))
         assertEquals(5, p.feed.value.segments)
     }
-
-    @Ignore("BUG: CoachPipeline.offer lets an exception from make() (the frame conversion) escape; in PoseAnalyzer that is an uncaught exception on the CameraX analysis thread")
     @Test fun aFrameConversionThatThrowsIsAnErrorNotACrash() {
         val p = pipeline()
         p.attach(Manual(p).apply { auto = true })

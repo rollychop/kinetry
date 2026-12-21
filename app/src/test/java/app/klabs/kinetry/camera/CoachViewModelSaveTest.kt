@@ -23,7 +23,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -147,8 +146,6 @@ class CoachViewModelSaveTest {
         assertEquals(1, log.historyNow().size)
         assertEquals(1, log.historyNow().single().sets.size)
     }
-
-    @Ignore("BUG: saveStandalone returns true again for a second tap after the first save finished, so the screen calls onClose (nav.popBackStack) twice and pops the screen under the coach too")
     @Test fun aSecondSaveAfterTheFirstDoesNotCloseAgain() = runBlocking {
         val vm = vm("squat")
         doSet(vm, 2)

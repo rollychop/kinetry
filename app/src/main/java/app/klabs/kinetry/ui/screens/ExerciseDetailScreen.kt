@@ -61,7 +61,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
+import app.klabs.kinetry.core.coach.Cue
 import app.klabs.kinetry.core.coach.CueKey
+import app.klabs.kinetry.core.coach.CuePriority
 import app.klabs.kinetry.core.content.Exercise
 import app.klabs.kinetry.core.content.Measure
 import app.klabs.kinetry.ui.equipmentLabel
@@ -98,10 +100,20 @@ import java.time.ZoneId
 
 enum class DetailTab { HOW, CUES, HISTORY }
 
-/** What the camera coach checks for this exercise, in the coach's own words. */
-fun cameraChecks(e: Exercise): List<String> {
+/**
+ * What the camera coach checks for this exercise, as cues (shown through [app.klabs.kinetry.ui.CueText],
+ * so they read in the app's language: [app.klabs.kinetry.ui.camera.cameraCheckWords]).
+ */
+fun cameraChecks(e: Exercise): List<Cue> {
     val cam = e.camera ?: return emptyList()
-    if (cam.targets.isNotEmpty()) return cam.targets.flatMap { listOf(it.cueIfLow, it.cueIfHigh) }.distinct()
+    if (cam.targets.isNotEmpty()) {
+        return cam.targets.flatMap { t ->
+            listOf(
+                Cue("pose.${cam.id}.${t.joint}.low", t.cueIfLow, CuePriority.ALIGNMENT, t.cueShortIfLow),
+                Cue("pose.${cam.id}.${t.joint}.high", t.cueIfHigh, CuePriority.ALIGNMENT, t.cueShortIfHigh),
+            )
+        }.distinctBy { it.text }
+    }
     val keys = when (cam.id) {
         "squat" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.CHEST_UP, CueKey.HEELS_DOWN, CueKey.SLOW_DOWN)
         "push_up" -> listOf(CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.CHEST_LOWER, CueKey.STRAIGHTEN_ARMS, CueKey.SLOW_DOWN)
@@ -113,7 +125,7 @@ fun cameraChecks(e: Exercise): List<String> {
         else listOf(CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.STACK_SHOULDERS)
         else -> emptyList()
     }
-    return keys.map { it.text }
+    return keys.map { it.cue }
 }
 
 @Composable
@@ -392,7 +404,7 @@ private fun MarkLine(text: String, crossed: Boolean) {
 private fun CuesTab(e: Exercise) {
     val c = Kt.colors
     val margin = screenMargin()
-    val checks = cameraChecks(e)
+    val checks = app.klabs.kinetry.ui.camera.cameraCheckWords(e)
     Column(Modifier.padding(horizontal = margin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         e.cues.forEach { cue ->
             // The plumb rule runs the card's full height, inset from the corners.

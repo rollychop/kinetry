@@ -2,22 +2,22 @@
 <!-- Camera coach cues and framing lines (English). Keys: CueKey.key / FramingStatus.key with dots as underscores; read through CueText. -->
 <resources>
     <string name="cue_looks_good">Looks good</string>
-    <string name="cue_keep_in_view">Keep your whole body visible</string>
-    <string name="cue_get_ready">Get into the start position</string>
-    <string name="cue_hips_sag">Lift your hips in line</string>
+    <string name="cue_keep_in_view">Keep body in view</string>
+    <string name="cue_get_ready">Get into position</string>
+    <string name="cue_hips_sag">Hips up in line</string>
     <string name="cue_dont_arch">Don\'t arch your back</string>
     <string name="cue_go_lower">Go a bit lower</string>
-    <string name="cue_stand_tall">Stand all the way up</string>
-    <string name="cue_chest_lower">Chest closer to the floor</string>
+    <string name="cue_stand_tall">Stand up tall</string>
+    <string name="cue_chest_lower">Chest lower</string>
     <string name="cue_straighten_arms">Straighten your arms</string>
     <string name="cue_back_knee_lower">Drop your back knee</string>
     <string name="cue_hips_higher">Lift your hips higher</string>
-    <string name="cue_hands_overhead">Hands all the way up</string>
+    <string name="cue_hands_overhead">Hands fully up</string>
     <string name="cue_feet_wider">Jump your feet wider</string>
     <string name="cue_slow_down">Slow it down</string>
     <string name="cue_chest_up">Chest up</string>
     <string name="cue_heels_down">Keep heels down</string>
-    <string name="cue_hips_high">Lower your hips in line</string>
+    <string name="cue_hips_high">Hips down in line</string>
     <string name="cue_stack_shoulders">Shoulders over elbows</string>
     <string name="cue_forearms_down">Lower onto your forearms</string>
     <string name="cue_stay_tall">Stay tall</string>
@@ -27,7 +27,7 @@
     <string name="framing_ok">You\'re in frame</string>
     <string name="framing_no_person">Step into view</string>
     <string name="framing_step_back">Step back</string>
-    <string name="framing_more_light">Need more light</string>
-    <string name="framing_turn_side">Turn sideways</string>
+    <string name="framing_more_light">More light needed</string>
+    <string name="framing_turn_side">Turn side-on</string>
     <string name="framing_face_camera">Face the camera</string>
 </resources>

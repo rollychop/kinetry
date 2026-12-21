@@ -64,10 +64,10 @@ abstract class CameraShotsBase(private val suffix: String, private val hindi: Bo
     }
 
     @Composable
-    protected fun Coach(ui: CoachUi, summary: SummaryUi? = null) {
+    protected fun Coach(ui: CoachUi, summary: SummaryUi? = null, bright: Boolean = false) {
         val words = cueText()
         CoachScreen(
-            ui, words, CoachActions.None, preview = { FakePreview() },
+            ui, words, CoachActions.None, preview = { FakePreview(bright = bright) },
             overlay = summary?.let { s -> @Composable { CoachSummarySheet(s, words, {}, {}, {}) } },
         )
     }
@@ -110,13 +110,31 @@ class ScreenshotsTestCamera : CameraShotsBase("dark") {
 
     @Config(qualifiers = "w800dp-h360dp-xxhdpi")
     @Test fun landscape() = shot("57-coach-landscape") { Coach(ui("squat", CameraFixtures.squatLandscape())) }
+
+    @Config(qualifiers = "w800dp-h360dp-xxhdpi")
+    @Test fun landscapeFault() = shot("57b-coach-landscape-fault") { Coach(ui("squat", CameraFixtures.squatLeanLandscape())) }
+
+    @Config(qualifiers = "w800dp-h360dp-xxhdpi")
+    @Test fun landscapeSetup() = shot("57d-coach-landscape-setup") { Coach(ui("squat", CameraFixtures.setupNotFramed())) }
+
+    // A white wall and a window behind the skeleton and the numerals (real rooms aren't graphite).
+    @Test fun brightRoom() = shot("58-coach-bright-room") { Coach(ui("squat", CameraFixtures.squatLean()), bright = true) }
+    @Test fun brightRoomSetup() = shot("58b-coach-bright-room-setup") { Coach(ui("squat", CameraFixtures.setupNotFramed()), bright = true) }
+    @Test fun jackFront() = shot("51c-coach-setup-front") { Coach(ui("jumping_jack", CameraFixtures.setupNotFramedFront())) }
+    @Test fun permissionTree() = shot("09c-camera-permission-tree") { app.klabs.kinetry.ui.camera.CameraPermissionScreen(repo.exercise("tree_pose")!!, {}, {}, {}) }
+    @Test fun denied() = shot("09d-camera-denied-settings") { app.klabs.kinetry.ui.camera.CameraDeniedScreen({}, {}, {}, openSettings = true) }
+    @Test fun errorRetry() = shot("56b-coach-cant-start-retry") { CoachErrorScreen({}, {}, onRetry = {}) }
 }
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi", fontScale = 1.6f)
 class ScreenshotsTestCameraBig : CameraShotsBase("big-text") {
+    @Test fun setupNotFramed() = shot("51-coach-setup") { Coach(ui("squat", CameraFixtures.setupNotFramed())) }
     @Test fun setupCountdown() = shot("51b-coach-countdown") { Coach(ui("squat", CameraFixtures.setupCountdown())) }
+
+    @Config(qualifiers = "w800dp-h360dp-xxhdpi")
+    @Test fun landscapeFault() = shot("57c-coach-landscape-big-text") { Coach(ui("squat", CameraFixtures.squatLeanLandscape())) }
     @Test fun liveFault() = shot("52b-coach-fault-chest-up") { Coach(ui("squat", CameraFixtures.squatLean())) }
     @Test fun summaryReps() = shot("55-coach-summary") {
         Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()))
@@ -127,7 +145,10 @@ class ScreenshotsTestCameraBig : CameraShotsBase("big-text") {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "hi-w360dp-h800dp-xxhdpi")
 class ScreenshotsTestCameraHindi : CameraShotsBase("hindi", hindi = true) {
+    @Test fun setupNotFramed() = shot("51-coach-setup") { Coach(ui("squat", CameraFixtures.setupNotFramed())) }
     @Test fun setupCountdown() = shot("51b-coach-countdown") { Coach(ui("squat", CameraFixtures.setupCountdown())) }
+    @Test fun permission() = shot("09-camera-permission") { app.klabs.kinetry.ui.camera.CameraPermissionScreen(repo.exercise("squat")!!, {}, {}, {}) }
+    @Test fun permissionYoga() = shot("09c-camera-permission-tree") { app.klabs.kinetry.ui.camera.CameraPermissionScreen(repo.exercise("tree_pose")!!, {}, {}, {}) }
     @Test fun liveFault() = shot("52b-coach-fault-chest-up") { Coach(ui("squat", CameraFixtures.squatLean())) }
     @Test fun tree() = shot("54-coach-tree-hold") { Coach(ui("tree_pose", CameraFixtures.tree(), hold = 30)) }
     @Test fun summaryReps() = shot("55-coach-summary") {
