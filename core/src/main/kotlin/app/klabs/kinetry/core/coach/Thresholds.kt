@@ -24,8 +24,17 @@ data class CoachThresholds(
          * arriving at all) abandon the rep, and hold timers treat them as out of pose.
          */
         val gapMs: Long = 500,
-        /** Out of the start posture this long during a rep abandons it. */
+        /** Out of the start posture this long during a rep abandons it (used when setup gate is active). */
         val notReadyMs: Long = 200,
+        /** Re-check the setup posture gate after the person leaves frame / loses tracking this long. */
+        val leaveFrameResetMs: Long = 1_500,
+        /** Hysteresis frame counts for rep states (arm at rest, hold peak, confirm return to rest). */
+        val armFrames: Int = 3,
+        val peakFrames: Int = 2,
+        val returnFrames: Int = 2,
+        /** Side-view selection hysteresis: challenger must lead by [sideSwitchMargin] for [sideSwitchHoldMs]. */
+        val sideSwitchMargin: Double = 0.15,
+        val sideSwitchHoldMs: Long = 1_000,
         /** A fault must persist this long before its cue shows. */
         val cuePersistMs: Long = 400,
         /** A shown cue stays at least this long. */

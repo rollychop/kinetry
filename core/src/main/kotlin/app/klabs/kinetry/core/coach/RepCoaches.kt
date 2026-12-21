@@ -8,12 +8,13 @@ import app.klabs.kinetry.core.pose.OneEuroFilter
 import app.klabs.kinetry.core.pose.PoseFrame
 import app.klabs.kinetry.core.pose.PoseLandmark
 import app.klabs.kinetry.core.pose.SideAngles
+import app.klabs.kinetry.core.pose.SideSelector
 import app.klabs.kinetry.core.pose.VisibilityGate
 import kotlin.math.abs
 
 private fun timingConfig(
     t: CoachThresholds, rest: Double, start: Double, peak: Double, dir: RepDirection, minRom: Double,
-    armFrames: Int = 3, peakFrames: Int = 2, returnFrames: Int = 2,
+    armFrames: Int = t.timing.armFrames, peakFrames: Int = t.timing.peakFrames, returnFrames: Int = t.timing.returnFrames,
 ) = RepConfig(
     rest = rest, start = start, peak = peak, direction = dir, minRom = minRom,
     minRepMs = t.timing.minRepMs, maxRepMs = t.timing.maxRepMs, gapMs = t.timing.gapMs, notReadyMs = t.timing.notReadyMs,
@@ -89,6 +90,7 @@ class SquatCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
     "squat", CameraView.SIDE,
     thresholds.squat.let { timingConfig(thresholds, it.rest, it.start, it.peak, RepDirection.DECREASING, it.minRom) },
     thresholds,
+    sideSelector = SideSelector(thresholds.timing.sideSwitchMargin, thresholds.timing.sideSwitchHoldMs, SideSelector.LEG),
 ) {
     override val keyLabel = "KNEE"
     private val s = thresholds.squat
@@ -96,8 +98,24 @@ class SquatCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
     /** Standing heel height and leg length, per side (index = Side.ordinal). */
     private val heelBaseline = doubleArrayOf(Double.NaN, Double.NaN)
     private val legAtBaseline = doubleArrayOf(Double.NaN, Double.NaN)
+    private var unplantedInWindow = false
+    private var windowMin = Double.NaN
 
-    override fun feature(angles: JointAngles, frame: PoseFrame) = nearFirst(angles) { it.knee }
+    override fun feature(angles: JointAngles, frame: PoseFrame): Double? {
+        if (counter.phase != RepPhase.MOVING && counter.phase != RepPhase.BOTTOM) startWindow()
+        val knee = nearFirst(angles) { it.knee } ?: return null
+        if (windowMin.isNaN() || knee < windowMin) windowMin = knee
+        if (!ready(angles, frame)) unplantedInWindow = true
+        return knee
+    }
+
+    override fun startWindow() {
+        unplantedInWindow = false
+        windowMin = Double.NaN
+    }
+
+    /** Rejects shallow walking strides (lifted foot without reaching squat depth) while keeping deep squats. */
+    override fun windowValid(): Boolean = !unplantedInWindow || (!windowMin.isNaN() && windowMin <= s.peak)
 
     override fun ready(angles: JointAngles, frame: PoseFrame): Boolean {
         val la = frame.position(PoseLandmark.LEFT_ANKLE) ?: return true
@@ -211,6 +229,7 @@ class LungeCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
     "lunge", CameraView.SIDE,
     thresholds.lunge.let { timingConfig(thresholds, it.rest, it.start, it.peak, RepDirection.DECREASING, it.minRom) },
     thresholds,
+    sideSelector = SideSelector(thresholds.timing.sideSwitchMargin, thresholds.timing.sideSwitchHoldMs, SideSelector.LEG),
 ) {
     override val keyLabel = "KNEE"
     private val l = thresholds.lunge

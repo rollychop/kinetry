@@ -181,4 +181,79 @@ class RepCounterTest {
         assertFailsWith<IllegalArgumentException> { RepConfig(100.0, 140.0, 160.0, RepDirection.DECREASING) }
         assertFailsWith<IllegalArgumentException> { RepConfig(160.0, 140.0, 100.0, RepDirection.INCREASING) }
     }
+
+    private fun squatConfig() = CoachThresholds().let { t ->
+        RepConfig(
+            rest = t.squat.rest,
+            start = t.squat.start,
+            peak = t.squat.peak,
+            direction = RepDirection.DECREASING,
+            minRom = t.squat.minRom,
+            minRepMs = t.timing.minRepMs,
+            maxRepMs = t.timing.maxRepMs,
+            gapMs = t.timing.gapMs,
+            notReadyMs = t.timing.notReadyMs,
+            armFrames = t.timing.armFrames,
+            peakFrames = t.timing.peakFrames,
+            returnFrames = t.timing.returnFrames,
+        )
+    }
+
+    // Recorded-style squat angle sequence: standing 176° → bottom 60° → standing 176°.
+    private val oneRecordedSquat = listOf(
+        176.0, 175.0, 173.0, 165.0, 152.0, 136.0, 118.0, 99.0, 82.0, 68.0, 60.0, 60.0, 63.0,
+        74.0, 91.0, 110.0, 130.0, 149.0, 164.0, 173.0, 176.0, 176.0, 176.0,
+    )
+
+    @Test
+    fun recordedNormalSquatCountsOne() {
+        val c = RepCounter(squatConfig())
+        val (events, _) = feed(c, listOf(176.0, 176.0, 176.0) + oneRecordedSquat)
+        assertEquals(1, c.reps)
+        assertEquals(0, c.noReps)
+        assertEquals(1, events.count { it is RepEvent.Rep })
+    }
+
+    @Test
+    fun recordedFiveSquatsCountFive() {
+        val c = RepCounter(squatConfig())
+        val values = listOf(176.0, 176.0, 176.0) + List(5) { oneRecordedSquat }.flatten()
+        feed(c, values)
+        assertEquals(5, c.reps)
+        assertEquals(0, c.noReps)
+    }
+
+    @Test
+    fun recordedDipTo130CountsZero() {
+        val c = RepCounter(squatConfig())
+        val dip = listOf(
+            176.0, 176.0, 176.0,
+            174.0, 168.0, 158.0, 147.0, 138.0, 132.0, 130.0, 130.0, 133.0, 141.0, 152.0, 163.0, 172.0, 176.0, 176.0, 176.0,
+        )
+        feed(c, dip)
+        assertEquals(0, c.reps)
+    }
+
+    @Test
+    fun recordedLandmarkDropoutsAtBottomStillCount() {
+        val c = RepCounter(squatConfig())
+        // 5 dropout frames (165 ms at 30 fps) right at the bottom stay within gapMs (500 ms).
+        val withDropout = listOf(
+            176.0, 175.0, 170.0, 155.0, 136.0, 118.0, 98.0, 78.0, 62.0,
+            null, null, null, null, null,
+            64.0, 82.0, 105.0, 128.0, 150.0, 166.0, 174.0, 176.0, 176.0, 176.0,
+        )
+        feed(c, listOf(176.0, 176.0, 176.0) + withDropout)
+        assertEquals(1, c.reps)
+        assertEquals(0, c.noReps)
+    }
+
+    @Test
+    fun recordedJitterAround160DoesNotDoubleCount() {
+        val c = RepCounter(squatConfig())
+        val jitterAtTop = listOf(158.0, 162.0, 159.0, 161.0, 157.0, 163.0, 160.0, 158.0, 164.0, 159.0, 162.0, 161.0)
+        feed(c, listOf(176.0, 176.0, 176.0) + jitterAtTop + oneRecordedSquat + jitterAtTop)
+        assertEquals(1, c.reps)
+        assertEquals(0, c.noReps)
+    }
 }

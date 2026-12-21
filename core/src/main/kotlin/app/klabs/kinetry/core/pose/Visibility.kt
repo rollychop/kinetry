@@ -52,6 +52,7 @@ object VisibilityGate {
 class SideSelector(
     private val margin: Double = 0.15,
     private val holdMs: Long = 500,
+    private val landmarks: (PoseLandmark.SideIndex) -> IntArray = { it.main },
 ) {
     /** The current side, or null before the first non-empty frame. */
     var side: Side? = null
@@ -62,8 +63,8 @@ class SideSelector(
     /** Updates with [frame] and returns the chosen side (null until a person is seen). */
     fun update(frame: PoseFrame): Side? {
         if (frame.isEmpty) return side
-        val l = score(frame, Side.LEFT)
-        val r = score(frame, Side.RIGHT)
+        val l = score(frame, Side.LEFT, landmarks)
+        val r = score(frame, Side.RIGHT, landmarks)
         val current = side
         if (current == null) {
             side = if (r > l) Side.RIGHT else Side.LEFT
@@ -89,13 +90,20 @@ class SideSelector(
     }
 
     companion object {
+        /** Hip, knee and ankle indices for leg-focused side-view exercises (e.g. squats). */
+        val LEG: (PoseLandmark.SideIndex) -> IntArray = { intArrayOf(it.hip, it.knee, it.ankle) }
+
         /** Visibility score of one side. */
-        fun score(frame: PoseFrame, side: Side): Double {
+        fun score(
+            frame: PoseFrame,
+            side: Side,
+            landmarks: (PoseLandmark.SideIndex) -> IntArray = { it.main },
+        ): Double {
             if (frame.isEmpty) return 0.0
-            val s = PoseLandmark.of(side)
+            val indices = landmarks(PoseLandmark.of(side))
             var sum = 0.0
-            for (i in s.main) sum += frame[i].visibility.toDouble()
-            return sum / s.main.size
+            for (i in indices) sum += frame[i].visibility.toDouble()
+            return sum / indices.size
         }
     }
 }

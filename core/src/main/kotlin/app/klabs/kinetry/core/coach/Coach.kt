@@ -9,6 +9,7 @@ import app.klabs.kinetry.core.pose.JointAngles
 import app.klabs.kinetry.core.pose.OneEuroFilter
 import app.klabs.kinetry.core.pose.PoseFrame
 import app.klabs.kinetry.core.pose.PoseLandmark
+import app.klabs.kinetry.core.pose.SideSelector
 
 /**
  * What a coach measured on one frame (before cue arbitration; see [CoachSession]).
@@ -100,13 +101,17 @@ abstract class RepCoach(
     config: RepConfig,
     protected val thresholds: CoachThresholds,
     private val smooth: Boolean = true,
+    sideSelector: SideSelector = SideSelector(thresholds.timing.sideSwitchMargin, thresholds.timing.sideSwitchHoldMs),
 ) : ExerciseCoach {
     final override val kind = CameraKind.REPS
-    protected val extractor = JointAngleExtractor()
+    protected val extractor = JointAngleExtractor(sideSelector = sideSelector)
     protected val counter = RepCounter(config)
     private val filter = OneEuroFilter(thresholds.timing.filterMinCutoff, thresholds.timing.filterBeta)
     private var lastFeatureMs = NONE
+    private var lastTrackedMs = NONE
     private var lastFrameMs = NONE
+    private var setActive = false
+    private var lastKeyAngle: Double? = null
     private var lastOut: CoachFrame? = null
     private var keyMin = Double.NaN
     private var keyMax = Double.NaN
@@ -119,7 +124,9 @@ abstract class RepCoach(
 
     /**
      * True when the user is in the exercise's start posture on this frame (called only when the
-     * feature is visible). Reps start, and faults are reported, only when ready.
+     * feature is visible). Enforced before the set starts and again after leaving the frame for
+     * [CoachThresholds.Timing.leaveFrameResetMs]; while a set is running, brief failures do not
+     * reset the counter or show "Get into position".
      */
     protected open fun ready(angles: JointAngles, frame: PoseFrame): Boolean = true
 
@@ -151,10 +158,19 @@ abstract class RepCoach(
         val t = frame.timestampMs
         val prevOut = lastOut
         if (prevOut != null && FrameTime.isStale(t, lastFrameMs)) return prevOut.copy(event = null, oneShots = emptyList())
+        if (lastTrackedMs != NONE && FrameTime.isClockReset(t, lastTrackedMs)) {
+            setActive = false; lastTrackedMs = NONE; lastKeyAngle = null
+        }
         lastFrameMs = t
         val angles = extractor.extract(frame)
         val raw = feature(angles, frame)?.takeIf { it.isFinite() }
-        val ready = raw != null && ready(angles, frame)
+        // Re-engage the setup gate only after the person leaves frame / loses tracking long enough.
+        if (setActive && lastTrackedMs != NONE && t - lastTrackedMs >= thresholds.timing.leaveFrameResetMs) {
+            setActive = false
+        }
+        if (raw != null) lastTrackedMs = t
+        val rawReady = raw != null && ready(angles, frame)
+        val effectiveReady = if (setActive) raw != null else rawReady
         val value = raw?.let {
             val last = lastFeatureMs
             if (last != NONE && (t - last > thresholds.timing.gapMs || t < last)) filter.reset()
@@ -162,17 +178,24 @@ abstract class RepCoach(
             if (smooth) filter.filter(it, t) else it
         }
         val window = counter.windowId
-        val event = counter.update(t, value, ready, windowValid())
+        val event = counter.update(t, value, effectiveReady, windowValid())
         val after = counter.phase
+        if (after != RepPhase.IDLE) setActive = true
         val newWindow = counter.windowId != window
         val key = value?.let { keyAngle(angles, frame, it) }
+            ?: lastKeyAngle?.takeIf { lastFeatureMs != NONE && t - lastFeatureMs <= thresholds.timing.gapMs }
+        if (value != null) {
+            lastKeyAngle = key?.takeIf { it.isFinite() }
+        } else if (lastFeatureMs != NONE && t - lastFeatureMs > thresholds.timing.gapMs) {
+            lastKeyAngle = null
+        }
         if (newWindow && event == null) resetKey().also { startWindow() }
         val inWindow = after == RepPhase.MOVING || after == RepPhase.BOTTOM
         if (key != null && (inWindow || event != null)) {
             if (keyMin.isNaN() || key < keyMin) keyMin = key
             if (keyMax.isNaN() || key > keyMax) keyMax = key
         }
-        if (value != null && ready && inWindow && !(newWindow && event != null)) observe(angles, frame, value, after)
+        if (value != null && effectiveReady && inWindow && !(newWindow && event != null)) observe(angles, frame, value, after)
         var cues = emptyList<Cue>()
         if (event != null && event !is RepEvent.Abandoned) {
             val counted = event is RepEvent.Rep
@@ -193,11 +216,11 @@ abstract class RepCoach(
             resetKey()
             if (newWindow || event is RepEvent.Abandoned) startWindow()
         }
-        val faults = if (value != null && ready && after != RepPhase.IDLE) liveFaults(angles, frame, after) else emptyList()
+        val faults = if (value != null && rawReady && after != RepPhase.IDLE) liveFaults(angles, frame, after) else emptyList()
         return CoachFrame(
             timestampMs = t, reps = counter.reps, noReps = counter.noReps, holdMs = 0, repPhase = after,
             holdPhase = null, keyAngle = key, side = angles.side, faults = faults, oneShots = cues,
-            event = event, repsBySide = sideCountsView, tracking = raw != null, ready = ready,
+            event = event, repsBySide = sideCountsView, tracking = raw != null, ready = effectiveReady,
         ).also { lastOut = it }
     }
 
@@ -209,7 +232,8 @@ abstract class RepCoach(
 
     override fun reset() {
         counter.reset(); filter.reset(); extractor.reset(); traceList.clear(); sideCounts.clear()
-        sideCountsView = emptyMap(); lastFeatureMs = NONE; lastFrameMs = NONE; lastOut = null; resetKey()
+        sideCountsView = emptyMap(); lastFeatureMs = NONE; lastTrackedMs = NONE; lastFrameMs = NONE
+        setActive = false; lastKeyAngle = null; lastOut = null; resetKey()
         startWindow()
     }
 

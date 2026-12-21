@@ -354,4 +354,78 @@ class ReviewRegressionTest {
         assertTrue(maps.zipWithNext().count { (x, y) -> x !== y } <= 6)
         assertNull(outs.first().event)
     }
+
+    // --- Deep squat bottom ankle drift / setup gate / side lock -------------------------------------
+
+    @Test
+    fun squatCountsWhenFarAnkleDriftsAtBottomWithoutGetReadyCue() {
+        val (a, b) = archetypePoses("squat")
+        val raw = SyntheticPose(GlyphView.SIDE, seed = 3, farVisibility = 0.35f).at(30, 0, 1500 + 5 * 2000 + 1500, 0.004) { t ->
+            val l = t - 1500
+            if (l < 0 || l >= 10_000) a else GlyphPose.lerp(a, b, cycle(l, 2000))
+        }
+        // Shift far ankle vertically past plantedMax (0.1 * leg) whenever deep in the squat.
+        val drifted = raw.map { f ->
+            val l = f.timestampMs - 1500
+            if (l in 0 until 10_000 && cycle(l, 2000) > 0.65) {
+                FrameOps.edit(f, intArrayOf(PoseLandmark.RIGHT_ANKLE)) { it.copy(y = it.y - 0.08f) }
+            } else f
+        }
+        val (sum, states) = run(SquatCoach(), drifted)
+        assertEquals(5 to 0, sum.reps to sum.noReps, "no-reps: ${sum.noRepsByReason}")
+        assertTrue(states.none { it.cue?.key == CueKey.GET_READY.key }, "unexpected GET_READY during squat set")
+    }
+
+    @Test
+    fun squatSideLockUsesLegVisibilityAndHoldsOneSecond() {
+        val stand = archetypePoses("squat")[0]
+        val gen = SyntheticPose(GlyphView.SIDE, seed = 2)
+        // Left leg is clearly visible; right leg is occluded. Arms deliberately favour right.
+        fun frame(t: Long, rightLegBetter: Boolean) = gen.frame(t, stand).let { f ->
+            f.copy(landmarks = f.landmarks.mapIndexed { i, l ->
+                val isLeftLeg = i in listOf(PoseLandmark.LEFT_HIP, PoseLandmark.LEFT_KNEE, PoseLandmark.LEFT_ANKLE)
+                val isRightLeg = i in listOf(PoseLandmark.RIGHT_HIP, PoseLandmark.RIGHT_KNEE, PoseLandmark.RIGHT_ANKLE)
+                val isLeftArm = i in listOf(PoseLandmark.LEFT_SHOULDER, PoseLandmark.LEFT_ELBOW, PoseLandmark.LEFT_WRIST)
+                val isRightArm = i in listOf(PoseLandmark.RIGHT_SHOULDER, PoseLandmark.RIGHT_ELBOW, PoseLandmark.RIGHT_WRIST)
+                when {
+                    isLeftArm -> l.copy(visibility = 0.2f)
+                    isRightArm -> l.copy(visibility = 0.95f)
+                    isLeftLeg -> l.copy(visibility = if (rightLegBetter) 0.3f else 0.95f)
+                    isRightLeg -> l.copy(visibility = if (rightLegBetter) 0.95f else 0.3f)
+                    else -> l
+                }
+            })
+        }
+        val coach = SquatCoach()
+        // Picks LEFT from leg visibility despite arms favouring RIGHT.
+        assertEquals(Side.LEFT, coach.update(frame(0, false)).side)
+        // Challenger better for 700 ms (< 1000 ms): still locked to LEFT.
+        var lastSide: Side? = null
+        for (t in 33L..700L step 33) lastSide = coach.update(frame(t, true)).side
+        assertEquals(Side.LEFT, lastSide)
+        // Sustained past 1000 ms: switches to RIGHT.
+        for (t in 733L..1200L step 33) lastSide = coach.update(frame(t, true)).side
+        assertEquals(Side.RIGHT, lastSide)
+    }
+
+    @Test
+    fun setupGateReengagesOnlyAfterLeavingFrameFor1500ms() {
+        val (a, b) = archetypePoses("squat")
+        val gen = SyntheticPose(GlyphView.SIDE, seed = 2)
+        val s = CoachSession(SquatCoach())
+        // Arm standing, do a short absence (800 ms), return with drifted ankle: no GET_READY.
+        val armed = gen.at(30, 0, 600) { a }.map(s::update)
+        assertTrue(armed.last().ready)
+        val shortGap = gen.at(30, 633, 800) { a }.map { s.update(gen.empty(it.timestampMs)) }
+        assertTrue(shortGap.isNotEmpty())
+        val unplanted = FrameOps.edit(gen.frame(1500, b), intArrayOf(PoseLandmark.RIGHT_ANKLE)) { it.copy(y = it.y - 0.1f) }
+        val backSoon = (1500L..2000L step 33).map { s.update(FrameOps.at(unplanted, it)) }
+        assertTrue(backSoon.all { it.ready } && backSoon.none { it.cue?.key == CueKey.GET_READY.key })
+        // Leave frame for 1600 ms (>= 1500 ms), return unplanted: setup gate re-engages.
+        (2033L..3700L step 33).forEach { s.update(gen.empty(it)) }
+        // Allow framing debounce (700 ms) + GET_READY_AFTER_MS (300 ms) after returning.
+        val backLate = (3733L..4800L step 33).map { s.update(FrameOps.at(unplanted, it)) }
+        assertTrue(backLate.none { it.ready })
+        assertTrue(backLate.last().cue?.key == CueKey.GET_READY.key)
+    }
 }
