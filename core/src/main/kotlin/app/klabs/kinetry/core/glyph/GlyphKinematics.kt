@@ -26,8 +26,11 @@ object GlyphKinematics {
     /** Half the hip width in front view. */
     const val HIP_HALF = 0.055
 
-    /** Side view: the shoulder joint sits this far below the neck base, so raised arms clear the head. */
-    const val SHOULDER_DROP = 0.035
+    /**
+     * Side view: the shoulder joint sits this far below the neck base, so raised arms start clearly
+     * below the head circle instead of seeming to grow out of it (critique M1 A, M2 10).
+     */
+    const val SHOULDER_DROP = 0.06
 
     /** Side view: arm lines keep at least this gap (figure heights) from the head circle. */
     const val HEAD_CLEARANCE = 0.028

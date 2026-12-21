@@ -54,6 +54,7 @@ import app.klabs.kinetry.ui.Licences
 import app.klabs.kinetry.ui.kit.Hairline
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AnnotationText
+import app.klabs.kinetry.ui.kit.largeText
 import app.klabs.kinetry.ui.kit.EmptyState
 import app.klabs.kinetry.ui.kit.Headline
 import app.klabs.kinetry.ui.kit.KtButton
@@ -297,9 +298,13 @@ private fun RestSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () -> Unit
     }
 }
 
-/** Licences: one row per component (name, version, licence, where it comes from); fonts open their OFL text. */
+/**
+ * Licences: one row per component (name, version, licence, where it comes from). Every row opens its
+ * notice and full licence text, bundled in the app, so they read offline. [onRead] takes an index
+ * into [Licences.all].
+ */
 @Composable
-fun LicencesScreen(onBack: () -> Unit, onReadFont: (Int) -> Unit) {
+fun LicencesScreen(onBack: () -> Unit, onRead: (Int) -> Unit) {
     val c = Kt.colors
     val margin = screenMargin()
     KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
@@ -316,7 +321,7 @@ fun LicencesScreen(onBack: () -> Unit, onReadFont: (Int) -> Unit) {
                 RowGroup(Modifier.padding(horizontal = margin)) {
                     Licences.fonts.forEachIndexed { i, f ->
                         if (i > 0) RowDivider()
-                        LicenceRow(f, onClick = { onReadFont(i) })
+                        LicenceRow(f, onClick = { onRead(i) })
                     }
                 }
             }
@@ -325,14 +330,13 @@ fun LicencesScreen(onBack: () -> Unit, onReadFont: (Int) -> Unit) {
                 RowGroup(Modifier.padding(horizontal = margin)) {
                     Licences.software.forEachIndexed { i, comp ->
                         if (i > 0) RowDivider()
-                        LicenceRow(comp, onClick = null)
+                        LicenceRow(comp, onClick = { onRead(Licences.fonts.size + i) })
                     }
                 }
             }
             item {
                 Column(Modifier.padding(start = margin, end = margin, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.licences_apache_note), style = Kt.type.bodyS, color = c.inkMuted)
-                    Text(stringResource(R.string.licences_bsd_note), style = Kt.type.bodyS, color = c.inkMuted)
                 }
             }
         }
@@ -363,7 +367,15 @@ private fun LicenceRow(comp: Licences.Component, onClick: (() -> Unit)?) {
 
 /** A licence text, wrapped to the screen, in the mono face with no tracking. */
 @Composable
-fun LicenceReaderScreen(title: String, text: String, onBack: () -> Unit) {
+fun LicenceReaderScreen(
+    title: String,
+    text: String,
+    onBack: () -> Unit,
+    licence: String = stringResource(R.string.licences_ofl),
+    /** The component's copyright notice and facts, shown above the licence text. */
+    notice: String? = null,
+    facts: List<Pair<String, String>> = emptyList(),
+) {
     val c = Kt.colors
     val margin = screenMargin()
     // Plain-text licences use rows of dashes as rules; draw them as hairlines rather than wrapped dashes.
@@ -375,9 +387,27 @@ fun LicenceReaderScreen(title: String, text: String, onBack: () -> Unit) {
             .filter { it.isNotEmpty() }
             .fold(mutableListOf<String>()) { acc, p -> if (!(p == RULE && acc.lastOrNull() == RULE)) acc += p; acc }
     }
-    KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.licences_ofl)) }) {
+    // At large text the licence name would wrap against the back arrow; the body names it anyway.
+    val bar = if (largeText()) null else licence
+    KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = bar) }) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = margin, end = margin, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Headline(title) }
+            if (facts.isNotEmpty() || notice != null) {
+                item {
+                    Column(
+                        Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        facts.forEach { (k, v) ->
+                            Column(Modifier.semantics(mergeDescendants = true) {}) {
+                                AnnotationText(k)
+                                Text(v, style = Kt.type.bodyS, color = c.ink)
+                            }
+                        }
+                        if (notice != null) Text(notice, style = Kt.type.body, color = c.ink)
+                    }
+                }
+            }
             items(paragraphs) { p ->
                 when {
                     p == RULE -> Hairline(Modifier.padding(vertical = 4.dp))

@@ -85,4 +85,43 @@ class ScreenshotsTestHindi {
         val (st, now, sum) = M2Fixtures.finished
         app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, sum, {}, {}, {})
     }
+
+    @Test fun playerRest() = shot("35-player-rest") {
+        val (st, now) = M2Fixtures.resting
+        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+    }
+
+    @Test fun playerHold() = shot("36-player-hold") {
+        val (st, now) = M2Fixtures.hold
+        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+    }
+
+    @Test fun playerInterval() = shot("37-player-interval") {
+        val (st, now) = M2Fixtures.interval
+        app.klabs.kinetry.ui.player.PlayerScreen(st, now, M2Fixtures.env(), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+    }
+
+    @Test fun progressCharts() = shot("41-progress-volume-minutes") {
+        app.klabs.kinetry.ui.screens.ProgressScreen(
+            TestData.history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {}, zone = java.time.ZoneOffset.UTC,
+            listState = androidx.compose.foundation.lazy.rememberLazyListState(7),
+        )
+    }
+
+    @Test fun progressTable() = shot("42b-progress-minutes-table") {
+        app.klabs.kinetry.ui.screens.ProgressScreen(
+            TestData.history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {}, zone = java.time.ZoneOffset.UTC,
+            initialTables = true, listState = androidx.compose.foundation.lazy.rememberLazyListState(9),
+        )
+    }
+
+    @Test fun plansCustom() = shot("46-plans-custom") {
+        val prog = M2Fixtures.customPlan.toProgram { repo.exercise(it)?.discipline }
+        val active = app.klabs.kinetry.data.ActivePlan(prog.id, TestData.plan.start, 0b0010101)
+        PlansScreen(repo, active, TestData.wednesday, custom = listOf(prog), doneInPlan = 6) {}
+    }
+
+    @Test fun planBuilder() = shot("45-plan-builder") {
+        app.klabs.kinetry.ui.screens.PlanBuilderScreen(M2Fixtures.customPlan, repo, 90, {}, {}, onDelete = {})
+    }
 }

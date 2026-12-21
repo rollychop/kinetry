@@ -32,8 +32,10 @@ import app.klabs.kinetry.ui.theme.Kt
 
 /**
  * A short list whose items can be dragged by their handle, swapping with a neighbour once the dragged
- * item passes half of it. TalkBack gets "Move up" and "Move down" actions on each item instead.
- * [content] gets the item's index, the item and the modifier to put on its drag handle.
+ * item passes half of it. TalkBack gets "Move up" and "Move down" custom actions instead.
+ * [content] gets the item's index, the item, the modifier for its drag handle, and [actions]: a
+ * semantics modifier carrying Move up / Move down, which MUST go on the item's own focusable node
+ * (its clickable row), because TalkBack only offers actions on the node it focuses.
  */
 @Composable
 fun <T> ReorderList(
@@ -42,7 +44,7 @@ fun <T> ReorderList(
     onMove: (from: Int, to: Int) -> Unit,
     modifier: Modifier = Modifier,
     spacing: Dp = 8.dp,
-    content: @Composable (index: Int, item: T, handle: Modifier) -> Unit,
+    content: @Composable (index: Int, item: T, handle: Modifier, actions: Modifier) -> Unit,
 ) {
     val list by rememberUpdatedState(items)
     val move by rememberUpdatedState(onMove)
@@ -88,10 +90,9 @@ fun <T> ReorderList(
                             shadowElevation = 0f
                             alpha = if (lifted) 0.96f else 1f
                         }
-                        .onSizeChanged { heights[k] = it.height }
-                        .semantics { customActions = actions },
+                        .onSizeChanged { heights[k] = it.height },
                 ) {
-                    content(index, item, handle)
+                    content(index, item, handle, Modifier.semantics { customActions = actions })
                 }
             }
         }

@@ -121,6 +121,10 @@ interface PlayerActions {
     fun pauseTimer()
     fun adjustRest(deltaSec: Int)
     fun skipRest()
+    /** Rest pause and resume (B9.9), and +15 s on a running hold or block. */
+    fun pauseRest() = Unit
+    fun resumeRest() = Unit
+    fun extendTimer(deltaSec: Int) = Unit
     fun skipExercise()
     fun jumpTo(index: Int)
     fun move(from: Int, to: Int)
@@ -233,6 +237,9 @@ class PlayerViewModel(
     private var summaryJob: Job? = null
     private var timerShowing = false
 
+    /** True when this session took the "my next workout" moves, so Save empties that list. */
+    private var includedNext = false
+
     init {
         if (autoLoad) viewModelScope.launch { load() }
         d.settingsFlow?.let { f -> viewModelScope.launch { f.collect { settingsNow = it } } }
@@ -285,7 +292,11 @@ class PlayerViewModel(
             is PlayerLaunch.PlanDay -> {
                 val program = program(l.programId)
                 val day = program?.days?.getOrNull(l.day)
-                items = day?.items.orEmpty().mapNotNull { i -> content.exercise(i.exerciseId)?.let { i to it } }
+                val planned = day?.items.orEmpty().mapNotNull { i -> content.exercise(i.exerciseId)?.let { i to it } }
+                // Moves added to "my next workout" run after the plan's own (shown in the session overview).
+                val added = settings.nextSession.filter { id -> planned.none { it.second.id == id } }.mapNotNull(content::exercise)
+                includedNext = settings.nextSession.isNotEmpty()
+                items = planned + added.map { PlayerEntries.defaultItem(it, settings.defaultRestSec) to it }
                 val title = when {
                     program != null && day != null -> d.text.two(program.name, day.name)
                     else -> program?.name.orEmpty()
@@ -364,9 +375,14 @@ class PlayerViewModel(
     private fun alertsFor(old: PlayerState, new: PlayerState, byClock: Boolean) {
         val was = old.phase as? Phase.Resting
         val now = new.phase as? Phase.Resting
+        val counting = now != null && now.pausedLeftMs == null
+        val wasCounting = was != null && was.pausedLeftMs == null
         when {
-            now != null && !now.switchSide && (was == null || restKey(old) != restKey(new)) -> alertRest(new)
-            was != null && now == null -> if (byClock && !was.switchSide) restInfo(old)?.let(d.alerts::restRanOut) ?: d.alerts.restEnded() else d.alerts.restEnded()
+            counting && !now!!.switchSide && (!wasCounting || restKey(old) != restKey(new)) -> alertRest(new)
+            // Ran out by the clock: the "rest over" alert. Skipped, ended or paused: the notification goes.
+            wasCounting && now == null ->
+                if (byClock && !was!!.switchSide) restInfo(old)?.let(d.alerts::restRanOut) ?: d.alerts.restEnded() else d.alerts.restEnded()
+            wasCounting && !counting -> d.alerts.restEnded()
         }
         if (old.phase != new.phase || old.cursor != new.cursor) showTimer(new)
     }
@@ -386,6 +402,8 @@ class PlayerViewModel(
     }
 
     private fun alertRest(s: PlayerState) {
+        val rest = s.phase as? Phase.Resting ?: return
+        if (rest.pausedLeftMs != null) return
         restInfo(s)?.let(d.alerts::restStarted)
     }
 
@@ -398,7 +416,7 @@ class PlayerViewModel(
             is Phase.Timing -> e?.let {
                 TimerInfo(
                     name, if (it.kind == WorkKind.INTERVAL) TimerInfo.Kind.WORK else TimerInfo.Kind.HOLD,
-                    Player.timerElapsed(s, now), (it.holdSec ?: 30) * 1000L, p.startedAt != null,
+                    Player.timerElapsed(s, now), Player.timerTarget(s), p.startedAt != null,
                 )
             }
             is Phase.Resting -> if (p.switchSide) TimerInfo(name, TimerInfo.Kind.SWITCH, now - p.startedAt, p.endsAt - p.startedAt, true) else null
@@ -472,6 +490,9 @@ class PlayerViewModel(
     override fun pauseTimer() = act { Player.pauseTimer(it, d.clock()) }
     override fun adjustRest(deltaSec: Int) = act { Player.adjustRest(it, deltaSec, d.clock()) }
     override fun skipRest() = act { Player.skipRest(it, d.clock()) }
+    override fun pauseRest() = act { Player.pauseRest(it, d.clock()) }
+    override fun resumeRest() = act { Player.resumeRest(it, d.clock()) }
+    override fun extendTimer(deltaSec: Int) = act { Player.extendTimer(it, deltaSec, d.clock()) }
     override fun skipExercise() = act { Player.skipExercise(it, d.clock()) }
     override fun jumpTo(index: Int) = act { Player.jumpTo(it, index) }
     override fun move(from: Int, to: Int) = act { Player.move(it, from, to) }
@@ -513,7 +534,7 @@ class PlayerViewModel(
         try {
             val session = Player.toSession(s, s.uid, feel, d.clock())
             val id = if (session.sets.isNotEmpty()) d.training.save(session) else null
-            if (launch == PlayerLaunch.Next && !resumedOther && id != null) runCatching { d.updateSettings { it.copy(nextSession = emptyList()) } }
+            if ((launch == PlayerLaunch.Next || includedNext) && !resumedOther && id != null) runCatching { d.updateSettings { it.copy(nextSession = emptyList()) } }
             savedId = id
             close()
             id

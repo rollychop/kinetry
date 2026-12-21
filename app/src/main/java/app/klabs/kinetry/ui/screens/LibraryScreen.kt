@@ -145,18 +145,12 @@ fun LibraryScreen(
             // Disciplines scroll; Filters stays pinned at the end, so it is always in reach.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    ChipRow(endPadding = 28.dp) {
-                        KtChip(stringResource(R.string.library_all), { onQueryChange(query.withDiscipline(null)) }, selected = query.filter.disciplines.isEmpty(), role = Role.RadioButton)
+                    ChipRow(endPadding = 28.dp, selected = query.discipline ?: "all", fade = true) {
+                        KtChip(stringResource(R.string.library_all), { onQueryChange(query.withDiscipline(null)) }, Modifier.chipKey("all"), selected = query.filter.disciplines.isEmpty(), role = Role.RadioButton)
                         DisciplineOrder.forEach { d ->
-                            KtChip(disciplineLabel(d), { onQueryChange(query.withDiscipline(if (query.discipline == d) null else d)) }, selected = query.discipline == d, discipline = d, role = Role.RadioButton)
+                            KtChip(disciplineLabel(d), { onQueryChange(query.withDiscipline(if (query.discipline == d) null else d)) }, Modifier.chipKey(d), selected = query.discipline == d, discipline = d, role = Role.RadioButton)
                         }
                     }
-                    Box(
-                        Modifier
-                            .align(Alignment.CenterEnd)
-                            .size(width = 24.dp, height = 48.dp)
-                            .background(Brush.horizontalGradient(listOf(Color.Transparent, Kt.colors.bg))),
-                    )
                 }
                 val n = query.sheetFilterCount
                 KtChip(

@@ -151,10 +151,16 @@ fun TodayScreen(
                     // Which of this week's planned sessions today is, counted on the week strip.
                     val planned = week.filter { it.planned != null }
                     val n = planned.indexOfFirst { it.isToday } + 1
-                    SessionCard(state, n.takeIf { it > 0 } to planned.size, onStartSession, onOverview, log.doneToday, quiet = log.draft != null)
+                    SessionCard(
+                        state, n.takeIf { it > 0 } to planned.size, onStartSession, onOverview, log.doneToday,
+                        quiet = log.draft != null,
+                        added = nextSession.count { a -> info.lines.none { it.exercise.id == a.id } },
+                    )
                 }
             }
-            if (nextSession.isNotEmpty()) {
+            // Moves added from the Library join the next workout started. With a session card here they are
+            // counted on it ("6 + 2 exercises") and listed in its overview; on a rest day they keep a card.
+            if (nextSession.isNotEmpty() && state is TodayState.PlanRest) {
                 item { NextSessionCard(nextSession, onOpenExercise, onClearNext, onStartNext) }
             }
             item { Spacer(Modifier.height(12.dp)) }
@@ -182,6 +188,7 @@ fun TodayScreen(
 private fun SessionCard(
     state: TodayState, ofWeek: Pair<Int?, Int>, onStart: (SessionInfo) -> Unit, onOverview: (SessionInfo) -> Unit,
     doneToday: LogSession?, quiet: Boolean,
+    added: Int = 0,
 ) {
     val info = state.session
     val c = Kt.colors
@@ -216,7 +223,10 @@ private fun SessionCard(
                     Spacer(Modifier.width(4.dp))
                     Text(stringResource(R.string.unit_min), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(bottom = 4.dp))
                 }
-                AnnotationText(pluralStringResource(R.plurals.exercise_count, info.lines.size, info.lines.size))
+                AnnotationText(
+                    if (added > 0) pluralStringResource(R.plurals.exercise_count_added, info.lines.size + added, info.lines.size, added)
+                    else pluralStringResource(R.plurals.exercise_count, info.lines.size, info.lines.size),
+                )
                 info.disciplines.forEach { DisciplineTag(it) }
             }
         }

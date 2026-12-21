@@ -82,6 +82,9 @@ import app.klabs.kinetry.ui.kit.KtRow
 import app.klabs.kinetry.ui.kit.KtScreen
 import app.klabs.kinetry.ui.kit.KtSearchField
 import app.klabs.kinetry.ui.kit.KtSheet
+import app.klabs.kinetry.ui.kit.ChipRow
+import app.klabs.kinetry.ui.kit.KtToastHost
+import app.klabs.kinetry.ui.kit.rememberToast
 import app.klabs.kinetry.ui.kit.KtTopBar
 import app.klabs.kinetry.ui.kit.PillStepper
 import app.klabs.kinetry.ui.kit.ReorderList
@@ -144,6 +147,21 @@ fun PlanBuilderScreen(
     val slotsNow = days[dayIndex.coerceIn(0, days.lastIndex)].second
     val plan = CustomPlanData(initial?.id ?: 0, name.trim(), weeks, days.map { (n, sl) -> ProgramDay(n, items = sl.map { it.item }) }, initial?.createdAt ?: 0)
     val valid = CustomPlans.isValid(plan)
+    // What the screen opened with: Back asks before dropping anything that differs from it.
+    val baseline = remember(initial) {
+        CustomPlanData(
+            initial?.id ?: 0, initial?.name?.trim().orEmpty(), initial?.weeks ?: 6,
+            initial?.days?.takeIf { it.isNotEmpty() } ?: listOf(ProgramDay(dayName(0), items = emptyList())),
+            initial?.createdAt ?: 0,
+        )
+    }
+    val dirty = plan.name != baseline.name || plan.weeks != baseline.weeks ||
+        plan.days.map { it.name to it.items } != baseline.days.map { it.name to it.items }
+    var leaving by rememberSaveable { mutableStateOf(false) }
+    val back = { if (dirty) leaving = true else onBack() }
+    androidx.activity.compose.BackHandler(enabled = dirty && !leaving) { leaving = true }
+    val toast = rememberToast()
+    val undo = stringResource(R.string.common_undo)
 
     fun setSlots(list: List<Slot>) {
         days = days.mapIndexed { i, d -> if (i == dayIndex) d.first to list else d }
@@ -151,7 +169,7 @@ fun PlanBuilderScreen(
 
     KtScreen(
         topBar = {
-            KtTopBar(onBack = onBack, annotation = stringResource(if (initial == null) R.string.builder_new else R.string.builder_edit)) {
+            KtTopBar(onBack = back, annotation = stringResource(if (initial == null) R.string.builder_new else R.string.builder_edit)) {
                 if (onDelete != null) KtIconButton(Icons.Filled.MoreVert, stringResource(R.string.plan_more), { menu = true })
             }
         },
@@ -182,10 +200,12 @@ fun PlanBuilderScreen(
                 caption = stringResource(R.string.builder_weeks),
                 shown = pluralStringResource(R.plurals.plan_weeks, weeks, weeks),
             )
-            SectionHeader(stringResource(R.string.builder_days), trailing = stringResource(R.string.plan_per_week, days.size))
-            Row(
-                Modifier.bleed(margin).horizontalScroll(rememberScrollState()).padding(horizontal = margin),
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+            // Day templates, not a frequency: the training days are picked when the plan starts.
+            SectionHeader(stringResource(R.string.builder_days), trailing = pluralStringResource(R.plurals.plan_day_templates, days.size, days.size))
+            // Wraps instead of scrolling, so "+ Add day" is never cut off at large text.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 days.forEachIndexed { i, (n, sl) ->
                     KtChip(dayLabel(n) + " · " + sl.size, { dayIndex = i }, selected = i == dayIndex, role = Role.Tab)
@@ -203,9 +223,14 @@ fun PlanBuilderScreen(
                     Modifier.align(Alignment.CenterVertically).padding(end = 12.dp),
                 )
                 if (days.size > 1) {
+                    val removedText = stringResource(R.string.builder_day_removed, dayLabel(currentName))
                     KtButton(stringResource(R.string.builder_remove_day), {
-                        days = days.filterIndexed { i, _ -> i != dayIndex }.mapIndexed { i, d -> dayName(i) to d.second }
-                        dayIndex = (dayIndex - 1).coerceAtLeast(0)
+                        val at = dayIndex
+                        val before = days
+                        days = days.filterIndexed { i, _ -> i != at }.mapIndexed { i, d -> dayName(i) to d.second }
+                        dayIndex = (at - 1).coerceAtLeast(0)
+                        // A day and its moves go in one tap, so the toast offers it back (B8 undo).
+                        toast.show(removedText, undo) { days = before; dayIndex = at }
                     }, style = KtButtonStyle.Ghost)
                 }
             }
@@ -216,17 +241,38 @@ fun PlanBuilderScreen(
                 slotsNow,
                 keyOf = { it.uid },
                 onMove = { from, to -> setSlots(CustomPlans.moved(days[dayIndex].second, from, to)) },
-            ) { index, slot, handle ->
+            ) { index, slot, handle, moveActions ->
                 val ex = content.exercise(slot.item.exerciseId)
                 if (ex != null) {
+                    val removedText = stringResource(R.string.builder_move_removed, ex.name)
                     ItemCard(
-                        ex, slot.item, handle,
+                        ex, slot.item, handle, moveActions,
                         onEdit = { editing = slot.uid },
-                        onRemove = { setSlots(days[dayIndex].second.filter { it.uid != slot.uid }) },
+                        onRemove = {
+                            val before = days[dayIndex].second
+                            setSlots(before.filter { it.uid != slot.uid })
+                            toast.show(removedText, undo) { setSlots(before) }
+                        },
                     )
                 }
             }
             KtButton(stringResource(R.string.builder_add_moves), { picker = true }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, icon = Icons.Filled.Add, tall = true)
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        KtToastHost(toast, Modifier.padding(bottom = 96.dp))
+    }
+    if (leaving) {
+        KtSheet({ leaving = false }) {
+            SheetTitle(stringResource(R.string.builder_leave_title), stringResource(R.string.builder_leave_body))
+            if (valid) {
+                KtButton(stringResource(R.string.builder_save), { leaving = false; onSave(plan) }, Modifier.fillMaxWidth(), tall = true)
+            } else {
+                KtButton(stringResource(R.string.builder_keep_editing), { leaving = false }, Modifier.fillMaxWidth(), tall = true, style = KtButtonStyle.Outlined)
+            }
+            Spacer(Modifier.height(8.dp))
+            DangerButton(stringResource(R.string.builder_leave), { leaving = false; onBack() })
         }
     }
     val edit = editing?.let { uid -> days.getOrNull(dayIndex)?.second?.firstOrNull { it.uid == uid } }
@@ -281,7 +327,7 @@ private fun NameField(value: String, onChange: (String) -> Unit) {
 
 /** One move in a day: handle, figure, name and numbers (tap to change them), remove. */
 @Composable
-private fun ItemCard(ex: Exercise, item: ProgramItem, handle: Modifier, onEdit: () -> Unit, onRemove: () -> Unit) {
+private fun ItemCard(ex: Exercise, item: ProgramItem, handle: Modifier, moveActions: Modifier, onEdit: () -> Unit, onRemove: () -> Unit) {
     val c = Kt.colors
     Row(
         Modifier.fillMaxWidth().heightIn(min = 72.dp).clip(KtShape.card).background(c.surface).padding(start = 0.dp, end = 4.dp),
@@ -295,6 +341,7 @@ private fun ItemCard(ex: Exercise, item: ProgramItem, handle: Modifier, onEdit: 
                 .clip(KtShape.control)
                 .focusRing(KtShape.control)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.builder_change)) { onEdit() }
+                .then(moveActions)
                 .padding(vertical = 8.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -358,9 +405,10 @@ fun LibraryPicker(content: ContentRepository, already: Set<String>, onDismiss: (
         SheetTitle(stringResource(R.string.builder_pick_title))
         KtSearchField(query, { query = it }, stringResource(R.string.library_search_hint))
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KtChip(stringResource(R.string.library_all), { discipline = null }, selected = discipline == null, role = Role.RadioButton)
-            DisciplineOrder.forEach { d -> KtChip(disciplineLabel(d), { discipline = if (discipline == d) null else d }, selected = discipline == d, discipline = d, role = Role.RadioButton) }
+        val sheetBg = if (c.isDark) c.surfaceSunk else c.surface
+        ChipRow(selected = discipline ?: "all", fade = true, startPadding = 0.dp, endPadding = 0.dp, fadeColor = sheetBg) {
+            KtChip(stringResource(R.string.library_all), { discipline = null }, Modifier.chipKey("all"), selected = discipline == null, role = Role.RadioButton)
+            DisciplineOrder.forEach { d -> KtChip(disciplineLabel(d), { discipline = if (discipline == d) null else d }, Modifier.chipKey(d), selected = discipline == d, discipline = d, role = Role.RadioButton) }
         }
         Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 520.dp), contentPadding = PaddingValues(bottom = 8.dp)) {

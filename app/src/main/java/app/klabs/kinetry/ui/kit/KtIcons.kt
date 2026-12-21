@@ -171,6 +171,18 @@ object KtIcons {
         }
     }
 
+    /** Stepper minus (B5 stroke), paired with [Plus] so both glyphs have the same weight. */
+    val Minus: ImageVector by lazy {
+        outline("Minus") { line(5f, 12f, 19f, 12f) }
+    }
+
+    val Plus: ImageVector by lazy {
+        outline("Plus") {
+            line(5f, 12f, 19f, 12f)
+            line(12f, 5f, 12f, 19f)
+        }
+    }
+
     val Pause: ImageVector by lazy {
         outline("Pause") {
             line(9f, 6f, 9f, 18f)

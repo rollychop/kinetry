@@ -3345,7 +3345,7 @@
   },
   {
    "id": "mountain_pose",
-   "name": "Mountain Pose",
+   "name": "Mountain pose",
    "sanskrit": "Tadasana",
    "discipline": "yoga",
    "equipment": [
@@ -3434,7 +3434,7 @@
   },
   {
    "id": "tree_pose",
-   "name": "Tree Pose",
+   "name": "Tree pose",
    "sanskrit": "Vrksasana",
    "discipline": "yoga",
    "equipment": [
@@ -3454,7 +3454,7 @@
    "defaultHoldSec": 30,
    "sides": true,
    "steps": [
-    "Start in Mountain Pose and shift weight onto your left foot.",
+    "Start in Mountain pose and shift weight onto your left foot.",
     "Place your right sole on the left ankle, calf or inner thigh.",
     "Let the right knee open out to the side.",
     "Bring palms together at the chest or reach arms overhead.",
@@ -3727,7 +3727,7 @@
   },
   {
    "id": "chair_pose",
-   "name": "Chair Pose",
+   "name": "Chair pose",
    "sanskrit": "Utkatasana",
    "discipline": "yoga",
    "equipment": [
@@ -3820,7 +3820,7 @@
   },
   {
    "id": "triangle_pose",
-   "name": "Triangle Pose",
+   "name": "Triangle pose",
    "sanskrit": "Trikonasana",
    "discipline": "yoga",
    "equipment": [
@@ -3919,7 +3919,7 @@
   },
   {
    "id": "goddess_pose",
-   "name": "Goddess Pose",
+   "name": "Goddess pose",
    "sanskrit": "Utkata Konasana",
    "discipline": "yoga",
    "equipment": [
@@ -4025,7 +4025,7 @@
   },
   {
    "id": "standing_forward_fold",
-   "name": "Standing Forward Fold",
+   "name": "Standing forward fold",
    "sanskrit": "Uttanasana",
    "discipline": "yoga",
    "equipment": [
@@ -4072,7 +4072,7 @@
   },
   {
    "id": "halfway_lift",
-   "name": "Halfway Lift",
+   "name": "Halfway lift",
    "sanskrit": "Ardha Uttanasana",
    "discipline": "yoga",
    "equipment": [
@@ -4116,7 +4116,7 @@
   },
   {
    "id": "low_lunge",
-   "name": "Low Lunge",
+   "name": "Low lunge",
    "sanskrit": "Anjaneyasana",
    "discipline": "yoga",
    "equipment": [
@@ -4163,7 +4163,7 @@
   },
   {
    "id": "high_lunge",
-   "name": "High Lunge",
+   "name": "High lunge",
    "sanskrit": "Ashta Chandrasana",
    "discipline": "yoga",
    "equipment": [
@@ -4211,7 +4211,7 @@
   },
   {
    "id": "extended_side_angle",
-   "name": "Extended Side Angle",
+   "name": "Extended side angle",
    "sanskrit": "Utthita Parsvakonasana",
    "discipline": "yoga",
    "equipment": [
@@ -4259,7 +4259,7 @@
   },
   {
    "id": "reverse_warrior",
-   "name": "Reverse Warrior",
+   "name": "Reverse warrior",
    "sanskrit": "Viparita Virabhadrasana",
    "discipline": "yoga",
    "equipment": [
@@ -4304,7 +4304,7 @@
   },
   {
    "id": "wide_leg_forward_fold",
-   "name": "Wide-Legged Forward Fold",
+   "name": "Wide-legged forward fold",
    "sanskrit": "Prasarita Padottanasana",
    "discipline": "yoga",
    "equipment": [
@@ -4350,7 +4350,7 @@
   },
   {
    "id": "pyramid_pose",
-   "name": "Pyramid Pose",
+   "name": "Pyramid pose",
    "sanskrit": "Parsvottanasana",
    "discipline": "yoga",
    "equipment": [
@@ -4396,7 +4396,7 @@
   },
   {
    "id": "garland_pose",
-   "name": "Garland Pose",
+   "name": "Garland pose",
    "sanskrit": "Malasana",
    "discipline": "yoga",
    "equipment": [
@@ -4443,7 +4443,7 @@
   },
   {
    "id": "eagle_pose",
-   "name": "Eagle Pose",
+   "name": "Eagle pose",
    "sanskrit": "Garudasana",
    "discipline": "yoga",
    "equipment": [
@@ -4490,7 +4490,7 @@
   },
   {
    "id": "dancer_pose",
-   "name": "Dancer Pose",
+   "name": "Dancer pose",
    "sanskrit": "Natarajasana",
    "discipline": "yoga",
    "equipment": [
@@ -4537,7 +4537,7 @@
   },
   {
    "id": "half_moon",
-   "name": "Half Moon",
+   "name": "Half moon",
    "sanskrit": "Ardha Chandrasana",
    "discipline": "yoga",
    "equipment": [
@@ -4584,7 +4584,7 @@
   },
   {
    "id": "warrior_3_chair",
-   "name": "Supported Warrior III",
+   "name": "Supported warrior III",
    "sanskrit": "Virabhadrasana III (supported)",
    "discipline": "yoga",
    "equipment": [
@@ -4628,7 +4628,7 @@
   },
   {
    "id": "plank_pose",
-   "name": "Plank Pose",
+   "name": "Plank pose",
    "sanskrit": "Phalakasana",
    "discipline": "yoga",
    "equipment": [
@@ -4680,7 +4680,7 @@
   },
   {
    "id": "knees_chest_chin",
-   "name": "Knees-Chest-Chin",
+   "name": "Knees-chest-chin",
    "sanskrit": "Ashtanga Namaskara",
    "discipline": "yoga",
    "equipment": [
@@ -4722,7 +4722,7 @@
   },
   {
    "id": "chaturanga",
-   "name": "Four-Limbed Staff",
+   "name": "Four-limbed staff",
    "sanskrit": "Chaturanga Dandasana",
    "discipline": "yoga",
    "equipment": [
@@ -4767,7 +4767,7 @@
   },
   {
    "id": "upward_dog",
-   "name": "Upward-Facing Dog",
+   "name": "Upward-facing dog",
    "sanskrit": "Urdhva Mukha Svanasana",
    "discipline": "yoga",
    "equipment": [
@@ -4814,7 +4814,7 @@
   },
   {
    "id": "downward_dog",
-   "name": "Downward-Facing Dog",
+   "name": "Downward-facing dog",
    "sanskrit": "Adho Mukha Svanasana",
    "discipline": "yoga",
    "equipment": [
@@ -4898,7 +4898,7 @@
   },
   {
    "id": "cobra_pose",
-   "name": "Cobra Pose",
+   "name": "Cobra pose",
    "sanskrit": "Bhujangasana",
    "discipline": "yoga",
    "equipment": [
@@ -4980,7 +4980,7 @@
   },
   {
    "id": "sphinx_pose",
-   "name": "Sphinx Pose",
+   "name": "Sphinx pose",
    "sanskrit": "Salamba Bhujangasana",
    "discipline": "yoga",
    "equipment": [
@@ -5022,7 +5022,7 @@
   },
   {
    "id": "locust_pose",
-   "name": "Locust Pose",
+   "name": "Locust pose",
    "sanskrit": "Salabhasana",
    "discipline": "yoga",
    "equipment": [
@@ -5067,7 +5067,7 @@
   },
   {
    "id": "bow_pose",
-   "name": "Bow Pose",
+   "name": "Bow pose",
    "sanskrit": "Dhanurasana",
    "discipline": "yoga",
    "equipment": [
@@ -5114,7 +5114,7 @@
   },
   {
    "id": "child_pose",
-   "name": "Child's Pose",
+   "name": "Child's pose",
    "sanskrit": "Balasana",
    "discipline": "yoga",
    "equipment": [
@@ -5158,7 +5158,7 @@
   },
   {
    "id": "puppy_pose",
-   "name": "Puppy Pose",
+   "name": "Puppy pose",
    "sanskrit": "Uttana Shishosana",
    "discipline": "yoga",
    "equipment": [
@@ -5201,7 +5201,7 @@
   },
   {
    "id": "dolphin_pose",
-   "name": "Dolphin Pose",
+   "name": "Dolphin pose",
    "sanskrit": "Ardha Pincha Mayurasana",
    "discipline": "yoga",
    "equipment": [
@@ -5292,7 +5292,7 @@
   },
   {
    "id": "camel_pose",
-   "name": "Camel Pose",
+   "name": "Camel pose",
    "sanskrit": "Ustrasana",
    "discipline": "yoga",
    "equipment": [
@@ -5340,7 +5340,7 @@
   },
   {
    "id": "easy_pose",
-   "name": "Easy Pose",
+   "name": "Easy pose",
    "sanskrit": "Sukhasana",
    "discipline": "yoga",
    "equipment": [
@@ -5382,7 +5382,7 @@
   },
   {
    "id": "staff_pose",
-   "name": "Staff Pose",
+   "name": "Staff pose",
    "sanskrit": "Dandasana",
    "discipline": "yoga",
    "equipment": [
@@ -5426,7 +5426,7 @@
   },
   {
    "id": "seated_forward_fold",
-   "name": "Seated Forward Fold",
+   "name": "Seated forward fold",
    "sanskrit": "Paschimottanasana",
    "discipline": "yoga",
    "equipment": [
@@ -5445,7 +5445,7 @@
    "defaultHoldSec": 45,
    "sides": false,
    "steps": [
-    "Sit in Staff Pose.",
+    "Sit in Staff pose.",
     "Lengthen the spine.",
     "Hinge forward from the hips.",
     "Hold shins, feet or a strap."
@@ -5472,7 +5472,7 @@
   },
   {
    "id": "head_to_knee",
-   "name": "Head-to-Knee Pose",
+   "name": "Head-to-knee pose",
    "sanskrit": "Janu Sirsasana",
    "discipline": "yoga",
    "equipment": [
@@ -5516,7 +5516,7 @@
   },
   {
    "id": "bound_angle",
-   "name": "Bound Angle",
+   "name": "Bound angle",
    "sanskrit": "Baddha Konasana",
    "discipline": "yoga",
    "equipment": [
@@ -5560,7 +5560,7 @@
   },
   {
    "id": "boat_pose",
-   "name": "Boat Pose",
+   "name": "Boat pose",
    "sanskrit": "Navasana",
    "discipline": "yoga",
    "equipment": [
@@ -5606,7 +5606,7 @@
   },
   {
    "id": "seated_twist",
-   "name": "Seated Twist",
+   "name": "Seated twist",
    "sanskrit": "Ardha Matsyendrasana",
    "discipline": "yoga",
    "equipment": [
@@ -5652,7 +5652,7 @@
   },
   {
    "id": "pigeon_pose",
-   "name": "Pigeon Pose",
+   "name": "Pigeon pose",
    "sanskrit": "Eka Pada Rajakapotasana (prep)",
    "discipline": "yoga",
    "equipment": [
@@ -5698,7 +5698,7 @@
   },
   {
    "id": "bridge_pose",
-   "name": "Bridge Pose",
+   "name": "Bridge pose",
    "sanskrit": "Setu Bandha Sarvangasana",
    "discipline": "yoga",
    "equipment": [
@@ -5745,7 +5745,7 @@
   },
   {
    "id": "supine_twist",
-   "name": "Supine Twist",
+   "name": "Supine twist",
    "sanskrit": "Supta Matsyendrasana",
    "discipline": "yoga",
    "equipment": [
@@ -5788,7 +5788,7 @@
   },
   {
    "id": "happy_baby",
-   "name": "Happy Baby",
+   "name": "Happy baby",
    "sanskrit": "Ananda Balasana",
    "discipline": "yoga",
    "equipment": [
@@ -5831,7 +5831,7 @@
   },
   {
    "id": "knees_to_chest",
-   "name": "Knees-to-Chest",
+   "name": "Knees-to-chest",
    "sanskrit": "Apanasana",
    "discipline": "yoga",
    "equipment": [
@@ -5871,7 +5871,7 @@
   },
   {
    "id": "legs_up_wall",
-   "name": "Legs Up the Wall",
+   "name": "Legs up the wall",
    "sanskrit": "Viparita Karani",
    "discipline": "yoga",
    "equipment": [
@@ -5915,7 +5915,7 @@
   },
   {
    "id": "fish_pose",
-   "name": "Supported Fish",
+   "name": "Supported fish",
    "sanskrit": "Matsyasana (supported)",
    "discipline": "yoga",
    "equipment": [
@@ -5959,7 +5959,7 @@
   },
   {
    "id": "corpse_pose",
-   "name": "Corpse Pose",
+   "name": "Corpse pose",
    "sanskrit": "Savasana",
    "discipline": "yoga",
    "equipment": [
@@ -5999,7 +5999,7 @@
   },
   {
    "id": "cat_cow",
-   "name": "Cat-Cow",
+   "name": "Cat-cow",
    "sanskrit": "Marjaryasana-Bitilasana",
    "discipline": "mobility",
    "equipment": [
@@ -6042,7 +6042,7 @@
   },
   {
    "id": "worlds_greatest_stretch",
-   "name": "World's Greatest Stretch",
+   "name": "World's greatest stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6087,7 +6087,7 @@
   },
   {
    "id": "hip_90_90",
-   "name": "90/90 Hip Stretch",
+   "name": "90/90 hip stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6132,7 +6132,7 @@
   },
   {
    "id": "kneeling_hip_flexor",
-   "name": "Kneeling Hip Flexor Stretch",
+   "name": "Kneeling hip flexor stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6174,7 +6174,7 @@
   },
   {
    "id": "supine_hamstring_strap",
-   "name": "Lying Hamstring Stretch",
+   "name": "Lying hamstring stretch",
    "sanskrit": "Supta Padangusthasana (strap)",
    "discipline": "mobility",
    "equipment": [
@@ -6216,7 +6216,7 @@
   },
   {
    "id": "standing_quad_stretch",
-   "name": "Standing Quad Stretch",
+   "name": "Standing quad stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6257,7 +6257,7 @@
   },
   {
    "id": "calf_stretch_wall",
-   "name": "Wall Calf Stretch",
+   "name": "Wall calf stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6296,7 +6296,7 @@
   },
   {
    "id": "ankle_circles",
-   "name": "Ankle Circles",
+   "name": "Ankle circles",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6334,7 +6334,7 @@
   },
   {
    "id": "knee_to_wall",
-   "name": "Knee-to-Wall Ankle Mobility",
+   "name": "Knee-to-wall ankle mobility",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6373,7 +6373,7 @@
   },
   {
    "id": "thread_the_needle",
-   "name": "Thread the Needle",
+   "name": "Thread the needle",
    "sanskrit": "Parsva Balasana",
    "discipline": "mobility",
    "equipment": [
@@ -6413,7 +6413,7 @@
   },
   {
    "id": "open_book",
-   "name": "Open Book",
+   "name": "Open book",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6456,7 +6456,7 @@
   },
   {
    "id": "seated_thoracic_extension",
-   "name": "Chair Upper Back Extension",
+   "name": "Chair upper back extension",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6496,7 +6496,7 @@
   },
   {
    "id": "neck_rotation",
-   "name": "Neck Rotation",
+   "name": "Neck rotation",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6534,7 +6534,7 @@
   },
   {
    "id": "neck_side_stretch",
-   "name": "Neck Side Stretch",
+   "name": "Neck side stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6575,7 +6575,7 @@
   },
   {
    "id": "shoulder_rolls",
-   "name": "Shoulder Rolls",
+   "name": "Shoulder rolls",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6615,7 +6615,7 @@
   },
   {
    "id": "cross_body_shoulder",
-   "name": "Cross-Body Shoulder Stretch",
+   "name": "Cross-body shoulder stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6656,7 +6656,7 @@
   },
   {
    "id": "doorway_chest_stretch",
-   "name": "Doorway Chest Stretch",
+   "name": "Doorway chest stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6736,7 +6736,7 @@
   },
   {
    "id": "wall_slides",
-   "name": "Wall Slides",
+   "name": "Wall slides",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6775,7 +6775,7 @@
   },
   {
    "id": "figure_four",
-   "name": "Figure-Four Stretch",
+   "name": "Figure-four stretch",
    "sanskrit": "Sucirandhrasana",
    "discipline": "mobility",
    "equipment": [
@@ -6817,7 +6817,7 @@
   },
   {
    "id": "frog_stretch",
-   "name": "Frog Stretch",
+   "name": "Frog stretch",
    "sanskrit": "Mandukasana",
    "discipline": "mobility",
    "equipment": [
@@ -6859,7 +6859,7 @@
   },
   {
    "id": "hip_circles",
-   "name": "Standing Hip Circles",
+   "name": "Standing hip circles",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6898,7 +6898,7 @@
   },
   {
    "id": "leg_swings",
-   "name": "Leg Swings",
+   "name": "Leg swings",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6941,7 +6941,7 @@
   },
   {
    "id": "chair_spinal_twist",
-   "name": "Chair Spinal Twist",
+   "name": "Chair spinal twist",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -6982,7 +6982,7 @@
   },
   {
    "id": "standing_side_bend",
-   "name": "Standing Side Bend",
+   "name": "Standing side bend",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -7023,7 +7023,7 @@
   },
   {
    "id": "overhead_triceps",
-   "name": "Overhead Triceps Stretch",
+   "name": "Overhead triceps stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -7065,7 +7065,7 @@
   },
   {
    "id": "wrist_stretch",
-   "name": "Wrist Flexor Stretch",
+   "name": "Wrist flexor stretch",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -7103,7 +7103,7 @@
   },
   {
    "id": "pelvic_tilts",
-   "name": "Pelvic Tilts",
+   "name": "Pelvic tilts",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -7143,7 +7143,7 @@
   },
   {
    "id": "butterfly_stretch",
-   "name": "Seated Butterfly",
+   "name": "Seated butterfly",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [
@@ -7183,7 +7183,7 @@
   },
   {
    "id": "scapular_cat",
-   "name": "Quadruped Shoulder Circles",
+   "name": "Quadruped shoulder circles",
    "sanskrit": null,
    "discipline": "mobility",
    "equipment": [

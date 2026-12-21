@@ -47,6 +47,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.pluralStringResource
+import app.klabs.kinetry.ui.player.PrStamp
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -202,11 +204,13 @@ fun ExerciseDetailScreen(
                 DetailTab.HOW -> item { HowTab(exercise, alternative, onOpenExercise) }
                 DetailTab.CUES -> item { CuesTab(exercise) }
                 DetailTab.HISTORY -> item {
-                    val recent = remember(history, exercise.id) { ProgressModel.exerciseHistory(history, exercise.id) }
+                    val recent = remember(history, exercise.id) { ProgressModel.exerciseHistory(history, exercise.id, n = Int.MAX_VALUE) }
                     if (recent.isEmpty()) {
+                        // The sticky bar holds the one accent; this empty state's action stays outlined (B8, B10).
                         EmptyState(
                             Vignettes.rest, stringResource(R.string.detail_history_empty), Modifier.padding(horizontal = margin),
                             action = stringResource(R.string.detail_log_now), onAction = onLogNow,
+                            actionStyle = KtButtonStyle.Outlined,
                         )
                     } else {
                         HistoryTab(recent, unit, zone, onLogNow)
@@ -418,13 +422,22 @@ private fun CuesTab(e: Exercise) {
 }
 
 
-/** The History tab (B8): the last six sessions as a sparkline of the best number, then each one. */
+/** How many sessions the History tab shows before "View all". */
+private const val HISTORY_SHOWN = 6
+
+/**
+ * The History tab (B8). The headline is the latest session's number, labelled LATEST, with the best
+ * of the shown sessions beside it (the best row is circled), one sentence that interprets them, the
+ * sparkline, then each session. "View all" opens the rest in place.
+ */
 @Composable
-private fun HistoryTab(recent: List<LogSession>, unit: WeightUnit, zone: ZoneId, onLogNow: () -> Unit) {
+private fun HistoryTab(all: List<LogSession>, unit: WeightUnit, zone: ZoneId, onLogNow: () -> Unit) {
     val c = Kt.colors
     val margin = screenMargin()
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val recent = all.take(HISTORY_SHOWN)
     // One metric for every point, so e1RM (kg) and reps are never drawn on one line.
-    val (kind, points) = remember(recent) { ProgressModel.sparkline(recent) }
+    val kind = remember(recent) { ProgressModel.metricOf(recent) }
     val metric = when (kind) {
         ProgressModel.Metric.E1RM -> stringResource(R.string.detail_metric_e1rm)
         ProgressModel.Metric.HOLD -> stringResource(R.string.pr_hold)
@@ -439,21 +452,54 @@ private fun HistoryTab(recent: List<LogSession>, unit: WeightUnit, zone: ZoneId,
         timed -> app.klabs.kinetry.ui.player.clock(v.toLong() * 1000)
         else -> v.toInt().toString()
     }
-    val values = points.map { if (weighted) Units.fromKg(it, unit) else it }
-    val first = values.firstOrNull()?.let { if (weighted) Units.toKg(it, unit) else it }
-    val last = values.lastOrNull()?.let { if (weighted) Units.toKg(it, unit) else it }
-    val description = stringResource(R.string.a11y_sparkline, metric, values.size, first?.let { shown(it) }.orEmpty(), last?.let { shown(it) }.orEmpty())
+    // Newest first, as listed. Values stay in kg (or seconds, reps) until shown.
+    val bests = remember(recent, kind) { recent.map { ProgressModel.bestOf(it.sets, kind) } }
+    val latest = bests.firstOrNull()
+    val bestIndex = bests.indices.filter { bests[it] != null }.maxByOrNull { bests[it]!! }
+    val best = bestIndex?.let { bests[it] }
+    val oldest = bests.lastOrNull { it != null }
+    val values = bests.asReversed().mapNotNull { v -> v?.let { if (weighted) Units.fromKg(it, unit) else it } }
+    val description = stringResource(
+        R.string.a11y_sparkline, metric, values.size,
+        oldest?.let { shown(it) }.orEmpty(), latest?.let { shown(it) }.orEmpty(),
+    )
+    // Within half a step (0.5 kg, 1 lb, 1 s, 1 rep) counts as the same.
+    val step = if (weighted) (if (unit == WeightUnit.KG) 0.5 else Units.toKg(1.0, unit)) else 1.0
+    val insight = when {
+        latest == null || best == null -> null
+        recent.size == 1 -> stringResource(R.string.detail_insight_first)
+        latest >= best - step / 2 -> pluralStringResource(R.plurals.detail_insight_best, recent.size, recent.size)
+        oldest != null && latest - oldest >= step -> stringResource(
+            R.string.detail_insight_below_up, shown(best - latest), shortDate(recent[bestIndex].date(zone)), shown(latest - oldest), recent.size,
+        )
+        else -> stringResource(R.string.detail_insight_below, shown(best - latest), shortDate(recent[bestIndex].date(zone)))
+    }
     Column(Modifier.padding(horizontal = margin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().clip(KtShape.card).background(c.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             AnnotationText(stringResource(R.string.detail_last_n, recent.size) + ANNOTATION_SEP + metric)
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(last?.let { shown(it) }.orEmpty(), style = Kt.type.numeralM, color = c.ink)
-                Sparkline(values.map { it.toFloat() }, description, Modifier.weight(1f).height(56.dp))
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.semantics(mergeDescendants = true) {}) {
+                    AnnotationText(stringResource(R.string.detail_latest))
+                    Text(latest?.let { shown(it) }.orEmpty(), style = Kt.type.numeralM, color = c.ink)
+                }
+                if (best != null && bestIndex != 0) {
+                    Column(Modifier.semantics(mergeDescendants = true) {}) {
+                        AnnotationText(stringResource(R.string.detail_best))
+                        Text(shown(best), style = Kt.type.title, color = c.ink, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
             }
+            Sparkline(values.map { it.toFloat() }, description, Modifier.fillMaxWidth().height(56.dp), dot = c.ink)
+            if (insight != null) Text(insight, style = Kt.type.body, color = c.ink)
         }
-        recent.forEach { s ->
-            val best = ProgressModel.bestOf(s.sets)
-            val sets = s.sets.sortedBy { it.setIndex }.joinToString("  ") { set ->
+        val list = if (expanded) all else recent
+        list.forEachIndexed { i, s ->
+            val value = ProgressModel.bestOf(s.sets, kind)
+            val setsText = s.sets.sortedBy { it.setIndex }.joinToString("  ") { set ->
                 when {
                     set.weightKg != null && set.reps != null -> app.klabs.kinetry.ui.weightNumber(set.weightKg!!, unit) + "×" + set.reps
                     set.holdSec != null -> app.klabs.kinetry.ui.player.clock(set.holdSec!! * 1000L)
@@ -461,19 +507,33 @@ private fun HistoryTab(recent: List<LogSession>, unit: WeightUnit, zone: ZoneId,
                     else -> (set.reps ?: 0).toString()
                 }
             }
+            val isBest = i == bestIndex && recent.size > 1
+            val bestSpoken = if (isBest) stringResource(R.string.detail_best) else ""
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) { },
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) { if (isBest) stateDescription = bestSpoken },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     AnnotationText(shortDate(s.date(zone)))
-                    Text(sets, style = Kt.type.bodyS, color = c.ink)
+                    Text(setsText, style = Kt.type.bodyS, color = c.ink)
                 }
-                if (best != null) Text(shown(best), style = Kt.type.titleS, color = c.ink)
+                if (value != null) {
+                    // The best of the shown sessions gets the hand-drawn ring, in ink: the accent stays on the bar.
+                    if (isBest) PrStamp(shown(value), Kt.type.titleS, animate = false, color = c.ink)
+                    else Text(shown(value), style = Kt.type.titleS, color = c.ink)
+                }
             }
             Hairline()
         }
-        KtButton(stringResource(R.string.detail_log_now), onLogNow, style = KtButtonStyle.Outlined, icon = KtIcons.Play)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            KtButton(stringResource(R.string.detail_log_now), onLogNow, style = KtButtonStyle.Outlined, icon = KtIcons.Play)
+            if (all.size > HISTORY_SHOWN) {
+                KtButton(
+                    if (expanded) stringResource(R.string.detail_show_fewer) else stringResource(R.string.detail_view_all, all.size),
+                    { expanded = !expanded }, style = KtButtonStyle.Ghost,
+                )
+            }
+        }
     }
 }

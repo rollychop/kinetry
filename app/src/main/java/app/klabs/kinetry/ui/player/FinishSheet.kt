@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -42,6 +43,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.pluralStringResource
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.log.Phase
 import app.klabs.kinetry.core.log.PlayerState
@@ -96,6 +99,14 @@ fun FinishSheet(
             if (empty) {
                 Text(stringResource(R.string.finish_nothing), style = Kt.type.body, color = c.ink)
             } else {
+                // An early finish says plainly what is left, without judging it.
+                val untouched = state.entries.count { !it.skipped && state.doneCount(it.key) == 0 }
+                if (!state.allDone && untouched > 0) {
+                    Text(
+                        pluralStringResource(R.plurals.finish_not_started, untouched, untouched),
+                        style = Kt.type.body, color = c.inkMuted, modifier = Modifier.padding(bottom = 12.dp),
+                    )
+                }
                 Stats(summary, env.settings.unit)
                 if (summary.prs.isNotEmpty()) {
                     Spacer(Modifier.height(20.dp))
@@ -144,11 +155,11 @@ private fun Stats(s: SessionSummary, unit: WeightUnit) {
         if (s.volumeKg > 0) add(stringResource(R.string.finish_volume, unitLabel(unit)) to grouped(Units.fromKg(s.volumeKg, unit)))
         else add(stringResource(R.string.finish_moves) to s.exercises.toString())
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         cells.forEach { (label, value) ->
             Column(
-                Modifier.weight(1f).clip(KtShape.control).padding(vertical = 4.dp).semantics(mergeDescendants = true) { },
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                Modifier.weight(1f).fillMaxHeight().clip(KtShape.control).padding(vertical = 4.dp).semantics(mergeDescendants = true) { },
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.Bottom),
             ) {
                 AnnotationText(label)
                 Text(value, style = Kt.type.numeralM, color = c.ink, maxLines = 1)
@@ -195,7 +206,8 @@ private fun PrRow(pr: PersonalRecord, env: PlayerEnv, onDrawn: () -> Unit) {
             Text(name, style = Kt.type.titleS, color = c.ink)
             AnnotationText(kind + " · " + was)
         }
-        Column(horizontalAlignment = Alignment.End) {
+        // Inset so the hand-drawn ring never runs to the sheet's edge.
+        Column(Modifier.padding(end = 8.dp), horizontalAlignment = Alignment.End) {
             PrStamp(value, Kt.type.title, onDrawn = { stamped = true; onDrawn() })
             AnimatedVisibility(stamped, enter = fadeIn(tween(if (Kt.reduceMotion) 0 else 200))) {
                 AnnotationText(stringResource(R.string.pr_stamp), color = c.accentInk, modifier = Modifier.padding(top = 4.dp))
@@ -225,17 +237,21 @@ private fun FeelItem(n: Int, on: Boolean, modifier: Modifier, onClick: () -> Uni
     val c = Kt.colors
     Column(
         modifier
-            .heightIn(min = 64.dp)
+            .heightIn(min = 72.dp)
             .focusRing(KtShape.control)
             .clip(KtShape.control)
             .then(if (on) Modifier.border(2.dp, c.ink, KtShape.control) else Modifier.border(1.dp, c.outline, KtShape.control))
             .selectable(on, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 2.dp, vertical = 8.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.Top),
     ) {
         Text("$n", style = Kt.type.title, color = c.ink, textAlign = TextAlign.Center)
-        Text(stringResource(FeelLabels[n - 1]), style = Kt.type.annotation, color = if (on) c.ink else c.inkMuted, textAlign = TextAlign.Center, maxLines = 2)
+        // Proportional 13sp words (not mono): they wrap evenly and Devanagari keeps normal word gaps.
+        Text(
+            stringResource(FeelLabels[n - 1]), style = Kt.type.bodyS.copy(fontSize = 13.sp, lineHeight = 16.sp),
+            color = if (on) c.ink else c.inkMuted, textAlign = TextAlign.Center, maxLines = 2,
+        )
     }
 }
 

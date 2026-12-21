@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +40,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -124,18 +131,84 @@ fun KtChip(
     }
 }
 
-/** A horizontally scrolling row of chips with the screen margin at the start (and [endPadding] at the end). */
+/** Lets chips in a [ChipRow] report where they sit, so the selected one can be scrolled into view. */
+interface ChipRowScope {
+    /** Put on each chip; [key] matches [ChipRow]'s `selected`. */
+    fun Modifier.chipKey(key: Any): Modifier
+}
+
+/**
+ * A horizontally scrolling row of chips with the screen margin at the start (and [endPadding] at the
+ * end). When [selected] names a chip (by [ChipRowScope.chipKey]), it is scrolled fully into view on
+ * entry and whenever the selection changes (M1 C, B9.4): a chosen filter is never hidden under the
+ * fade. With [fade], 24dp fades show that the row continues past either edge.
+ */
 @Composable
-fun ChipRow(modifier: Modifier = Modifier, endPadding: androidx.compose.ui.unit.Dp? = null, content: @Composable () -> Unit) {
+fun ChipRow(
+    modifier: Modifier = Modifier,
+    endPadding: androidx.compose.ui.unit.Dp? = null,
+    selected: Any? = null,
+    startPadding: androidx.compose.ui.unit.Dp? = null,
+    fade: Boolean = false,
+    /** What the fades blend into: the page (bg) or a card (surface). */
+    fadeColor: androidx.compose.ui.graphics.Color = Kt.colors.bg,
+    content: @Composable ChipRowScope.() -> Unit,
+) {
     val margin = screenMargin()
-    Row(
+    val scroll = rememberScrollState()
+    val bounds = remember { androidx.compose.runtime.mutableStateMapOf<Any, Pair<Float, Float>>() }
+    var viewport by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val scope = remember {
+        object : ChipRowScope {
+            override fun Modifier.chipKey(key: Any): Modifier = this.onGloballyPositioned { co ->
+                val x = co.positionInRoot().x
+                bounds[key] = x to x + co.size.width
+            }
+        }
+    }
+    val target = selected?.let { bounds[it] }
+    LaunchedEffect(selected, target != null, viewport != null) {
+        val b = selected?.let { bounds[it] } ?: return@LaunchedEffect
+        val (vl, vr) = viewport ?: return@LaunchedEffect
+        val edge = with(density) { ((startPadding ?: margin) + 8.dp).toPx() }
+        val fadeW = with(density) { (if (fade) 32.dp else 8.dp).toPx() }
+        val delta = when {
+            b.first < vl + edge -> b.first - (vl + edge)
+            b.second > vr - fadeW -> b.second - (vr - fadeW)
+            else -> 0f
+        }
+        if (delta != 0f) scroll.animateScrollBy(delta)
+    }
+    val bg = fadeColor
+    Box(
         modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(start = margin, end = endPadding ?: margin),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { content() }
+            .onGloballyPositioned { co -> val x = co.positionInRoot().x; viewport = x to x + co.size.width },
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(scroll)
+                .padding(start = startPadding ?: margin, end = endPadding ?: margin),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) { scope.content() }
+        if (fade) {
+            if (scroll.value > 0) {
+                Box(
+                    Modifier.align(Alignment.CenterStart).size(width = 24.dp, height = 48.dp)
+                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(bg, androidx.compose.ui.graphics.Color.Transparent))),
+                )
+            }
+            if (scroll.value < scroll.maxValue) {
+                Box(
+                    Modifier.align(Alignment.CenterEnd).size(width = 24.dp, height = 48.dp)
+                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, bg))),
+                )
+            }
+        }
+    }
 }
 
 /** The pinned 56dp search field: sunk well, outline edge, search icon, clear button. */
@@ -170,7 +243,9 @@ fun KtSearchField(
                 Icon(Icons.Filled.Search, null, tint = c.inkMuted, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                    if (value.isEmpty()) Text(placeholder, style = Kt.type.body, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // At large text the long hint would be cut ("Search moves, muscle…"): say just "Search".
+                    val hint = if (largeText()) stringResource(R.string.search_short) else placeholder
+                    if (value.isEmpty()) Text(hint, style = Kt.type.body, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     inner()
                 }
                 if (value.isNotEmpty()) {

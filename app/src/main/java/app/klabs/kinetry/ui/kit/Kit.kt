@@ -142,7 +142,11 @@ fun AnnotationText(
 ) {
     val locale = androidx.compose.ui.text.intl.Locale.current
     val upper = text.uppercase(Locale.forLanguageTag(locale.toLanguageTag()))
-    val st = annotationStyleFor(upper, style)
+    // Devanagari (and other untracked scripts) set the whole run in the text face, spaces included:
+    // the mono space is far wider than a Devanagari word gap (M1 minor 8). Digits stay tabular.
+    val st = annotationStyleFor(upper, style).let {
+        if (untracked.containsMatchIn(upper)) it.copy(fontFamily = Kt.type.label.fontFamily, fontFeatureSettings = "tnum") else it
+    }
     val tokens = upper.split(ANNOTATION_SEP).filter { it.isNotEmpty() }
     if (tokens.size <= 1) {
         // A lone annotation (a header, a label) may wrap between words; only numbers stay with their units.
@@ -258,7 +262,11 @@ fun KtIconButton(
     }
 }
 
-enum class KtButtonStyle { Primary, Outlined, Ghost }
+/**
+ * Primary is the accent fill. Ink is a filled pill in `ink` with `bg` text (15.4:1 light, 16.0:1 dark,
+ * the B2 ink/bg pair): a primary that must not compete with an accent nearby, such as Pause on a timer.
+ */
+enum class KtButtonStyle { Primary, Ink, Outlined, Ghost }
 
 /**
  * A pill button. Primary is the accent fill (one per screen region), Outlined has an `outline`
@@ -279,11 +287,13 @@ fun KtButton(
     val pressed by interaction.collectIsPressedAsState()
     val (bg, fg) = when (style) {
         KtButtonStyle.Primary -> c.accent to c.onAccent
+        KtButtonStyle.Ink -> c.ink to c.bg
         KtButtonStyle.Outlined -> Color.Transparent to c.ink
         KtButtonStyle.Ghost -> Color.Transparent to c.ink
     }
     val pressedBg = when (style) {
         KtButtonStyle.Primary -> c.accent.copy(alpha = 0.86f)
+        KtButtonStyle.Ink -> c.ink.copy(alpha = 0.86f)
         else -> c.surfaceSunk
     }
     val fill by animateColorAsState(if (pressed) pressedBg else bg, Kt.calmSpec(), label = "button")
@@ -293,10 +303,13 @@ fun KtButton(
             .heightIn(min = if (tall) 56.dp else 48.dp)
             .focusRing(KtShape.pill)
             .clip(KtShape.pill)
-            .background(if (disabled && style == KtButtonStyle.Primary) c.surfaceSunk else fill)
+            .background(if (disabled && (style == KtButtonStyle.Primary || style == KtButtonStyle.Ink)) c.surfaceSunk else fill)
             .then(
                 if (style == KtButtonStyle.Outlined) {
                     Modifier.border(1.5.dp, if (disabled) c.hairline else c.outline, KtShape.pill)
+                } else if (disabled && style != KtButtonStyle.Ghost) {
+                    // A disabled filled button keeps a visible container in both themes.
+                    Modifier.border(1.dp, c.hairline, KtShape.pill)
                 } else Modifier,
             )
             .clickable(interaction, null, enabled = enabled, role = Role.Button, onClick = onClick)

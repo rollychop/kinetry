@@ -281,9 +281,12 @@ fun KinetryApp(
                     val p = programOf(e.arguments?.getString("plan").orEmpty())
                     if (p != null) {
                         val info = remember(p) { SessionInfo.of(repo, p, e.arguments?.getInt("day") ?: 0) }
+                        val added = remember(repo, settings.nextSession) { settings.nextSession.mapNotNull(repo::exercise) }
                         SessionScreen(
                             info, onBack = { nav.popBackStack() }, onOpenExercise = { nav.navigate(Routes.exercise(it.id)) },
                             onStart = { playDay(info) },
+                            added = added,
+                            onRemoveAdded = { ex -> onSettings { s -> s.copy(nextSession = s.nextSession - ex.id) } },
                         )
                     }
                 }
@@ -374,13 +377,21 @@ fun KinetryApp(
                     )
                 }
                 composable(Routes.LICENCES) {
-                    LicencesScreen(onBack = { nav.popBackStack() }, onReadFont = { nav.navigate(Routes.licence(it)) })
+                    LicencesScreen(onBack = { nav.popBackStack() }, onRead = { nav.navigate(Routes.licence(it)) })
                 }
                 composable(Routes.LICENCE_TEXT, arguments = listOf(navArgument("index") { type = NavType.IntType })) { e ->
-                    val font = Licences.fonts.getOrNull(e.arguments?.getInt("index") ?: -1)
-                    if (font != null) {
-                        val text = remember(font) { font.asset?.let { readAsset(context, it) }.orEmpty() }
-                        LicenceReaderScreen(font.name, text, onBack = { nav.popBackStack() })
+                    val comp = Licences.all.getOrNull(e.arguments?.getInt("index") ?: -1)
+                    if (comp != null) {
+                        val text = remember(comp) { readAsset(context, comp.asset) }
+                        val facts = listOfNotNull(
+                            comp.version?.let { stringResource(R.string.licences_reader_version) to it },
+                            stringResource(R.string.licences_reader_licence) to comp.licence.label,
+                            stringResource(R.string.licences_reader_source) to comp.source,
+                        )
+                        LicenceReaderScreen(
+                            comp.name, text, onBack = { nav.popBackStack() },
+                            licence = comp.licence.label, notice = comp.notice, facts = facts,
+                        )
                     }
                 }
                 composable(Routes.CAMERA_SETUP) {

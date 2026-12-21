@@ -67,6 +67,7 @@ fun TickRuler(
     fun snap(v: Float): Int = (range.first + (((v - range.first) / step).roundToInt() * step)).coerceIn(range.first, range.last)
     val measurer = rememberTextMeasurer()
     val labelStyle = Kt.type.annotation.copy(color = c.inkMuted)
+    val big = largeText()
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val less = stringResource(R.string.common_decrease)
@@ -104,12 +105,16 @@ fun TickRuler(
                 return if (rtl) size.width - x else x
             }
             drawLine(c.hairline, Offset(0f, base), Offset(size.width, base), strokeWidth = 1.dp.toPx())
+            var majorSeen = 0
             for (i in 0 until count) {
                 val v = range.first + i * step
                 val x = xOf(i)
                 if (v == value) continue
                 if (isMajor(v)) {
                     drawLine(c.inkMuted, Offset(x, base), Offset(x, base - 16.dp.toPx()), strokeWidth = 1.5.dp.toPx())
+                    // At large text every second label, so they don't crowd the sheet's edges.
+                    majorSeen++
+                    if (big && majorSeen % 2 == 0) continue
                     val layout = measurer.measure(tickLabel(v), labelStyle)
                     // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced.
                     drawText(layout, topLeft = Offset(x - layout.size.width / 2f, base + 6.dp.toPx()))
@@ -119,7 +124,8 @@ fun TickRuler(
             }
             val sel = ((value - range.first) / step).coerceIn(0, count - 1)
             val sx = xOf(sel)
-            drawLine(c.accent, Offset(sx, base + 2.dp.toPx()), Offset(sx, base - 28.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Butt)
+            // Ink, not accent: the sheet's accent belongs to its action (M1 minor 9).
+            drawLine(c.ink, Offset(sx, base + 2.dp.toPx()), Offset(sx, base - 28.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Butt)
         }
     }
 }

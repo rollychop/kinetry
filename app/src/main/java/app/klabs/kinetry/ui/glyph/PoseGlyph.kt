@@ -51,6 +51,9 @@ import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtMotion
 import app.klabs.kinetry.ui.theme.KtShape
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import androidx.compose.ui.geometry.Rect
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -204,7 +207,7 @@ fun PoseGlyph(
                 drawFigure(fitted, animation.archetype, ink, workColor, strokePx, plate)
                 props.filter { it.front }.forEach { drawProp(fitted, it, ink, workColor, c.inkMuted, plate, strokePx) }
                 val annotate = showAngle && (!side || i == figures.size - 1)
-                if (annotate) drawAngle(fitted, animation.archetype.keyAngle, c.ink, c.inkMuted, stem, measurer, labelStyle, c.surfaceSunk, plate, dx)
+                if (annotate) drawAngle(fitted, animation.archetype.keyAngle, c.ink, c.inkMuted, stem, measurer, labelStyle, c.surfaceSunk, plate, dx, props, strokePx)
             }
         }
         if (side) {
@@ -337,6 +340,7 @@ private fun DrawScope.drawFigure(f: FittedFigure, a: GlyphArchetype, ink: Color,
 private fun DrawScope.drawAngle(
     f: FittedFigure, key: KeyAngle, ink: Color, muted: Color, stem: String,
     measurer: TextMeasurer, style: TextStyle, labelPlate: Color, pin: Color, dx: Float,
+    props: List<PropShape>, stroke: Float,
 ) {
     val m = f.angle(key)
     if (m.degrees.isNaN()) return
@@ -352,7 +356,9 @@ private fun DrawScope.drawAngle(
     drawArc(ink, ta, sweep, false, Offset(v.x - r, v.y - r), Size(2 * r, 2 * r), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
     drawCircle(pin, 3.5.dp.toPx(), v)
     drawCircle(ink, 3.5.dp.toPx(), v, style = Stroke(1.5.dp.toPx()))
-    // Label outside the angle, on the far side of the bisector.
+    // The label goes at the first spot, in order, whose plate (inflated 4dp) misses every limb, the
+    // head and any prop (M1 major B): outside the angle on the bisector, the bisector turned ±45°,
+    // below the vertex, then beside the ground line. A spot far from the bisector gets a leader.
     val ua = unit(a - v)
     val uc = unit(cc - v)
     var b = unit(ua + uc)
@@ -362,21 +368,56 @@ private fun DrawScope.drawAngle(
     val w = layout.size.width.toFloat()
     val h = layout.size.height.toFloat()
     val m4 = 4.dp.toPx()
-    val gap = r + 8.dp.toPx() + maxOf(w, h) / 2
-    val want = Offset(v.x - b.x * gap, v.y - b.y * gap)
-    val left = (want.x - w / 2).coerceIn(m4 - dx, size.width - dx - w - m4)
-    val top = (want.y - h / 2).coerceIn(m4, size.height - h - m4)
-    var center = Offset(left + w / 2, top + h / 2)
-    // Never more than 40dp from the vertex.
-    val maxD = 40.dp.toPx() + maxOf(w, h) / 2
-    val d = (center - v).getDistance()
-    if (d > maxD) {
-        val u = unit(center - v)
-        center = Offset(v.x + u.x * maxD, v.y + u.y * maxD)
+    // Distance from the vertex that leaves the plate 6dp clear of the arc along direction u.
+    fun gapFor(u: Offset) = r + 6.dp.toPx() + kotlin.math.abs(u.x) * (w / 2 + m4) + kotlin.math.abs(u.y) * (h / 2 + 2.dp.toPx())
+    val out = Offset(-b.x, -b.y)
+    fun turned(o: Offset, deg: Float): Offset {
+        val t = Math.toRadians(deg.toDouble())
+        val cs = cos(t).toFloat(); val sn = sin(t).toFloat()
+        return Offset(o.x * cs - o.y * sn, o.x * sn + o.y * cs)
     }
-    val lx = (center.x - w / 2).coerceIn(m4 - dx, size.width - dx - w - m4)
-    val ly = (center.y - h / 2).coerceIn(m4, size.height - h - m4)
-    val pushed = (Offset(lx + w / 2, ly + h / 2) - want).getDistance() > 24.dp.toPx()
+    val ground = f.groundY.toFloat()
+    val gap = gapFor(out)
+    val candidates = listOf(
+        v + out * gap,
+        turned(out, 45f).let { v + it * gapFor(it) },
+        turned(out, -45f).let { v + it * gapFor(it) },
+        Offset(v.x, v.y + gapFor(Offset(0f, 1f))),
+        Offset(v.x + r + w / 2 + 8.dp.toPx(), ground - h / 2 - m4),
+        Offset(v.x - r - w / 2 - 8.dp.toPx(), ground - h / 2 - m4),
+    )
+    // What the label must not cover, in canvas pixels.
+    val segs = f.figure.segments.map { sg -> f.endpoints(sg).let { (p, q) -> p.o() to q.o() } } +
+        props.flatMap { sh ->
+            when (sh) {
+                is PropShape.Line -> listOf(f.map(sh.a).o() to f.map(sh.b).o())
+                else -> {
+                    val bx = sh.box
+                    val tl = f.map(Vec2(bx.left, bx.top)).o(); val br = f.map(Vec2(bx.right, bx.bottom)).o()
+                    listOf(tl to Offset(br.x, tl.y), Offset(br.x, tl.y) to br, br to Offset(tl.x, br.y), Offset(tl.x, br.y) to tl, tl to br)
+                }
+            }
+        }
+    val head = f[app.klabs.kinetry.core.glyph.GlyphPoint.HEAD].o()
+    val headR = (f.headRadius).toFloat() + stroke / 2
+    fun place(c0: Offset): Rect {
+        val l = (c0.x - w / 2).coerceIn(m4 - dx, size.width - dx - w - m4)
+        val t = (c0.y - h / 2).coerceIn(m4, size.height - h - m4)
+        return Rect(l, t, l + w, t + h)
+    }
+    fun clear(rect: Rect): Boolean {
+        val inflate = m4 + stroke / 2
+        val big = Rect(rect.left - m4 - inflate, rect.top - 2.dp.toPx() - inflate, rect.right + m4 + inflate, rect.bottom + 2.dp.toPx() + inflate)
+        if (segs.any { (p, q) -> segmentHitsRect(p, q, big) }) return false
+        val nx = head.x.coerceIn(big.left, big.right); val ny = head.y.coerceIn(big.top, big.bottom)
+        return (Offset(nx, ny) - head).getDistance() > headR
+    }
+    val want = v + out * gap
+    val spot = candidates.map(::place).firstOrNull(::clear) ?: place(want)
+    val lx = spot.left
+    val ly = spot.top
+    // A leader whenever the plate isn't on the bisector, or sits well away from the arc.
+    val pushed = (spot.center - want).getDistance() > 24.dp.toPx() || (spot.center - v).getDistance() > r + 30.dp.toPx() + maxOf(w, h) / 2
     if (pushed) {
         // Leader from the arc to the nearest edge of the label plate.
         val px = (v.x).coerceIn(lx - m4, lx + w + m4)
@@ -386,6 +427,21 @@ private fun DrawScope.drawAngle(
     }
     drawRoundRect(labelPlate, Offset(lx - m4, ly - 2.dp.toPx()), Size(w + 2 * m4, h + 4.dp.toPx()), CornerRadius(m4, m4))
     drawText(layout, topLeft = Offset(lx, ly))
+}
+
+/** True when the segment [p]–[q] touches [r] (Liang–Barsky clip). */
+private fun segmentHitsRect(p: Offset, q: Offset, r: Rect): Boolean {
+    var t0 = 0f
+    var t1 = 1f
+    val dx = q.x - p.x
+    val dy = q.y - p.y
+    fun clip(den: Float, num: Float): Boolean {
+        if (den == 0f) return num <= 0f
+        val t = num / den
+        if (den < 0f) { if (t > t1) return false; if (t > t0) t0 = t } else { if (t < t0) return false; if (t < t1) t1 = t }
+        return true
+    }
+    return clip(-dx, p.x - r.left) && clip(dx, r.right - p.x) && clip(-dy, p.y - r.top) && clip(dy, r.bottom - p.y) && t0 <= t1
 }
 
 private fun unit(o: Offset): Offset {

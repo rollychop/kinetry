@@ -334,14 +334,14 @@
     <string name="a11y_progress_percent">%d प्रतिशत</string>
 
     <string name="session_overview">सेशन</string>
-    <string name="session_begin">%s से शुरू करें</string>
+    <string name="session_begin">%s खोलें</string>
     <string name="session_how_to">सूची में ऊपर से नीचे चलें। हर एक्सरसाइज़ खोलकर उसके चरण और सलाह देखें।</string>
     <string name="session_sets">%d सेट</string>
 
-    <string name="next_add">अगले सेशन में जोड़ें</string>
-    <string name="next_added">आपके अगले सेशन में</string>
-    <string name="next_remove">अगले सेशन से हटाएँ</string>
-    <string name="next_title">आपका अगला सेशन</string>
+    <string name="next_add">मेरे अगले वर्कआउट में जोड़ें</string>
+    <string name="next_added">मेरे अगले वर्कआउट में</string>
+    <string name="next_remove">मेरे अगले वर्कआउट से हटाएँ</string>
+    <string name="next_title">आपका अगला वर्कआउट</string>
     <string name="next_clear">सूची साफ़ करें</string>
     <string name="next_empty_hint">लाइब्रेरी से जोड़ी गई एक्सरसाइज़ यहाँ जमा होती हैं।</string>
 
@@ -363,7 +363,7 @@
     <string name="camera_setup_checks">स्क्वाट में यह क्या जाँचता है</string>
     <string name="camera_setup_privacy">तस्वीरें इसी फ़ोन पर पढ़ी जाती हैं, न सहेजी जाती हैं न भेजी जाती हैं। Kinetry को इंटरनेट की अनुमति नहीं है।</string>
     <string name="camera_setup_start">कैमरा कोच शुरू करें</string>
-    <string name="camera_setup_finishing">कैमरा कोच तैयार किया जा रहा है।</string>
+    <string name="camera_setup_finishing">कैमरा कोच अगले अपडेट में आएगा।</string>
 
     <string name="plans_continue">जारी रखें</string>
     <string name="plans_active_tag">चालू</string>
@@ -386,7 +386,7 @@
     <string name="licences_reader_source">स्रोत</string>
     <string name="licences_reader_licence">लाइसेंस</string>
     <string name="licences_reader_version">संस्करण</string>
-    <string name="licences_apache_note">Apache License 2.0 का पूरा पाठ apache.org/licenses/LICENSE-2.0 पर है।</string>
+    <string name="licences_apache_note">किसी भी पंक्ति पर टैप करके उसकी सूचना और पूरा लाइसेंस पढ़ें। ये टेक्स्ट ऐप में ही रखे हैं, इसलिए बिना इंटरनेट के खुलते हैं।</string>
     <string name="licences_bsd_note">BSD 3-Clause License: कॉपीराइट सूचना रखते हुए इस्तेमाल और वितरण की अनुमति है।</string>
 
     <plurals name="insight_e1rm_up">
@@ -670,4 +670,94 @@
     <string name="data_delete_confirm">ट्रेनिंग का सारा डेटा मिटाएँ</string>
     <string name="data_deleted">ट्रेनिंग का डेटा मिटा दिया गया</string>
     <string name="player_up_next">आगे</string>
+    <string name="player_end_hold">होल्ड ख़त्म करें</string>
+    <string name="player_end_round">राउंड ख़त्म करें</string>
+    <string name="player_extend_a11y">15 सेकंड जोड़ें</string>
+    <string name="player_rest_pause">आराम रोकें</string>
+    <string name="player_rest_resume">आराम फिर शुरू करें</string>
+    <string name="player_rest_paused">रुका हुआ</string>
+    <string name="player_of_time">%s में से</string>
+    <string name="player_legend_done">पूरा</string>
+    <string name="detail_latest">ताज़ा</string>
+    <string name="detail_best">सबसे अच्छा</string>
+    <string name="detail_insight_first">इस एक्सरसाइज़ का आपका पहला सेशन। ट्रेंड देखने के लिए इसे फिर से लॉग करें।</string>
+    <string name="detail_insight_below">%2$s के आपके सबसे अच्छे से %1$s कम।</string>
+    <string name="detail_insight_below_up">%2$s के आपके सबसे अच्छे से %1$s कम, और %4$d सेशन में %3$s ज़्यादा।</string>
+    <string name="detail_view_all">सभी %d देखें</string>
+    <string name="detail_show_fewer">कम दिखाएँ</string>
+    <plurals name="detail_insight_best">
+        <item quantity="one">आपका ताज़ा नतीजा अब तक का सबसे अच्छा है।</item>
+        <item quantity="other">आपका ताज़ा नतीजा इन %d सेशन में सबसे अच्छा है।</item>
+    </plurals>
+    <string name="session_added_by_you">आपने जोड़ा</string>
+    <string name="next_remove_named">%s को मेरे अगले वर्कआउट से हटाएँ</string>
+    <plurals name="exercise_count_added">
+        <item quantity="one">%1$d + %2$d एक्सरसाइज़</item>
+        <item quantity="other">%1$d + %2$d एक्सरसाइज़</item>
+    </plurals>
+    <string name="builder_day_removed">%s हटाया गया</string>
+    <string name="builder_move_removed">%s हटाया गया</string>
+    <string name="builder_leave_title">बिना सेव किए जाएँ?</string>
+    <string name="builder_leave_body">इस प्लान में किए बदलाव अभी सेव नहीं हुए हैं।</string>
+    <string name="builder_leave">बिना सेव किए जाएँ</string>
+    <string name="builder_keep_editing">बदलाव जारी रखें</string>
+    <string name="progress_vol_ahead_w">इस हफ़्ते अब तक %1$s, आपके साप्ताहिक औसत %2$s से ज़्यादा।</string>
+    <string name="progress_vol_pace_w">इस हफ़्ते अब तक %1$s, आपके साप्ताहिक औसत की रफ़्तार पर।</string>
+    <string name="progress_vol_early_w">इस हफ़्ते अब तक %1$s। आपका साप्ताहिक औसत %2$s है।</string>
+    <string name="progress_vol_ahead_m">इस महीने अब तक %1$s, आपके मासिक औसत %2$s से ज़्यादा।</string>
+    <string name="progress_vol_pace_m">इस महीने अब तक %1$s, आपके मासिक औसत की रफ़्तार पर।</string>
+    <string name="progress_vol_early_m">इस महीने अब तक %1$s। आपका मासिक औसत %2$s है।</string>
+    <string name="progress_training_cap">ट्रेनिंग</string>
+    <string name="progress_phrase_4w">पिछले 4 हफ़्तों</string>
+    <string name="progress_phrase_3m">पिछले 3 महीनों</string>
+    <string name="progress_phrase_1y">पिछले साल</string>
+    <string name="progress_so_far">अब तक</string>
+    <string name="progress_week_of">%s वाला हफ़्ता</string>
+    <string name="progress_col_month">महीना</string>
+    <plurals name="progress_vol_range">
+        <item quantity="one">%2$s में %3$d सेशन में %1$s उठाया।</item>
+        <item quantity="other">%2$s में %3$d सेशन में %1$s उठाया।</item>
+    </plurals>
+    <plurals name="progress_min_ahead_w">
+        <item quantity="one">इस हफ़्ते अब तक %2$s के %1$d मिनट, आपके साप्ताहिक औसत %3$d से ज़्यादा।</item>
+        <item quantity="other">इस हफ़्ते अब तक %2$s के %1$d मिनट, आपके साप्ताहिक औसत %3$d से ज़्यादा।</item>
+    </plurals>
+    <plurals name="progress_min_pace_w">
+        <item quantity="one">इस हफ़्ते अब तक %2$s के %1$d मिनट, आपके साप्ताहिक औसत की रफ़्तार पर।</item>
+        <item quantity="other">इस हफ़्ते अब तक %2$s के %1$d मिनट, आपके साप्ताहिक औसत की रफ़्तार पर।</item>
+    </plurals>
+    <plurals name="progress_min_early_w">
+        <item quantity="one">इस हफ़्ते अब तक %2$s के %1$d मिनट। आपका साप्ताहिक औसत %3$d मिनट है।</item>
+        <item quantity="other">इस हफ़्ते अब तक %2$s के %1$d मिनट। आपका साप्ताहिक औसत %3$d मिनट है।</item>
+    </plurals>
+    <plurals name="progress_min_ahead_m">
+        <item quantity="one">इस महीने अब तक %2$s के %1$d मिनट, आपके मासिक औसत %3$d से ज़्यादा।</item>
+        <item quantity="other">इस महीने अब तक %2$s के %1$d मिनट, आपके मासिक औसत %3$d से ज़्यादा।</item>
+    </plurals>
+    <plurals name="progress_min_pace_m">
+        <item quantity="one">इस महीने अब तक %2$s के %1$d मिनट, आपके मासिक औसत की रफ़्तार पर।</item>
+        <item quantity="other">इस महीने अब तक %2$s के %1$d मिनट, आपके मासिक औसत की रफ़्तार पर।</item>
+    </plurals>
+    <plurals name="progress_min_early_m">
+        <item quantity="one">इस महीने अब तक %2$s के %1$d मिनट। आपका मासिक औसत %3$d मिनट है।</item>
+        <item quantity="other">इस महीने अब तक %2$s के %1$d मिनट। आपका मासिक औसत %3$d मिनट है।</item>
+    </plurals>
+    <plurals name="progress_min_days">
+        <item quantity="one">%3$s में %2$d दिन %1$s।</item>
+        <item quantity="other">%3$s में %2$d दिन %1$s।</item>
+    </plurals>
+    <plurals name="progress_days_of">
+        <item quantity="one">%1$d %2$s दिन</item>
+        <item quantity="other">%1$d %2$s दिन</item>
+    </plurals>
+    <string name="progress_pr_short">रिकॉर्ड</string>
+    <plurals name="plan_day_templates">
+        <item quantity="one">%d दिन</item>
+        <item quantity="other">%d दिन</item>
+    </plurals>
+    <plurals name="finish_not_started">
+        <item quantity="one">%d एक्सरसाइज़ शुरू नहीं हुई।</item>
+        <item quantity="other">%d एक्सरसाइज़ शुरू नहीं हुईं।</item>
+    </plurals>
+    <string name="search_short">खोजें</string>
 </resources>

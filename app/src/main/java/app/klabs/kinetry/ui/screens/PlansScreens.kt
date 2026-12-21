@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.pluralStringResource
@@ -70,6 +71,7 @@ import app.klabs.kinetry.core.content.Program
 import app.klabs.kinetry.core.content.ProgramItem
 import app.klabs.kinetry.core.training.PlanSchedule
 import app.klabs.kinetry.core.training.TrainingDays
+import app.klabs.kinetry.core.log.CustomPlans
 import app.klabs.kinetry.data.ActivePlan
 import app.klabs.kinetry.ui.SessionInfo
 import app.klabs.kinetry.ui.SessionMath
@@ -115,11 +117,25 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** `8 WEEKS · 3×/WEEK · BEGINNER` */
+/**
+ * `8 WEEKS · 3×/WEEK · BEGINNER`. A plan you built has day templates, not a frequency (you pick the
+ * training days when you start it), so it reads `6 WEEKS · 2 DAYS · A/B`, or with [perWeek] (the
+ * active plan's chosen days) `6 WEEKS · 3×/WEEK`, matching its "6 of 18 sessions".
+ */
 @Composable
-fun planMeta(p: Program): String =
-    pluralStringResource(R.plurals.plan_weeks, p.weeks, p.weeks) + ANNOTATION_SEP +
-        stringResource(R.string.plan_per_week, p.daysPerWeek) + ANNOTATION_SEP + levelLabel(p.level)
+fun planMeta(p: Program, perWeek: Int? = null): String {
+    val weeks = pluralStringResource(R.plurals.plan_weeks, p.weeks, p.weeks)
+    val custom = CustomPlans.idOf(p.id) != null
+    return when {
+        perWeek != null -> weeks + ANNOTATION_SEP + stringResource(R.string.plan_per_week, perWeek)
+        custom -> {
+            val letters = p.days.map { it.name.substringAfterLast(' ') }.takeIf { l -> l.all { it.length <= 2 } }?.joinToString("/")
+            weeks + ANNOTATION_SEP + pluralStringResource(R.plurals.plan_day_templates, p.days.size, p.days.size) +
+                (letters?.let { ANNOTATION_SEP + it } ?: "")
+        }
+        else -> weeks + ANNOTATION_SEP + stringResource(R.string.plan_per_week, p.daysPerWeek) + ANNOTATION_SEP + levelLabel(p.level)
+    }
+}
 
 /**
  * Three figures from a plan, each on its own small ruled tile side by side (no overlap), sharing a
@@ -176,8 +192,10 @@ fun PlansScreen(
                     Text(stringResource(R.string.plans_none_yet), style = Kt.type.body, color = Kt.colors.inkMuted, modifier = Modifier.padding(bottom = 8.dp))
                 }
             }
-            item { SectionHeader(stringResource(R.string.plans_yours), trailing = custom.size.takeIf { it > 0 }?.toString()) }
-            items(custom, key = { it.id }) { p -> PlanCard(repo, p, active = p.id == active?.programId) { onOpen(p) } }
+            // The active plan is shown once, at the top; the count is what is listed here.
+            val others = custom.filter { it.id != active?.programId }
+            item { SectionHeader(stringResource(R.string.plans_yours), trailing = others.size.takeIf { it > 0 }?.toString()) }
+            items(others, key = { it.id }) { p -> PlanCard(repo, p, active = false) { onOpen(p) } }
             item { BuildCard(empty = custom.isEmpty(), onBuild) }
             item { Spacer(Modifier.height(12.dp)) }
             item { SectionHeader(stringResource(R.string.plans_all)) }
@@ -190,10 +208,8 @@ fun PlansScreen(
 @Composable
 private fun BuildCard(empty: Boolean, onBuild: () -> Unit) {
     val c = Kt.colors
-    Column(
-        Modifier.fillMaxWidth().clip(KtShape.card).border(1.dp, c.outline, KtShape.card).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
+    // No border round the outlined button: one edge, not two.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (empty) Text(stringResource(R.string.plans_build_body), style = Kt.type.bodyS, color = c.inkMuted)
         KtButton(stringResource(R.string.plans_build), onBuild, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, icon = androidx.compose.material.icons.Icons.Filled.Add)
     }
@@ -212,7 +228,7 @@ private fun PlanCard(repo: ContentRepository, p: Program, active: Boolean, onCli
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     p.disciplines.forEach { DisciplineTag(it) }
                 }
-                if (p.summary.isNotBlank()) Text(p.summary, style = Kt.type.bodyS, color = c.inkMuted, maxLines = if (big) 6 else 3, overflow = TextOverflow.Ellipsis)
+                if (p.summary.isNotBlank()) Text(p.summary, style = Kt.type.bodyS, color = c.inkMuted, maxLines = if (big) 6 else 4, overflow = TextOverflow.Ellipsis)
             }
         }
         if (big) {
@@ -239,8 +255,9 @@ private fun ActivePlanCard(repo: ContentRepository, p: Program, active: ActivePl
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             AngleArc((week - 1).toFloat() / p.weeks, Modifier.size(72.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AnnotationText(stringResource(R.string.plan_week_of, week, p.weeks) + ANNOTATION_SEP + stringResource(R.string.plan_sessions_done, done, schedule.totalSessions))
+                AnnotationText(stringResource(R.string.plan_week_of, week, p.weeks) + ANNOTATION_SEP + stringResource(R.string.plan_per_week, TrainingDays(active.daysMask).count))
                 Text(p.name, style = Kt.type.title, color = c.ink)
+                Text(stringResource(R.string.plan_sessions_done, done, schedule.totalSessions), style = Kt.type.bodyS, color = c.ink)
                 if (next != null) {
                     val info = SessionInfo.of(repo, p, next.dayIndex)
                     Text(stringResource(R.string.plans_next, sessionHeadline(info)), style = Kt.type.bodyS, color = c.inkMuted)
@@ -248,7 +265,7 @@ private fun ActivePlanCard(repo: ContentRepository, p: Program, active: ActivePl
             }
         }
         Spacer(Modifier.height(12.dp))
-        KtButton(stringResource(R.string.plans_continue), onClick, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, icon = Icons.AutoMirrored.Filled.KeyboardArrowRight)
+        KtButton(stringResource(R.string.plans_continue), onClick, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined)
     }
 }
 
@@ -622,9 +639,13 @@ fun SessionScreen(
     onBack: () -> Unit,
     onOpenExercise: (Exercise) -> Unit,
     onStart: (() -> Unit)? = null,
+    /** Moves added to "my next workout"; the player adds them after the plan's own moves. */
+    added: List<Exercise> = emptyList(),
+    onRemoveAdded: (Exercise) -> Unit = {},
 ) {
     val c = Kt.colors
     val margin = screenMargin()
+    val extra = if (onStart != null) added.filter { a -> info.lines.none { it.exercise.id == a.id } } else emptyList()
     KtScreen(
         topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.session_overview) + ANNOTATION_SEP + dayLabel(info.day.name)) },
         bottomBar = {
@@ -652,7 +673,11 @@ fun SessionScreen(
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(R.string.unit_min), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(bottom = 4.dp))
                         }
-                        AnnotationText(pluralStringResource(R.plurals.exercise_count, info.lines.size, info.lines.size), Modifier.padding(bottom = 6.dp))
+                        AnnotationText(
+                            if (extra.isNotEmpty()) pluralStringResource(R.plurals.exercise_count_added, info.lines.size + extra.size, info.lines.size, extra.size)
+                            else pluralStringResource(R.plurals.exercise_count, info.lines.size, info.lines.size),
+                            Modifier.padding(bottom = 6.dp),
+                        )
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) { info.disciplines.forEach { DisciplineTag(it) } }
                     Text(stringResource(if (onStart != null) R.string.session_how_to_log else R.string.session_how_to), style = Kt.type.bodyS, color = c.inkMuted)
@@ -665,6 +690,19 @@ fun SessionScreen(
                     Text("%02d".format(i + 1), style = Kt.type.annotation, color = c.inkMuted)
                     Box(Modifier.weight(1f)) {
                         ExerciseRow(line.exercise, trailing = itemPrescription(line.item), showMarker = false) { onOpenExercise(line.exercise) }
+                    }
+                }
+            }
+            if (extra.isNotEmpty()) {
+                item { SectionHeader(stringResource(R.string.session_added_by_you)) }
+                items(extra.size) { i ->
+                    val ex = extra[i]
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("%02d".format(info.lines.size + i + 1), style = Kt.type.annotation, color = c.inkMuted)
+                        Box(Modifier.weight(1f)) {
+                            ExerciseRow(ex, showMarker = false) { onOpenExercise(ex) }
+                        }
+                        KtIconButton(Icons.Filled.Close, stringResource(R.string.next_remove_named, ex.name), { onRemoveAdded(ex) })
                     }
                 }
             }
