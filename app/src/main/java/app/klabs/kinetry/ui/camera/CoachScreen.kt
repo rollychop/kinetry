@@ -83,7 +83,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.klabs.kinetry.R
@@ -193,7 +192,7 @@ fun isFloorCoach(spec: CameraSpec): Boolean = spec.id in FLOOR_COACHES
 private val FLOOR_COACHES = setOf("push_up", "plank", "glute_bridge", "downward_dog", "cobra_pose")
 
 /** Width of the landscape side rail (count, cue card, controls), clear of the person in mid-picture. */
-private val RAIL = 280.dp
+private val RAIL = 240.dp
 
 /**
  * The camera coach (B8): full-bleed [preview] under always-dark chrome. Setup shows a ghost figure
@@ -227,9 +226,10 @@ fun CoachScreen(
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val h = maxHeight
         preview()
-        if (!live) {
+        // The ghost shows where to stand until the user is framed; it is centred where the camera sees them.
+        if (!live && feed.framing != FramingStatus.OK) {
             val ghost = if (landscape) {
-                Modifier.align(Alignment.TopStart).width((maxWidth - RAIL - 24.dp).coerceAtLeast(0.dp)).fillMaxHeight().padding(top = h * 0.08f, bottom = 24.dp)
+                Modifier.align(Alignment.TopCenter).fillMaxWidth(0.4f).fillMaxHeight().padding(top = h * 0.08f, bottom = 24.dp)
             } else {
                 Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight().padding(top = h * 0.10f, bottom = bottomChrome + 8.dp)
             }
@@ -459,7 +459,7 @@ private fun numeralAt(width: Int, weight: Int): TextStyle {
                 ),
             ),
             fontWeight = FontWeight(weight),
-            shadow = Shadow(CameraChrome.halo, Offset.Zero, 8f),
+            shadow = Shadow(CameraChrome.numeralHalo, Offset.Zero, 16f),
             color = Color.White,
         )
     }
@@ -571,7 +571,7 @@ private fun RepCount(reps: Int, target: Int?, paused: Boolean, noRep: NoRepFlash
             if (target != null) {
                 Text(
                     stringResource(R.string.coach_of_target, target),
-                    style = Kt.type.numeralM.copy(shadow = Shadow(CameraChrome.halo, Offset.Zero, 6f)),
+                    style = Kt.type.numeralM.copy(shadow = Shadow(CameraChrome.numeralHalo, Offset.Zero, 12f)),
                     color = CameraChrome.dim,
                     modifier = Modifier.padding(start = 6.dp, bottom = 14.dp).clearAndSetSemantics { },
                     maxLines = 1,
@@ -619,7 +619,7 @@ private fun HoldCount(ui: CoachUi, paused: Boolean, modifier: Modifier) {
             Modifier.alpha(if (paused) 0.4f else 1f).clearAndSetSemantics { contentDescription = words },
             verticalAlignment = Alignment.Bottom,
         ) {
-            Text(clock(held), style = Kt.type.numeralL.copy(shadow = Shadow(CameraChrome.halo, Offset.Zero, 8f)), color = Color.White, maxLines = 1)
+            Text(clock(held), style = Kt.type.numeralL.copy(shadow = Shadow(CameraChrome.numeralHalo, Offset.Zero, 16f)), color = Color.White, maxLines = 1)
         }
         val goal = ui.holdTargetSec
         if (goal != null && goal > 0) {

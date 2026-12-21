@@ -204,7 +204,7 @@ fun PlacementDiagram(spec: CameraSpec, modifier: Modifier = Modifier) {
                 drawLine(c.ink, Offset(ux, cy - shoulder), Offset(ux, cy + shoulder), line * 1.5f, StrokeCap.Round)
                 drawCircle(c.ink, 9.dp.toPx(), Offset(ux + 4.dp.toPx(), cy), style = Stroke(line))
                 for (dy in listOf(-12f, 12f)) {
-                    drawOval(c.ink, Offset(ux - 22.dp.toPx(), cy + dy.dp.toPx() - foot.width / 2), Size(foot.height, foot.width), style = Stroke(line))
+                    drawOval(c.ink, Offset(ux - 16.dp.toPx(), cy + dy.dp.toPx() - foot.width / 2), Size(foot.height, foot.width), style = Stroke(line))
                 }
                 arrow(c.ink, Offset(ux - 30.dp.toPx(), cy), Offset(ux - 62.dp.toPx(), cy), line)
             } else {
@@ -212,7 +212,7 @@ fun PlacementDiagram(spec: CameraSpec, modifier: Modifier = Modifier) {
                 drawLine(c.ink, Offset(ux - shoulder, cy), Offset(ux + shoulder, cy), line * 1.5f, StrokeCap.Round)
                 drawCircle(c.ink, 9.dp.toPx(), Offset(ux, cy - 4.dp.toPx()), style = Stroke(line))
                 for (dx in listOf(-12f, 12f)) {
-                    drawOval(c.ink, Offset(ux + dx.dp.toPx() - foot.width / 2, cy - 30.dp.toPx()), foot, style = Stroke(line))
+                    drawOval(c.ink, Offset(ux + dx.dp.toPx() - foot.width / 2, cy - 15.dp.toPx()), foot, style = Stroke(line))
                 }
                 arrow(c.ink, Offset(ux, cy - 36.dp.toPx()), Offset(ux, cy - 66.dp.toPx()), line)
             }

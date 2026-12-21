@@ -42,8 +42,14 @@ object CameraChrome {
     val card = Color(0xE0000000)
     val white = Color.White
 
-    /** 2dp halo under white strokes and numerals: black at 40%. */
+    /** 2dp halo under white strokes: black at 40%. */
     val halo = Color(0x66000000)
+
+    /**
+     * The soft halo under the big numerals and the skeleton: black at 60% (B8 amendment), so white still
+     * reads in front of a white wall or a window (screenshot 58).
+     */
+    val numeralHalo = Color(0x99000000)
     val muted = Color.White.copy(alpha = 0.7f)
     val dim = Color.White.copy(alpha = 0.6f)
 
@@ -109,7 +115,7 @@ fun SkeletonOverlay(
                 if (v < FAINT) continue
                 val alpha = if (v >= SOLID) 1f else 0.45f
                 if (pass == 0) {
-                    drawLine(CameraChrome.halo.copy(alpha = 0.4f * alpha), pts[a], pts[b], haloW, StrokeCap.Round, dash)
+                    drawLine(CameraChrome.halo.copy(alpha = 0.6f * alpha), pts[a], pts[b], haloW, StrokeCap.Round, dash)
                 } else {
                     drawLine(CameraChrome.white.copy(alpha = alpha), pts[a], pts[b], stroke, StrokeCap.Round, dash)
                 }
@@ -131,10 +137,10 @@ fun SkeletonOverlay(
             val d = toHead.getDistance()
             if (maxOf(ls, rs) >= FAINT && d > r) {
                 val end = shoulder + toHead * ((d - r) / d)
-                drawLine(CameraChrome.halo.copy(alpha = 0.4f * alpha), shoulder, end, haloW, StrokeCap.Round, dash)
+                drawLine(CameraChrome.halo.copy(alpha = 0.6f * alpha), shoulder, end, haloW, StrokeCap.Round, dash)
                 drawLine(CameraChrome.white.copy(alpha = alpha), shoulder, end, stroke, StrokeCap.Round, dash)
             }
-            drawCircle(CameraChrome.halo.copy(alpha = 0.4f * alpha), r, pts[0], style = Stroke(haloW, pathEffect = dash))
+            drawCircle(CameraChrome.halo.copy(alpha = 0.6f * alpha), r, pts[0], style = Stroke(haloW, pathEffect = dash))
             drawCircle(CameraChrome.white.copy(alpha = alpha), r, pts[0], style = Stroke(stroke, pathEffect = dash))
         }
         for (i in JOINTS) {

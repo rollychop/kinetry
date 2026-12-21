@@ -270,81 +270,81 @@ private fun RepChart(sum: SessionSummary, target: RepTarget) {
     // Upright reason words above the flagged bars when every one fits its bar's slot; else footnote letters.
     val widest = traces.filter { !it.counted }.maxOfOrNull { measurer.measure(reasons[it.reason ?: NoRepReason.DEPTH].orEmpty(), label).size.width } ?: 0
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-    val letters = traces.isNotEmpty() && widest > constraints.maxWidth / traces.size
-    Column {
-        Canvas(Modifier.fillMaxWidth().height(220.dp).clearAndSetSemantics { contentDescription = a11y }) {
-            val numH = measurer.measure("0", small).size.height.toFloat()
-            val bottom = size.height - numH - 6.dp.toPx()
-            val tl = measurer.measure(targetText, small)
-            val axis = measurer.measure(axisText, small)
-            // A band at the top for the axis tag and the target key: never hidden behind a bar.
-            val topPad = maxOf(tl.size.height, axis.size.height) + 30.dp.toPx()
-            val values = traces.map { target.progress(it).coerceIn(0.06, 1.6) }
-            val maxV = maxOf(1.2, values.maxOrNull() ?: 1.0)
-            fun y(v: Double) = (bottom - (bottom - topPad) * (v / maxV)).toFloat()
-            val n = traces.size
-            val slot = size.width / n
-            val barW = (slot * 0.62f).coerceIn(6.dp.toPx(), 28.dp.toPx())
-            drawText(axis, topLeft = Offset(0f, 0f))
-            // Baseline and the target line with its key.
-            drawLine(c.hairline, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
-            val ty = y(1.0)
-            val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
-            drawLine(c.ink.copy(alpha = 0.7f), Offset(0f, ty), Offset(size.width, ty), strokeWidth = 1.dp.toPx(), pathEffect = dash)
-            val keyY = tl.size.height / 2f
-            val keyX = size.width - tl.size.width - 28.dp.toPx()
-            drawLine(c.ink.copy(alpha = 0.7f), Offset(keyX, keyY), Offset(keyX + 20.dp.toPx(), keyY), strokeWidth = 1.dp.toPx(), pathEffect = dash)
-            drawText(tl, topLeft = Offset(size.width - tl.size.width.toFloat(), 0f))
-            val angleFits = slot >= measurer.measure("188°", small).size.width + 4.dp.toPx()
-            var footnote = 0
-            traces.forEachIndexed { i, t ->
-                val cx = slot * i + slot / 2
-                val top = y(values[i])
-                val left = cx - barW / 2
-                val r = CornerRadius(3.dp.toPx(), 3.dp.toPx())
-                if (t.counted) {
-                    drawRoundRect(c.ink, Offset(left, top), Size(barW, bottom - top), r)
-                } else {
-                    drawRoundRect(c.ink, Offset(left, top), Size(barW, bottom - top), r, style = Stroke(1.5.dp.toPx()))
-                    clipRect(left, top, left + barW, bottom) {
-                        val step = 5.dp.toPx()
-                        var x = left - (bottom - top)
-                        while (x < left + barW) {
-                            drawLine(c.ink.copy(alpha = 0.7f), Offset(x, bottom), Offset(x + (bottom - top), top), strokeWidth = 1.dp.toPx())
-                            x += step
+        val letters = traces.isNotEmpty() && widest > constraints.maxWidth / traces.size
+        Column {
+            Canvas(Modifier.fillMaxWidth().height(220.dp).clearAndSetSemantics { contentDescription = a11y }) {
+                val numH = measurer.measure("0", small).size.height.toFloat()
+                val bottom = size.height - numH - 6.dp.toPx()
+                val tl = measurer.measure(targetText, small)
+                val axis = measurer.measure(axisText, small)
+                // A band at the top for the axis tag and the target key: never hidden behind a bar.
+                val topPad = maxOf(tl.size.height, axis.size.height) + 30.dp.toPx()
+                val values = traces.map { target.progress(it).coerceIn(0.06, 1.6) }
+                val maxV = maxOf(1.2, values.maxOrNull() ?: 1.0)
+                fun y(v: Double) = (bottom - (bottom - topPad) * (v / maxV)).toFloat()
+                val n = traces.size
+                val slot = size.width / n
+                val barW = (slot * 0.62f).coerceIn(6.dp.toPx(), 28.dp.toPx())
+                drawText(axis, topLeft = Offset(0f, 0f))
+                // Baseline and the target line with its key.
+                drawLine(c.hairline, Offset(0f, bottom), Offset(size.width, bottom), strokeWidth = 1.dp.toPx())
+                val ty = y(1.0)
+                val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+                drawLine(c.ink.copy(alpha = 0.7f), Offset(0f, ty), Offset(size.width, ty), strokeWidth = 1.dp.toPx(), pathEffect = dash)
+                val keyY = tl.size.height / 2f
+                val keyX = size.width - tl.size.width - 28.dp.toPx()
+                drawLine(c.ink.copy(alpha = 0.7f), Offset(keyX, keyY), Offset(keyX + 20.dp.toPx(), keyY), strokeWidth = 1.dp.toPx(), pathEffect = dash)
+                drawText(tl, topLeft = Offset(size.width - tl.size.width.toFloat(), 0f))
+                val angleFits = slot >= measurer.measure("188°", small).size.width + 4.dp.toPx()
+                var footnote = 0
+                traces.forEachIndexed { i, t ->
+                    val cx = slot * i + slot / 2
+                    val top = y(values[i])
+                    val left = cx - barW / 2
+                    val r = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+                    if (t.counted) {
+                        drawRoundRect(c.ink, Offset(left, top), Size(barW, bottom - top), r)
+                    } else {
+                        drawRoundRect(c.ink, Offset(left, top), Size(barW, bottom - top), r, style = Stroke(1.5.dp.toPx()))
+                        clipRect(left, top, left + barW, bottom) {
+                            val step = 5.dp.toPx()
+                            var x = left - (bottom - top)
+                            while (x < left + barW) {
+                                drawLine(c.ink.copy(alpha = 0.7f), Offset(x, bottom), Offset(x + (bottom - top), top), strokeWidth = 1.dp.toPx())
+                                x += step
+                            }
                         }
                     }
+                    // Above the bar: the reason for a flagged one (upright, or its footnote letter), else the angle.
+                    val above = when {
+                        !t.counted -> if (letters) footnoteLetter(footnote++) else reasons[t.reason ?: NoRepReason.DEPTH].orEmpty()
+                        angleFits -> "${target.reached(t).roundToInt()}°"
+                        else -> null
+                    }
+                    if (above != null) {
+                        val a = measurer.measure(above, if (t.counted) small else label)
+                        drawText(a, topLeft = Offset(cx - a.size.width / 2f, (top - a.size.height - 4.dp.toPx()).coerceAtLeast(topPad - a.size.height)))
+                    }
+                    // Under the bar: the rep's number.
+                    val num = measurer.measure("${first + i + 1}", small)
+                    if (num.size.width <= slot || (first + i + 1) % 5 == 0) {
+                        drawText(num, topLeft = Offset(cx - num.size.width / 2f, bottom + 4.dp.toPx()))
+                    }
                 }
-                // Above the bar: the reason for a flagged one (upright, or its footnote letter), else the angle.
-                val above = when {
-                    !t.counted -> if (letters) footnoteLetter(footnote++) else reasons[t.reason ?: NoRepReason.DEPTH].orEmpty()
-                    angleFits -> "${target.reached(t).roundToInt()}°"
-                    else -> null
-                }
-                if (above != null) {
-                    val a = measurer.measure(above, if (t.counted) small else label)
-                    drawText(a, topLeft = Offset(cx - a.size.width / 2f, (top - a.size.height - 4.dp.toPx()).coerceAtLeast(topPad - a.size.height)))
-                }
-                // Under the bar: the rep's number.
-                val num = measurer.measure("${first + i + 1}", small)
-                if (num.size.width <= slot || (first + i + 1) % 5 == 0) {
-                    drawText(num, topLeft = Offset(cx - num.size.width / 2f, bottom + 4.dp.toPx()))
+            }
+            // The footnote letters, when a reason didn't fit its bar.
+            if (letters) {
+                val notes = traces.filter { !it.counted }.mapIndexed { k, t -> "${footnoteLetter(k)} ${reasons[t.reason ?: NoRepReason.DEPTH]}" }
+                if (notes.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    AnnotationText(notes.joinToString(ANNOTATION_SEP))
                 }
             }
         }
-        // The footnote letters, when a reason didn't fit its bar.
-        if (letters) {
-            val notes = traces.filter { !it.counted }.mapIndexed { k, t -> "${footnoteLetter(k)} ${reasons[t.reason ?: NoRepReason.DEPTH]}" }
-            if (notes.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                AnnotationText(notes.joinToString(ANNOTATION_SEP))
-            }
-        }
-    }
     }
 }
 
-private fun footnoteLetter(i: Int): String = ('a' + (i % 26)).toString()
+private fun footnoteLetter(i: Int): String = ('A' + (i % 26)).toString()
 
 /**
  * The chart as a table, for large text (B9.3: nothing lost): one row per attempt, `REP 3 · 121° · SHALLOW`,
