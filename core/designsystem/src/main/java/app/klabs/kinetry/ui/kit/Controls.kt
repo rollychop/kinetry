@@ -373,13 +373,13 @@ fun <T> KtTabs(
                 val base = if (on) Kt.type.label else Kt.type.body.copy(fontSize = 15.sp, lineHeight = 20.sp)
                 androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
                     // Big text: wrap between words, never inside one ("Favourit / es"). Shrink until the
-                    // longest word fits, down to 0.75×.
+                    // longest word fits, down to 0.6× (about the normal size at the biggest text).
                     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
                     val widest = label.split(' ').maxOf { w ->
                         measurer.measure(w, base, softWrap = false, maxLines = 1).size.width
                     }
                     val room = constraints.maxWidth
-                    val factor = if (widest > room && widest > 0) (room.toFloat() / widest).coerceAtLeast(0.75f) else 1f
+                    val factor = if (widest > room && widest > 0) (room.toFloat() / widest).coerceAtLeast(0.6f) else 1f
                     val style = if (factor < 1f && base.fontSize.isSp) base.copy(
                         fontSize = base.fontSize * factor,
                         lineHeight = if (base.lineHeight.isSp) base.lineHeight * factor else base.lineHeight,
