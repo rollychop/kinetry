@@ -1,0 +1,145 @@
+package app.klabs.kinetry.diet.data.pack
+
+import android.content.Context
+import android.os.SystemClock
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import app.klabs.kinetry.net.Fetcher
+import app.klabs.kinetry.net.NetGuard
+import app.klabs.kinetry.net.PackDownloader
+import app.klabs.kinetry.net.SafeHttp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+/**
+ * Downloads one pack (docs/diet-plan.md §7 Downloader). Started only from a user's tap on a button that shows
+ * the size ([DietPacks.download]); there is no periodic work and nothing runs at app start.
+ */
+class PackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val kind = PackKind.of(inputData.getString(KEY_ID) ?: return Result.failure()) ?: return Result.failure()
+        val packs = DietPacks.manager(applicationContext)
+        val manifest = packs.manifest ?: return Result.failure()
+        val entry = packs.entry(kind) ?: return Result.failure()
+        val downloader = PackDownloader(DietPacks.fetcher(applicationContext), packs.packsDir, packs.tmpDir, DietPacks.guardState)
+        var lastReport = 0L
+        return try {
+            downloader.install(
+                entry,
+                manifest.dataVersion,
+                validate = { packs.validate(kind, it) },
+                onProgress = { done, total ->
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastReport > 250 || done == total) {
+                        lastReport = now
+                        setProgressAsync(workDataOf(KEY_DONE to done, KEY_TOTAL to total))
+                    }
+                },
+                onInstalled = { packs.close(kind) },
+            )
+            Result.success()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: app.klabs.kinetry.net.AllowedHosts.Refused) {
+            // A host or redirect off the allow-list (for example GitHub moved its storage host): fail closed.
+            Result.failure(workDataOf(KEY_ERROR to "host"))
+        } catch (e: PackDownloader.Refused) {
+            Result.failure(workDataOf(KEY_ERROR to "refused"))
+        } catch (e: PackDownloader.BadFile) {
+            // A bad file is deleted; one more try from scratch, then give up (the data card shows "paused").
+            if (runAttemptCount < 1) Result.retry() else Result.failure(workDataOf(KEY_ERROR to "bad"))
+        } catch (e: IOException) {
+            // Network trouble: the .part file stays and the next attempt resumes with Range.
+            Result.retry()
+        }
+    }
+
+    companion object {
+        const val KEY_ID = "id"
+        const val KEY_DONE = "done"
+        const val KEY_TOTAL = "total"
+        const val KEY_ERROR = "error"
+    }
+}
+
+/** A pack download's state, for the data card and Settings → Downloads (D2). */
+data class PackProgress(val state: State, val done: Long = 0, val total: Long = 0) {
+    enum class State { IDLE, WAITING, RUNNING, DONE, FAILED }
+    val fraction: Float get() = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
+}
+
+/** Entry points for pack downloads. Nothing here touches the network until [download] is called. */
+object DietPacks {
+    @Volatile private var packs: PackManager? = null
+
+    /** The URL guard's state; the downloader refuses unless it is INSTALLED. Tests replace it. */
+    @Volatile var guardState: () -> NetGuard.State = { NetGuard.state }
+
+    /** The download client; tests replace it with a fake. */
+    @Volatile var fetcherFactory: (Context) -> Fetcher = { ctx -> SafeHttp(appVersion(ctx)) }
+
+    fun manager(context: Context): PackManager =
+        packs ?: synchronized(this) { packs ?: PackManager(context.applicationContext).also { packs = it } }
+
+    /** Tests: use [manager] instead of the default one. */
+    fun setManagerForTest(manager: PackManager?) { packs = manager }
+
+    internal fun fetcher(context: Context): Fetcher = fetcherFactory(context)
+
+    private fun appVersion(context: Context): String =
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "0"
+
+    private fun workName(kind: PackKind) = "diet-pack-${kind.id}"
+
+    /**
+     * Starts [kind]'s download. Wi-Fi only (the default setting) waits for an unmetered network;
+     * [mobileDataOnce] ("Use mobile data this time") allows any network for this one request without changing
+     * the setting.
+     */
+    fun download(context: Context, kind: PackKind, wifiOnly: Boolean, mobileDataOnce: Boolean = false) {
+        val network = if (wifiOnly && !mobileDataOnce) NetworkType.UNMETERED else NetworkType.CONNECTED
+        val request = OneTimeWorkRequestBuilder<PackWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(network).setRequiresStorageNotLow(true).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .setInputData(workDataOf(PackWorker.KEY_ID to kind.id))
+            .build()
+        val policy = if (mobileDataOnce) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
+        WorkManager.getInstance(context).enqueueUniqueWork(workName(kind), policy, request)
+    }
+
+    /** Cancel: stops the worker; the partial file stays for a later resume. */
+    fun cancel(context: Context, kind: PackKind) {
+        WorkManager.getInstance(context).cancelUniqueWork(workName(kind))
+    }
+
+    fun progress(context: Context, kind: PackKind): Flow<PackProgress> =
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(workName(kind)).map { infos ->
+            val info = infos.lastOrNull() ?: return@map PackProgress(PackProgress.State.IDLE)
+            val done = info.progress.getLong(PackWorker.KEY_DONE, 0)
+            val total = info.progress.getLong(PackWorker.KEY_TOTAL, 0)
+            when (info.state) {
+                WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> PackProgress(PackProgress.State.WAITING, done, total)
+                WorkInfo.State.RUNNING -> PackProgress(PackProgress.State.RUNNING, done, total)
+                WorkInfo.State.SUCCEEDED -> PackProgress(PackProgress.State.DONE, total, total)
+                WorkInfo.State.FAILED -> PackProgress(PackProgress.State.FAILED)
+                WorkInfo.State.CANCELLED -> PackProgress(PackProgress.State.IDLE)
+            }
+        }
+
+    /** Settings → Downloads → Remove. */
+    suspend fun remove(context: Context, kind: PackKind) {
+        cancel(context, kind)
+        manager(context).remove(kind)
+    }
+}

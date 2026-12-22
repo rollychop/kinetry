@@ -267,7 +267,7 @@
     <string name="settings_about">ऐप के बारे में</string>
     <string name="settings_version">संस्करण</string>
     <string name="settings_privacy_title">निजता</string>
-    <string name="privacy_line">कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं, न सहेजी जाती हैं न भेजी जाती हैं। मोशन रीप्ले, अगर आप चालू करें, तो शरीर के बिंदु रखते हैं, तस्वीरें नहीं। Kinetry के पास इंटरनेट की अनुमति नहीं है।</string>
+    <string name="privacy_line">कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं, न सहेजी जाती हैं न भेजी जाती हैं। मोशन रीप्ले, अगर आप चालू करें, तो शरीर के बिंदु रखते हैं, तस्वीरें नहीं। Kinetry सिर्फ़ डेटा डाउनलोड करता है, कभी कुछ अपलोड नहीं करता।</string>
     <string name="settings_safety_title">सुरक्षा के बारे में</string>
     <string name="safety_note">Kinetry व्यायाम की सामान्य जानकारी देता है, यह डॉक्टरी सलाह नहीं है। अगर आपको कोई चोट या बीमारी है तो शुरू करने से पहले डॉक्टर या फ़िज़ियो से पूछ लें। दर्द, चक्कर या साँस फूलने पर तुरंत रुक जाएँ।</string>
     <string name="settings_licences_sub">फ़ॉन्ट, पोज़ मॉडल और लाइब्रेरी</string>
@@ -278,6 +278,7 @@
     <string name="licences_fonts">फ़ॉन्ट</string>
     <string name="licences_ofl">SIL Open Font License 1.1</string>
     <string name="licences_software">सॉफ़्टवेयर और मॉडल</string>
+    <string name="licences_data">खाने के डेटा के स्रोत</string>
 
     <string name="more_apps_title">और ऐप</string>
     <string name="more_apps_intro">Kitewise के दूसरे ऐप। हर ऐप Play Store में खुलता है।</string>
@@ -346,7 +347,7 @@
     <string name="camera_setup_step1">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर टिकाएँ।</string>
     <string name="camera_setup_step2">बगल से खड़े हों ताकि सिर से पैर तक पूरा शरीर दिखे।</string>
     <string name="camera_setup_step3">रोशनी सामने से हो, पीछे से नहीं।</string>
-    <string name="camera_setup_privacy">तस्वीरें इसी फ़ोन पर पढ़ी जाती हैं, न सहेजी जाती हैं न भेजी जाती हैं। Kinetry को इंटरनेट की अनुमति नहीं है।</string>
+    <string name="camera_setup_privacy">तस्वीरें इसी फ़ोन पर पढ़ी जाती हैं, न सहेजी जाती हैं न भेजी जाती हैं। Kinetry सिर्फ़ डेटा डाउनलोड करता है, कभी कुछ अपलोड नहीं करता।</string>
 
     <string name="plans_continue">जारी रखें</string>
     <string name="plans_active_tag">चालू</string>

@@ -1,0 +1,9 @@
+Kinetry Indian food recipes
+
+Indian dish values are Kinetry estimates computed from USDA FoodData Central and UK CoFID ingredients with
+our own recipes, yields and serving sizes. The recipe files (tools/diet-data/recipes in the Kinetry
+repository) are offered under Creative Commons Attribution 4.0 International (CC BY 4.0),
+creativecommons.org/licenses/by/4.0/ . Credit: "Kinetry Indian food pack recipes".
+
+No values were taken from IFCT 2017 or the Indian Nutrient Databank. All values are estimates: real dishes
+vary with oil, ghee, sugar and portion size. Nothing here is medical advice.

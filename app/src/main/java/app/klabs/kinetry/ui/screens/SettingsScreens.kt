@@ -377,6 +377,15 @@ fun LicencesScreen(onBack: () -> Unit, onRead: (Int) -> Unit) {
                     }
                 }
             }
+            item { Header(R.string.licences_data) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    Licences.data.forEachIndexed { i, comp ->
+                        if (i > 0) RowDivider()
+                        LicenceRow(comp, onClick = { onRead(Licences.fonts.size + Licences.software.size + i) })
+                    }
+                }
+            }
             item {
                 Column(Modifier.padding(start = margin, end = margin, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.licences_apache_note), style = Kt.type.bodyS, color = c.inkMuted)

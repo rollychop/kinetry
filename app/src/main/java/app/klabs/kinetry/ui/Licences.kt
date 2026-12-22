@@ -9,11 +9,15 @@ object Licences {
         APACHE_2("Apache License 2.0"),
         OFL_1_1("SIL Open Font License 1.1"),
         BSD_3("BSD 3-Clause License"),
+        CC0("CC0 1.0 (public domain)"),
+        OGL_UK_3("Open Government Licence v3.0"),
+        ODBL("Open Database License 1.0"),
+        CC_BY_4("CC BY 4.0"),
     }
 
     /**
      * One component. [version] is null where it comes along with another component. [source] is
-     * where it is published, as text (the app has no internet permission, so nothing is a link).
+     * where it is published, as text (nothing is a link: Kinetry's network is download-only).
      */
     data class Component(
         val name: String,
@@ -24,7 +28,7 @@ object Licences {
         val asset: String = when (licence) {
             Kind.APACHE_2 -> APACHE
             Kind.BSD_3 -> PROTOBUF
-            Kind.OFL_1_1 -> error("fonts name their own OFL file")
+            else -> error("fonts and data sources name their own file")
         },
         /** The copyright notice shown above the licence text; null where the text itself carries it. */
         val notice: String? = null,
@@ -58,8 +62,21 @@ object Licences {
         Component("Flogger", null, Kind.APACHE_2, "github.com/google/flogger", notice = "Copyright The Flogger Authors"),
         Component("Protocol Buffers Java Lite", null, Kind.BSD_3, "github.com/protocolbuffers/protobuf"),
         Component("Google Data Transport", null, Kind.APACHE_2, "github.com/firebase/firebase-android-sdk", notice = "Copyright Google LLC"),
+        Component("OkHttp and Okio", "4.12.0 · 3.6.0", Kind.APACHE_2, "github.com/square/okhttp", notice = "Copyright Square, Inc."),
+        Component("WorkManager", "2.10.1", Kind.APACHE_2, "developer.android.com/jetpack/androidx", notice = AOSP),
     )
 
-    /** Fonts then software: the index the licence reader route takes. */
-    val all: List<Component> get() = fonts + software
+    /**
+     * Where the downloadable food data comes from (docs/diet-plan.md §8.2). The packs are downloaded only
+     * when asked; each row's text is the attribution its licence asks for.
+     */
+    val data = listOf(
+        Component("USDA FoodData Central", "Foundation · SR Legacy · FNDDS", Kind.CC0, "fdc.nal.usda.gov", "licenses/data-USDA-FDC.txt"),
+        Component("UK CoFID (McCance and Widdowson's)", "2021", Kind.OGL_UK_3, "gov.uk: Composition of foods integrated dataset", "licenses/data-UK-CoFID-OGL3.txt"),
+        Component("Open Food Facts (India barcode pack)", null, Kind.ODBL, "openfoodfacts.org", "licenses/data-OpenFoodFacts-ODbL.txt"),
+        Component("Kinetry Indian food recipes", null, Kind.CC_BY_4, "github.com/rollychop/kinetry (tools/diet-data)", "licenses/data-Kinetry-recipes-CC-BY-4.0.txt"),
+    )
+
+    /** Fonts, software, then data sources: the index the licence reader route takes. */
+    val all: List<Component> get() = fonts + software + data
 }

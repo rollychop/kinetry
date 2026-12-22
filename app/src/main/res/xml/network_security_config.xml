@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Download-only network, layer (a) of docs/diet-plan.md §7. Every host trusts only a dead CA (its private key
+     was never kept), so TLS to any host fails, except the GitHub download hosts below, which trust the system
+     CAs. No cleartext, no user CAs, no debug overrides. Keep the domains equal to core/net/allowed-hosts.txt
+     (checked by AllowedHostsTest and tools/net/check_merged_manifest.py). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="@raw/kt_dead_ca" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">github.com</domain>
+        <domain includeSubdomains="false">objects.githubusercontent.com</domain>
+        <domain includeSubdomains="false">release-assets.githubusercontent.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

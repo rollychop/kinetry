@@ -1,0 +1,10 @@
+USDA FoodData Central
+
+Includes data from USDA FoodData Central (public domain, CC0 1.0).
+U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2026. fdc.nal.usda.gov.
+
+USDA states that FoodData Central data are in the public domain and not copyrighted, published under
+CC0 1.0 Universal (creativecommons.org/publicdomain/zero/1.0/). No permission is needed for their use.
+
+Kinetry's base food pack uses the Foundation Foods, SR Legacy and FNDDS data types. Values were selected,
+renamed and rounded by Kinetry. Nothing implies endorsement by USDA.

@@ -1,0 +1,11 @@
+UK Composition of Foods Integrated Dataset (CoFID)
+
+Contains public sector information licensed under the Open Government Licence v3.0.
+Public Health England (2021). McCance and Widdowson's The Composition of Foods Integrated Dataset 2021.
+
+The Open Government Licence v3.0 allows copying, publishing, distributing, adapting and commercial use of
+the information, provided the attribution statement above is kept. Full licence text:
+www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+Kinetry's base food pack includes selected CoFID foods, renamed and rounded by Kinetry. This does not imply
+endorsement by the information provider.

@@ -1,0 +1,6 @@
+# The only hosts Kinetry ever connects to (docs/diet-plan.md §7). One per line, exact host, HTTPS only.
+# Kept equal to AllowedHosts.DOWNLOAD (AllowedHostsTest) and to the domain-config of
+# app/src/main/res/xml/network_security_config.xml (tools/net/check_merged_manifest.py, AllowedHostsMatchNscTest).
+github.com
+objects.githubusercontent.com
+release-assets.githubusercontent.com

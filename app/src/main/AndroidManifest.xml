@@ -2,10 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Kinetry works fully offline. These removals stop any library (MediaPipe's usage metrics included)
-         from reaching the network, so camera data and everything else stays on the phone. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- Download-only: food data packs from GitHub, after the user taps Download (docs/diet-plan.md §7).
+         Nothing is ever uploaded. The other layers: the network security config (only the GitHub download hosts
+         are trusted), the removed datatransport backend below, the one GET-only client in :core:net and the URL
+         guard KinetryApplication installs (MediaPipe's usage statistics go through java.net.URL and are refused).
+         ACCESS_NETWORK_STATE lets WorkManager wait for Wi-Fi. tools/net/check_merged_manifest.py checks this. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Pack downloads never run as a foreground service (docs/diet-plan.md §7), so WorkManager's is removed. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -29,6 +34,7 @@
     </queries>
 
     <application
+        android:name=".KinetryApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -37,6 +43,7 @@
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.Kinetry"
         tools:targetApi="31">
         <!-- The camera coach's GPU processing: lets MediaPipe's GPU delegate use the phone's OpenCL driver
@@ -76,6 +83,16 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- Google datatransport (pulled in by MediaPipe) finds its upload backend through this service; without
+             it, events are dropped. Its scheduler service and receiver stay (removing them can crash). -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:node="remove" />
 
         <!-- The "Rest over" alert at a rest's end while the app is in the background (an alarm, not exported). -->
         <receiver
