@@ -46,8 +46,10 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
     val manifest: DataManifest? by lazy { manifestSource() }
 
     /** The manifest entry this app can install for [kind], or null (no data published yet, or a mismatch). */
-    fun entry(kind: PackKind): PackEntry? =
-        manifest?.entryFor(kind.id, kind.identityHash.ifEmpty { null } ?: return null, BuildConfig.DIET_DATA_COMPAT)
+    fun entry(kind: PackKind): PackEntry? {
+        if (kind.identityHash.isEmpty()) return null
+        return manifest?.entryFor(kind.id, kind.identityHash, BuildConfig.DIET_DATA_COMPAT)
+    }
 
     /** True when [kind]'s file is installed and was built for this app's schema. */
     fun isInstalled(kind: PackKind): Boolean = usableFile(kind) != null
