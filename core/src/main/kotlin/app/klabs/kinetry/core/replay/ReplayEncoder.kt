@@ -84,7 +84,7 @@ class ReplayEncoder(val header: RecordingHeader) {
         val t = frame.timestampMs
         if (lastT != NONE && FrameTime.isStale(t, lastT)) return false
         val add = if (lastT != NONE && t > lastT) minOf(t - lastT, MAX_GAP_MS) else 0L
-        if (elapsedMs + add > ReplayFormat.MAX_SET_MS) {
+        if (elapsedMs + add > ReplayFormat.MAX_SET_MS || frames >= ReplayFormat.MAX_FRAMES) {
             truncate(t, ReplayFormat.TRUNC_CAP)
             return false
         }
@@ -260,8 +260,9 @@ class ReplayEncoder(val header: RecordingHeader) {
         chunkStartT = NONE
         chunkLastT = NONE
         havePrev = false
-        // Every chunk names its camera, so it reads alone.
+        // Every chunk names its camera and restates the shown cue, so it reads alone.
         camW = -1
+        cueWritten = false
     }
 
     companion object {

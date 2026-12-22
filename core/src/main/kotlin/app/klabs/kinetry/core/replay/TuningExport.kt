@@ -36,10 +36,12 @@ object TuningExport {
         out.write("\n")
         val repsAt = HashMap<Int, MutableList<String>>()
         val cueAt = HashMap<Int, String>()
+        var lastCue: String? = null
         for (e in replay.events) {
             when (e) {
                 is ReplayEvent.Rep -> repsAt.getOrPut(e.frameIndex) { mutableListOf() } += if (e.counted) "rep:${e.index}" else "norep:${e.reason?.name ?: "?"}"
-                is ReplayEvent.CueEvent -> if (!e.spoken) cueAt[e.frameIndex] = e.key.ifEmpty { "-" }
+                // Only changes: each chunk restates the shown cue.
+                is ReplayEvent.CueEvent -> if (!e.spoken && e.key != lastCue) { lastCue = e.key; cueAt[e.frameIndex] = e.key.ifEmpty { "-" } }
                 else -> Unit
             }
         }
@@ -56,12 +58,16 @@ object TuningExport {
             row.append(num(replay.keyAngle(i))).append(',')
             for (j in JOINTS) row.append(num(a[j])).append(',')
             row.append(num(replay.holdSeconds(i))).append(',')
-            row.append(repsAt[i]?.joinToString(" ").orEmpty()).append(',')
-            row.append(cueAt[i].orEmpty()).append('\n')
+            row.append(cell(repsAt[i]?.joinToString(" ").orEmpty())).append(',')
+            row.append(cell(cueAt[i].orEmpty())).append('\n')
             out.write(row.toString())
         }
         out.flush()
     }
+
+    /** An RFC 4180 cell: quoted, with quotes doubled, when it holds a comma, quote or line break. */
+    internal fun cell(v: String): String =
+        if (v.none { it == ',' || it == '"' || it == '\n' || it == '\r' }) v else "\"" + v.replace("\"", "\"\"") + "\""
 
     private fun bit(b: Boolean) = if (b) "1" else "0"
 

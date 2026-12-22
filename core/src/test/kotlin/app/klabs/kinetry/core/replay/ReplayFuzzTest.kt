@@ -1,7 +1,6 @@
 package app.klabs.kinetry.core.replay
 
 import kotlin.random.Random
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -271,10 +270,9 @@ class ReplayFuzzTest {
 
     /**
      * A small file can hold far more frames than any real set: a chunk of empty FRAME records (5 bytes each)
-     * deflates about 1000:1, and the reader has no cap on frames, so a few hundred KB of damaged or hostile
-     * data decodes to millions of frames (~150 bytes each) and runs the phone out of memory on open.
+     * deflates about 1000:1. The reader stops at [ReplayFormat.MAX_FRAMES], so damaged or hostile data can't
+     * decode to millions of frames (~150 bytes each) and run the phone out of memory on open.
      */
-    @Ignore("BUG: ReplayReader has no frame cap; a ~100 KB file inflates to 200k+ frames (OOM on a big one)")
     @Test fun aTinyFileCannotDecodeToMoreFramesThanTheSetCapAllows() {
         val rec = ByteSink().apply { zz(0L); u8(0); u8(0) }.toByteArray()
         val one = ByteSink().apply { u8(ReplayFormat.FRAME); varint(rec.size); write(rec) }.toByteArray()

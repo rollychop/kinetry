@@ -166,6 +166,10 @@ object ReplayReader {
             b.mark()
             try {
                 b.chunk(body)
+            } catch (_: TooManyFrames) {
+                // More frames than any set can hold: keep what came before this chunk and stop.
+                b.rollback(); bad++
+                break
             } catch (_: ReplayFormatException) {
                 b.rollback(); bad++
             } catch (_: IllegalArgumentException) {
@@ -187,6 +191,8 @@ object ReplayReader {
         }
         return out.toByteArray()
     }
+
+    private class TooManyFrames : RuntimeException()
 
     private class Builder(val header: RecordingHeader) {
         val n = ReplayFormat.N
@@ -252,6 +258,7 @@ object ReplayReader {
                         val key = if (fl and ReplayFormat.F_KEY != 0) r.zz() / 10f else Float.NaN
                         val hold = if (fl and ReplayFormat.F_HOLD != 0) r.varInt() else -1
                         val pose = bt and ReplayFormat.B_POSE != 0
+                        if (count >= ReplayFormat.MAX_FRAMES) throw TooManyFrames()
                         grow()
                         val i = count
                         if (pose) {

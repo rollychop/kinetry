@@ -55,6 +55,7 @@ object ReplayKit {
 
     /** Re-runs [replay] through a coach rebuilt from its header (with [thresholds] when given). */
     fun rerun(replay: Replay, session: CoachSession = sessionFor(replay.header)): SessionSummary {
+        ReplayRerun.restoreSides(session, replay)
         for (i in 0 until replay.frameCount) session.update(replay.frame(i))
         return session.summary()
     }

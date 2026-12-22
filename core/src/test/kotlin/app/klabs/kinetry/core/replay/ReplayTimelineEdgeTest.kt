@@ -11,7 +11,6 @@ import app.klabs.kinetry.core.pose.Landmark
 import app.klabs.kinetry.core.pose.PoseFrame
 import app.klabs.kinetry.core.pose.PoseLandmark
 import java.util.Locale
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -142,7 +141,6 @@ class ReplayTimelineEdgeTest {
      * Next rep skips an attempt that starts within 0.3 s after the playhead (the jump slack), though it
      * hasn't started yet: tapping Next a moment before rep 2 begins lands on rep 3.
      */
-    @Ignore("BUG: nextAttempt skips an attempt starting less than 300 ms ahead of the playhead")
     @Test fun nextRepNeverSkipsAnAttemptThatHasNotStarted() {
         val tl = ReplayTimeline(withAttempts(mapOf(20 to true, 40 to true, 60 to true)))
         val second = tl.attempts[1]
@@ -196,7 +194,18 @@ class ReplayTimelineEdgeTest {
 
     // ---- tuning CSV ----
 
-    private fun rows(csv: String) = csv.trimEnd('\n').split('\n').filterNot { it.startsWith("#") }
+    /** CSV records (a line break inside quotes stays in its record), without the `#` lines. */
+    private fun rows(csv: String): List<String> {
+        val out = mutableListOf<String>()
+        val cur = StringBuilder()
+        var quoted = false
+        for (c in csv.trimEnd('\n')) {
+            if (c == '"') quoted = !quoted
+            if (c == '\n' && !quoted) { out += cur.toString(); cur.setLength(0) } else cur.append(c)
+        }
+        out += cur.toString()
+        return out.filterNot { it.startsWith("#") }
+    }
 
     /** RFC 4180 fields of one line (quotes honoured). */
     private fun fields(line: String): List<String> {
@@ -273,7 +282,6 @@ class ReplayTimelineEdgeTest {
      * A cue key goes into the CSV as is. Content cue keys are plain today, but the replay format allows any
      * UTF-8 (255 bytes), so a key with a comma, quote or line break shifts or splits the row.
      */
-    @Ignore("BUG: TuningExport doesn't escape the cue column (a comma, quote or newline in a key breaks the row)")
     @Test fun csvEscapesACueKeyWithACommaQuoteOrNewline() {
         val odd = Cue("pose.x,\"y\"\nz", "Odd", CuePriority.ALIGNMENT)
         val r = replay(every100, { i, t -> if (i == 10) state(t, cue = odd) else state(t) })

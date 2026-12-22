@@ -18,7 +18,6 @@ import app.klabs.kinetry.core.testing.SyntheticPose.Companion.cycle
 import app.klabs.kinetry.core.testing.TestContent
 import app.klabs.kinetry.core.testing.run
 import java.io.ByteArrayOutputStream
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -231,7 +230,6 @@ class ReplayAllExercisesTest {
      * rounding can tip the choice: the re-run then books the same seconds to the other side
      * (holdSecondsBySide), though the total is the same.
      */
-    @Ignore("BUG: re-run of a symmetric front hold (mountain_pose) can book its seconds to the other side")
     @Test fun aSymmetricHoldPicksTheSameSideOnReRun() {
         val diverged = mutableListOf<String>()
         for (e in cameraExercises.filter { it.camera!!.kind == CameraKind.HOLD && it.camera!!.view == CameraView.FRONT }) {

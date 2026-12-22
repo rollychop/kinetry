@@ -57,6 +57,13 @@ object ReplayFormat {
     /** A set is recorded for at most this long; the replay then ends with TRUNCATED(2). */
     const val MAX_SET_MS = 30 * 60 * 1000L
 
+    /**
+     * The most frames a replay holds: [MAX_SET_MS] at 60 fps. The writer stops there (TRUNCATED(2)) and
+     * the reader stops there too, so a small damaged or hostile file (empty frames deflate ~1000:1) can't
+     * decode to millions of frames.
+     */
+    const val MAX_FRAMES = (MAX_SET_MS / 1000 * 60).toInt()
+
     // Record tags.
     const val FRAME = 0x01
     const val REP = 0x02

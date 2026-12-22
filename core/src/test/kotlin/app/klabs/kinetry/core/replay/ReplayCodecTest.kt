@@ -206,9 +206,14 @@ class ReplayCodecTest {
     @Test fun cuesAreRecordedOnChangeAndWhenSpoken() {
         val rec = ReplayKit.record("squat", ReplayKit.squats(n = 3, depth = 0.5))
         val replay = ReplayKit.read(rec.bytes)
-        val shown = replay.events.filterIsInstance<ReplayEvent.CueEvent>().filter { !it.spoken }.map { it.key }
-        val live = rec.states.map { it.cue?.key.orEmpty() }.fold(mutableListOf<String>()) { acc, k -> if (acc.lastOrNull() != k) acc += k; acc }
+        fun List<String>.changes() = fold(mutableListOf<String>()) { acc, k -> if (acc.lastOrNull() != k) acc += k; acc }
+        val all = replay.events.filterIsInstance<ReplayEvent.CueEvent>().filter { !it.spoken }
+        val shown = all.map { it.key }.changes()
+        val live = rec.states.map { it.cue?.key.orEmpty() }.changes()
         assertEquals(live, shown)
+        // Each chunk restates the shown cue (so a lost chunk can't leave a stale one); the timeline drops the repeats.
+        assertTrue(all.size >= rec.chunks, "${all.size} cue records for ${rec.chunks} chunks")
+        assertEquals(live, ReplayTimeline(replay).cues.map { it.key })
         val spoken = replay.events.filterIsInstance<ReplayEvent.CueEvent>().filter { it.spoken }.map { it.key }
         assertEquals(rec.states.mapNotNull { it.spoken?.key }, spoken)
         assertTrue(CueKey.GO_LOWER.key in shown)

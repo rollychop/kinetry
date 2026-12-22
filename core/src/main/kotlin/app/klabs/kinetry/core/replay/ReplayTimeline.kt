@@ -71,9 +71,10 @@ class ReplayTimeline(val replay: Replay) {
         Attempt(r.index, r.counted, r.reason, playOf(r.startMs, at), playOf(r.endMs, at), bottom, r.min, r.max, r.side, key)
     }
 
-    /** The shown cue over time. */
+    /** The shown cue over time (a cue each chunk restates is not a new mark). */
     val cues: List<CueMark> = replay.events.filterIsInstance<ReplayEvent.CueEvent>().filter { !it.spoken }
         .map { CueMark(if (it.frameIndex < 0) 0 else play[it.frameIndex], it.key, it.priority) }
+        .fold(mutableListOf<CueMark>()) { acc, m -> if (acc.lastOrNull()?.key != m.key) acc += m; acc }
 
     val switches: List<Long> = replay.events.filterIsInstance<ReplayEvent.SwitchSides>().map { if (it.frameIndex < 0) 0 else play[it.frameIndex] }
 
@@ -149,8 +150,8 @@ class ReplayTimeline(val replay: Replay) {
     /** The attempt in progress or last finished at [t] (for the rep number in announcements). */
     fun attemptAt(t: Long): Attempt? = attempts.lastOrNull { it.startMs <= t }
 
-    /** The next attempt starting after [t]. */
-    fun nextAttempt(t: Long): Attempt? = attempts.firstOrNull { it.startMs > t + JUMP_SLACK_MS }
+    /** The next attempt starting after [t] (one starting within [NEXT_SLACK_MS] counts as already reached). */
+    fun nextAttempt(t: Long): Attempt? = attempts.firstOrNull { it.startMs > t + NEXT_SLACK_MS }
 
     /** The attempt to jump back to: the one in progress, or the one before when already at its start. */
     fun prevAttempt(t: Long): Attempt? = attempts.lastOrNull { it.startMs < t - JUMP_SLACK_MS }
@@ -161,8 +162,11 @@ class ReplayTimeline(val replay: Replay) {
     /**
      * The part of the image to show: the box round every point seen clearly (visibility ≥ 0.5) over the
      * whole replay, padded 12%, at least 0.4 of the image high, in the image's pixel aspect. Fixed for the
-     * whole replay, so the figure doesn't pump.
+     * whole replay, so the figure doesn't pump. Worked out once.
      */
+    val frame: NormRect by lazy { autoFrame() }
+
+    /** Computes [frame]; O(frames × 23), so read [frame] off the main thread first. */
     fun autoFrame(): NormRect {
         var l = Float.MAX_VALUE; var t = Float.MAX_VALUE; var r = -Float.MAX_VALUE; var b = -Float.MAX_VALUE
         for (i in 0 until count) {
@@ -202,6 +206,9 @@ class ReplayTimeline(val replay: Replay) {
         private const val PAD = 0.12f
         private const val MIN_HEIGHT = 0.4f
         private const val JUMP_SLACK_MS = 300L
+
+        /** Small, so Next never skips an attempt that hasn't started yet. */
+        private const val NEXT_SLACK_MS = 30L
 
         /** The playhead after [wallMs] of real time at [speed] (0.5, 1 or 2), stopping at [durationMs]. */
         fun advance(playheadMs: Long, wallMs: Long, speed: Float, durationMs: Long): Long =
