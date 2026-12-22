@@ -19,12 +19,17 @@ def _num(v):
         return None
 
 
-def _find_header(rows):
-    for i, r in enumerate(rows[:20]):
-        cells = [str(c or "").strip().lower() for c in r]
+def _norm(c):
+    return " ".join(str(c or "").split()).lower()
+
+
+def _find_header(rows, sheet=""):
+    for i, r in enumerate(rows[:40]):
+        cells = [_norm(c) for c in r]
         if "food code" in cells and "food name" in cells:
             return i, cells
-    raise SystemExit("CoFID: no header row with 'Food Code' and 'Food Name'")
+    dump = "\n".join(f"  row {i}: {[str(c)[:30] for c in r[:12]]}" for i, r in enumerate(rows[:8]))
+    raise SystemExit(f"CoFID {sheet}: no header row with 'Food Code' and 'Food Name'. First rows:\n{dump}")
 
 
 def _col(cells, *wanted, exclude=()):
@@ -49,7 +54,8 @@ def load(path, report=None):
     if prox_name is None:
         raise SystemExit(f"CoFID: no proximates sheet in {list(wb.sheets)}")
     rows = list(wb.rows(prox_name))
-    h, cells = _find_header(rows)
+    print(f"CoFID sheets: {list(wb.sheets)}; proximates = {prox_name!r}, {len(rows)} rows")
+    h, cells = _find_header(rows, prox_name)
     c_code, c_name = cells.index("food code"), cells.index("food name")
     c_group = _col(cells, "group")
     c_prot = _col(cells, "protein")
@@ -67,7 +73,7 @@ def load(path, report=None):
     inorg = _sheet(wb, "inorganics")
     if inorg:
         irows = list(wb.rows(inorg))
-        ih, icells = _find_header(irows)
+        ih, icells = _find_header(irows, inorg)
         ci_code, ci_na = icells.index("food code"), _col(icells, "sodium")
         for r in irows[ih + 1:]:
             if len(r) > max(ci_code, ci_na or 0) and r[ci_code]:
