@@ -86,6 +86,12 @@ abstract class CameraShotsBase(private val suffix: String, private val hindi: Bo
 
     protected val squatReplay by lazy { ReplayFixtures.squats(repo) }
 
+    /** The summary's replay row for the same squat set as [squatReplay]: its real length and file size. */
+    protected fun squatReplayRow(): app.klabs.kinetry.ui.camera.ReplayRow {
+        val f = ReplayFixtures.squats(repo)
+        return app.klabs.kinetry.ui.camera.ReplayRow("x", (f.timeline.durationMs / 1000).toInt(), ReplayFixtures.lastSize)
+    }
+
     /** Mid-way down the third rep. */
     protected fun midRep(f: app.klabs.kinetry.ui.replay.ReplayFeeds): Long =
         f.timeline.attempts.filter { it.counted }[2].let { it.startMs + (it.bottomMs - it.startMs) * 3 / 4 }
@@ -173,7 +179,7 @@ class ScreenshotsTestCamera : CameraShotsBase("dark") {
     @Test fun replayLandscape() = shot("59e-replay-landscape") { Replay(squatReplay, "squat", midRep(squatReplay), playing = true) }
 
     @Test fun summaryReplay() = shot("55d-coach-summary-replay") {
-        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = app.klabs.kinetry.ui.camera.ReplayRow("x", 58, 66_000)))
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = squatReplayRow()))
     }
     @Test fun summaryReplayHint() = shot("55e-coach-summary-replay-hint") {
         Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replayHint = true))
@@ -200,7 +206,7 @@ class ScreenshotsTestCameraBig : CameraShotsBase("big-text") {
         Replay(f, "plank", f.timeline.lostForm.first().first + 700)
     }
     @Test fun summaryReplay() = shot("55d-coach-summary-replay") {
-        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = app.klabs.kinetry.ui.camera.ReplayRow("x", 58, 66_000)))
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = squatReplayRow()))
     }
 }
 
@@ -220,6 +226,6 @@ class ScreenshotsTestCameraHindi : CameraShotsBase("hindi", hindi = true) {
     @Test fun replayPlaying() = shot("59-replay-playing") { Replay(squatReplay, "squat", midRep(squatReplay), playing = true) }
     @Test fun replayPausedNoRep() = shot("59b-replay-paused-no-rep") { Replay(squatReplay, "squat", afterNoRep(squatReplay)) }
     @Test fun summaryReplay() = shot("55d-coach-summary-replay") {
-        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = app.klabs.kinetry.ui.camera.ReplayRow("x", 58, 66_000)))
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = squatReplayRow()))
     }
 }

@@ -5,7 +5,7 @@
     <string name="camera_motion_saved_short">वीडियो नहीं · मोशन</string>
 
     <string name="settings_replays">मोशन रीप्ले सहेजें</string>
-    <string name="settings_replays_sub">हर सेट का कंकाल और कोण बाद में देखने के लिए रखें। कोई वीडियो नहीं सहेजा जाता।</string>
+    <string name="settings_replays_sub">हर सेट का कंकाल और कोण बाद में देखने के लिए रखें। कोई वीडियो नहीं सहेजा जाता। एक मिनट में 0.2 MB से कम।</string>
 
     <string name="replay_explainer_title">मोशन रीप्ले</string>
     <string name="replay_explainer_body">Kinetry सिर्फ़ वे बिंदु और कोण सहेजता है जो कोच निकालता है, कभी कैमरे की तस्वीर नहीं। एक मिनट में 0.2 MB से कम। रीप्ले इसी फ़ोन पर रहते हैं: ये Android बैकअप या आपके निर्यात किए लॉग में नहीं जाते। 50 MB से ऊपर सबसे पुराने हट जाते हैं। इन्हें कभी भी सेटिंग्स → डेटा में मिटाएँ।</string>
@@ -21,7 +21,12 @@
     <string name="coach_discard_q_replay">यह सेट और इसका मोशन रीप्ले रद्द करें? कुछ भी सहेजा नहीं जाएगा।</string>
 
     <string name="replay_annotation">मोशन रीप्ले</string>
-    <string name="replay_partial">अधूरा रीप्ले</string>
+    <string name="replay_partial">अधूरा</string>
+    <string name="replay_partial_busy">इस सेट का आख़िरी हिस्सा सहेजा नहीं गया (फ़ोन व्यस्त था)।</string>
+    <string name="replay_partial_cap">रीप्ले 30 मिनट पर रुक जाते हैं; इस सेट का बाक़ी हिस्सा सहेजा नहीं गया।</string>
+    <string name="replay_partial_cut">इस सेट का आख़िरी हिस्सा सहेजा नहीं गया।</string>
+    <string name="replay_partial_damaged">इस सेट का कुछ हिस्सा पढ़ा नहीं जा सका।</string>
+    <string name="replay_hold_paused">टाइमर रुका</string>
     <string name="replay_title">%1$s · %2$s</string>
     <string name="replay_more">और विकल्प</string>
     <string name="replay_play">चलाएँ</string>
@@ -85,4 +90,5 @@
     </plurals>
     <string name="data_replays_delete_body">आपके सेट और गिनती लॉग में बने रहेंगे।</string>
     <string name="data_replays_deleted">मोशन रीप्ले मिटाए गए</string>
+    <string name="data_replays_keep">रहने दें</string>
 </resources>

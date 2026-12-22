@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
@@ -141,8 +142,11 @@ class TrainingRepository(
     /** Deletes every motion replay; the sets and their counts stay. */
     suspend fun deleteAllReplays() {
         cameras.clearAllRecordingIds()
-        replays.deleteAll()
+        files { replays.deleteAll() }
     }
+
+    /** Replay file work, off the caller's thread (callers may be on Main). */
+    private suspend fun files(block: () -> Unit) = withContext(Dispatchers.IO) { block() }
 
     private suspend fun insert(session: LogSession): Long {
         val id = sessions.insert(
@@ -171,7 +175,7 @@ class TrainingRepository(
             sessions.delete(id)
             r
         }
-        replays.delete(ids)
+        files { replays.delete(ids) }
     }
 
     /** Changes a set in place (an UPDATE, so its camera results stay). */
@@ -187,7 +191,7 @@ class TrainingRepository(
             sessions.closeGap(set.sessionId, set.position, set.setIndex)
             r
         }
-        replays.delete(ids)
+        files { replays.delete(ids) }
     }
 
     /** Puts a deleted set back with its old id and place (undo); the sets after it move down again. */
@@ -248,7 +252,7 @@ class TrainingRepository(
         val removed = ArrayList<String>()
         val out = importInTransaction(file, mode, now, removed)
         // Replace dropped every set: their replays go too, once the import has committed.
-        replays.delete(removed)
+        files { replays.delete(removed) }
         return out
     }
 
@@ -303,7 +307,7 @@ class TrainingRepository(
             plans.deleteAll()
         }
         drafts.clear()
-        replays.deleteAll()
+        files { replays.deleteAll() }
     }
 
     // ---- mapping ----

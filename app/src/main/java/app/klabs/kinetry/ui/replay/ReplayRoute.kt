@@ -64,7 +64,7 @@ sealed interface ReplayLoad {
             val file = store.open(id) ?: return Missing
             val r = runCatching { file.inputStream().use { ReplayReader.read(it) } }.getOrNull() ?: return Unreadable
             return when (r) {
-                is ReplayReadResult.Ok -> if (r.replay.frameCount == 0) Empty else Ready(ReplayTimeline(r.replay).also { it.autoFrame() })
+                is ReplayReadResult.Ok -> if (r.replay.frameCount == 0) Empty else Ready(ReplayTimeline(r.replay).also { it.frame }) // the framing box, worked out here off the main thread
                 is ReplayReadResult.NewerFormat -> Newer
                 ReplayReadResult.Empty -> Empty
                 else -> Unreadable

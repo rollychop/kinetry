@@ -278,7 +278,7 @@ fun DataSheets(ctrl: DataController) {
             SheetTitle(pluralStringResource(R.plurals.data_replays_delete_title, n, n), stringResource(R.string.data_replays_delete_body))
             DangerButton(stringResource(R.string.data_replays_delete), ctrl.deleteReplays)
             Spacer(Modifier.height(8.dp))
-            KtButton(stringResource(R.string.finish_keep), { ctrl.sheet = null }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
+            KtButton(stringResource(R.string.data_replays_keep), { ctrl.sheet = null }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
         }
         DataSheet.Delete -> KtSheet({ ctrl.sheet = null }) {
             SheetTitle(stringResource(R.string.data_delete_title), stringResource(R.string.data_delete_body))

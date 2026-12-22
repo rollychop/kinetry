@@ -71,7 +71,8 @@ class ReplayStore(val dir: File, private val clock: () -> Long = System::current
     /**
      * Tidies up: `.part` files older than a day (a set the app was killed in), and saved replays that no
      * set and no workout in progress refers to ([referenced]), once they are an hour old (so a save in
-     * progress is never touched). Returns the ids removed.
+     * progress is never touched). A day-old `.part` that a set or workout does refer to (the app died
+     * before its rename) is saved instead. Returns the ids removed.
      */
     fun sweep(referenced: Set<String>): Set<String> {
         val now = clock()
@@ -79,7 +80,12 @@ class ReplayStore(val dir: File, private val clock: () -> Long = System::current
         for (f in dir.listFiles().orEmpty()) {
             val id = idOf(f.name) ?: continue
             val age = now - f.lastModified()
-            val stale = if (f.name.endsWith(PART)) age > PART_MAX_AGE_MS else id !in referenced && age > ORPHAN_MIN_AGE_MS
+            val part = f.name.endsWith(PART)
+            if (part && id in referenced) {
+                if (age > PART_MAX_AGE_MS) commit(id)
+                continue
+            }
+            val stale = if (part) age > PART_MAX_AGE_MS else id !in referenced && age > ORPHAN_MIN_AGE_MS
             if (stale && f.delete()) removed += id
         }
         return removed

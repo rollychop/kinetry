@@ -109,6 +109,8 @@ import app.klabs.kinetry.ui.theme.ReduceMotionChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -300,13 +302,29 @@ class CoachViewModel(
         recorder?.front = front
     }
 
-    /** This set's replay id: the finished one, or the recorder's once the set has ended. */
-    private fun replayId(): String? =
-        _replay.value?.id ?: recorder?.id?.takeIf { pipeline.isEnded } ?: saved?.get<String>(KEY_RECORDING)
+    /**
+     * This set's replay id: the finished one, or the recorder's while its last writes are still queued
+     * after the end. Null when the recorder finished without a replay (a write error).
+     */
+    private fun replayId(): String? {
+        val rec = recorder
+        if (rec?.id != null) {
+            val f = rec.finished
+            return when {
+                f.isCompleted -> rec.result?.id
+                pipeline.isEnded -> rec.id
+                else -> null
+            }
+        }
+        return _replay.value?.id ?: saved?.get<String>(KEY_RECORDING)
+    }
 
-    /** Saves the replay file for good (renamed from `.part`); its id when it is there, else null. */
+    /**
+     * Saves the replay file for good (renamed from `.part`); its id when it is there, else null. A replay
+     * that couldn't be written is deleted here (the recorder's commit refuses it).
+     */
     private suspend fun commitReplay(): String? {
-        val id = replayId() ?: return null
+        val id = replayId() ?: recorder?.id ?: return null
         val rec = recorder?.takeIf { it.id == id }
         val ok = runCatching {
             if (rec != null) rec.commit().await() else withContext(Dispatchers.IO) { replayStore?.commit(id) ?: false }
@@ -321,7 +339,9 @@ class CoachViewModel(
         background.launch(Dispatchers.IO) {
             runCatching {
                 rec?.commit()?.await()
-                val removed = store.prune(keep = setOf(keep))
+                // Never a replay the workout in progress still refers to (an earlier set of it).
+                val inDraft = runCatching { ReplayStore.idsIn(training.draftNow()) }.getOrDefault(emptySet())
+                val removed = store.prune(keep = setOf(keep) + inDraft)
                 if (removed.isNotEmpty()) onPruned(removed)
             }
         }
@@ -333,7 +353,9 @@ class CoachViewModel(
      */
     private fun createLandmarker() {
         try {
-            executor.execute { switch().start() }
+            // startNow: the detector is opened in this same task, so the start's outcome (startFailed)
+            // is known once this task has run.
+            executor.execute { switch().startNow() }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
             // Closed.
         }
@@ -424,9 +446,21 @@ class CoachViewModel(
         saved?.set(KEY_DONE, true)
     }
 
+    /** A standalone save is between its replay commit and [markDone]: leaving must not delete the replay. */
+    @Volatile private var saveInFlight = false
+
+    /**
+     * Save on the summary: runs [saveStandalone] in the view model's scope, so Back during the save can't
+     * cancel it half-way; [onSaved] is called only if the screen is still there.
+     */
+    fun save(title: String, onSaved: () -> Unit) {
+        viewModelScope.launch { if (saveStandalone(title) && isActive) onSaved() }
+    }
+
     /**
      * Saves the set alone (from Today or the exercise page) as a one-set session with its camera result.
-     * Returns true when saved; any later call (a second tap) saves nothing and returns false.
+     * Returns true when saved; any later call (a second tap) saves nothing and returns false. Once started,
+     * the replay commit, the log write and marking done run to the end even if the caller is cancelled.
      */
     suspend fun saveStandalone(title: String): Boolean {
         if (origin != CoachOrigin.STANDALONE || _saving.value || done) return false
@@ -438,12 +472,19 @@ class CoachViewModel(
             val end = wallClock()
             val begin = if (startedAt > 0) startedAt else end - set.activeSec * 1000L
             val weight = if (weighted) _lastWeightKg.value ?: runCatching { withContext(Dispatchers.IO) { lastWeight() } }.getOrNull() else null
-            // The replay is saved first; a set whose replay couldn't be saved is logged without one.
-            val replayId = if (set.recordingId != null) commitReplay() else null
-            val (logged, result) = CameraLog.standaloneSession(uid, title, exercise.id, set.copy(recordingId = replayId), begin, end, weightKg = weight)
-            withContext(Dispatchers.IO) { training.save(logged, listOf(result)) }
-            markDone()
-            replayId?.let(::pruneReplays)
+            withContext(NonCancellable) {
+                saveInFlight = true
+                try {
+                    // The replay is saved first; a set whose replay couldn't be saved is logged without one.
+                    val replayId = commitReplay()
+                    val (logged, result) = CameraLog.standaloneSession(uid, title, exercise.id, set.copy(recordingId = replayId), begin, end, weightKg = weight)
+                    withContext(Dispatchers.IO) { training.save(logged, listOf(result)) }
+                    markDone()
+                    replayId?.let(::pruneReplays)
+                } finally {
+                    saveInFlight = false
+                }
+            }
             true
         } catch (e: CancellationException) {
             throw e
@@ -461,8 +502,9 @@ class CoachViewModel(
         // The switch (if made by then) closes it, clearing the GPU mark of a detector closed cleanly.
         runCatching { executor.execute { processors?.closeNow() ?: pipeline.close() } }.onFailure { pipeline.close() }
         executor.shutdown()
-        // Left without saving (Discard, Back, Close mid-set): the replay goes, after its queued writes.
-        if (!done) {
+        // Left without saving (Discard, Back, Close mid-set): the replay goes, after its queued writes. Not
+        // while a Save is finishing: it either logs the replay or leaves it to the orphan sweep (1 h).
+        if (!done && !saveInFlight) {
             val rec = recorder
             if (rec != null) {
                 rec.abort()
@@ -939,7 +981,7 @@ private fun CoachContent(
                         if (origin == CoachOrigin.PLAYER) {
                             if (resumed()) vm.handBack()?.let { set -> if (vm.leave()) onPlayerSet(set) }
                         } else {
-                            scope.launch { if (vm.saveStandalone(exercise.name)) close() }
+                            vm.save(exercise.name, close)
                         }
                     },
                     onDiscard = close,

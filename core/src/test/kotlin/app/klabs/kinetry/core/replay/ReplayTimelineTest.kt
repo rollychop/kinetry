@@ -105,4 +105,14 @@ class ReplayTimelineTest {
         assertNotNull(t.replay.holdSeconds(t.replay.frameCount - 1))
         assertTrue(t.attempts.isEmpty())
     }
+
+    @Test fun playbackFromFrameNanosDoesNotDrift() {
+        // 10 s of 60 Hz and 120 Hz frames: within a millisecond of real time at every speed.
+        for (hz in listOf(60, 90, 120)) for (speed in listOf(0.5f, 1f, 2f)) {
+            val frameNanos = 1_000_000_000L / hz
+            var p = 0L
+            for (k in 1..hz * 10) p = ReplayTimeline.advanceNanos(0, k * frameNanos, speed, 60_000)
+            assertEquals((10_000 * speed).toDouble(), p.toDouble(), 1.0, "$hz Hz at $speed×")
+        }
+    }
 }

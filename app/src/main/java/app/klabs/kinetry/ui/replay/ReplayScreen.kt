@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +61,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -100,6 +103,8 @@ import app.klabs.kinetry.core.coach.PoseHoldCoach
 import app.klabs.kinetry.core.content.CameraSpec
 import app.klabs.kinetry.core.content.Exercise
 import app.klabs.kinetry.core.replay.NormRect
+import app.klabs.kinetry.core.replay.Replay
+import app.klabs.kinetry.core.replay.ReplayFormat
 import app.klabs.kinetry.core.replay.ReplayTimeline
 import app.klabs.kinetry.core.replay.TuningExport
 import app.klabs.kinetry.data.LogTransfer
@@ -250,10 +255,18 @@ fun ReplayScreen(
     LaunchedEffect(playing, frozen) {
         if (!playing || frozen) return@LaunchedEffect
         if (playhead >= duration) playhead = 0
+        // The playhead is worked out from the frame clock's nanos since a base (never summed whole ms,
+        // which ran 2–4 % slow); a seek or a speed change starts a new base at the last frame.
         var last = withFrameNanos { it }
+        var baseNanos = last
+        var basePlay = playhead
+        var baseSpeed = speedNow
+        var shown = playhead
         while (playing) {
             val now = withFrameNanos { it }
-            playhead = ReplayTimeline.advance(playhead, (now - last) / 1_000_000, speedNow, duration)
+            if (playhead != shown || speedNow != baseSpeed) { baseNanos = last; basePlay = playhead; baseSpeed = speedNow }
+            shown = ReplayTimeline.advanceNanos(basePlay, now - baseNanos, baseSpeed, duration)
+            playhead = shown
             last = now
             if (playhead >= duration) playing = false
         }
@@ -326,11 +339,11 @@ private fun ReplayContent(
     val feed = remember(feeds, playhead) { feeds.feedAt(playhead, interpolate = true) }
     val index = tl.indexAt(playhead)
     val mirror = mirrorPreference && index >= 0 && replay.cameraAt(index).front
-    val fit = remember(tl) { tl.autoFrame() }
+    val fit = tl.frame
     Box(Modifier.fillMaxSize().background(CameraChrome.graphite)) {
         if (landscape) {
             Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                Stage(feeds, feed, fit, mirror, cueText, playhead, Modifier.weight(1f).fillMaxHeight())
+                Stage(feeds, feed, fit, mirror, cueText, playhead, Modifier.weight(1f).fillMaxHeight(), landscape = true)
                 Column(
                     Modifier.width(300.dp).fillMaxHeight().padding(12.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -354,32 +367,61 @@ private fun ReplayContent(
     }
 }
 
-/** The ruled graphite grid with the skeleton, the count (or hold timer) and the cue card. */
+/**
+ * The ruled graphite grid with the skeleton, the count (or hold timer) and the cue card. Portrait: count,
+ * figure and card in a column, so a cue that wraps never covers the feet (the card's slot keeps the tallest
+ * height seen, so the figure doesn't jump). Landscape: count top-left and card bottom-left in a side column,
+ * the figure using the stage's full height beside them.
+ */
 @Composable
 private fun Stage(
     feeds: ReplayFeeds, feed: CoachFeed?, fit: NormRect, mirror: Boolean, cueText: CueText, playhead: Long, modifier: Modifier,
+    landscape: Boolean = false,
 ) {
     val tl = feeds.timeline
     val header = tl.replay.header
     val stem = angleStemFor(header.keyLabel)
     val stems = angleStems()
     val state = feed?.state
+    val paused = state != null && (!state.tracking || state.framing != FramingStatus.OK)
+    val density = LocalDensity.current
+    var cueSlot by remember(tl) { mutableIntStateOf(0) }
+    val figure: @Composable (Modifier) -> Unit = { m ->
+        if (feed != null) SkeletonOverlay({ feed }, mirror, m, stem = stem, stems = stems, fit = fit)
+    }
+    val numeral: @Composable (Boolean) -> Unit = { compact ->
+        if (header.isHold) HoldNumeral(feeds, state, paused, compact) else RepNumeral(feeds, playhead, state, paused, compact)
+    }
     BoxWithConstraints(modifier) {
-        val countH = if (header.isHold) 112.dp else 150.dp
         GridBackground(Modifier.fillMaxSize())
-        if (feed != null) {
-            SkeletonOverlay(
-                { feed }, mirror, Modifier.fillMaxSize().padding(top = countH, bottom = 96.dp, start = 12.dp, end = 12.dp),
-                stem = stem, stems = stems, fit = fit,
-            )
+        if (landscape) {
+            val side = (maxWidth * 0.4f).coerceIn(168.dp, 260.dp)
+            Row(Modifier.fillMaxSize()) {
+                Column(Modifier.width(side).fillMaxHeight().padding(12.dp)) {
+                    numeral(true)
+                    Spacer(Modifier.weight(1f))
+                    ReplayCueCard(feeds, state, cueText, paused, Modifier.fillMaxWidth())
+                }
+                figure(Modifier.weight(1f).fillMaxHeight().padding(8.dp))
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.TopCenter) { numeral(false) }
+                figure(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp))
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = with(density) { cueSlot.toDp() }.coerceAtLeast(CUE_SLOT_MIN))
+                        .onSizeChanged { if (it.height > cueSlot) cueSlot = it.height },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ReplayCueCard(feeds, state, cueText, paused, Modifier.padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = 560.dp))
+                }
+            }
         }
-        val paused = state != null && (!state.tracking || state.framing != FramingStatus.OK)
-        Box(Modifier.align(Alignment.TopCenter).padding(top = 8.dp)) {
-            if (header.isHold) HoldNumeral(feeds, state, paused) else RepNumeral(feeds, playhead, state, paused)
-        }
-        ReplayCueCard(feeds, state, cueText, paused, Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = 560.dp))
     }
 }
+
+/** The cue card's slot is never shorter than one card (64dp + padding), so the first cue doesn't move the figure. */
+private val CUE_SLOT_MIN = 80.dp
 
 @Composable
 private fun GridBackground(modifier: Modifier) {
@@ -398,12 +440,17 @@ private fun numeral(style: TextStyle, alpha: Float = 1f) =
 
 /** The count at the playhead (no target: a replay shows what happened). Changes instantly, no bump. */
 @Composable
-private fun RepNumeral(feeds: ReplayFeeds, playhead: Long, state: CoachState?, paused: Boolean) {
+private fun RepNumeral(feeds: ReplayFeeds, playhead: Long, state: CoachState?, paused: Boolean, compact: Boolean = false) {
     val reps = state?.reps ?: 0
     val last = feeds.timeline.attempts.lastOrNull { it.endMs <= playhead }
     val recentNoRep = last?.takeIf { !it.counted && playhead - it.endMs < NO_REP_SHOW_MS }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        OutlinedNumeral(reps.toString(), numeral(Kt.type.numeralXL, if (paused) 0.4f else 1f), Modifier.height(112.dp))
+    Column(horizontalAlignment = if (compact) Alignment.Start else Alignment.CenterHorizontally) {
+        if (compact) {
+            OutlinedNumeral(reps.toString(), numeral(Kt.type.numeralL, if (paused) 0.4f else 1f), Modifier)
+            Spacer(Modifier.height(6.dp))
+        } else {
+            OutlinedNumeral(reps.toString(), numeral(Kt.type.numeralXL, if (paused) 0.4f else 1f), Modifier.height(112.dp))
+        }
         val why = recentNoRep?.reason
         val note = when {
             why != null -> stringResource(R.string.coach_no_rep_why, stringResource(noRepReason(why)))
@@ -411,24 +458,25 @@ private fun RepNumeral(feeds: ReplayFeeds, playhead: Long, state: CoachState?, p
             else -> stringResource(R.string.coach_reps)
         }
         Box(Modifier.clip(RoundedCornerShape(10.dp)).background(CameraChrome.scrim).padding(horizontal = 10.dp, vertical = 4.dp)) {
-            AnnotationText(note, color = CameraChrome.white, maxLines = 1)
+            AnnotationText(note, color = CameraChrome.white, maxLines = if (compact) 2 else 1)
         }
     }
 }
 
 /** The hold timer at the playhead (`m:ss`) with its phase and, when set, the goal. */
 @Composable
-private fun HoldNumeral(feeds: ReplayFeeds, state: CoachState?, paused: Boolean) {
+private fun HoldNumeral(feeds: ReplayFeeds, state: CoachState?, paused: Boolean, compact: Boolean = false) {
     val held = (state?.holdSeconds ?: 0.0).toInt()
     val goal = feeds.timeline.replay.header.holdTargetSec.takeIf { it > 0 }
     val out = paused || state?.holdPhase == HoldPhase.GRACE || state?.holdPhase == HoldPhase.PAUSED
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(horizontalAlignment = if (compact) Alignment.Start else Alignment.CenterHorizontally) {
         OutlinedNumeral(clock(held), numeral(Kt.type.numeralL, if (out) 0.4f else 1f), Modifier)
         Spacer(Modifier.height(6.dp))
-        val note = stringResource(if (out) R.string.coach_paused else R.string.coach_hold)
+        // "Timer paused", not "Paused": the replay itself may be playing.
+        val note = stringResource(if (out) R.string.replay_hold_paused else R.string.coach_hold)
             .let { n -> goal?.let { n + ANNOTATION_SEP + stringResource(R.string.coach_hold_goal, clock(it)) } ?: n }
         Box(Modifier.clip(RoundedCornerShape(10.dp)).background(CameraChrome.scrim).padding(horizontal = 10.dp, vertical = 4.dp)) {
-            AnnotationText(note, color = CameraChrome.white, maxLines = 1)
+            AnnotationText(note, color = CameraChrome.white, maxLines = if (compact) 2 else 1)
         }
     }
 }
@@ -477,8 +525,8 @@ private fun TopBar(feeds: ReplayFeeds, exercise: Exercise?, onBack: () -> Unit, 
         Instant.ofEpochMilli(header.startedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("MMM d", locale))
     }
     val title = stringResource(R.string.replay_title, name, date)
-    val partial = !feeds.timeline.replay.complete || feeds.timeline.replay.truncatedReason != 0
-    val annotation = stringResource(R.string.replay_annotation) + if (partial) ANNOTATION_SEP + stringResource(R.string.replay_partial) else ""
+    val why = partialReason(feeds.timeline.replay)?.let { stringResource(it) }
+    val annotation = stringResource(R.string.replay_annotation) + if (why != null) ANNOTATION_SEP + stringResource(R.string.replay_partial) else ""
     val summary = summaryWords(feeds, name)
     Row(modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
         RoundButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack, size = 48.dp)
@@ -491,6 +539,7 @@ private fun TopBar(feeds: ReplayFeeds, exercise: Exercise?, onBack: () -> Unit, 
         ) {
             AnnotationText(annotation, color = CameraChrome.muted, maxLines = 2)
             Text(title, style = Kt.type.titleS, color = Color.White, maxLines = 2)
+            if (why != null) Text(why, style = Kt.type.bodyS, color = CameraChrome.muted)
         }
         RoundButton(Icons.Filled.MoreVert, stringResource(R.string.replay_more), { actions.openSheet(ReplaySheet.EXPORT) }, size = 48.dp)
     }
@@ -514,7 +563,17 @@ private fun summaryWords(feeds: ReplayFeeds, name: String): String {
     val top = remember(feeds) { feeds.topCue() }
     val cueText = app.klabs.kinetry.ui.rememberCueText()
     if (top != null) parts += stringResource(R.string.replay_a11y_top_cue, cueText.long(top))
+    partialReason(tl.replay)?.let { parts += stringResource(it) }
     return parts.joinToString(" ")
+}
+
+/** What a partial replay is missing, as one line (null: the replay is whole). */
+fun partialReason(r: Replay): Int? = when {
+    r.badChunks > 0 -> R.string.replay_partial_damaged
+    r.truncatedReason == ReplayFormat.TRUNC_DISK_BEHIND -> R.string.replay_partial_busy
+    r.truncatedReason == ReplayFormat.TRUNC_CAP -> R.string.replay_partial_cap
+    r.truncatedReason != 0 || !r.complete -> R.string.replay_partial_cut
+    else -> null
 }
 
 /** The elapsed time, the scrubber with its marks, then the transport and speed controls. */
@@ -525,30 +584,37 @@ private fun Controls(
     val tl = feeds.timeline
     val big = largeText()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val mono = Kt.type.annotation.copy(fontSize = Kt.type.label.fontSize, fontFeatureSettings = "tnum")
         Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-            Text(clock((playhead / 1000).toInt()), style = Kt.type.label.copy(fontFeatureSettings = "tnum"), color = Color.White)
+            Text(clock((playhead / 1000).toInt()), style = mono, color = Color.White)
             Spacer(Modifier.weight(1f))
-            Text(clock((tl.durationMs / 1000).toInt()), style = Kt.type.label.copy(fontFeatureSettings = "tnum"), color = CameraChrome.muted)
+            Text(clock((tl.durationMs / 1000).toInt()), style = mono, color = CameraChrome.muted)
         }
         Scrubber(feeds, playhead, playing, actions, showMarks = !big)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            RoundButton(KtIcons.RepPrev, stringResource(R.string.replay_prev_rep), actions.prev, enabled = tl.prevAttempt(playhead) != null)
+            // A hold has no reps to jump between: no dead buttons.
+            val jumps = tl.attempts.isNotEmpty() || !tl.replay.header.isHold
+            if (jumps) RoundButton(KtIcons.RepPrev, stringResource(R.string.replay_prev_rep), actions.prev, enabled = tl.prevAttempt(playhead) != null)
             RoundButton(
                 if (playing) KtIcons.Pause else KtIcons.Play,
                 stringResource(if (playing) R.string.replay_pause else if (playhead >= tl.durationMs && tl.durationMs > 0) R.string.replay_restart else R.string.replay_play),
                 actions.togglePlay, size = 64.dp, fill = Color(0xFF2E2E2B),
             )
-            RoundButton(KtIcons.RepNext, stringResource(R.string.replay_next_rep), actions.next, enabled = tl.nextAttempt(playhead) != null)
+            if (jumps) RoundButton(KtIcons.RepNext, stringResource(R.string.replay_next_rep), actions.next, enabled = tl.nextAttempt(playhead) != null)
             if (!compact) {
                 Spacer(Modifier.weight(1f))
                 if (tl.attempts.isNotEmpty()) PillButton(stringResource(R.string.replay_reps)) { actions.openSheet(ReplaySheet.REPS) }
             }
         }
-        // The side rail is narrow: Reps gets its own row there.
-        if (compact && tl.attempts.isNotEmpty()) {
-            PillButton(stringResource(R.string.replay_reps)) { actions.openSheet(ReplaySheet.REPS) }
+        // The side rail is narrow: Reps and the speeds share one row there, so nothing falls below the fold.
+        if (compact) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (tl.attempts.isNotEmpty()) PillButton(stringResource(R.string.replay_reps)) { actions.openSheet(ReplaySheet.REPS) }
+                Box(Modifier.weight(1f)) { SpeedControl(speed, actions.speed) }
+            }
+        } else {
+            SpeedControl(speed, actions.speed)
         }
-        SpeedControl(speed, actions.speed)
     }
 }
 

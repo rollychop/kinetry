@@ -10,7 +10,6 @@ import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -20,17 +19,15 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Why `CoachViewModelSaveTest.aModelThatCannotStartIsReportedSoTheScreenOffersManualLogging` is flaky.
+ * The race that made `CoachViewModelSaveTest.aModelThatCannotStartIsReportedSoTheScreenOffersManualLogging`
+ * flaky, now closed.
  *
- * The view model's init posts task A to the coach thread: `switch().start()`. But `ProcessorSwitch.start()`
- * doesn't open the detector itself: it *posts* task B (`open(...)`), which creates the detector and, when
- * that fails, sets `startFailed`. The test's `drain()` posts one latch task L and waits for it. If L is
- * queued before A has run (the usual case when the test thread is quicker than the coach thread), the
- * queue is A, L, B: drain returns after L, while B (two failed MediaPipe creates) may not have finished,
- * and `startFailed` is still false. When A has already run, the queue is B, L and the test passes.
+ * The view model's init posts task A to the coach thread. A used to call `ProcessorSwitch.start()`, which
+ * *posted* task B (`open(...)`): a test's one drain (latch task L) queued before A had run gave the order
+ * A, L, B, so drain returned before B set `startFailed`. A now calls `startNow()`, which opens the detector
+ * inside A, so one drain always covers the start's outcome.
  *
- * These tests hold A until L is queued (through [GpuMarks], which A reads first), so the order is always
- * A, L, B, and hold B in the detector factory, so the timing never hides it.
+ * These tests hold A until L is queued (through [GpuMarks], which A reads first), so L is always behind A.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -81,39 +78,33 @@ class CoachViewModelStartRaceTest {
         repeat(5) { drainOnce(vm) }
     }
 
-    @Ignore("BUG (test race): one drain() doesn't cover ProcessorSwitch.start()'s second post; flaky aModelThatCannotStart…")
-    @Test fun oneDrainDoesNotWaitForTheModelStartThatFails() {
+    @Test fun oneDrainCoversTheModelStartThatFails() {
         val marks = HeldMarks()
-        val creating = CountDownLatch(1)
-        val vm = vm(marks) { _, _ -> creating.await(10, TimeUnit.SECONDS); error("no MediaPipe on the JVM") }
+        val vm = vm(marks) { _, _ -> error("no MediaPipe on the JVM") }
         assertTrue(marks.reached.await(10, TimeUnit.SECONDS))
-        // Task A is running: queue L now, so B lands after it.
+        // Task A is running: queue L now, so it lands behind A.
         val drained = Thread { drainOnce(vm) }.apply { start() }
         Thread.sleep(50)
         marks.release.countDown()
         drained.join(10_000)
-        try {
-            // What the flaky test asserts right after its drain.
-            assertTrue("startFailed after one drain", vm.startFailed.value)
-        } finally {
-            creating.countDown()
-        }
+        // What the flaky test asserts right after its drain.
+        assertTrue("startFailed after one drain", vm.startFailed.value)
+        assertFalse(vm.pipeline.offer(1) { error("must not convert") })
     }
 
-    @Test fun theOrderIsDeterministicOnceTheTestDrainsTwice() {
+    @Test fun theDetectorIsOpenedInsideTheStartTaskNotInASecondOne() {
         val marks = HeldMarks()
-        val creating = CountDownLatch(1)
-        val vm = vm(marks) { _, _ -> creating.await(10, TimeUnit.SECONDS); error("no MediaPipe on the JVM") }
+        val opened = CountDownLatch(1)
+        val vm = vm(marks) { _, _ -> opened.countDown(); error("no MediaPipe on the JVM") }
         assertTrue(marks.reached.await(10, TimeUnit.SECONDS))
         val drained = Thread { drainOnce(vm) }.apply { start() }
         Thread.sleep(50)
         marks.release.countDown()
         drained.join(10_000)
-        // Shown: after one drain the failing start (task B) is still to come.
-        assertFalse("B hasn't run yet", vm.startFailed.value)
-        creating.countDown()
+        assertFalse("L ran", drained.isAlive)
+        // The factory ran before L, so inside A.
+        assertTrue(opened.await(0, TimeUnit.MILLISECONDS))
         drainAll(vm)
-        assertTrue("after B: the screen offers manual logging", vm.startFailed.value)
-        assertFalse(vm.pipeline.offer(1) { error("must not convert") })
+        assertTrue(vm.startFailed.value)
     }
 }

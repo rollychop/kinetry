@@ -66,6 +66,10 @@ class ReplayRecorder(
 
     private val done = CompletableDeferred<RecordingInfo?>()
 
+    /** What [finished] completed with (set just before it completes). */
+    @Volatile var result: RecordingInfo? = null
+        private set
+
     /** The finished replay (null if it couldn't be written, or nothing was recorded). */
     val finished: Deferred<RecordingInfo?> get() = done
 
@@ -90,10 +94,14 @@ class ReplayRecorder(
         if (freeSpace() < ReplayStore.MIN_FREE_BYTES) return
         val i = newId()
         val enc = ReplayEncoder(header(i)).also { it.front = front }
+        // An abort that landed while the header was made saw no id: nothing may be opened now.
+        if (aborted) return
         id = i
         encoder = enc
         val pre = enc.preamble()
         post {
+            // abort() may have run after the check above, before [id] was set; its delete is already queued.
+            if (aborted) return@post
             try {
                 store.dir.mkdirs()
                 val s = FileOutputStream(store.partFile(i))
@@ -178,7 +186,11 @@ class ReplayRecorder(
     }
 
     private fun complete(info: RecordingInfo?) {
-        if (done.complete(info)) onFinished?.invoke(info)
+        // finish (I/O thread) and abort (main) can race: [result] always matches what [finished] holds.
+        val won = synchronized(done) {
+            if (done.isCompleted) false else { result = info; done.complete(info) }
+        }
+        if (won) onFinished?.invoke(info)
     }
 
     /** Stops recording and deletes the file (the set was abandoned before it ended). */
@@ -193,8 +205,21 @@ class ReplayRecorder(
         complete(null)
     }
 
-    /** Renames the finished replay to `.krec`, after everything queued; true when the saved file is there. */
-    fun commit(): Deferred<Boolean> = onIo(false) { id?.let(store::commit) ?: false }
+    /**
+     * Renames the finished replay to `.krec`, after everything queued; true when the saved file is there.
+     * A replay that couldn't be written (a write error, or not finished) is never saved: its file is
+     * deleted and this is false, so no set links a file with no END.
+     */
+    fun commit(): Deferred<Boolean> = onIo(false) {
+        val i = id ?: return@onIo false
+        if (!done.isCompleted || result?.id != i) {
+            close()
+            store.delete(i)
+            false
+        } else {
+            store.commit(i)
+        }
+    }
 
     /** Deletes the replay (Discard, or leaving without saving), after everything queued. */
     fun discard(): Deferred<Unit> = onIo(Unit) {

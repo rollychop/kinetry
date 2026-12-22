@@ -193,6 +193,20 @@ class CoachReplayEdgeTest {
         io.shutdown()
     }
 
+    @Test fun aReplayThatHitAWriteErrorIsNeverLinkedAndItsFileGoes() = runBlocking {
+        val broken = ReplayStore(tmp.newFile("not-a-folder"))
+        var rec: ReplayRecorder? = null
+        val vm = vm(factory = { _, h -> ReplayRecorder(broken, h, freeSpace = { Long.MAX_VALUE }).also { rec = it } })
+        feed(vm, 3)
+        vm.end()
+        drain(vm)
+        assertNull(rec!!.finished.await())
+        assertNull("no link to a replay that couldn't be written", vm.cameraSet()!!.recordingId)
+        assertTrue(vm.saveStandalone("Bodyweight squat"))
+        assertTrue(log.recordingIds().isEmpty())
+        assertFalse(broken.exists(rec!!.id!!))
+    }
+
     @Test fun anEmptySetIsNotSavedAndItsReplayGoesWhenTheScreenIsLeft() {
         val vm = vm()
         vm.pipeline.startNow()

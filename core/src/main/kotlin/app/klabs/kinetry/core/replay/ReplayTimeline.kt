@@ -213,5 +213,12 @@ class ReplayTimeline(val replay: Replay) {
         /** The playhead after [wallMs] of real time at [speed] (0.5, 1 or 2), stopping at [durationMs]. */
         fun advance(playheadMs: Long, wallMs: Long, speed: Float, durationMs: Long): Long =
             (playheadMs + (wallMs * speed).toLong()).coerceIn(0, durationMs)
+
+        /**
+         * The playhead [elapsedNanos] of real time after it was at [baseMs], at [speed]: worked out from the
+         * base each frame, so no rounding piles up (whole-ms steps at 60 Hz ran 4 % slow).
+         */
+        fun advanceNanos(baseMs: Long, elapsedNanos: Long, speed: Float, durationMs: Long): Long =
+            (baseMs + (elapsedNanos * speed.toDouble() / 1_000_000.0).toLong()).coerceIn(0, durationMs)
     }
 }

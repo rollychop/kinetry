@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.ui.camera.ReplayRow
 import app.klabs.kinetry.ui.camera.clock
+import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
@@ -50,7 +51,8 @@ fun fileSize(bytes: Long): String = Formatter.formatShortFileSize(LocalContext.c
 @Composable
 fun ReplaySummaryRow(r: ReplayRow, onWatch: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AnnotationText(stringResource(R.string.replay_row, clock(r.seconds), fileSize(r.bytes)))
+        val partial = if (r.truncated) ANNOTATION_SEP + stringResource(R.string.replay_partial) else ""
+        AnnotationText(stringResource(R.string.replay_row, clock(r.seconds), fileSize(r.bytes)) + partial)
         KtButton(
             stringResource(R.string.replay_watch), onWatch, Modifier.fillMaxWidth().heightIn(min = 56.dp),
             style = KtButtonStyle.Outlined, icon = KtIcons.Play,

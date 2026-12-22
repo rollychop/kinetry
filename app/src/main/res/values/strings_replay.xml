@@ -7,7 +7,7 @@
 
     <!-- Settings → Camera coach -->
     <string name="settings_replays">Save motion replays</string>
-    <string name="settings_replays_sub">Keep the skeleton and angles of each set to watch later. No video is saved.</string>
+    <string name="settings_replays_sub">Keep the skeleton and angles of each set to watch later. No video is saved. Under 0.2 MB a minute.</string>
 
     <!-- The explainer shown the first time motion replays are turned on. -->
     <string name="replay_explainer_title">Motion replays</string>
@@ -27,7 +27,14 @@
 
     <!-- The replay screen. -->
     <string name="replay_annotation">Motion replay</string>
-    <string name="replay_partial">Partial replay</string>
+    <string name="replay_partial">Partial</string>
+    <!-- One line under the title of a partial replay: what is missing. -->
+    <string name="replay_partial_busy">The end of this set wasn\'t saved (the phone was busy).</string>
+    <string name="replay_partial_cap">Replays stop after 30 minutes; the rest of this set wasn\'t saved.</string>
+    <string name="replay_partial_cut">The end of this set wasn\'t saved.</string>
+    <string name="replay_partial_damaged">Part of this set couldn\'t be read.</string>
+    <!-- A hold's timer out of form in a replay (not the replay's own play state). -->
+    <string name="replay_hold_paused">Timer paused</string>
     <string name="replay_title">%1$s · %2$s</string>
     <string name="replay_more">More options</string>
     <string name="replay_play">Play</string>
@@ -85,8 +92,8 @@
     <!-- Settings → Data -->
     <string name="data_replays">Motion replays</string>
     <plurals name="data_replays_sub">
-        <item quantity="one">%1$d replay · %2$s · the oldest go past 50 MB</item>
-        <item quantity="other">%1$d replays · %2$s · the oldest go past 50 MB</item>
+        <item quantity="one">%1$d replay · %2$s · oldest removed above 50 MB</item>
+        <item quantity="other">%1$d replays · %2$s · oldest removed above 50 MB</item>
     </plurals>
     <string name="data_replays_none">None saved</string>
     <string name="data_replays_delete">Delete all motion replays</string>
@@ -96,4 +103,5 @@
     </plurals>
     <string name="data_replays_delete_body">Your sets and counts stay in the log.</string>
     <string name="data_replays_deleted">Motion replays deleted</string>
+    <string name="data_replays_keep">Keep them</string>
 </resources>

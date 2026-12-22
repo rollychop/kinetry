@@ -20,7 +20,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -136,6 +135,29 @@ class ReplayRecorderStressTest {
         drain(io)
         assertEquals(1, calls.get())
         assertEquals(0, rec.pendingChunks)
+        io.shutdown()
+    }
+
+    @Test fun aReplayThatHitAWriteErrorMidSetIsNeverSavedAndItsFileGoes() = runBlocking {
+        val store = ReplayStore(tmp.newFolder("r"))
+        val io = Executors.newSingleThreadExecutor()
+        val id = newId()
+        val rec = ReplayRecorder(store, ::header, io, newId = { id }, freeSpace = { Long.MAX_VALUE })
+        val s = Coaches.session(spec)
+        rec.start()
+        val half = frames.size / 2
+        frames.take(half).forEach { rec.frame(it, s.update(it)) }
+        drain(io)
+        assertTrue(store.partFile(id).length() > 0)
+        // The disk fails under the open file: the next write throws.
+        io.submit {
+            (ReplayRecorder::class.java.getDeclaredField("stream").apply { isAccessible = true }.get(rec) as java.io.FileOutputStream).close()
+        }.get()
+        frames.drop(half).forEach { rec.frame(it, s.update(it)) }
+        rec.finish(s.summary())
+        assertNull(rec.finished.await())
+        assertFalse("a part with no END is never saved", rec.commit().await())
+        assertFalse(store.exists(id))
         io.shutdown()
     }
 
@@ -266,11 +288,10 @@ class ReplayRecorderStressTest {
 
     /**
      * abort() (main thread, screen left) can land while start() (coach thread) is between its aborted check
-     * and setting [ReplayRecorder.id]: abort then sees no id and deletes nothing, and start goes on to open
-     * `<id>.krec.part`, which stays until the 24-hour sweep. Shown deterministically by aborting from inside
-     * the header callback, which start() calls in that window.
+     * and setting [ReplayRecorder.id]: abort then sees no id and deletes nothing, so start must not go on to
+     * open `<id>.krec.part`. Shown deterministically by aborting from inside the header callback, which
+     * start() calls in that window.
      */
-    @Ignore("BUG: abort() racing start() leaves an orphan .krec.part (no delete for an id not yet set)")
     @Test fun anAbortDuringStartLeavesNoFile() = runBlocking {
         val store = ReplayStore(tmp.newFolder("r"))
         val io = Executors.newSingleThreadExecutor()

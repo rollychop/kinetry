@@ -348,6 +348,18 @@ abstract class ScreenshotsBase(private val look: Look) {
         )
     }
 
+    // A session whose camera-checked sets have motion replays: the trailing play button on those rows.
+    @Test fun sessionDetailReplays() = shot("44c-session-detail-replays") {
+        val s = history.first { it.planId == "beginner_barbell_linear" }
+        val first = s.sets.first().exerciseId
+        val replays = s.sets.filter { it.exerciseId == first }.take(2)
+            .mapIndexed { i, set -> set.id to "6f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5$i" }.toMap()
+        app.klabs.kinetry.ui.screens.SessionDetailScreen(
+            s, repo, TestData.planned, repo::program, {},
+            app.klabs.kinetry.ui.screens.SessionEdits.None, zone = utc, replays = replays,
+        )
+    }
+
     @Test fun sessionEmpty() = shot("44b-session-empty") {
         val s = history.first { it.planId == "beginner_barbell_linear" }
         app.klabs.kinetry.ui.screens.SessionDetailScreen(

@@ -29,6 +29,10 @@ object ReplayFixtures {
     private const val H = 960
     private const val RAISE = 0.2f
 
+    /** The size of the file [record] made last. */
+    var lastSize = 0L
+        private set
+
     /** Records [frames] for [exerciseId]; [cutBytes] chops the file's end off, as a killed app leaves it. */
     fun record(repo: ContentRepository, exerciseId: String, frames: List<PoseFrame>, holdTargetSec: Int = 0, cutBytes: Int = 0): ReplayFeeds {
         val spec = repo.exercise(exerciseId)!!.camera!!
@@ -50,18 +54,24 @@ object ReplayFixtures {
         }
         enc.finish().forEach { out.write(codec.deflate(it)) }
         val bytes = out.toByteArray().let { if (cutBytes > 0) it.copyOf(it.size - cutBytes) else it }
+        lastSize = bytes.size.toLong()
         val replay = (ReplayReader.read(bytes) as ReplayReadResult.Ok).replay
         return ReplayFeeds(ReplayTimeline(replay), spec)
     }
 
     private fun side() = SyntheticPose(GlyphView.SIDE, jitterPx = 1.0, width = W, height = H, scalePx = 430.0)
 
-    /** Squats: four good, one shallow ("Go a bit lower"), two more good. */
+    /**
+     * Squats: the same set as the camera summary's fixture (`CameraFixtures.squatSummary`), eight attempts with
+     * the third and sixth shallow ("Go a bit lower"), so the summary and its replay agree.
+     */
+    val SQUAT_DEPTHS = listOf(0.95, 0.97, 0.6, 0.95, 0.93, 0.55, 0.96, 0.95)
+
     fun squats(repo: ContentRepository, cutBytes: Int = 0): ReplayFeeds {
         val (a, b) = archetypePoses("squat")
-        val depths = listOf(0.95, 0.95, 0.95, 0.95, 0.5, 0.95, 0.95)
-        val period = 1600L
-        val frames = side().run(0, 1000 + depths.size * period + 800, { t ->
+        val depths = SQUAT_DEPTHS
+        val period = 1500L
+        val frames = side().run(0, 1000 + depths.size * period, { t ->
             val l = t - 1000
             if (l < 0 || l >= depths.size * period) a else GlyphPose.lerp(a, b, depths[(l / period).toInt()] * cycle(l % period, period))
         })

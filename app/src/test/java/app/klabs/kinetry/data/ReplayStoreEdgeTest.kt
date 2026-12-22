@@ -87,6 +87,17 @@ class ReplayStoreEdgeTest {
         assertTrue(store.sweep(emptySet()).let { inDraft in it && linked in it && future !in it })
     }
 
+    @Test fun aDayOldPartThatASetRefersToIsSavedNotDeleted() {
+        val store = ReplayStore(tmp.newFolder("r")) { now }
+        val referenced = uuid(1); val young = uuid(2)
+        big(store, referenced, 10, ReplayStore.PART_MAX_AGE_MS + 1000, part = true)
+        big(store, young, 10, 1000, part = true)
+        assertTrue(store.sweep(setOf(referenced, young)).isEmpty())
+        assertTrue(store.file(referenced).isFile); assertFalse(store.partFile(referenced).exists())
+        // A young one may still be being written or renamed: left alone.
+        assertTrue(store.partFile(young).isFile)
+    }
+
     @Test fun aMissingFolderIsEmptyEverywhere() {
         val store = ReplayStore(File(tmp.root, "never-made")) { now }
         assertEquals(ReplayUsage(0, 0), store.usage())

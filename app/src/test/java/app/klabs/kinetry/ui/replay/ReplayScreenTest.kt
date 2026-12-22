@@ -63,4 +63,16 @@ class ReplayScreenTest {
         rule.onNodeWithContentDescription("Play").assertExists()
         rule.onNodeWithContentDescription("Previous rep").assertExists()
     }
+
+    @Test fun aPartialReplaySaysWhatIsMissingAndTalkBackHearsIt() {
+        val cut = ReplayFixtures.squats(TestData.repo, cutBytes = 300)
+        rule.setContent {
+            KinetryTheme(darkTheme = true) {
+                ReplayScreen(cut, TestData.repo.exercise("squat"), true, CueText.English, {}, initialPlayheadMs = 0, initialPlaying = false)
+            }
+        }
+        rule.onNode(SemanticsMatcher("partial summary") { n ->
+            n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.contains("Motion replay of") && it.contains("The end of this set wasn't saved.") }
+        }).assertExists()
+    }
 }

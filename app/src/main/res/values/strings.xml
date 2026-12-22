@@ -668,7 +668,7 @@
     <string name="data_export_csv_sub">One row per set, for a spreadsheet</string>
     <string name="data_import">Import a JSON export</string>
     <string name="data_import_sub">Merge with what\'s here, or replace it</string>
-    <string name="data_delete_sub">Sessions, sets and your plans</string>
+    <string name="data_delete_sub">Sessions, sets, your plans and motion replays</string>
     <string name="data_exported">File saved</string>
     <string name="data_write_failed">Couldn\'t save the file. Nothing changed.</string>
     <string name="data_error_not_json">That file couldn\'t be read as JSON. Nothing changed.</string>
