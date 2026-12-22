@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-22T07:29:56.305Z" hostname="runnervmee2he" time="13.823">
+  <properties/>
+  <testcase name="setupNotFramed" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="10.617"/>
+  <testcase name="permissionYoga" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.682"/>
+  <testcase name="summaryReps" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.957"/>
+  <testcase name="setupCountdown" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.335"/>
+  <testcase name="permission" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.349"/>
+  <testcase name="tree" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.555"/>
+  <testcase name="liveFault" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.326"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

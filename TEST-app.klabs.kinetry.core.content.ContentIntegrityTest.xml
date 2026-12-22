@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.content.ContentIntegrityTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-22T07:14:43.306Z" hostname="runnervmee2he" time="0.026">
+  <properties/>
+  <testcase name="everyStringIsTrimmedNonBlankAndSingleSpaced" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.012"/>
+  <testcase name="alternativesAreOtherExercises" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.0"/>
+  <testcase name="cameraRepChecksSitOnRepOrIntervalExercises" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.0"/>
+  <testcase name="everyCameraExerciseHasAMatchingCoach" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.002"/>
+  <testcase name="yogaTargetsAreSane" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.003"/>
+  <testcase name="everyProgramReferenceResolvesAndFitsItsExercise" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.006"/>
+  <testcase name="noEmptyLists" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.001"/>
+  <testcase name="exerciseNamesAreUnique" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.001"/>
+  <testcase name="programNamesAndDayNamesAreUnique" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.0"/>
+  <testcase name="phasedPlansCoverEveryWeek" classname="app.klabs.kinetry.core.content.ContentIntegrityTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
