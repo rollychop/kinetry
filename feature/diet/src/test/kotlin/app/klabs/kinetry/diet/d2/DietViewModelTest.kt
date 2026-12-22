@@ -56,7 +56,7 @@ class DietViewModelTest {
 
     @Test fun setupGivesTargetsAndTheTodayCard() {
         vm.finishSetup(adultSetup())
-        awaitTrue { vm.ui.value.mode == DietMode.TARGETS }
+        awaitTrue { vm.ui.value.mode == DietMode.TARGETS && vm.ui.value.settings.todayCard }
         val u = vm.ui.value
         assertEquals(2100, u.targets?.kcal, "age 36: BMR 1618.75 × 1.55 − 385, rounded")
         assertTrue(u.settings.todayCard)
@@ -89,7 +89,7 @@ class DietViewModelTest {
 
     @Test fun logEditDeleteAndUndo() {
         vm.finishSetup(adultSetup())
-        awaitTrue { vm.ui.value.mode == DietMode.TARGETS }
+        awaitTrue { vm.ui.value.mode == DietMode.TARGETS && vm.ui.value.settings.setupState == SetupState.DONE }
         val roti = TestPacks.choice(c.packs!!, "kin:roti")
         var saved: app.klabs.kinetry.diet.data.user.FoodLogEntry? = null
         vm.log(roti, serving("roti", 2.0), MealSlot.LUNCH, "SEARCH") { saved = it }
@@ -107,7 +107,7 @@ class DietViewModelTest {
 
     @Test fun waterAndDayStatus() {
         vm.finishSetup(adultSetup())
-        awaitTrue { vm.ui.value.mode == DietMode.TARGETS }
+        awaitTrue { vm.ui.value.mode == DietMode.TARGETS && vm.ui.value.settings.setupState == SetupState.DONE }
         vm.setGlasses(4)
         awaitTrue { vm.ui.value.glasses == 4 }
         assertEquals(10, vm.ui.value.glassesTotal)
@@ -119,7 +119,7 @@ class DietViewModelTest {
 
     @Test fun quickAddAndCustomTarget() {
         vm.finishSetup(adultSetup())
-        awaitTrue { vm.ui.value.mode == DietMode.TARGETS }
+        awaitTrue { vm.ui.value.mode == DietMode.TARGETS && vm.ui.value.settings.setupState == SetupState.DONE }
         vm.quickAdd("Canteen thali", Nutrients(650.0, 18.0), MealSlot.LUNCH)
         awaitTrue { vm.ui.value.entries.size == 1 }
         assertNull(vm.ui.value.entries.single().grams)
@@ -131,7 +131,7 @@ class DietViewModelTest {
 
     @Test fun deleteDietDataKeepsTheTab() {
         vm.finishSetup(adultSetup())
-        awaitTrue { vm.ui.value.mode == DietMode.TARGETS }
+        awaitTrue { vm.ui.value.mode == DietMode.TARGETS && vm.ui.value.settings.setupState == SetupState.DONE }
         vm.deleteAll()
         awaitTrue { vm.ui.value.profile == null && vm.ui.value.settings.setupState == SetupState.NONE }
         assertTrue(vm.ui.value.settings.showFoodTab)

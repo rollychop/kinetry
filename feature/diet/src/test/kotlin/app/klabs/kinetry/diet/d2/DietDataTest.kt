@@ -47,7 +47,7 @@ class DietDataTest {
     }
 
     // FoodLogCopyTest
-    @Test fun removingThePackLeavesHistoryAndOilEditsStillRecompute() = runBlocking {
+    @Test fun removingThePackLeavesHistoryAndOilEditsStillRecompute(): Unit = runBlocking {
         val dal = TestPacks.choice(packs, "kin:dal-tadka")
         val e = dal.toEntry(serving("katori", 1.0), MealSlot.LUNCH, day, 1L, "SEARCH")
         val id = repo.log(e)
@@ -74,7 +74,7 @@ class DietDataTest {
         assertNotNull(repo.choice("base:kin:dal-tadka"))
     }
 
-    @Test fun anEditThatKeepsTheServingKeepsTheTotals() = runBlocking {
+    @Test fun anEditThatKeepsTheServingKeepsTheTotals(): Unit = runBlocking {
         val roti = TestPacks.choice(packs, "kin:roti")
         val e = roti.toEntry(serving("roti", 2.0), MealSlot.LUNCH, day, 1L, "SEARCH")
         assertEquals(80.0, e.grams!!, 1e-6)
@@ -84,7 +84,7 @@ class DietDataTest {
     }
 
     // RecentQueryTest
-    @Test fun recentLeavesOutQuickAddsAndKeepsTheLatestPerFood() = runBlocking {
+    @Test fun recentLeavesOutQuickAddsAndKeepsTheLatestPerFood(): Unit = runBlocking {
         val roti = TestPacks.choice(packs, "kin:roti")
         repo.log(roti.toEntry(serving("roti", 1.0), MealSlot.BREAKFAST, day, 10L, "SEARCH"))
         repo.log(roti.toEntry(serving("roti", 3.0), MealSlot.LUNCH, day, 20L, "SEARCH"))
@@ -96,7 +96,7 @@ class DietDataTest {
     }
 
     // PlateTest
-    @Test fun plateSavesTheSlotAndLogsEveryItem() = runBlocking {
+    @Test fun plateSavesTheSlotAndLogsEveryItem(): Unit = runBlocking {
         val roti = TestPacks.choice(packs, "kin:roti")
         val dal = TestPacks.choice(packs, "kin:dal-tadka")
         val a = roti.toEntry(serving("roti", 2.0), MealSlot.LUNCH, day, 1L, "SEARCH")
@@ -117,7 +117,7 @@ class DietDataTest {
         assertTrue(db.diet().plate(plateId) == null)
     }
 
-    @Test fun repeatFromYesterdayCopiesThatSlot() = runBlocking {
+    @Test fun repeatFromYesterdayCopiesThatSlot(): Unit = runBlocking {
         val roti = TestPacks.choice(packs, "kin:roti")
         repo.log(roti.toEntry(serving("roti", 2.0), MealSlot.BREAKFAST, day - 1, 1L, "SEARCH"))
         repo.log(roti.toEntry(serving("roti", 1.0), MealSlot.DINNER, day - 1, 2L, "SEARCH"))
@@ -129,7 +129,7 @@ class DietDataTest {
     }
 
     // CustomFoodBasisTest
-    @Test fun customFoodsPer100gAndPerServing() = runBlocking {
+    @Test fun customFoodsPer100gAndPerServing(): Unit = runBlocking {
         val per100 = repo.saveCustom(CustomFood(name = "Poha mix", basis = Portions.Basis.PER_100G.name, kcal = 360.0, proteinG = 7.0, servingLabel = "1 bowl", servingG = 60.0, createdAt = 0, updatedAt = 0))
         val pack = repo.saveCustom(CustomFood(name = "Masala peanuts", basis = Portions.Basis.PER_SERVING.name, kcal = 250.0, proteinG = 9.0, servingLabel = "1 packet", servingG = null, createdAt = 0, updatedAt = 0))
         val a = FoodChoice.fromCustom(db.diet().customFood(per100)!!)
@@ -148,13 +148,13 @@ class DietDataTest {
         assertEquals("custom:$pack", (rows.first() as SearchRow.FoodRow).choice.ref)
     }
 
-    @Test fun dalAndHindiDalBothFindDalTadka() = runBlocking {
+    @Test fun dalAndHindiDalBothFindDalTadka(): Unit = runBlocking {
         fun refs(rows: List<SearchRow>) = rows.mapNotNull { (it as? SearchRow.FoodRow)?.choice?.ref }
         assertTrue("base:kin:dal-tadka" in refs(repo.search("dal", "ANY")))
         assertTrue("base:kin:dal-tadka" in refs(repo.search("दाल", "ANY")))
     }
 
-    @Test fun dietPreferenceRanksFirstAndHidesNothing() = runBlocking {
+    @Test fun dietPreferenceRanksFirstAndHidesNothing(): Unit = runBlocking {
         // "curry" finds chicken curry (NONVEG); a veg preference keeps it, after any veg match.
         val rows = repo.search("c", "VEG").mapNotNull { (it as? SearchRow.FoodRow)?.choice }
         val nonVeg = rows.indexOfFirst { it.dietTag == "NONVEG" }
@@ -166,7 +166,7 @@ class DietDataTest {
         assertEquals(0, DietRepository.prefRank("NONVEG", "ANY"))
     }
 
-    @Test fun deleteAllEmptiesTheDiary() = runBlocking {
+    @Test fun deleteAllEmptiesTheDiary(): Unit = runBlocking {
         repo.quickAdd("Tea", Nutrients(90.0), MealSlot.SNACKS, day)
         repo.setWater(day, 750)
         repo.deleteAll()

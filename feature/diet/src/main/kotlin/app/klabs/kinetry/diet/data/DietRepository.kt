@@ -121,9 +121,13 @@ class DietRepository(
         when {
             ref.startsWith("base:") -> {
                 val id = ref.removePrefix("base:")
-                val pack = packs?.foodDb()?.foods()
-                val food = pack?.food(id)
-                if (pack != null && food != null) return FoodChoice.fromPack(food, pack.portions(listOf(id)), packVersion())
+                // A pack removed or swapped mid-read falls back to the log's copy instead of failing.
+                val fromPack = runCatching {
+                    val pack = packs?.foodDb()?.foods()
+                    val food = pack?.food(id)
+                    if (pack != null && food != null) FoodChoice.fromPack(food, pack.portions(listOf(id)), packVersion()) else null
+                }.getOrNull()
+                if (fromPack != null) return fromPack
             }
             ref.startsWith("custom:") -> {
                 ref.removePrefix("custom:").toLongOrNull()?.let { dao.customFood(it) }?.let { return FoodChoice.fromCustom(it) }
@@ -146,7 +150,7 @@ class DietRepository(
         val like = "%${q.replace("%", "").replace("_", "")}%"
         val plates = dao.searchPlates(like).map { SearchRow.PlateRow(it) }
         val customs = dao.searchCustom(like).map { SearchRow.FoodRow(FoodChoice.fromCustom(it)) }
-        val hits: List<FoodHit> = search?.search(q) ?: emptyList()
+        val hits: List<FoodHit> = runCatching { search?.search(q) }.getOrNull() ?: emptyList()
         val version = packVersion()
         val foods = hits.map { FoodChoice.fromPack(it.food, it.portions, version) }
         val ranked = foods.withIndex().sortedWith(compareBy({ prefRank(it.value.dietTag, dietPref) }, { it.index })).map { it.value }

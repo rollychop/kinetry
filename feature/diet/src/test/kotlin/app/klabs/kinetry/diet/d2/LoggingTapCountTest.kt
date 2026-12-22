@@ -53,6 +53,8 @@ class LoggingTapCountTest {
     }
 
     @After fun tearDown() = runBlocking {
+        rule.waitForIdle()
+        Thread.sleep(300)
         c.packs?.close(PackKind.FOOD_BASE)
         c.db.close()
         File(context.noBackupFilesDir, "diet").deleteRecursively()
