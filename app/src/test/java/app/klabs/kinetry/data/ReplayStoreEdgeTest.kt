@@ -76,7 +76,7 @@ class ReplayStoreEdgeTest {
         big(store, linked, 10, 100 * hour)
         val draft = """{"sets":[{"camera":{"reps":3, "recordingId" : "$inDraft"}}]}"""
         val other = File(store.dir, "notes.txt").apply { writeText("x"); setLastModified(now - 500 * hour) }
-        val upper = File(store.dir, uuid(8).uppercase() + ".krec").apply { writeText("x"); setLastModified(now - 500 * hour) }
+        val upper = File(store.dir, "6f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f".uppercase() + ".krec").apply { writeText("x"); setLastModified(now - 500 * hour) }
         val traversal = File(store.dir, "..krec").apply { writeText("x"); setLastModified(now - 500 * hour) }
         assertEquals(setOf(inDraft), ReplayStore.idsIn(draft))
         assertTrue(store.sweep(ReplayStore.idsIn(draft) + linked).isEmpty())
@@ -102,7 +102,7 @@ class ReplayStoreEdgeTest {
 
     @Test fun commitReplacesAnOldSavedCopyAndBadIdsNeverTouchAFile() {
         val store = ReplayStore(tmp.newFolder("r")) { now }
-        val id = uuid(1)
+        val id = "6f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5f"
         store.file(id).writeText("old")
         store.partFile(id).writeText("new")
         assertTrue(store.commit(id))

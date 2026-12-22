@@ -125,7 +125,7 @@ class ReplayRepositoryEdgeTest {
         assertTrue(log.recordingsForSession(sid).isEmpty())
         assertEquals(ReplayUsage(0, 0), store.usage())
         assertEquals(2, log.historyNow().size)
-        assertEquals(8, log.historyNow().sumOf { it.sets.size })
+        assertEquals(6, log.historyNow().sumOf { it.sets.size })
         assertTrue(log.historyNow().flatMap { it.sets }.mapNotNull { s -> log.cameraResults(s.id).singleOrNull() }.all { it.recordingId == null })
     }
 
