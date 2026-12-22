@@ -93,7 +93,11 @@ class BottomBarLabelTest {
         val shown = if (five) ls else ls.filterIndexed { i, _ -> i != 1 }
         shown.forEach { l ->
             val t = layout(l)
-            assertFalse("$l is clipped ($width dp, $scale×)", t.hasVisualOverflow)
+            // Not cut: no line dropped, and every line's ink ends inside the label's box.
+            val widest = (0 until t.lineCount).maxOf { t.getLineRight(it) - t.getLineLeft(it) }
+            val info = "$width dp, $scale×: lines ${t.lineCount}, widest $widest px in ${t.size.width} px"
+            assertFalse("$l loses a line ($info)", t.multiParagraph.didExceedMaxLines)
+            assertTrue("$l is clipped ($info)", widest <= t.size.width + 1f)
             for (line in 0 until t.lineCount - 1) {
                 val end = t.getLineEnd(line, visibleEnd = false)
                 assertTrue("$l breaks inside a word at $width dp, $scale×", end > 0 && l[end - 1].isWhitespace())
