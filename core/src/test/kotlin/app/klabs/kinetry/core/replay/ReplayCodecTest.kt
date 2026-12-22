@@ -183,10 +183,10 @@ class ReplayCodecTest {
     @Test fun tenSecondsWithNobodyInFrameIsTiny() {
         val frames = (0 until 300).map { i -> PoseFrame(i * 33L, emptyList(), 640, 480) to state(i * 33L, key = null, tracking = false, side = null) }
         val bytes = encode(frames).first
-        // The header (with every threshold) is a fixed ~1.3 KB; the frames themselves take well under 1 KB.
+        // The header (with every threshold, ~2.5 KB with the new coaches) is fixed; the frames themselves take well under 1 KB.
         val frameBytes = bytes.size - ReplayEncoder(header).preamble().size
         assertTrue(frameBytes <= 1024, "$frameBytes B of frames")
-        assertTrue(bytes.size <= 3072, "${bytes.size} B")
+        assertTrue(bytes.size <= 4096, "${bytes.size} B")
     }
 
     @Test fun repsKeepTheirFeatureValuesAsFloats() {

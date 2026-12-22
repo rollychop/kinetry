@@ -12,7 +12,7 @@ import app.klabs.kinetry.core.pose.SideSelector
 import app.klabs.kinetry.core.pose.VisibilityGate
 import kotlin.math.abs
 
-private fun timingConfig(
+internal fun timingConfig(
     t: CoachThresholds, rest: Double, start: Double, peak: Double, dir: RepDirection, minRom: Double,
     armFrames: Int = t.timing.armFrames, peakFrames: Int = t.timing.peakFrames, returnFrames: Int = t.timing.returnFrames,
 ) = RepConfig(
@@ -22,16 +22,16 @@ private fun timingConfig(
 )
 
 /** The chosen side's value, or the other side's if the chosen one isn't visible. */
-private inline fun nearFirst(a: JointAngles, pick: (SideAngles) -> Double?): Double? {
+internal inline fun nearFirst(a: JointAngles, pick: (SideAngles) -> Double?): Double? {
     val s = a.side ?: return pick(a.left) ?: pick(a.right)
     return pick(a.of(s)) ?: pick(a.of(s.other))
 }
 
-private fun usable(frame: PoseFrame, a: Int, b: Int) = VisibilityGate.allUsable(frame, a, b, VisibilityGate.MIN_VISIBILITY_FOR_CUES)
-private fun usable(frame: PoseFrame, a: Int, b: Int, c: Int) = VisibilityGate.allUsable(frame, a, b, c, VisibilityGate.MIN_VISIBILITY_FOR_CUES)
+internal fun usable(frame: PoseFrame, a: Int, b: Int) = VisibilityGate.allUsable(frame, a, b, VisibilityGate.MIN_VISIBILITY_FOR_CUES)
+internal fun usable(frame: PoseFrame, a: Int, b: Int, c: Int) = VisibilityGate.allUsable(frame, a, b, c, VisibilityGate.MIN_VISIBILITY_FOR_CUES)
 
 /** Hip–knee plus knee–ankle length of [side] from trusted positions, or NaN. */
-private fun legLength(frame: PoseFrame, side: Side): Double {
+internal fun legLength(frame: PoseFrame, side: Side): Double {
     val i = PoseLandmark.of(side)
     val h = frame.position(i.hip) ?: return Double.NaN
     val k = frame.position(i.knee) ?: return Double.NaN
@@ -40,13 +40,13 @@ private fun legLength(frame: PoseFrame, side: Side): Double {
 }
 
 /** Leg length from the preferred side, else the other. */
-private fun legLengthEither(frame: PoseFrame, prefer: Side): Double {
+internal fun legLengthEither(frame: PoseFrame, prefer: Side): Double {
     val a = legLength(frame, prefer)
     return if (a > 0) a else legLength(frame, prefer.other)
 }
 
 /** The line [a]→[b] is within [maxDeg] of horizontal (both landmarks usable on [side] or the other side). */
-private fun lineNearHorizontal(frame: PoseFrame, side: Side, a: (PoseLandmark.SideIndex) -> Int, b: (PoseLandmark.SideIndex) -> Int, maxDeg: Double): Boolean? {
+internal fun lineNearHorizontal(frame: PoseFrame, side: Side, a: (PoseLandmark.SideIndex) -> Int, b: (PoseLandmark.SideIndex) -> Int, maxDeg: Double): Boolean? {
     for (s in arrayOf(side, side.other)) {
         val i = PoseLandmark.of(s)
         if (!VisibilityGate.allUsable(frame, a(i), b(i))) continue
@@ -60,7 +60,7 @@ private fun lineNearHorizontal(frame: PoseFrame, side: Side, a: (PoseLandmark.Si
  * Which way a side-view user faces along image x: +1 or −1, or 0 if unknown. Uses the near foot
  * (heel → toe), then the nose relative to the hips.
  */
-private fun facing(frame: PoseFrame, near: Side): Int {
+internal fun facing(frame: PoseFrame, near: Side): Int {
     for (s in arrayOf(near, near.other)) {
         val i = PoseLandmark.of(s)
         val heel = frame.position(i.heel) ?: continue
@@ -271,7 +271,8 @@ class PushUpCoach(
 }
 
 /**
- * Forward or reverse lunge and split squat, side view.
+ * Forward or reverse lunge and split squat, side view; with `jump`, the jump lunge (rest 150°, since the
+ * knees only straighten that far in the air, and 1-frame dwell).
  *
  * The count runs on the more bent of the two knees (rest ≥ 160°, start < 140°, depth ≤ 105°),
  * smoothed. Joint *positions* are trusted down to visibility 0.25, because the far leg in a side
@@ -294,15 +295,23 @@ class PushUpCoach(
  * knee > 130° → "Drop your back knee"; front shin > 35° from vertical → "Take a longer step". Each
  * of these needs that leg seen clearly (visibility ≥ 0.6); an occluded leg's cue is skipped.
  */
-class LungeCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
+class LungeCoach(
+    thresholds: CoachThresholds = CoachThresholds(),
+    /** Jump lunge: rest at [CoachThresholds.Lunge.jumpRest] (no standing up between reps) and 1-frame dwell. */
+    jump: Boolean = false,
+) : RepCoach(
     "lunge", CameraView.SIDE,
-    thresholds.lunge.let { timingConfig(thresholds, it.rest, it.start, it.peak, RepDirection.DECREASING, it.minRom) },
+    thresholds.lunge.let {
+        if (jump) timingConfig(thresholds, it.jumpRest, it.start, it.peak, RepDirection.DECREASING, it.minRom, armFrames = 1, peakFrames = 1, returnFrames = 1)
+        else timingConfig(thresholds, it.rest, it.start, it.peak, RepDirection.DECREASING, it.minRom)
+    },
     thresholds,
     gateOnlyAtSetup = true,
     sideSelector = SideSelector(thresholds.timing.sideSwitchMargin, thresholds.timing.sideSwitchHoldMs, SideSelector.LEG),
 ) {
     override val keyLabel = "KNEE"
     private val l = thresholds.lunge
+    private val restAngle = if (jump) l.jumpRest else l.rest
     private val holdMs = thresholds.timing.gapMs
 
     // Last trusted knee angle per side (index = Side.ordinal), held through short dropouts.
@@ -385,7 +394,7 @@ class LungeCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
             else -> lk ?: rk
         } ?: return null
         frameHipDrop = hipDrop(frame, near)
-        if (counter.phase != RepPhase.MOVING && counter.phase != RepPhase.BOTTOM && v >= l.rest) recordStanding(frame, near)
+        if (counter.phase != RepPhase.MOVING && counter.phase != RepPhase.BOTTOM && v >= restAngle) recordStanding(frame, near)
         return v
     }
 

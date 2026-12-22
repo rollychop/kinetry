@@ -108,6 +108,22 @@ object ReplayKit {
         }
     }
 
+    /**
+     * [n] cosine reps between two fixed test poses ([CoachPoses] id [poses]) reaching [depth], after 1 s at
+     * the top and starting at [startMs]; [mirror] uses the mirror images (front view: the other side).
+     */
+    fun reps(
+        view: GlyphView, poses: String, n: Int = 5, fps: Int = 30, periodMs: Long = 1800, depth: Double = 0.95,
+        seed: Int = 7, startMs: Long = 0, mirror: Boolean = false,
+    ): List<PoseFrame> {
+        val (a0, b0) = archetypePoses(poses)
+        val (a, b) = if (mirror) a0.mirrored() to b0.mirrored() else a0 to b0
+        return SyntheticPose(view, seed = seed).at(fps, startMs, 1000 + n * periodMs + 1000, jitterFrac = 0.003) { t ->
+            val l = t - startMs - 1000
+            if (l < 0 || l >= n * periodMs) a else GlyphPose.lerp(a, b, depth * cycle(l, periodMs))
+        }
+    }
+
     /** 3 s of plank, 2 s sagging, 3 s of plank. */
     fun plank(fps: Int = 30): List<PoseFrame> {
         val plank = GlyphPose.sym(torso = 77.0, shoulder = 77.0, elbow = 90.0)

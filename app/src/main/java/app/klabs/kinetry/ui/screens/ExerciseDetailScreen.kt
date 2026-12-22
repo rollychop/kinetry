@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.coach.Cue
-import app.klabs.kinetry.core.coach.CueKey
 import app.klabs.kinetry.core.coach.CuePriority
 import app.klabs.kinetry.core.content.Exercise
 import app.klabs.kinetry.core.content.Measure
@@ -117,17 +116,7 @@ fun cameraChecks(e: Exercise): List<Cue> {
             )
         }.distinctBy { it.text }
     }
-    val keys = when (cam.id) {
-        "squat" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.CHEST_UP, CueKey.HEELS_DOWN, CueKey.SLOW_DOWN)
-        "push_up" -> listOf(CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.CHEST_LOWER, CueKey.STRAIGHTEN_ARMS, CueKey.SLOW_DOWN)
-        "lunge" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.STAY_TALL, CueKey.BACK_KNEE_LOWER, CueKey.LONGER_STEP)
-        "glute_bridge" -> listOf(CueKey.DONT_ARCH, CueKey.HIPS_HIGHER, CueKey.FEET_FURTHER, CueKey.HEELS_CLOSER)
-        "jumping_jack" -> if (cam.variant == "arms_only") listOf(CueKey.HANDS_OVERHEAD, CueKey.SLOW_DOWN)
-        else listOf(CueKey.HANDS_OVERHEAD, CueKey.FEET_WIDER, CueKey.SLOW_DOWN)
-        "plank" -> if (cam.variant == "high") listOf(CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.STRAIGHTEN_ARMS)
-        else listOf(CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.STACK_SHOULDERS)
-        else -> emptyList()
-    }
+    val keys = app.klabs.kinetry.core.coach.Coaches.checks(cam)
     return keys.map { it.cue }
 }
 

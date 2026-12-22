@@ -176,6 +176,7 @@ fun cueWords(cue: Cue, cueText: CueText): String =
 /** Where the phone goes for [spec], in words (B8 setup). */
 @StringRes
 fun placementText(spec: CameraSpec): Int = when {
+    spec.id in FLOOR_COACHES && spec.view == CameraView.FRONT -> R.string.coach_setup_floor_front
     spec.id in FLOOR_COACHES -> R.string.coach_setup_floor
     spec.view == CameraView.FRONT -> R.string.coach_setup_front
     else -> R.string.coach_setup_side
@@ -184,6 +185,7 @@ fun placementText(spec: CameraSpec): Int = when {
 /** Step 2 of the permission explainer for [spec]: side-on or facing the phone, as the coach films it. */
 @StringRes
 fun placementStep(spec: CameraSpec): Int = when {
+    spec.id in FLOOR_COACHES && spec.view == CameraView.FRONT -> R.string.camera_setup_step2_floor_front
     spec.id in FLOOR_COACHES -> R.string.camera_setup_step2_floor
     spec.view == CameraView.FRONT -> R.string.camera_setup_step2_front
     else -> R.string.camera_setup_step2_side
@@ -192,7 +194,7 @@ fun placementStep(spec: CameraSpec): Int = when {
 /** True when the coach films [spec] from the floor (push-ups, planks, bridges). */
 fun isFloorCoach(spec: CameraSpec): Boolean = spec.id in FLOOR_COACHES
 
-private val FLOOR_COACHES = setOf("push_up", "plank", "glute_bridge", "downward_dog", "cobra_pose")
+private val FLOOR_COACHES = app.klabs.kinetry.core.coach.Coaches.FLOOR
 
 /** Width of the landscape side rail (count, cue card, controls), clear of the person in mid-picture. */
 private val RAIL = 240.dp
@@ -367,7 +369,10 @@ internal fun angleStems(): Map<String, String> {
     val hip = stringResource(R.string.angle_hip).uppercase()
     val elbow = stringResource(R.string.angle_elbow).uppercase()
     val shoulder = stringResource(R.string.angle_shoulder).uppercase()
-    return remember(knee, hip, elbow, shoulder) { mapOf("KNEE" to knee, "HIP" to hip, "ELBOW" to elbow, "SHOULDER" to shoulder) }
+    val torso = stringResource(R.string.angle_torso).uppercase()
+    return remember(knee, hip, elbow, shoulder, torso) {
+        mapOf("KNEE" to knee, "HIP" to hip, "ELBOW" to elbow, "SHOULDER" to shoulder, "TORSO" to torso)
+    }
 }
 
 @Composable
@@ -377,6 +382,7 @@ internal fun angleStemFor(label: String): String? {
         "HIP" -> R.string.angle_hip
         "ELBOW" -> R.string.angle_elbow
         "SHOULDER" -> R.string.angle_shoulder
+        "TORSO" -> R.string.angle_torso
         else -> return null
     }
     return stringResource(res).uppercase()

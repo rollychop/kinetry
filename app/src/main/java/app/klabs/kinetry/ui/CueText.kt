@@ -116,6 +116,23 @@ class CueText internal constructor(
             CueKey.LONGER_STEP -> R.string.cue_longer_step
             CueKey.FEET_FURTHER -> R.string.cue_feet_further
             CueKey.HEELS_CLOSER -> R.string.cue_heels_closer
+            CueKey.HINGE_LOWER -> R.string.cue_hinge_lower
+            CueKey.CURL_HIGHER -> R.string.cue_curl_higher
+            CueKey.KNEES_TO_CHEST -> R.string.cue_knees_to_chest
+            CueKey.LEGS_HIGHER -> R.string.cue_legs_higher
+            CueKey.LEG_HIGHER -> R.string.cue_leg_higher
+            CueKey.REACH_SHINS -> R.string.cue_reach_shins
+            CueKey.KICK_HIGHER -> R.string.cue_kick_higher
+            CueKey.RAISE_HIGHER -> R.string.cue_raise_higher
+            CueKey.LOWER_FULLY -> R.string.cue_lower_fully
+            CueKey.HINGE_HIPS -> R.string.cue_hinge_hips
+            CueKey.BACK_LEG_LONG -> R.string.cue_back_leg_long
+            CueKey.SHOULDERS_ONLY -> R.string.cue_shoulders_only
+            CueKey.LEGS_STRAIGHT -> R.string.cue_legs_straight
+            CueKey.STOP_AT_SHOULDER -> R.string.cue_stop_at_shoulder
+            CueKey.NO_LEAN_BACK -> R.string.cue_no_lean_back
+            CueKey.KNEES_OUT -> R.string.cue_knees_out
+            CueKey.OTHER_LEG_STRAIGHT -> R.string.cue_other_leg_straight
         }
 
         private val PARTS = app.klabs.kinetry.camera.FramingMeter.PARTS

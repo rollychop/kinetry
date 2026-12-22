@@ -389,6 +389,59 @@ CAMERA = {
     "glute_bridge": {"id": "glute_bridge", "kind": "reps", "view": "side"},
     "jumping_jack": {"id": "jumping_jack", "kind": "reps", "view": "front"},
     "low_impact_jack": {"id": "jumping_jack", "kind": "reps", "view": "front", "variant": "arms_only"},
+    # Added with the new-coaches pass (docs/missing-workouts.md#camera-candidates).
+    "decline_push_up": {"id": "push_up", "kind": "reps", "view": "side"},
+    "jump_lunge": {"id": "lunge", "kind": "reps", "view": "side", "variant": "jump"},
+    "single_leg_rdl": {"id": "single_leg_rdl", "kind": "reps", "view": "side"},
+    "crunch": {"id": "crunch", "kind": "reps", "view": "side"},
+    "reverse_crunch": {"id": "reverse_crunch", "kind": "reps", "view": "side"},
+    "lying_leg_raise": {"id": "leg_raise", "kind": "reps", "view": "side"},
+    "v_up": {"id": "v_up", "kind": "reps", "view": "side"},
+    "donkey_kick": {"id": "donkey_kick", "kind": "reps", "view": "side"},
+    "front_raise": {"id": "front_raise", "kind": "reps", "view": "side"},
+    "sumo_squat": {"id": "sumo_squat", "kind": "reps", "view": "front"},
+    "lateral_lunge": {"id": "side_lunge", "kind": "reps", "view": "front"},
+    "side_lying_leg_raise": {"id": "side_leg_raise", "kind": "reps", "view": "front"},
+}
+
+# Yoga hold targets added after the research pass, in the research file's format. Side view: left_* is
+# the side nearer the camera. Checked against the poses' stick figures (CoachPoses tests).
+EXTRA_TARGETS = {
+    "thunderbolt_pose": {
+        "view": "side",
+        "joints": [
+            {"angle": "left_knee", "target": 30, "tolerance": 30,
+             "cueIfLow": "Sit tall on your heels.", "cueIfHigh": "Sit back onto your heels."},
+            {"angle": "left_hip", "target": 100, "tolerance": 25,
+             "cueIfLow": "Sit up tall.", "cueIfHigh": "Sit back onto your heels."},
+            {"angle": "torso_lean", "target": 5, "tolerance": 15,
+             "cueIfLow": "Keep your chest lifted.", "cueIfHigh": "Sit up tall."},
+        ],
+    },
+    "reverse_tabletop": {
+        "view": "side",
+        "joints": [
+            {"angle": "left_hip", "target": 175, "tolerance": 15,
+             "cueIfLow": "Lift your hips higher.", "cueIfHigh": "Lift your hips higher."},
+            {"angle": "left_knee", "target": 90, "tolerance": 20,
+             "cueIfLow": "Walk your feet a little further out.", "cueIfHigh": "Bring your feet closer to your hips."},
+            {"angle": "left_elbow", "target": 175, "tolerance": 15,
+             "cueIfLow": "Straighten your arms.", "cueIfHigh": "Straighten your arms."},
+            {"angle": "left_shoulder", "target": 90, "tolerance": 25,
+             "cueIfLow": "Place your hands under your shoulders.", "cueIfHigh": "Bring your hands in under your shoulders."},
+        ],
+    },
+    "raised_leg_pose": {
+        "view": "side",
+        "joints": [
+            {"angle": "left_hip", "target": 150, "tolerance": 15,
+             "cueIfLow": "Lower your legs a little.", "cueIfHigh": "Lift your legs a little higher."},
+            {"angle": "left_knee", "target": 175, "tolerance": 12,
+             "cueIfLow": "Straighten your legs.", "cueIfHigh": "Straighten your legs."},
+            {"angle": "torso_lean", "target": 90, "tolerance": 20,
+             "cueIfLow": "Lie flat on your back.", "cueIfHigh": "Keep your hips on the mat."},
+        ],
+    },
 }
 
 
@@ -464,6 +517,19 @@ CUE_SHORT = {
     'Open your right elbow a little.': 'Open right elbow',
     'Bend your right elbow to a right angle.': 'Right elbow to 90°',
     'Lift your chest upright.': 'Lift chest upright',
+    'Sit back onto your heels.': 'Sit on your heels',
+    'Sit up tall.': 'Sit up tall',
+    'Sit tall on your heels.': 'Sit tall on heels',
+    'Keep your chest lifted.': 'Chest lifted',
+    'Bring your hands in under your shoulders.': 'Hands in closer',
+    'Keep your hips on the mat.': 'Hips on the mat',
+    'Walk your feet a little further out.': 'Feet further out',
+    'Bring your feet closer to your hips.': 'Feet closer in',
+    'Place your hands under your shoulders.': 'Hands under shoulders',
+    'Lower your legs a little.': 'Legs a bit lower',
+    'Lift your legs a little higher.': 'Legs a bit higher',
+    'Straighten your legs.': 'Straighten your legs',
+    'Lie flat on your back.': 'Lie flat',
 }
 
 SHORT_MAX_WORDS = 4
@@ -564,7 +630,11 @@ def build(research_dir):
         sc = json.load(f)
     with open(os.path.join(research_dir, "yoga-mobility.json"), encoding="utf-8") as f:
         ym = json.load(f)
-    targets = ym["notes"]["cameraTargets"]
+    targets = dict(ym["notes"]["cameraTargets"])
+    for tid, t in EXTRA_TARGETS.items():
+        if tid in targets or tid in CAMERA:
+            fail(f"camera target for {tid} given twice")
+        targets[tid] = t
 
     # Rename clashing ids per source file before anything else uses them.
     def rename_map(src):
