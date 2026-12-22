@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-22T11:54:41.724Z" hostname="runnervmee2he" time="0.04">
+  <properties/>
+  <testcase name="squatJitterAtDepthThresholdDoesNotDoubleCount" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.004"/>
+  <testcase name="squatCountsCleanReps" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.008"/>
+  <testcase name="squatChestUpCueWhenLeaningTooFar" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.001"/>
+  <testcase name="bridgeCountsCleanReps" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.002"/>
+  <testcase name="coachResetStartsOver" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.001"/>
+  <testcase name="squatShortVisibilityGapPausesWithoutCounting" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.003"/>
+  <testcase name="squatLongGapAbandonsRepInProgress" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.001"/>
+  <testcase name="lungeBackKneeTooStraightIsCued" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.001"/>
+  <testcase name="pushUpLockoutStaysAt155" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.0"/>
+  <testcase name="jumpingJackArmsNotOverheadIsNoRep" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.002"/>
+  <testcase name="pushUpSaggingHipsRaiseSafetyCue" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.001"/>
+  <testcase name="pushUpCountsCleanReps" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.001"/>
+  <testcase name="lungeCountsEachFrontLegSeparately" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.002"/>
+  <testcase name="jumpingJackCountsCleanReps" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.002"/>
+  <testcase name="bridgeLowRepsAndArchingAreCued" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.003"/>
+  <testcase name="pushUpShallowRepsCueChestLower" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.002"/>
+  <testcase name="squatShallowRepsAreNoRepsWithDepthCue" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.002"/>
+  <testcase name="stepJackCountsOnArmsAlone" classname="app.klabs.kinetry.core.coach.RepCoachSyntheticTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
