@@ -228,6 +228,11 @@ data class CoachThresholds(
         val footLift: Double = 0.15,
         /** The torso must lean at least this far during the rep (a high-knee march keeps it upright). */
         val minLean: Double = 30.0,
+        /**
+         * With an ankle unseen all rep (no foot lift to measure), the two hip angles must differ by at least
+         * this at the bottom: the free leg in line with the torso, where a two-footed bend has them equal.
+         */
+        val legSplit: Double = 30.0,
         /** Standing knee bent more than this at the bottom → "Push your hips back" (a squat, not a hinge). */
         val standingKneeMin: Double = 130.0,
         /** Free leg's hip angle below this at the bottom → "Reach your leg back". */
@@ -259,6 +264,15 @@ data class CoachThresholds(
         val vUpStart: Double = 130.0,
         val vUpPeak: Double = 85.0,
         val vUpMinRom: Double = 50.0,
+        /**
+         * Leg raise and V-up: during a rep the legs must lift at least this far off the floor (the higher
+         * hip→ankle line, degrees above horizontal), or the window is dropped (a sit-up, a glute bridge,
+         * sitting down on a chair).
+         */
+        val legRaiseLegLift: Double = 20.0,
+        val vUpLegLift: Double = 25.0,
+        /** V-up: lying seen within this long still counts as lying when a rep starts (the torso lifts first). */
+        val vUpLyingGraceMs: Long = 1000,
         /** Ready (lying down): the hip→shoulder line (or hip→ankle for the crunch) within this of horizontal. */
         val lyingMax: Double = 30.0,
         /** Reverse crunch: the pelvis curls up, so the torso may tilt this far and still count as lying. */
@@ -314,7 +328,6 @@ data class CoachThresholds(
         val uprightMax: Double = 30.0,
         /** During a rep the knee gap below this fraction of the ankle gap → "Push your knees out". */
         val kneesInMin: Double = 0.85,
-        val torsoLeanMax: Double = 35.0,
     )
 
     /** Side (lateral) lunge, front view. Counts on the more bent knee; tallied per bent leg. */
@@ -331,19 +344,18 @@ data class CoachThresholds(
         /** At the bottom the other knee bent past this → "Keep other leg straight". */
         val straightMin: Double = 150.0,
         val uprightMax: Double = 30.0,
-        val torsoLeanMax: Double = 45.0,
     )
 
     /**
      * Side-lying leg raise, filmed face-on with the body across the picture. Counts on the top leg's hip
-     * angle (shoulder–hip–knee): about 180° with the legs stacked, smaller as the leg lifts.
+     * angle from the body line, signed: 180° with the legs stacked, smaller as the leg lifts.
      */
     @Serializable
     data class SideLegRaise(
         val rest: Double = 165.0,
-        val start: Double = 157.0,
+        val start: Double = 160.0,
         val peak: Double = 145.0,
-        val minRom: Double = 15.0,
+        val minRom: Double = 20.0,
         /** Ready (lying on the side): torso lean within this of horizontal (90°). */
         val lyingMax: Double = 30.0,
         /** The lifted knee bent more than this → "Keep your legs straight". */

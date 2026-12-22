@@ -779,6 +779,7 @@
     <string name="coach_setup_side">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर रखें और बगल से खड़े हों, कोई भी तरफ़।</string>
     <string name="coach_setup_front">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर रखें और उसकी ओर मुँह करें</string>
     <string name="coach_setup_floor">फ़ोन को नीचे, फ़र्श के पास, लगभग 2&#160;मीटर दूर रखें और बगल से रहें</string>
+    <string name="coach_setup_floor_front">फ़ोन को नीचे, फ़र्श के पास, लगभग 2&#160;मीटर दूर रखें और उसकी ओर मुँह करके करवट लेकर लेटें</string>
     <string name="coach_hold_still">स्थिर रहें, शुरू हो रहा है…</string>
     <string name="coach_meter_in_frame">फ़्रेम में</string>
     <string name="coach_meter_parts">%d/5 दिख रहे</string>

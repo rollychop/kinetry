@@ -84,6 +84,23 @@ object CoachJoints {
         return if (dl <= dr) left else right
     }
 
+    /**
+     * Front view: the lifted leg, the one whose knee is higher in the picture (the side-lying leg raise's
+     * top leg), so "Keep your legs straight" marks it and not the leg on the floor; [fallback] if unknown.
+     */
+    private fun liftedLeg(frame: PoseFrame, fallback: Side): Side {
+        val l = frame[PoseLandmark.LEFT_KNEE]
+        val r = frame[PoseLandmark.RIGHT_KNEE]
+        val lOk = l.visibility >= MIN_VISIBLE
+        val rOk = r.visibility >= MIN_VISIBLE
+        return when {
+            lOk && rOk -> if (l.y <= r.y) Side.LEFT else Side.RIGHT
+            lOk -> Side.LEFT
+            rOk -> Side.RIGHT
+            else -> fallback
+        }
+    }
+
     private fun nearer(frame: PoseFrame, l: Triple, r: Triple): Triple =
         if (frame[l.vertex].visibility >= frame[r.vertex].visibility) l else r
 
@@ -120,7 +137,7 @@ object CoachJoints {
             CueKey.HANDS_OVERHEAD -> if (front) both(Kind.WRIST) else at(Kind.WRIST)
             CueKey.FEET_WIDER -> both(Kind.ANKLE)
             CueKey.KNEES_OUT, CueKey.OTHER_LEG_STRAIGHT -> both(Kind.KNEE)
-            CueKey.LEGS_STRAIGHT -> at(Kind.KNEE)
+            CueKey.LEGS_STRAIGHT -> at(Kind.KNEE, if (front) liftedLeg(frame, near) else near)
             CueKey.HINGE_HIPS, CueKey.HINGE_LOWER, CueKey.BACK_LEG_LONG, CueKey.NO_LEAN_BACK, CueKey.KNEES_TO_CHEST,
             CueKey.LEGS_HIGHER, CueKey.LEG_HIGHER, CueKey.REACH_SHINS, CueKey.KICK_HIGHER, CueKey.CURL_HIGHER,
             CueKey.SHOULDERS_ONLY -> at(Kind.HIP)
@@ -167,7 +184,7 @@ object CoachJoints {
             } else {
                 // Same joint as the key angle: the key pill already shows it.
                 if (kind.name == keyLabel) return null
-                triple(kind, near)
+                triple(kind, if (k == CueKey.LEGS_STRAIGHT && front) liftedLeg(frame, near) else near)
             }
         }
         if (frame[t.vertex].visibility < MIN_VISIBLE || frame[t.a].visibility < MIN_VISIBLE || frame[t.c].visibility < MIN_VISIBLE) return null

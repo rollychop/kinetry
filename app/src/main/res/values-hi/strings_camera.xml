@@ -41,6 +41,7 @@
     <string name="camera_setup_step2_side">फ़ोन की ओर बगल करके खड़े हों, कोई भी तरफ़, ताकि सिर से पैर तक पूरा शरीर दिखे।</string>
     <string name="camera_setup_step2_front">फ़ोन की ओर मुँह करके खड़े हों, ताकि सिर से पैर तक पूरा शरीर दिखे।</string>
     <string name="camera_setup_step2_floor">फ़ोन की ओर बगल करके नीचे आएँ, कोई भी तरफ़, ताकि पूरा शरीर दिखे।</string>
+    <string name="camera_setup_step2_floor_front">फ़ोन की ओर मुँह करके करवट लेकर लेटें, ताकि पूरा शरीर दिखे।</string>
     <string name="camera_diagram_a11y">ऊपर से देखा गया: फ़ोन, लगभग 2 मीटर दूर, और कहाँ खड़े हों व किधर मुँह करें।</string>
     <string name="camera_diagram_distance">≈ 2 मीटर</string>
     <string name="camera_diagram_phone">फ़ोन</string>

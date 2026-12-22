@@ -229,12 +229,13 @@ object Coaches {
     val BUILT_IN: Set<String> get() = builtIn.keys
 
     /**
-     * Coaches filmed with the phone low near the floor, side-on (push-ups, planks, lying and kneeling moves),
-     * for the setup words and diagram. Built-in ids and yoga hold (exercise) ids.
+     * Coaches filmed with the phone low near the floor (push-ups, planks, lying and kneeling moves), for the
+     * setup words and diagram: side-on, or facing the phone for a front-view one (side-lying leg raise).
+     * Built-in ids and yoga hold (exercise) ids.
      */
     val FLOOR: Set<String> = setOf(
         "push_up", "plank", "glute_bridge", "downward_dog", "cobra_pose",
-        "crunch", "reverse_crunch", "leg_raise", "v_up", "donkey_kick",
+        "crunch", "reverse_crunch", "leg_raise", "v_up", "donkey_kick", "side_leg_raise",
         "thunderbolt_pose", "reverse_tabletop", "raised_leg_pose",
     )
 
@@ -279,8 +280,8 @@ object Coaches {
         "v_up" -> listOf(CueKey.REACH_SHINS, CueKey.LEGS_STRAIGHT, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
         "donkey_kick" -> listOf(CueKey.KICK_HIGHER, CueKey.DONT_ARCH, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
         "front_raise" -> listOf(CueKey.RAISE_HIGHER, CueKey.STOP_AT_SHOULDER, CueKey.NO_LEAN_BACK, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
-        "sumo_squat" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.KNEES_OUT, CueKey.CHEST_UP, CueKey.SLOW_DOWN)
-        "side_lunge" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.OTHER_LEG_STRAIGHT, CueKey.CHEST_UP, CueKey.SLOW_DOWN)
+        "sumo_squat" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.KNEES_OUT, CueKey.SLOW_DOWN)
+        "side_lunge" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.OTHER_LEG_STRAIGHT, CueKey.SLOW_DOWN)
         "side_leg_raise" -> listOf(CueKey.LEG_HIGHER, CueKey.LEGS_STRAIGHT, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
         else -> emptyList()
     }

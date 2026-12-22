@@ -46,6 +46,7 @@
     <string name="camera_setup_step2_side">Stand side-on to the phone, either side, so your whole body fits, head to feet.</string>
     <string name="camera_setup_step2_front">Face the phone so your whole body fits, head to feet.</string>
     <string name="camera_setup_step2_floor">Get down side-on to the phone, either side, so your whole body fits.</string>
+    <string name="camera_setup_step2_floor_front">Lie on your side facing the phone, across the picture, so your whole body fits.</string>
     <string name="camera_diagram_a11y">Seen from above: the phone, about 2 metres away, and where to stand and face.</string>
     <string name="camera_diagram_distance">≈ 2 m</string>
     <string name="camera_diagram_phone">Phone</string>

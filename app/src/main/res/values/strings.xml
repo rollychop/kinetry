@@ -794,6 +794,7 @@
     <string name="coach_setup_side">Prop your phone at hip height, about 2&#160;m away, side-on. Either side to the phone.</string>
     <string name="coach_setup_front">Prop your phone at hip height, about 2&#160;m away, facing you</string>
     <string name="coach_setup_floor">Set your phone low, near the floor, about 2&#160;m away, side-on</string>
+    <string name="coach_setup_floor_front">Set your phone low, near the floor, about 2&#160;m away. Lie on your side facing it</string>
     <string name="coach_hold_still">Hold still, starting…</string>
     <string name="coach_meter_in_frame">In frame</string>
     <string name="coach_meter_parts">%d/5 in view</string>

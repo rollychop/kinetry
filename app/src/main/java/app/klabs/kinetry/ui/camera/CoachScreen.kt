@@ -176,6 +176,7 @@ fun cueWords(cue: Cue, cueText: CueText): String =
 /** Where the phone goes for [spec], in words (B8 setup). */
 @StringRes
 fun placementText(spec: CameraSpec): Int = when {
+    spec.id in FLOOR_COACHES && spec.view == CameraView.FRONT -> R.string.coach_setup_floor_front
     spec.id in FLOOR_COACHES -> R.string.coach_setup_floor
     spec.view == CameraView.FRONT -> R.string.coach_setup_front
     else -> R.string.coach_setup_side
@@ -184,6 +185,7 @@ fun placementText(spec: CameraSpec): Int = when {
 /** Step 2 of the permission explainer for [spec]: side-on or facing the phone, as the coach films it. */
 @StringRes
 fun placementStep(spec: CameraSpec): Int = when {
+    spec.id in FLOOR_COACHES && spec.view == CameraView.FRONT -> R.string.camera_setup_step2_floor_front
     spec.id in FLOOR_COACHES -> R.string.camera_setup_step2_floor
     spec.view == CameraView.FRONT -> R.string.camera_setup_step2_front
     else -> R.string.camera_setup_step2_side

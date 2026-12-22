@@ -11,7 +11,6 @@ import app.klabs.kinetry.core.testing.SyntheticPose.Companion.archetypePoses
 import app.klabs.kinetry.core.testing.SyntheticPose.Companion.cycle
 import app.klabs.kinetry.core.testing.TestContent
 import app.klabs.kinetry.core.testing.at
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -19,7 +18,8 @@ import kotlin.test.assertTrue
 /**
  * Adversarial checks on the coaches for the new moves (review of wip/new-coaches): one coach watching
  * another move, 1.5–2% landmark noise, 15 fps and dropped frames, a dim or hidden side, legs alternating
- * rep by rep, and holds drifting out of the pose. Known bugs are @Ignore("BUG: …").
+ * rep by rep, and holds drifting out of the pose. The bugs these found are fixed (V-up leg lift, signed
+ * crunch lift, side-lying leg raise noise, no "Chest up" face-on).
  */
 class NewCoachesAdversarialTest {
     private class Move(val name: String, val view: GlyphView, val poses: String, val period: Long = 2000)
@@ -102,14 +102,21 @@ class NewCoachesAdversarialTest {
         assertEquals(0, c.reps, "reverse crunch coach watching leg raises")
     }
 
-    @Ignore("BUG: crunch coach gives a no-rep + 'Curl up higher' for every glute bridge: trunkLift is unsigned, so hips above shoulders reads as a curl")
     @Test fun crunchCoachGivesNoNoRepsForGluteBridges() {
         val last = run(LyingCoreCoach(LyingMove.CRUNCH), reps(others.first { it.name == "glute_bridge" })).last()
         assertEquals(0 to 0, last.reps to last.noReps)
     }
 
+    /** Glute bridges (feet on the floor, hips up) give the leg raise and V-up coaches nothing: the legs never lift. */
+    @Test fun legRaiseAndVUpCoachesIgnoreGluteBridges() {
+        val bridge = others.first { it.name == "glute_bridge" }
+        for (move in listOf(LyingMove.LEG_RAISE, LyingMove.V_UP)) for (fps in listOf(30, 15)) {
+            val last = run(LyingCoreCoach(move), reps(bridge, fps = fps)).last()
+            assertEquals(0 to 0, last.reps to last.noReps, "$move at $fps fps")
+        }
+    }
+
     /** A straight-legged sit-up (torso to upright, legs flat on the floor) is not a V-up. */
-    @Ignore("BUG: V-up checks lying only before the set and counts on the hip angle alone, so a sit-up with straight legs counts as a V-up")
     @Test fun straightLegSitUpIsNotAVUp() {
         val (flat, _) = archetypePoses("v_up")
         // At the top of a sit-up the torso leans a little forward over the legs (hip angle about 75°).
@@ -119,7 +126,6 @@ class NewCoachesAdversarialTest {
     }
 
     /** After a V-up set the user stands up and sits on a chair a few times, staying in the picture. */
-    @Ignore("BUG: V-up's lying gate is off once the set starts, so standing up and sitting on a chair counts V-ups")
     @Test fun sittingOnAChairAfterAVUpSetCountsNothing() {
         val coach = LyingCoreCoach(LyingMove.V_UP)
         val set = reps(vUp, n = 3)
@@ -141,6 +147,21 @@ class NewCoachesAdversarialTest {
         assertEquals(0, tap.reps, "toe tap")
     }
 
+    /** Single-leg RDL with the far foot hidden (ankle visibility 0.1): counts on the hinge alone, not dropped silently. */
+    @Test fun singleLegRdlCountsWithTheFarAnkleHidden() {
+        val farAnkle = intArrayOf(28, 30, 32)
+        for (fps in listOf(30, 15)) {
+            val frames = reps(hinge, fps = fps).map { FrameOps.visibility(it, farAnkle, 0.1f) }
+            val last = run(HingeCoach(), frames).last()
+            assertEquals(5, last.reps, "$fps fps (no-reps ${last.noReps})")
+        }
+        // With the far ankle hidden, a squat (standing knee deeply bent) is still not an RDL.
+        val stand = archetypePoses("stand")[0]
+        val squat = archetypePoses("squat")[1]
+        val frames = reps(GlyphView.SIDE, stand, squat, 2000).map { FrameOps.visibility(it, farAnkle, 0.1f) }
+        assertEquals(0, run(HingeCoach(), frames).last().reps, "squat with the far ankle hidden")
+    }
+
     // ---- Noise, frame rate and dropped frames --------------------------------------------------------
 
     @Test fun cleanRepsCountWithOneAndAHalfPercentNoise() {
@@ -153,7 +174,6 @@ class NewCoachesAdversarialTest {
         }
     }
 
-    @Ignore("BUG: side-lying leg raise's band is narrow (rest 165°, start 157°, peak 145°): 1.5% noise gives spurious no-reps and lost reps")
     @Test fun sideLegRaiseWithOneAndAHalfPercentNoise() {
         val c = coach("side_leg_raise")
         for (fps in listOf(30, 15)) for (seed in 1..3) {
@@ -183,7 +203,6 @@ class NewCoachesAdversarialTest {
         }
     }
 
-    @Ignore("BUG: side-lying leg raise lying still with 2% noise gives 6-9 no-reps in 10 s ('Lift your leg higher' while resting): min of two noisy hip angles near 180 dips past the 157 start")
     @Test fun sideLegRaiseLyingStillWithTwoPercentNoise() {
         val top = archetypePoses("side_leg_raise")[0]
         for (seed in 1..3) {
@@ -267,11 +286,21 @@ class NewCoachesAdversarialTest {
 
     // ---- Front-view posture cues ---------------------------------------------------------------------
 
-    @Ignore("BUG: sumo squat's ready() needs torso lean ≤ 30° on every frame for faults, so 'Chest up' (> 35°) can never fire; front view also sees only a sideways lean")
-    @Test fun sumoSquatLeaningGetsChestUp() {
+    /**
+     * Face-on, a forward lean of the chest doesn't show (torso lean only sees a sideways tilt), so neither
+     * front-view coach promises or gives "Chest up".
+     */
+    @Test fun frontViewCoachesNeitherListNorGiveChestUp() {
+        for (id in listOf("sumo_squat", "side_lunge")) {
+            val spec = TestContent.repo.exercises.mapNotNull { it.camera }.first { it.id == id }
+            assertTrue(CueKey.CHEST_UP !in Coaches.checks(spec), "$id lists Chest up")
+        }
         val (a, b) = archetypePoses("squat_sumo")
-        val fr = run(SumoSquatCoach(), reps(GlyphView.FRONT, a, b.copy(torso = 40.0), 2000, n = 3))
-        assertTrue(CueKey.CHEST_UP.key in cues(fr), "${cues(fr)}")
+        val sumoFr = run(SumoSquatCoach(), reps(GlyphView.FRONT, a, b.copy(torso = 40.0), 2000, n = 3))
+        assertTrue(CueKey.CHEST_UP.key !in cues(sumoFr), "${cues(sumoFr)}")
+        val (c, d) = archetypePoses("lunge_lateral")
+        val lungeFr = run(SideLungeCoach(), reps(GlyphView.FRONT, c, d.copy(torso = 50.0), 2000, n = 3))
+        assertTrue(CueKey.CHEST_UP.key !in cues(lungeFr), "${cues(lungeFr)}")
     }
 
     /** Caving knees are still cued on the way down when the set ends up leaning (the cue fires before the lean passes 30°). */
@@ -279,13 +308,6 @@ class NewCoachesAdversarialTest {
         val (a, b) = archetypePoses("squat_sumo_caving")
         val fr = run(SumoSquatCoach(), reps(GlyphView.FRONT, a, b.copy(torso = 40.0), 2000, n = 3))
         assertTrue(CueKey.KNEES_OUT.key in cues(fr), "${cues(fr)}")
-    }
-
-    @Ignore("BUG: side lunge's ready() needs torso lean ≤ 30°, so its 'Chest up' (> 45°) can never fire")
-    @Test fun sideLungeLeaningGetsChestUp() {
-        val (a, b) = archetypePoses("lunge_lateral")
-        val fr = run(SideLungeCoach(), reps(GlyphView.FRONT, a, b.copy(torso = 50.0), 2000, n = 3))
-        assertTrue(CueKey.CHEST_UP.key in cues(fr), "${cues(fr)}")
     }
 
     // ---- Holds drifting out --------------------------------------------------------------------------

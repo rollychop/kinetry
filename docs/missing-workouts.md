@@ -64,16 +64,16 @@ all). Thresholds are starting values in `CoachThresholds`, to be tuned on real r
 |---|---|---|---|
 | Decline push-up | `push_up` | side | Elbow depth and lockout, hips sagging or piking (the push-up coach; the feet-up line is still within its "lying" gate) |
 | Jump lunge | `lunge`, variant `jump` | side | Each landing, per front leg; rest at 150° (knees only straighten that far in the air), 1-frame dwell |
-| Single-leg RDL | `single_leg_rdl` | side | Standing leg's hip angle 160° → 120°, per standing leg; needs the free foot up and the torso leaning, so a two-footed bend or a march never counts; squatting and a short back leg are cued |
-| Crunch | `crunch` | side | Shoulder lift 10° → 25° (hip→shoulder line from flat); a sit-up past 60° is cued |
+| Single-leg RDL | `single_leg_rdl` | side | Standing leg's hip angle 160° → 120°, per standing leg; needs the free foot up and the torso leaning, so a two-footed bend or a march never counts (with a foot unseen: the hips 30° apart and the standing knee straight instead); squatting and a short back leg are cued |
+| Crunch | `crunch` | side | Shoulder lift 10° → 25° (hip→shoulder line from flat, signed, so a glute bridge isn't a curl); a sit-up past 60° is cued |
 | Reverse crunch | `reverse_crunch` | side | Hip angle from knees over hips (80°) to knees at the chest (58°) |
-| Lying leg raise | `leg_raise` | side | Hip angle 150° → 105°; bent knees cued; must be lying down |
-| V-up | `v_up` | side | Hip angle 150° → 85°; lying checked before the set only |
+| Lying leg raise | `leg_raise` | side | Hip angle 150° → 105°; bent knees cued; must be lying down, with the legs lifting off the floor (20°) |
+| V-up | `v_up` | side | Hip angle 150° → 85°; lying checked between reps, and the legs must lift (25°), so a sit-up or sitting on a chair never counts |
 | Donkey kick | `donkey_kick` | side | Kicking leg's hip extension 110° → 155° per leg, on all fours; past the line (arching) is a safety cue |
 | Dumbbell front raise | `front_raise` | side | Shoulder angle 25° → 80°; above 115° and leaning back are cued |
 | Dumbbell sumo squat | `sumo_squat` | front | Mean knee angle face-on 155° → 115° from a wide stance; knees caving in is cued |
 | Side lunge | `side_lunge` | front | The bent knee 155° → 110°, per leg; needs a step out and the other knee straight (a wide squat isn't counted) |
-| Side-lying leg raise | `side_leg_raise` | front | Top leg's hip angle 165° → 145°, per leg, lying on the side across the picture |
+| Side-lying leg raise | `side_leg_raise` | front | Top leg's hip angle from the body line, signed (noise averages out), 165° → 145°, per leg, lying on the side across the picture facing the phone |
 | Thunderbolt pose | hold | side | Knees folded, thighs level (hip 100° ± 25°), torso upright |
 | Reverse tabletop | hold | side | Hips level (175°), knees 90°, arms straight and under the shoulders (so a glute bridge doesn't pass) |
 | Raised leg pose | hold | side | Straight legs at about 30° (hip 150° ± 15°), lying flat |
