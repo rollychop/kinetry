@@ -379,7 +379,7 @@ fun <T> KtTabs(
                         measurer.measure(w, base, softWrap = false, maxLines = 1).size.width
                     }
                     val room = constraints.maxWidth
-                    val factor = if (widest > room && widest > 0) (room.toFloat() / widest).coerceAtLeast(0.6f) else 1f
+                    val factor = if (widest > room * 0.92f && widest > 0) (room * 0.92f / widest).coerceAtLeast(0.6f) else 1f
                     val style = if (factor < 1f && base.fontSize.isSp) base.copy(
                         fontSize = base.fontSize * factor,
                         lineHeight = if (base.lineHeight.isSp) base.lineHeight * factor else base.lineHeight,
