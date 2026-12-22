@@ -161,7 +161,7 @@
     <string name="diet_length_unit">लंबाई और कमर</string>
     <string name="diet_unit_cm">सेमी</string>
     <string name="diet_unit_in">इंच</string>
-    <string name="diet_units_note">वज़न सेटिंग्स → इकाइयाँ (किलो या पाउंड) के हिसाब से दिखता है। ऊर्जा कैलोरी में है।</string>
+    <string name="diet_units_note">वज़न सेटिंग्स → इकाइयाँ (किलो या पाउंड) के हिसाब से दिखता है।</string>
     <string name="diet_settings_estimates">अनुमान</string>
     <string name="diet_cutoffs">BMI की सीमाएँ</string>
     <string name="diet_cutoffs_asian">एशियाई</string>

@@ -161,7 +161,7 @@
     <string name="diet_length_unit">Height and waist</string>
     <string name="diet_unit_cm">cm</string>
     <string name="diet_unit_in">in</string>
-    <string name="diet_units_note">Weight follows Settings → Units (kg or lb). Energy is in kcal.</string>
+    <string name="diet_units_note">Weight follows Settings → Units (kg or lb).</string>
     <string name="diet_settings_estimates">Estimates</string>
     <string name="diet_cutoffs">BMI cut-offs</string>
     <string name="diet_cutoffs_asian">Asian</string>

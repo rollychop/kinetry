@@ -18,6 +18,13 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 - [ ] **Size gate:** the bundletool base-download gate (≤ 1.5 MB over release-6) is not built yet; D1 checks APK/AAB sizes by hand from CI output.
 - [ ] **Food data review:** `tools/diet-data/matches.toml` (9 manual picks), proxies for khoya (whole milk powder, reads high) and jaggery (brown sugar), atta mapped to soft whole-grain wheat flour; USDA/CoFID foods have no Hindi names yet.
 
+## Diet module, D2 (branch `wip/d2`, see [diet-plan.md](diet-plan.md) §2, §3, §11 D2)
+- [ ] **Hindi read-through** of the diet strings (`feature/diet/src/main/res/values-hi/strings.xml`) and the unit words (कटोरी, बड़ा चम्मच…).
+- [ ] **Slot renames** (Settings → Diet → Meals): Early tea and Late night can be shown; renaming slots is not built yet.
+- [ ] **Data card copy:** v1 has no remote manifest (pinned hashes), so the card says new food data comes with app updates instead of "checks GitHub once a day" (R7 copy). Restore that line if manifest signing comes back.
+- [ ] **Gentle flags** (§3.4) and "target edited below the floor twice" come with D3, with the weigh-in trend.
+- [ ] **Real phone:** setup, logging speed and the Food tab at 1.6× and in Hindi (labels fitted by measurement, §4.3).
+
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:
 - [x] **Squat (should fix):** (this branch: hip must return within 0.1 leg length at the end of a lifted-foot rep; both knees bent needs 3 frames in a row) stepping down from a box ~25 cm or higher could count as a rep; add an end-of-rep hip-return check. "Both knees bent" can be set by one noisy frame. See [squat-voice-review.md](reviews/squat-voice-review.md).
