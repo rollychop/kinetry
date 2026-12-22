@@ -59,10 +59,11 @@
     <string name="food_day_complete_q">क्या आज की डायरी पूरी है?</string>
     <string name="food_day_complete">पूरी</string>
     <string name="food_day_partial">अधूरी</string>
-    <string name="food_data_title">फ़ूड डेटा डाउनलोड करें · GitHub से %1$s MB</string>
+    <string name="food_data_title">फ़ूड डेटा डाउनलोड करें</string>
+    <string name="food_data_size">%1$s MB · GitHub से</string>
     <string name="food_data_title_nosize">फ़ूड डेटा अभी उपलब्ध नहीं है</string>
     <string name="food_data_body">कुछ भी अपलोड नहीं होता। नया फ़ूड डेटा ऐप अपडेट के साथ आता है; पीछे से कुछ भी चेक नहीं होता।</string>
-    <string name="food_data_wifi">वाई-फ़ाई मिलने पर डाउनलोड होगा (सेटिंग्स → खाना → डाउनलोड में बदलें)।</string>
+    <string name="food_data_wifi">वाई-फ़ाई मिलने पर डाउनलोड होगा। इसे सेटिंग्स → खाना और शरीर → डाउनलोड में बदल सकते हैं।</string>
     <string name="food_data_any">वाई-फ़ाई या मोबाइल डेटा से डाउनलोड होगा।</string>
     <string name="food_data_download">डाउनलोड करें</string>
     <string name="food_data_mobile_once">इस बार मोबाइल डेटा इस्तेमाल करें</string>
@@ -226,7 +227,8 @@
     <string name="diet_sex_f">महिला</string>
     <string name="diet_sex_x">नहीं बताना चाहते</string>
     <string name="diet_height">लंबाई</string>
-    <string name="diet_height_readout">%1$d सेमी · %2$d फ़ुट %3$d इंच</string>
+    <string name="diet_height_readout">%1$d सेमी</string>
+    <string name="diet_height_ftin">%1$d फ़ुट %2$d इंच</string>
     <string name="diet_weight">वज़न</string>
     <string name="diet_weight_kg">वज़न (किलो)</string>
     <string name="diet_weight_lb">वज़न (पाउंड)</string>

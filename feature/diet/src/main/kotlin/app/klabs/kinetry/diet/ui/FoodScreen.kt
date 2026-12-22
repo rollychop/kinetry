@@ -395,18 +395,25 @@ private fun DayStatusCard(ui: DietUi, actions: FoodActions) {
 
 /** Until the base pack is installed (§2.2 item 5): size from the bundled manifest, Wi-Fi only, Download. */
 @Composable
-fun DataCard(pack: PackUi, wifiOnly: Boolean, actions: FoodActions) {
+fun DataCard(pack: PackUi, wifiOnly: Boolean, actions: FoodActions, wifiNote: Boolean = true) {
     val c = Kt.colors
     val mb = pack.downloadBytes?.let { DietFormat.mb(it) }
     KtCard {
         Text(
-            if (mb != null) stringResource(R.string.food_data_title, mb) else stringResource(R.string.food_data_title_nosize),
+            stringResource(if (mb != null) R.string.food_data_title else R.string.food_data_title_nosize),
             style = Kt.type.title, color = c.ink,
         )
+        if (mb != null) {
+            Spacer(Modifier.height(4.dp))
+            AnnotationText(stringResource(R.string.food_data_size, mb))
+        }
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.food_data_body), style = Kt.type.bodyS, color = c.inkMuted)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(if (wifiOnly) R.string.food_data_wifi else R.string.food_data_any), style = Kt.type.bodyS, color = c.inkMuted)
+        // On Downloads the Wi-Fi only switch sits right under this card, so the note would repeat it.
+        if (wifiNote) {
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(if (wifiOnly) R.string.food_data_wifi else R.string.food_data_any), style = Kt.type.bodyS, color = c.inkMuted)
+        }
         Spacer(Modifier.height(12.dp))
         when (pack.progress.state) {
             PackProgress.State.RUNNING, PackProgress.State.WAITING -> {

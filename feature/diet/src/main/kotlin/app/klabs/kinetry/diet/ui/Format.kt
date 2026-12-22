@@ -112,7 +112,10 @@ fun perPortionLine(choice: FoodChoice, showKcal: Boolean): String {
     val r = choice.result(s)
     val unit = choice.unitDefault
     val per = if (unit == null || unit.unit == "g") stringResource(R.string.food_per_100g)
-    else stringResource(R.string.food_per_unit, unitName(unit.unit).let { if (unit.unit == "serving") unit.labelEn else it })
+    else stringResource(R.string.food_per_unit, unitName(unit.unit).let { name ->
+        // A data serving label like "1 cup (240 ml)" says more; a bare "1 serving" reads better as "per serving", in either language.
+        if (unit.unit == "serving" && unit.labelEn.isNotBlank() && !unit.labelEn.trim().equals("1 serving", ignoreCase = true)) unit.labelEn else name
+    })
     val parts = mutableListOf(per)
     if (showKcal) parts += stringResource(R.string.food_kcal_approx, DietFormat.int(r.totals.kcal))
     parts += stringResource(R.string.food_protein_short, DietFormat.int(r.totals.protein))

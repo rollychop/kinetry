@@ -59,10 +59,11 @@
     <string name="food_day_complete_q">Is today’s log complete?</string>
     <string name="food_day_complete">Complete</string>
     <string name="food_day_partial">Partial</string>
-    <string name="food_data_title">Download food data · %1$s MB from GitHub</string>
+    <string name="food_data_title">Download food data</string>
+    <string name="food_data_size">%1$s MB · from GitHub</string>
     <string name="food_data_title_nosize">Food data isn’t published yet</string>
     <string name="food_data_body">Nothing is uploaded. New food data comes with app updates; nothing is checked in the background.</string>
-    <string name="food_data_wifi">Waits for Wi-Fi (change in Settings → Diet → Downloads).</string>
+    <string name="food_data_wifi">Waits for Wi-Fi. You can change this in Settings → Food and body → Downloads.</string>
     <string name="food_data_any">Uses Wi-Fi or mobile data.</string>
     <string name="food_data_download">Download</string>
     <string name="food_data_mobile_once">Use mobile data this time</string>
@@ -226,7 +227,8 @@
     <string name="diet_sex_f">Female</string>
     <string name="diet_sex_x">Prefer not to say</string>
     <string name="diet_height">Height</string>
-    <string name="diet_height_readout">%1$d cm · %2$d ft %3$d in</string>
+    <string name="diet_height_readout">%1$d cm</string>
+    <string name="diet_height_ftin">%1$d ft %2$d in</string>
     <string name="diet_weight">Weight</string>
     <string name="diet_weight_kg">Weight (kg)</string>
     <string name="diet_weight_lb">Weight (lb)</string>

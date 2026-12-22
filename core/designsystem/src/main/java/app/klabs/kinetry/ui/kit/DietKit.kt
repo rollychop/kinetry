@@ -119,10 +119,21 @@ fun EnergyArc(
             drawLine(c.inkMuted, at(DIET_TARGET_AT, r - stroke * 1.6f), at(DIET_TARGET_AT, r + stroke * 1.6f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Butt)
         }
         Column(
-            Modifier.padding(top = if (compact) 8.dp else 12.dp, start = 24.dp, end = 24.dp),
+            Modifier.padding(top = if (compact) 8.dp else 12.dp, start = if (compact) 12.dp else 24.dp, end = if (compact) 12.dp else 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(value, style = if (compact) Kt.type.title else Kt.type.numeralM, color = c.ink, maxLines = 1, textAlign = TextAlign.Center)
+            val base = if (compact) Kt.type.title else Kt.type.numeralM
+            androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
+                // Big text in a small arc: shrink the number to fit rather than cut it ("≈1,0").
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val w = measurer.measure(value, base, softWrap = false, maxLines = 1).size.width
+                val room = constraints.maxWidth
+                val style = if (w > room && w > 0 && base.fontSize.isSp) {
+                    val f = room.toFloat() / w
+                    base.copy(fontSize = base.fontSize * f, lineHeight = if (base.lineHeight.isSp) base.lineHeight * f else base.lineHeight)
+                } else base
+                Text(value, style = style, color = c.ink, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+            }
             // The compact arc (Today card) has its words beside it; the caption would be cut inside a small arc.
             if (!compact) AnnotationText(caption, textAlign = TextAlign.Center, maxLines = 2)
         }

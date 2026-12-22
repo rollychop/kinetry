@@ -149,6 +149,15 @@ private fun goalLine(goal: Goal, rate: Double): String = when (goal) {
 /** A fact row: title and method on the left, the value in mono on the right. */
 @Composable
 private fun Fact(title: String, value: String, method: String?) {
+    // Big text: the value goes under the title, so neither column is squeezed into broken words.
+    if (largeText()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = Kt.type.titleS, color = Kt.colors.ink)
+            AnnotationText(value, color = Kt.colors.ink)
+            if (!method.isNullOrEmpty()) Text(method, style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = Kt.type.titleS, color = Kt.colors.ink)
@@ -422,7 +431,7 @@ fun PacksScreen(ui: DietUi, wifiOnly: Boolean, onWifi: (Boolean) -> Unit, action
                 if (pack.progress.state == PackProgress.State.IDLE || pack.progress.state == PackProgress.State.FAILED) {
                     EmptyState(Vignettes.restDay, stringResource(R.string.diet_packs_empty), frame = 1)
                 }
-                DataCard(pack, wifiOnly, actions)
+                DataCard(pack, wifiOnly, actions, wifiNote = false)
             } else {
                 KtCard {
                     Text(stringResource(R.string.diet_pack_base), style = Kt.type.title, color = c.ink)

@@ -342,10 +342,11 @@ fun BodyFields(d: SetupDraft, pounds: Boolean, hideWeight: Boolean, onChange: (S
     TickRuler(
         value = d.heightCm.coerceIn(120, 220), range = 120..220, step = 1, isMajor = { it % 10 == 0 },
         onValueChange = { onChange(d.copy(heightCm = it)) },
-        readout = stringResource(R.string.diet_height_readout, d.heightCm, inches / 12, inches % 12),
+        readout = stringResource(R.string.diet_height_readout, d.heightCm),
         description = stringResource(R.string.diet_height),
         tickLabel = { it.toString() },
     )
+    AnnotationText(stringResource(R.string.diet_height_ftin, inches / 12, inches % 12), Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     AnnotationText(stringResource(R.string.diet_weight))
     if (d.skipWeight) {
         Text(stringResource(R.string.diet_weight_skipped), style = Kt.type.bodyS, color = c.inkMuted)
@@ -361,7 +362,7 @@ fun BodyFields(d: SetupDraft, pounds: Boolean, hideWeight: Boolean, onChange: (S
         } else if (pounds) {
             val lb = (d.weightKg / 0.45359237).roundToInt().coerceIn(66, 440)
             TickRuler(
-                value = lb, range = 66..440, step = 1, isMajor = { it % 20 == 0 },
+                value = lb, range = 66..440, step = 1, isMajor = { it % 40 == 0 },
                 onValueChange = { onChange(d.copy(weightKg = it * 0.45359237)) },
                 readout = stringResource(R.string.diet_weight_lb_readout, lb),
                 description = stringResource(R.string.diet_weight),
@@ -370,7 +371,7 @@ fun BodyFields(d: SetupDraft, pounds: Boolean, hideWeight: Boolean, onChange: (S
         } else {
             val kg = d.weightKg.roundToInt().coerceIn(30, 200)
             TickRuler(
-                value = kg, range = 30..200, step = 1, isMajor = { it % 10 == 0 },
+                value = kg, range = 30..200, step = 1, isMajor = { it % 20 == 0 },
                 onValueChange = { onChange(d.copy(weightKg = it.toDouble())) },
                 readout = stringResource(R.string.diet_weight_kg_readout, kg),
                 description = stringResource(R.string.diet_weight),
@@ -507,9 +508,13 @@ fun DataOfferCard(downloadBytes: Long?, wifiOnly: Boolean, onWifi: (Boolean) -> 
     KtCard(padding = 0.dp) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
             Text(
-                if (downloadBytes != null) stringResource(R.string.food_data_title, DietFormat.mb(downloadBytes)) else stringResource(R.string.food_data_title_nosize),
+                stringResource(if (downloadBytes != null) R.string.food_data_title else R.string.food_data_title_nosize),
                 style = Kt.type.title, color = c.ink,
             )
+            if (downloadBytes != null) {
+                Spacer(Modifier.height(4.dp))
+                AnnotationText(stringResource(R.string.food_data_size, DietFormat.mb(downloadBytes)))
+            }
             Spacer(Modifier.height(6.dp))
             Text(stringResource(R.string.diet_offer_body), style = Kt.type.bodyS, color = c.inkMuted)
         }
