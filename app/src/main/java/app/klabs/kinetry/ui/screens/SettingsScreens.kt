@@ -206,6 +206,8 @@ fun SettingsScreen(
                         checked = settings.cameraPerf, onCheckedChange = { v -> onChange { it.copy(cameraPerf = v) } },
                     )
                     RowDivider()
+                    ProcessingRow(settings, onChange)
+                    RowDivider()
                     TtsVoiceRow()
                 }
             }
@@ -516,24 +518,61 @@ fun MoreAppsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
     }
 }
 
-/** Opens the phone's text-to-speech settings, where a more natural offline voice can be downloaded. */
+/**
+ * Settings → Camera coach → Processing: Automatic (times the graphics chip once on this phone and keeps
+ * the faster), the phone's CPU, or the graphics chip (GPU, back to the CPU if it can't run). Picking one
+ * forgets Automatic's result, so going back to Automatic times the phone again.
+ */
+@Composable
+private fun ProcessingRow(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit) {
+    val auto = stringResource(R.string.settings_processing_auto)
+    val cpu = stringResource(R.string.settings_processing_cpu)
+    val gpu = stringResource(R.string.settings_processing_gpu)
+    val chosen = if (settings.cameraProcessing == app.klabs.kinetry.camera.ProcessingChoice.AUTO) {
+        app.klabs.kinetry.camera.ProcessorMemory.decode(settings.cameraAutoProcessor, remember { app.klabs.kinetry.camera.ProcessorMemory.deviceKey() })
+    } else {
+        null
+    }
+    val base = stringResource(R.string.settings_processing_sub)
+    val subtitle = chosen?.let {
+        base + " " + stringResource(R.string.settings_processing_now, if (it == app.klabs.kinetry.camera.Processor.GPU) gpu else cpu)
+    } ?: base
+    ChoiceRow(
+        stringResource(R.string.settings_processing), subtitle,
+        listOf(
+            app.klabs.kinetry.camera.ProcessingChoice.AUTO to auto,
+            app.klabs.kinetry.camera.ProcessingChoice.CPU to cpu,
+            app.klabs.kinetry.camera.ProcessingChoice.GPU to gpu,
+        ),
+        settings.cameraProcessing,
+    ) { v -> onChange { it.copy(cameraProcessing = v, cameraAutoProcessor = null) } }
+}
+
+/**
+ * Opens the phone's text-to-speech settings, where a more natural offline voice can be downloaded. On a
+ * phone with no such screen the row says where voices come from instead of doing nothing.
+ */
 @Composable
 private fun TtsVoiceRow() {
     val context = androidx.compose.ui.platform.LocalContext.current
+    var missing by rememberSaveable { mutableStateOf(false) }
     KtRow(
         stringResource(R.string.settings_tts_voice),
-        subtitle = stringResource(R.string.settings_tts_voice_sub),
-        chevron = true,
-        onClick = {
-            runCatching {
-                context.startActivity(
-                    android.content.Intent("com.android.settings.TTS_SETTINGS")
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }
-        },
+        subtitle = stringResource(if (missing) R.string.settings_tts_voice_none else R.string.settings_tts_voice_sub),
+        chevron = !missing,
+        onClick = { if (!openTtsSettings(context)) missing = true },
     )
 }
+
+/** Opens the text-to-speech settings screen; false when the phone has none (or it won't open). */
+fun openTtsSettings(context: android.content.Context): Boolean = runCatching {
+    context.startActivity(
+        android.content.Intent(TTS_SETTINGS_ACTION).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+}.isSuccess
+
+/** The system's text-to-speech settings screen (not in the public SDK constants). */
+const val TTS_SETTINGS_ACTION = "com.android.settings.TTS_SETTINGS"
 
 /**
  * Whether the rest countdown can show as a notification. The app can't turn it on itself: when it's off

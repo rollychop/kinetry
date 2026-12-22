@@ -54,6 +54,8 @@ class PoseAnalyzerTest {
     private class Frame(
         val w: Int, val h: Int, val rotation: Int, val rowPad: Int = 0,
         val color: (Int, Int) -> Int, val toBitmap: (() -> Bitmap)? = null,
+        /** Reported pixel stride: anything but 4 is a layout only CameraX's own conversion handles. */
+        val pixelStride: Int = 4,
     ) {
         var closed = 0
 
@@ -69,7 +71,7 @@ class PoseAnalyzerTest {
             val plane = Proxy.newProxyInstance(ImageProxy::class.java.classLoader, arrayOf(ImageProxy.PlaneProxy::class.java)) { self, m, args ->
                 when (m.name) {
                     "getRowStride" -> stride
-                    "getPixelStride" -> 4
+                    "getPixelStride" -> pixelStride
                     "getBuffer" -> buf
                     else -> basics(self, m, args)
                 }
@@ -197,12 +199,31 @@ class PoseAnalyzerTest {
         }
     }
 
-    @Test fun paddedRowsFallBackToCameraXsOwnConversion() {
+    @Test fun paddedRowsArePackedWithoutCameraXsAllocatingConversion() {
+        // X5: rows padded past width × 4 are copied row by row into the reused bitmap; toBitmap() is never called.
+        val p = pipeline()
+        val d = Recorder(p)
+        p.attach(d)
+        val a = PoseAnalyzer(p)
+        for (k in 0 until 2) {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(33))
+            val f = Frame(8, 6, 0, rowPad = 16, color = ::unique)
+            a.analyze(f.proxy())
+            assertEquals(1, f.closed)
+        }
+        assertEquals(2, d.timestamps.size)
+        val got = d.copy!!
+        for (y in 0 until 6) for (x in 0 until 8) {
+            assertTrue("($x,$y): want ${Integer.toHexString(unique(x, y))} got ${Integer.toHexString(got.getPixel(x, y))}", near(unique(x, y), got.getPixel(x, y)))
+        }
+    }
+
+    @Test fun anOddPixelStrideFallsBackToCameraXsOwnConversion() {
         val p = pipeline()
         val d = Recorder(p)
         p.attach(d)
         var used = 0
-        val f = Frame(8, 6, 0, rowPad = 16, color = ::grey, toBitmap = {
+        val f = Frame(8, 6, 0, rowPad = 16, color = ::grey, pixelStride = 8, toBitmap = {
             used++
             Bitmap.createBitmap(8, 6, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
         })
@@ -215,14 +236,14 @@ class PoseAnalyzerTest {
     @Test fun aFrameThatCannotBeConvertedIsStillClosed() {
         val p = pipeline()
         p.attach(Recorder(p))
-        val f = Frame(8, 6, 0, rowPad = 16, color = ::grey, toBitmap = { throw UnsupportedOperationException("format") })
+        val f = Frame(8, 6, 0, rowPad = 16, color = ::grey, pixelStride = 8, toBitmap = { throw UnsupportedOperationException("format") })
         runCatching { PoseAnalyzer(p).analyze(f.proxy()) }
         assertEquals(1, f.closed)
     }
     @Test fun aFrameThatCannotBeConvertedDoesNotThrow() {
         val p = pipeline()
         p.attach(Recorder(p))
-        val f = Frame(8, 6, 0, rowPad = 16, color = ::grey, toBitmap = { throw UnsupportedOperationException("format") })
+        val f = Frame(8, 6, 0, rowPad = 16, color = ::grey, pixelStride = 8, toBitmap = { throw UnsupportedOperationException("format") })
         val r = runCatching { PoseAnalyzer(p).analyze(f.proxy()) }
         assertTrue("analyze threw ${r.exceptionOrNull()}", r.isSuccess)
     }

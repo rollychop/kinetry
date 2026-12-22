@@ -195,6 +195,9 @@ private val FLOOR_COACHES = setOf("push_up", "plank", "glute_bridge", "downward_
 /** Width of the landscape side rail (count, cue card, controls), clear of the person in mid-picture. */
 private val RAIL = 240.dp
 
+/** Height of the setup chrome along the top (the privacy chip and the framing meter), with its margin. */
+private val SETUP_TOP_CHROME = 76.dp
+
 /**
  * The camera coach (B8): full-bleed [preview] under always-dark chrome. Setup shows a ghost figure
  * scaled to where the user should stand, the placement line, the privacy chip and the framing meter,
@@ -224,6 +227,10 @@ fun CoachScreen(
     var bottomPx by remember { mutableIntStateOf(0) }
     val bottomChrome = with(density) { bottomPx.toDp() } + safeBottom + 12.dp
     val stem = state?.keyLabel?.let { angleStemFor(it) }
+    val stems = angleStems()
+    val safeTop = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
+    // Landscape: the rail sits on the side away from the person (in the picture as shown, mirrored or not).
+    val railAtStart = landscape && (feed.subjectRight != ui.mirror)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val h = maxHeight
         preview()
@@ -237,11 +244,22 @@ fun CoachScreen(
             Ghost(ui.exercise, ghost)
         }
         if (ui.showSkeleton) {
-            val insets = if (landscape) ChromeInsets(end = RAIL + 24.dp) else ChromeInsets(top = if (live) 150.dp else 0.dp, bottom = bottomChrome)
-            SkeletonOverlay(frames, ui.mirror, Modifier.fillMaxSize(), stem, insets)
+            val rail = RAIL + 24.dp
+            val insets = when {
+                !landscape -> ChromeInsets(top = if (live) 150.dp else 0.dp, bottom = bottomChrome)
+                railAtStart -> ChromeInsets(start = rail)
+                else -> ChromeInsets(end = rail)
+            }
+            // Setup: the chip, the meter and the setup card sit on see-through scrims; keep the bones out of them.
+            val clip = if (live) null else when {
+                !landscape -> ChromeInsets(top = safeTop + SETUP_TOP_CHROME, bottom = bottomChrome)
+                railAtStart -> ChromeInsets(top = safeTop + SETUP_TOP_CHROME, start = rail)
+                else -> ChromeInsets(top = safeTop + SETUP_TOP_CHROME, end = rail)
+            }
+            SkeletonOverlay(frames, ui.mirror, Modifier.fillMaxSize(), stem, insets, stems, clip)
         }
         if (landscape) {
-            LandscapeChrome(ui, cueText, actions, live, paused, frames)
+            LandscapeChrome(ui, cueText, actions, live, paused, frames, railAtStart)
         } else {
             PortraitChrome(ui, cueText, actions, live, paused, frames) { bottomPx = it }
         }
@@ -291,22 +309,34 @@ private fun PortraitChrome(
 
 /**
  * Landscape: the picture keeps its whole height and the person's column; the count, the cue card and the
- * controls stack in a side rail on the trailing edge.
+ * controls stack in a side rail on the trailing edge, or on the leading edge ([railAtStart]) when the
+ * person stands right of centre, so the rail never covers them.
  */
 @Composable
-private fun LandscapeChrome(ui: CoachUi, cueText: CueText, actions: CoachActions, live: Boolean, paused: Boolean, frames: () -> CoachFeed?) {
+private fun LandscapeChrome(
+    ui: CoachUi, cueText: CueText, actions: CoachActions, live: Boolean, paused: Boolean, frames: () -> CoachFeed?, railAtStart: Boolean = false,
+) {
     val feed = ui.feed
-    val state = feed.state
     Row(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (railAtStart) LandscapeRail(ui, cueText, actions, live, paused)
         Box(Modifier.weight(1f).fillMaxHeight()) {
             if (!live) PrivacyChip(Modifier.align(Alignment.TopStart).padding(top = 6.dp, end = 104.dp))
             FramingMeterView(feed, Modifier.align(Alignment.TopEnd))
-            if (ui.showPerf) PerfTag(frames, Modifier.align(Alignment.BottomStart))
+            if (ui.showPerf) PerfTag(frames, Modifier.align(if (railAtStart) Alignment.BottomEnd else Alignment.BottomStart))
             feed.countdown?.let { Countdown(it, Modifier.align(Alignment.Center)) }
         }
+        if (!railAtStart) LandscapeRail(ui, cueText, actions, live, paused)
+    }
+}
+
+/** The landscape rail: the count on top, then the cue (or setup) card and the controls at the bottom. */
+@Composable
+private fun LandscapeRail(ui: CoachUi, cueText: CueText, actions: CoachActions, live: Boolean, paused: Boolean) {
+    val state = ui.feed.state
+    run {
         Column(Modifier.width(RAIL).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (live && state != null) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -322,6 +352,16 @@ private fun LandscapeChrome(ui: CoachUi, cueText: CueText, actions: CoachActions
             }
         }
     }
+}
+
+/** Every angle's name by label (`HIP` → `HIP`, `हिप`…), for a pill about a cue's own joint. */
+@Composable
+private fun angleStems(): Map<String, String> {
+    val knee = stringResource(R.string.angle_knee).uppercase()
+    val hip = stringResource(R.string.angle_hip).uppercase()
+    val elbow = stringResource(R.string.angle_elbow).uppercase()
+    val shoulder = stringResource(R.string.angle_shoulder).uppercase()
+    return remember(knee, hip, elbow, shoulder) { mapOf("KNEE" to knee, "HIP" to hip, "ELBOW" to elbow, "SHOULDER" to shoulder) }
 }
 
 @Composable
@@ -902,7 +942,7 @@ private fun RoundControl(icon: ImageVector, label: String, state: String?, onCli
 @Composable
 private fun PerfTag(frames: () -> CoachFeed?, modifier: Modifier = Modifier) {
     val feed = frames() ?: return
-    val text = stringResource(R.string.coach_perf, feed.fps.roundToInt(), feed.inferenceMs.roundToInt(), "CPU")
+    val text = stringResource(R.string.coach_perf, feed.fps.roundToInt(), feed.inferenceMs.roundToInt(), feed.processor)
     Box(modifier.clip(RoundedCornerShape(8.dp)).background(CameraChrome.scrim).padding(horizontal = 8.dp, vertical = 4.dp)) {
         AnnotationText(text, color = CameraChrome.white, maxLines = 2)
     }

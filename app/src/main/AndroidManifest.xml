@@ -34,6 +34,11 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.Kinetry"
         tools:targetApi="31">
+        <!-- The camera coach's GPU processing: lets MediaPipe's GPU delegate use the phone's OpenCL driver
+             where there is one (Android 12+ hides vendor libraries otherwise); without it, it uses OpenGL. -->
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL-car.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL-pixel.so" android:required="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

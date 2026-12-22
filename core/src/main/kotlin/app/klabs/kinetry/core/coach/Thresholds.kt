@@ -61,10 +61,17 @@ data class CoachThresholds(
          * least this fraction of the standing leg length, or both knees bend past [start].
          */
         val hipDropMin: Double = 0.2,
+        /**
+         * A rep window with a lifted foot must end with the hip back within this fraction of the
+         * standing leg length of where it started (stepping down from a box ends lower).
+         */
+        val hipReturnMax: Double = 0.1,
+        /** "Both knees bent" squat evidence needs this many frames in a row. */
+        val bothKneesBentFrames: Int = 3,
     )
 
     data class PushUp(
-        val rest: Double = 155.0,
+        val rest: Double = 160.0,
         val start: Double = 135.0,
         val peak: Double = 95.0,
         /** Signed body line below this = hips sagging. */
@@ -95,6 +102,15 @@ data class CoachThresholds(
         val minSplit: Double = 0.5,
         /** Ankle split (leg lengths) above which the front leg is told by ankle order. */
         val splitForSide: Double = 0.15,
+        /**
+         * A lunge drops the hip at least this fraction of the standing leg length below its standing
+         * height; walking and marching keep it level.
+         */
+        val hipDropMin: Double = 0.15,
+        /** Near knee at least this far (leg lengths) ahead of its hip at depth: the near leg is in front. */
+        val thighForwardFront: Double = 0.2,
+        /** Near knee at most this far ahead of its hip (behind it when negative): the near leg is the back leg. */
+        val thighForwardBack: Double = 0.05,
     )
 
     data class Plank(

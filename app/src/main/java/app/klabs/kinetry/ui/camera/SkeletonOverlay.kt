@@ -11,7 +11,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.remember
@@ -70,7 +72,7 @@ private const val SOLID = 0.5f
 private const val FAINT = 0.25f
 
 /** Room the camera chrome takes at each edge (the count, the cue card, a landscape side rail): labels keep out of it. */
-data class ChromeInsets(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val end: Dp = 0.dp)
+data class ChromeInsets(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val end: Dp = 0.dp, val start: Dp = 0.dp)
 
 /**
  * The live skeleton over the preview (B8): white 4dp strokes with a 2dp black halo and 6dp joint dots,
@@ -79,7 +81,10 @@ data class ChromeInsets(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val end: Dp =
  * TalkBack: the count and the cue say the same in words.
  *
  * [frame] is read while drawing, never while composing, so a new camera frame only redraws this layer.
- * [stem] is the key angle's name (`KNEE`); the pill keeps clear of [insets].
+ * [stem] is the key angle's name (`KNEE`); [stems] names the other angles by label (`HIP` → `HIP`), for a
+ * cue about another joint ("Chest up" during squats), whose angle the pill then shows instead. The pill
+ * keeps clear of [insets]. [clip], when given, keeps the whole skeleton out of those edges (the setup
+ * chrome's translucent scrims), so no bone shows through them.
  */
 @Composable
 fun SkeletonOverlay(
@@ -88,12 +93,21 @@ fun SkeletonOverlay(
     modifier: Modifier = Modifier,
     stem: String? = null,
     insets: ChromeInsets = ChromeInsets(),
+    stems: Map<String, String> = emptyMap(),
+    clip: ChromeInsets? = null,
 ) {
     val measurer = rememberTextMeasurer()
     val accent = Kt.colors.accent
     val labelStyle = Kt.type.annotation.copy(color = CameraChrome.white)
     val draw = remember { OverlayCache() }
-    Canvas(modifier.clearAndSetSemantics { }) {
+    val clipped = if (clip == null) modifier else modifier.drawWithContent {
+        val left = clip.start.toPx()
+        val top = clip.top.toPx()
+        val right = (size.width - clip.end.toPx()).coerceAtLeast(left)
+        val bottom = (size.height - clip.bottom.toPx()).coerceAtLeast(top)
+        clipRect(left, top, right, bottom) { this@drawWithContent.drawContent() }
+    }
+    Canvas(clipped.clearAndSetSemantics { }) {
         val feed = frame() ?: return@Canvas
         val f = feed.pose ?: return@Canvas
         if (f.isEmpty) return@Canvas
@@ -151,7 +165,12 @@ fun SkeletonOverlay(
         val marks = feed.marks ?: return@Canvas
         if (!live || dashed) return@Canvas
         val key = marks.key
-        if (key != null) {
+        val cueAngle = marks.cueAngle?.takeIf { stems[it.label] != null }
+        if (cueAngle != null) {
+            // The cue is about another joint: its angle, so the number matches the words.
+            val label = angleLabel(stems.getValue(cueAngle.label), cueAngle.degrees)
+            drawKeyAngle(pts, cueAngle.triple, label, measurer, labelStyle, map, draw, f.timestampMs, insets)
+        } else if (key != null) {
             val label = stem?.let { angleLabel(it, marks.keyAngle) }
             drawKeyAngle(pts, key, label, measurer, labelStyle, map, draw, f.timestampMs, insets)
         }
@@ -233,13 +252,28 @@ private fun DrawScope.drawKeyAngle(
         cache.flipWantedSince = Long.MIN_VALUE
     }
     if (out.x * cache.pillSide < 0f) out = Offset(-out.x, out.y)
-    val gap = r + 10.dp.toPx() + abs(out.x) * w / 2 + abs(out.y) * h / 2
-    var c = v + out * gap
     val m = 8.dp.toPx()
-    val maxX = (map.viewWidth - insets.end.toPx() - w / 2 - m).coerceAtLeast(w / 2 + m)
+    val minX = insets.start.toPx() + w / 2 + m
+    val maxX = (map.viewWidth - insets.end.toPx() - w / 2 - m).coerceAtLeast(minX)
     val minY = insets.top.toPx() + h / 2 + m
     val maxY = (map.viewHeight - insets.bottom.toPx() - h / 2 - m).coerceAtLeast(minY)
-    c = Offset(c.x.coerceIn(w / 2 + m, maxX), c.y.coerceIn(minY, maxY))
+    fun place(dir: Offset): Offset {
+        val gap = r + 10.dp.toPx() + abs(dir.x) * w / 2 + abs(dir.y) * h / 2
+        val p = v + dir * gap
+        return Offset(p.x.coerceIn(minX, maxX), p.y.coerceIn(minY, maxY))
+    }
+    // Clear of the arc and of a flag ring on the same joint, after being pushed in from the screen edge.
+    val clear = r + 4.dp.toPx()
+    fun clearOfJoint(p: Offset): Boolean {
+        val dx = maxOf(abs(v.x - p.x) - w / 2, 0f)
+        val dy = maxOf(abs(v.y - p.y) - h / 2, 0f)
+        return hypot(dx, dy) >= clear
+    }
+    var c = place(out)
+    if (!clearOfJoint(c)) {
+        // Pushed back onto the joint by an edge: the other side, then above, then below.
+        c = listOf(Offset(-out.x, out.y), Offset(0f, -1f), Offset(0f, 1f)).map(::place).firstOrNull(::clearOfJoint) ?: c
+    }
     val tl = Offset(c.x - w / 2, c.y - h / 2)
     drawRoundRect(CameraChrome.scrim, tl, Size(w, h), CornerRadius(h / 2, h / 2))
     drawText(text, topLeft = Offset(tl.x + padH, tl.y + padV))

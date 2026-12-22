@@ -59,4 +59,12 @@
     <string name="coach_voice_rep_cheer_3">%1$d, लगे रहो</string>
     <string name="settings_tts_voice">आवाज़</string>
     <string name="settings_tts_voice_sub">फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग्स में अच्छी क्वालिटी वाली आवाज़ डाउनलोड करें</string>
+    <string name="settings_tts_voice_none">इस फ़ोन में स्पीच सेटिंग्स की स्क्रीन नहीं है। आवाज़ें फ़ोन के अपने स्पीच ऐप से आती हैं।</string>
+    <string name="settings_processing">प्रोसेसिंग</string>
+    <string name="settings_processing_sub">अपने-आप वाला विकल्प इस फ़ोन पर एक बार ग्राफ़िक्स चिप (GPU) आज़माता है और तभी रखता है जब वह तेज़ हो। CPU हर फ़ोन पर चलता है।</string>
+    <string name="settings_processing_auto">अपने-आप</string>
+    <string name="settings_processing_cpu">CPU</string>
+    <string name="settings_processing_gpu">GPU</string>
+    <string name="settings_processing_now">इस फ़ोन पर: %1$s।</string>
+    <string name="camera_set_not_logged">कैमरा सेट दर्ज नहीं हुआ: वर्कआउट अगली एक्सरसाइज़ पर जा चुका था।</string>
 </resources>

@@ -83,7 +83,9 @@ private fun facing(frame: PoseFrame, near: Side): Int {
  * Bodyweight squat, side view. Counts on the near knee angle (rest ≥ 160°, start < 140°, depth ≤ 100°).
  * Ready when both feet are planted (ankle heights within 10% of leg length), checked only before
  * the set. A rep window with a lifted foot counts only if it reaches depth and the hip drops
- * (≥ 20% of leg length) or both knees bend, so walking strides and high-knee marching never count. Live: chest lean > 45° ("Chest up"), heel rising > 3% of the standing leg
+ * (≥ 20% of leg length) or both knees bend (3 frames in a row), and the hip comes back within 10% of
+ * leg length of its standing height, so walking strides, high-knee marching and stepping down
+ * from a box never count. Live: chest lean > 45° ("Chest up"), heel rising > 3% of the standing leg
  * length above its standing baseline ("Keep heels down").
  * Per rep: shallow → "Go a bit lower", not standing up → "Stand all the way up", too fast → "Slow it down".
  */
@@ -107,11 +109,29 @@ class SquatCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
     private val legAtHipBaseline = doubleArrayOf(Double.NaN, Double.NaN)
     private var maxHipDrop = 0.0
     private var bothKneesBent = false
+    private var bentStreak = 0
+    /** Near hip drop on the current frame while in a rep (NaN outside one or when unknown). */
+    private var currentHipDrop = Double.NaN
 
     override fun feature(angles: JointAngles, frame: PoseFrame): Double? {
         val knee = nearFirst(angles) { it.knee } ?: return null
-        if (counter.phase != RepPhase.MOVING && counter.phase != RepPhase.BOTTOM && knee >= s.rest) recordStanding(angles, frame)
+        val inRep = counter.phase == RepPhase.MOVING || counter.phase == RepPhase.BOTTOM
+        // Only on the way back up (knee straight again), for the end-of-rep hip-return check.
+        currentHipDrop = if (inRep && knee >= s.rest) hipDrop(angles, frame) else Double.NaN
+        if (!inRep && knee >= s.rest) recordStanding(angles, frame)
         return knee
+    }
+
+    /** Near hip drop below its standing height, in standing leg lengths (+ = lower), or NaN. */
+    private fun hipDrop(angles: JointAngles, frame: PoseFrame): Double {
+        val near = angles.side ?: Side.LEFT
+        for (side in arrayOf(near, near.other)) {
+            val k = side.ordinal
+            if (hipBaseline[k].isNaN()) continue
+            val hip = frame.position(PoseLandmark.of(side).hip) ?: continue
+            return (hip.y - hipBaseline[k]) / legAtHipBaseline[k]
+        }
+        return Double.NaN
     }
 
     /** Updates the standing hip height of the near side (knee straight, outside a rep). */
@@ -131,15 +151,11 @@ class SquatCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
         if (!ready(angles, frame)) unplantedInWindow = true
         val l = angles.left.knee
         val r = angles.right.knee
-        if (l != null && r != null && l < s.start && r < s.start) bothKneesBent = true
-        for (side in arrayOf(angles.side ?: Side.LEFT, (angles.side ?: Side.LEFT).other)) {
-            val k = side.ordinal
-            if (hipBaseline[k].isNaN()) continue
-            val hip = frame.position(PoseLandmark.of(side).hip) ?: continue
-            val drop = (hip.y - hipBaseline[k]) / legAtHipBaseline[k]
-            if (drop > maxHipDrop) maxHipDrop = drop
-            break
-        }
+        // A single noisy far-knee frame must not pass for squat evidence: need a run of frames.
+        bentStreak = if (l != null && r != null && l < s.start && r < s.start) bentStreak + 1 else 0
+        if (bentStreak >= s.bothKneesBentFrames) bothKneesBent = true
+        val drop = hipDrop(angles, frame)
+        if (!drop.isNaN() && drop > maxHipDrop) maxHipDrop = drop
     }
 
     override fun startWindow() {
@@ -147,14 +163,18 @@ class SquatCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
         windowMin = Double.NaN
         maxHipDrop = 0.0
         bothKneesBent = false
+        bentStreak = 0
     }
 
     /**
      * Rejects windows with a lifted foot (walking stride, high-knee march, step-up) unless they
-     * reach squat depth and show squat evidence: the hip drops, or both knees bend.
+     * reach squat depth and show squat evidence: the hip drops, or both knees bend; and the hip
+     * comes back up to near its standing height when the rep ends.
      */
     override fun windowValid(): Boolean = !unplantedInWindow ||
-        (!windowMin.isNaN() && windowMin <= s.peak && (maxHipDrop >= s.hipDropMin || bothKneesBent))
+        (!windowMin.isNaN() && windowMin <= s.peak && (maxHipDrop >= s.hipDropMin || bothKneesBent) &&
+            // Stepping down from a box ends with the hip lower than it started: not a squat.
+            (currentHipDrop.isNaN() || currentHipDrop <= s.hipReturnMax))
 
     override fun ready(angles: JointAngles, frame: PoseFrame): Boolean {
         val la = frame.position(PoseLandmark.LEFT_ANKLE) ?: return true
@@ -251,16 +271,25 @@ class PushUpCoach(
 }
 
 /**
- * Forward or reverse lunge (and split squat), side view.
+ * Forward or reverse lunge and split squat, side view.
  *
- * The front leg is the one whose ankle is further along the facing direction (near foot heel → toe,
- * or nose vs hips). Joint *positions* are trusted down to visibility 0.25, because the far leg in a
- * side view is usually reported at 0.3–0.5 even though MediaPipe still places it well. The count
- * runs on the front knee (rest ≥ 160°, start < 140°, depth ≤ 100°); while the feet are together it
- * uses the more bent knee. Reps are tallied per front leg.
+ * The count runs on the more bent of the two knees (rest ≥ 160°, start < 140°, depth ≤ 105°),
+ * smoothed. Joint *positions* are trusted down to visibility 0.25, because the far leg in a side
+ * view is often reported at 0.15–0.5 even though MediaPipe still places it fairly well; each knee
+ * angle is held through dropouts up to the gap limit, so a flickering far leg doesn't make the
+ * counted angle jump between legs. With the far leg fully hidden the near knee counts alone.
  *
- * A rep whose ankles are less than half a leg length apart at the bottom isn't a lunge (a walking
- * stride, say) and is ignored silently.
+ * Reps are tallied per front (working) leg. The front leg of a rep is voted on over its deeper
+ * frames: by ankle order along the facing direction when both ankles are placed, else by the near
+ * thigh pointing forward (front leg) or down/back (back leg). With no vote the leg of the set's
+ * previous rep is used, since a split squat set keeps one leg in front.
+ *
+ * A rep window is not a lunge (and is dropped silently) when the ankles were placed but on average
+ * less than [CoachThresholds.Lunge.minSplit] leg lengths apart in the deep part of the rep, or, when the
+ * far ankle was never placed there, when the hip didn't drop at least
+ * [CoachThresholds.Lunge.hipDropMin] of the standing leg length below its standing height. So
+ * walking strides and high-knee marching never count.
+ * The start gate is checked only before the set ([RepCoach] `gateOnlyAtSetup`).
  * Live: torso lean > 25° → "Stay tall" (only once the feet are split). Per rep, at the bottom: back
  * knee > 130° → "Drop your back knee"; front shin > 35° from vertical → "Take a longer step". Each
  * of these needs that leg seen clearly (visibility ≥ 0.6); an occluded leg's cue is skipped.
@@ -269,19 +298,39 @@ class LungeCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
     "lunge", CameraView.SIDE,
     thresholds.lunge.let { timingConfig(thresholds, it.rest, it.start, it.peak, RepDirection.DECREASING, it.minRom) },
     thresholds,
+    gateOnlyAtSetup = true,
     sideSelector = SideSelector(thresholds.timing.sideSwitchMargin, thresholds.timing.sideSwitchHoldMs, SideSelector.LEG),
 ) {
     override val keyLabel = "KNEE"
     private val l = thresholds.lunge
+    private val holdMs = thresholds.timing.gapMs
 
-    // Facts about the current rep window, taken at its deepest frame.
+    // Last trusted knee angle per side (index = Side.ordinal), held through short dropouts.
+    private val heldKnee = doubleArrayOf(Double.NaN, Double.NaN)
+    private val heldKneeMs = longArrayOf(NONE, NONE)
+
+    // This frame, from feature(), for observe().
+    private var frameSplit = Double.NaN
+    private var frameThigh = Double.NaN
+    private var frameHipDrop = Double.NaN
+    private var currentSplit = 0.0
+
+    // Standing near-hip height and leg length per side, for the hip-drop check.
+    private val hipBaseline = doubleArrayOf(Double.NaN, Double.NaN)
+    private val legAtHipBaseline = doubleArrayOf(Double.NaN, Double.NaN)
+
+    // Facts about the current rep window.
     private var deepest = Double.NaN
-    private var bottomSplit = 0.0
-    private var splitKnown = false
-    private var frontSide: Side? = null
+    private var deepSplitSum = 0.0
+    private var deepSplitFrames = 0
+    private var maxHipDrop = Double.NaN
+    private val frontVotes = IntArray(2)
     private var backKnee: Double? = null
     private var shin: Double? = null
-    private var currentSplit = 0.0
+    private var bottomFront: Side? = null
+
+    /** The front leg of the set's last tallied rep (split squats keep one leg in front). */
+    private var lastFront: Side? = null
 
     private fun kneeAngle(frame: PoseFrame, side: Side): Double? {
         val i = PoseLandmark.of(side)
@@ -291,35 +340,99 @@ class LungeCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
         return Angles.at(h, k, a).takeUnless { it.isNaN() }
     }
 
+    /** [kneeAngle], or the last one seen within the gap limit. */
+    private fun heldKneeAngle(frame: PoseFrame, side: Side): Double? {
+        val k = side.ordinal
+        val t = frame.timestampMs
+        val v = kneeAngle(frame, side)
+        if (v != null) {
+            heldKnee[k] = v; heldKneeMs[k] = t
+            return v
+        }
+        val last = heldKneeMs[k]
+        return if (last != NONE && t >= last && t - last <= holdMs && !heldKnee[k].isNaN()) heldKnee[k] else null
+    }
+
     /** Ankle split along the facing direction in leg lengths (+ = left ankle in front), or NaN. */
-    private fun split(frame: PoseFrame, near: Side): Double {
+    private fun split(frame: PoseFrame, dir: Int, leg: Double): Double {
         val la = frame.position(PoseLandmark.LEFT_ANKLE) ?: return Double.NaN
         val ra = frame.position(PoseLandmark.RIGHT_ANKLE) ?: return Double.NaN
-        val dir = facing(frame, near)
-        val leg = legLengthEither(frame, near)
         if (dir == 0 || !(leg > 0)) return Double.NaN
         return (la.x - ra.x) * dir / leg
     }
 
+    /** How far [side]'s knee is ahead of its hip along the facing direction, in leg lengths, or NaN. */
+    private fun thighForward(frame: PoseFrame, side: Side, dir: Int, leg: Double): Double {
+        val i = PoseLandmark.of(side)
+        val h = frame.position(i.hip) ?: return Double.NaN
+        val k = frame.position(i.knee) ?: return Double.NaN
+        if (dir == 0 || !(leg > 0)) return Double.NaN
+        return (k.x - h.x) * dir / leg
+    }
+
     override fun feature(angles: JointAngles, frame: PoseFrame): Double? {
-        val phase = counter.phase
-        if (phase != RepPhase.MOVING && phase != RepPhase.BOTTOM) startWindow()
         val near = angles.side ?: Side.LEFT
-        val lk = kneeAngle(frame, Side.LEFT)
-        val rk = kneeAngle(frame, Side.RIGHT)
-        val sp = split(frame, near)
+        val dir = facing(frame, near)
+        val leg = legLengthEither(frame, near)
+        val sp = split(frame, dir, leg)
+        frameSplit = sp
         currentSplit = if (sp.isNaN()) 0.0 else abs(sp)
-        val front: Side? = if (!sp.isNaN() && abs(sp) >= l.splitForSide) (if (sp > 0) Side.LEFT else Side.RIGHT) else null
+        frameThigh = thighForward(frame, near, dir, leg)
+        val lk = heldKneeAngle(frame, Side.LEFT)
+        val rk = heldKneeAngle(frame, Side.RIGHT)
         val v = when {
-            front != null && (if (front == Side.LEFT) lk else rk) != null -> if (front == Side.LEFT) lk else rk
             lk != null && rk != null -> minOf(lk, rk)
             else -> lk ?: rk
         } ?: return null
-        if (deepest.isNaN() || v < deepest) {
-            deepest = v
-            if (!sp.isNaN()) { bottomSplit = abs(sp); splitKnown = true }
-            val f = front ?: if (lk != null && rk != null) (if (lk <= rk) Side.LEFT else Side.RIGHT) else null
-            frontSide = f
+        frameHipDrop = hipDrop(frame, near)
+        if (counter.phase != RepPhase.MOVING && counter.phase != RepPhase.BOTTOM && v >= l.rest) recordStanding(frame, near)
+        return v
+    }
+
+    private fun recordStanding(frame: PoseFrame, side: Side) {
+        val hip = frame.position(PoseLandmark.of(side).hip) ?: return
+        val leg = legLength(frame, side)
+        if (!(leg > 0)) return
+        val k = side.ordinal
+        hipBaseline[k] = if (hipBaseline[k].isNaN()) hip.y else hipBaseline[k] * 0.8 + hip.y * 0.2
+        legAtHipBaseline[k] = if (legAtHipBaseline[k].isNaN()) leg else legAtHipBaseline[k] * 0.8 + leg * 0.2
+    }
+
+    /** Near hip drop below its standing height, in standing leg lengths (+ = lower), or NaN. */
+    private fun hipDrop(frame: PoseFrame, near: Side): Double {
+        for (side in arrayOf(near, near.other)) {
+            val k = side.ordinal
+            if (hipBaseline[k].isNaN()) continue
+            val hip = frame.position(PoseLandmark.of(side).hip) ?: continue
+            return (hip.y - hipBaseline[k]) / legAtHipBaseline[k]
+        }
+        return Double.NaN
+    }
+
+    override fun observe(angles: JointAngles, frame: PoseFrame, feature: Double, phase: RepPhase) {
+        if (!frameHipDrop.isNaN()) maxHipDrop = if (maxHipDrop.isNaN()) frameHipDrop else maxOf(maxHipDrop, frameHipDrop)
+        // The deeper part of the rep: half way from the start threshold to depth, or below.
+        val deep = feature <= (l.start + l.peak) / 2
+        val near = angles.side ?: Side.LEFT
+        if (deep) {
+            if (!frameSplit.isNaN()) {
+                deepSplitSum += abs(frameSplit); deepSplitFrames++
+                if (abs(frameSplit) >= l.splitForSide) frontVotes[(if (frameSplit > 0) Side.LEFT else Side.RIGHT).ordinal] += 2
+            }
+            if (!frameThigh.isNaN()) {
+                if (frameThigh >= l.thighForwardFront) frontVotes[near.ordinal]++
+                else if (frameThigh <= l.thighForwardBack) frontVotes[near.other.ordinal]++
+            }
+        }
+        if (deepest.isNaN() || feature < deepest) {
+            deepest = feature
+            val f = when {
+                abs(frameSplit) >= l.splitForSide -> if (frameSplit > 0) Side.LEFT else Side.RIGHT
+                frameThigh >= l.thighForwardFront -> near
+                frameThigh <= l.thighForwardBack -> near.other
+                else -> null
+            }
+            bottomFront = f
             if (f != null) {
                 val fi = PoseLandmark.of(f)
                 val bi = PoseLandmark.of(f.other)
@@ -329,16 +442,29 @@ class LungeCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
                 backKnee = null; shin = null
             }
         }
-        return v
     }
 
-    override fun windowValid(): Boolean = !splitKnown || bottomSplit >= l.minSplit
+    override fun windowValid(): Boolean {
+        // Feet seen: they must split. Far ankle never placed: the hip must drop instead.
+        if (deepSplitFrames > 0) return deepSplitSum / deepSplitFrames >= l.minSplit
+        return maxHipDrop.isNaN() || maxHipDrop >= l.hipDropMin
+    }
 
     override fun startWindow() {
-        deepest = Double.NaN; bottomSplit = 0.0; splitKnown = false; frontSide = null; backKnee = null; shin = null
+        deepest = Double.NaN; deepSplitSum = 0.0; deepSplitFrames = 0; maxHipDrop = Double.NaN
+        frontVotes.fill(0); backKnee = null; shin = null; bottomFront = null
     }
 
-    override fun windowSide(): Side? = frontSide
+    override fun windowSide(): Side? {
+        val (lv, rv) = frontVotes[Side.LEFT.ordinal] to frontVotes[Side.RIGHT.ordinal]
+        val side = when {
+            lv > rv -> Side.LEFT
+            rv > lv -> Side.RIGHT
+            else -> bottomFront ?: lastFront
+        }
+        if (side != null) lastFront = side
+        return side
+    }
 
     override fun liveFaults(angles: JointAngles, frame: PoseFrame, phase: RepPhase): List<Cue> {
         if (phase != RepPhase.MOVING && phase != RepPhase.BOTTOM) return emptyList()
@@ -357,8 +483,15 @@ class LungeCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
         return out
     }
 
+    override fun reset() {
+        super.reset()
+        heldKnee.fill(Double.NaN); heldKneeMs.fill(NONE); hipBaseline.fill(Double.NaN); legAtHipBaseline.fill(Double.NaN)
+        lastFront = null
+    }
+
     private companion object {
         val STAY_TALL = listOf(CueKey.STAY_TALL.cue)
+        const val NONE = Long.MIN_VALUE
     }
 }
 

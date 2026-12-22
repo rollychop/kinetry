@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.klabs.kinetry.camera.ProcessingChoice
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.training.WeightUnit
 import app.klabs.kinetry.ui.theme.ReduceMotionChoice
@@ -42,6 +43,10 @@ data class AppSettings(
     val cameraPerf: Boolean = false,
     /** The camera coach uses the front camera (the phone faces the user); false: the back camera. */
     val cameraFront: Boolean = true,
+    /** Settings → Camera coach → Processing: Automatic, the phone's CPU or the graphics chip (GPU). */
+    val cameraProcessing: ProcessingChoice = ProcessingChoice.AUTO,
+    /** What Automatic chose on this phone (`phone|GPU`, see [app.klabs.kinetry.camera.ProcessorMemory]); null: not timed yet. */
+    val cameraAutoProcessor: String? = null,
     /** True once the camera permission has been explained and asked for (the explainer shows only before). */
     val cameraAsked: Boolean = false,
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
@@ -77,6 +82,8 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val keepOn = booleanPreferencesKey("camera_keep_on")
         val perf = booleanPreferencesKey("camera_perf")
         val front = booleanPreferencesKey("camera_front")
+        val processing = stringPreferencesKey("camera_processing")
+        val autoProcessor = stringPreferencesKey("camera_auto_processor")
         val camAsked = booleanPreferencesKey("camera_asked")
         val theme = stringPreferencesKey("theme")
         val motion = stringPreferencesKey("reduce_motion")
@@ -111,6 +118,9 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             p[K.keepOn] = s.cameraKeepOn
             p[K.perf] = s.cameraPerf
             p[K.front] = s.cameraFront
+            p[K.processing] = s.cameraProcessing.name
+            val auto = s.cameraAutoProcessor
+            if (auto == null) p.remove(K.autoProcessor) else p[K.autoProcessor] = auto
             p[K.camAsked] = s.cameraAsked
             p[K.theme] = s.theme.name
             p[K.motion] = s.reduceMotion.name
@@ -148,6 +158,8 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             cameraKeepOn = p[K.keepOn] ?: d.cameraKeepOn,
             cameraPerf = p[K.perf] ?: d.cameraPerf,
             cameraFront = p[K.front] ?: d.cameraFront,
+            cameraProcessing = enumOr(p[K.processing], d.cameraProcessing),
+            cameraAutoProcessor = p[K.autoProcessor],
             cameraAsked = p[K.camAsked] ?: d.cameraAsked,
             theme = enumOr(p[K.theme], d.theme),
             reduceMotion = enumOr(p[K.motion], d.reduceMotion),

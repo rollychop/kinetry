@@ -40,7 +40,7 @@ object CameraFixtures {
      */
     private fun run(
         exercise: Exercise, frames: List<PoseFrame>, live: Boolean = true, oneSided: Boolean = false,
-        raise: Float = RAISE, until: ((CoachFeed) -> Boolean)? = null,
+        raise: Float = RAISE, until: ((CoachFeed) -> Boolean)? = null, shiftX: Float = 0f,
     ): CoachPipeline<PoseFrame> {
         var now = 0L
         val p = CoachPipeline<PoseFrame>(
@@ -49,7 +49,7 @@ object CameraFixtures {
         p.attach(Echo(p))
         if (live) p.startNow()
         for (f0 in frames) {
-            val f = if (raise == 0f || f0.isEmpty) f0 else f0.copy(landmarks = f0.landmarks.map { it.copy(y = it.y - raise) })
+            val f = if ((raise == 0f && shiftX == 0f) || f0.isEmpty) f0 else f0.copy(landmarks = f0.landmarks.map { it.copy(x = it.x + shiftX, y = it.y - raise) })
             now = f.timestampMs
             p.offer(f.timestampMs) { f }
             if (until != null && until(p.feed.value)) break
@@ -130,6 +130,23 @@ object CameraFixtures {
         })
         return run(
             squatEx, frames, raise = 0.12f,
+            until = { f -> f.state?.cue?.key == app.klabs.kinetry.core.coach.CueKey.CHEST_UP.key && (f.state?.keyAngle ?: 180.0) < 120.0 },
+        ).feed.value
+    }
+
+    /** [squatLeanLandscape] with the person right of centre in the (mirrored) preview: the rail moves to the left. */
+    fun squatLeanLandscapeRight(): CoachFeed {
+        val gen = SyntheticPose(GlyphView.SIDE, jitterPx = 1.0, width = 960, height = 720, scalePx = 400.0)
+        val stand = 1000L
+        val frames = gen.run(0, stand + 5 * PERIOD, { t ->
+            val local = t - stand
+            if (local < 0) squat(0.0) else {
+                val d = 0.95 * cycle(local % PERIOD, PERIOD)
+                if (local < 2 * PERIOD) squat(d) else leaning(d)
+            }
+        })
+        return run(
+            squatEx, frames, raise = 0.12f, shiftX = -0.24f,
             until = { f -> f.state?.cue?.key == app.klabs.kinetry.core.coach.CueKey.CHEST_UP.key && (f.state?.keyAngle ?: 180.0) < 120.0 },
         ).feed.value
     }

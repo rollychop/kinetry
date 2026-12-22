@@ -3,6 +3,7 @@ package app.klabs.kinetry.ui.player
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -31,7 +34,7 @@ import app.klabs.kinetry.R
 import app.klabs.kinetry.core.content.ContentRepository
 import app.klabs.kinetry.core.log.Phase
 import app.klabs.kinetry.core.log.WorkKind
-import app.klabs.kinetry.ui.camera.CameraSetCodec
+import app.klabs.kinetry.ui.camera.HandBack
 import app.klabs.kinetry.data.AppContainer
 import app.klabs.kinetry.data.AppScope
 import app.klabs.kinetry.data.AppSettings
@@ -96,11 +99,19 @@ fun PlayerRoute(
     val summary by vm.summaryState.collectAsStateWithLifecycle()
     LaunchedEffect(closed) { if (closed) onClose() }
 
+    // The entry the camera coach was opened for (kept across process death), so its set lands there only.
+    var filmedEntry by rememberSaveable { mutableStateOf<Int?>(null) }
     // A set the camera coach handed back: log it once, then clear it.
     LaunchedEffect(cameraSet, state != null) {
         if (cameraSet == null || state == null) return@LaunchedEffect
-        // Logged only to the move it was filmed for (the player may have moved on meanwhile).
-        CameraSetCodec.decodeFor(cameraSet, state?.current?.exerciseId)?.let(vm::logCameraSet)
+        val current = state?.current
+        // Logged only to the entry it was filmed for (the player may have moved on meanwhile); say so if not.
+        when (val back = HandBack.of(cameraSet, filmedEntry, current?.key, current?.exerciseId)) {
+            is HandBack.Log -> vm.logCameraSet(back.set)
+            HandBack.MovedOn -> Toast.makeText(context, R.string.camera_set_not_logged, Toast.LENGTH_LONG).show()
+            HandBack.None -> Unit
+        }
+        filmedEntry = null
         onCameraSetUsed()
     }
 
@@ -155,6 +166,7 @@ fun PlayerRoute(
                     WorkKind.HOLD -> e.holdSec
                     WorkKind.INTERVAL -> null
                 }
+                filmedEntry = e.key
                 onCamera(e.exerciseId, target)
             }
         },

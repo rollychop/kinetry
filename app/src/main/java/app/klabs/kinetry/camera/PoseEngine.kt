@@ -14,11 +14,13 @@ import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
+import java.nio.ByteBuffer
 
 /**
  * MediaPipe Pose Landmarker (lite, bundled in the APK, research-pose.md §2) in LIVE_STREAM mode, one
- * pose, segmentation off. CPU by default; [gpu] tries the GPU and falls back to the CPU when it can't be
- * created. Results go to [pipeline] (from MediaPipe's own thread); landmarks keep the image's anatomical
+ * pose, segmentation off, on the CPU or on the graphics chip (MediaPipe's GPU delegate, which ships in
+ * tasks-vision itself: no other library). Which one, and the fallback to the CPU, is [ProcessorSwitch]'s
+ * job. Results go to [pipeline] (from MediaPipe's own thread); landmarks keep the image's anatomical
  * sides (the bitmap is never mirrored).
  *
  * The app has no internet permission, so MediaPipe's usage metrics can't leave the phone.
@@ -39,12 +41,13 @@ class MediaPipeLandmarker private constructor(private val landmarker: PoseLandma
         const val MIN_TRACKING = 0.5f
 
         /**
-         * Creates the landmarker for [pipeline]. Throws when the phone can't run it (no usable delegate,
-         * a broken model file); the screen then offers to log by hand.
+         * Creates the landmarker for [pipeline] on [processor]. Throws when the phone can't run it there
+         * (no usable GPU, a broken model file): [ProcessorSwitch] then tries the CPU, and if that fails too,
+         * the screen offers to log by hand.
          * Frame timestamps are [SystemClock.uptimeMillis] when the frame was handed over, so the
          * inference time is the time since then.
          */
-        fun create(context: Context, pipeline: CoachPipeline<Bitmap>, gpu: Boolean = false): MediaPipeLandmarker {
+        fun create(context: Context, pipeline: CoachPipeline<Bitmap>, processor: Processor = Processor.CPU): MediaPipeLandmarker {
             fun build(delegate: Delegate): PoseLandmarker {
                 val base = BaseOptions.builder().setModelAssetPath(MODEL).setDelegate(delegate).build()
                 val options = PoseLandmarker.PoseLandmarkerOptions.builder()
@@ -67,8 +70,7 @@ class MediaPipeLandmarker private constructor(private val landmarker: PoseLandma
                     .build()
                 return PoseLandmarker.createFromOptions(context, options)
             }
-            val lm = if (gpu) runCatching { build(Delegate.GPU) }.getOrElse { build(Delegate.CPU) } else build(Delegate.CPU)
-            return MediaPipeLandmarker(lm)
+            return MediaPipeLandmarker(build(if (processor == Processor.GPU) Delegate.GPU else Delegate.CPU))
         }
     }
 }
@@ -84,6 +86,7 @@ class MediaPipeLandmarker private constructor(private val landmarker: PoseLandma
  */
 class PoseAnalyzer(private val pipeline: CoachPipeline<Bitmap>) : ImageAnalysis.Analyzer {
     private var raw: Bitmap? = null
+    private var packed: ByteBuffer? = null
     private var upright: Bitmap? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val matrix = Matrix()
@@ -108,6 +111,15 @@ class PoseAnalyzer(private val pipeline: CoachPipeline<Bitmap>) : ImageAnalysis.
             plane.buffer.rewind()
             b.copyPixelsFromBuffer(plane.buffer)
             b
+        } else if (plane.pixelStride == 4 && plane.rowStride > w * 4) {
+            // Padded rows: copy each row's pixels into a reused packed buffer, then into the reused bitmap
+            // (toBitmap() would allocate a new bitmap every frame).
+            val need = w * 4 * h
+            val dst = packed?.takeIf { it.capacity() == need } ?: ByteBuffer.allocateDirect(need).also { packed = it }
+            RgbaRows.pack(plane.buffer, plane.rowStride, w * 4, h, dst)
+            val b = raw?.takeIf { it.width == w && it.height == h } ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { raw = it }
+            b.copyPixelsFromBuffer(dst)
+            b
         } else {
             proxy.toBitmap()
         }
@@ -125,5 +137,27 @@ class PoseAnalyzer(private val pipeline: CoachPipeline<Bitmap>) : ImageAnalysis.
         val c = canvas?.takeIf { canvasFor === out } ?: Canvas(out).also { canvas = it; canvasFor = out }
         c.drawBitmap(src, matrix, paint)
         return out
+    }
+}
+
+/** Packs RGBA rows that the camera padded to a longer stride into a tight buffer, without allocating. */
+object RgbaRows {
+    /**
+     * Copies [rows] rows of [rowBytes] bytes, [rowStride] bytes apart in [src] (the last row may stop
+     * short of a full stride), into [dst], which is then flipped for reading from 0. [src]'s own position
+     * and limit are left as they were.
+     */
+    fun pack(src: ByteBuffer, rowStride: Int, rowBytes: Int, rows: Int, dst: ByteBuffer) {
+        require(rowStride >= rowBytes && dst.capacity() >= rowBytes * rows) { "buffer too small" }
+        dst.clear()
+        val s = src.duplicate()
+        for (y in 0 until rows) {
+            val start = y * rowStride
+            s.clear()
+            s.position(start)
+            s.limit(start + rowBytes)
+            dst.put(s)
+        }
+        dst.flip()
     }
 }
