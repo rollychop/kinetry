@@ -225,6 +225,9 @@ class ScreenshotsTestCameraHindi : CameraShotsBase("hindi", hindi = true) {
     }
     @Test fun replayPlaying() = shot("59-replay-playing") { Replay(squatReplay, "squat", midRep(squatReplay), playing = true) }
     @Test fun replayPausedNoRep() = shot("59b-replay-paused-no-rep") { Replay(squatReplay, "squat", afterNoRep(squatReplay)) }
+    // The longest cue (it wraps) at 1.6×: the card sits under the figure, never over the feet.
+    @Config(fontScale = 1.6f)
+    @Test fun replayPausedNoRepBig() = shot("59b-replay-paused-no-rep-big-text") { Replay(squatReplay, "squat", afterNoRep(squatReplay)) }
     @Test fun summaryReplay() = shot("55d-coach-summary-replay") {
         Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = squatReplayRow()))
     }
