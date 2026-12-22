@@ -18,6 +18,7 @@ description = "Apples, raw, with skin (Includes foods for USDA's Food Distributi
 [atta]
 how = "manual"
 id = "usda:168944"
+source = "SR Legacy"
 description = "Wheat flour, whole-grain, soft wheat"
 
 [baingan]
@@ -113,12 +114,14 @@ description = "Cheese, pasteurized process, American, fortified with vitamin D"
 [chhena]
 how = "manual"
 id = "cofid:12-495"
+source = "CoFID"
 description = "Cheese, Paneer"
 
 [chicken_breast]
-how = "unmatched"
-query = "Chicken, broilers or fryers, breast, meat only, raw"
-suggestions = ["usda:171073 Chicken, broilers or fryers, back, meat only, raw", "usda:171067 Chicken, broilers or fryers, dark meat, meat only, raw", "usda:173619 Chicken, broilers or fryers, leg, meat only, raw", "usda:331897 Chicken, broilers or fryers, drumstick, meat only, cooked, braised", "usda:331960 Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, braised", "usda:2727569 Chicken, breast, meat and skin, raw"]
+how = "exact"
+id = "usda:171077"
+source = "SR Legacy"
+description = "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw"
 
 [chicken_curry_cut]
 how = "exact"
@@ -271,9 +274,10 @@ source = "SR Legacy"
 description = "Soup, ramen noodle, any flavor, dry"
 
 [jaggery]
-how = "unmatched"
-query = "Jaggery"
-suggestions = ["usda:2710635 Jagerbomb"]
+how = "exact"
+id = "usda:168833"
+source = "SR Legacy"
+description = "Sugars, brown"
 
 [jowar_flour]
 how = "exact"
@@ -294,9 +298,10 @@ source = "SR Legacy"
 description = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"
 
 [khoya]
-how = "unmatched"
-query = "Khoa"
-suggestions = ["cofid:15-809 Khadhi"]
+how = "exact"
+id = "usda:173454"
+source = "SR Legacy"
+description = "Milk, dry, whole, without added vitamin D"
 
 [lauki]
 how = "exact"
@@ -325,6 +330,7 @@ description = "Wheat flour, white, all-purpose, unenriched"
 [makhana]
 how = "manual"
 id = "usda:170149"
+source = "SR Legacy"
 description = "Seeds, lotus seeds, dried"
 
 [makki_atta]
@@ -348,6 +354,7 @@ description = "Lentils, pink or red, raw"
 [matki]
 how = "manual"
 id = "usda:172425"
+source = "SR Legacy"
 description = "Mothbeans, mature seeds, raw"
 
 [methi_leaves]
@@ -431,6 +438,7 @@ description = "Oranges, raw, all commercial varieties"
 [paneer]
 how = "manual"
 id = "cofid:12-495"
+source = "CoFID"
 description = "Cheese, Paneer"
 
 [papaya]
@@ -508,6 +516,7 @@ description = "Millet flour"
 [raisins]
 how = "manual"
 id = "usda:2758980"
+source = "Foundation"
 description = "Raisins, dark, seedless"
 
 [rajma]
@@ -525,11 +534,13 @@ description = "Plantains, green, raw"
 [rice_brown]
 how = "manual"
 id = "usda:2512380"
+source = "Foundation"
 description = "Rice, brown, long grain, unenriched, raw"
 
 [rice_flour]
 how = "manual"
 id = "usda:169714"
+source = "SR Legacy"
 description = "Rice flour, white, unenriched"
 
 [rice_white]
@@ -595,6 +606,7 @@ description = "Sugars, granulated"
 [sugarcane_juice]
 how = "manual"
 id = "usda:2710606"
+source = "FNDDS"
 description = "Sugar cane beverage"
 
 [suji]
