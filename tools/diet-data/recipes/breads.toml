@@ -1,0 +1,611 @@
+# Breads and flatbreads. Our own standard recipes; schema in SCHEMA.md.
+# Per-piece recipes: grams are for one piece unless the note says otherwise.
+
+[[recipe]]
+id = "roti"
+name_en = "Roti / chapati (plain)"
+name_hi = "रोटी"
+aliases = ["chapati", "chapatti", "phulka", "fulka", "rotli", "poli", "chapathi", "चपाती", "फुलका"]
+region = "pan_india"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "atta", g = 30 },
+  { ing = "water", g = 20, role = "water" },
+]
+water_added_g = 20
+oil_added_g = 0
+yield_g = 40
+servings = [
+  { unit = "roti", size = "S", label_en = "1 small roti", label_hi = "1 छोटी रोटी", g = 30 },
+  { unit = "roti", size = "M", label_en = "1 roti", label_hi = "1 रोटी", g = 40, default = true },
+  { unit = "roti", size = "L", label_en = "1 large roti", label_hi = "1 बड़ी रोटी", g = 55 },
+]
+fat_range_g = [0, 5]
+range_note = "Plain phulka has no fat; a tsp of ghee on top adds about 45 kcal."
+
+[[recipe]]
+id = "tandoori-roti"
+name_en = "Tandoori roti"
+name_hi = "तंदूरी रोटी"
+aliases = ["tandoori roti", "tandoor roti", "tandori roti"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tandoor"
+ingredients = [
+  { ing = "atta", g = 45 },
+  { ing = "water", g = 30, role = "water" },
+]
+water_added_g = 30
+oil_added_g = 0
+yield_g = 65
+servings = [
+  { unit = "roti", label_en = "1 tandoori roti", label_hi = "1 तंदूरी रोटी", g = 65, default = true },
+]
+fat_range_g = [0, 8]
+range_note = "Restaurants often brush butter on top; size varies a lot."
+
+[[recipe]]
+id = "naan"
+name_en = "Naan (plain)"
+name_hi = "नान"
+aliases = ["nan", "plain naan", "tandoori naan"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tandoor"
+ingredients = [
+  { ing = "maida", g = 70 },
+  { ing = "curd", g = 12 },
+  { ing = "water", g = 28, role = "water" },
+  { ing = "oil", g = 3, role = "fat" },
+]
+water_added_g = 28
+oil_added_g = 3
+yield_g = 100
+servings = [
+  { unit = "piece", label_en = "1 naan", label_hi = "1 नान", g = 100, default = true },
+]
+fat_range_g = [2, 8]
+range_note = "Restaurant naan ranges from 80 to 130 g."
+
+[[recipe]]
+id = "butter-naan"
+name_en = "Butter naan"
+name_hi = "बटर नान"
+aliases = ["butter nan", "makhan naan"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tandoor"
+ingredients = [
+  { ing = "maida", g = 70 },
+  { ing = "curd", g = 12 },
+  { ing = "water", g = 28, role = "water" },
+  { ing = "oil", g = 3, role = "fat" },
+  { ing = "butter", g = 8, role = "fat" },
+]
+water_added_g = 28
+oil_added_g = 11
+yield_g = 108
+servings = [
+  { unit = "piece", label_en = "1 butter naan", label_hi = "1 बटर नान", g = 108, default = true },
+]
+fat_range_g = [6, 18]
+range_note = "Butter on top varies from a light brush to a thick spread."
+
+[[recipe]]
+id = "plain-paratha"
+name_en = "Plain paratha"
+name_hi = "सादा पराठा"
+aliases = ["paratha", "parantha", "parotha", "lachha paratha", "tikona paratha"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "atta", g = 50 },
+  { ing = "water", g = 30, role = "water" },
+  { ing = "ghee", g = 8, role = "fat" },
+]
+water_added_g = 30
+oil_added_g = 8
+yield_g = 80
+servings = [
+  { unit = "piece", label_en = "1 paratha", label_hi = "1 पराठा", g = 80, default = true },
+]
+fat_range_g = [4, 15]
+range_note = "Ghee or oil between layers and on the tawa can halve or double."
+
+[[recipe]]
+id = "aloo-paratha"
+name_en = "Aloo paratha"
+name_hi = "आलू पराठा"
+aliases = ["aloo parantha", "alu paratha", "potato paratha", "aloo ka paratha"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "atta", g = 50 },
+  { ing = "water", g = 28, role = "water" },
+  { ing = "potato", g = 60 },
+  { ing = "coriander_leaves", g = 2 },
+  { ing = "spice_mix", g = 1 },
+  { ing = "salt", g = 1 },
+  { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 28
+oil_added_g = 10
+yield_g = 130
+servings = [
+  { unit = "piece", label_en = "1 aloo paratha", label_hi = "1 आलू पराठा", g = 130, default = true },
+]
+fat_range_g = [5, 25]
+range_note = "Dhaba style with butter on top can add 10–15 g fat."
+
+[[recipe]]
+id = "gobi-paratha"
+name_en = "Gobi paratha"
+name_hi = "गोभी पराठा"
+aliases = ["gobhi paratha", "cauliflower paratha", "gobi parantha"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "atta", g = 50 },
+  { ing = "water", g = 25, role = "water" },
+  { ing = "cauliflower", g = 60 },
+  { ing = "spice_mix", g = 1 },
+  { ing = "salt", g = 1 },
+  { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 25
+oil_added_g = 10
+yield_g = 125
+servings = [
+  { unit = "piece", label_en = "1 gobi paratha", label_hi = "1 गोभी पराठा", g = 125, default = true },
+]
+fat_range_g = [5, 25]
+range_note = "Fat on the tawa varies most; butter on top adds more."
+
+[[recipe]]
+id = "paneer-paratha"
+name_en = "Paneer paratha"
+name_hi = "पनीर पराठा"
+aliases = ["paneer parantha", "panir paratha"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "atta", g = 50 },
+  { ing = "water", g = 28, role = "water" },
+  { ing = "paneer", g = 40 },
+  { ing = "onion", g = 10 },
+  { ing = "spice_mix", g = 1 },
+  { ing = "salt", g = 1 },
+  { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 28
+oil_added_g = 10
+yield_g = 125
+servings = [
+  { unit = "piece", label_en = "1 paneer paratha", label_hi = "1 पनीर पराठा", g = 125, default = true },
+]
+fat_range_g = [5, 25]
+range_note = "Paneer amount and fat on the tawa vary."
+
+[[recipe]]
+id = "methi-thepla"
+name_en = "Methi thepla"
+name_hi = "मेथी थेपला"
+aliases = ["thepla", "methi na thepla", "methi paratha"]
+region = "west"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "atta", g = 25 },
+  { ing = "besan", g = 5 },
+  { ing = "methi_leaves", g = 10 },
+  { ing = "curd", g = 6 },
+  { ing = "water", g = 8, role = "water" },
+  { ing = "spice_mix", g = 0.5 },
+  { ing = "oil", g = 4, role = "fat" },
+]
+water_added_g = 8
+oil_added_g = 4
+yield_g = 45
+servings = [
+  { unit = "piece", label_en = "1 thepla", label_hi = "1 थेपला", g = 45, default = true },
+]
+fat_range_g = [2, 7]
+range_note = "Oil in the dough and on the tawa varies."
+
+[[recipe]]
+id = "puri"
+name_en = "Puri (poori)"
+name_hi = "पूरी"
+aliases = ["poori", "puri", "puree"]
+region = "pan_india"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "atta", g = 18 },
+  { ing = "water", g = 8, role = "water" },
+  { ing = "oil", g = 5, role = "fat" },
+]
+water_added_g = 8
+oil_added_g = 5
+yield_g = 25
+servings = [
+  { unit = "piece", label_en = "1 puri", label_hi = "1 पूरी", g = 25, default = true },
+]
+fat_range_g = [3, 8]
+range_note = "Oil soaked up depends on oil temperature and dough stiffness."
+
+[[recipe]]
+id = "luchi"
+name_en = "Luchi"
+name_hi = "लूची"
+aliases = ["loochi", "luchi"]
+region = "east"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "maida", g = 15 },
+  { ing = "water", g = 7, role = "water" },
+  { ing = "oil", g = 5, role = "fat" },
+]
+water_added_g = 7
+oil_added_g = 5
+yield_g = 22
+servings = [
+  { unit = "piece", label_en = "1 luchi", label_hi = "1 लूची", g = 22, default = true },
+]
+fat_range_g = [3, 7]
+range_note = "Ghee in the dough and oil uptake vary."
+
+[[recipe]]
+id = "bhatura"
+name_en = "Bhatura"
+name_hi = "भटूरा"
+aliases = ["bhature", "bhatoora", "bhatura"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "maida", g = 60 },
+  { ing = "curd", g = 15 },
+  { ing = "water", g = 15, role = "water" },
+  { ing = "oil", g = 17, role = "fat" },
+]
+water_added_g = 15
+oil_added_g = 17
+yield_g = 95
+servings = [
+  { unit = "piece", label_en = "1 bhatura", label_hi = "1 भटूरा", g = 95, default = true },
+]
+fat_range_g = [10, 25]
+range_note = "Size and oil uptake vary a lot between shops."
+
+[[recipe]]
+id = "kulcha"
+name_en = "Kulcha (plain)"
+name_hi = "कुलचा"
+aliases = ["kulcha", "kulche", "amritsari kulcha plain"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tandoor"
+ingredients = [
+  { ing = "maida", g = 60 },
+  { ing = "curd", g = 10 },
+  { ing = "water", g = 22, role = "water" },
+  { ing = "butter", g = 5, role = "fat" },
+]
+water_added_g = 22
+oil_added_g = 5
+yield_g = 85
+servings = [
+  { unit = "piece", label_en = "1 kulcha", label_hi = "1 कुलचा", g = 85, default = true },
+]
+fat_range_g = [2, 15]
+range_note = "Stuffed Amritsari kulcha with butter is much richer."
+
+[[recipe]]
+id = "missi-roti"
+name_en = "Missi roti"
+name_hi = "मिस्सी रोटी"
+aliases = ["missi roti", "besan roti"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "atta", g = 25 },
+  { ing = "besan", g = 20 },
+  { ing = "onion", g = 10 },
+  { ing = "spice_mix", g = 1 },
+  { ing = "water", g = 18, role = "water" },
+  { ing = "ghee", g = 3, role = "fat" },
+]
+water_added_g = 18
+oil_added_g = 3
+yield_g = 60
+servings = [
+  { unit = "roti", label_en = "1 missi roti", label_hi = "1 मिस्सी रोटी", g = 60, default = true },
+]
+fat_range_g = [0, 8]
+range_note = "Ghee on top varies."
+
+[[recipe]]
+id = "bajra-roti"
+name_en = "Bajra roti"
+name_hi = "बाजरे की रोटी"
+aliases = ["bajra roti", "bajre ki roti", "bajra bhakri", "bajra rotla", "बाजरा रोटी"]
+region = "west"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "bajra_flour", g = 40 },
+  { ing = "water", g = 30, role = "water" },
+  { ing = "ghee", g = 3, role = "fat" },
+]
+water_added_g = 30
+oil_added_g = 3
+yield_g = 55
+servings = [
+  { unit = "roti", label_en = "1 bajra roti", label_hi = "1 बाजरे की रोटी", g = 55, default = true },
+]
+fat_range_g = [0, 10]
+range_note = "Often eaten with a spoon of ghee or white butter."
+
+[[recipe]]
+id = "jowar-bhakri"
+name_en = "Jowar bhakri"
+name_hi = "ज्वार की भाकरी"
+aliases = ["jowar roti", "jowar bhakri", "jolada rotti", "jonna rotte", "ज्वार रोटी"]
+region = "west"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "jowar_flour", g = 40 },
+  { ing = "water", g = 28, role = "water" },
+]
+water_added_g = 28
+oil_added_g = 0
+yield_g = 52
+servings = [
+  { unit = "roti", label_en = "1 bhakri", label_hi = "1 भाकरी", g = 52, default = true },
+]
+fat_range_g = [0, 5]
+range_note = "Plain bhakri has no added fat; thickness varies."
+
+[[recipe]]
+id = "makki-roti"
+name_en = "Makki di roti"
+name_hi = "मक्के की रोटी"
+aliases = ["makki di roti", "makki ki roti", "makki roti", "corn roti"]
+region = "north"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "makki_atta", g = 45 },
+  { ing = "water", g = 30, role = "water" },
+  { ing = "ghee", g = 4, role = "fat" },
+]
+water_added_g = 30
+oil_added_g = 4
+yield_g = 62
+servings = [
+  { unit = "roti", label_en = "1 makki roti", label_hi = "1 मक्के की रोटी", g = 62, default = true },
+]
+fat_range_g = [0, 12]
+range_note = "Punjabi style adds white butter on top."
+
+[[recipe]]
+id = "ragi-mudde"
+name_en = "Ragi mudde (ragi ball)"
+name_hi = "रागी मुद्दे"
+aliases = ["ragi mudde", "ragi ball", "ragi sangati", "ragi kali"]
+region = "south"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "boil"
+ingredients = [
+  { ing = "ragi_flour", g = 50 },
+  { ing = "water", g = 150, role = "water" },
+]
+water_added_g = 150
+oil_added_g = 0
+yield_g = 180
+servings = [
+  { unit = "piece", label_en = "1 ragi ball", label_hi = "1 रागी गोला", g = 150, default = true },
+]
+fat_range_g = [0, 3]
+range_note = "Ball size varies from 100 to 250 g."
+needs_review = true
+
+[[recipe]]
+id = "kerala-parotta"
+name_en = "Kerala parotta"
+name_hi = "केरल परोटा"
+aliases = ["parotta", "porotta", "malabar parotta", "barotta"]
+region = "south"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "maida", g = 60 },
+  { ing = "water", g = 25, role = "water" },
+  { ing = "sugar", g = 1 },
+  { ing = "oil", g = 12, role = "fat" },
+]
+water_added_g = 25
+oil_added_g = 12
+yield_g = 85
+servings = [
+  { unit = "piece", label_en = "1 parotta", label_hi = "1 परोटा", g = 85, default = true },
+]
+fat_range_g = [8, 20]
+range_note = "Layering oil or ghee varies between shops."
+
+[[recipe]]
+id = "thalipeeth"
+name_en = "Thalipeeth"
+name_hi = "थालीपीठ"
+aliases = ["thalipith", "thalipeeth"]
+region = "west"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "jowar_flour", g = 20 },
+  { ing = "bajra_flour", g = 10 },
+  { ing = "besan", g = 10 },
+  { ing = "rice_flour", g = 5 },
+  { ing = "onion", g = 15 },
+  { ing = "coriander_leaves", g = 3 },
+  { ing = "spice_mix", g = 1 },
+  { ing = "water", g = 20, role = "water" },
+  { ing = "oil", g = 6, role = "fat" },
+]
+water_added_g = 20
+oil_added_g = 6
+yield_g = 75
+servings = [
+  { unit = "piece", label_en = "1 thalipeeth", label_hi = "1 थालीपीठ", g = 75, default = true },
+]
+fat_range_g = [3, 12]
+range_note = "Oil in the holes and on the tawa varies; often served with butter."
+
+[[recipe]]
+id = "litti"
+name_en = "Litti (sattu-stuffed)"
+name_hi = "लिट्टी"
+aliases = ["litti", "baati", "sattu litti"]
+region = "east"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "bake"
+ingredients = [
+  { ing = "atta", g = 200 },
+  { ing = "sattu", g = 120 },
+  { ing = "onion", g = 40 },
+  { ing = "garlic", g = 8 },
+  { ing = "ginger", g = 8 },
+  { ing = "green_chilli", g = 6 },
+  { ing = "lemon_juice", g = 10 },
+  { ing = "spice_mix", g = 2 },
+  { ing = "salt", g = 5 },
+  { ing = "water", g = 110, role = "water" },
+  { ing = "mustard_oil", g = 10, role = "fat" },
+  { ing = "ghee", g = 55, role = "fat" },
+]
+water_added_g = 110
+oil_added_g = 65
+yield_g = 480
+servings = [
+  { unit = "piece", label_en = "1 litti", label_hi = "1 लिट्टी", g = 60, default = true },
+]
+fat_range_g = [15, 110]
+range_note = "Dipping in ghee is optional; without it a litti has far less fat. Batch makes 8."
+
+[[recipe]]
+id = "pav"
+name_en = "Pav (bread roll)"
+name_hi = "पाव"
+aliases = ["pav", "pao", "ladi pav", "bun"]
+region = "west"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "staple"
+method = "raw"
+ingredients = [
+  { ing = "pav", g = 40 },
+]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 40
+servings = [
+  { unit = "piece", label_en = "1 pav", label_hi = "1 पाव", g = 40, default = true },
+]
+fat_range_g = [0, 0]
+range_note = "Butter-toasted pav adds about 5 g fat each (log butter separately)."
+
+[[recipe]]
+id = "white-bread"
+name_en = "White bread"
+name_hi = "सफ़ेद ब्रेड"
+aliases = ["bread", "white bread", "sandwich bread", "double roti", "डबल रोटी"]
+region = "pan_india"
+category = "bread"
+diet = "veg"
+food_group = "CEREAL"
+kind = "staple"
+method = "raw"
+ingredients = [
+  { ing = "bread_white", g = 28 },
+]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 28
+servings = [
+  { unit = "slice", label_en = "1 slice", label_hi = "1 स्लाइस", g = 28, default = true },
+]
+fat_range_g = [0, 0]
+range_note = "Slice weight varies by brand (22–35 g)."

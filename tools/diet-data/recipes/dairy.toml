@@ -1,0 +1,221 @@
+# Dairy staples and dairy drinks. Our own standard recipes; schema in SCHEMA.md.
+
+[[recipe]]
+id = "milk-toned"
+name_en = "Milk, toned (3% fat)"
+name_hi = "टोंड दूध"
+aliases = ["toned milk", "milk", "doodh", "dudh", "दूध"]
+region = "pan_india"
+category = "dairy"
+diet = "veg"
+food_group = "DAIRY"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "milk_toned", g = 250 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 250
+servings = [
+  { unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250, default = true },
+  { unit = "cup", label_en = "1 cup", label_hi = "1 कप", g = 150 },
+]
+fat_range_g = [0, 0]
+range_note = "Double-toned milk has about half the fat."
+
+[[recipe]]
+id = "milk-full-cream"
+name_en = "Milk, full cream"
+name_hi = "फुल क्रीम दूध"
+aliases = ["full cream milk", "full fat milk", "buffalo milk", "whole milk", "bhains ka doodh"]
+region = "pan_india"
+category = "dairy"
+diet = "veg"
+food_group = "DAIRY"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "milk_full", g = 250 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 250
+servings = [
+  { unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250, default = true },
+  { unit = "cup", label_en = "1 cup", label_hi = "1 कप", g = 150 },
+]
+fat_range_g = [0, 0]
+range_note = "Indian full-cream milk is about 6% fat, higher than US whole milk."
+
+[[recipe]]
+id = "curd"
+name_en = "Curd / dahi"
+name_hi = "दही"
+aliases = ["curd", "dahi", "yogurt", "yoghurt", "thayir", "perugu", "mosaru"]
+region = "pan_india"
+category = "dairy"
+diet = "veg"
+food_group = "DAIRY"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "curd", g = 120 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 120
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true },
+  { unit = "tbsp", label_en = "1 tbsp", label_hi = "1 बड़ा चम्मच", g = 15 },
+]
+fat_range_g = [0, 0]
+range_note = "Curd from toned milk has less fat than from full-cream milk."
+
+[[recipe]]
+id = "paneer"
+name_en = "Paneer (raw)"
+name_hi = "पनीर"
+aliases = ["paneer", "panir", "cottage cheese", "fresh paneer"]
+region = "pan_india"
+category = "dairy"
+diet = "veg"
+food_group = "DAIRY"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "paneer", g = 100 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 100
+servings = [
+  { unit = "g", label_en = "100 g", label_hi = "100 ग्राम", g = 100, default = true },
+  { unit = "piece", label_en = "1 cube", label_hi = "1 टुकड़ा", g = 20 },
+]
+fat_range_g = [0, 0]
+range_note = "Low-fat paneer has about half the fat."
+
+[[recipe]]
+id = "ghee"
+name_en = "Ghee"
+name_hi = "घी"
+aliases = ["ghee", "desi ghee", "clarified butter", "neyyi", "tuppa"]
+region = "pan_india"
+category = "dairy"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "ghee", g = 5 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 5
+servings = [
+  { unit = "tsp", label_en = "1 tsp", label_hi = "1 छोटा चम्मच", g = 5, default = true },
+  { unit = "tbsp", label_en = "1 tbsp", label_hi = "1 बड़ा चम्मच", g = 15 },
+]
+fat_range_g = [0, 0]
+range_note = "A heaped spoon can hold twice as much."
+
+[[recipe]]
+id = "butter"
+name_en = "Butter"
+name_hi = "मक्खन"
+aliases = ["butter", "makhan", "makkhan", "white butter", "safed makhan"]
+region = "pan_india"
+category = "dairy"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "butter", g = 10 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 10
+servings = [
+  { unit = "piece", label_en = "1 pat (10 g)", label_hi = "1 टिकिया (10 ग्राम)", g = 10, default = true },
+  { unit = "tsp", label_en = "1 tsp", label_hi = "1 छोटा चम्मच", g = 5 },
+]
+fat_range_g = [0, 0]
+range_note = "Homemade white butter has more water and slightly less fat."
+
+[[recipe]]
+id = "khoya"
+name_en = "Khoya / mawa"
+name_hi = "खोया"
+aliases = ["khoya", "khoa", "mawa", "khova"]
+region = "pan_india"
+category = "dairy"
+diet = "veg"
+food_group = "DAIRY"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "khoya", g = 100 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 100
+servings = [
+  { unit = "g", label_en = "100 g", label_hi = "100 ग्राम", g = 100, default = true },
+  { unit = "tbsp", label_en = "1 tbsp", label_hi = "1 बड़ा चम्मच", g = 15 },
+]
+fat_range_g = [0, 0]
+range_note = "Moisture varies by type (batti, chikna, daanedar)."
+
+[[recipe]]
+id = "chaas"
+name_en = "Chaas (buttermilk)"
+name_hi = "छाछ"
+aliases = ["chaas", "chhach", "buttermilk", "mattha", "majjige", "neer mor", "masala chaas"]
+region = "west"
+category = "dairy"
+diet = "veg"
+food_group = "DRINK"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "curd", g = 100 }, { ing = "water", g = 150, role = "water" }, { ing = "cumin", g = 1 },
+  { ing = "coriander_leaves", g = 2 }, { ing = "salt", g = 2 },
+]
+water_added_g = 150
+oil_added_g = 0
+yield_g = 255
+servings = [{ unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250, default = true }]
+fat_range_g = [0, 0]
+range_note = "Thinner or thicker chaas changes curd per glass."
+
+[[recipe]]
+id = "sweet-lassi"
+name_en = "Sweet lassi"
+name_hi = "मीठी लस्सी"
+aliases = ["lassi", "sweet lassi", "meethi lassi", "punjabi lassi"]
+region = "north"
+category = "dairy"
+diet = "veg"
+food_group = "DRINK"
+kind = "dish"
+method = "mix"
+ingredients = [{ ing = "curd", g = 200 }, { ing = "sugar", g = 25 }, { ing = "water", g = 50, role = "water" }]
+water_added_g = 50
+oil_added_g = 0
+yield_g = 275
+servings = [
+  { unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250, default = true },
+  { unit = "glass", size = "L", label_en = "1 large glass (shop)", label_hi = "1 बड़ा गिलास", g = 400 },
+]
+fat_range_g = [0, 15]
+range_note = "Shops add malai on top and more sugar."
+
+[[recipe]]
+id = "raita"
+name_en = "Cucumber raita"
+name_hi = "खीरे का रायता"
+aliases = ["raita", "kheera raita", "cucumber raita", "boondi raita", "pachadi"]
+region = "north"
+category = "dairy"
+diet = "veg"
+food_group = "DAIRY"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "curd", g = 200 }, { ing = "cucumber", g = 100 }, { ing = "cumin", g = 1 }, { ing = "coriander_leaves", g = 2 },
+  { ing = "spice_mix", g = 0.5 }, { ing = "salt", g = 2 },
+]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 305
+servings = [{ unit = "katori", label_en = "1 small katori", label_hi = "1 छोटी कटोरी", g = 100, default = true }]
+fat_range_g = [0, 0]
+range_note = "Boondi raita adds fried gram-flour pearls (more fat)."

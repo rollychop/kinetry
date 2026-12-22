@@ -1,0 +1,363 @@
+# Dals and legumes. Our own standard recipes; schema in SCHEMA.md. yield_g is the whole pot.
+
+[[recipe]]
+id = "toor-dal-plain"
+name_en = "Toor dal (plain, boiled)"
+name_hi = "अरहर दाल (सादी)"
+aliases = ["toor dal", "tuvar dal", "arhar dal", "tur dal", "plain dal", "daal", "dal", "pappu", "varan", "तूर दाल"]
+region = "pan_india"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "toor_dal", g = 100 }, { ing = "water", g = 450, role = "water" },
+  { ing = "spice_mix", g = 1 }, { ing = "salt", g = 4 },
+]
+water_added_g = 450
+oil_added_g = 0
+yield_g = 550
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [0, 5]
+range_note = "Thick or thin dal changes protein per katori."
+
+[[recipe]]
+id = "dal-tadka"
+name_en = "Dal tadka"
+name_hi = "दाल तड़का"
+aliases = ["dal tadka", "daal tadka", "dal tarka", "tadka dal", "yellow dal", "tadke wali dal"]
+region = "north"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "toor_dal", g = 100 }, { ing = "water", g = 450, role = "water" }, { ing = "onion", g = 30 },
+  { ing = "tomato", g = 40 }, { ing = "garlic", g = 5 }, { ing = "green_chilli", g = 3 }, { ing = "cumin", g = 2 },
+  { ing = "spice_mix", g = 3 }, { ing = "salt", g = 5 }, { ing = "ghee", g = 10, role = "fat" },
+]
+water_added_g = 450
+oil_added_g = 10
+yield_g = 620
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [5, 25]
+range_note = "Dhaba tadka can use two or three times the ghee."
+
+[[recipe]]
+id = "dal-fry"
+name_en = "Dal fry"
+name_hi = "दाल फ्राई"
+aliases = ["dal fry", "daal fry", "dal fried"]
+region = "north"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "toor_dal", g = 100 }, { ing = "water", g = 420, role = "water" }, { ing = "onion", g = 50 },
+  { ing = "tomato", g = 60 }, { ing = "ginger", g = 5 }, { ing = "garlic", g = 5 },
+  { ing = "spice_mix", g = 3 }, { ing = "salt", g = 5 }, { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 420
+oil_added_g = 15
+yield_g = 620
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [8, 30]
+range_note = "Oil in the masala varies."
+
+[[recipe]]
+id = "dal-makhani"
+name_en = "Dal makhani"
+name_hi = "दाल मखनी"
+aliases = ["dal makhani", "daal makhani", "maa ki dal", "kaali dal", "dal makhni"]
+region = "north"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "urad_dal", g = 100 }, { ing = "rajma", g = 20 }, { ing = "water", g = 700, role = "water" },
+  { ing = "tomato", g = 120 }, { ing = "ginger", g = 8 }, { ing = "garlic", g = 8 },
+  { ing = "spice_mix", g = 4 }, { ing = "salt", g = 6 }, { ing = "cream", g = 40 },
+  { ing = "butter", g = 30, role = "fat" },
+]
+water_added_g = 700
+oil_added_g = 30
+yield_g = 850
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [15, 100]
+range_note = "Restaurant dal makhani often has much more butter and cream than home."
+
+[[recipe]]
+id = "moong-dal"
+name_en = "Moong dal (yellow)"
+name_hi = "मूंग दाल"
+aliases = ["moong dal", "mung dal", "moong ki dal", "yellow moong dal", "pesara pappu"]
+region = "pan_india"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "moong_dal", g = 100 }, { ing = "water", g = 450, role = "water" }, { ing = "tomato", g = 30 },
+  { ing = "cumin", g = 2 }, { ing = "spice_mix", g = 2 }, { ing = "salt", g = 4 }, { ing = "ghee", g = 6, role = "fat" },
+]
+water_added_g = 450
+oil_added_g = 6
+yield_g = 580
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [0, 20]
+range_note = "Tadka ghee varies."
+
+[[recipe]]
+id = "masoor-dal"
+name_en = "Masoor dal"
+name_hi = "मसूर दाल"
+aliases = ["masoor dal", "masur dal", "red lentil dal", "lal masoor", "musur dal"]
+region = "pan_india"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "masoor_dal", g = 100 }, { ing = "water", g = 450, role = "water" }, { ing = "onion", g = 30 },
+  { ing = "tomato", g = 40 }, { ing = "garlic", g = 4 }, { ing = "spice_mix", g = 2 }, { ing = "salt", g = 4 },
+  { ing = "oil", g = 8, role = "fat" },
+]
+water_added_g = 450
+oil_added_g = 8
+yield_g = 610
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [3, 20]
+range_note = "Bengali style uses mustard oil; amount varies."
+
+[[recipe]]
+id = "chana-dal"
+name_en = "Chana dal"
+name_hi = "चना दाल"
+aliases = ["chana dal", "chane ki dal", "bengal gram dal", "cholar dal", "senagapappu"]
+region = "north"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "chana_dal", g = 100 }, { ing = "water", g = 450, role = "water" }, { ing = "onion", g = 40 },
+  { ing = "tomato", g = 50 }, { ing = "ginger", g = 5 }, { ing = "spice_mix", g = 3 }, { ing = "salt", g = 4 },
+  { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 450
+oil_added_g = 10
+yield_g = 620
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [5, 25]
+range_note = "Bengali cholar dal adds coconut and sugar."
+
+[[recipe]]
+id = "sambar"
+name_en = "Sambar"
+name_hi = "सांभर"
+aliases = ["sambar", "sambhar", "saaru", "huli", "kuzhambu", "सांबर"]
+region = "south"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "toor_dal", g = 75 }, { ing = "water", g = 700, role = "water" }, { ing = "pumpkin", g = 60 },
+  { ing = "baingan", g = 50 }, { ing = "onion", g = 50 }, { ing = "tomato", g = 60 }, { ing = "tamarind", g = 15 },
+  { ing = "mustard_seed", g = 1 }, { ing = "spice_mix", g = 10 }, { ing = "salt", g = 6 },
+  { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 700
+oil_added_g = 10
+yield_g = 1000
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [5, 25]
+range_note = "Hotel sambar is thinner; vegetables vary (drumstick, radish, okra)."
+
+[[recipe]]
+id = "rasam"
+name_en = "Rasam"
+name_hi = "रसम"
+aliases = ["rasam", "saaru", "charu", "tomato rasam", "pepper rasam"]
+region = "south"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "toor_dal", g = 20 }, { ing = "water", g = 700, role = "water" }, { ing = "tomato", g = 150 },
+  { ing = "tamarind", g = 15 }, { ing = "garlic", g = 6 }, { ing = "mustard_seed", g = 1 },
+  { ing = "spice_mix", g = 5 }, { ing = "salt", g = 6 }, { ing = "ghee", g = 5, role = "fat" },
+]
+water_added_g = 700
+oil_added_g = 5
+yield_g = 880
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 200 },
+]
+fat_range_g = [2, 12]
+range_note = "Low in energy either way; dal amount varies."
+
+[[recipe]]
+id = "chole"
+name_en = "Chole (chana masala)"
+name_hi = "छोले"
+aliases = ["chole", "chhole", "chana masala", "chole masala", "pindi chole", "chickpea curry", "chana", "छोले मसाला"]
+region = "north"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "kabuli_chana", g = 200 }, { ing = "water", g = 900, role = "water" }, { ing = "onion", g = 150 },
+  { ing = "tomato", g = 200 }, { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 },
+  { ing = "spice_mix", g = 12 }, { ing = "salt", g = 8 }, { ing = "oil", g = 30, role = "fat" },
+]
+water_added_g = 900
+oil_added_g = 30
+yield_g = 1150
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 200 },
+]
+fat_range_g = [15, 60]
+range_note = "Street chole often has a layer of oil on top."
+
+[[recipe]]
+id = "rajma"
+name_en = "Rajma (kidney bean curry)"
+name_hi = "राजमा"
+aliases = ["rajma", "rajmah", "rajma masala", "kidney beans curry", "राजमा मसाला"]
+region = "north"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "rajma", g = 200 }, { ing = "water", g = 900, role = "water" }, { ing = "onion", g = 150 },
+  { ing = "tomato", g = 200 }, { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 },
+  { ing = "spice_mix", g = 10 }, { ing = "salt", g = 8 }, { ing = "oil", g = 30, role = "fat" },
+]
+water_added_g = 900
+oil_added_g = 30
+yield_g = 1150
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [15, 60]
+range_note = "Oil and butter vary; gravy thickness changes beans per katori."
+
+[[recipe]]
+id = "lobia-curry"
+name_en = "Lobia curry (black-eyed beans)"
+name_hi = "लोबिया"
+aliases = ["lobia", "lobiya", "chawli", "rongi", "black eyed beans curry", "alasande"]
+region = "north"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "lobia", g = 150 }, { ing = "water", g = 700, role = "water" }, { ing = "onion", g = 100 },
+  { ing = "tomato", g = 150 }, { ing = "garlic", g = 8 }, { ing = "ginger", g = 6 },
+  { ing = "spice_mix", g = 8 }, { ing = "salt", g = 6 }, { ing = "oil", g = 20, role = "fat" },
+]
+water_added_g = 700
+oil_added_g = 20
+yield_g = 950
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+]
+fat_range_g = [10, 40]
+range_note = "Oil varies."
+
+[[recipe]]
+id = "kadhi-pakora"
+name_en = "Kadhi pakora"
+name_hi = "कढ़ी पकौड़ा"
+aliases = ["kadhi", "kadi", "kadhi pakoda", "punjabi kadhi", "kadhi chawal kadhi", "कढ़ी"]
+region = "north"
+category = "dal_legume"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "curd", g = 300 }, { ing = "besan", g = 90 }, { ing = "water", g = 700, role = "water" },
+  { ing = "onion", g = 60 }, { ing = "spice_mix", g = 5 }, { ing = "salt", g = 6 },
+  { ing = "oil", g = 25, role = "fat" }, { ing = "ghee", g = 10, role = "fat" },
+]
+water_added_g = 700
+oil_added_g = 35
+yield_g = 1000
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+]
+fat_range_g = [15, 55]
+range_note = "Oil soaked up by the pakoras varies; Gujarati kadhi has no pakoras and adds sugar."
+
+[[recipe]]
+id = "moong-sprouts-salad"
+name_en = "Moong sprouts salad"
+name_hi = "अंकुरित मूंग सलाद"
+aliases = ["sprouts", "sprouts salad", "moong sprouts", "ankurit moong", "sprouted moong chaat"]
+region = "pan_india"
+category = "dal_legume"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "moong_dal", g = 60 }, { ing = "water", g = 90, role = "water" }, { ing = "onion", g = 30 }, { ing = "tomato", g = 40 },
+  { ing = "cucumber", g = 40 }, { ing = "lemon_juice", g = 10 }, { ing = "coriander_leaves", g = 5 },
+  { ing = "green_chilli", g = 3 }, { ing = "salt", g = 2 },
+]
+water_added_g = 90
+oil_added_g = 0
+yield_g = 280
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 200 },
+]
+fat_range_g = [0, 0]
+range_note = "Sprouts are modelled as 60 g dry whole moong plus soak water (USDA sprouted mung is long bean sprouts, much lighter). Some add peanuts."
