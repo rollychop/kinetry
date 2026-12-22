@@ -248,6 +248,6 @@ class CoachReplayEdgeTest {
         clear(vm)
         Thread.sleep(150)
         assertTrue(store.file(id).isFile)
-        assertNotNull(ReplayStore.idsIn("""{"camera":{"recordingId":"$id"}}""").singleOrNull())
+        assertNotNull(set.recordingId)
     }
 }
