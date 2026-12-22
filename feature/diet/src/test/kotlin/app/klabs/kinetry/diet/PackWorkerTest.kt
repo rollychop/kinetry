@@ -58,8 +58,8 @@ class PackWorkerTest {
         DietPacks.guardState = { guard }
         DietPacks.fetcherFactory = { fake }
         val worker = TestListenableWorkerBuilder<PackWorker>(context)
-            .setInputData(workDataOf(PackWorker.KEY_ID to PackKind.FOOD_BASE.id)).build()
-        return runBlocking { worker.doWork() }
+            .setInputData(workDataOf(PackWorker.KEY_ID to PackKind.FOOD_BASE.id)).setRunAttemptCount(0).build()
+        return runBlocking { worker.doWork() }.also { println("PackWorker: $it") }
     }
 
     @After
@@ -73,7 +73,8 @@ class PackWorkerTest {
 
     @Test
     fun downloadsInstallsAndSearchWorksOffline() = runBlocking {
-        assertIs<ListenableWorker.Result.Success>(run(manifest()))
+        val r = run(manifest())
+        assertIs<ListenableWorker.Result.Success>(r, "$r")
         assertEquals(1, requests.size)
         val packs = DietPacks.manager(context)
         assertTrue(packs.isInstalled(PackKind.FOOD_BASE))
@@ -92,7 +93,7 @@ class PackWorkerTest {
     @Test
     fun wrongHashIsNotInstalled() {
         val r = run(manifest(sha = "00".repeat(32)))
-        assertIs<ListenableWorker.Result.Retry>(r)
+        assertIs<ListenableWorker.Result.Retry>(r, "$r")
         assertFalse(DietPacks.manager(context).isInstalled(PackKind.FOOD_BASE))
     }
 

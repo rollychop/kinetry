@@ -28,10 +28,10 @@ import java.util.concurrent.TimeUnit
  */
 class PackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val kind = PackKind.of(inputData.getString(KEY_ID) ?: return Result.failure()) ?: return Result.failure()
+        val kind = PackKind.of(inputData.getString(KEY_ID).orEmpty()) ?: return fail("unknown pack")
         val packs = DietPacks.manager(applicationContext)
-        val manifest = packs.manifest ?: return Result.failure()
-        val entry = packs.entry(kind) ?: return Result.failure()
+        val manifest = packs.manifest ?: return fail("no manifest")
+        val entry = packs.entry(kind) ?: return fail("no entry for this app")
         val downloader = PackDownloader(DietPacks.fetcher(applicationContext), packs.packsDir, packs.tmpDir, DietPacks.guardState)
         var lastReport = 0L
         return try {
@@ -53,17 +53,19 @@ class PackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             throw e
         } catch (e: app.klabs.kinetry.net.AllowedHosts.Refused) {
             // A host or redirect off the allow-list (for example GitHub moved its storage host): fail closed.
-            Result.failure(workDataOf(KEY_ERROR to "host"))
+            Result.failure(workDataOf(KEY_ERROR to "host: ${e.message}"))
         } catch (e: PackDownloader.Refused) {
-            Result.failure(workDataOf(KEY_ERROR to "refused"))
+            Result.failure(workDataOf(KEY_ERROR to "refused: ${e.message}"))
         } catch (e: PackDownloader.BadFile) {
             // A bad file is deleted; one more try from scratch, then give up (the data card shows "paused").
-            if (runAttemptCount < 1) Result.retry() else Result.failure(workDataOf(KEY_ERROR to "bad"))
+            if (runAttemptCount < 1) Result.retry() else Result.failure(workDataOf(KEY_ERROR to "bad: ${e.message}"))
         } catch (e: IOException) {
             // Network trouble: the .part file stays and the next attempt resumes with Range.
             Result.retry()
         }
     }
+
+    private fun fail(why: String) = Result.failure(workDataOf(KEY_ERROR to why))
 
     companion object {
         const val KEY_ID = "id"

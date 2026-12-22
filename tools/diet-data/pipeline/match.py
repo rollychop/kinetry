@@ -40,15 +40,20 @@ class Index:
                 return f, src
         return None, None
 
-    def suggest(self, query, order, n=3):
-        q = norm(query)
-        out = []
+    def suggest(self, query, order, n=6):
+        """Closest descriptions by shared words (then by spelling), for the review report."""
+        words = set(re.findall(r"[a-z0-9]+", norm(query)))
+        scored = []
         for src in order:
-            keys = list(self.by_desc.get(src, {}))
-            for k in difflib.get_close_matches(q, keys, n=n, cutoff=0.6):
-                f = self.by_desc[src][k]
-                out.append(f"{f['id']} {f['description']}")
-        return out[: n * 2]
+            for k, f in self.by_desc.get(src, {}).items():
+                kw = set(re.findall(r"[a-z0-9]+", k))
+                if not kw or not words:
+                    continue
+                overlap = len(words & kw) / len(words | kw)
+                if overlap > 0.3:
+                    scored.append((-overlap, -difflib.SequenceMatcher(None, norm(query), k).ratio(), f["id"], f["description"]))
+        scored.sort()
+        return [f"{i} {d}" for _a, _b, i, d in scored[:n]]
 
 
 def match_registry(registry, index, previous):

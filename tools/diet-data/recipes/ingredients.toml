@@ -52,7 +52,7 @@ paneer = { name = "Paneer", source = "cofid", fdc_query = "Paneer", needs_match 
 ghee = { name = "Ghee", source = "usda_sr", fdc_query = "Butter oil, anhydrous", needs_match = true, diet = "veg" }
 butter = { name = "Butter, salted", source = "usda_sr", fdc_query = "Butter, salted", needs_match = true, diet = "veg" }
 cream = { name = "Fresh cream / malai", source = "usda_sr", fdc_query = "Cream, fluid, heavy whipping", needs_match = true, diet = "veg", note = "Indian 25% cream is lighter than heavy whipping cream (about 36%)." }
-khoya = { name = "Khoya / mawa", source = "cofid", fdc_query = "Khoa", needs_match = true, diet = "veg", note = "If CoFID has no khoya, compute as full-cream milk reduced to 1/5 weight." }
+khoya = { name = "Khoya / mawa", source = "usda_sr", fdc_query = "Milk, dry, whole, without added vitamin D", needs_match = true, diet = "veg", note = "Proxy: no khoya in USDA/CoFID; whole milk powder has less water than khoya (about 3% vs 25%), so values run about 15-25% high per gram (flagged for review)." }
 condensed_milk = { name = "Sweetened condensed milk", source = "usda_sr", fdc_query = "Milk, canned, condensed, sweetened", needs_match = true, diet = "veg" }
 chhena = { name = "Chhena (fresh soft paneer)", source = "cofid", fdc_query = "Paneer", needs_match = true, diet = "veg", note = "Proxy: paneer; chhena holds more water (about 60% vs 50%)." }
 cheese = { name = "Processed cheese", source = "usda_sr", fdc_query = "Cheese, pasteurized process, American, fortified with vitamin D", needs_match = true, diet = "veg" }
@@ -61,7 +61,7 @@ cheese = { name = "Processed cheese", source = "usda_sr", fdc_query = "Cheese, p
 egg = { name = "Hen egg, whole", source = "usda_sr", fdc_query = "Egg, whole, raw, fresh", needs_match = true, diet = "egg" }
 egg_white = { name = "Egg white", source = "usda_sr", fdc_query = "Egg, white, raw, fresh", needs_match = true, diet = "egg" }
 chicken_curry_cut = { name = "Chicken, curry cut, meat only (edible part)", source = "usda_sr", fdc_query = "Chicken, broilers or fryers, meat only, raw", needs_match = true, diet = "nonveg", note = "Grams are edible meat; bones excluded." }
-chicken_breast = { name = "Chicken breast, boneless", source = "usda_sr", fdc_query = "Chicken, broilers or fryers, breast, meat only, raw", needs_match = true, diet = "nonveg" }
+chicken_breast = { name = "Chicken breast, boneless", source = "usda_sr", fdc_query = "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw", needs_match = true, diet = "nonveg" }
 chicken_thigh = { name = "Chicken thigh/leg, meat only", source = "usda_sr", fdc_query = "Chicken, broilers or fryers, dark meat, meat only, raw", needs_match = true, diet = "nonveg" }
 mutton = { name = "Mutton (goat), meat only", source = "usda_sr", fdc_query = "Game meat, goat, raw", needs_match = true, diet = "nonveg", note = "Indian mutton is mostly goat. Goat is lean; home curry cuts carry more fat (see fat_range_g)." }
 mutton_mince = { name = "Mutton keema (goat mince)", source = "usda_sr", fdc_query = "Game meat, goat, raw", needs_match = true, diet = "nonveg", note = "Proxy: goat meat; shop keema has more fat." }
@@ -73,7 +73,7 @@ oil = { name = "Refined vegetable oil (sunflower/soybean)", source = "usda_sr", 
 mustard_oil = { name = "Mustard oil", source = "usda_sr", fdc_query = "Oil, mustard", needs_match = true, diet = "veg" }
 coconut_oil = { name = "Coconut oil", source = "usda_sr", fdc_query = "Oil, coconut", needs_match = true, diet = "veg" }
 sugar = { name = "Sugar", source = "usda_sr", fdc_query = "Sugars, granulated", needs_match = true, diet = "veg" }
-jaggery = { name = "Jaggery (gur)", source = "cofid", fdc_query = "Jaggery", needs_match = true, diet = "veg", note = "If CoFID has none, use USDA 'Sugars, brown'." }
+jaggery = { name = "Jaggery (gur)", source = "usda_sr", fdc_query = "Sugars, brown", needs_match = true, diet = "veg", note = "Proxy: neither USDA nor CoFID lists jaggery; brown sugar has about the same energy (jaggery has a little more minerals)." }
 
 # --- vegetables ---
 onion = { name = "Onion", source = "usda_sr", fdc_query = "Onions, raw", needs_match = true, diet = "veg" }

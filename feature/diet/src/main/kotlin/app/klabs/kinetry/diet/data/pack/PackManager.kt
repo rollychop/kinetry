@@ -97,17 +97,27 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
      * the schema version and its `room_master_table` holds this app's identity hash. Opened with plain
      * `OPEN_READONLY`, so the check writes nothing.
      */
-    fun validate(kind: PackKind, file: File): Boolean {
-        if (kind.identityHash.isEmpty()) return false
-        return runCatching {
+    fun validate(kind: PackKind, file: File): Boolean = problem(kind, file) == null
+
+    /** Why [file] can't be [kind]'s pack, or null when it passes [validate]'s checks. */
+    fun problem(kind: PackKind, file: File): String? {
+        if (kind.identityHash.isEmpty()) return "no compiled identity hash"
+        return try {
             SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
-                val ok = db.rawQuery("PRAGMA quick_check", null).use { it.moveToFirst() && it.getString(0) == "ok" }
+                val check = db.rawQuery("PRAGMA quick_check", null).use { if (it.moveToFirst()) it.getString(0) else null }
                 val version = db.rawQuery("PRAGMA user_version", null).use { if (it.moveToFirst()) it.getInt(0) else -1 }
                 val hash = db.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null)
                     .use { if (it.moveToFirst()) it.getString(0) else null }
-                ok && version == kind.schemaVersion && hash == kind.identityHash
+                when {
+                    !check.equals("ok", ignoreCase = true) -> "quick_check: $check"
+                    version != kind.schemaVersion -> "user_version $version"
+                    hash != kind.identityHash -> "identity hash $hash"
+                    else -> null
+                }
             }
-        }.getOrDefault(false)
+        } catch (e: Exception) {
+            "${e.javaClass.simpleName}: ${e.message}"
+        }
     }
 
     private object ReadOnlyCallback : RoomDatabase.Callback() {
