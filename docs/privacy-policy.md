@@ -22,11 +22,16 @@ When you use the camera form coach, the camera picture is read on your phone, fr
 - What the coach keeps after a set is a summary: the reps or hold time, which reps were flagged, the main cue and a short trace of joint angles. This is saved in your training log on the phone, like any set you log by hand.
 - MediaPipe can try to send usage and performance metrics to Google. Because Kinetry has no internet permission, these can't be sent.
 
+## Motion replays (off unless you turn them on)
+
+If you turn on Settings → Camera coach → Save motion replays, Kinetry keeps, for each camera set, the positions of 23 body points and the angles, rep counts and cues the coach worked out, so you can watch the set again as a moving skeleton. No camera picture or video is ever saved. Replays stay on your phone, are not included in Android backup or in the exported log, and are deleted with their set, with Delete all data, or in Settings → Data → Delete all motion replays; the oldest are removed when they pass 50 MB. A replay leaves your phone only if you save it to a file yourself (Save tuning data), and then goes where you choose.
+
 ## What stays on your phone
 
 - **Training log:** your sessions, sets, notes, camera coach summaries and the plans you build.
 - **Settings:** units, timers, voice and haptics choices, theme, language and your active plan.
 - **Workout in progress:** kept on the phone so an unfinished workout can be resumed.
+- **Motion replays (if turned on):** body points and angles of your camera sets, never pictures.
 
 ## Health Connect (optional, off by default)
 
@@ -38,7 +43,7 @@ If you turn on Settings → Health Connect, Kinetry asks Android's Health Connec
 
 ## Android backup
 
-If backup is turned on for your phone, Android may copy your training log and settings to your own Google account backup, and move them to a new phone when you set it up. Google handles that backup under its own privacy policy; we can't see it. The workout in progress is left out of backups and phone transfers.
+If backup is turned on for your phone, Android may copy your training log and settings to your own Google account backup, and move them to a new phone when you set it up. Google handles that backup under its own privacy policy; we can't see it. The workout in progress and motion replays are left out of backups and phone transfers.
 
 ## Export and import
 

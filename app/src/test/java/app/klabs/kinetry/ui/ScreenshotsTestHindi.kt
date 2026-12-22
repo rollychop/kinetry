@@ -178,4 +178,8 @@ class ScreenshotsTestHindi {
     @Test fun planBuilder() = shot("45-plan-builder") {
         app.klabs.kinetry.ui.screens.PlanBuilderScreen(M2Fixtures.customPlan, repo, 90, {}, {}, onDelete = {})
     }
+
+    @Test fun replayExplainer() = shot("29e-settings-motion-replay-explainer") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, replayExplainerOpen = true)
+    }
 }

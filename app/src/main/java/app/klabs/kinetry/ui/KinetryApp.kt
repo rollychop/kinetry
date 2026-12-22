@@ -66,6 +66,15 @@ import app.klabs.kinetry.data.LogTransfer
 import app.klabs.kinetry.data.Today
 import app.klabs.kinetry.data.ImportOutcome
 import app.klabs.kinetry.data.TrainingRepository
+import app.klabs.kinetry.data.AppScope
+import app.klabs.kinetry.data.ReplayStore
+import app.klabs.kinetry.data.ReplayUsage
+import app.klabs.kinetry.ui.replay.ReplayRoute
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 import app.klabs.kinetry.ui.player.PlayerLaunch
 import app.klabs.kinetry.ui.player.PlayerRoute
 import app.klabs.kinetry.ui.screens.DataActions
@@ -93,6 +102,7 @@ object Routes {
     const val PLAYER = "player/{kind}/{arg}/{day}"
     const val LOGGED = "logged/{id}"
     const val BUILDER = "builder/{id}"
+    const val REPLAY = "replay/{id}"
 
     val TOP = listOf(TODAY, LIBRARY, PROGRESS, PLANS)
 
@@ -102,6 +112,7 @@ object Routes {
     fun licence(index: Int) = "licence/$index"
     fun logged(id: Long) = "logged/$id"
     fun builder(id: Long) = "builder/$id"
+    fun replay(id: String) = "replay/$id"
 
     /** The camera coach for exercise [id]; [target] is the reps (or hold seconds) aimed for. */
     fun coach(id: String, from: CoachOrigin = CoachOrigin.STANDALONE, target: Int? = null) =
@@ -142,9 +153,13 @@ fun KinetryApp(
     nav: NavHostController = rememberNavController(),
     /** Changes the settings and returns once written: import and Delete all await it in AppScope (N9). */
     onSettingsNow: suspend ((AppSettings) -> AppSettings) -> Unit = { onSettings(it) },
+    /** The motion replay files (the app's `no_backup/recordings`). */
+    replays: ReplayStore? = null,
 ) {
     val context = LocalContext.current
     val log = training
+    // Once per process: replay files left by a set the app was killed in, or no longer referred to.
+    LaunchedEffect(replays) { replays?.let { store -> sweepReplaysOnce(store, log) } }
     // Today and the time zone move on at midnight, on a date or time change and on travel.
     val day by remember(context) { DateTicker.today(context) }.collectAsStateWithLifecycle(Today.now())
     val today = day.date
@@ -337,8 +352,21 @@ fun KinetryApp(
                     val session by remember(id) { log.session(id) }.collectAsStateWithLifecycle(null)
                     val s = session
                     if (s != null) {
+                        // The sets' replays whose files are here, read once per change of the session (S9).
+                        val replayIds by produceState(emptyMap<Long, String>(), s.sets.map { it.id }, replays) {
+                            value = replays?.let { store ->
+                                runCatching {
+                                    withContext(Dispatchers.IO) {
+                                        val here = store.ids()
+                                        log.recordingsForSession(s.id).filterValues { it in here }
+                                    }
+                                }.getOrNull()
+                            }.orEmpty()
+                        }
                         SessionDetailScreen(
                             s, repo, settings, programOf, onBack = { nav.popBackStack() },
+                            replays = replayIds,
+                            onReplay = { id -> nav.navigate(Routes.replay(id)) },
                             edits = object : SessionEdits {
                                 override fun updateSet(set: LogSet) { scope.launch { log.updateSet(s.id, set) } }
                                 override fun deleteSet(set: LogSet) { scope.launch { log.deleteSet(set.id) } }
@@ -391,6 +419,17 @@ fun KinetryApp(
                             override suspend fun deleteAll() = transfer.deleteAll()
 
                             override val sessionCount: Int = history.size
+
+                            override suspend fun replayUsage(): ReplayUsage? = replays?.let { store ->
+                                withContext(Dispatchers.IO) {
+                                    sweepReplaysNow(store, log)
+                                    store.usage()
+                                }
+                            }
+
+                            override suspend fun deleteReplays() {
+                                AppScope.async(Dispatchers.IO) { log.deleteAllReplays() }.await()
+                            }
                         }
                     }
                     SettingsScreen(
@@ -442,7 +481,15 @@ fun KinetryApp(
                                 nav.previousBackStackEntry?.savedStateHandle?.set(CameraSetCodec.KEY, CameraSetCodec.encode(set, ex.id))
                                 nav.popBackStack()
                             },
+                            onWatchReplay = { id -> nav.navigate(Routes.replay(id)) { launchSingleTop = true } },
                         )
+                    }
+                }
+                composable(Routes.REPLAY, arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->
+                    val id = e.arguments?.getString("id").orEmpty()
+                    val store = replays
+                    if (store != null && ReplayStore.valid(id)) {
+                        ReplayRoute(id, repo, store, log, mirrorPreference = settings.cameraMirror, onBack = { nav.popBackStack() })
                     }
                 }
                 composable(Routes.MORE_APPS) {
@@ -454,4 +501,18 @@ fun KinetryApp(
             KtBottomBar(items, route) { goTop(it) }
         }
     }
+}
+
+private val swept = java.util.concurrent.atomic.AtomicBoolean(false)
+
+/** Tidies the replay folder once per process ([ReplayStore.sweep]), off the main thread, in [AppScope]. */
+private fun sweepReplaysOnce(store: ReplayStore, log: TrainingRepository) {
+    if (!swept.compareAndSet(false, true)) return
+    AppScope.launch(Dispatchers.IO) { runCatching { sweepReplaysNow(store, log) } }
+}
+
+/** Sweeps the replay folder now (blocking file work: call it on an I/O thread). */
+suspend fun sweepReplaysNow(store: ReplayStore, log: TrainingRepository) {
+    val referenced = log.recordingIds() + ReplayStore.idsIn(log.draftNow())
+    store.sweep(referenced)
 }

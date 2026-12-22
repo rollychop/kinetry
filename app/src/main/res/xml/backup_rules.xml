@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Auto Backup (Android 11 and below) keeps the training log (kinetry.db) and settings on a new phone.
      The workout in progress lives in no_backup/ (never backed up), so a half-done session is never
-     restored on another phone. The privacy policy and Data safety form must say the log is backed up. -->
+     restored on another phone. The privacy policy and Data safety form must say the log is backed up.
+     Motion replays (no_backup/recordings/) are left out on purpose: they stay on this phone. -->
 <full-backup-content>
     <include domain="database" path="." />
     <include domain="sharedpref" path="." />

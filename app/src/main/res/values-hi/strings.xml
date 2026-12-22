@@ -280,7 +280,7 @@
     <string name="settings_about">ऐप के बारे में</string>
     <string name="settings_version">संस्करण</string>
     <string name="settings_privacy_title">निजता</string>
-    <string name="privacy_line">कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं, न सहेजी जाती हैं न भेजी जाती हैं। Kinetry के पास इंटरनेट की अनुमति नहीं है।</string>
+    <string name="privacy_line">कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं, न सहेजी जाती हैं न भेजी जाती हैं। मोशन रीप्ले, अगर आप चालू करें, तो शरीर के बिंदु रखते हैं, तस्वीरें नहीं। Kinetry के पास इंटरनेट की अनुमति नहीं है।</string>
     <string name="settings_safety_title">सुरक्षा के बारे में</string>
     <string name="safety_note">Kinetry व्यायाम की सामान्य जानकारी देता है, यह डॉक्टरी सलाह नहीं है। अगर आपको कोई चोट या बीमारी है तो शुरू करने से पहले डॉक्टर या फ़िज़ियो से पूछ लें। दर्द, चक्कर या साँस फूलने पर तुरंत रुक जाएँ।</string>
     <string name="settings_licences_sub">फ़ॉन्ट, पोज़ मॉडल और लाइब्रेरी</string>
@@ -653,7 +653,7 @@
     <string name="data_export_csv_sub">हर सेट की एक पंक्ति, स्प्रेडशीट के लिए</string>
     <string name="data_import">JSON निर्यात आयात करें</string>
     <string name="data_import_sub">यहाँ के डेटा में मिलाएँ, या उसकी जगह रखें</string>
-    <string name="data_delete_sub">सेशन, सेट और आपके प्लान</string>
+    <string name="data_delete_sub">सेशन, सेट, आपके प्लान और मोशन रीप्ले</string>
     <string name="data_exported">फ़ाइल सहेजी गई</string>
     <string name="data_write_failed">फ़ाइल सहेजी नहीं जा सकी। कुछ नहीं बदला।</string>
     <string name="data_error_not_json">यह फ़ाइल JSON के रूप में पढ़ी नहीं जा सकी। कुछ नहीं बदला।</string>

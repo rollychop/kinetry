@@ -193,6 +193,13 @@ class PoseHoldCoach(
     private var oriented = false
     private val heldBySide = LongArray(2)
 
+    /**
+     * Front view, AUTO: when set, the first judgement takes the side this returns for that frame's time
+     * (null: judge as usual). A replay re-run sets it to the side the live coach picked, since a
+     * symmetric pose's two error sums can differ only by noise and the stored rounding could tip them.
+     */
+    var firstSide: ((timestampMs: Long) -> Side?)? = null
+
     /** The side the pose is being done on (the front/lifted leg), as currently judged. */
     val workingSide: Side get() = if (mirrored) Side.LEFT else Side.RIGHT
 
@@ -265,7 +272,8 @@ class PoseHoldCoach(
         if (!oriented) {
             // First judgement: take the better fit at once.
             oriented = true
-            if (asIs != mir) mirrored = mir < asIs
+            val hint = firstSide?.invoke(t)
+            if (hint != null) mirrored = hint == Side.LEFT else if (asIs != mir) mirrored = mir < asIs
             return
         }
         val mine = if (mirrored) mir else asIs

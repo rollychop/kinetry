@@ -55,4 +55,27 @@ class DbMigrationTest {
             assertEquals(1, runBlocking { db.cameraResults().forSet(1) }.size)
         }
     }
+
+    /** 1 → 2 (motion replays): the column is added, a version-1 camera result reads with no replay. */
+    @Test fun version1MigratesTo2WithNoReplayLinks() {
+        val file = "v1-to-2-$name"
+        helper.createDatabase(file, 1).apply {
+            execSQL("INSERT INTO workout_session (id, uid, startedAt, endedAt, planId, planDay, title, feel, notes) VALUES (1, 'u1', 1000, 2000, NULL, NULL, 'Old', NULL, NULL)")
+            execSQL("INSERT INTO logged_set (id, sessionId, exerciseId, position, setIndex, weightKg, reps, holdSec, durationSec, rpe, completedAt, source) VALUES (1, 1, 'squat', 0, 0, NULL, 5, NULL, NULL, NULL, 1500, 'camera')")
+            execSQL("INSERT INTO camera_result (setId, exerciseId, reps, flaggedReps, topCue, angleTraceJson) VALUES (1, 'squat', 5, 1, NULL, '[]')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(file, 2, true, KinetryDatabase.MIGRATION_1_2)
+        db.query("SELECT reps, recordingId FROM camera_result").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(5, c.getInt(0))
+            assertTrue(c.isNull(1))
+        }
+        db.execSQL("UPDATE camera_result SET recordingId = '00000000-0000-4000-8000-000000000001'")
+        db.close()
+        val room = Room.databaseBuilder(RuntimeEnvironment.getApplication(), KinetryDatabase::class.java, file)
+            .addMigrations(*KinetryDatabase.MIGRATIONS).allowMainThreadQueries().build()
+        helper.closeWhenFinished(room)
+        assertEquals(listOf("00000000-0000-4000-8000-000000000001"), runBlocking { room.cameraResults().recordingIds() })
+    }
 }

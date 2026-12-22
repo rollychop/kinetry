@@ -197,6 +197,9 @@ class ProcessorSwitch<I>(
     /** Creates the first detector (again, after Retry: the old one is closed first), on the choice so far. */
     fun start() = post { open(active ?: chooser.current) }
 
+    /** [start], already on [executor]: opens at once, with no second hop through the queue. */
+    fun startNow() = open(active ?: chooser.current)
+
     /**
      * Retry after the detector stopped answering: a GPU detector gives way to the CPU (remembered under
      * Automatic); any other is made again on the choice so far.

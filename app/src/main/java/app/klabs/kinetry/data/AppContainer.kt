@@ -67,12 +67,19 @@ class AppContainer(context: Context) {
     val db: KinetryDatabase by lazy { KinetryDatabase.build(app) }
 
 
+    /**
+     * Motion replays, in `no_backup/recordings/`: Android leaves no_backup/ out of Auto Backup and device
+     * transfer, so replays stay on this phone.
+     */
+    val replays: ReplayStore by lazy { ReplayStore(File(app.noBackupFilesDir, ReplayStore.DIR)) }
+
     /** The log; the workout in progress is kept in no_backup/, out of cloud backup and device transfer. */
     val training: TrainingRepository by lazy {
         TrainingRepository(
             db,
             drafts = FileDraftStore(File(app.noBackupFilesDir, DRAFT_FILE), legacy = RoomDraftStore(db)),
             dayName = { i -> app.getString(R.string.plan_day_label, CustomPlans.dayLetter(i)) },
+            replays = replays,
         )
     }
 

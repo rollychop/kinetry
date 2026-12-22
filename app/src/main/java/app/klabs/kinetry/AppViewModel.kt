@@ -35,6 +35,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The training log (Room), opened on first use. */
     val training get() = container.training
+    val replays get() = container.replays
 
     private val _library = MutableStateFlow(LibraryQuery())
     val library: StateFlow<LibraryQuery> = _library.asStateFlow()

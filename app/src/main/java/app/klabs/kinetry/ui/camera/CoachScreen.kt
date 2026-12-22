@@ -131,6 +131,7 @@ data class NoRepFlash(val reason: NoRepReason, val key: Int)
  * @property voiceInEnglish the phone has no voice for the app's language, so cues are spoken in English.
  * @property voiceFailed voice cues are on but the phone has no working voice: cues tick instead.
  * @property announceCues the cue card is a TalkBack live region (off while the voice already says each cue).
+ * @property savingMotion this set's motion replay is being saved (the privacy chip says `NO VIDEO · MOTION SAVED`).
  */
 data class CoachUi(
     val exercise: Exercise,
@@ -148,6 +149,7 @@ data class CoachUi(
     val canFlip: Boolean = true,
     val voiceFailed: Boolean = false,
     val announceCues: Boolean = true,
+    val savingMotion: Boolean = false,
 ) {
     val isHold: Boolean get() = spec.kind == CameraKind.HOLD
 }
@@ -284,7 +286,7 @@ private fun PortraitChrome(
                     RepCount(state.reps, ui.repTarget, paused, ui.noRep, landscape = false, Modifier.align(Alignment.TopCenter))
                 }
             } else {
-                PrivacyChip(Modifier.align(Alignment.TopStart).padding(top = 6.dp, end = 104.dp))
+                PrivacyChip(ui.savingMotion, Modifier.align(Alignment.TopStart).padding(top = 6.dp, end = 104.dp))
             }
             FramingMeterView(feed, Modifier.align(Alignment.TopEnd))
         }
@@ -324,7 +326,7 @@ private fun LandscapeChrome(
     ) {
         if (railAtStart) LandscapeRail(ui, cueText, actions, live, paused, frames)
         Box(Modifier.weight(1f).fillMaxHeight()) {
-            if (!live) PrivacyChip(Modifier.align(Alignment.TopStart).padding(top = 6.dp, end = 104.dp))
+            if (!live) PrivacyChip(ui.savingMotion, Modifier.align(Alignment.TopStart).padding(top = 6.dp, end = 104.dp))
             FramingMeterView(feed, Modifier.align(Alignment.TopEnd))
             feed.countdown?.let { Countdown(it, Modifier.align(Alignment.Center)) }
         }
@@ -360,7 +362,7 @@ private fun LandscapeRail(ui: CoachUi, cueText: CueText, actions: CoachActions, 
 
 /** Every angle's name by label (`HIP` → `HIP`, `हिप`…), for a pill about a cue's own joint. */
 @Composable
-private fun angleStems(): Map<String, String> {
+internal fun angleStems(): Map<String, String> {
     val knee = stringResource(R.string.angle_knee).uppercase()
     val hip = stringResource(R.string.angle_hip).uppercase()
     val elbow = stringResource(R.string.angle_elbow).uppercase()
@@ -369,7 +371,7 @@ private fun angleStems(): Map<String, String> {
 }
 
 @Composable
-private fun angleStemFor(label: String): String? {
+internal fun angleStemFor(label: String): String? {
     val res = when (label) {
         "KNEE" -> R.string.angle_knee
         "HIP" -> R.string.angle_hip
@@ -427,10 +429,20 @@ private fun Ghost(exercise: Exercise, modifier: Modifier) {
     }
 }
 
-/** The privacy chip (`VIDEO STAYS ON THIS PHONE`; `ON-DEVICE ONLY` with large text, so it stays one line). */
+/**
+ * The privacy chip (`VIDEO STAYS ON THIS PHONE`; `ON-DEVICE ONLY` with large text, so it stays one line).
+ * With motion replays on it says what is kept instead: `NO VIDEO · MOTION SAVED`.
+ */
 @Composable
-private fun PrivacyChip(modifier: Modifier = Modifier) {
-    val text = stringResource(if (largeText()) R.string.camera_on_device_short else R.string.camera_stays_on_phone)
+private fun PrivacyChip(savingMotion: Boolean, modifier: Modifier = Modifier) {
+    val text = stringResource(
+        when {
+            savingMotion && largeText() -> R.string.camera_motion_saved_short
+            savingMotion -> R.string.camera_motion_saved
+            largeText() -> R.string.camera_on_device_short
+            else -> R.string.camera_stays_on_phone
+        },
+    )
     Box(
         modifier.clip(RoundedCornerShape(12.dp)).background(CameraChrome.scrim).padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
@@ -551,7 +563,7 @@ private fun cueXL(): TextStyle {
  * front of a white wall or a window as well as in a dim room (screenshot 58). [style] carries the colour.
  */
 @Composable
-private fun OutlinedNumeral(text: String, style: TextStyle, modifier: Modifier, autoSize: TextAutoSize? = null, outline: Dp = 3.dp) {
+internal fun OutlinedNumeral(text: String, style: TextStyle, modifier: Modifier, autoSize: TextAutoSize? = null, outline: Dp = 3.dp) {
     val px = with(LocalDensity.current) { outline.toPx() }
     Box(modifier.clearAndSetSemantics { }) {
         BasicText(
@@ -566,7 +578,7 @@ private fun OutlinedNumeral(text: String, style: TextStyle, modifier: Modifier, 
 
 /** One live line in [cueXL], auto-sized 30–44sp, at most two lines. */
 @Composable
-private fun CueLine(text: String, color: Color, modifier: Modifier = Modifier) {
+internal fun CueLine(text: String, color: Color, modifier: Modifier = Modifier) {
     BasicText(
         text,
         modifier,

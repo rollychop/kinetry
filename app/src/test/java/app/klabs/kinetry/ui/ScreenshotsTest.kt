@@ -348,6 +348,18 @@ abstract class ScreenshotsBase(private val look: Look) {
         )
     }
 
+    // A session whose camera-checked sets have motion replays: the trailing play button on those rows.
+    @Test fun sessionDetailReplays() = shot("44c-session-detail-replays") {
+        val s = history.first { it.planId == "beginner_barbell_linear" }
+        val first = s.sets.first().exerciseId
+        val replays = s.sets.filter { it.exerciseId == first }.take(2)
+            .mapIndexed { i, set -> set.id to "6f0c1d2e-3a4b-4c5d-8e9f-0a1b2c3d4e5$i" }.toMap()
+        app.klabs.kinetry.ui.screens.SessionDetailScreen(
+            s, repo, TestData.planned, repo::program, {},
+            app.klabs.kinetry.ui.screens.SessionEdits.None, zone = utc, replays = replays,
+        )
+    }
+
     @Test fun sessionEmpty() = shot("44b-session-empty") {
         val s = history.first { it.planId == "beginner_barbell_linear" }
         app.klabs.kinetry.ui.screens.SessionDetailScreen(
@@ -395,6 +407,22 @@ abstract class ScreenshotsBase(private val look: Look) {
         val text = app.klabs.kinetry.core.log.Exporter.toJson(app.klabs.kinetry.core.log.ExportFile(exportedAt = 1, sessions = history))
         val ok = app.klabs.kinetry.core.log.Importer.parse(text) as app.klabs.kinetry.core.log.ImportResult.Ok
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.Import(ok))
+    }
+    // Motion replays: the Camera coach switch on, its explainer, and the storage row in Data.
+    @Test fun settingsReplays() = shot("29d-settings-motion-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(5) }) {
+        SettingsScreen(TestData.fresh.copy(cameraReplays = true, cameraReplaysExplained = true), "0.1.0-debug", {}, {}, {}, {})
+    }
+    @Test fun settingsReplayExplainer() = shot("29e-settings-motion-replay-explainer") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, replayExplainerOpen = true)
+    }
+    private val replayData = object : app.klabs.kinetry.ui.screens.DataActions by app.klabs.kinetry.ui.screens.DataActions.None {
+        override suspend fun replayUsage() = app.klabs.kinetry.data.ReplayUsage(14, 1_258_291)
+    }
+    @Test fun settingsDataReplays() = shot("47g-settings-data-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, data = replayData)
+    }
+    @Test fun settingsReplayDelete() = shot("47h-settings-delete-replays-sheet") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, data = replayData, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.DeleteReplays)
     }
     @Test fun settingsDelete() = shot("47c-settings-delete-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.Delete)

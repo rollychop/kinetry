@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
@@ -43,6 +44,8 @@ class TrainingRepository(
     private val db: KinetryDatabase,
     private val drafts: DraftStore = RoomDraftStore(db),
     private val dayName: (Int) -> String = CustomPlans::englishDayName,
+    /** The motion replay files, deleted with their sets (after the transaction). */
+    private val replays: ReplayFiles = ReplayFiles.None,
 ) {
     private val sessions = db.sessions()
     private val plans = db.plans()
@@ -110,7 +113,7 @@ class TrainingRepository(
                 setIds[c.order to c.setIndex]?.let { setId ->
                     CameraResultEntity(
                         setId = setId, exerciseId = c.exerciseId, reps = c.reps, flaggedReps = c.flaggedReps,
-                        topCue = c.topCue, angleTraceJson = c.angleTraceJson,
+                        topCue = c.topCue, angleTraceJson = c.angleTraceJson, recordingId = c.recordingId,
                     )
                 }
             },
@@ -119,8 +122,31 @@ class TrainingRepository(
 
     /** The camera results of a set (empty for a set logged by hand). */
     suspend fun cameraResults(setId: Long): List<CameraResultData> = cameras.forSet(setId).map {
-        CameraResultData("", 0, 0, it.exerciseId, it.reps, it.flaggedReps, it.topCue, it.angleTraceJson)
+        CameraResultData("", 0, 0, it.exerciseId, it.reps, it.flaggedReps, it.topCue, it.angleTraceJson, it.recordingId)
     }
+
+    // ---- motion replays ----
+
+    /** Every replay id a set refers to. */
+    suspend fun recordingIds(): Set<String> = cameras.recordingIds().toSet()
+
+    /** The replays of session [sessionId]'s sets, by set id. */
+    suspend fun recordingsForSession(sessionId: Long): Map<Long, String> =
+        cameras.recordingsForSession(sessionId).associate { it.setId to it.recordingId }
+
+    /** Sets forget these replays (their files were deleted). */
+    suspend fun clearRecordingIds(ids: Collection<String>) {
+        if (ids.isNotEmpty()) ids.chunked(500).forEach { cameras.clearRecordingIds(it) }
+    }
+
+    /** Deletes every motion replay; the sets and their counts stay. */
+    suspend fun deleteAllReplays() {
+        cameras.clearAllRecordingIds()
+        files { replays.deleteAll() }
+    }
+
+    /** Replay file work, off the caller's thread (callers may be on Main). */
+    private suspend fun files(block: () -> Unit) = withContext(Dispatchers.IO) { block() }
 
     private suspend fun insert(session: LogSession): Long {
         val id = sessions.insert(
@@ -142,16 +168,30 @@ class TrainingRepository(
         )
     }
 
-    suspend fun deleteSession(id: Long) = sessions.delete(id)
+    /** Deletes a session with its sets, camera results and motion replays. */
+    suspend fun deleteSession(id: Long) {
+        val ids = db.withTransaction {
+            val r = cameras.recordingsForSession(id).map { it.recordingId }
+            sessions.delete(id)
+            r
+        }
+        files { replays.delete(ids) }
+    }
 
     /** Changes a set in place (an UPDATE, so its camera results stay). */
     suspend fun updateSet(sessionId: Long, set: LogSet) = sessions.updateSet(toEntity(set, sessionId))
 
     /** Deletes a set; the later sets of the same exercise in its session move up to close the gap. */
-    suspend fun deleteSet(id: Long) = db.withTransaction {
-        val set = sessions.set(id) ?: return@withTransaction
-        sessions.deleteSet(id)
-        sessions.closeGap(set.sessionId, set.position, set.setIndex)
+    suspend fun deleteSet(id: Long) {
+        // Its replay goes at once: Undo (restoreSet) brings the set back, not its camera result.
+        val ids = db.withTransaction {
+            val set = sessions.set(id) ?: return@withTransaction emptyList()
+            val r = cameras.recordingIdsForSet(id)
+            sessions.deleteSet(id)
+            sessions.closeGap(set.sessionId, set.position, set.setIndex)
+            r
+        }
+        files { replays.delete(ids) }
     }
 
     /** Puts a deleted set back with its old id and place (undo); the sets after it move down again. */
@@ -208,8 +248,18 @@ class TrainingRepository(
      * plan links and the active plan follow it. A link to a custom plan that isn't in the file (or one
      * from an older export, which had no plan ids) is dropped rather than left pointing at another plan.
      */
-    suspend fun import(file: ExportFile, mode: ImportMode, now: Long): ImportOutcome = db.withTransaction {
+    suspend fun import(file: ExportFile, mode: ImportMode, now: Long): ImportOutcome {
+        val removed = ArrayList<String>()
+        val out = importInTransaction(file, mode, now, removed)
+        // Replace dropped every set: their replays go too, once the import has committed.
+        files { replays.delete(removed) }
+        return out
+    }
+
+    private suspend fun importInTransaction(file: ExportFile, mode: ImportMode, now: Long, removed: MutableList<String>): ImportOutcome = db.withTransaction {
+        removed.clear()
         if (mode == ImportMode.REPLACE) {
+            removed += cameras.recordingIds()
             sessions.deleteAll()
             plans.deleteAll()
         }
@@ -250,13 +300,14 @@ class TrainingRepository(
     /** Ids of the custom plans here, as programIds ("custom-3"). */
     suspend fun customProgramIds(): Set<String> = plans.ids().map(CustomPlans::programId).toSet()
 
-    /** Deletes every session, set, camera result, custom plan and the draft. */
+    /** Deletes every session, set, camera result, motion replay, custom plan and the draft. */
     suspend fun deleteAll() {
         db.withTransaction {
             sessions.deleteAll()
             plans.deleteAll()
         }
         drafts.clear()
+        files { replays.deleteAll() }
     }
 
     // ---- mapping ----

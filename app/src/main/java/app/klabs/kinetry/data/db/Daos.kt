@@ -91,6 +91,28 @@ interface CameraResultDao {
     @Query("SELECT * FROM camera_result WHERE setId = :setId")
     suspend fun forSet(setId: Long): List<CameraResultEntity>
 
+    /** Every linked motion replay id. */
+    @Query("SELECT recordingId FROM camera_result WHERE recordingId IS NOT NULL")
+    suspend fun recordingIds(): List<String>
+
+    /** The motion replays of a session's sets, by set id. */
+    @Query(
+        "SELECT c.setId AS setId, c.recordingId AS recordingId FROM camera_result c JOIN logged_set l ON l.id = c.setId " +
+            "WHERE l.sessionId = :sessionId AND c.recordingId IS NOT NULL",
+    )
+    suspend fun recordingsForSession(sessionId: Long): List<SetRecording>
+
+    /** The motion replays of a set. */
+    @Query("SELECT recordingId FROM camera_result WHERE setId = :setId AND recordingId IS NOT NULL")
+    suspend fun recordingIdsForSet(setId: Long): List<String>
+
+    /** Forgets replays whose files were deleted (the oldest pruned, or Delete motion replays). */
+    @Query("UPDATE camera_result SET recordingId = NULL WHERE recordingId IN (:ids)")
+    suspend fun clearRecordingIds(ids: List<String>)
+
+    @Query("UPDATE camera_result SET recordingId = NULL WHERE recordingId IS NOT NULL")
+    suspend fun clearAllRecordingIds()
+
     /** Every camera result with its set's place, for export. */
     @Query(
         "SELECT s.uid AS sessionUid, l.position AS position, l.setIndex AS setIndex, c.exerciseId AS exerciseId, " +
@@ -108,6 +130,9 @@ interface CameraResultDao {
     )
     fun formRows(): kotlinx.coroutines.flow.Flow<List<CameraFormEntityRow>>
 }
+
+/** A set's motion replay id ([CameraResultDao.recordingsForSession]). */
+data class SetRecording(val setId: Long, val recordingId: String)
 
 /** A camera result with its session's start, as [CameraResultDao.formRows] reads it. */
 data class CameraFormEntityRow(

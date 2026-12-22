@@ -76,6 +76,11 @@ import app.klabs.kinetry.camera.ProcessorSwitch
 import app.klabs.kinetry.camera.PoseAnalyzer
 import app.klabs.kinetry.camera.RepCadence
 import app.klabs.kinetry.camera.RepTalk
+import app.klabs.kinetry.camera.RecordingInfo
+import app.klabs.kinetry.camera.ReplayRecorder
+import app.klabs.kinetry.core.replay.RecordingHeader
+import app.klabs.kinetry.data.ReplayStore
+import kotlinx.coroutines.CoroutineScope
 import app.klabs.kinetry.core.coach.Coaches
 import app.klabs.kinetry.core.coach.Cue
 import app.klabs.kinetry.core.coach.CuePriority
@@ -104,6 +109,8 @@ import app.klabs.kinetry.ui.theme.ReduceMotionChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -154,15 +161,58 @@ class CoachViewModel(
     private val gpuMarks: GpuMarks? = null,
     /** The GPU picked by hand crashed the app last time: Settings → Processing goes back to CPU. */
     private val onManualGpuCrashed: () -> Unit = {},
+    /** Where motion replays go (`no_backup/recordings`); null keeps none. */
+    private val replayStore: ReplayStore? = null,
+    /** Settings → Save motion replays: record this set's body points and angles (never a picture). */
+    recordReplay: Boolean = false,
+    /** The front camera is in use when the coach opens. */
+    frontCamera: Boolean = true,
+    /** Written into each replay's header. */
+    private val appVersionCode: Int = 0,
+    /** Makes the replay recorder (tests pass one with a held I/O thread). */
+    recorderFactory: ((ReplayStore, (String) -> RecordingHeader) -> ReplayRecorder)? = null,
+    /** Runs replay file work that must outlive the screen (commit after a hand-back, prune). */
+    private val background: CoroutineScope = AppScope,
+    /** Sets forget replays pruned to keep the folder under its cap. */
+    private val onPruned: suspend (List<String>) -> Unit = { ids -> training.clearRecordingIds(ids) },
 ) : ViewModel() {
     private val app = context.applicationContext
     val executor: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "kinetry-coach").apply { priority = Thread.NORM_PRIORITY + 1 } }
+    private val session = Coaches.session(spec)
+    private val oneSided = exercise.sides && spec.view == CameraView.FRONT && spec.kind == CameraKind.HOLD
+    @Volatile private var recorderFront = frontCamera
+
+    /**
+     * Records the set's motion replay when the setting is on (not for a summary brought back after the app
+     * was killed: that set is over).
+     */
+    val recorder: ReplayRecorder? = replayStore?.takeIf { recordReplay && saved?.contains(KEY_SUMMARY) != true }?.let { store ->
+        val header: (String) -> RecordingHeader = { id ->
+            RecordingHeader(
+                appVersionCode = appVersionCode, id = id, exerciseId = exercise.id, coachId = spec.id, kind = spec.kind.name,
+                view = spec.view.name, variant = spec.variant, keyLabel = session.coach.keyLabel,
+                oneSided = oneSided, holdTargetSec = if (spec.kind == CameraKind.HOLD) holdTargetSec else 0,
+                startedAt = wallClock(), front = recorderFront,
+            )
+        }
+        recorderFactory?.invoke(store, header) ?: ReplayRecorder(store, header)
+    }
+
     val pipeline = CoachPipeline<Bitmap>(
-        Coaches.session(spec), executor, SystemClock::uptimeMillis,
-        oneSided = exercise.sides && spec.view == CameraView.FRONT && spec.kind == CameraKind.HOLD,
+        session, executor, SystemClock::uptimeMillis,
+        oneSided = oneSided,
         holdTargetSec = holdTargetSec,
         spec = spec,
+        recorder = recorder,
     )
+
+    /** True while this set's motion is being saved (the privacy chip says so). */
+    val savingMotion: Boolean get() = recorder != null
+
+    private val _replay = MutableStateFlow<RecordingInfo?>(null)
+
+    /** The set's finished motion replay, once written (Watch replay on the summary). */
+    val replay: StateFlow<RecordingInfo?> = _replay.asStateFlow()
     val analyzer = PoseAnalyzer(pipeline)
 
     private val _startFailed = MutableStateFlow(false)
@@ -223,15 +273,78 @@ class CoachViewModel(
     }
 
     init {
+        recorder?.front = frontCamera
+        recorder?.onFinished = { info ->
+            _replay.value = info
+            if (info != null) saved?.let { h -> viewModelScope.launch { h[KEY_RECORDING] = info.id } }
+        }
         val restored = saved?.get<String>(KEY_SUMMARY)?.let(SummaryCodec::decode)
         if (restored != null) {
             // Back after the app was killed with the summary up: show it again; nothing to detect.
             _summary.value = restored
             pipeline.close()
+            val id = saved?.get<String>(KEY_RECORDING)
+            if (id != null && replayStore != null) {
+                viewModelScope.launch {
+                    val f = runCatching { withContext(Dispatchers.IO) { replayStore.open(id) } }.getOrNull()
+                    if (f != null) _replay.value = RecordingInfo(id, f.length(), (restored.totalSeconds * 1000).toLong())
+                }
+            }
         } else {
             createLandmarker()
         }
         watchErrors()
+    }
+
+    /** The camera was flipped: the replay notes it. */
+    fun setFront(front: Boolean) {
+        recorderFront = front
+        recorder?.front = front
+    }
+
+    /**
+     * This set's replay id: the finished one, or the recorder's while its last writes are still queued
+     * after the end. Null when the recorder finished without a replay (a write error).
+     */
+    private fun replayId(): String? {
+        val rec = recorder
+        if (rec?.id != null) {
+            val f = rec.finished
+            return when {
+                f.isCompleted -> rec.result?.id
+                pipeline.isEnded -> rec.id
+                else -> null
+            }
+        }
+        return _replay.value?.id ?: saved?.get<String>(KEY_RECORDING)
+    }
+
+    /**
+     * Saves the replay file for good (renamed from `.part`); its id when it is there, else null. A replay
+     * that couldn't be written is deleted here (the recorder's commit refuses it).
+     */
+    private suspend fun commitReplay(): String? {
+        val id = replayId() ?: recorder?.id ?: return null
+        val rec = recorder?.takeIf { it.id == id }
+        val ok = runCatching {
+            if (rec != null) rec.commit().await() else withContext(Dispatchers.IO) { replayStore?.commit(id) ?: false }
+        }.getOrDefault(false)
+        return id.takeIf { ok }
+    }
+
+    /** Keeps the replay folder under its cap (oldest first, never [keep]); the sets of those removed forget them. */
+    private fun pruneReplays(keep: String) {
+        val store = replayStore ?: return
+        val rec = recorder
+        background.launch(Dispatchers.IO) {
+            runCatching {
+                rec?.commit()?.await()
+                // Never a replay the workout in progress still refers to (an earlier set of it).
+                val inDraft = runCatching { ReplayStore.idsIn(training.draftNow()) }.getOrDefault(emptySet())
+                val removed = store.prune(keep = setOf(keep) + inDraft)
+                if (removed.isNotEmpty()) onPruned(removed)
+            }
+        }
     }
 
     /**
@@ -240,7 +353,9 @@ class CoachViewModel(
      */
     private fun createLandmarker() {
         try {
-            executor.execute { switch().start() }
+            // startNow: the detector is opened in this same task, so the start's outcome (startFailed)
+            // is known once this task has run.
+            executor.execute { switch().startNow() }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
             // Closed.
         }
@@ -302,8 +417,8 @@ class CoachViewModel(
         .sortedByDescending { it.endedAt ?: it.startedAt }
         .firstNotNullOfOrNull { s -> s.sets.lastOrNull { it.exerciseId == exercise.id && it.weightKg != null }?.weightKg }
 
-    /** The set as it will be logged (null before the end). */
-    fun cameraSet(): CameraSet? = _summary.value?.let { CameraLog.fromSummary(it, spec.kind == CameraKind.HOLD) }
+    /** The set as it will be logged (null before the end), with its replay when one was recorded. */
+    fun cameraSet(): CameraSet? = _summary.value?.let { CameraLog.fromSummary(it, spec.kind == CameraKind.HOLD).copy(recordingId = replayId()) }
 
     /** True the first time only: the screen leaves (pops) once, however many taps arrive. */
     fun leave(): Boolean {
@@ -317,6 +432,12 @@ class CoachViewModel(
         if (origin != CoachOrigin.PLAYER || done) return null
         val set = cameraSet()?.takeIf(CameraLog::hasWork) ?: return null
         markDone()
+        // The rename is queued behind the replay's last writes; the workout refers to it from now on.
+        set.recordingId?.let { id ->
+            val rec = recorder?.takeIf { it.id == id }
+            if (rec != null) rec.commit() else replayStore?.let { st -> background.launch(Dispatchers.IO) { runCatching { st.commit(id) } } }
+            pruneReplays(id)
+        }
         return set
     }
 
@@ -325,9 +446,21 @@ class CoachViewModel(
         saved?.set(KEY_DONE, true)
     }
 
+    /** A standalone save is between its replay commit and [markDone]: leaving must not delete the replay. */
+    @Volatile private var saveInFlight = false
+
+    /**
+     * Save on the summary: runs [saveStandalone] in the view model's scope, so Back during the save can't
+     * cancel it half-way; [onSaved] is called only if the screen is still there.
+     */
+    fun save(title: String, onSaved: () -> Unit) {
+        viewModelScope.launch { if (saveStandalone(title) && isActive) onSaved() }
+    }
+
     /**
      * Saves the set alone (from Today or the exercise page) as a one-set session with its camera result.
-     * Returns true when saved; any later call (a second tap) saves nothing and returns false.
+     * Returns true when saved; any later call (a second tap) saves nothing and returns false. Once started,
+     * the replay commit, the log write and marking done run to the end even if the caller is cancelled.
      */
     suspend fun saveStandalone(title: String): Boolean {
         if (origin != CoachOrigin.STANDALONE || _saving.value || done) return false
@@ -339,9 +472,19 @@ class CoachViewModel(
             val end = wallClock()
             val begin = if (startedAt > 0) startedAt else end - set.activeSec * 1000L
             val weight = if (weighted) _lastWeightKg.value ?: runCatching { withContext(Dispatchers.IO) { lastWeight() } }.getOrNull() else null
-            val (session, result) = CameraLog.standaloneSession(uid, title, exercise.id, set, begin, end, weightKg = weight)
-            withContext(Dispatchers.IO) { training.save(session, listOf(result)) }
-            markDone()
+            withContext(NonCancellable) {
+                saveInFlight = true
+                try {
+                    // The replay is saved first; a set whose replay couldn't be saved is logged without one.
+                    val replayId = commitReplay()
+                    val (logged, result) = CameraLog.standaloneSession(uid, title, exercise.id, set.copy(recordingId = replayId), begin, end, weightKg = weight)
+                    withContext(Dispatchers.IO) { training.save(logged, listOf(result)) }
+                    markDone()
+                    replayId?.let(::pruneReplays)
+                } finally {
+                    saveInFlight = false
+                }
+            }
             true
         } catch (e: CancellationException) {
             throw e
@@ -359,6 +502,20 @@ class CoachViewModel(
         // The switch (if made by then) closes it, clearing the GPU mark of a detector closed cleanly.
         runCatching { executor.execute { processors?.closeNow() ?: pipeline.close() } }.onFailure { pipeline.close() }
         executor.shutdown()
+        // Left without saving (Discard, Back, Close mid-set): the replay goes, after its queued writes. Not
+        // while a Save is finishing: it either logs the replay or leaves it to the orphan sweep (1 h).
+        if (!done && !saveInFlight) {
+            val rec = recorder
+            if (rec != null) {
+                rec.abort()
+                rec.discard()
+            } else {
+                val id = saved?.get<String>(KEY_RECORDING)
+                val store = replayStore
+                if (id != null && store != null) background.launch(Dispatchers.IO) { runCatching { store.delete(id) } }
+            }
+        }
+        recorder?.shutdown()
     }
 
     companion object {
@@ -368,6 +525,9 @@ class CoachViewModel(
         private const val KEY_STARTED = "coach_started_at"
         private const val KEY_UID = "coach_saved_uid"
         private const val KEY_DONE = "coach_done"
+
+        /** The set's motion replay id, kept with the summary across the app being killed (M6). */
+        private const val KEY_RECORDING = "coach_recording_id"
     }
 }
 
@@ -526,6 +686,8 @@ fun CameraCoachRoute(
     onClose: () -> Unit,
     onManual: () -> Unit,
     onPlayerSet: (CameraSet) -> Unit,
+    /** Opens a motion replay (Watch replay on the summary). */
+    onWatchReplay: (String) -> Unit = {},
 ) {
     val spec = exercise.camera ?: return
     val context = LocalContext.current
@@ -554,7 +716,7 @@ fun CameraCoachRoute(
         granted -> {
             val dark = if (Kt.reduceMotion) ReduceMotionChoice.ON else ReduceMotionChoice.OFF
             KinetryTheme(darkTheme = true, reduceMotion = dark) {
-                CoachContent(exercise, spec, origin, target, settings, onSettings, training, close, manual, handBack)
+                CoachContent(exercise, spec, origin, target, settings, onSettings, training, close, manual, handBack, onWatchReplay)
             }
         }
         !settings.cameraAsked -> CameraPermissionScreen(
@@ -591,6 +753,7 @@ private fun CoachContent(
     onClose: () -> Unit,
     onManual: () -> Unit,
     onPlayerSet: (CameraSet) -> Unit,
+    onWatchReplay: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val isHold = spec.kind == CameraKind.HOLD
@@ -618,6 +781,10 @@ private fun CoachContent(
                             store.update { s -> if (s.cameraProcessing == ProcessingChoice.GPU) s.copy(cameraProcessing = ProcessingChoice.CPU) else s }
                         }
                     },
+                    replayStore = AppContainer.get(context).replays,
+                    recordReplay = settings.cameraReplays,
+                    frontCamera = settings.cameraFront,
+                    appVersionCode = app.klabs.kinetry.BuildConfig.VERSION_CODE,
                 )
             }
         },
@@ -747,6 +914,9 @@ private fun CoachContent(
     }
 
     val front = settings.cameraFront
+    LaunchedEffect(front) { vm.setFront(front) }
+    val replay by vm.replay.collectAsStateWithLifecycle()
+    var explainer by remember { mutableStateOf(false) }
     var canFlip by remember { mutableStateOf(true) }
     val ui = CoachUi(
         exercise = exercise, spec = spec, feed = feed, frontCamera = front,
@@ -755,6 +925,7 @@ private fun CoachContent(
         repTarget = if (isHold) null else target ?: DEFAULT_REPS, holdTargetSec = if (isHold) holdTarget else null,
         noRep = noRep, voiceInEnglish = voice.english, canFlip = canFlip,
         voiceFailed = settings.voiceCues && voice.failed, announceCues = !(talkBack && voiceWorks && voice.ready),
+        savingMotion = vm.savingMotion,
     )
     val phase by rememberUpdatedState(feed.phase)
     val update by rememberUpdatedState(onSettings)
@@ -802,21 +973,35 @@ private fun CoachContent(
                             lastWeight != null -> WeightNote.LAST
                             else -> WeightNote.NONE
                         },
+                        replay = replay?.let { r -> ReplayRow(r.id, (r.durationMs / 1000).toInt(), r.bytes, r.truncated != 0) },
+                        replayHint = !settings.cameraReplays && !settings.replayHintDismissed,
                     ),
                     cueText,
                     onSave = {
                         if (origin == CoachOrigin.PLAYER) {
                             if (resumed()) vm.handBack()?.let { set -> if (vm.leave()) onPlayerSet(set) }
                         } else {
-                            scope.launch { if (vm.saveStandalone(exercise.name)) close() }
+                            vm.save(exercise.name, close)
                         }
                     },
                     onDiscard = close,
                     onConfirmDiscard = { confirmDiscard = it },
+                    onWatchReplay = { id -> if (resumed()) onWatchReplay(id) },
+                    onReplayHint = { explainer = true },
+                    onDismissReplayHint = { update { it.copy(replayHintDismissed = true) } },
                 )
             }
         },
     )
+    if (explainer) {
+        app.klabs.kinetry.ui.replay.ReplayExplainerSheet(
+            onTurnOn = {
+                explainer = false
+                update { it.copy(cameraReplays = true, cameraReplaysExplained = true, replayHintDismissed = true) }
+            },
+            onDismiss = { explainer = false },
+        )
+    }
 }
 
 /** The voice engine as the screen knows it. */

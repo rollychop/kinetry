@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -318,12 +319,12 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             .clip(KtShape.pill)
             .border(1.5.dp, c.error, KtShape.pill)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Info, null, tint = c.error, modifier = Modifier.size(20.dp))
+        Icon(Icons.Filled.Delete, null, tint = c.error, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text(text, style = Kt.type.label, color = c.error)
+        Text(text, Modifier.weight(1f, fill = false), style = Kt.type.label, color = c.error, textAlign = TextAlign.Center)
     }
 }

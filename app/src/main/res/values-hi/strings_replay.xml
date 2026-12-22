@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- मोशन रीप्ले: सेट के शरीर के बिंदु और कोण, कंकाल के रूप में दोबारा चलते हैं। कभी कोई तस्वीर नहीं। -->
+<resources>
+    <string name="camera_motion_saved">वीडियो नहीं · मोशन सहेजा</string>
+    <string name="camera_motion_saved_short">वीडियो नहीं · मोशन</string>
+
+    <string name="settings_replays">मोशन रीप्ले सहेजें</string>
+    <string name="settings_replays_sub">हर सेट का कंकाल और कोण बाद में देखने के लिए रखें। कोई वीडियो नहीं सहेजा जाता। एक मिनट में 0.2 MB से कम।</string>
+
+    <string name="replay_explainer_title">मोशन रीप्ले</string>
+    <string name="replay_explainer_body">Kinetry सिर्फ़ वे बिंदु और कोण सहेजता है जो कोच निकालता है, कभी कैमरे की तस्वीर नहीं। एक मिनट में 0.2 MB से कम। रीप्ले इसी फ़ोन पर रहते हैं: ये Android बैकअप या आपके निर्यात किए लॉग में नहीं जाते। 50 MB से ऊपर सबसे पुराने हट जाते हैं। इन्हें कभी भी सेटिंग्स → डेटा में मिटाएँ।</string>
+    <string name="replay_turn_on">चालू करें</string>
+    <string name="replay_not_now">अभी नहीं</string>
+
+    <string name="replay_hint">अपने सेट चलते कंकाल के रूप में दोबारा देखें।</string>
+    <string name="replay_hint_action">मोशन रीप्ले चालू करें</string>
+    <string name="replay_hint_dismiss">हटाएँ</string>
+
+    <string name="replay_row">मोशन रीप्ले · %1$s · %2$s</string>
+    <string name="replay_watch">रीप्ले देखें</string>
+    <string name="coach_discard_q_replay">यह सेट और इसका मोशन रीप्ले रद्द करें? कुछ भी सहेजा नहीं जाएगा।</string>
+
+    <string name="replay_annotation">मोशन रीप्ले</string>
+    <string name="replay_partial">अधूरा</string>
+    <string name="replay_partial_busy">इस सेट का आख़िरी हिस्सा सहेजा नहीं गया (फ़ोन व्यस्त था)।</string>
+    <string name="replay_partial_cap">रीप्ले 30 मिनट पर रुक जाते हैं; इस सेट का बाक़ी हिस्सा सहेजा नहीं गया।</string>
+    <string name="replay_partial_cut">इस सेट का आख़िरी हिस्सा सहेजा नहीं गया।</string>
+    <string name="replay_partial_damaged">इस सेट का कुछ हिस्सा पढ़ा नहीं जा सका।</string>
+    <string name="replay_hold_paused">टाइमर रुका</string>
+    <string name="replay_title">%1$s · %2$s</string>
+    <string name="replay_more">और विकल्प</string>
+    <string name="replay_play">चलाएँ</string>
+    <string name="replay_pause">रोकें</string>
+    <string name="replay_restart">शुरू से चलाएँ</string>
+    <string name="replay_prev_rep">पिछला रेप</string>
+    <string name="replay_next_rep">अगला रेप</string>
+    <string name="replay_speed">चलाने की रफ़्तार</string>
+    <string name="replay_reps">रेप</string>
+    <string name="replay_position">जगह</string>
+    <string name="replay_rep_counted">गिना गया</string>
+    <string name="replay_rep_not_counted">रेप नहीं · %1$s</string>
+    <string name="replay_rep_row">रेप %1$d</string>
+    <string name="replay_scrub_state">%2$s में से %1$s</string>
+    <string name="replay_scrub_state_rep">%2$s में से %1$s, रेप %3$d</string>
+    <string name="replay_jump_counted">रेप %1$d, %2$s, गिना गया।</string>
+    <string name="replay_jump_not_counted">रेप %1$d, %2$s, नहीं गिना गया।</string>
+    <plurals name="replay_a11y_seconds">
+        <item quantity="one">%d सेकंड</item>
+        <item quantity="other">%d सेकंड</item>
+    </plurals>
+    <plurals name="replay_a11y_reps">
+        <item quantity="one">%d रेप गिना गया</item>
+        <item quantity="other">%d रेप गिने गए</item>
+    </plurals>
+    <plurals name="replay_a11y_noreps">
+        <item quantity="one">%d नहीं गिना गया</item>
+        <item quantity="other">%d नहीं गिने गए</item>
+    </plurals>
+    <string name="replay_a11y_summary">%1$s का मोशन रीप्ले, %2$s।</string>
+    <string name="replay_a11y_held">%1$s होल्ड किया।</string>
+    <string name="replay_a11y_top_cue">सबसे ज़्यादा दिखा संकेत: %1$s।</string>
+    <string name="replay_missing">यह रीप्ले अब इस फ़ोन पर नहीं है।</string>
+    <string name="replay_newer">यह रीप्ले Kinetry के नए वर्शन से बना है।</string>
+    <string name="replay_unreadable">यह रीप्ले पढ़ा नहीं जा सकता।</string>
+    <string name="replay_empty">इस सेट में कुछ रिकॉर्ड नहीं हुआ।</string>
+
+    <string name="replay_export_title">ट्यूनिंग डेटा सहेजें</string>
+    <string name="replay_export_body">इस फ़ाइल में आपकी हरकत का डेटा है (शरीर के बिंदु और कोण, कोई तस्वीर नहीं)। इसे सिर्फ़ भरोसेमंद लोगों से साझा करें।</string>
+    <string name="replay_export_csv">कोण (CSV)</string>
+    <string name="replay_export_csv_sub">हर फ़्रेम की एक पंक्ति, स्प्रेडशीट के लिए।</string>
+    <string name="replay_export_raw">कच्चा रीप्ले (.krec)</string>
+    <string name="replay_export_raw_sub">कोच को ट्यून करते समय दोबारा चलाने के लिए।</string>
+    <string name="replay_delete">रीप्ले मिटाएँ</string>
+    <string name="replay_delete_body">सेट और उसकी गिनती आपके लॉग में बनी रहेगी।</string>
+    <string name="replay_deleted">रीप्ले मिटाया गया</string>
+    <string name="replay_saved">सहेजा गया</string>
+
+    <string name="replay_watch_a11y">मोशन रीप्ले देखें, सेट %1$d, %2$s</string>
+
+    <string name="data_replays">मोशन रीप्ले</string>
+    <plurals name="data_replays_sub">
+        <item quantity="one">%1$d रीप्ले · %2$s · 50 MB से ऊपर सबसे पुराने हटते हैं</item>
+        <item quantity="other">%1$d रीप्ले · %2$s · 50 MB से ऊपर सबसे पुराने हटते हैं</item>
+    </plurals>
+    <string name="data_replays_none">कोई सहेजा नहीं</string>
+    <string name="data_replays_delete">सारे मोशन रीप्ले मिटाएँ</string>
+    <plurals name="data_replays_delete_title">
+        <item quantity="one">%d मोशन रीप्ले मिटाएँ?</item>
+        <item quantity="other">%d मोशन रीप्ले मिटाएँ?</item>
+    </plurals>
+    <string name="data_replays_delete_body">आपके सेट और गिनती लॉग में बने रहेंगे।</string>
+    <string name="data_replays_deleted">मोशन रीप्ले मिटाए गए</string>
+    <string name="data_replays_keep">रहने दें</string>
+</resources>

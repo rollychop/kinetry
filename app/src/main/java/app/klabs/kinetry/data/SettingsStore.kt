@@ -49,6 +49,15 @@ data class AppSettings(
     val cameraAutoProcessor: String? = null,
     /** True once the camera permission has been explained and asked for (the explainer shows only before). */
     val cameraAsked: Boolean = false,
+    /**
+     * Settings → Camera coach → Save motion replays: each camera set keeps its body points and angles (never a
+     * picture) to watch again as a moving skeleton. Off by default.
+     */
+    val cameraReplays: Boolean = false,
+    /** The motion replay explainer has been shown (it shows the first time the setting is turned on). */
+    val cameraReplaysExplained: Boolean = false,
+    /** The one-time line about motion replays on the camera summary was dismissed (or acted on). */
+    val replayHintDismissed: Boolean = false,
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
     val reduceMotion: ReduceMotionChoice = ReduceMotionChoice.SYSTEM,
     val onboarded: Boolean = false,
@@ -123,6 +132,9 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
         val processing = stringPreferencesKey("camera_processing")
         val autoProcessor = stringPreferencesKey("camera_auto_processor")
         val camAsked = booleanPreferencesKey("camera_asked")
+        val replays = booleanPreferencesKey("camera_replays")
+        val replaysExplained = booleanPreferencesKey("camera_replays_explained")
+        val replayHint = booleanPreferencesKey("camera_replays_hint_dismissed")
         val theme = stringPreferencesKey("theme")
         val motion = stringPreferencesKey("reduce_motion")
         val onboarded = booleanPreferencesKey("onboarded")
@@ -161,6 +173,9 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             val auto = s.cameraAutoProcessor
             if (auto == null) p.remove(K.autoProcessor) else p[K.autoProcessor] = auto
             p[K.camAsked] = s.cameraAsked
+            p[K.replays] = s.cameraReplays
+            p[K.replaysExplained] = s.cameraReplaysExplained
+            p[K.replayHint] = s.replayHintDismissed
             p[K.theme] = s.theme.name
             p[K.motion] = s.reduceMotion.name
             p[K.onboarded] = s.onboarded
@@ -202,6 +217,9 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             cameraProcessing = enumOr(p[K.processing], d.cameraProcessing),
             cameraAutoProcessor = p[K.autoProcessor],
             cameraAsked = p[K.camAsked] ?: d.cameraAsked,
+            cameraReplays = p[K.replays] ?: d.cameraReplays,
+            cameraReplaysExplained = p[K.replaysExplained] ?: d.cameraReplaysExplained,
+            replayHintDismissed = p[K.replayHint] ?: d.replayHintDismissed,
             theme = enumOr(p[K.theme], d.theme),
             reduceMotion = enumOr(p[K.motion], d.reduceMotion),
             onboarded = p[K.onboarded] ?: d.onboarded,

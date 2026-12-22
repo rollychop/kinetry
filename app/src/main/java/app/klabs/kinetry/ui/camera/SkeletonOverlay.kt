@@ -29,6 +29,7 @@ import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.ViewMapper
 import app.klabs.kinetry.core.coach.FramingStatus
 import app.klabs.kinetry.core.pose.PoseLandmark
+import app.klabs.kinetry.core.replay.NormRect
 import app.klabs.kinetry.ui.theme.Kt
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -84,7 +85,8 @@ data class ChromeInsets(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val end: Dp =
  * [stem] is the key angle's name (`KNEE`); [stems] names the other angles by label (`HIP` → `HIP`), for a
  * cue about another joint ("Chest up" during squats), whose angle the pill then shows instead. The pill
  * keeps clear of [insets]. [clip], when given, keeps the whole skeleton out of those edges (the setup
- * chrome's translucent scrims), so no bone shows through them.
+ * chrome's translucent scrims), so no bone shows through them. [fit] (motion replay) maps that region of
+ * the image to fit the view instead of covering it like the camera preview ([ViewMapper]).
  */
 @Composable
 fun SkeletonOverlay(
@@ -95,6 +97,7 @@ fun SkeletonOverlay(
     insets: ChromeInsets = ChromeInsets(),
     stems: Map<String, String> = emptyMap(),
     clip: ChromeInsets? = null,
+    fit: NormRect? = null,
 ) {
     val measurer = rememberTextMeasurer()
     val accent = Kt.colors.accent
@@ -115,7 +118,7 @@ fun SkeletonOverlay(
         val state = feed.state
         val paused = live && state != null && (!state.tracking || state.framing != FramingStatus.OK)
         val dashed = paused || (!live && feed.framing != FramingStatus.OK)
-        val map = draw.mapper(f.width, f.height, size.width, size.height, mirror)
+        val map = draw.mapper(f.width, f.height, size.width, size.height, mirror, fit)
         val pts = draw.points
         for (i in 0 until PoseLandmark.COUNT) pts[i] = map.map(f[i].x, f[i].y)
         val stroke = 4.dp.toPx()
@@ -197,10 +200,10 @@ private class OverlayCache {
     var pillSide = 0f
     var flipWantedSince = Long.MIN_VALUE
 
-    fun mapper(w: Int, h: Int, vw: Float, vh: Float, mirror: Boolean): ViewMapper {
+    fun mapper(w: Int, h: Int, vw: Float, vh: Float, mirror: Boolean, fit: NormRect?): ViewMapper {
         val m = mapper
-        if (m != null && m.matches(w, h, vw, vh, mirror)) return m
-        return ViewMapper(w, h, 0, vw, vh, mirror).also { mapper = it }
+        if (m != null && m.matches(w, h, vw, vh, mirror, fit)) return m
+        return ViewMapper(w, h, 0, vw, vh, mirror, fit).also { mapper = it }
     }
 
     fun dash(on: Float, off: Float): PathEffect {

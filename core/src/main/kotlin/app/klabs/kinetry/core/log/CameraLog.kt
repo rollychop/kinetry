@@ -18,6 +18,8 @@ import kotlin.math.roundToInt
  * @property activeSec seconds from the first frame to the last.
  * @property topCue key of the fault cue shown most often (`cue.go_lower`, `pose.tree_pose.right_knee.low`).
  * @property angleTraceJson the attempts as a JSON list of [AngleTracePoint].
+ * @property recordingId the set's motion replay (`no_backup/recordings/<id>.krec`), when one was saved. It
+ *   rides the player's hand-back and draft JSON, and goes into the camera result row; never into the export.
  */
 @Serializable
 data class CameraSet(
@@ -27,6 +29,7 @@ data class CameraSet(
     val activeSec: Int = 0,
     val topCue: String? = null,
     val angleTraceJson: String = "[]",
+    val recordingId: String? = null,
 )
 
 /** One attempt in a camera set's angle trace: its index, whether it counted and the key angle's range. */
@@ -104,6 +107,7 @@ object CameraLog {
     fun result(uid: String, order: Int, setIndex: Int, exerciseId: String, set: CameraSet) = CameraResultData(
         sessionUid = uid, order = order, setIndex = setIndex, exerciseId = exerciseId,
         reps = set.reps, flaggedReps = set.flaggedReps, topCue = set.topCue, angleTraceJson = set.angleTraceJson,
+        recordingId = set.recordingId,
     )
 
     private fun round1(v: Double): Double = if (v.isFinite()) (v * 10).roundToInt() / 10.0 else 0.0

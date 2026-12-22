@@ -1,9 +1,14 @@
 package app.klabs.kinetry.core.coach
 
+import kotlinx.serialization.Serializable
+
 /**
  * Every tunable number of the camera coach, in one place. Defaults are the starting values from
  * research-pose.md §5.3; they need tuning on recorded reps. Angles are interior degrees.
+ *
+ * Serializable so each motion replay records the thresholds its set was judged with.
  */
+@Serializable
 data class CoachThresholds(
     val timing: Timing = Timing(),
     val squat: Squat = Squat(),
@@ -16,6 +21,7 @@ data class CoachThresholds(
     val framing: Framing = Framing(),
 ) {
     /** Shared timing rules. */
+    @Serializable
     data class Timing(
         val minRepMs: Long = 400,
         val maxRepMs: Long = 10_000,
@@ -46,6 +52,7 @@ data class CoachThresholds(
         val filterBeta: Double = 0.02,
     )
 
+    @Serializable
     data class Squat(
         val rest: Double = 160.0,
         val start: Double = 140.0,
@@ -70,6 +77,7 @@ data class CoachThresholds(
         val bothKneesBentFrames: Int = 3,
     )
 
+    @Serializable
     data class PushUp(
         val rest: Double = 155.0,
         val start: Double = 135.0,
@@ -83,6 +91,7 @@ data class CoachThresholds(
         val horizontalMax: Double = 40.0,
     )
 
+    @Serializable
     data class Lunge(
         val rest: Double = 160.0,
         val start: Double = 140.0,
@@ -113,6 +122,7 @@ data class CoachThresholds(
         val thighForwardBack: Double = 0.05,
     )
 
+    @Serializable
     data class Plank(
         val lineMin: Double = 165.0,
         val lineMax: Double = 195.0,
@@ -130,6 +140,7 @@ data class CoachThresholds(
         val forearmStraightArm: Double = 140.0,
     )
 
+    @Serializable
     data class Bridge(
         /** Signed hip angle (shoulder–hip–knee): down at or below [rest], up at or above [peak]. */
         val rest: Double = 140.0,
@@ -143,6 +154,7 @@ data class CoachThresholds(
         val horizontalMax: Double = 30.0,
     )
 
+    @Serializable
     data class JumpingJack(
         val armsClosed: Double = 45.0,
         val armsOpen: Double = 140.0,
@@ -167,6 +179,7 @@ data class CoachThresholds(
         val uprightMax: Double = 35.0,
     )
 
+    @Serializable
     data class Hold(
         /** Time in pose before the hold timer starts (that time is then counted). */
         val startDelayMs: Long = 500,
@@ -176,6 +189,7 @@ data class CoachThresholds(
         val minVisibility: Float = 0.5f,
     )
 
+    @Serializable
     data class Framing(
         val minPresence: Double = 0.5,
         val minVisibility: Double = 0.5,

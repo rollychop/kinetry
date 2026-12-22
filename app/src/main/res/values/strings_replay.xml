@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Motion replays: the set's body points and angles, played back as a skeleton. Never a picture. -->
+<resources>
+    <!-- Camera privacy chip while this set's motion is being saved. -->
+    <string name="camera_motion_saved">No video · motion saved</string>
+    <string name="camera_motion_saved_short">No video · motion</string>
+
+    <!-- Settings → Camera coach -->
+    <string name="settings_replays">Save motion replays</string>
+    <string name="settings_replays_sub">Keep the skeleton and angles of each set to watch later. No video is saved. Under 0.2 MB a minute.</string>
+
+    <!-- The explainer shown the first time motion replays are turned on. -->
+    <string name="replay_explainer_title">Motion replays</string>
+    <string name="replay_explainer_body">Kinetry saves only the points and angles the coach works out, never a camera picture. Under 0.2 MB a minute. Replays stay on this phone: they aren\'t in Android backup or in your exported log. The oldest are removed past 50 MB. Delete them any time in Settings → Data.</string>
+    <string name="replay_turn_on">Turn on</string>
+    <string name="replay_not_now">Not now</string>
+
+    <!-- The one-time line on the camera summary while motion replays are off. -->
+    <string name="replay_hint">Watch your sets back as a moving skeleton.</string>
+    <string name="replay_hint_action">Turn on motion replays</string>
+    <string name="replay_hint_dismiss">Dismiss</string>
+
+    <!-- Camera summary row: MOTION REPLAY · 0:58 · 64 KB -->
+    <string name="replay_row">Motion replay · %1$s · %2$s</string>
+    <string name="replay_watch">Watch replay</string>
+    <string name="coach_discard_q_replay">Discard this set and its motion replay? Nothing is saved.</string>
+
+    <!-- The replay screen. -->
+    <string name="replay_annotation">Motion replay</string>
+    <string name="replay_partial">Partial</string>
+    <!-- One line under the title of a partial replay: what is missing. -->
+    <string name="replay_partial_busy">The end of this set wasn\'t saved (the phone was busy).</string>
+    <string name="replay_partial_cap">Replays stop after 30 minutes; the rest of this set wasn\'t saved.</string>
+    <string name="replay_partial_cut">The end of this set wasn\'t saved.</string>
+    <string name="replay_partial_damaged">Part of this set couldn\'t be read.</string>
+    <!-- A hold's timer out of form in a replay (not the replay's own play state). -->
+    <string name="replay_hold_paused">Timer paused</string>
+    <string name="replay_title">%1$s · %2$s</string>
+    <string name="replay_more">More options</string>
+    <string name="replay_play">Play</string>
+    <string name="replay_pause">Pause</string>
+    <string name="replay_restart">Play from the start</string>
+    <string name="replay_prev_rep">Previous rep</string>
+    <string name="replay_next_rep">Next rep</string>
+    <string name="replay_speed">Playback speed</string>
+    <string name="replay_reps">Reps</string>
+    <string name="replay_position">Position</string>
+    <string name="replay_rep_counted">Counted</string>
+    <string name="replay_rep_not_counted">No rep · %1$s</string>
+    <string name="replay_rep_row">Rep %1$d</string>
+    <!-- Scrubber state for TalkBack: "0:23 of 0:58", with ", rep 4" inside a rep. -->
+    <string name="replay_scrub_state">%1$s of %2$s</string>
+    <string name="replay_scrub_state_rep">%1$s of %2$s, rep %3$d</string>
+    <!-- Said once on a jump to a rep: "Rep 4, KNEE 88°, counted." -->
+    <string name="replay_jump_counted">Rep %1$d, %2$s, counted.</string>
+    <string name="replay_jump_not_counted">Rep %1$d, %2$s, not counted.</string>
+    <plurals name="replay_a11y_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="replay_a11y_reps">
+        <item quantity="one">%d rep counted</item>
+        <item quantity="other">%d reps counted</item>
+    </plurals>
+    <plurals name="replay_a11y_noreps">
+        <item quantity="one">%d not counted</item>
+        <item quantity="other">%d not counted</item>
+    </plurals>
+    <string name="replay_a11y_summary">Motion replay of %1$s, %2$s.</string>
+    <string name="replay_a11y_held">Held %1$s.</string>
+    <string name="replay_a11y_top_cue">Most frequent cue: %1$s.</string>
+    <string name="replay_missing">This replay is no longer on this phone.</string>
+    <string name="replay_newer">This replay was made by a newer version of Kinetry.</string>
+    <string name="replay_unreadable">This replay can\'t be read.</string>
+    <string name="replay_empty">Nothing was recorded in this set.</string>
+
+    <!-- Overflow: tuning data and delete. -->
+    <string name="replay_export_title">Save tuning data</string>
+    <string name="replay_export_body">This file holds your movement data (body points and angles, no pictures). Share it only with people you trust.</string>
+    <string name="replay_export_csv">Angles (CSV)</string>
+    <string name="replay_export_csv_sub">One row per frame, for a spreadsheet.</string>
+    <string name="replay_export_raw">Raw replay (.krec)</string>
+    <string name="replay_export_raw_sub">For re-running the coach when tuning it.</string>
+    <string name="replay_delete">Delete replay</string>
+    <string name="replay_delete_body">The set and its counts stay in your log.</string>
+    <string name="replay_deleted">Replay deleted</string>
+    <string name="replay_saved">Saved</string>
+
+    <!-- Session detail: the play button on a camera set with a replay. -->
+    <string name="replay_watch_a11y">Watch motion replay, set %1$d, %2$s</string>
+
+    <!-- Settings → Data -->
+    <string name="data_replays">Motion replays</string>
+    <plurals name="data_replays_sub">
+        <item quantity="one">%1$d replay · %2$s · oldest removed above 50 MB</item>
+        <item quantity="other">%1$d replays · %2$s · oldest removed above 50 MB</item>
+    </plurals>
+    <string name="data_replays_none">None saved</string>
+    <string name="data_replays_delete">Delete all motion replays</string>
+    <plurals name="data_replays_delete_title">
+        <item quantity="one">Delete %d motion replay?</item>
+        <item quantity="other">Delete %d motion replays?</item>
+    </plurals>
+    <string name="data_replays_delete_body">Your sets and counts stay in the log.</string>
+    <string name="data_replays_deleted">Motion replays deleted</string>
+    <string name="data_replays_keep">Keep them</string>
+</resources>
