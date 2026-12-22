@@ -205,6 +205,8 @@ fun SettingsScreen(
                         stringResource(R.string.settings_perf), subtitle = stringResource(R.string.settings_perf_sub),
                         checked = settings.cameraPerf, onCheckedChange = { v -> onChange { it.copy(cameraPerf = v) } },
                     )
+                    RowDivider()
+                    TtsVoiceRow()
                 }
             }
             item { Header(R.string.settings_appearance) }
@@ -512,6 +514,25 @@ fun MoreAppsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             }
         }
     }
+}
+
+/** Opens the phone's text-to-speech settings, where a more natural offline voice can be downloaded. */
+@Composable
+private fun TtsVoiceRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    KtRow(
+        stringResource(R.string.settings_tts_voice),
+        subtitle = stringResource(R.string.settings_tts_voice_sub),
+        chevron = true,
+        onClick = {
+            runCatching {
+                context.startActivity(
+                    android.content.Intent("com.android.settings.TTS_SETTINGS")
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        },
+    )
 }
 
 /**

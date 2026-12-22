@@ -45,4 +45,18 @@
     <string name="camera_diagram_distance">≈ 2 मीटर</string>
     <string name="camera_diagram_phone">फ़ोन</string>
     <string name="perm_open_settings">सेटिंग्स खोलें</string>
+
+    <!-- रेप गिनती और काउंटडाउन के लिए उत्साह बढ़ाने वाले वाक्य. -->
+    <string name="coach_voice_go">चलो</string>
+    <string name="coach_voice_rep_start">%1$d, बढ़िया शुरुआत</string>
+    <string name="coach_voice_rep_halfway">%1$d, आधा हो गया</string>
+    <string name="coach_voice_rep_two_left">%1$d. बस दो और</string>
+    <string name="coach_voice_rep_one_left">%1$d. बस एक और</string>
+    <string name="coach_voice_rep_done">%1$d. सेट पूरा</string>
+    <string name="coach_voice_rep_bonus">%1$d, बोनस</string>
+    <string name="coach_voice_rep_cheer_1">%1$d, शाबाश</string>
+    <string name="coach_voice_rep_cheer_2">%1$d, बढ़िया</string>
+    <string name="coach_voice_rep_cheer_3">%1$d, लगे रहो</string>
+    <string name="settings_tts_voice">आवाज़</string>
+    <string name="settings_tts_voice_sub">फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग्स में अच्छी क्वालिटी वाली आवाज़ डाउनलोड करें</string>
 </resources>

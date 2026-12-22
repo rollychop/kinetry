@@ -7,6 +7,8 @@ import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import app.klabs.kinetry.R
+import app.klabs.kinetry.core.coach.CuePriority
 import java.util.Locale
 
 /** A text-to-speech engine as the [CueSpeaker] uses it (Android's TextToSpeech in the app, a fake in tests). */
@@ -58,6 +60,125 @@ class CueSpeaker(private val engine: SpeechEngine, enabled: Boolean) {
 }
 
 /**
+ * Short spoken lines for rep counts and countdowns: the count comes first (so it never lags the rep),
+ * then at most a word or two. Uses the same English fallback rule as [app.klabs.kinetry.ui.CueText]
+ * when the phone has no voice for the app's language. Which line is said when is [RepCadence]'s job.
+ */
+data class RepTalk(
+    val go: String,
+    val start: String,
+    val halfway: String,
+    val twoLeft: String,
+    val oneLeft: String,
+    val done: String,
+    val bonus: String,
+    val cheers: List<String>,
+) {
+    companion object {
+        /** How long a spoken rep count shields itself from low-priority INFO cues like "Looks good". */
+        const val REP_SPEECH_GUARD_MS = 1_800L
+
+        /** True when a cue should be spoken now (never lets INFO cues cut off a fresh rep count). */
+        fun shouldSpeakCue(priority: CuePriority, nowMs: Long, lastRepSpokenMs: Long): Boolean =
+            priority != CuePriority.INFO || lastRepSpokenMs == 0L || nowMs - lastRepSpokenMs >= REP_SPEECH_GUARD_MS
+
+        val English = RepTalk(
+            go = "Go",
+            start = "%1\$d, let's go",
+            halfway = "%1\$d, halfway",
+            twoLeft = "%1\$d. Two more",
+            oneLeft = "%1\$d. One more",
+            done = "%1\$d. Set done",
+            bonus = "%1\$d, bonus rep",
+            cheers = listOf("%1\$d, nice", "%1\$d, strong", "%1\$d, keep going"),
+        )
+
+        fun load(context: Context): RepTalk = RepTalk(
+            go = context.getString(R.string.coach_voice_go),
+            start = context.getString(R.string.coach_voice_rep_start),
+            halfway = context.getString(R.string.coach_voice_rep_halfway),
+            twoLeft = context.getString(R.string.coach_voice_rep_two_left),
+            oneLeft = context.getString(R.string.coach_voice_rep_one_left),
+            done = context.getString(R.string.coach_voice_rep_done),
+            bonus = context.getString(R.string.coach_voice_rep_bonus),
+            cheers = listOf(
+                context.getString(R.string.coach_voice_rep_cheer_1),
+                context.getString(R.string.coach_voice_rep_cheer_2),
+                context.getString(R.string.coach_voice_rep_cheer_3),
+            ),
+        )
+    }
+}
+
+/**
+ * Decides what is said for each rep. Every rep's count is always said; praise ("nice", "halfway") comes
+ * at most every [PRAISE_GAP] reps, the closing callouts (two more, one more, done) always, the bonus
+ * line only on the first extra rep, and never the same praise twice in a row. A count lower than the
+ * last one means a new set, and the cadence starts over.
+ */
+class RepCadence {
+    private var lastReps = 0
+    private var lastPraiseRep = Int.MIN_VALUE / 2
+    private var lastPraise: String? = null
+    private var cheerIndex = 0
+
+    fun line(talk: RepTalk, reps: Int, target: Int?): String {
+        if (reps <= lastReps) reset()
+        lastReps = reps
+        val t = target?.takeIf { it > 0 }
+        val half = if (t != null && t >= 6) t / 2 else null
+        val closing = when {
+            t != null && reps == t -> talk.done
+            t != null && reps == t + 1 -> talk.bonus
+            t != null && reps > t -> null
+            t != null && t >= 4 && reps == t - 1 -> talk.oneLeft
+            t != null && t >= 5 && reps == t - 2 -> talk.twoLeft
+            else -> null
+        }
+        val praise = closing ?: when {
+            t != null && reps > t -> null
+            reps == 1 -> talk.start
+            !gapOk(reps) -> null
+            half != null && reps == half -> talk.halfway
+            // No cheer just before the halfway or closing callouts, so praise never bunches up.
+            t != null && (reps >= t - 4 || (half != null && reps < half && reps >= half - 2)) -> null
+            talk.cheers.isNotEmpty() -> nextCheer(talk.cheers)
+            else -> null
+        }
+        if (praise == null) return reps.toString()
+        if (praise == lastPraise) {
+            // Said plainly this time (the praise slot still counts), so the words may come back next slot.
+            lastPraise = null
+            lastPraiseRep = reps
+            return reps.toString()
+        }
+        lastPraise = praise
+        lastPraiseRep = reps
+        return praise.replace("%1\$d", reps.toString())
+    }
+
+    private fun gapOk(reps: Int) = reps - lastPraiseRep >= PRAISE_GAP
+
+    /** Cheers in turn, skipping one that would repeat the praise just said. */
+    private fun nextCheer(cheers: List<String>): String {
+        var c = cheers[cheerIndex++ % cheers.size]
+        if (c == lastPraise && cheers.size > 1) c = cheers[cheerIndex++ % cheers.size]
+        return c
+    }
+
+    private fun reset() {
+        lastReps = 0
+        lastPraiseRep = Int.MIN_VALUE / 2
+        lastPraise = null
+    }
+
+    companion object {
+        /** Praise at most once every this many reps (the closing callouts don't count). */
+        const val PRAISE_GAP = 3
+    }
+}
+
+/**
  * Android's offline TextToSpeech. The voice is set to [locale]'s language; when the phone has no voice
  * for it, English is used and [usesEnglish] turns true, so the caller can speak the English words of the
  * cue (a Hindi sentence read by an English voice would be unintelligible). Each utterance ducks other
@@ -91,15 +212,25 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
     private var tts: TextToSpeech? = null
 
     init {
-        tts = TextToSpeech(context.applicationContext) { status ->
+        // Google's engine when installed (its offline voices sound the most natural); Android falls back
+        // to the default engine by itself when it isn't.
+        tts = TextToSpeech(context.applicationContext, { status ->
             val t = tts
             if (status == TextToSpeech.SUCCESS && t != null) {
                 t.setAudioAttributes(attributes)
+                val voices = runCatching { t.voices }.getOrNull()
+                var voice = VoicePicker.pick(voices, locale)
                 val r = t.setLanguage(locale)
-                if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                if (voice == null && (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED)) {
                     usesEnglish = locale.language != Locale.ENGLISH.language
                     t.setLanguage(Locale.ENGLISH)
+                    voice = VoicePicker.pick(voices, Locale.ENGLISH, locale.country.ifEmpty { Locale.getDefault().country })
                 }
+                // The best installed offline voice; if setting it fails, the language's default voice stays.
+                if (voice != null) runCatching { t.setVoice(voice) }
+                // Natural delivery: normal pitch, a touch quicker than default so counts keep up with reps.
+                t.setPitch(1.0f)
+                t.setSpeechRate(SPEECH_RATE)
                 t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) = Unit
                     override fun onDone(utteranceId: String?) = ended(utteranceId)
@@ -114,7 +245,11 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
                 // No engine, or it couldn't start: the screen says so and the cues tick instead.
                 failed = true
             }
-        }
+        }, VoicePicker.GOOGLE_ENGINE)
+    }
+
+    private companion object {
+        const val SPEECH_RATE = 1.05f
     }
 
     /** An utterance ended; a cue cut off by the next one ends after that one started, so it keeps the focus. */

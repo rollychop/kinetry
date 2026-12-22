@@ -50,4 +50,18 @@
     <string name="camera_diagram_distance">≈ 2 m</string>
     <string name="camera_diagram_phone">Phone</string>
     <string name="perm_open_settings">Open settings</string>
+
+    <!-- Motivating voice rep count & countdown lines. -->
+    <string name="coach_voice_go">Go</string>
+    <string name="coach_voice_rep_start">%1$d, let\'s go</string>
+    <string name="coach_voice_rep_halfway">%1$d, halfway</string>
+    <string name="coach_voice_rep_two_left">%1$d. Two more</string>
+    <string name="coach_voice_rep_one_left">%1$d. One more</string>
+    <string name="coach_voice_rep_done">%1$d. Set done</string>
+    <string name="coach_voice_rep_bonus">%1$d, bonus rep</string>
+    <string name="coach_voice_rep_cheer_1">%1$d, nice</string>
+    <string name="coach_voice_rep_cheer_2">%1$d, strong</string>
+    <string name="coach_voice_rep_cheer_3">%1$d, keep going</string>
+    <string name="settings_tts_voice">Voice</string>
+    <string name="settings_tts_voice_sub">Download a high-quality voice in your phone\'s text-to-speech settings</string>
 </resources>
