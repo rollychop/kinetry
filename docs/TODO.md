@@ -38,7 +38,7 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [x] The rest are listed in the recheck file. (this branch: first-run plan diagram, last-session sentence, rest dial and feel tiles at 1.6×, shared fixture; 8 and 10 were already fixed; camera minors 1–4 left to the camera stream)
 
 ## Not built yet
-- [ ] **README screenshots.** CI makes them on every push (branch `ci-screens-main`); copy the chosen ones into `docs/screens/` with the names the README table uses (`today-light.png` etc.).
+- [x] **README screenshots.** (done: 40 images in docs/screens from CI run on 8ae52c9) CI makes them on every push (branch `ci-screens-main`); copy the chosen ones into `docs/screens/` with the names the README table uses (`today-light.png` etc.).
 - [x] Camera form trend chart on Progress. (this branch)
 - [x] GPU delegate for MediaPipe (CPU only now). (this branch: Settings → Camera coach → Processing; Automatic times the GPU once per phone and falls back to the CPU; needs a real-phone check)
 - [x] Health Connect sync (optional, v1.1). (this branch: write-only exercise sessions, off by default; check on a real phone)

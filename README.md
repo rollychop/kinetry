@@ -28,7 +28,7 @@ Debug APKs: see [Releases](../../releases) (prereleases named "Debug build N"). 
 
 ## Screens
 
-Light and dark theme for each screen, from the screenshot tests in CI.
+Light and dark theme for each screen, from the screenshot tests in CI. The camera coach is always dark, so its light and dark pictures are the same.
 
 | Screen | Light | Dark |
 |---|---|---|
