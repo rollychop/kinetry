@@ -12,6 +12,12 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 - [ ] **Drafts to check:** [privacy-policy.md](privacy-policy.md), [store-listing.md](store-listing.md), [data-safety.md](data-safety.md). Confirm whether Android Auto Backup must be declared.
 - [ ] **Hindi content** (`app/src/main/assets/content/hi/`): needs a read by a native speaker.
 
+## Diet module, D1 (branch `wip/d1`, see [diet-plan.md](diet-plan.md) §7, §8.3)
+- [ ] **Real-phone check 26** (no traffic but downloads). Until it passes, the privacy policy and Data safety drafts keep the MediaPipe Diagnostics disclosure.
+- [ ] **Owner choice:** data updates ship with app updates (pinned hashes, no signing key). Add manifest signing later if packs should update without an app update.
+- [ ] **Size gate:** the bundletool base-download gate (≤ 1.5 MB over release-6) is not built yet; D1 checks APK/AAB sizes by hand from CI output.
+- [ ] **Food data review:** `tools/diet-data/matches.toml` (9 manual picks), proxies for khoya (whole milk powder, reads high) and jaggery (brown sugar), atta mapped to soft whole-grain wheat flour; USDA/CoFID foods have no Hindi names yet.
+
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:
 - [x] **Squat (should fix):** (this branch: hip must return within 0.1 leg length at the end of a lifted-foot rep; both knees bent needs 3 frames in a row) stepping down from a box ~25 cm or higher could count as a rep; add an end-of-rep hip-return check. "Both knees bent" can be set by one noisy frame. See [squat-voice-review.md](reviews/squat-voice-review.md).
