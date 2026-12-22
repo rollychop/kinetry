@@ -1,0 +1,136 @@
+# Ingredient registry for the Indian food pack. Schema: SCHEMA.md.
+# fdc_query is the exact description in USDA SR Legacy / Foundation or UK CoFID.
+# All entries are needs_match = true: the USDA site was not reachable when this was written,
+# so the build pipeline (CI) must match each description to its FDC id / CoFID code and
+# then this file gets the verified ids with needs_match = false.
+
+[ing]
+# --- no nutrients ---
+water = { name = "Water", source = "none", fdc_query = "", needs_match = false, diet = "veg" }
+
+# --- cereals and flours ---
+atta = { name = "Whole-wheat flour (atta)", source = "usda_sr", fdc_query = "Wheat flour, whole-grain", needs_match = true, diet = "veg" }
+maida = { name = "Refined wheat flour (maida)", source = "usda_sr", fdc_query = "Wheat flour, white, all-purpose, unenriched", needs_match = true, diet = "veg" }
+suji = { name = "Semolina (suji / rava)", source = "usda_sr", fdc_query = "Semolina, unenriched", needs_match = true, diet = "veg" }
+rice_white = { name = "White rice, raw", source = "usda_sr", fdc_query = "Rice, white, long-grain, regular, raw, unenriched", needs_match = true, diet = "veg", note = "Basmati and sona masoori both map here." }
+rice_brown = { name = "Brown rice, raw", source = "usda_sr", fdc_query = "Rice, brown, long-grain, raw", needs_match = true, diet = "veg" }
+rice_flour = { name = "Rice flour", source = "usda_sr", fdc_query = "Rice flour, white", needs_match = true, diet = "veg" }
+poha = { name = "Flattened rice (poha), dry", source = "usda_sr", fdc_query = "Rice, white, long-grain, regular, raw, unenriched", needs_match = true, diet = "veg", note = "Proxy: no flattened rice in USDA/CoFID; composition close to raw white rice." }
+bajra_flour = { name = "Pearl millet flour (bajra)", source = "usda_sr", fdc_query = "Millet flour", needs_match = true, diet = "veg" }
+jowar_flour = { name = "Sorghum flour (jowar)", source = "usda_sr", fdc_query = "Sorghum flour, whole-grain", needs_match = true, diet = "veg" }
+makki_atta = { name = "Maize flour (makki atta)", source = "usda_sr", fdc_query = "Cornmeal, whole-grain, yellow", needs_match = true, diet = "veg" }
+ragi_flour = { name = "Finger millet flour (ragi)", source = "cofid", fdc_query = "Millet flour", needs_match = true, diet = "veg", note = "Proxy: finger millet not found in USDA SR; check CoFID, else millet flour (ragi has more calcium, similar energy)." }
+sabudana = { name = "Sago pearls (sabudana), dry", source = "usda_sr", fdc_query = "Tapioca, pearl, dry", needs_match = true, diet = "veg" }
+cornflour = { name = "Cornflour (corn starch)", source = "usda_sr", fdc_query = "Cornstarch", needs_match = true, diet = "veg" }
+pav = { name = "Pav / soft bread roll", source = "usda_sr", fdc_query = "Rolls, dinner, plain, commercially prepared (includes brown-and-serve)", needs_match = true, diet = "veg" }
+bread_white = { name = "White bread", source = "usda_sr", fdc_query = "Bread, white, commercially prepared (includes soft bread crumbs)", needs_match = true, diet = "veg" }
+instant_noodles = { name = "Instant noodles with tastemaker, dry", source = "usda_sr", fdc_query = "Soup, ramen noodle, any flavor, dry", needs_match = true, diet = "veg", note = "Check that the matched item is the dry block with seasoning." }
+puffed_rice = { name = "Puffed rice (murmura)", source = "usda_sr", fdc_query = "Cereals ready-to-eat, rice, puffed, fortified", needs_match = true, diet = "veg", note = "Proxy: unfortified murmura has fewer micronutrients; energy similar." }
+vermicelli = { name = "Wheat vermicelli (seviyan), dry", source = "usda_sr", fdc_query = "Pasta, dry, unenriched", needs_match = true, diet = "veg" }
+
+# --- pulses and soya ---
+toor_dal = { name = "Toor / arhar dal (split pigeon pea), raw", source = "usda_sr", fdc_query = "Pigeon peas (red gram), mature seeds, raw", needs_match = true, diet = "veg" }
+moong_dal = { name = "Moong dal (split mung), raw", source = "usda_sr", fdc_query = "Mung beans, mature seeds, raw", needs_match = true, diet = "veg" }
+masoor_dal = { name = "Masoor dal (split red lentil), raw", source = "usda_sr", fdc_query = "Lentils, pink or red, raw", needs_match = true, diet = "veg" }
+urad_dal = { name = "Urad dal (black gram), raw", source = "usda_sr", fdc_query = "Mungo beans, mature seeds, raw", needs_match = true, diet = "veg" }
+chana_dal = { name = "Chana dal (split Bengal gram), raw", source = "usda_sr", fdc_query = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw", needs_match = true, diet = "veg", note = "Proxy: whole chickpea; desi chana dal has a little more fibre." }
+kabuli_chana = { name = "White chickpeas (kabuli chana), dry", source = "usda_sr", fdc_query = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw", needs_match = true, diet = "veg" }
+kala_chana = { name = "Black chickpeas (kala chana), dry", source = "usda_sr", fdc_query = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw", needs_match = true, diet = "veg", note = "Proxy: kabuli values." }
+besan = { name = "Gram flour (besan)", source = "usda_sr", fdc_query = "Chickpea flour (besan)", needs_match = true, diet = "veg" }
+sattu = { name = "Roasted gram flour (sattu)", source = "usda_sr", fdc_query = "Chickpea flour (besan)", needs_match = true, diet = "veg", note = "Proxy: besan; roasting changes little but water content." }
+rajma = { name = "Red kidney beans (rajma), dry", source = "usda_sr", fdc_query = "Beans, kidney, red, mature seeds, raw", needs_match = true, diet = "veg" }
+lobia = { name = "Black-eyed beans (lobia), dry", source = "usda_sr", fdc_query = "Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw", needs_match = true, diet = "veg" }
+matki = { name = "Moth beans (matki), dry", source = "usda_sr", fdc_query = "Moth beans, mature seeds, raw", needs_match = true, diet = "veg" }
+soya_chunks = { name = "Soya chunks / nuggets, dry", source = "usda_sr", fdc_query = "Soy flour, defatted", needs_match = true, diet = "veg", note = "Proxy: soya chunks are extruded defatted soy flour." }
+roasted_chana = { name = "Roasted chana (dalia / bhuna chana)", source = "usda_sr", fdc_query = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw", needs_match = true, diet = "veg", note = "Proxy: raw chickpea; roasted is drier (about 5% less water), so slightly more energy per gram." }
+
+# --- dairy ---
+milk_full = { name = "Full-cream milk (about 6% fat buffalo/cow mix)", source = "usda_sr", fdc_query = "Milk, whole, 3.25% milkfat, with added vitamin D", needs_match = true, diet = "veg", note = "Indian full-cream milk is about 6% fat; the pipeline should scale fat to 6 g/100 g or use CoFID 'Milk, Channel Island, whole'." }
+milk_toned = { name = "Toned milk (3% fat)", source = "usda_sr", fdc_query = "Milk, whole, 3.25% milkfat, with added vitamin D", needs_match = true, diet = "veg" }
+curd = { name = "Curd / dahi (whole milk)", source = "usda_sr", fdc_query = "Yogurt, plain, whole milk", needs_match = true, diet = "veg" }
+paneer = { name = "Paneer", source = "cofid", fdc_query = "Paneer", needs_match = true, diet = "veg" }
+ghee = { name = "Ghee", source = "usda_sr", fdc_query = "Butter oil, anhydrous", needs_match = true, diet = "veg" }
+butter = { name = "Butter, salted", source = "usda_sr", fdc_query = "Butter, salted", needs_match = true, diet = "veg" }
+cream = { name = "Fresh cream / malai", source = "usda_sr", fdc_query = "Cream, fluid, heavy whipping", needs_match = true, diet = "veg", note = "Indian 25% cream is lighter than heavy whipping cream (about 36%)." }
+khoya = { name = "Khoya / mawa", source = "cofid", fdc_query = "Khoa", needs_match = true, diet = "veg", note = "If CoFID has no khoya, compute as full-cream milk reduced to 1/5 weight." }
+condensed_milk = { name = "Sweetened condensed milk", source = "usda_sr", fdc_query = "Milk, canned, condensed, sweetened", needs_match = true, diet = "veg" }
+chhena = { name = "Chhena (fresh soft paneer)", source = "cofid", fdc_query = "Paneer", needs_match = true, diet = "veg", note = "Proxy: paneer; chhena holds more water (about 60% vs 50%)." }
+cheese = { name = "Processed cheese", source = "usda_sr", fdc_query = "Cheese, pasteurized process, American, fortified with vitamin D", needs_match = true, diet = "veg" }
+
+# --- eggs, meat, fish ---
+egg = { name = "Hen egg, whole", source = "usda_sr", fdc_query = "Egg, whole, raw, fresh", needs_match = true, diet = "egg" }
+egg_white = { name = "Egg white", source = "usda_sr", fdc_query = "Egg, white, raw, fresh", needs_match = true, diet = "egg" }
+chicken_curry_cut = { name = "Chicken, curry cut, meat only (edible part)", source = "usda_sr", fdc_query = "Chicken, broilers or fryers, meat only, raw", needs_match = true, diet = "nonveg", note = "Grams are edible meat; bones excluded." }
+chicken_breast = { name = "Chicken breast, boneless", source = "usda_sr", fdc_query = "Chicken, broilers or fryers, breast, meat only, raw", needs_match = true, diet = "nonveg" }
+chicken_thigh = { name = "Chicken thigh/leg, meat only", source = "usda_sr", fdc_query = "Chicken, broilers or fryers, dark meat, meat only, raw", needs_match = true, diet = "nonveg" }
+mutton = { name = "Mutton (goat), meat only", source = "usda_sr", fdc_query = "Game meat, goat, raw", needs_match = true, diet = "nonveg", note = "Indian mutton is mostly goat. Goat is lean; home curry cuts carry more fat (see fat_range_g)." }
+mutton_mince = { name = "Mutton keema (goat mince)", source = "usda_sr", fdc_query = "Game meat, goat, raw", needs_match = true, diet = "nonveg", note = "Proxy: goat meat; shop keema has more fat." }
+fish_rohu = { name = "Rohu / katla (carp), flesh", source = "usda_sr", fdc_query = "Fish, carp, raw", needs_match = true, diet = "nonveg" }
+prawns = { name = "Prawns, peeled", source = "usda_sr", fdc_query = "Crustaceans, shrimp, raw", needs_match = true, diet = "nonveg" }
+
+# --- fats, sugars ---
+oil = { name = "Refined vegetable oil (sunflower/soybean)", source = "usda_sr", fdc_query = "Oil, soybean, salad or cooking", needs_match = true, diet = "veg" }
+mustard_oil = { name = "Mustard oil", source = "usda_sr", fdc_query = "Oil, mustard", needs_match = true, diet = "veg" }
+coconut_oil = { name = "Coconut oil", source = "usda_sr", fdc_query = "Oil, coconut", needs_match = true, diet = "veg" }
+sugar = { name = "Sugar", source = "usda_sr", fdc_query = "Sugars, granulated", needs_match = true, diet = "veg" }
+jaggery = { name = "Jaggery (gur)", source = "cofid", fdc_query = "Jaggery", needs_match = true, diet = "veg", note = "If CoFID has none, use USDA 'Sugars, brown'." }
+
+# --- vegetables ---
+onion = { name = "Onion", source = "usda_sr", fdc_query = "Onions, raw", needs_match = true, diet = "veg" }
+tomato = { name = "Tomato", source = "usda_sr", fdc_query = "Tomatoes, red, ripe, raw, year round average", needs_match = true, diet = "veg" }
+potato = { name = "Potato", source = "usda_sr", fdc_query = "Potatoes, flesh and skin, raw", needs_match = true, diet = "veg" }
+garlic = { name = "Garlic", source = "usda_sr", fdc_query = "Garlic, raw", needs_match = true, diet = "veg" }
+ginger = { name = "Ginger", source = "usda_sr", fdc_query = "Ginger root, raw", needs_match = true, diet = "veg" }
+green_chilli = { name = "Green chilli", source = "usda_sr", fdc_query = "Peppers, hot chili, green, raw", needs_match = true, diet = "veg" }
+coriander_leaves = { name = "Coriander leaves", source = "usda_sr", fdc_query = "Coriander (cilantro) leaves, raw", needs_match = true, diet = "veg" }
+spinach = { name = "Spinach (palak)", source = "usda_sr", fdc_query = "Spinach, raw", needs_match = true, diet = "veg" }
+mustard_greens = { name = "Mustard greens (sarson)", source = "usda_sr", fdc_query = "Mustard greens, raw", needs_match = true, diet = "veg" }
+methi_leaves = { name = "Fenugreek leaves (methi)", source = "cofid", fdc_query = "Fenugreek leaves, raw", needs_match = true, diet = "veg", note = "If missing, use USDA 'Spinach, raw' as proxy." }
+cauliflower = { name = "Cauliflower", source = "usda_sr", fdc_query = "Cauliflower, raw", needs_match = true, diet = "veg" }
+cabbage = { name = "Cabbage", source = "usda_sr", fdc_query = "Cabbage, raw", needs_match = true, diet = "veg" }
+peas = { name = "Green peas", source = "usda_sr", fdc_query = "Peas, green, raw", needs_match = true, diet = "veg" }
+carrot = { name = "Carrot", source = "usda_sr", fdc_query = "Carrots, raw", needs_match = true, diet = "veg" }
+bhindi = { name = "Okra (bhindi)", source = "usda_sr", fdc_query = "Okra, raw", needs_match = true, diet = "veg" }
+baingan = { name = "Brinjal (baingan)", source = "usda_sr", fdc_query = "Eggplant, raw", needs_match = true, diet = "veg" }
+lauki = { name = "Bottle gourd (lauki)", source = "usda_sr", fdc_query = "Gourd, white-flowered (calabash), raw", needs_match = true, diet = "veg" }
+french_beans = { name = "French beans", source = "usda_sr", fdc_query = "Beans, snap, green, raw", needs_match = true, diet = "veg" }
+capsicum = { name = "Capsicum (green)", source = "usda_sr", fdc_query = "Peppers, sweet, green, raw", needs_match = true, diet = "veg" }
+cucumber = { name = "Cucumber", source = "usda_sr", fdc_query = "Cucumber, with peel, raw", needs_match = true, diet = "veg" }
+pumpkin = { name = "Pumpkin / kaddu", source = "usda_sr", fdc_query = "Pumpkin, raw", needs_match = true, diet = "veg" }
+raw_banana = { name = "Raw banana / plantain", source = "usda_sr", fdc_query = "Plantains, green, raw", needs_match = true, diet = "veg" }
+lemon_juice = { name = "Lemon juice", source = "usda_sr", fdc_query = "Lemon juice, raw", needs_match = true, diet = "veg" }
+coconut_fresh = { name = "Fresh grated coconut", source = "usda_sr", fdc_query = "Nuts, coconut meat, raw", needs_match = true, diet = "veg" }
+coconut_milk = { name = "Coconut milk", source = "usda_sr", fdc_query = "Nuts, coconut milk, raw (liquid expressed from grated meat and water)", needs_match = true, diet = "veg" }
+tamarind = { name = "Tamarind pulp", source = "usda_sr", fdc_query = "Tamarinds, raw", needs_match = true, diet = "veg" }
+dates_chutney = { name = "Dates (for sweet chutney)", source = "usda_sr", fdc_query = "Dates, deglet noor", needs_match = true, diet = "veg" }
+tomato_ketchup = { name = "Tomato ketchup", source = "usda_sr", fdc_query = "Catsup", needs_match = true, diet = "veg" }
+soy_sauce = { name = "Soy sauce", source = "usda_sr", fdc_query = "Soy sauce made from soy and wheat (shoyu)", needs_match = true, diet = "veg" }
+mint = { name = "Mint leaves (pudina)", source = "usda_sr", fdc_query = "Spearmint, fresh", needs_match = true, diet = "veg" }
+
+# --- spices (small amounts; one composite entry keeps the list short) ---
+spice_mix = { name = "Dry spices (turmeric, chilli, coriander, cumin, garam masala)", source = "usda_sr", fdc_query = "Spices, curry powder", needs_match = true, diet = "veg", note = "Proxy for any mix of ground spices; amounts are small." }
+cumin = { name = "Cumin seeds (jeera)", source = "usda_sr", fdc_query = "Spices, cumin seed", needs_match = true, diet = "veg" }
+mustard_seed = { name = "Mustard seeds (rai)", source = "usda_sr", fdc_query = "Spices, mustard seed, ground", needs_match = true, diet = "veg" }
+poppy_seed = { name = "Poppy seeds (posto / khus khus)", source = "usda_sr", fdc_query = "Spices, poppy seed", needs_match = true, diet = "veg" }
+salt = { name = "Salt", source = "usda_sr", fdc_query = "Salt, table", needs_match = true, diet = "veg" }
+
+# --- nuts, seeds, fruits ---
+cashew = { name = "Cashew nuts", source = "usda_sr", fdc_query = "Nuts, cashew nuts, raw", needs_match = true, diet = "veg" }
+almond = { name = "Almonds", source = "usda_sr", fdc_query = "Nuts, almonds", needs_match = true, diet = "veg" }
+peanuts = { name = "Peanuts, raw", source = "usda_sr", fdc_query = "Peanuts, all types, raw", needs_match = true, diet = "veg" }
+peanuts_roasted = { name = "Peanuts, dry-roasted", source = "usda_sr", fdc_query = "Peanuts, all types, dry-roasted, without salt", needs_match = true, diet = "veg" }
+makhana = { name = "Fox nuts (makhana), dry", source = "usda_sr", fdc_query = "Lotus seeds, dried", needs_match = true, diet = "veg", note = "Proxy: lotus seeds; makhana is Euryale ferox (similar starchy seed)." }
+raisins = { name = "Raisins (kishmish)", source = "usda_sr", fdc_query = "Raisins, seedless", needs_match = true, diet = "veg" }
+banana = { name = "Banana", source = "usda_sr", fdc_query = "Bananas, raw", needs_match = true, diet = "veg" }
+mango = { name = "Mango", source = "usda_sr", fdc_query = "Mangos, raw", needs_match = true, diet = "veg" }
+papaya = { name = "Papaya", source = "usda_sr", fdc_query = "Papayas, raw", needs_match = true, diet = "veg" }
+guava = { name = "Guava", source = "usda_sr", fdc_query = "Guavas, common, raw", needs_match = true, diet = "veg" }
+apple = { name = "Apple", source = "usda_sr", fdc_query = "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)", needs_match = true, diet = "veg" }
+orange = { name = "Orange", source = "usda_sr", fdc_query = "Oranges, raw, all commercial varieties", needs_match = true, diet = "veg" }
+carrot_gajar = { name = "Red carrot (for halwa)", source = "usda_sr", fdc_query = "Carrots, raw", needs_match = true, diet = "veg" }
+
+# --- drinks bases ---
+tea_leaves_brew = { name = "Tea, brewed (no milk)", source = "usda_sr", fdc_query = "Beverages, tea, black, brewed, prepared with tap water", needs_match = true, diet = "veg" }
+coffee_brew = { name = "Coffee, brewed (no milk)", source = "usda_sr", fdc_query = "Beverages, coffee, brewed, prepared with tap water", needs_match = true, diet = "veg" }
+coconut_water = { name = "Tender coconut water", source = "usda_sr", fdc_query = "Nuts, coconut water (liquid from coconuts)", needs_match = true, diet = "veg" }
+sugarcane_juice = { name = "Sugarcane juice", source = "cofid", fdc_query = "Sugar cane juice", needs_match = true, diet = "veg", note = "If neither source has it, compute as about 13–15 g sugar per 100 ml (flag for review)." }

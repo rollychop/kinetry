@@ -1,0 +1,333 @@
+# Drinks, fruits and nuts. Our own standard recipes; schema in SCHEMA.md. Liquids are in grams (≈ ml).
+
+[[recipe]]
+id = "masala-chai"
+name_en = "Chai (milk tea with sugar)"
+name_hi = "चाय"
+aliases = ["chai", "tea", "masala chai", "adrak chai", "cutting chai", "doodh wali chai", "चाय"]
+region = "pan_india"
+category = "drink"
+diet = "veg"
+food_group = "DRINK"
+kind = "dish"
+method = "boil"
+ingredients = [
+  { ing = "water", g = 80, role = "water" }, { ing = "milk_toned", g = 80 }, { ing = "sugar", g = 8 }, { ing = "ginger", g = 2 },
+]
+water_added_g = 80
+oil_added_g = 0
+yield_g = 150
+servings = [
+  { unit = "cup", label_en = "1 cup", label_hi = "1 कप", g = 150, default = true },
+  { unit = "cup", size = "S", label_en = "1 cutting chai", label_hi = "1 कटिंग चाय", g = 75 },
+]
+fat_range_g = [0, 0]
+range_note = "Sugar (0–3 tsp) and milk share change it most."
+
+[[recipe]]
+id = "filter-coffee"
+name_en = "Filter coffee (with milk and sugar)"
+name_hi = "फ़िल्टर कॉफ़ी"
+aliases = ["filter coffee", "kaapi", "south indian coffee", "degree coffee", "milk coffee"]
+region = "south"
+category = "drink"
+diet = "veg"
+food_group = "DRINK"
+kind = "dish"
+method = "mix"
+ingredients = [{ ing = "coffee_brew", g = 50 }, { ing = "milk_toned", g = 100 }, { ing = "sugar", g = 8 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 158
+servings = [{ unit = "cup", label_en = "1 tumbler", label_hi = "1 गिलास (टम्बलर)", g = 150, default = true }]
+fat_range_g = [0, 0]
+range_note = "Sugar and milk vary."
+
+[[recipe]]
+id = "black-coffee"
+name_en = "Black coffee (no sugar)"
+name_hi = "ब्लैक कॉफ़ी"
+aliases = ["black coffee", "americano", "coffee without milk"]
+region = "pan_india"
+category = "drink"
+diet = "veg"
+food_group = "DRINK"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "coffee_brew", g = 150 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 150
+servings = [{ unit = "cup", label_en = "1 cup", label_hi = "1 कप", g = 150, default = true }]
+fat_range_g = [0, 0]
+range_note = "Nearly zero energy; each tsp of sugar adds about 20 kcal."
+
+[[recipe]]
+id = "nimbu-pani"
+name_en = "Nimbu pani (sweet lemonade)"
+name_hi = "नींबू पानी"
+aliases = ["nimbu pani", "nimbu paani", "shikanji", "lemonade", "lemon water", "nimbu sharbat"]
+region = "north"
+category = "drink"
+diet = "veg"
+food_group = "DRINK"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "water", g = 230, role = "water" }, { ing = "lemon_juice", g = 20 }, { ing = "sugar", g = 15 }, { ing = "salt", g = 1 },
+]
+water_added_g = 230
+oil_added_g = 0
+yield_g = 266
+servings = [{ unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250, default = true }]
+fat_range_g = [0, 0]
+range_note = "Without sugar it is almost zero energy."
+
+[[recipe]]
+id = "coconut-water"
+name_en = "Tender coconut water"
+name_hi = "नारियल पानी"
+aliases = ["coconut water", "nariyal pani", "tender coconut", "elaneer", "daab"]
+region = "pan_india"
+category = "drink"
+diet = "veg"
+food_group = "DRINK"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "coconut_water", g = 250 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 250
+servings = [
+  { unit = "piece", label_en = "1 coconut", label_hi = "1 नारियल", g = 300, default = true },
+  { unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250 },
+]
+fat_range_g = [0, 0]
+range_note = "One coconut holds 200–400 ml."
+
+[[recipe]]
+id = "sugarcane-juice"
+name_en = "Sugarcane juice"
+name_hi = "गन्ने का रस"
+aliases = ["sugarcane juice", "ganne ka ras", "ganna juice", "ikshu rasa", "kabbu halu"]
+region = "pan_india"
+category = "drink"
+diet = "veg"
+food_group = "DRINK"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "sugarcane_juice", g = 250 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 250
+servings = [{ unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250, default = true }]
+fat_range_g = [0, 0]
+range_note = "Mostly sugar; ice in the glass dilutes it."
+needs_review = true
+
+[[recipe]]
+id = "mango-shake"
+name_en = "Mango shake"
+name_hi = "मैंगो शेक"
+aliases = ["mango shake", "mango milkshake", "aam shake", "aam ka shake"]
+region = "pan_india"
+category = "drink"
+diet = "veg"
+food_group = "DRINK"
+kind = "dish"
+method = "mix"
+ingredients = [{ ing = "milk_toned", g = 200 }, { ing = "mango", g = 120 }, { ing = "sugar", g = 15 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 335
+servings = [
+  { unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250, default = true },
+  { unit = "glass", size = "L", label_en = "1 large glass (shop)", label_hi = "1 बड़ा गिलास", g = 400 },
+]
+fat_range_g = [0, 0]
+range_note = "Shops add ice cream or cream; sugar varies."
+
+[[recipe]]
+id = "sattu-sharbat"
+name_en = "Sattu sharbat (salty)"
+name_hi = "सत्तू का शरबत"
+aliases = ["sattu", "sattu drink", "sattu sharbat", "sattu ghol"]
+region = "east"
+category = "drink"
+diet = "veg"
+food_group = "DRINK"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "sattu", g = 30 }, { ing = "water", g = 220, role = "water" }, { ing = "lemon_juice", g = 8 }, { ing = "salt", g = 2 },
+]
+water_added_g = 220
+oil_added_g = 0
+yield_g = 260
+servings = [{ unit = "glass", label_en = "1 glass", label_hi = "1 गिलास", g = 250, default = true }]
+fat_range_g = [0, 0]
+range_note = "Sweet version adds sugar or jaggery; sattu per glass varies (2–4 tbsp)."
+
+[[recipe]]
+id = "banana"
+name_en = "Banana"
+name_hi = "केला"
+aliases = ["banana", "kela", "keli", "vazhaipazham", "elaichi kela"]
+region = "pan_india"
+category = "fruit_nut"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "banana", g = 100 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 100
+servings = [
+  { unit = "piece", label_en = "1 medium banana (peeled)", label_hi = "1 केला", g = 100, default = true },
+  { unit = "piece", size = "S", label_en = "1 small (elaichi) banana", label_hi = "1 छोटा केला", g = 50 },
+]
+fat_range_g = [0, 0]
+range_note = "Sizes vary a lot by variety."
+
+[[recipe]]
+id = "mango"
+name_en = "Mango (ripe)"
+name_hi = "आम"
+aliases = ["mango", "aam", "alphonso", "hapus", "dasheri", "langra"]
+region = "pan_india"
+category = "fruit_nut"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "mango", g = 150 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 150
+servings = [
+  { unit = "katori", label_en = "1 katori (slices)", label_hi = "1 कटोरी (टुकड़े)", g = 150, default = true },
+  { unit = "piece", label_en = "1 medium mango (flesh)", label_hi = "1 आम (गूदा)", g = 200 },
+]
+fat_range_g = [0, 0]
+range_note = "Sweetness varies by variety."
+
+[[recipe]]
+id = "papaya"
+name_en = "Papaya"
+name_hi = "पपीता"
+aliases = ["papaya", "papita", "pappali"]
+region = "pan_india"
+category = "fruit_nut"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "papaya", g = 150 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 150
+servings = [{ unit = "katori", label_en = "1 katori (pieces)", label_hi = "1 कटोरी (टुकड़े)", g = 150, default = true }]
+fat_range_g = [0, 0]
+range_note = "Low in energy."
+
+[[recipe]]
+id = "guava"
+name_en = "Guava"
+name_hi = "अमरूद"
+aliases = ["guava", "amrood", "amrud", "peru", "jamfal", "koyya"]
+region = "pan_india"
+category = "fruit_nut"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "guava", g = 100 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 100
+servings = [{ unit = "piece", label_en = "1 medium guava", label_hi = "1 अमरूद", g = 100, default = true }]
+fat_range_g = [0, 0]
+range_note = "High in fibre and vitamin C."
+
+[[recipe]]
+id = "apple"
+name_en = "Apple"
+name_hi = "सेब"
+aliases = ["apple", "seb", "saib"]
+region = "pan_india"
+category = "fruit_nut"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "apple", g = 150 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 150
+servings = [{ unit = "piece", label_en = "1 medium apple", label_hi = "1 सेब", g = 150, default = true }]
+fat_range_g = [0, 0]
+range_note = "Weight without core; sizes vary."
+
+[[recipe]]
+id = "orange"
+name_en = "Orange / santra"
+name_hi = "संतरा"
+aliases = ["orange", "santra", "narangi", "kinnow", "mosambi"]
+region = "pan_india"
+category = "fruit_nut"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "orange", g = 130 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 130
+servings = [{ unit = "piece", label_en = "1 orange (peeled)", label_hi = "1 संतरा", g = 130, default = true }]
+fat_range_g = [0, 0]
+range_note = "Mosambi (sweet lime) is similar."
+
+[[recipe]]
+id = "roasted-peanuts"
+name_en = "Roasted peanuts"
+name_hi = "भुनी मूंगफली"
+aliases = ["peanuts", "moongphali", "mungfali", "groundnuts", "shengdana", "roasted peanuts"]
+region = "pan_india"
+category = "fruit_nut"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "peanuts_roasted", g = 30 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 30
+servings = [
+  { unit = "g", label_en = "1 handful (30 g)", label_hi = "1 मुट्ठी (30 ग्राम)", g = 30, default = true },
+  { unit = "katori", label_en = "1 small katori", label_hi = "1 छोटी कटोरी", g = 60 },
+]
+fat_range_g = [0, 0]
+range_note = "Oil-roasted or masala peanuts have more fat."
+
+[[recipe]]
+id = "almonds"
+name_en = "Almonds"
+name_hi = "बादाम"
+aliases = ["almonds", "badam", "soaked almonds", "badaam"]
+region = "pan_india"
+category = "fruit_nut"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "almond", g = 12 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 12
+servings = [
+  { unit = "piece", label_en = "10 almonds", label_hi = "10 बादाम", g = 12, default = true },
+  { unit = "g", label_en = "1 handful (30 g)", label_hi = "1 मुट्ठी (30 ग्राम)", g = 30 },
+]
+fat_range_g = [0, 0]
+range_note = "Soaked almonds weigh more but have the same energy per nut."

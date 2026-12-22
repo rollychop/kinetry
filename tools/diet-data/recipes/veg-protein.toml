@@ -1,0 +1,211 @@
+# Vegetarian protein: paneer and soya dishes. Our own standard recipes; schema in SCHEMA.md.
+
+[[recipe]]
+id = "palak-paneer"
+name_en = "Palak paneer"
+name_hi = "पालक पनीर"
+aliases = ["palak paneer", "saag paneer", "spinach paneer", "palak panir"]
+region = "north"
+category = "veg_protein"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "spinach", g = 400 }, { ing = "paneer", g = 200 }, { ing = "onion", g = 80 }, { ing = "tomato", g = 80 },
+  { ing = "garlic", g = 8 }, { ing = "ginger", g = 6 }, { ing = "green_chilli", g = 4 }, { ing = "cream", g = 30 },
+  { ing = "spice_mix", g = 4 }, { ing = "salt", g = 5 }, { ing = "water", g = 50, role = "water" },
+  { ing = "oil", g = 15, role = "fat" }, { ing = "butter", g = 10, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 25
+yield_g = 700
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [10, 60]
+range_note = "Cream and butter vary; restaurants use more."
+
+[[recipe]]
+id = "paneer-butter-masala"
+name_en = "Paneer butter masala"
+name_hi = "पनीर बटर मसाला"
+aliases = ["paneer butter masala", "paneer makhani", "paneer makhanwala", "butter paneer", "pbm"]
+region = "north"
+category = "veg_protein"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "paneer", g = 250 }, { ing = "tomato", g = 300 }, { ing = "onion", g = 60 }, { ing = "cashew", g = 30 },
+  { ing = "cream", g = 50 }, { ing = "sugar", g = 5 }, { ing = "ginger", g = 6 }, { ing = "garlic", g = 6 },
+  { ing = "spice_mix", g = 6 }, { ing = "salt", g = 5 }, { ing = "water", g = 100, role = "water" },
+  { ing = "butter", g = 30, role = "fat" }, { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 100
+oil_added_g = 40
+yield_g = 700
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [20, 80]
+range_note = "Restaurant versions can have twice the butter and cream."
+
+[[recipe]]
+id = "matar-paneer"
+name_en = "Matar paneer"
+name_hi = "मटर पनीर"
+aliases = ["matar paneer", "mutter paneer", "peas paneer", "matar panir"]
+region = "north"
+category = "veg_protein"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "paneer", g = 200 }, { ing = "peas", g = 150 }, { ing = "onion", g = 100 }, { ing = "tomato", g = 200 },
+  { ing = "ginger", g = 6 }, { ing = "garlic", g = 6 }, { ing = "spice_mix", g = 6 }, { ing = "salt", g = 5 },
+  { ing = "water", g = 200, role = "water" }, { ing = "oil", g = 20, role = "fat" },
+]
+water_added_g = 200
+oil_added_g = 20
+yield_g = 780
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [10, 45]
+range_note = "Oil and cream vary."
+
+[[recipe]]
+id = "kadai-paneer"
+name_en = "Kadai paneer"
+name_hi = "कड़ाही पनीर"
+aliases = ["kadai paneer", "kadhai paneer", "karahi paneer", "paneer capsicum"]
+region = "north"
+category = "veg_protein"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "paneer", g = 250 }, { ing = "capsicum", g = 120 }, { ing = "onion", g = 150 }, { ing = "tomato", g = 150 },
+  { ing = "ginger", g = 6 }, { ing = "garlic", g = 6 }, { ing = "spice_mix", g = 8 }, { ing = "salt", g = 5 },
+  { ing = "water", g = 50, role = "water" }, { ing = "oil", g = 25, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 25
+yield_g = 620
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [12, 50]
+range_note = "Oil varies; some add cream."
+
+[[recipe]]
+id = "shahi-paneer"
+name_en = "Shahi paneer"
+name_hi = "शाही पनीर"
+aliases = ["shahi paneer", "paneer korma", "shahi panir"]
+region = "north"
+category = "veg_protein"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "paneer", g = 250 }, { ing = "onion", g = 100 }, { ing = "cashew", g = 40 }, { ing = "curd", g = 60 },
+  { ing = "cream", g = 80 }, { ing = "tomato", g = 100 }, { ing = "sugar", g = 5 }, { ing = "spice_mix", g = 5 },
+  { ing = "salt", g = 5 }, { ing = "water", g = 100, role = "water" }, { ing = "ghee", g = 25, role = "fat" },
+]
+water_added_g = 100
+oil_added_g = 25
+yield_g = 650
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [15, 70]
+range_note = "Cashew, cream and ghee all vary; very energy-dense."
+
+[[recipe]]
+id = "paneer-bhurji"
+name_en = "Paneer bhurji"
+name_hi = "पनीर भुर्जी"
+aliases = ["paneer bhurji", "paneer bhurjee", "scrambled paneer"]
+region = "north"
+category = "veg_protein"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "paneer", g = 200 }, { ing = "onion", g = 80 }, { ing = "tomato", g = 80 }, { ing = "capsicum", g = 30 },
+  { ing = "green_chilli", g = 4 }, { ing = "spice_mix", g = 3 }, { ing = "salt", g = 3 }, { ing = "oil", g = 12, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 12
+yield_g = 360
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [6, 25]
+range_note = "Butter versions are richer."
+
+[[recipe]]
+id = "paneer-tikka"
+name_en = "Paneer tikka"
+name_hi = "पनीर टिक्का"
+aliases = ["paneer tikka", "paneer tika", "tandoori paneer"]
+region = "north"
+category = "veg_protein"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "tandoor"
+ingredients = [
+  { ing = "paneer", g = 250 }, { ing = "curd", g = 60 }, { ing = "besan", g = 10 }, { ing = "capsicum", g = 60 },
+  { ing = "onion", g = 60 }, { ing = "lemon_juice", g = 6 }, { ing = "spice_mix", g = 6 }, { ing = "salt", g = 4 },
+  { ing = "oil", g = 12, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 12
+yield_g = 400
+servings = [
+  { unit = "plate", label_en = "1 plate (6 pieces)", label_hi = "1 प्लेट (6 पीस)", g = 180, default = true },
+  { unit = "piece", label_en = "1 piece", label_hi = "1 पीस", g = 30 },
+]
+fat_range_g = [6, 25]
+range_note = "Butter basting at restaurants adds fat."
+
+[[recipe]]
+id = "soya-chunks-boiled"
+name_en = "Soya chunks (boiled)"
+name_hi = "उबली सोया चंक्स"
+aliases = ["soya chunks", "soya badi", "soya nuggets", "meal maker", "nutrela", "सोयाबीन बड़ी"]
+region = "pan_india"
+category = "veg_protein"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "staple"
+method = "boil"
+ingredients = [{ ing = "soya_chunks", g = 50 }, { ing = "water", g = 100, role = "water" }]
+water_added_g = 100
+oil_added_g = 0
+yield_g = 150
+servings = [
+  { unit = "katori", label_en = "1 katori (cooked)", label_hi = "1 कटोरी (पकी)", g = 100, default = true },
+  { unit = "g", label_en = "Cooked from 25 g dry", label_hi = "25 ग्राम सूखी से पकी", g = 75 },
+]
+fat_range_g = [0, 0]
+range_note = "How hard you squeeze them changes grams; 50 g dry gives about 150 g cooked."
+
+[[recipe]]
+id = "soya-chunks-curry"
+name_en = "Soya chunks curry"
+name_hi = "सोया चंक्स की सब्ज़ी"
+aliases = ["soya chunks curry", "soya chunk sabzi", "meal maker curry", "soyabean curry", "soya masala"]
+region = "pan_india"
+category = "veg_protein"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "soya_chunks", g = 80 }, { ing = "water", g = 250, role = "water" }, { ing = "onion", g = 100 },
+  { ing = "tomato", g = 150 }, { ing = "curd", g = 40 }, { ing = "ginger", g = 6 }, { ing = "garlic", g = 6 },
+  { ing = "spice_mix", g = 6 }, { ing = "salt", g = 5 }, { ing = "oil", g = 20, role = "fat" },
+]
+water_added_g = 250
+oil_added_g = 20
+yield_g = 580
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [10, 40]
+range_note = "Oil varies; some add potatoes."

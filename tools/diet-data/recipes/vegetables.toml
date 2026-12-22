@@ -1,0 +1,343 @@
+# Vegetable dishes (sabzi). Our own standard recipes; schema in SCHEMA.md. Dry sabzi katori = 120 g.
+
+[[recipe]]
+id = "aloo-sabzi"
+name_en = "Aloo sabzi (potato curry)"
+name_hi = "आलू की सब्ज़ी"
+aliases = ["aloo sabzi", "aloo ki sabji", "potato curry", "aloo tamatar", "poori bhaji aloo", "aloo rassa", "batata bhaji"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "potato", g = 400 }, { ing = "tomato", g = 150 }, { ing = "ginger", g = 5 }, { ing = "cumin", g = 2 },
+  { ing = "spice_mix", g = 4 }, { ing = "salt", g = 5 }, { ing = "water", g = 200, role = "water" },
+  { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 200
+oil_added_g = 15
+yield_g = 700
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [8, 30]
+range_note = "Oil varies; thicker gravy means more potato per katori."
+
+[[recipe]]
+id = "aloo-gobi"
+name_en = "Aloo gobi"
+name_hi = "आलू गोभी"
+aliases = ["aloo gobi", "aloo gobhi", "gobi aloo", "alu gobi"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "potato", g = 250 }, { ing = "cauliflower", g = 300 }, { ing = "onion", g = 50 }, { ing = "tomato", g = 80 },
+  { ing = "ginger", g = 5 }, { ing = "spice_mix", g = 5 }, { ing = "salt", g = 5 }, { ing = "oil", g = 20, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 20
+yield_g = 580
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [10, 40]
+range_note = "Dry sabzi soaks up oil; restaurant versions are richer."
+
+[[recipe]]
+id = "jeera-aloo"
+name_en = "Jeera aloo"
+name_hi = "जीरा आलू"
+aliases = ["jeera aloo", "zeera aloo", "cumin potatoes", "aloo jeera"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "potato", g = 500 }, { ing = "cumin", g = 4 }, { ing = "green_chilli", g = 4 },
+  { ing = "coriander_leaves", g = 5 }, { ing = "spice_mix", g = 3 }, { ing = "salt", g = 5 },
+  { ing = "oil", g = 18, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 18
+yield_g = 470
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [10, 35]
+range_note = "Oil varies."
+
+[[recipe]]
+id = "bhindi-masala"
+name_en = "Bhindi masala"
+name_hi = "भिंडी मसाला"
+aliases = ["bhindi", "bhindi masala", "bhindi fry", "okra fry", "bhindi do pyaza", "bendakaya fry"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "bhindi", g = 400 }, { ing = "onion", g = 100 }, { ing = "tomato", g = 60 },
+  { ing = "spice_mix", g = 6 }, { ing = "salt", g = 4 }, { ing = "oil", g = 25, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 25
+yield_g = 420
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [12, 45]
+range_note = "Crisp-fried bhindi absorbs much more oil."
+
+[[recipe]]
+id = "baingan-bharta"
+name_en = "Baingan bharta"
+name_hi = "बैंगन का भर्ता"
+aliases = ["baingan bharta", "baigan bharta", "bharta", "vangyache bharit", "begun pora"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "roast"
+ingredients = [
+  { ing = "baingan", g = 500 }, { ing = "onion", g = 100 }, { ing = "tomato", g = 120 }, { ing = "garlic", g = 8 },
+  { ing = "ginger", g = 6 }, { ing = "green_chilli", g = 5 }, { ing = "spice_mix", g = 4 }, { ing = "salt", g = 5 },
+  { ing = "oil", g = 20, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 20
+yield_g = 560
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [8, 35]
+range_note = "Mustard oil or ghee, and how much, varies by home."
+
+[[recipe]]
+id = "mixed-veg-curry"
+name_en = "Mixed vegetable curry"
+name_hi = "मिक्स वेज"
+aliases = ["mix veg", "mixed veg", "mixed vegetable sabzi", "veg curry", "mix veg curry"]
+region = "pan_india"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "potato", g = 100 }, { ing = "carrot", g = 80 }, { ing = "french_beans", g = 80 }, { ing = "peas", g = 80 },
+  { ing = "cauliflower", g = 100 }, { ing = "onion", g = 80 }, { ing = "tomato", g = 120 }, { ing = "ginger", g = 5 },
+  { ing = "spice_mix", g = 6 }, { ing = "salt", g = 5 }, { ing = "water", g = 150, role = "water" },
+  { ing = "oil", g = 20, role = "fat" },
+]
+water_added_g = 150
+oil_added_g = 20
+yield_g = 720
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [10, 50]
+range_note = "Restaurant mix veg adds cream and butter."
+
+[[recipe]]
+id = "malai-kofta"
+name_en = "Malai kofta"
+name_hi = "मलाई कोफ़्ता"
+aliases = ["malai kofta", "kofta curry", "paneer kofta"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "potato", g = 200 }, { ing = "paneer", g = 100 }, { ing = "cornflour", g = 15 }, { ing = "cashew", g = 40 },
+  { ing = "raisins", g = 5 }, { ing = "onion", g = 150 }, { ing = "tomato", g = 200 }, { ing = "cream", g = 60 },
+  { ing = "sugar", g = 5 }, { ing = "spice_mix", g = 6 }, { ing = "salt", g = 6 }, { ing = "water", g = 150, role = "water" },
+  { ing = "oil", g = 30, role = "fat" }, { ing = "butter", g = 15, role = "fat" },
+]
+water_added_g = 150
+oil_added_g = 45
+yield_g = 850
+servings = [{ unit = "katori", label_en = "1 katori (2 koftas with gravy)", label_hi = "1 कटोरी (2 कोफ़्ते)", g = 150, default = true }]
+fat_range_g = [30, 90]
+range_note = "Fried koftas and cream make this one of the richest curries."
+
+[[recipe]]
+id = "lauki-sabzi"
+name_en = "Lauki sabzi (bottle gourd)"
+name_hi = "लौकी की सब्ज़ी"
+aliases = ["lauki", "lauki ki sabzi", "ghiya", "dudhi", "bottle gourd curry", "sorakaya curry"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "lauki", g = 500 }, { ing = "tomato", g = 80 }, { ing = "ginger", g = 4 }, { ing = "green_chilli", g = 3 },
+  { ing = "cumin", g = 2 }, { ing = "spice_mix", g = 3 }, { ing = "salt", g = 4 }, { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 10
+yield_g = 480
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [5, 20]
+range_note = "Low in energy; oil is most of it."
+
+[[recipe]]
+id = "cabbage-sabzi"
+name_en = "Cabbage sabzi (patta gobhi)"
+name_hi = "पत्ता गोभी की सब्ज़ी"
+aliases = ["cabbage sabzi", "patta gobhi", "band gobhi", "cabbage matar", "cabbage poriyal", "kobi bhaji"]
+region = "pan_india"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "cabbage", g = 400 }, { ing = "peas", g = 60 }, { ing = "cumin", g = 2 }, { ing = "green_chilli", g = 4 },
+  { ing = "spice_mix", g = 3 }, { ing = "salt", g = 4 }, { ing = "oil", g = 12, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 12
+yield_g = 380
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [6, 25]
+range_note = "South Indian poriyal adds grated coconut."
+
+[[recipe]]
+id = "sarson-ka-saag"
+name_en = "Sarson ka saag"
+name_hi = "सरसों का साग"
+aliases = ["sarson ka saag", "sarson saag", "saag", "mustard greens curry"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "mustard_greens", g = 500 }, { ing = "spinach", g = 200 }, { ing = "makki_atta", g = 20 },
+  { ing = "onion", g = 60 }, { ing = "garlic", g = 10 }, { ing = "ginger", g = 10 }, { ing = "green_chilli", g = 6 },
+  { ing = "salt", g = 6 }, { ing = "water", g = 150, role = "water" }, { ing = "ghee", g = 20, role = "fat" },
+]
+water_added_g = 150
+oil_added_g = 20
+yield_g = 650
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [10, 60]
+range_note = "White butter on top is common and can double the fat."
+
+[[recipe]]
+id = "aloo-matar"
+name_en = "Aloo matar"
+name_hi = "आलू मटर"
+aliases = ["aloo matar", "aloo mutter", "matar aloo", "potato peas curry"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "potato", g = 300 }, { ing = "peas", g = 150 }, { ing = "onion", g = 80 }, { ing = "tomato", g = 150 },
+  { ing = "ginger", g = 5 }, { ing = "spice_mix", g = 5 }, { ing = "salt", g = 5 }, { ing = "water", g = 200, role = "water" },
+  { ing = "oil", g = 18, role = "fat" },
+]
+water_added_g = 200
+oil_added_g = 18
+yield_g = 800
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [8, 35]
+range_note = "Oil varies."
+
+[[recipe]]
+id = "dum-aloo"
+name_en = "Dum aloo"
+name_hi = "दम आलू"
+aliases = ["dum aloo", "dum alu", "kashmiri dum aloo", "punjabi dum aloo"]
+region = "north"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "potato", g = 400 }, { ing = "curd", g = 100 }, { ing = "onion", g = 80 }, { ing = "tomato", g = 100 },
+  { ing = "ginger", g = 6 }, { ing = "cashew", g = 10 }, { ing = "spice_mix", g = 6 }, { ing = "salt", g = 5 },
+  { ing = "water", g = 100, role = "water" }, { ing = "oil", g = 30, role = "fat" },
+]
+water_added_g = 100
+oil_added_g = 30
+yield_g = 700
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [15, 60]
+range_note = "Potatoes are often fried first, which adds oil."
+
+[[recipe]]
+id = "avial"
+name_en = "Avial"
+name_hi = "अवियल"
+aliases = ["avial", "aviyal", "avail"]
+region = "south"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "raw_banana", g = 80 }, { ing = "carrot", g = 80 }, { ing = "french_beans", g = 80 }, { ing = "pumpkin", g = 80 },
+  { ing = "baingan", g = 60 }, { ing = "coconut_fresh", g = 100 }, { ing = "curd", g = 60 }, { ing = "green_chilli", g = 5 },
+  { ing = "salt", g = 4 }, { ing = "water", g = 80, role = "water" }, { ing = "coconut_oil", g = 15, role = "fat" },
+]
+water_added_g = 80
+oil_added_g = 15
+yield_g = 560
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [8, 25]
+range_note = "Coconut and coconut oil vary; vegetables change with the season."
+
+[[recipe]]
+id = "aloo-posto"
+name_en = "Aloo posto"
+name_hi = "आलू पोस्तो"
+aliases = ["aloo posto", "alu posto", "posto aloo", "aloo khus khus"]
+region = "east"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "potato", g = 400 }, { ing = "poppy_seed", g = 40 }, { ing = "green_chilli", g = 6 }, { ing = "salt", g = 5 },
+  { ing = "water", g = 80, role = "water" }, { ing = "mustard_oil", g = 20, role = "fat" },
+]
+water_added_g = 80
+oil_added_g = 20
+yield_g = 470
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [10, 35]
+range_note = "Poppy seed paste and mustard oil vary."
+
+[[recipe]]
+id = "chokha"
+name_en = "Chokha (roasted brinjal-potato mash)"
+name_hi = "चोखा"
+aliases = ["chokha", "baingan chokha", "aloo chokha", "baigan chokha"]
+region = "east"
+category = "vegetable"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "roast"
+ingredients = [
+  { ing = "baingan", g = 300 }, { ing = "potato", g = 200 }, { ing = "tomato", g = 150 }, { ing = "onion", g = 40 },
+  { ing = "garlic", g = 8 }, { ing = "green_chilli", g = 6 }, { ing = "coriander_leaves", g = 5 }, { ing = "salt", g = 4 },
+  { ing = "mustard_oil", g = 15, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 15
+yield_g = 560
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [5, 25]
+range_note = "Raw mustard oil stirred in varies."

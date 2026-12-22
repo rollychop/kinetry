@@ -1,0 +1,467 @@
+# Snacks and street food. Our own standard recipes; schema in SCHEMA.md.
+# For deep_fry, the fat line is oil absorbed (plus any oil in the dough), not the pan oil.
+
+[[recipe]]
+id = "samosa"
+name_en = "Samosa (aloo)"
+name_hi = "समोसा"
+aliases = ["samosa", "samosas", "aloo samosa", "singara", "shingara", "samsa"]
+region = "north"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "maida", g = 100 }, { ing = "water", g = 35, role = "water" }, { ing = "potato", g = 250 }, { ing = "peas", g = 40 },
+  { ing = "ginger", g = 5 }, { ing = "green_chilli", g = 5 }, { ing = "spice_mix", g = 4 }, { ing = "salt", g = 4 },
+  { ing = "oil", g = 45, role = "fat" },
+]
+water_added_g = 35
+oil_added_g = 45
+yield_g = 360
+servings = [{ unit = "piece", label_en = "1 samosa", label_hi = "1 समोसा", g = 60, default = true }]
+fat_range_g = [30, 70]
+range_note = "Batch makes 6. Shop samosas range from 50 to 100 g; oil uptake varies."
+
+[[recipe]]
+id = "kachori"
+name_en = "Khasta kachori (moong dal)"
+name_hi = "कचौरी"
+aliases = ["kachori", "kachauri", "khasta kachori", "dal kachori", "moong dal kachori"]
+region = "north"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "maida", g = 100 }, { ing = "moong_dal", g = 40 }, { ing = "water", g = 40, role = "water" },
+  { ing = "spice_mix", g = 5 }, { ing = "salt", g = 3 }, { ing = "oil", g = 50, role = "fat" },
+]
+water_added_g = 40
+oil_added_g = 50
+yield_g = 200
+servings = [{ unit = "piece", label_en = "1 kachori", label_hi = "1 कचौरी", g = 40, default = true }]
+fat_range_g = [35, 65]
+range_note = "Batch makes 5; very oil-dense."
+
+[[recipe]]
+id = "onion-pakora"
+name_en = "Onion pakora (bhajiya)"
+name_hi = "प्याज़ के पकौड़े"
+aliases = ["pakora", "pakoda", "pakode", "bhajiya", "bhaji", "kanda bhaji", "onion bhaji", "pyaz pakoda", "pakodi"]
+region = "pan_india"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "besan", g = 100 }, { ing = "onion", g = 200 }, { ing = "water", g = 60, role = "water" },
+  { ing = "green_chilli", g = 5 }, { ing = "spice_mix", g = 4 }, { ing = "salt", g = 3 }, { ing = "oil", g = 45, role = "fat" },
+]
+water_added_g = 60
+oil_added_g = 45
+yield_g = 330
+servings = [
+  { unit = "plate", label_en = "1 plate (about 7)", label_hi = "1 प्लेट (लगभग 7)", g = 140, default = true },
+  { unit = "piece", label_en = "1 pakora", label_hi = "1 पकौड़ा", g = 20 },
+]
+fat_range_g = [30, 70]
+range_note = "Oil soaked up varies most."
+
+[[recipe]]
+id = "aloo-tikki"
+name_en = "Aloo tikki"
+name_hi = "आलू टिक्की"
+aliases = ["aloo tikki", "alu tikki", "potato patty", "aloo cutlet", "ragda patties patty"]
+region = "north"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "shallow_fry"
+ingredients = [
+  { ing = "potato", g = 400 }, { ing = "peas", g = 50 }, { ing = "cornflour", g = 20 }, { ing = "spice_mix", g = 4 },
+  { ing = "salt", g = 4 }, { ing = "oil", g = 30, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 30
+yield_g = 420
+servings = [{ unit = "piece", label_en = "1 tikki", label_hi = "1 टिक्की", g = 60, default = true }]
+fat_range_g = [15, 50]
+range_note = "Batch makes 7. Tikki chaat with curd and chutneys adds more."
+
+[[recipe]]
+id = "pav-bhaji-bhaji"
+name_en = "Pav bhaji (bhaji only)"
+name_hi = "पाव भाजी की भाजी"
+aliases = ["bhaji", "pav bhaji bhaji", "bhaji only"]
+region = "west"
+category = "snack"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "potato", g = 300 }, { ing = "cauliflower", g = 150 }, { ing = "peas", g = 100 }, { ing = "capsicum", g = 80 },
+  { ing = "tomato", g = 300 }, { ing = "onion", g = 150 }, { ing = "lemon_juice", g = 10 }, { ing = "spice_mix", g = 12 },
+  { ing = "salt", g = 8 }, { ing = "water", g = 50, role = "water" }, { ing = "butter", g = 50, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 50
+yield_g = 950
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 200, default = true }]
+fat_range_g = [25, 100]
+range_note = "Street stalls add a lot more butter."
+
+[[recipe]]
+id = "vada-pav"
+name_en = "Vada pav"
+name_hi = "वड़ा पाव"
+aliases = ["vada pav", "wada pav", "vada pao", "batata vada pav"]
+region = "west"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "potato", g = 250 }, { ing = "besan", g = 60 }, { ing = "water", g = 50, role = "water" }, { ing = "garlic", g = 8 },
+  { ing = "green_chilli", g = 6 }, { ing = "mustard_seed", g = 1 }, { ing = "spice_mix", g = 3 }, { ing = "salt", g = 4 },
+  { ing = "pav", g = 240 }, { ing = "oil", g = 45, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 45
+yield_g = 600
+servings = [{ unit = "piece", label_en = "1 vada pav", label_hi = "1 वड़ा पाव", g = 100, default = true }]
+fat_range_g = [30, 70]
+range_note = "Batch makes 6; dry garlic chutney and butter pav add more."
+
+[[recipe]]
+id = "pani-puri"
+name_en = "Pani puri (6 puris)"
+name_hi = "पानी पूरी"
+aliases = ["pani puri", "golgappa", "gol gappe", "puchka", "phuchka", "gupchup", "pani patashe"]
+region = "pan_india"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "suji", g = 12 }, { ing = "maida", g = 3 }, { ing = "water", g = 96, role = "water" }, { ing = "potato", g = 40 },
+  { ing = "kala_chana", g = 6 }, { ing = "tamarind", g = 6 }, { ing = "jaggery", g = 6 }, { ing = "mint", g = 4 },
+  { ing = "spice_mix", g = 2 }, { ing = "salt", g = 2 }, { ing = "oil", g = 5, role = "fat" },
+]
+water_added_g = 96
+oil_added_g = 5
+yield_g = 170
+servings = [
+  { unit = "plate", label_en = "1 plate (6 puris)", label_hi = "1 प्लेट (6 पूरी)", g = 170, default = true },
+  { unit = "piece", label_en = "1 puri with pani", label_hi = "1 पूरी", g = 28 },
+]
+fat_range_g = [3, 9]
+range_note = "Sweet chutney in the pani adds sugar; fillings vary by city."
+needs_review = true
+
+[[recipe]]
+id = "bhel-puri"
+name_en = "Bhel puri"
+name_hi = "भेल पूरी"
+aliases = ["bhel", "bhel puri", "bhelpuri", "jhal muri", "churmuri"]
+region = "west"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "puffed_rice", g = 40 }, { ing = "besan", g = 10 }, { ing = "onion", g = 25 }, { ing = "tomato", g = 25 },
+  { ing = "potato", g = 30 }, { ing = "dates_chutney", g = 8 }, { ing = "tamarind", g = 4 }, { ing = "jaggery", g = 6 },
+  { ing = "coriander_leaves", g = 5 }, { ing = "mint", g = 3 }, { ing = "green_chilli", g = 2 }, { ing = "peanuts_roasted", g = 10 },
+  { ing = "lemon_juice", g = 4 }, { ing = "salt", g = 1 }, { ing = "water", g = 10, role = "water" },
+  { ing = "oil", g = 5, role = "fat" },
+]
+water_added_g = 10
+oil_added_g = 5
+yield_g = 180
+servings = [{ unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 180, default = true }]
+fat_range_g = [3, 12]
+range_note = "Sev (besan + oil) and chutney amounts vary."
+
+[[recipe]]
+id = "sev-puri"
+name_en = "Sev puri (6 pieces)"
+name_hi = "सेव पूरी"
+aliases = ["sev puri", "sevpuri", "papdi chaat sev"]
+region = "west"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "maida", g = 25 }, { ing = "besan", g = 12 }, { ing = "potato", g = 40 }, { ing = "onion", g = 20 },
+  { ing = "tomato", g = 15 }, { ing = "dates_chutney", g = 8 }, { ing = "tamarind", g = 3 }, { ing = "jaggery", g = 5 },
+  { ing = "coriander_leaves", g = 5 }, { ing = "mint", g = 2 }, { ing = "spice_mix", g = 1 }, { ing = "salt", g = 1 },
+  { ing = "water", g = 12, role = "water" }, { ing = "oil", g = 18, role = "fat" },
+]
+water_added_g = 12
+oil_added_g = 18
+yield_g = 150
+servings = [{ unit = "plate", label_en = "1 plate (6 pieces)", label_hi = "1 प्लेट (6 पीस)", g = 150, default = true }]
+fat_range_g = [10, 25]
+range_note = "Fried papdi and sev carry most of the fat."
+
+[[recipe]]
+id = "dahi-puri"
+name_en = "Dahi puri (6 pieces)"
+name_hi = "दही पूरी"
+aliases = ["dahi puri", "dahi batata puri", "dahi golgappa"]
+region = "west"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "suji", g = 12 }, { ing = "maida", g = 3 }, { ing = "potato", g = 30 }, { ing = "kala_chana", g = 5 },
+  { ing = "curd", g = 90 }, { ing = "sugar", g = 4 }, { ing = "besan", g = 6 }, { ing = "tamarind", g = 3 },
+  { ing = "dates_chutney", g = 6 }, { ing = "jaggery", g = 4 }, { ing = "coriander_leaves", g = 3 }, { ing = "mint", g = 2 },
+  { ing = "spice_mix", g = 1 }, { ing = "salt", g = 1 }, { ing = "water", g = 20, role = "water" },
+  { ing = "oil", g = 8, role = "fat" },
+]
+water_added_g = 20
+oil_added_g = 8
+yield_g = 185
+servings = [{ unit = "plate", label_en = "1 plate (6 pieces)", label_hi = "1 प्लेट (6 पीस)", g = 185, default = true }]
+fat_range_g = [5, 14]
+range_note = "Sweetened curd and chutney amounts vary."
+
+[[recipe]]
+id = "veg-momos"
+name_en = "Veg momos (steamed)"
+name_hi = "वेज मोमोज़"
+aliases = ["momos", "momo", "veg momos", "veg momo", "dumplings", "steamed momos"]
+region = "northeast"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "steam"
+ingredients = [
+  { ing = "maida", g = 100 }, { ing = "water", g = 50, role = "water" }, { ing = "cabbage", g = 150 }, { ing = "carrot", g = 50 },
+  { ing = "onion", g = 50 }, { ing = "garlic", g = 5 }, { ing = "ginger", g = 5 }, { ing = "soy_sauce", g = 5 },
+  { ing = "salt", g = 3 }, { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 10
+yield_g = 360
+servings = [
+  { unit = "plate", label_en = "1 plate (6 momos)", label_hi = "1 प्लेट (6 मोमोज़)", g = 180, default = true },
+  { unit = "piece", label_en = "1 momo", label_hi = "1 मोमो", g = 30 },
+]
+fat_range_g = [5, 20]
+range_note = "Fried momos absorb 10–20 g more oil per plate; red chutney adds a little."
+
+[[recipe]]
+id = "chicken-momos"
+name_en = "Chicken momos (steamed)"
+name_hi = "चिकन मोमोज़"
+aliases = ["chicken momos", "chicken momo", "chicken dumplings"]
+region = "northeast"
+category = "snack"
+diet = "nonveg"
+food_group = "MIXED"
+kind = "dish"
+method = "steam"
+ingredients = [
+  { ing = "maida", g = 100 }, { ing = "water", g = 50, role = "water" }, { ing = "chicken_thigh", g = 200 },
+  { ing = "onion", g = 60 }, { ing = "cabbage", g = 40 }, { ing = "garlic", g = 5 }, { ing = "ginger", g = 5 },
+  { ing = "soy_sauce", g = 5 }, { ing = "salt", g = 3 }, { ing = "oil", g = 8, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 8
+yield_g = 420
+servings = [
+  { unit = "plate", label_en = "1 plate (6 momos)", label_hi = "1 प्लेट (6 मोमोज़)", g = 210, default = true },
+  { unit = "piece", label_en = "1 momo", label_hi = "1 मोमो", g = 35 },
+]
+fat_range_g = [4, 20]
+range_note = "Fried momos absorb more oil."
+
+[[recipe]]
+id = "instant-noodles-masala"
+name_en = "Instant masala noodles (1 pack, cooked)"
+name_hi = "इंस्टेंट नूडल्स"
+aliases = ["instant noodles", "masala noodles", "2 minute noodles", "noodles", "maggi"]
+region = "pan_india"
+category = "snack"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "boil"
+ingredients = [{ ing = "instant_noodles", g = 70 }, { ing = "water", g = 180, role = "water" }]
+water_added_g = 180
+oil_added_g = 0
+yield_g = 230
+servings = [{ unit = "bowl", label_en = "1 pack (cooked)", label_hi = "1 पैकेट (पका)", g = 230, default = true }]
+fat_range_g = [0, 10]
+range_note = "The noodle block is already fried; butter or cheese on top adds more. Check the pack label."
+
+[[recipe]]
+id = "dabeli"
+name_en = "Dabeli"
+name_hi = "दाबेली"
+aliases = ["dabeli", "kutchi dabeli", "double roti dabeli"]
+region = "west"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "pav", g = 160 }, { ing = "potato", g = 200 }, { ing = "spice_mix", g = 8 }, { ing = "dates_chutney", g = 20 },
+  { ing = "tamarind", g = 8 }, { ing = "jaggery", g = 15 }, { ing = "peanuts_roasted", g = 30 }, { ing = "onion", g = 30 },
+  { ing = "besan", g = 15 }, { ing = "coconut_fresh", g = 10 }, { ing = "salt", g = 4 }, { ing = "water", g = 30, role = "water" },
+  { ing = "butter", g = 20, role = "fat" }, { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 30
+oil_added_g = 30
+yield_g = 520
+servings = [{ unit = "piece", label_en = "1 dabeli", label_hi = "1 दाबेली", g = 130, default = true }]
+fat_range_g = [15, 45]
+range_note = "Batch makes 4; butter on the tawa varies."
+
+[[recipe]]
+id = "aloo-bhujia"
+name_en = "Aloo bhujia / namkeen"
+name_hi = "आलू भुजिया"
+aliases = ["bhujia", "aloo bhujia", "namkeen", "sev", "mixture", "farsan", "nylon sev"]
+region = "west"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "besan", g = 100 }, { ing = "potato", g = 100 }, { ing = "water", g = 20, role = "water" },
+  { ing = "spice_mix", g = 4 }, { ing = "salt", g = 3 }, { ing = "oil", g = 70, role = "fat" },
+]
+water_added_g = 20
+oil_added_g = 70
+yield_g = 210
+servings = [
+  { unit = "katori", label_en = "1 small katori", label_hi = "1 छोटी कटोरी", g = 30, default = true },
+  { unit = "g", label_en = "100 g", label_hi = "100 ग्राम", g = 100 },
+]
+fat_range_g = [55, 85]
+range_note = "Packed namkeen varies by brand; check the label when you have one."
+
+[[recipe]]
+id = "roasted-chana"
+name_en = "Roasted chana"
+name_hi = "भुने चने"
+aliases = ["roasted chana", "bhuna chana", "chana", "futana", "phutana", "dalia", "roasted gram"]
+region = "pan_india"
+category = "snack"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "staple"
+method = "raw"
+ingredients = [{ ing = "roasted_chana", g = 30 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 30
+servings = [
+  { unit = "g", label_en = "1 handful (30 g)", label_hi = "1 मुट्ठी (30 ग्राम)", g = 30, default = true },
+  { unit = "katori", label_en = "1 small katori", label_hi = "1 छोटी कटोरी", g = 50 },
+]
+fat_range_g = [0, 0]
+range_note = "Salted, masala or with skin: values change little."
+
+[[recipe]]
+id = "roasted-makhana"
+name_en = "Roasted makhana"
+name_hi = "भुना मखाना"
+aliases = ["makhana", "makhane", "phool makhana", "fox nuts", "lotus seeds"]
+region = "east"
+category = "snack"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "roast"
+ingredients = [{ ing = "makhana", g = 30 }, { ing = "salt", g = 0.5 }, { ing = "ghee", g = 3, role = "fat" }]
+water_added_g = 0
+oil_added_g = 3
+yield_g = 32
+servings = [{ unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 25, default = true }]
+fat_range_g = [0, 8]
+range_note = "Light and bulky: a bowl weighs little. Ghee or oil varies."
+
+[[recipe]]
+id = "banana-chips"
+name_en = "Banana chips (Kerala)"
+name_hi = "केले के चिप्स"
+aliases = ["banana chips", "kele ke chips", "nendran chips", "upperi", "kaya varuthathu"]
+region = "south"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [{ ing = "raw_banana", g = 300 }, { ing = "salt", g = 3 }, { ing = "coconut_oil", g = 50, role = "fat" }]
+water_added_g = 0
+oil_added_g = 50
+yield_g = 150
+servings = [{ unit = "katori", label_en = "1 small katori", label_hi = "1 छोटी कटोरी", g = 30, default = true }]
+fat_range_g = [35, 65]
+range_note = "About a third of the weight is oil."
+needs_review = true
+
+[[recipe]]
+id = "mathri"
+name_en = "Mathri"
+name_hi = "मठरी"
+aliases = ["mathri", "mathi", "matthi", "namak pare"]
+region = "north"
+category = "snack"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "maida", g = 100 }, { ing = "water", g = 30, role = "water" }, { ing = "spice_mix", g = 1 }, { ing = "salt", g = 2 },
+  { ing = "ghee", g = 20, role = "fat" }, { ing = "oil", g = 25, role = "fat" },
+]
+water_added_g = 30
+oil_added_g = 45
+yield_g = 150
+servings = [{ unit = "piece", label_en = "1 mathri", label_hi = "1 मठरी", g = 15, default = true }]
+fat_range_g = [35, 55]
+range_note = "Ghee in the dough plus frying oil."
+
+[[recipe]]
+id = "misal"
+name_en = "Misal (with farsan)"
+name_hi = "मिसल"
+aliases = ["misal", "misal usal", "puneri misal", "kolhapuri misal", "matki usal"]
+region = "west"
+category = "snack"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "matki", g = 150 }, { ing = "water", g = 600, role = "water" }, { ing = "onion", g = 120 }, { ing = "tomato", g = 100 },
+  { ing = "coconut_fresh", g = 30 }, { ing = "garlic", g = 8 }, { ing = "ginger", g = 6 }, { ing = "spice_mix", g = 12 },
+  { ing = "salt", g = 6 }, { ing = "besan", g = 30 }, { ing = "oil", g = 50, role = "fat" },
+]
+water_added_g = 600
+oil_added_g = 50
+yield_g = 900
+servings = [{ unit = "bowl", label_en = "1 bowl (with farsan)", label_hi = "1 कटोरा (फरसाण के साथ)", g = 250, default = true }]
+fat_range_g = [30, 80]
+range_note = "The oily tarri on top and the amount of farsan vary most."

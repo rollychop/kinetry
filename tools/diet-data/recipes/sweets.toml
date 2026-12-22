@@ -1,0 +1,253 @@
+# Sweets (mithai). Our own standard recipes; schema in SCHEMA.md.
+# Syrup lines are the syrup the sweet holds when served, not the whole pot of syrup.
+
+[[recipe]]
+id = "gulab-jamun"
+name_en = "Gulab jamun"
+name_hi = "गुलाब जामुन"
+aliases = ["gulab jamun", "gulab jamoon", "jamun", "kala jamun", "pantua"]
+region = "north"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "khoya", g = 200 }, { ing = "maida", g = 25 }, { ing = "sugar", g = 150 }, { ing = "water", g = 120, role = "water" },
+  { ing = "ghee", g = 40, role = "fat" },
+]
+water_added_g = 120
+oil_added_g = 40
+yield_g = 480
+servings = [{ unit = "piece", label_en = "1 gulab jamun (with syrup)", label_hi = "1 गुलाब जामुन", g = 40, default = true }]
+fat_range_g = [30, 60]
+range_note = "Batch makes 12; size and syrup soaked up vary."
+
+[[recipe]]
+id = "rasgulla"
+name_en = "Rasgulla"
+name_hi = "रसगुल्ला"
+aliases = ["rasgulla", "rosogolla", "rasagola", "roshogolla"]
+region = "east"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "boil"
+ingredients = [
+  { ing = "chhena", g = 200 }, { ing = "suji", g = 5 }, { ing = "sugar", g = 120 }, { ing = "water", g = 200, role = "water" },
+]
+water_added_g = 200
+oil_added_g = 0
+yield_g = 480
+servings = [{ unit = "piece", label_en = "1 rasgulla (with syrup)", label_hi = "1 रसगुल्ला", g = 40, default = true }]
+fat_range_g = [0, 0]
+range_note = "Squeezing out the syrup cuts the sugar a lot."
+
+[[recipe]]
+id = "jalebi"
+name_en = "Jalebi"
+name_hi = "जलेबी"
+aliases = ["jalebi", "jilebi", "jilapi", "jalabi"]
+region = "north"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "maida", g = 100 }, { ing = "curd", g = 20 }, { ing = "water", g = 160, role = "water" }, { ing = "sugar", g = 180 },
+  { ing = "ghee", g = 45, role = "fat" },
+]
+water_added_g = 160
+oil_added_g = 45
+yield_g = 380
+servings = [
+  { unit = "plate", label_en = "1 plate (100 g)", label_hi = "1 प्लेट (100 ग्राम)", g = 100, default = true },
+  { unit = "piece", label_en = "1 jalebi", label_hi = "1 जलेबी", g = 25 },
+]
+fat_range_g = [35, 60]
+range_note = "Fried in ghee or oil; syrup uptake varies."
+
+[[recipe]]
+id = "kheer"
+name_en = "Rice kheer"
+name_hi = "खीर"
+aliases = ["kheer", "chawal ki kheer", "payasam", "payesh", "rice pudding", "phirni"]
+region = "pan_india"
+category = "sweet"
+diet = "veg"
+food_group = "DAIRY"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "milk_full", g = 1000 }, { ing = "rice_white", g = 50 }, { ing = "sugar", g = 80 }, { ing = "almond", g = 10 },
+  { ing = "cashew", g = 10 }, { ing = "raisins", g = 10 },
+]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 800
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [0, 10]
+range_note = "How far the milk is reduced and how much sugar varies."
+
+[[recipe]]
+id = "gajar-halwa"
+name_en = "Gajar ka halwa"
+name_hi = "गाजर का हलवा"
+aliases = ["gajar halwa", "gajar ka halwa", "carrot halwa", "gajrela"]
+region = "north"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "carrot_gajar", g = 1000 }, { ing = "milk_full", g = 500 }, { ing = "sugar", g = 150 }, { ing = "khoya", g = 100 },
+  { ing = "cashew", g = 15 }, { ing = "almond", g = 15 }, { ing = "raisins", g = 15 }, { ing = "ghee", g = 50, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 50
+yield_g = 900
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [25, 100]
+range_note = "Ghee and khoya vary between homes and shops."
+
+[[recipe]]
+id = "suji-halwa"
+name_en = "Suji halwa (sheera)"
+name_hi = "सूजी का हलवा"
+aliases = ["suji halwa", "sooji halwa", "rava kesari", "sheera", "kesari bath", "kada prasad"]
+region = "pan_india"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "suji", g = 100 }, { ing = "sugar", g = 100 }, { ing = "water", g = 300, role = "water" }, { ing = "cashew", g = 10 },
+  { ing = "raisins", g = 10 }, { ing = "ghee", g = 80, role = "fat" },
+]
+water_added_g = 300
+oil_added_g = 80
+yield_g = 520
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 100, default = true }]
+fat_range_g = [50, 100]
+range_note = "Gurdwara kada prasad uses equal parts atta, ghee and sugar (much richer)."
+
+[[recipe]]
+id = "besan-ladoo"
+name_en = "Besan ladoo"
+name_hi = "बेसन के लड्डू"
+aliases = ["besan ladoo", "besan laddu", "besan ke laddu", "laddoo"]
+region = "north"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "roast"
+ingredients = [{ ing = "besan", g = 200 }, { ing = "sugar", g = 150 }, { ing = "almond", g = 10 }, { ing = "ghee", g = 120, role = "fat" }]
+water_added_g = 0
+oil_added_g = 120
+yield_g = 460
+servings = [{ unit = "piece", label_en = "1 ladoo", label_hi = "1 लड्डू", g = 30, default = true }]
+fat_range_g = [90, 150]
+range_note = "Batch makes about 15; ladoo size varies."
+
+[[recipe]]
+id = "motichoor-ladoo"
+name_en = "Motichoor ladoo"
+name_hi = "मोतीचूर के लड्डू"
+aliases = ["motichoor ladoo", "motichur laddu", "boondi ladoo", "bundi laddu"]
+region = "north"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "deep_fry"
+ingredients = [{ ing = "besan", g = 150 }, { ing = "water", g = 250, role = "water" }, { ing = "sugar", g = 200 }, { ing = "ghee", g = 70, role = "fat" }]
+water_added_g = 250
+oil_added_g = 70
+yield_g = 520
+servings = [{ unit = "piece", label_en = "1 ladoo", label_hi = "1 लड्डू", g = 40, default = true }]
+fat_range_g = [50, 90]
+range_note = "Batch makes about 13."
+
+[[recipe]]
+id = "kaju-katli"
+name_en = "Kaju katli"
+name_hi = "काजू कतली"
+aliases = ["kaju katli", "kaju barfi", "kaju katri", "cashew fudge"]
+region = "north"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "saute"
+ingredients = [{ ing = "cashew", g = 250 }, { ing = "sugar", g = 150 }, { ing = "water", g = 70, role = "water" }, { ing = "ghee", g = 5, role = "fat" }]
+water_added_g = 70
+oil_added_g = 5
+yield_g = 400
+servings = [{ unit = "piece", label_en = "1 piece", label_hi = "1 पीस", g = 15, default = true }]
+fat_range_g = [0, 10]
+range_note = "Most of the fat is from the cashews."
+
+[[recipe]]
+id = "milk-barfi"
+name_en = "Milk barfi"
+name_hi = "दूध की बर्फ़ी"
+aliases = ["barfi", "burfi", "khoya barfi", "mawa barfi", "plain barfi"]
+region = "north"
+category = "sweet"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "saute"
+ingredients = [{ ing = "khoya", g = 300 }, { ing = "sugar", g = 90 }, { ing = "almond", g = 10 }, { ing = "ghee", g = 10, role = "fat" }]
+water_added_g = 0
+oil_added_g = 10
+yield_g = 390
+servings = [{ unit = "piece", label_en = "1 piece", label_hi = "1 पीस", g = 30, default = true }]
+fat_range_g = [0, 20]
+range_note = "Sugar and khoya fat vary by shop."
+
+[[recipe]]
+id = "rasmalai"
+name_en = "Rasmalai"
+name_hi = "रसमलाई"
+aliases = ["rasmalai", "ras malai", "roshmalai"]
+region = "east"
+category = "sweet"
+diet = "veg"
+food_group = "DAIRY"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "chhena", g = 200 }, { ing = "milk_full", g = 1000 }, { ing = "sugar", g = 150 }, { ing = "almond", g = 10 },
+  { ing = "water", g = 200, role = "water" },
+]
+water_added_g = 200
+oil_added_g = 0
+yield_g = 900
+servings = [{ unit = "piece", label_en = "1 piece with milk", label_hi = "1 पीस (रबड़ी के साथ)", g = 75, default = true }]
+fat_range_g = [0, 0]
+range_note = "How thick the milk is varies; fat comes from the milk."
+
+[[recipe]]
+id = "shrikhand"
+name_en = "Shrikhand"
+name_hi = "श्रीखंड"
+aliases = ["shrikhand", "srikhand", "amrakhand", "kesar shrikhand"]
+region = "west"
+category = "sweet"
+diet = "veg"
+food_group = "DAIRY"
+kind = "dish"
+method = "mix"
+ingredients = [{ ing = "curd", g = 800 }, { ing = "sugar", g = 150 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 550
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 100, default = true }]
+fat_range_g = [0, 0]
+range_note = "Curd is hung to half its weight; sugar varies (amrakhand adds mango)."

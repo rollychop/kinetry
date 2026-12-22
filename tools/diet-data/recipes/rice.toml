@@ -1,0 +1,393 @@
+# Rice dishes. Our own standard recipes; schema in SCHEMA.md. Batch recipes: yield_g is the whole pot.
+
+[[recipe]]
+id = "steamed-rice"
+name_en = "Steamed rice (plain)"
+name_hi = "सादा चावल"
+aliases = ["rice", "chawal", "plain rice", "boiled rice", "bhaat", "annam", "sadam", "चावल", "भात"]
+region = "pan_india"
+category = "rice"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "boil"
+ingredients = [{ ing = "rice_white", g = 100 }, { ing = "water", g = 220, role = "water" }]
+water_added_g = 220
+oil_added_g = 0
+yield_g = 300
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [0, 5]
+range_note = "Water left in the rice changes grams per katori; a little ghee on top is common."
+
+[[recipe]]
+id = "brown-rice"
+name_en = "Brown rice (cooked)"
+name_hi = "ब्राउन चावल"
+aliases = ["brown rice", "brown chawal"]
+region = "pan_india"
+category = "rice"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [{ ing = "rice_brown", g = 100 }, { ing = "water", g = 250, role = "water" }]
+water_added_g = 250
+oil_added_g = 0
+yield_g = 300
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [0, 0]
+range_note = "Cooked water content varies with the method."
+
+[[recipe]]
+id = "jeera-rice"
+name_en = "Jeera rice"
+name_hi = "जीरा राइस"
+aliases = ["jeera rice", "zeera rice", "cumin rice", "जीरा चावल"]
+region = "north"
+category = "rice"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "boil"
+ingredients = [
+  { ing = "rice_white", g = 100 }, { ing = "water", g = 220, role = "water" },
+  { ing = "cumin", g = 2 }, { ing = "salt", g = 1 }, { ing = "ghee", g = 8, role = "fat" },
+]
+water_added_g = 220
+oil_added_g = 8
+yield_g = 300
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [4, 20]
+range_note = "Restaurant jeera rice uses more ghee."
+
+[[recipe]]
+id = "veg-pulao"
+name_en = "Veg pulao"
+name_hi = "वेज पुलाव"
+aliases = ["pulao", "pulav", "pilaf", "matar pulao", "vegetable pulao", "पुलाव"]
+region = "north"
+category = "rice"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "rice_white", g = 200 }, { ing = "water", g = 400, role = "water" },
+  { ing = "onion", g = 50 }, { ing = "peas", g = 50 }, { ing = "carrot", g = 40 }, { ing = "french_beans", g = 30 },
+  { ing = "spice_mix", g = 3 }, { ing = "salt", g = 3 }, { ing = "oil", g = 20, role = "fat" },
+]
+water_added_g = 400
+oil_added_g = 20
+yield_g = 720
+servings = [
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250, default = true },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150 },
+]
+fat_range_g = [10, 40]
+range_note = "Oil or ghee varies; some add cashews."
+
+[[recipe]]
+id = "chicken-biryani"
+name_en = "Chicken biryani"
+name_hi = "चिकन बिरयानी"
+aliases = ["chicken biriyani", "chicken biriani", "murgh biryani", "hyderabadi chicken biryani", "dum biryani"]
+region = "south"
+category = "rice"
+diet = "nonveg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "rice_white", g = 300 }, { ing = "water", g = 450, role = "water" },
+  { ing = "chicken_curry_cut", g = 500 }, { ing = "curd", g = 100 }, { ing = "onion", g = 200 },
+  { ing = "tomato", g = 60 }, { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 }, { ing = "mint", g = 5 },
+  { ing = "spice_mix", g = 10 }, { ing = "salt", g = 8 },
+  { ing = "oil", g = 50, role = "fat" }, { ing = "ghee", g = 20, role = "fat" },
+]
+water_added_g = 450
+oil_added_g = 70
+yield_g = 1500
+servings = [
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 300, default = true },
+  { unit = "plate", size = "L", label_en = "1 full plate (restaurant)", label_hi = "1 फुल प्लेट", g = 450 },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150 },
+]
+fat_range_g = [40, 120]
+range_note = "Fried onions, oil and ghee vary widely; restaurant plates are larger and richer."
+
+[[recipe]]
+id = "mutton-biryani"
+name_en = "Mutton biryani"
+name_hi = "मटन बिरयानी"
+aliases = ["mutton biriyani", "gosht biryani", "lamb biryani", "goat biryani"]
+region = "south"
+category = "rice"
+diet = "nonveg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "rice_white", g = 300 }, { ing = "water", g = 450, role = "water" },
+  { ing = "mutton", g = 500 }, { ing = "curd", g = 100 }, { ing = "onion", g = 200 },
+  { ing = "tomato", g = 60 }, { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 }, { ing = "mint", g = 5 },
+  { ing = "spice_mix", g = 10 }, { ing = "salt", g = 8 },
+  { ing = "oil", g = 50, role = "fat" }, { ing = "ghee", g = 25, role = "fat" },
+]
+water_added_g = 450
+oil_added_g = 75
+yield_g = 1500
+servings = [
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 300, default = true },
+  { unit = "plate", size = "L", label_en = "1 full plate (restaurant)", label_hi = "1 फुल प्लेट", g = 450 },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150 },
+]
+fat_range_g = [45, 130]
+range_note = "Mutton fat and added ghee vary a lot."
+
+[[recipe]]
+id = "egg-biryani"
+name_en = "Egg biryani"
+name_hi = "अंडा बिरयानी"
+aliases = ["egg biriyani", "anda biryani", "muttai biryani"]
+region = "south"
+category = "rice"
+diet = "egg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "rice_white", g = 300 }, { ing = "water", g = 450, role = "water" },
+  { ing = "egg", g = 300 }, { ing = "curd", g = 80 }, { ing = "onion", g = 200 }, { ing = "tomato", g = 80 },
+  { ing = "ginger", g = 8 }, { ing = "garlic", g = 8 }, { ing = "mint", g = 5 },
+  { ing = "spice_mix", g = 10 }, { ing = "salt", g = 7 },
+  { ing = "oil", g = 45, role = "fat" }, { ing = "ghee", g = 15, role = "fat" },
+]
+water_added_g = 450
+oil_added_g = 60
+yield_g = 1350
+servings = [
+  { unit = "plate", label_en = "1 plate (with 1 egg)", label_hi = "1 प्लेट (1 अंडा)", g = 300, default = true },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150 },
+]
+fat_range_g = [30, 100]
+range_note = "Six eggs per batch; oil and ghee vary."
+
+[[recipe]]
+id = "veg-biryani"
+name_en = "Veg biryani"
+name_hi = "वेज बिरयानी"
+aliases = ["veg biriyani", "vegetable biryani", "subz biryani"]
+region = "south"
+category = "rice"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "rice_white", g = 300 }, { ing = "water", g = 450, role = "water" },
+  { ing = "potato", g = 100 }, { ing = "carrot", g = 80 }, { ing = "french_beans", g = 60 }, { ing = "peas", g = 60 },
+  { ing = "cauliflower", g = 80 }, { ing = "onion", g = 150 }, { ing = "curd", g = 80 }, { ing = "tomato", g = 60 },
+  { ing = "ginger", g = 8 }, { ing = "garlic", g = 8 }, { ing = "mint", g = 5 },
+  { ing = "spice_mix", g = 10 }, { ing = "salt", g = 7 },
+  { ing = "oil", g = 40, role = "fat" }, { ing = "ghee", g = 15, role = "fat" },
+]
+water_added_g = 450
+oil_added_g = 55
+yield_g = 1350
+servings = [
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 300, default = true },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150 },
+]
+fat_range_g = [25, 90]
+range_note = "Oil, ghee and fried onions vary."
+
+[[recipe]]
+id = "khichdi"
+name_en = "Moong dal khichdi"
+name_hi = "खिचड़ी"
+aliases = ["khichdi", "khichri", "kichdi", "khichuri", "moong dal khichdi", "dal khichdi"]
+region = "pan_india"
+category = "rice"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "rice_white", g = 100 }, { ing = "moong_dal", g = 50 }, { ing = "water", g = 600, role = "water" },
+  { ing = "cumin", g = 2 }, { ing = "spice_mix", g = 2 }, { ing = "salt", g = 3 }, { ing = "ghee", g = 10, role = "fat" },
+]
+water_added_g = 600
+oil_added_g = 10
+yield_g = 700
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "bowl", label_en = "1 bowl", label_hi = "1 कटोरा", g = 250 },
+]
+fat_range_g = [0, 30]
+range_note = "Thick or runny khichdi changes grams per katori; ghee on top varies."
+
+[[recipe]]
+id = "curd-rice"
+name_en = "Curd rice"
+name_hi = "दही चावल"
+aliases = ["curd rice", "thayir sadam", "daddojanam", "mosaranna", "dahi chawal"]
+region = "south"
+category = "rice"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "rice_white", g = 100 }, { ing = "water", g = 250, role = "water" }, { ing = "curd", g = 200 },
+  { ing = "milk_toned", g = 50 }, { ing = "mustard_seed", g = 1 }, { ing = "green_chilli", g = 5 },
+  { ing = "salt", g = 3 }, { ing = "oil", g = 5, role = "fat" },
+]
+water_added_g = 250
+oil_added_g = 5
+yield_g = 580
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [2, 12]
+range_note = "Curd to rice ratio varies."
+
+[[recipe]]
+id = "lemon-rice"
+name_en = "Lemon rice"
+name_hi = "लेमन राइस"
+aliases = ["lemon rice", "chitranna", "nimmakaya pulihora", "elumichai sadam", "नींबू चावल"]
+region = "south"
+category = "rice"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "rice_white", g = 100 }, { ing = "water", g = 220, role = "water" }, { ing = "peanuts", g = 15 },
+  { ing = "chana_dal", g = 5 }, { ing = "mustard_seed", g = 1 }, { ing = "lemon_juice", g = 15 },
+  { ing = "spice_mix", g = 1 }, { ing = "salt", g = 3 }, { ing = "oil", g = 12, role = "fat" },
+]
+water_added_g = 220
+oil_added_g = 12
+yield_g = 340
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [6, 20]
+range_note = "Oil and peanuts vary."
+
+[[recipe]]
+id = "puliyogare"
+name_en = "Tamarind rice (puliyogare)"
+name_hi = "इमली चावल"
+aliases = ["puliyogare", "pulihora", "puliodarai", "tamarind rice", "puli sadam"]
+region = "south"
+category = "rice"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "rice_white", g = 100 }, { ing = "water", g = 220, role = "water" }, { ing = "tamarind", g = 25 },
+  { ing = "jaggery", g = 8 }, { ing = "peanuts", g = 15 }, { ing = "chana_dal", g = 5 }, { ing = "urad_dal", g = 3 },
+  { ing = "spice_mix", g = 3 }, { ing = "salt", g = 3 }, { ing = "oil", g = 18, role = "fat" },
+]
+water_added_g = 220
+oil_added_g = 18
+yield_g = 360
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [10, 30]
+range_note = "Temple-style puliyogare uses more sesame oil."
+
+[[recipe]]
+id = "bisi-bele-bath"
+name_en = "Bisi bele bath"
+name_hi = "बिसी बेले भात"
+aliases = ["bisibelebath", "bisi bele bhath", "bisibele bath", "sambar rice"]
+region = "south"
+category = "rice"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "rice_white", g = 80 }, { ing = "toor_dal", g = 50 }, { ing = "water", g = 600, role = "water" },
+  { ing = "carrot", g = 40 }, { ing = "french_beans", g = 40 }, { ing = "peas", g = 30 }, { ing = "onion", g = 40 },
+  { ing = "tamarind", g = 15 }, { ing = "spice_mix", g = 10 }, { ing = "cashew", g = 8 }, { ing = "salt", g = 4 },
+  { ing = "ghee", g = 20, role = "fat" },
+]
+water_added_g = 600
+oil_added_g = 20
+yield_g = 850
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [10, 40]
+range_note = "Ghee varies; restaurants add more."
+
+[[recipe]]
+id = "ven-pongal"
+name_en = "Ven pongal"
+name_hi = "वेन पोंगल"
+aliases = ["pongal", "khara pongal", "ven pongal", "katte pongali"]
+region = "south"
+category = "rice"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "rice_white", g = 100 }, { ing = "moong_dal", g = 50 }, { ing = "water", g = 550, role = "water" },
+  { ing = "cashew", g = 10 }, { ing = "cumin", g = 2 }, { ing = "ginger", g = 5 }, { ing = "salt", g = 3 },
+  { ing = "ghee", g = 25, role = "fat" },
+]
+water_added_g = 550
+oil_added_g = 25
+yield_g = 680
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 220 },
+]
+fat_range_g = [10, 45]
+range_note = "Ghee is the main variable."
+
+[[recipe]]
+id = "veg-fried-rice"
+name_en = "Veg fried rice (Indo-Chinese)"
+name_hi = "वेज फ्राइड राइस"
+aliases = ["fried rice", "veg fried rice", "schezwan fried rice", "chinese rice"]
+region = "pan_india"
+category = "rice"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "rice_white", g = 100 }, { ing = "water", g = 200, role = "water" }, { ing = "cabbage", g = 40 },
+  { ing = "carrot", g = 30 }, { ing = "french_beans", g = 25 }, { ing = "capsicum", g = 25 }, { ing = "onion", g = 30 },
+  { ing = "soy_sauce", g = 10 }, { ing = "salt", g = 2 }, { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 200
+oil_added_g = 15
+yield_g = 430
+servings = [
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250, default = true },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150 },
+]
+fat_range_g = [8, 30]
+range_note = "Street stalls use more oil; egg fried rice adds about 1 egg per plate."
