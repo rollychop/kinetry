@@ -72,7 +72,7 @@
     <string name="food_data_paused">Download paused. It will continue when you’re on Wi-Fi.</string>
     <string name="food_download_size">Download · %1$s MB</string>
     <string name="food_search_hint">Search foods, in English or Hindi</string>
-    <string name="food_search_to">Add to %1$s</string>
+    <string name="food_search_to">Logging to %1$s</string>
     <string name="food_tab_recent">Recent</string>
     <string name="food_tab_favourites">Favourites</string>
     <string name="food_tab_mine">My foods</string>

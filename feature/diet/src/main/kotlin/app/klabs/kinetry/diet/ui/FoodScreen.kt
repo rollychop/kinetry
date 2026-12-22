@@ -397,10 +397,10 @@ private fun DayStatusCard(ui: DietUi, actions: FoodActions) {
 @Composable
 fun DataCard(pack: PackUi, wifiOnly: Boolean, actions: FoodActions) {
     val c = Kt.colors
-    val size = pack.downloadBytes?.let { DietFormat.mb(it) }
+    val mb = pack.downloadBytes?.let { DietFormat.mb(it) }
     KtCard {
         Text(
-            if (size != null) stringResource(R.string.food_data_title, size) else stringResource(R.string.food_data_title_nosize),
+            if (mb != null) stringResource(R.string.food_data_title, mb) else stringResource(R.string.food_data_title_nosize),
             style = Kt.type.title, color = c.ink,
         )
         Spacer(Modifier.height(6.dp))

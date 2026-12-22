@@ -72,7 +72,7 @@
     <string name="food_data_paused">डाउनलोड रुका है। वाई-फ़ाई मिलते ही फिर शुरू होगा।</string>
     <string name="food_download_size">डाउनलोड करें · %1$s MB</string>
     <string name="food_search_hint">खाना खोजें, हिंदी या अंग्रेज़ी में</string>
-    <string name="food_search_to">%1$s में जोड़ें</string>
+    <string name="food_search_to">%1$s में लिख रहे हैं</string>
     <string name="food_tab_recent">हाल के</string>
     <string name="food_tab_favourites">पसंदीदा</string>
     <string name="food_tab_mine">मेरे खाने</string>
