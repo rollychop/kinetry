@@ -54,10 +54,25 @@ class ScreenshotsTestHindi {
         return st.copy(source = st.source.copy(title = "${p.name} · ${day.name}")) to now
     }
 
+    // The shared fixture (UI recheck minor 13): the same plan and history as the English 05 and 48.
     @Test fun today() = shot("05-today") {
         val s = TestData.planned
         val d = TestData.wednesday
-        TodayScreen(TodayModel.state(repo, s, d), TodayModel.week(repo, s, d), d, {}, {}, {}, {}, {})
+        val utc = java.time.ZoneOffset.UTC
+        val history = TestData.history
+        val done = LogModel.doneByDay(history, utc) { repo.exercise(it)?.discipline }
+        val last = history.first()
+        val names = DisciplineOrder.associateWith { disciplineLabel(it).lowercase() }
+        TodayScreen(
+            TodayModel.state(repo, s, d), LogModel.withDone(TodayModel.week(repo, s, d), done), d, {}, {}, {}, {}, {},
+            log = TodayLog(
+                last = last,
+                insight = LogModel.lastInsight(last, history, repo, d, s.unit, utc) { names.getValue(it) },
+                unit = s.unit, zone = utc,
+                title = { app.klabs.kinetry.ui.screens.sessionTitle(it, repo, repo::program) },
+                disciplines = { app.klabs.kinetry.ui.screens.disciplinesOf(it, repo) },
+            ),
+        )
     }
 
     @Test fun todayRest() = shot("06-today-rest-day") {
