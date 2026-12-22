@@ -251,8 +251,8 @@ fun <T> KtBottomBar(items: List<BottomItem<T>>, selected: T, onSelect: (T) -> Un
                                 hyphens = androidx.compose.ui.text.style.Hyphens.None,
                             ),
                             color = if (on) c.ink else c.inkMuted,
+                            // The fit leaves room for the whole label on one line; two lines only when it must wrap at a space.
                             maxLines = if (fit.wrap) 2 else 1,
-                            softWrap = fit.wrap,
                             overflow = if (five) TextOverflow.Visible else TextOverflow.Ellipsis,
                         )
                     }
