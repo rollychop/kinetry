@@ -95,11 +95,12 @@ class _Hashing(io.RawIOBase):
 def published_sha():
     req = urllib.request.Request(SUMS_URL, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
-        for line in r.read().decode().splitlines():
-            parts = line.split()
-            if len(parts) == 2 and parts[1].endswith("en.openfoodfacts.org.products.csv.gz"):
-                return parts[0]
-    raise SystemExit("OFF: no checksum for the CSV export in gz-sha256sum")
+        text = r.read().decode("utf-8", "replace")
+    for line in text.splitlines():
+        parts = line.replace("*", " ").split()
+        if len(parts) >= 2 and parts[-1].rsplit("/", 1)[-1] == "en.openfoodfacts.org.products.csv.gz":
+            return parts[0].lower()
+    raise SystemExit("OFF: no checksum for the CSV export in gz-sha256sum. File starts:\n" + text[:1500])
 
 
 def stream_india(log=print):

@@ -94,8 +94,8 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
 
     /**
      * A downloaded file may replace [kind]'s pack only if SQLite's `quick_check` says "ok", its user_version is
-     * the schema version and its `room_master_table` holds this app's identity hash. Opened with plain
-     * `OPEN_READONLY`, so the check writes nothing.
+     * the schema version and its `room_master_table` holds this app's identity hash. Run on the downloaded
+     * temporary file, before it is moved into place.
      */
     fun validate(kind: PackKind, file: File): Boolean = problem(kind, file) == null
 
@@ -103,7 +103,9 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
     fun problem(kind: PackKind, file: File): String? {
         if (kind.identityHash.isEmpty()) return "no compiled identity hash"
         return try {
-            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
+            // Read-write on the downloaded temp copy only: SQLite's quick_check runs FTS4's integrity check, which
+            // is a write statement (it changes nothing, but a read-only connection refuses it). No locale table.
+            SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
                 val check = db.rawQuery("PRAGMA quick_check", null).use { if (it.moveToFirst()) it.getString(0) else null }
                 val version = db.rawQuery("PRAGMA user_version", null).use { if (it.moveToFirst()) it.getInt(0) else -1 }
                 val hash = db.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null)
