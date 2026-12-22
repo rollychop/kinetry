@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.content.ContentFixesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-22T19:56:25.793Z" hostname="runnervmee2he" time="0.021">
+  <properties/>
+  <testcase name="planTextAndDayWeekRangesAgree" classname="app.klabs.kinetry.core.content.ContentFixesTest" time="0.002"/>
+  <testcase name="phasedYogaPlansScheduleTheRightDay" classname="app.klabs.kinetry.core.content.ContentFixesTest" time="0.003"/>
+  <testcase name="burpeeFeetGoForwardToTheHands" classname="app.klabs.kinetry.core.content.ContentFixesTest" time="0.001"/>
+  <testcase name="validatorRejectsWhatTheCoachOrPlayerCantUse" classname="app.klabs.kinetry.core.content.ContentFixesTest" time="0.009"/>
+  <testcase name="renamedExercisesHaveTheirOwnNames" classname="app.klabs.kinetry.core.content.ContentFixesTest" time="0.0"/>
+  <testcase name="aBadTranslationIsSkippedNotFatal" classname="app.klabs.kinetry.core.content.ContentFixesTest" time="0.004"/>
+  <testcase name="oneSidedExercisesArePlannedPerSide" classname="app.klabs.kinetry.core.content.ContentFixesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.FramingAndSessionTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-22T19:56:18.706Z" hostname="runnervmee2he" time="0.016">
+  <properties/>
+  <testcase name="okWhenWholeBodyVisibleInRightView" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.001"/>
+  <testcase name="moreLightWhenVisibilityIsLow" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.0"/>
+  <testcase name="factoryBuildsEveryContentCameraCheck" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.007"/>
+  <testcase name="wrongView" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.001"/>
+  <testcase name="stepBackWhenFeetAreCutOff" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.0"/>
+  <testcase name="cueKeysAreStableAndShort" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.001"/>
+  <testcase name="noPerson" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.0"/>
+  <testcase name="sessionShowsDebouncedFramingCueAndSpeaksIt" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.003"/>
+  <testcase name="factoryRejectsUnknownChecks" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.003"/>
+  <testcase name="framingStatusesHavePlainShortText" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.0"/>
+  <testcase name="summaryOfEmptySession" classname="app.klabs.kinetry.core.coach.FramingAndSessionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
