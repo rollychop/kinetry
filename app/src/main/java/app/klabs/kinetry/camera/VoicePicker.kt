@@ -11,7 +11,7 @@ import java.util.Locale
  * Within a locale the highest quality wins, then the lowest latency.
  */
 object VoicePicker {
-    /** Google's speech engine: usually the most natural offline voices. The default engine is used when it's absent. */
+    /** Google's speech engine: used only when the default engine has no voice for the language ([EngineChoice]). */
     const val GOOGLE_ENGINE = "com.google.android.tts"
 
     fun pick(voices: Collection<Voice>?, language: Locale, region: String = Locale.getDefault().country): Voice? {

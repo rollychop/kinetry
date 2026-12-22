@@ -63,7 +63,13 @@ import app.klabs.kinetry.camera.CoachEvent
 import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.CoachPipeline
 import app.klabs.kinetry.camera.CueSpeaker
+import app.klabs.kinetry.camera.DelegateChooser
+import app.klabs.kinetry.camera.Landmarker
 import app.klabs.kinetry.camera.MediaPipeLandmarker
+import app.klabs.kinetry.camera.ProcessingChoice
+import app.klabs.kinetry.camera.Processor
+import app.klabs.kinetry.camera.ProcessorMemory
+import app.klabs.kinetry.camera.ProcessorSwitch
 import app.klabs.kinetry.camera.PoseAnalyzer
 import app.klabs.kinetry.camera.RepCadence
 import app.klabs.kinetry.camera.RepTalk
@@ -81,6 +87,8 @@ import app.klabs.kinetry.core.geom.Side
 import app.klabs.kinetry.core.log.CameraLog
 import app.klabs.kinetry.core.log.CameraSet
 import app.klabs.kinetry.core.log.PlayerEntries
+import app.klabs.kinetry.data.AppContainer
+import app.klabs.kinetry.data.AppScope
 import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.data.TrainingRepository
 import app.klabs.kinetry.ui.CueText
@@ -131,6 +139,14 @@ class CoachViewModel(
     holdTargetSec: Int,
     private val wallClock: () -> Long = System::currentTimeMillis,
     private val saved: SavedStateHandle? = null,
+    /** Settings → Camera coach → Processing. */
+    processing: ProcessingChoice = ProcessingChoice.AUTO,
+    /** Automatic's choice remembered for this phone, if any. */
+    rememberedProcessor: Processor? = null,
+    /** Saves Automatic's choice for this phone (called on the coach thread). */
+    onRemember: (Processor) -> Unit = {},
+    /** Makes the detector on a processor; MediaPipe unless a test passes a fake. */
+    detectorFactory: ((CoachPipeline<Bitmap>, Processor) -> Landmarker<Bitmap>)? = null,
 ) : ViewModel() {
     private val app = context.applicationContext
     val executor: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "kinetry-coach").apply { priority = Thread.NORM_PRIORITY + 1 } }
@@ -177,7 +193,14 @@ class CoachViewModel(
     /** The screen has been left once (a second tap on Close, Save or Discard must not pop again). */
     private var left = false
 
-    @Volatile private var attached = false
+    /** Which processor runs the detector, with the GPU's fallback to the CPU (Settings → Processing). */
+    private val processors = ProcessorSwitch(
+        pipeline, executor, DelegateChooser(processing, rememberedProcessor),
+        create = { p -> detectorFactory?.invoke(pipeline, p) ?: MediaPipeLandmarker.create(app, pipeline, p) },
+        clock = SystemClock::uptimeMillis,
+        remember = onRemember,
+        failed = { _startFailed.value = true },
+    )
 
     init {
         val restored = saved?.get<String>(KEY_SUMMARY)?.let(SummaryCodec::decode)
@@ -191,16 +214,11 @@ class CoachViewModel(
         watchErrors()
     }
 
-    private fun createLandmarker() {
-        executor.execute {
-            try {
-                pipeline.attach(MediaPipeLandmarker.create(app, pipeline))
-                attached = true
-            } catch (e: Throwable) {
-                _startFailed.value = true
-            }
-        }
-    }
+    /**
+     * Loads the model on the coach thread. A detector made before (Retry) is closed there first, so a
+     * second load never leaks a graph.
+     */
+    private fun createLandmarker() = processors.start()
 
     /** Gives up on the detector only when an error is followed by no result at all for a while. */
     private fun watchErrors() {
@@ -221,12 +239,12 @@ class CoachViewModel(
         _startFailed.value = true
     }
 
-    /** Try again from the error screen: the camera is bound again, and the model loaded again if it never loaded. */
+    /** Try again from the error screen: the camera is bound again, and the model loaded again if it isn't running. */
     fun retry() {
         _detectorFailed.value = false
         if (_startFailed.value) {
             _startFailed.value = false
-            if (!attached) createLandmarker()
+            if (!processors.running) createLandmarker()
         }
     }
 
@@ -347,6 +365,32 @@ object CameraSetCodec {
         val set = decode(text) ?: return null
         val named = runCatching { json.parseToJsonElement(text).jsonObject[EXERCISE]?.jsonPrimitive?.content }.getOrNull()
         return if (named == null || exerciseId == null || named == exerciseId) set else null
+    }
+}
+
+/** How a camera set handed back to the workout lands ([of]). */
+sealed interface HandBack {
+    /** Log [set] on the current entry. */
+    data class Log(val set: CameraSet) : HandBack
+
+    /** The workout moved on (another entry, or another move) while the coach was open: not logged, say so. */
+    data object MovedOn : HandBack
+
+    /** Nothing readable was handed back. */
+    data object None : HandBack
+
+    companion object {
+        /**
+         * The set in [json], matched to the entry it was filmed for ([filmedEntry], the player entry's key
+         * when the coach opened; null from an older build) and the move ([CameraSetCodec.decodeFor]). A move
+         * that appears twice in a workout is told apart by the entry, not just the exercise.
+         */
+        fun of(json: String?, filmedEntry: Int?, currentEntry: Int?, currentExerciseId: String?): HandBack {
+            val set = CameraSetCodec.decode(json) ?: return None
+            if (CameraSetCodec.decodeFor(json, currentExerciseId) == null) return MovedOn
+            if (filmedEntry != null && filmedEntry != currentEntry) return MovedOn
+            return Log(set)
+        }
     }
 }
 
@@ -522,7 +566,23 @@ private fun CoachContent(
     val holdTarget = if (isHold) target ?: exercise.defaultHoldSec ?: DEFAULT_HOLD_SEC else DEFAULT_HOLD_SEC
     val vm: CoachViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { CoachViewModel(context, exercise, spec, origin, training, holdTarget, saved = createSavedStateHandle()) }
+            initializer {
+                val device = ProcessorMemory.deviceKey()
+                val store = AppContainer.get(context).settings
+                CoachViewModel(
+                    context, exercise, spec, origin, training, holdTarget, saved = createSavedStateHandle(),
+                    processing = settings.cameraProcessing,
+                    rememberedProcessor = ProcessorMemory.decode(settings.cameraAutoProcessor, device),
+                    onRemember = { p ->
+                        AppScope.launch {
+                            store.update { s ->
+                                // Only if Automatic is still the choice (the user may have picked one meanwhile).
+                                if (s.cameraProcessing == ProcessingChoice.AUTO) s.copy(cameraAutoProcessor = ProcessorMemory.encode(p, device)) else s
+                            }
+                        }
+                    },
+                )
+            }
         },
     )
     // Each way out goes once (the view model remembers), on top of the route's resumed-only guard.

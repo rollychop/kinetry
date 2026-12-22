@@ -117,6 +117,10 @@ class ScreenshotsTestCamera : CameraShotsBase("dark") {
     @Config(qualifiers = "w800dp-h360dp-xxhdpi")
     @Test fun landscapeSetup() = shot("57d-coach-landscape-setup") { Coach(ui("squat", CameraFixtures.setupNotFramed())) }
 
+    // The person right of centre: the rail moves to the left so it never covers them.
+    @Config(qualifiers = "w800dp-h360dp-xxhdpi")
+    @Test fun landscapePersonRight() = shot("57e-coach-landscape-person-right") { Coach(ui("squat", CameraFixtures.squatLeanLandscapeRight(), perf = true)) }
+
     // A white wall and a window behind the skeleton and the numerals (real rooms aren't graphite).
     @Test fun brightRoom() = shot("58-coach-bright-room") { Coach(ui("squat", CameraFixtures.squatLean()), bright = true) }
     @Test fun brightRoomSetup() = shot("58b-coach-bright-room-setup") { Coach(ui("squat", CameraFixtures.setupNotFramed()), bright = true) }

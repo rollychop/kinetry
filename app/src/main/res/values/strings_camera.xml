@@ -64,4 +64,12 @@
     <string name="coach_voice_rep_cheer_3">%1$d, keep going</string>
     <string name="settings_tts_voice">Voice</string>
     <string name="settings_tts_voice_sub">Download a high-quality voice in your phone\'s text-to-speech settings</string>
+    <string name="settings_tts_voice_none">This phone has no speech settings screen. Its voices come from the phone\'s own speech app.</string>
+    <string name="settings_processing">Processing</string>
+    <string name="settings_processing_sub">Automatic tries the graphics chip (GPU) once on this phone and keeps it only if it is faster. The CPU works on every phone.</string>
+    <string name="settings_processing_auto">Automatic</string>
+    <string name="settings_processing_cpu">CPU</string>
+    <string name="settings_processing_gpu">GPU</string>
+    <string name="settings_processing_now">On this phone: %1$s.</string>
+    <string name="camera_set_not_logged">Camera set not logged: the workout had moved on to another move.</string>
 </resources>

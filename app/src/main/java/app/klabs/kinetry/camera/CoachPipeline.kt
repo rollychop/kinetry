@@ -24,7 +24,11 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.Closeable
 import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.floor
 
 /**
@@ -87,6 +91,13 @@ data class CoachFeed(
     val fps: Float = 0f,
     val inferenceMs: Float = 0f,
     val marks: CoachMarks? = null,
+    /** What runs the detector now: `CPU` or `GPU` (Settings → Show performance). */
+    val processor: String = "CPU",
+    /**
+     * True when the person stands right of the image centre (unmirrored image), with hysteresis, so the
+     * landscape rail can sit on the other side.
+     */
+    val subjectRight: Boolean = false,
 ) {
     /** 0–5: how many of head, shoulders, hips, knees and feet the camera sees. */
     val segments: Int get() = Integer.bitCount(regions and FramingMeter.ALL)
@@ -107,12 +118,14 @@ data class CoachFeed(
 
 /**
  * What the skeleton overlay marks: the key angle ([key], [keyAngle]) and the joints behind the cue
- * ([flagged]); both as landmark indices.
+ * ([flagged]); both as landmark indices. When the shown cue is about another angle (a chest cue during
+ * squats), [cueAngle] is that angle, and the pill shows it instead of the key angle.
  */
 data class CoachMarks(
     val key: CoachJoints.Triple?,
     val keyAngle: Double?,
     val flagged: List<Int>,
+    val cueAngle: CoachJoints.CueAngle? = null,
 )
 
 /** Moments the screen reacts to once each (haptics, voice, TalkBack, motion). */
@@ -149,6 +162,8 @@ class CoachPipeline<I>(
     private val busyTimeoutMs: Long = 600,
     /** The exercise's camera spec, for the overlay's marks ([CoachFeed.marks]); null leaves them out. */
     private val spec: CameraSpec? = null,
+    /** Runs a block after a delay in ms, on any thread (End's wait for a detection in flight). */
+    private val schedule: (Long, () -> Unit) -> Unit = ::scheduleLater,
 ) {
     /**
      * Written by [attach] and [close], read by [offer]. In the app all three run on [executor] (the camera
@@ -163,6 +178,18 @@ class CoachPipeline<I>(
 
     /** A detector error (the screen offers to log by hand). */
     val error: StateFlow<Throwable?> = _error.asStateFlow()
+
+    /** What runs the detector now (`CPU` or `GPU`), shown by the performance tag. */
+    @Volatile var processor: String = "CPU"
+
+    /**
+     * Told of every detection, true for a result with its inference time, false for an error, on the
+     * detector's thread. [ProcessorSwitch] uses it to judge the GPU. Not called once the set has ended.
+     */
+    @Volatile var onDetection: ((ok: Boolean, inferenceMs: Long) -> Unit)? = null
+
+    /** End's summary callback while a detection handed over before End is still out ([end]). */
+    private val pendingEnd = AtomicReference<((SessionSummary) -> Unit)?>(null)
 
     @Volatile private var busySince = NONE
     @Volatile private var stopped = false
@@ -187,6 +214,7 @@ class CoachPipeline<I>(
     private var switchShownAt = NONE
     private var switchDone = false
     private var phase = CoachPhase.SETUP
+    private var subjectRight = false
 
     /** Frames handed to the detector, and dropped because it was busy (for tests and the overlay). */
     @Volatile var offered = 0
@@ -196,12 +224,20 @@ class CoachPipeline<I>(
 
     /**
      * Hands over the detector once it has been created. If the pipeline was closed meanwhile (the user left
-     * while the model was loading), the new detector is closed at once instead of leaking a graph.
+     * while the model was loading), the new detector is closed at once instead of leaking a graph. A detector
+     * already attached is closed first, so a second one (Retry, a processor switch) never leaks a graph.
+     * Call on [executor].
      */
     fun attach(l: Landmarker<I>) {
         if (closed) {
             runCatching { l.close() }
             return
+        }
+        val old = landmarker
+        if (old != null && old !== l) {
+            landmarker = null
+            busySince = NONE
+            runCatching { old.close() }
         }
         landmarker = l
         // close() ran between the check and the write: it saw no detector, so close this one here.
@@ -210,6 +246,21 @@ class CoachPipeline<I>(
             runCatching { l.close() }
         }
     }
+
+    /**
+     * Takes the detector out (to close it before another is made) and returns it; frames are not used
+     * until the next [attach]. Call on [executor], so it never races a frame being handed over.
+     */
+    fun detach(): Landmarker<I>? {
+        val l = landmarker
+        landmarker = null
+        // A detection in flight on the old detector may never answer: don't wait out the busy timeout.
+        busySince = NONE
+        return l
+    }
+
+    /** True while a detector is attached. */
+    val hasDetector: Boolean get() = landmarker != null
 
     /**
      * A camera frame at [timestampMs]. [make] builds the detector input (e.g. converts the camera
@@ -248,12 +299,17 @@ class CoachPipeline<I>(
         return true
     }
 
-    /** The detector's answer; may come on any thread. */
+    /**
+     * The detector's answer; may come on any thread. A result for a frame handed over before End still
+     * counts (it can be the return of the last rep): [end] waits for it.
+     */
     fun onResult(r: PoseResult) {
         busySince = NONE
-        if (stopped || closed) return
+        if (closed) return
         lastResultAt = clock()
+        if (!stopped) onDetection?.invoke(true, r.inferenceMs)
         onThread { process(r) }
+        flushEnd()
     }
 
     /** Runs [block] on the pipeline's thread; nothing once that thread has been shut down. */
@@ -272,7 +328,9 @@ class CoachPipeline<I>(
     fun onError(t: Throwable) {
         busySince = NONE
         if (closed) return
+        if (!stopped) onDetection?.invoke(false, 0L)
         _error.value = t
+        flushEnd()
     }
 
     private fun process(r: PoseResult) {
@@ -284,6 +342,8 @@ class CoachPipeline<I>(
         val now = clock()
         stats.record(now, r.inferenceMs)
         var important = false
+        val right = SubjectSide.update(subjectRight, frame)
+        if (right != subjectRight) { subjectRight = right; important = true }
         var state: CoachState? = _feed.value.state
         var countdown: Int? = null
         var framing: FramingStatus
@@ -340,7 +400,7 @@ class CoachPipeline<I>(
         _feed.value = CoachFeed(
             phase = phase, countdown = countdown, framing = framing, regions = FramingMeter.regions(frame, session.coach.view),
             state = state, pose = frame, switchSides = switching, fps = stats.fps, inferenceMs = stats.inferenceMs,
-            marks = marks(state, frame),
+            marks = marks(state, frame), processor = processor, subjectRight = subjectRight,
         )
     }
 
@@ -352,7 +412,8 @@ class CoachPipeline<I>(
         val paused = !state.tracking || state.framing != FramingStatus.OK
         val cue = state.cue?.takeIf { it.priority != CuePriority.INFO }
         val flagged = if (paused || cue == null) emptyList() else runCatching { CoachJoints.flagged(spec, cue, frame, state.side) }.getOrDefault(emptyList())
-        return CoachMarks(key, state.keyAngle, flagged)
+        val cueAngle = if (paused || cue == null) null else runCatching { CoachJoints.cueAngle(spec, state.keyLabel, cue, frame, state.side) }.getOrNull()
+        return CoachMarks(key, state.keyAngle, flagged, cueAngle)
     }
 
     private fun debounceFraming(raw: FramingStatus, t: Long): FramingStatus {
@@ -383,15 +444,31 @@ class CoachPipeline<I>(
 
     /**
      * Ends the set: no more frames are used, and [done] gets the summary on the pipeline's thread,
-     * after every frame already handed over.
+     * after every frame already handed over. A detection still out when End is tapped is waited for (it
+     * can hold the return of the last rep), up to the busy timeout; then the set ends without it.
      */
     fun end(done: (SessionSummary) -> Unit) {
         stopped = true
-        onThread {
-            phase = CoachPhase.ENDED
-            _feed.value = _feed.value.copy(phase = CoachPhase.ENDED)
-            done(session.summary())
+        val b = busySince
+        if (!closed && b != NONE && clock() - b < busyTimeoutMs) {
+            pendingEnd.set(done)
+            schedule(busyTimeoutMs) { flushEnd() }
+            // The answer came between the check and the set: end now.
+            if (busySince == NONE) flushEnd()
+        } else {
+            finishEnd(done)
         }
+    }
+
+    /** Ends the set if End is waiting for a detection (once: the first caller takes it). */
+    private fun flushEnd() {
+        pendingEnd.getAndSet(null)?.let(::finishEnd)
+    }
+
+    private fun finishEnd(done: (SessionSummary) -> Unit) = onThread {
+        phase = CoachPhase.ENDED
+        _feed.value = _feed.value.copy(phase = CoachPhase.ENDED)
+        done(session.summary())
     }
 
     /** True once [end] was called. */
@@ -407,6 +484,8 @@ class CoachPipeline<I>(
         val l = landmarker
         landmarker = null
         runCatching { l?.close() }
+        // End was waiting for a detection that will never come now: end at once.
+        flushEnd()
     }
 
     companion object {
@@ -528,5 +607,42 @@ object FramingMeter {
         regions and FEET == 0 -> FEET
         regions and HEAD == 0 -> HEAD
         else -> PARTS.firstOrNull { regions and it == 0 }
+    }
+}
+
+/** A shared daemon timer for [CoachPipeline]'s End wait. */
+private val endTimer: ScheduledExecutorService by lazy {
+    Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "kinetry-coach-timer").apply { isDaemon = true } }
+}
+
+private fun scheduleLater(delayMs: Long, block: () -> Unit) {
+    runCatching { endTimer.schedule({ block() }, delayMs, TimeUnit.MILLISECONDS) }
+}
+
+/**
+ * Which half of the (unmirrored) image the person stands in, from the shoulders and hips, with a dead
+ * band so it changes only on a clear move: right past 55% of the width, left before 45%.
+ */
+object SubjectSide {
+    private val BODY = intArrayOf(
+        PoseLandmark.LEFT_SHOULDER, PoseLandmark.RIGHT_SHOULDER, PoseLandmark.LEFT_HIP, PoseLandmark.RIGHT_HIP,
+    )
+
+    /** The new side (true = right) given the last one and [frame]; unchanged when the body isn't seen. */
+    fun update(right: Boolean, frame: PoseFrame): Boolean {
+        if (frame.isEmpty) return right
+        var sum = 0.0
+        var n = 0
+        for (i in BODY) {
+            val l = frame[i]
+            if (l.visibility >= 0.5f) { sum += l.x; n++ }
+        }
+        if (n == 0) return right
+        val x = sum / n
+        return when {
+            x > 0.55 -> true
+            x < 0.45 -> false
+            else -> right
+        }
     }
 }

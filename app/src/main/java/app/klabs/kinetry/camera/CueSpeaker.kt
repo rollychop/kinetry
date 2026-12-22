@@ -179,12 +179,27 @@ class RepCadence {
 }
 
 /**
- * Android's offline TextToSpeech. The voice is set to [locale]'s language; when the phone has no voice
+ * Which speech engine speaks the cues. The user's default engine (the one picked in the phone's
+ * text-to-speech settings) is respected; Google's engine is tried only when the default one has no voice
+ * for the language and Google's is installed, and kept only if it has one.
+ */
+object EngineChoice {
+    /** After the default engine started ([ok]): try Google's? */
+    fun tryGoogle(ok: Boolean, defaultEngine: String?, defaultHasVoice: Boolean, installed: Collection<String>): Boolean =
+        (!ok || !defaultHasVoice) && defaultEngine != VoicePicker.GOOGLE_ENGINE && VoicePicker.GOOGLE_ENGINE in installed
+
+    /** After Google's engine started ([ok]): keep it instead of the default one? */
+    fun keepGoogle(ok: Boolean, hasVoice: Boolean): Boolean = ok && hasVoice
+}
+
+/**
+ * Android's offline TextToSpeech, on the user's default engine (see [EngineChoice]). The voice is set to [locale]'s language; when the phone has no voice
  * for it, English is used and [usesEnglish] turns true, so the caller can speak the English words of the
  * cue (a Hindi sentence read by an English voice would be unintelligible). Each utterance ducks other
  * audio (music keeps playing, quieter) and gives the audio focus back when done.
  */
 class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine {
+    private val appContext = context.applicationContext
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
@@ -211,41 +226,91 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
 
     private var tts: TextToSpeech? = null
 
-    init {
-        // Google's engine when installed (its offline voices sound the most natural); Android falls back
-        // to the default engine by itself when it isn't.
-        tts = TextToSpeech(context.applicationContext, { status ->
-            val t = tts
-            if (status == TextToSpeech.SUCCESS && t != null) {
-                t.setAudioAttributes(attributes)
-                val voices = runCatching { t.voices }.getOrNull()
-                var voice = VoicePicker.pick(voices, locale)
-                val r = t.setLanguage(locale)
-                if (voice == null && (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED)) {
-                    usesEnglish = locale.language != Locale.ENGLISH.language
-                    t.setLanguage(Locale.ENGLISH)
-                    voice = VoicePicker.pick(voices, Locale.ENGLISH, locale.country.ifEmpty { Locale.getDefault().country })
-                }
-                // The best installed offline voice; if setting it fails, the language's default voice stays.
-                if (voice != null) runCatching { t.setVoice(voice) }
-                // Natural delivery: normal pitch, a touch quicker than default so counts keep up with reps.
-                t.setPitch(1.0f)
-                t.setSpeechRate(SPEECH_RATE)
-                t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) = Unit
-                    override fun onDone(utteranceId: String?) = ended(utteranceId)
+    /** Google's engine, tried only when the default engine has no voice for the language. */
+    private var candidate: TextToSpeech? = null
+    private var googleAnswered = false
 
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) = ended(utteranceId)
-                    override fun onError(utteranceId: String?, errorCode: Int) = ended(utteranceId)
-                    override fun onStop(utteranceId: String?, interrupted: Boolean) = ended(utteranceId)
-                })
-                ready = true
-            } else {
-                // No engine, or it couldn't start: the screen says so and the cues tick instead.
-                failed = true
-            }
-        }, VoicePicker.GOOGLE_ENGINE)
+    @Volatile private var shutDown = false
+
+    init {
+        // The engine the user picked in the phone's settings (Android's default when none was picked).
+        // The callback can come before the constructor returns (no engine at all): it then reads tts as null.
+        tts = TextToSpeech(appContext) { status -> onDefaultInit(status) }
+    }
+
+    /** The default engine started (or not): use it, unless it has no voice for the language and Google's might. */
+    private fun onDefaultInit(status: Int) {
+        if (shutDown) return
+        val t = tts
+        val ok = status == TextToSpeech.SUCCESS && t != null
+        val voices = if (ok) runCatching { t!!.voices }.getOrNull() else null
+        // Without an engine to ask, assume Google's might be there: if it isn't, it fails to start too.
+        val installed = t?.let { e -> runCatching { e.engines.map { it.name } }.getOrNull() } ?: listOf(VoicePicker.GOOGLE_ENGINE)
+        val default = if (ok) runCatching { t!!.defaultEngine }.getOrNull() else null
+        val hasVoice = ok && (VoicePicker.pick(voices, locale) != null || languageReady(t!!))
+        if (!EngineChoice.tryGoogle(ok, default, hasVoice, installed)) {
+            if (ok) configure(t!!, voices) else failed = true
+            return
+        }
+        googleAnswered = false
+        val g = TextToSpeech(appContext, { st -> onGoogleInit(st, ok, voices) }, VoicePicker.GOOGLE_ENGINE)
+        if (googleAnswered) runCatching { g.shutdown() } else candidate = g
+    }
+
+    /** Google's engine started: keep it if it has a voice for the language, else go back to the default one. */
+    private fun onGoogleInit(status: Int, defaultOk: Boolean, defaultVoices: Set<android.speech.tts.Voice>?) {
+        googleAnswered = true
+        val g = candidate
+        candidate = null
+        if (shutDown) {
+            g?.let { runCatching { it.shutdown() } }
+            return
+        }
+        val ok = status == TextToSpeech.SUCCESS && g != null
+        val gVoices = if (ok) runCatching { g!!.voices }.getOrNull() else null
+        if (EngineChoice.keepGoogle(ok, VoicePicker.pick(gVoices, locale) != null)) {
+            val old = tts
+            tts = g
+            old?.let { runCatching { it.shutdown() } }
+            configure(g!!, gVoices)
+        } else {
+            g?.let { runCatching { it.shutdown() } }
+            val d = tts
+            if (defaultOk && d != null) configure(d, defaultVoices) else failed = true
+        }
+    }
+
+    /** True when the engine says it can speak the language (some engines list no voices). */
+    private fun languageReady(t: TextToSpeech): Boolean {
+        val r = runCatching { t.isLanguageAvailable(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        return r >= TextToSpeech.LANG_AVAILABLE
+    }
+
+    /** Sets up a started engine: the best offline voice for the language, else English. */
+    private fun configure(t: TextToSpeech, voices: Set<android.speech.tts.Voice>?) {
+        t.setAudioAttributes(attributes)
+        var voice = VoicePicker.pick(voices, locale)
+        val r = t.setLanguage(locale)
+        if (voice == null && (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED)) {
+            usesEnglish = locale.language != Locale.ENGLISH.language
+            t.setLanguage(Locale.ENGLISH)
+            voice = VoicePicker.pick(voices, Locale.ENGLISH, locale.country.ifEmpty { Locale.getDefault().country })
+        }
+        // The best installed offline voice; if setting it fails, the language's default voice stays.
+        if (voice != null) runCatching { t.setVoice(voice) }
+        // Natural delivery: normal pitch, a touch quicker than default so counts keep up with reps.
+        t.setPitch(1.0f)
+        t.setSpeechRate(SPEECH_RATE)
+        t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+            override fun onDone(utteranceId: String?) = ended(utteranceId)
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) = ended(utteranceId)
+            override fun onError(utteranceId: String?, errorCode: Int) = ended(utteranceId)
+            override fun onStop(utteranceId: String?, interrupted: Boolean) = ended(utteranceId)
+        })
+        ready = true
     }
 
     private companion object {
@@ -277,10 +342,13 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
     }
 
     override fun shutdown() {
+        shutDown = true
         ready = false
         tts?.stop()
         tts?.shutdown()
         tts = null
+        candidate?.let { runCatching { it.shutdown() } }
+        candidate = null
         release()
     }
 }

@@ -122,6 +122,52 @@ object CoachJoints {
         }
     }
 
+    /** The angle a cue is about, for the overlay's pill: its label (`HIP`), its three points and its value. */
+    data class CueAngle(val label: String, val triple: Triple, val degrees: Double)
+
+    /**
+     * The angle behind [cue] when it isn't the coach's key angle ([keyLabel]): the hip for "Chest up"
+     * during squats, the elbow for "Straighten your arms", the back knee for "Drop your back knee". Null
+     * for cues about the key angle itself, about no angle (tempo, feet, hands), or when the joint isn't
+     * seen; the pill then shows the key angle.
+     */
+    fun cueAngle(spec: CameraSpec, keyLabel: String, cue: Cue?, frame: PoseFrame, side: Side?): CueAngle? {
+        if (cue == null || frame.isEmpty) return null
+        val near = side ?: Side.LEFT
+        val front = spec.view == CameraView.FRONT
+        val t: Triple
+        val kind: Kind
+        if (cue.key.startsWith("pose.")) {
+            val jointKey = cue.key.removePrefix("pose.").split('.').dropLast(1).lastOrNull() ?: return null
+            val j = JointId.fromKey(jointKey) ?: return null
+            kind = kindOf(j)
+            if (kind.name == keyLabel) return null
+            t = triple(kind, if (j.side != null && front) j.side!! else near)
+        } else {
+            val k = CueKey.fromKey(cue.key) ?: return null
+            kind = when (k) {
+                CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.FEET_FURTHER, CueKey.HEELS_CLOSER, CueKey.BACK_KNEE_LOWER -> Kind.KNEE
+                CueKey.CHEST_UP, CueKey.STAY_TALL, CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.DONT_ARCH, CueKey.HIPS_HIGHER -> Kind.HIP
+                CueKey.CHEST_LOWER, CueKey.STRAIGHTEN_ARMS, CueKey.FOREARMS_DOWN -> Kind.ELBOW
+                CueKey.STACK_SHOULDERS -> Kind.SHOULDER
+                else -> return null
+            }
+            t = if (k == CueKey.BACK_KNEE_LOWER) {
+                val knee = backKnee(frame).firstOrNull() ?: return null
+                triple(Kind.KNEE, if (knee == PoseLandmark.LEFT_KNEE) Side.LEFT else Side.RIGHT)
+            } else {
+                // Same joint as the key angle: the key pill already shows it.
+                if (kind.name == keyLabel) return null
+                triple(kind, near)
+            }
+        }
+        if (frame[t.vertex].visibility < MIN_VISIBLE || frame[t.a].visibility < MIN_VISIBLE || frame[t.c].visibility < MIN_VISIBLE) return null
+        val deg = angleAt(frame, t) ?: return null
+        return CueAngle(kind.name, t, deg)
+    }
+
+    private const val MIN_VISIBLE = 0.5f
+
     /** A lunge's back knee: the knee with the larger angle (the front knee is the bent one). */
     private fun backKnee(frame: PoseFrame): List<Int> {
         val l = angleAt(frame, triple(Kind.KNEE, Side.LEFT))

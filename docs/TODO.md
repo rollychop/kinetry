@@ -15,7 +15,7 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:
 - [x] **Squat (should fix):** (this branch: hip must return within 0.1 leg length at the end of a lifted-foot rep; both knees bent needs 3 frames in a row) stepping down from a box ~25 cm or higher could count as a rep; add an end-of-rep hip-return check. "Both knees bent" can be set by one noisy frame. See [squat-voice-review.md](reviews/squat-voice-review.md).
-- [ ] **Rep voice (should fix):** the app always uses Google's speech engine when installed, ignoring the engine picked in phone settings; and the Voice row does nothing on phones with no speech settings screen.
+- [x] (this branch: the default engine is used; Google's only when the default has no voice for the language; the row says so when there is no speech settings screen) **Rep voice (should fix):** the app always uses Google's speech engine when installed, ignoring the engine picked in phone settings; and the Voice row does nothing on phones with no speech settings screen.
 - [x] **Review fixes for `wip/fix-squat`** (d0ef77d) (works on a real phone; review says changes needed, see [fix-squat-review.md](reviews/fix-squat-review.md)). Before merging:
   1. HIGH, `Coach.kt:173`: the "gate only before the set" change sits in the base `RepCoach`, so push-up, glute bridge and jumping jack lose their start gates too. Make it opt-in (`gateOnlyAtSetup = true` for squat, maybe lunge) and add a push-up regression test.
   2. MEDIUM, `RepCoaches.kt:118`: the deep-knee exception in `windowValid` lets high-knee marching or step-ups count. Also require the hip to drop (~0.25 leg length) or both knees to bend.
@@ -23,16 +23,16 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [x] (this branch: counts on the more bent knee, each knee held through dropouts, front leg voted per rep, hip-drop check when the far ankle is hidden; needs a real-phone check) **Split squat reps not counted on a real phone,** same symptom as squat. Re-evaluate the split squat / lunge coach with the same approach as `wip/fix-squat` (setup-only gate, near leg, smoothing, hold last angle), counted per leg, with tests at the real-phone knee range.
 - [x] **Squat reps not counted on a real phone (side view).** (d0ef77d) At the bottom (knee 56–94°) the cue flips to "Get into position" and the counter stays 0. Fix prompt:
   > In `core/.../coach` (squat coach, `RepCounter`, ready gate in `CoachThresholds`): check the start-position gate only before the first rep, not during a rep; use the leg nearer the camera (higher visibility) and keep it for the set; smooth the knee angle (One Euro); count a rep going below 100° then back above 160° with hysteresis; during short visibility dropouts hold the last good angle instead of resetting; add unit tests with a side-view squat whose far leg is hidden and knee reaches 56–94°, at 15 and 30 fps. Keep the other coaches' tests green.
-- [ ] **X2:** a pose result that arrives after End is dropped (`camera/` pipeline). Low impact.
-- [ ] **X3:** a camera set handed back to the player is matched by exercise only, not by entry, and a mismatch is dropped with no message (`PlayerRoute` decode).
-- [ ] **X4:** Retry after a detector error can create a second landmarker and leak the first. Close the old one on the coach executor before creating a new one.
-- [ ] **X5:** `ImageProxy.toBitmap()` still allocates every frame on phones with padded rows (`PoseAnalyzer`).
+- [x] (this branch: End waits up to 600 ms for the detection in flight) **X2:** a pose result that arrives after End is dropped (`camera/` pipeline). Low impact.
+- [x] (this branch: matched by entry key; a mismatch shows "Camera set not logged") **X3:** a camera set handed back to the player is matched by exercise only, not by entry, and a mismatch is dropped with no message (`PlayerRoute` decode).
+- [x] (this branch: the old detector is closed on the coach thread before a new one is made) **X4:** Retry after a detector error can create a second landmarker and leak the first. Close the old one on the coach executor before creating a new one.
+- [x] (this branch: padded rows are packed into a reused buffer and bitmap) **X5:** `ImageProxy.toBitmap()` still allocates every frame on phones with padded rows (`PoseAnalyzer`).
 - [ ] Nits N8, N9, N14 in [int-code-recheck.md](reviews/int-code-recheck.md), e.g. a restored backup never asks for the notification permission on the new phone.
 
 ## Open UI findings (from [ui-final-recheck.md](reviews/ui-final-recheck.md), 14 minors, no majors)
-- [ ] Camera: the angle pill shows `KNEE` while the cue is about the chest; show the angle behind the current cue.
-- [ ] Camera: during setup the skeleton shows through the scrims of the controls and framing meter.
-- [ ] Camera landscape: the side rail can cover the person if they stand right of centre.
+- [x] Camera: the angle pill shows `KNEE` while the cue is about the chest; show the angle behind the current cue. (this branch)
+- [x] Camera: during setup the skeleton shows through the scrims of the controls and framing meter. (this branch: clipped out of the chrome bands)
+- [x] Camera landscape: the side rail can cover the person if they stand right of centre. (this branch: the rail moves to the other side)
 - [ ] Hindi annotations at 13sp (theme-wide).
 - [ ] Glyphs only partly improved: eagle, figure four, open book, seated twist; squat sits low in its hero tile; arms-overhead poses tilt the head back.
 - [ ] The rest are listed in the recheck file.
@@ -40,7 +40,7 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 ## Not built yet
 - [ ] **README screenshots.** CI makes them on every push (branch `ci-screens-main`); copy the chosen ones into `docs/screens/` with the names the README table uses (`today-light.png` etc.).
 - [ ] Camera form trend chart on Progress.
-- [ ] GPU delegate for MediaPipe (CPU only now).
+- [x] GPU delegate for MediaPipe (CPU only now). (this branch: Settings → Camera coach → Processing; Automatic times the GPU once per phone and falls back to the CPU; needs a real-phone check)
 - [ ] Health Connect sync (optional, v1.1).
 - [ ] Cobra pose camera targets need checking on real people (the stick figure can't reach them).
 

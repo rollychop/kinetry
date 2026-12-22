@@ -216,12 +216,16 @@ class CoachPipelineRobustnessTest {
             p.offer(f.timestampMs) { f }
             d.answerAll()
         }
-        // One more frame handed over, answered only after End.
+        // One more frame handed over, answered only after End: End waits for it (X2), then ends.
         val extra = squatFrames(SyntheticPose(GlyphView.SIDE), frames.last().timestampMs + 33, 0, 1)
         now = extra.first().timestampMs
         assertTrue(p.offer(now) { extra.first() })
-        val sum = summaryOf(p)
+        var ended: SessionSummary? = null
+        p.end { ended = it }
+        assertNull("End waits for the detection in flight", ended)
         d.answerAll()
+        val sum = ended!!
+        // Results that come after the set ended change nothing.
         for (f in extra.drop(1)) p.onResult(Manual.result(f, f.timestampMs))
         assertEquals(2, sum.reps)
         assertEquals(CoachPhase.ENDED, p.feed.value.phase)
