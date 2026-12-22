@@ -88,36 +88,54 @@ class CueSpeakerTest {
         assertEquals("Switch sides", spokenWords(CoachPipeline.SWITCH_SIDES, hindi, english = true, switchSides = "अब दूसरी तरफ़"))
     }
 
-    @Test fun repTalkUsesMilestonesAndCheersForTenRepSet() {
-        val talk = RepTalk.English
-        val lines = (1..11).map { talk.rep(it, target = 10) }
+    @Test fun repCadenceForTenRepSet() {
+        val c = RepCadence()
+        val lines = (1..12).map { c.line(RepTalk.English, it, target = 10) }
         assertEquals(
             listOf(
-                "1! Let's go!",
-                "2",
-                "3! Nice!",
-                "4",
-                "5! Halfway there!",
-                "6! Keep pushing!",
-                "7",
-                "8! Two more!",
-                "9! One more!",
-                "10! Set complete!",
-                "11! Bonus rep!",
+                "1, let's go", "2", "3", "4", "5, halfway", "6", "7",
+                "8. Two more", "9. One more", "10. Set done", "11, bonus rep", "12",
             ),
             lines,
         )
     }
 
-    @Test fun repTalkWithoutTargetUsesCheersOnly() {
-        val talk = RepTalk.English
-        assertEquals("1! Let's go!", talk.rep(1, target = null))
-        assertEquals("2", talk.rep(2, target = null))
-        assertEquals("3! Nice!", talk.rep(3, target = null))
-        assertEquals("5", talk.rep(5, target = null))
-        assertEquals("6! Keep pushing!", talk.rep(6, target = null))
-        assertEquals("9! Strong!", talk.rep(9, target = null))
-        assertEquals("12! Nice!", talk.rep(12, target = null))
+    @Test fun repCadenceAlwaysSaysTheCountAndPraisesAtMostEveryThirdRep() {
+        for (target in listOf(null, 3, 6, 8, 12, 20, 30)) {
+            val c = RepCadence()
+            val lines = (1..40).map { c.line(RepTalk.English, it, target) }
+            val last = target ?: Int.MAX_VALUE
+            var lastPraise = -10
+            lines.forEachIndexed { i, line ->
+                val rep = i + 1
+                assertTrue("$target/$rep: $line", line == "$rep" || line.startsWith("$rep,") || line.startsWith("$rep."))
+                val closing = rep >= last - 2 && rep <= last + 1
+                if (line != "$rep" && !closing && rep != 1) {
+                    assertTrue("$target/$rep praise too soon", rep - lastPraise >= RepCadence.PRAISE_GAP)
+                }
+                if (line != "$rep") lastPraise = rep
+            }
+            // Never the same words (bar the count) twice in a row.
+            val tails = lines.map { it.dropWhile { ch -> ch.isDigit() } }.zipWithNext()
+            assertTrue("$target", tails.none { (x, y) -> x.isNotEmpty() && x == y })
+        }
+    }
+
+    @Test fun repCadenceWithoutTargetRotatesCheersAndRestartsOnNewSet() {
+        val c = RepCadence()
+        val lines = (1..10).map { c.line(RepTalk.English, it, target = null) }
+        assertEquals(listOf("1, let's go", "2", "3", "4, nice", "5", "6", "7, strong", "8", "9", "10, keep going"), lines)
+        // A lower count is a new set: it starts over.
+        assertEquals("1, let's go", c.line(RepTalk.English, 1, target = null))
+    }
+
+    @Test fun repCadenceNeverRepeatsACheerBackToBack() {
+        val one = RepTalk.English.copy(cheers = listOf("%1\$d, nice"))
+        val c = RepCadence()
+        val lines = (1..10).map { c.line(one, it, target = null) }
+        assertEquals("4, nice", lines[3])
+        assertEquals("7", lines[6])
+        assertEquals("10, nice", lines[9])
     }
 
     @Test fun infoCuesWaitAfterSpokenRepWhileFormCuesInterrupt() {

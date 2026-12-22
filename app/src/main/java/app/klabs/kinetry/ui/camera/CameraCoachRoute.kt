@@ -65,6 +65,7 @@ import app.klabs.kinetry.camera.CoachPipeline
 import app.klabs.kinetry.camera.CueSpeaker
 import app.klabs.kinetry.camera.MediaPipeLandmarker
 import app.klabs.kinetry.camera.PoseAnalyzer
+import app.klabs.kinetry.camera.RepCadence
 import app.klabs.kinetry.camera.RepTalk
 import app.klabs.kinetry.core.coach.Coaches
 import app.klabs.kinetry.core.coach.Cue
@@ -592,6 +593,7 @@ private fun CoachContent(
     val switchWords = context.getString(R.string.coach_switch_sides)
     LaunchedEffect(vm) {
         var lastRepSpokenAt = 0L
+        val cadence = RepCadence()
         vm.pipeline.events.collect { e ->
             when (e) {
                 is CoachEvent.Countdown -> {
@@ -605,7 +607,7 @@ private fun CoachContent(
                 }
                 is CoachEvent.Rep -> {
                     haptics.confirm()
-                    if (talker?.say(repTalk.rep(e.reps, spokenRepTarget)) == true) {
+                    if (talker?.say(cadence.line(repTalk, e.reps, spokenRepTarget)) == true) {
                         lastRepSpokenAt = SystemClock.elapsedRealtime()
                     }
                 }
