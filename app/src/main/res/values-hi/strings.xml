@@ -320,6 +320,7 @@
     <string name="first_run_camera_body">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर, बगल से रखें। यह रेप्स गिनता है और एक बार में एक सीधी सलाह दिखाता है।</string>
     <string name="first_run_camera_permission">Kinetry कैमरे की अनुमति तभी माँगेगा जब आप पहली बार कोच खोलेंगे, अभी नहीं।</string>
     <string name="setup_distance">≈ 2 मी</string>
+    <string name="setup_hip_note">फ़ोन कूल्हे की ऊँचाई पर</string>
     <string name="setup_hip_height">कूल्हे की ऊँचाई</string>
 
     <string name="a11y_glyph">%1$s दिखाती रेखा-आकृति, %2$s %3$d डिग्री पर</string>
@@ -418,9 +419,9 @@
         <item quantity="one">अब तक का सबसे लंबा %2$s सेशन: %1$s मिनट</item>
         <item quantity="other">अब तक का सबसे लंबा %2$s सेशन: %1$s मिनट</item>
     </plurals>
-    <plurals name="insight_session_minutes">
-        <item quantity="one">%2$s का %1$s मिनट</item>
-        <item quantity="other">%2$s के %1$s मिनट</item>
+    <plurals name="insight_session_count">
+        <item quantity="one">आपका पहला %2$s सेशन</item>
+        <item quantity="other">अब तक %2$s के %3$s सेशन</item>
     </plurals>
     <string name="insight_no_data">अपना अनुमान देखने के लिए %s के कुछ सेट दर्ज करें।</string>
     <!-- सामान्य (M2) -->
@@ -659,6 +660,7 @@
     <string name="data_error_not_kinetry">यह Kinetry की निर्यात फ़ाइल नहीं है। कुछ नहीं बदला।</string>
     <string name="data_error_newer">यह फ़ाइल Kinetry के नए संस्करण की है। ऐप अपडेट करके फिर आयात करें।</string>
     <string name="data_error_values">फ़ाइल के कुछ मान ठीक नहीं लगे, इसलिए कुछ भी आयात नहीं हुआ।</string>
+    <string name="data_error_too_large">यह फ़ाइल 20 MB से बड़ी है, Kinetry एक्सपोर्ट के लिए बहुत बड़ी। एक्सपोर्ट से बनी फ़ाइल चुनें।</string>
     <string name="data_import_title">यह फ़ाइल आयात करें?</string>
     <plurals name="data_found_sessions">
         <item quantity="one">%d सेशन</item>
@@ -834,4 +836,25 @@
     <string name="perm_denied">कैमरे की अनुमति बंद है। कोच इस्तेमाल करने के लिए फ़ोन की सेटिंग में इसे चालू करें।</string>
     <string name="settings_perf">परफ़ॉर्मेंस दिखाएँ</string>
     <string name="settings_perf_sub">कैमरे के ऊपर फ़्रेम प्रति सेकंड और पहचान का समय।</string>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_sub">बंद। चालू करें, तो हर पूरा वर्कआउट Health Connect में एक्सरसाइज़ सेशन के रूप में लिखा जाएगा।</string>
+    <string name="health_connect_on">हर पूरा वर्कआउट एक्सरसाइज़ सेशन के रूप में लिखा जाता है। Kinetry, Health Connect से कुछ नहीं पढ़ता।</string>
+    <string name="health_connect_install">इस फ़ोन पर Health Connect नहीं है। Google Play से लेने के लिए टैप करें।</string>
+    <string name="health_connect_update">Health Connect को अपडेट चाहिए। Google Play पर अपडेट करने के लिए टैप करें।</string>
+    <string name="health_connect_permission_missing">Health Connect में एक्सरसाइज़ सेशन लिखने की अनुमति बंद कर दी गई है। फिर से पूछने के लिए चालू करें।</string>
+    <string name="health_privacy_title">Kinetry, Health Connect का इस्तेमाल कैसे करता है</string>
+    <string name="health_privacy_write">सिर्फ़ तब, जब आप इसे सेटिंग में चालू करें: Kinetry आपका हर पूरा वर्कआउट Health Connect में एक्सरसाइज़ सेशन के रूप में लिखता है: उसका प्रकार (स्ट्रेंथ, योग, स्ट्रेचिंग या इंटरवल), शुरू और खत्म होने का समय, और नाम। इसके अलावा कुछ नहीं, और कैमरे का कोई डेटा नहीं।</string>
+    <string name="health_privacy_read">Kinetry पढ़ने की कोई अनुमति नहीं माँगता और आपका हेल्थ डेटा कभी नहीं पढ़ता।</string>
+    <string name="health_privacy_stop">रोकने के लिए Kinetry की सेटिंग में Health Connect बंद करें, या Health Connect में अनुमति वापस लें। पहले लिखे गए सेशन Health Connect में तब तक रहते हैं, जब तक आप उन्हें वहाँ से न हटाएँ।</string>
+    <string name="insight_form_first">%1$s: कैमरे के आपके पहले सेशन में %2$s%% रेप गिने गए</string>
+    <string name="insight_form_up">%1$s: हाल में %2$s%% रेप गिने गए, पहले %3$s%% थे</string>
+    <plurals name="insight_form_steady">
+        <item quantity="one">%1$s: %3$s कैमरा सेशन में %2$s%% रेप गिने गए</item>
+        <item quantity="other">%1$s: %3$s कैमरा सेशन में %2$s%% रेप गिने गए</item>
+    </plurals>
+    <string name="progress_form">कैमरा फ़ॉर्म</string>
+    <string name="progress_form_sub">कैमरा कोच ने जितने रेप देखे, उनमें से कितने गिने गए, हर सेशन में।</string>
+    <string name="progress_col_good">गिने गए</string>
+    <string name="progress_col_share">हिस्सा</string>
+    <string name="a11y_chart_form">%1$s कैमरा फ़ॉर्म, %2$d सेशन, %3$s%% से %4$s%% रेप गिने गए।</string>
 </resources>

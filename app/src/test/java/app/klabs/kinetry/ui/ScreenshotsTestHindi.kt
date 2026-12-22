@@ -54,10 +54,25 @@ class ScreenshotsTestHindi {
         return st.copy(source = st.source.copy(title = "${p.name} · ${day.name}")) to now
     }
 
+    // The shared fixture (UI recheck minor 13): the same plan and history as the English 05 and 48.
     @Test fun today() = shot("05-today") {
         val s = TestData.planned
         val d = TestData.wednesday
-        TodayScreen(TodayModel.state(repo, s, d), TodayModel.week(repo, s, d), d, {}, {}, {}, {}, {})
+        val utc = java.time.ZoneOffset.UTC
+        val history = TestData.history
+        val done = LogModel.doneByDay(history, utc) { repo.exercise(it)?.discipline }
+        val last = history.first()
+        val names = DisciplineOrder.associateWith { disciplineLabel(it).lowercase() }
+        TodayScreen(
+            TodayModel.state(repo, s, d), LogModel.withDone(TodayModel.week(repo, s, d), done), d, {}, {}, {}, {}, {},
+            log = TodayLog(
+                last = last,
+                insight = LogModel.lastInsight(last, history, repo, d, s.unit, utc) { names.getValue(it) },
+                unit = s.unit, zone = utc,
+                title = { app.klabs.kinetry.ui.screens.sessionTitle(it, repo, repo::program) },
+                disciplines = { app.klabs.kinetry.ui.screens.disciplinesOf(it, repo) },
+            ),
+        )
     }
 
     @Test fun todayRest() = shot("06-today-rest-day") {
@@ -84,6 +99,17 @@ class ScreenshotsTestHindi {
     }
 
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }
+
+    @Test fun settingsHealth() = shot("47e-settings-health-connect-on") {
+        androidx.compose.runtime.CompositionLocalProvider(
+            app.klabs.kinetry.ui.health.LocalHealthConnectState provides
+                app.klabs.kinetry.ui.health.HealthConnectState(app.klabs.kinetry.data.HealthConnectStatus.AVAILABLE, granted = true),
+        ) {
+            SettingsScreen(TestData.fresh.copy(healthConnect = true), "0.1.0-debug", {}, {}, {}, {}, listState = androidx.compose.foundation.lazy.rememberLazyListState(10))
+        }
+    }
+
+    @Test fun healthPrivacy() = shot("47g-health-connect-privacy") { app.klabs.kinetry.ui.health.HealthPrivacyScreen {} }
 
     @Test fun playerStrength() = shot("34-player-strength") {
         val (st, now) = hi(M2Fixtures.strength)
@@ -119,6 +145,14 @@ class ScreenshotsTestHindi {
         app.klabs.kinetry.ui.screens.ProgressScreen(
             TestData.history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {}, zone = java.time.ZoneOffset.UTC,
             listState = androidx.compose.foundation.lazy.rememberLazyListState(7),
+        )
+    }
+
+    @Test fun progressForm() = shot("42c-progress-camera-form") {
+        app.klabs.kinetry.ui.screens.ProgressScreen(
+            TestData.history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {}, zone = java.time.ZoneOffset.UTC,
+            initialRange = app.klabs.kinetry.core.log.ProgressRange.M3, cameraForm = TestData.cameraForm,
+            listState = androidx.compose.foundation.lazy.rememberLazyListState(11),
         )
     }
 

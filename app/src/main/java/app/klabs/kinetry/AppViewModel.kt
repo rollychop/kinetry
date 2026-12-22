@@ -62,4 +62,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun updateSettings(change: (AppSettings) -> AppSettings) {
         viewModelScope.launch { container.settings.update(change) }
     }
+
+    /** Changes the settings and returns once written; for work in [app.klabs.kinetry.data.AppScope] (N9). */
+    suspend fun updateSettingsNow(change: (AppSettings) -> AppSettings) = container.settings.update(change)
 }

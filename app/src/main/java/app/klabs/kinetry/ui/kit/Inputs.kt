@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import app.klabs.kinetry.ui.theme.KtMotion
 import app.klabs.kinetry.ui.theme.KtShape
 import kotlinx.coroutines.delay
@@ -298,7 +299,7 @@ fun WeightRuler(
                     drawLine(c.inkMuted.copy(alpha = fade), Offset(x, base), Offset(x, base - 16.dp.toPx()), strokeWidth = 1.5.dp.toPx())
                     val v = i * inc
                     val t = if (abs(v - v.roundToInt()) < 1e-6) v.roundToInt().toString() else v.toString()
-                    val layout = measurer.measure(t, labelStyle.copy(color = c.inkMuted.copy(alpha = fade)))
+                    val layout = measurer.measure(t, labelStyle.forScript(t).copy(color = c.inkMuted.copy(alpha = fade)))
                     drawText(layout, topLeft = Offset(x - layout.size.width / 2f, base + 6.dp.toPx()))
                 } else {
                     drawLine(c.outline.copy(alpha = 0.6f * fade), Offset(x, base), Offset(x, base - 8.dp.toPx()), strokeWidth = 1.dp.toPx())

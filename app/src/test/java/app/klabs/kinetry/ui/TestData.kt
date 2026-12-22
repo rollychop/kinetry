@@ -46,6 +46,19 @@ object TestData {
      */
     val history: List<LogSession> by lazy { seededHistory(wednesday) }
 
+    /**
+     * Camera coach sets for [history]: a squat check on every barbell day, its share of counted reps
+     * climbing from about 60% to 90%, and push-ups on Fridays for the last three weeks.
+     */
+    val cameraForm: List<app.klabs.kinetry.core.log.CameraFormRow> by lazy {
+        history.filter { it.uid.startsWith("lift-") }.sortedBy { it.startedAt }.flatMapIndexed { i, s ->
+            val squat = app.klabs.kinetry.core.log.CameraFormRow(s.uid, s.startedAt, "squat", reps = 6 + i / 3, flaggedReps = maxOf(4 - i / 3, 1))
+            val friday = s.date(ZoneOffset.UTC).dayOfWeek == DayOfWeek.FRIDAY
+            val push = if (friday && i >= 6) listOf(app.klabs.kinetry.core.log.CameraFormRow(s.uid, s.startedAt, "push_up", reps = 8, flaggedReps = 2)) else emptyList()
+            listOf(squat) + push
+        }
+    }
+
     fun seededHistory(today: LocalDate, weeks: Int = 6): List<LogSession> {
         val zone = ZoneOffset.UTC
         fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(h, m).toInstant(zone).toEpochMilli()

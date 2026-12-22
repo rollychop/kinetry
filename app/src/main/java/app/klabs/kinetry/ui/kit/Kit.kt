@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import app.klabs.kinetry.ui.theme.KtShape
 import app.klabs.kinetry.ui.theme.KtSpace
 import java.util.Locale
@@ -125,7 +126,7 @@ fun glueToken(token: String): String =
 
 /** The annotation style for [text]: no letter-spacing for scripts that tracking pulls apart. */
 fun annotationStyleFor(text: String, style: TextStyle): TextStyle =
-    if (untracked.containsMatchIn(text)) style.copy(letterSpacing = 0.sp) else style
+    (if (untracked.containsMatchIn(text)) style.copy(letterSpacing = 0.sp) else style).forScript(text)
 
 /**
  * Monospaced annotation (`KNEE 92°`), upper-cased in the current locale. Text made of tokens joined

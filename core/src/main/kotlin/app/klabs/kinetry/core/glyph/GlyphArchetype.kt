@@ -66,14 +66,14 @@ class GlyphAnimation internal constructor(
         var pose = k.level?.let { (a, b) -> GlyphKinematics.level(k.pose, view, a, b, k.tilt) }
             ?: if (k.tilt != 0.0) k.pose.copy(torso = k.pose.torso + k.tilt) else k.pose
         for (pin in k.pins) {
-            val raw = GlyphKinematics.raw(GlyphKinematics.clearHeadIfSide(pose, view), view)
-            pose = GlyphKinematics.reach(pose, view, pin.end, raw[pin.to.ordinal] + pin.offset)
+            val raw = GlyphKinematics.raw(GlyphKinematics.clearHeadIfSide(pose, view, display = true), view, display = true)
+            pose = GlyphKinematics.reach(pose, view, pin.end, raw[pin.to.ordinal] + pin.offset, display = true)
         }
         pose
     }
 
     /** Figure for keyframe [i]. */
-    fun keyframe(i: Int): GlyphFigure = GlyphKinematics.solve(poses[i], archetype.view, archetype.anchor)
+    fun keyframe(i: Int): GlyphFigure = GlyphKinematics.solve(poses[i], archetype.view, archetype.anchor, display = true)
 
     /** Props for [figure] (a frame of this animation), in glyph units. */
     fun props(figure: GlyphFigure): List<PropShape> {
@@ -102,7 +102,7 @@ class GlyphAnimation internal constructor(
 
     /** Figure at loop [phase]. */
     fun figureAt(phase: Double, ease: Boolean = true): GlyphFigure =
-        GlyphKinematics.solve(poseAt(phase, ease), archetype.view, archetype.anchor)
+        GlyphKinematics.solve(poseAt(phase, ease), archetype.view, archetype.anchor, display = true)
 
     /** Box (glyph units) holding the figure and its props at every phase; use it as `frame` in [GlyphFigure.fit]. */
     val bounds: Rect by lazy {

@@ -338,12 +338,16 @@ class InsightsTest {
     }
 
     @Test fun sessionInsightTalksAboutTheSessionItself() {
-        assertEquals(InsightKind.SESSION_MINUTES, Insights.session("cardio", 26, emptyList()).kind)
+        val first = Insights.session("cardio", 26, emptyList())
+        assertEquals(InsightKind.SESSION_COUNT, first.kind)
+        assertEquals("Your first cardio session", first.text)
+        // A shorter session counts sessions instead of repeating the minutes the card shows.
+        assertEquals("3 cardio sessions logged so far", Insights.session("cardio", 20, listOf(30, 40)).text)
         val longer = Insights.session("cardio", 26, listOf(30, 22))
         assertEquals(InsightKind.SESSION_LONGER, longer.kind)
         assertEquals("4 minutes longer than your last cardio session", longer.text)
         assertEquals("Your longest cardio session so far: 31 minutes", Insights.session("cardio", 31, listOf(30, 22)).text)
         // Shorter than last time: no drop is mentioned.
-        assertEquals("20 minutes of cardio", Insights.session("cardio", 20, listOf(30, 22)).text)
+        assertEquals("3 cardio sessions logged so far", Insights.session("cardio", 20, listOf(30, 22)).text)
     }
 }

@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- The rest countdown as an ongoing notification (asked for when the first rest starts). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Settings → Health Connect (off by default): finished workouts written as exercise sessions.
+         Write only; Kinetry asks for no read permission. -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
 
     <!-- Opens Play Store pages for the More apps screen. -->
     <queries>
@@ -21,6 +24,8 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Health Connect's app on Android 9–13, to check it is installed. -->
+        <package android:name="com.google.android.apps.healthdata" />
     </queries>
 
     <application
@@ -50,6 +55,27 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Health Connect's link to how Kinetry uses its data: Android 13 and lower open this activity... -->
+        <activity
+            android:name=".ui.health.HealthPrivacyActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Kinetry">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <!-- ...and Android 14 and up open it through this alias, which only the system may start. -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".ui.health.HealthPrivacyActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- The "Rest over" alert at a rest's end while the app is in the background (an alarm, not exported). -->
         <receiver

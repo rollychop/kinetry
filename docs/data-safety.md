@@ -12,6 +12,7 @@ Play counts data as **collected** when it is sent off the device by the app, and
 - No account, no ads SDK, no analytics, no crash reporting, no billing.
 - MediaPipe's usage metrics (Google's Clearcut/datatransport, see [research-pose.md](research-pose.md) §2.3) can't be sent without `INTERNET`. Zero traffic still needs checking on a real phone: [real-phone-tests.md](real-phone-tests.md) check 12.
 - Processing on the phone (camera frames, pose landmarks, the training log) is not collection under Play's definition, because it never leaves the device.
+- **Health Connect (optional, off by default):** with Settings → Health Connect on, finished workouts are written to Health Connect as exercise sessions (`WRITE_EXERCISE` only; no read permission). Health Connect is an on-device store, so this is not "collection" by the developer: nothing reaches us. Other apps the user allows in Health Connect can read those sessions; that is the user's choice in Health Connect, not sharing by the app. **To confirm** against Play's current Data safety help on Health Connect writes.
 - Export files are made on the phone and saved through Android's file picker where the user chooses; that is the user's own action, not the app sending data.
 - Android Auto Backup copies the log and settings to the user's own Google account backup when they have backup on (`backup_rules.xml`, `data_extraction_rules.xml`; the workout in progress in `no_backup/` is excluded). This is Android's service under the user's control, not data the developer receives. **To confirm:** Play's help on whether Auto Backup must be declared; the privacy policy discloses it either way.
 
@@ -74,7 +75,10 @@ Play Console asks every app (App content → Health apps) whether it has health 
 
 - Select the fitness / activity-tracking type of feature only (workout logging, exercise guidance). Wording in Console: pick the option closest to "Activity and fitness".
 - **Not** a medical device; no diagnosis, treatment, monitoring of a condition, medication, or clinical claims. The listing and app carry the safety note and make no medical claims.
-- **Health Connect is not used in v1** (no Health Connect permissions in the manifest), so no Health Connect declaration is needed now. If v1.1 writes sessions to Health Connect, it needs its own declaration (permissions used and why) and an update to the privacy policy and this form.
+- **Health Connect (optional, off by default):** the app declares `android.permission.health.WRITE_EXERCISE` and nothing else from Health Connect. Fill in the Health Connect section of the declaration:
+  - Permission: Exercise (write). Use: "When the user turns on Settings → Health Connect, each workout they finish in Kinetry is written as an exercise session (type, start and end time, title), so their other fitness apps can see it."
+  - No read permissions; no data leaves the phone through Kinetry.
+  - The privacy rationale screen (`HealthPrivacyActivity`, opened by Health Connect's permission screen) and [privacy-policy.md](privacy-policy.md) describe this. The hosted privacy policy must include the Health Connect section before the build goes to Play.
 - The camera is used for form checking on the phone only; no images are stored or sent. No body measurements, heart rate or other sensor data are read.
 
 ## 5. Other permissions checks

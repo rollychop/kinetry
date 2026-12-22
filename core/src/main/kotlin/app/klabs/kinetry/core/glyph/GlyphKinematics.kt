@@ -35,6 +35,20 @@ object GlyphKinematics {
     /** Side view: arm lines keep at least this gap (figure heights) from the head circle. */
     const val HEAD_CLEARANCE = 0.055
 
+    /** The gap for drawn figures, whose raised arms already pass beside the face ([OVERHEAD_ROOT]). */
+    const val DISPLAY_HEAD_CLEARANCE = 0.03
+
+    /**
+     * Side view: a raised arm's elbow is placed from a root this far toward the side it points to
+     * (forward for arms overhead), so the upper arm runs from the shoulder up beside the face instead
+     * of through the head circle, the way a raised arm sits beside the ear in profile (critique M1 A:
+     * "offset the overhead-arm root ±0.06h"). The shoulder point itself stays on the torso.
+     */
+    const val OVERHEAD_ROOT = 0.07
+
+    /** Side view: the head tilts at most this far (degrees) to clear the arms. */
+    const val MAX_HEAD_TILT = 60.0
+
     /** Side-view foot length (drawn from the ankle; see [GlyphFigure.feet]). */
     const val FOOT = 0.08
 
@@ -54,9 +68,13 @@ object GlyphKinematics {
      * circle) sits [GlyphPose.lift] above y = 1. The figure is centred on x = 0.5, or, with
      * [anchor], that point sits on x = 0.5 (so a planted foot doesn't slide while animating).
      * In side view the head tilts just enough that no arm line crosses it.
+     *
+     * [display] is for drawn glyphs: a raised arm of an upright figure passes beside the face (see
+     * [OVERHEAD_ROOT]) instead of the head tilting back. The camera coach's synthetic test frames use
+     * the plain anatomy (false).
      */
-    fun solve(pose: GlyphPose, view: GlyphView, anchor: GlyphPoint? = null): GlyphFigure {
-        val raw = raw(if (view == GlyphView.SIDE) clearHead(pose) else pose, view)
+    fun solve(pose: GlyphPose, view: GlyphView, anchor: GlyphPoint? = null, display: Boolean = false): GlyphFigure {
+        val raw = raw(if (view == GlyphView.SIDE) clearHead(pose, display) else pose, view, display)
         var maxY = Double.NEGATIVE_INFINITY
         var minX = Double.POSITIVE_INFINITY
         var maxX = Double.NEGATIVE_INFINITY
@@ -96,23 +114,25 @@ object GlyphKinematics {
     }
 
     /**
-     * Side view: if an arm passes through the head (arms overhead), tilts the head forward or back
-     * in 3° steps, up to 60°, until the arms clear it. Picks the smaller tilt; ties go to the
-     * direction with more room.
+     * Side view: if an arm still passes through the head, tilts the head forward or back in 3° steps,
+     * up to [MAX_HEAD_TILT], until the arms clear it. Picks the smaller tilt; ties go to the
+     * direction with more room. Raised arms clear the head mostly by [overheadShift], so the head
+     * stays nearly upright (a head thrown back read as a strain, UI recheck minor 5).
      */
-    internal fun clearHead(pose: GlyphPose): GlyphPose {
-        val g0 = headGap(raw(pose, GlyphView.SIDE))
-        if (g0 >= HEAD_CLEARANCE) return pose
+    internal fun clearHead(pose: GlyphPose, display: Boolean = false): GlyphPose {
+        val need = if (display) DISPLAY_HEAD_CLEARANCE else HEAD_CLEARANCE
+        val g0 = headGap(raw(pose, GlyphView.SIDE, display))
+        if (g0 >= need) return pose
         // If no tilt reaches the full clearance, the one with the widest gap wins.
         var best = pose
         var bestGap = g0
         var d = 3.0
-        while (d <= 60.0) {
+        while (d <= MAX_HEAD_TILT) {
             val back = pose.copy(neck = pose.neck - d)
             val fwd = pose.copy(neck = pose.neck + d)
-            val gb = headGap(raw(back, GlyphView.SIDE))
-            val gf = headGap(raw(fwd, GlyphView.SIDE))
-            if (gb >= HEAD_CLEARANCE || gf >= HEAD_CLEARANCE) return if (gb >= gf) back else fwd
+            val gb = headGap(raw(back, GlyphView.SIDE, display))
+            val gf = headGap(raw(fwd, GlyphView.SIDE, display))
+            if (gb >= need || gf >= need) return if (gb >= gf) back else fwd
             if (gb > bestGap + 1e-9) { best = back; bestGap = gb }
             if (gf > bestGap + 1e-9) { best = fwd; bestGap = gf }
             d += 3.0
@@ -120,10 +140,31 @@ object GlyphKinematics {
         return best
     }
 
-    internal fun clearHeadIfSide(pose: GlyphPose, view: GlyphView) = if (view == GlyphView.SIDE) clearHead(pose) else pose
+    internal fun clearHeadIfSide(pose: GlyphPose, view: GlyphView, display: Boolean = false) =
+        if (view == GlyphView.SIDE) clearHead(pose, display) else pose
+
+    /**
+     * Side view: how far (figure heights, + toward the figure's front) a raised arm's root moves, so
+     * an arm overhead clears the head without tilting it. Ramps in from 120° to 160° of shoulder
+     * flexion either way and is full beyond; an arm reaching back over the head moves back.
+     */
+    internal fun overheadShift(shoulder: Double): Double {
+        var a = shoulder % 360.0
+        if (a > 180) a -= 360
+        if (a <= -180) a += 360
+        val t = ((kotlin.math.abs(a) - 120.0) / 40.0).coerceIn(0.0, 1.0)
+        return OVERHEAD_ROOT * t * (if (a >= 0) 1.0 else -1.0)
+    }
+
+    /**
+     * 1 for a trunk within 40° of upright, fading to 0 at 70°: lying or folded figures keep their
+     * arms on the line of the body (overhead on the floor, between the arms in a down dog), where the
+     * head may cover them.
+     */
+    internal fun uprightWeight(torso: Double): Double = ((70.0 - kotlin.math.abs(torso)) / 30.0).coerceIn(0.0, 1.0)
 
     /** Points relative to the pelvis at the origin, before grounding. */
-    internal fun raw(pose: GlyphPose, view: GlyphView): Array<Vec2> {
+    internal fun raw(pose: GlyphPose, view: GlyphView, display: Boolean = false): Array<Vec2> {
         val front = view == GlyphView.FRONT
         val down = -pose.torso                       // direction neck → pelvis
         val up = 180.0 - pose.torso                  // direction pelvis → neck
@@ -142,7 +183,14 @@ object GlyphKinematics {
         fun arm(s: Double, shoulder: Double, elbow: Double): Triple<Vec2, Vec2, Vec2> {
             val sh = shoulderBase + across * (s * shW)
             val upper = down + s * shoulder
-            val el = sh + dir(upper) * UPPER_ARM
+            // A raised arm's elbow is placed from a root moved toward its side, so the upper arm runs
+            // from the shoulder up beside the face; the shoulder itself stays on the torso.
+            val shift = if (front || !display) 0.0 else overheadShift(shoulder) * uprightWeight(pose.torso)
+            val el = if (shift == 0.0) sh + dir(upper) * UPPER_ARM else {
+                // Aim at the shifted root's elbow, keeping the upper arm's length.
+                val v = sh + across * shift + dir(upper) * UPPER_ARM - sh
+                sh + v * (UPPER_ARM / v.length)
+            }
             val wr = el + dir(upper + s * elbow) * FOREARM
             return Triple(sh, el, wr)
         }
@@ -183,11 +231,11 @@ object GlyphKinematics {
      * (pelvis-relative, unrotated raw coordinates). Of the two solutions, keeps the one whose middle
      * joint is nearer where it was. Only that limb's two angles change.
      */
-    fun reach(pose: GlyphPose, view: GlyphView, end: GlyphPoint, target: Vec2): GlyphPose {
+    fun reach(pose: GlyphPose, view: GlyphView, end: GlyphPoint, target: Vec2, display: Boolean = false): GlyphPose {
         val leg = end == GlyphPoint.L_ANKLE || end == GlyphPoint.R_ANKLE
         val left = end.side == app.klabs.kinetry.core.geom.Side.LEFT
         require(leg || end == GlyphPoint.L_WRIST || end == GlyphPoint.R_WRIST) { "reach needs an ankle or wrist" }
-        val raw = raw(if (view == GlyphView.SIDE) clearHead(pose) else pose, view)
+        val raw = raw(if (view == GlyphView.SIDE) clearHead(pose, display) else pose, view, display)
         val (baseP, midP) = when {
             leg && left -> GlyphPoint.L_HIP to GlyphPoint.L_KNEE
             leg -> GlyphPoint.R_HIP to GlyphPoint.R_KNEE

@@ -26,12 +26,13 @@ import java.time.LocalDate
  * Import and Delete all run in [AppScope], so leaving the screen right after confirming can't cancel
  * them half-way (their transaction would roll back with no word).
  *
- * @param updateSettings changes the settings (the active plan follows an import or Delete all).
+ * @param updateSettings changes the settings (the active plan follows an import or Delete all); it is
+ *   awaited inside [AppScope], so pass the store's own update, not a ViewModel-scoped launch (N9).
  * @param isBuiltIn true for a built-in plan's id.
  */
 class LogTransfer(
     private val training: TrainingRepository,
-    private val updateSettings: ((AppSettings) -> AppSettings) -> Unit,
+    private val updateSettings: suspend ((AppSettings) -> AppSettings) -> Unit,
     private val isBuiltIn: (String) -> Boolean,
 ) {
     /** Writes the whole log as Kinetry's JSON to [out], streamed. */
@@ -94,7 +95,7 @@ class LogTransfer(
         /** Reads at most [maxBytes] of [input] and checks it as an export (parsed off the main thread); a bigger file is refused. */
         suspend fun read(input: InputStream, maxBytes: Int = MAX_IMPORT_BYTES, now: Long = System.currentTimeMillis()): ImportResult {
             val text = withContext(Dispatchers.IO) { readCapped(input, maxBytes)?.toString(Charsets.UTF_8) }
-                ?: return ImportResult.Failed(ImportError.NOT_JSON, "over $maxBytes bytes")
+                ?: return ImportResult.Failed(ImportError.TOO_LARGE, "over $maxBytes bytes")
             return withContext(Dispatchers.Default) { Importer.parse(text, now) }
         }
 

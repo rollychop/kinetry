@@ -1,5 +1,6 @@
 package app.klabs.kinetry.ui.glyph
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ import app.klabs.kinetry.core.glyph.PropShape
 import app.klabs.kinetry.core.glyph.PropStyle
 import app.klabs.kinetry.core.glyph.Segment
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import app.klabs.kinetry.ui.theme.KtMotion
 import app.klabs.kinetry.ui.theme.KtShape
 import kotlin.math.atan2
@@ -174,6 +176,9 @@ fun PoseGlyph(
             }
         }
     }
+    val still = loop != null && (!loop.playing || frozen) && !reduce
+    // Starts at its target, so a frozen glyph (screenshots) fits its frame from the first draw.
+    val tight by animateFloatAsState(if (still) 1f else 0f, Kt.calmSpec(), label = "glyphFit")
     val measurer = rememberTextMeasurer()
     val stem = angleStem(animation.archetype.keyAngle.joint).uppercase()
     val labelStyle = Kt.type.annotation.copy(color = c.inkMuted)
@@ -206,7 +211,16 @@ fun PoseGlyph(
                 is GlyphMotion.Still -> animation.keyframe(Math.floorMod(motion.frame, legs).coerceIn(0, legs - 1)).let { f ->
                     f to animation.props(f).fold(f.bounds) { acc, sh -> acc.union(sh.box) }
                 }
-                is GlyphMotion.Loop -> animation.figureAt(phase) to animation.bounds
+                is GlyphMotion.Loop -> animation.figureAt(phase).let { f ->
+                    // Moving: one frame for every phase so it doesn't pump. Paused (or frozen for a
+                    // screenshot): eases in to fit the pose on show, so a squat's bottom isn't left
+                    // low in the tile under the room its standing frame needs (UI recheck minor 6).
+                    val box = if (tight <= 0f) animation.bounds else {
+                        val own = animation.props(f).fold(f.bounds) { acc, sh -> acc.union(sh.box) }
+                        lerpRect(animation.bounds, own, tight.toDouble())
+                    }
+                    f to box
+                }
             }
             listOf(figure.fit(size.width.toDouble(), size.height.toDouble(), pad.toDouble(), frame, padTop) to 0f)
         }
@@ -235,6 +249,12 @@ fun PoseGlyph(
         }
     }
 }
+
+/** [a] eased toward [b] by [t] (0..1), edge by edge. */
+internal fun lerpRect(a: GeomRect, b: GeomRect, t: Double): GeomRect = GeomRect(
+    a.left + (b.left - a.left) * t, a.top + (b.top - a.top) * t,
+    a.right + (b.right - a.right) * t, a.bottom + (b.bottom - a.bottom) * t,
+)
 
 /** The bottom-end corner box [corner] covers, in canvas pixels (bottom-start in RTL). */
 private fun DrawScope.avoidBoxes(corner: DpSize?): List<GeomRect> {
@@ -383,7 +403,7 @@ private fun DrawScope.drawAngle(
     // The label's spot comes from core's AngleLabelPlacer (shared with the tests): clear of every limb,
     // the head, props and the [avoid] boxes (a control over the tile), else at least clear of the controls.
     val text = "$stem ${m.degrees.roundToInt()}°"
-    val layout = measurer.measure(text, style)
+    val layout = measurer.measure(text, style.forScript(text))
     val w = layout.size.width.toFloat()
     val h = layout.size.height.toFloat()
     val m4 = 4.dp.toPx()

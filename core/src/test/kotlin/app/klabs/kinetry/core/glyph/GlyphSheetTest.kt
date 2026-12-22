@@ -86,7 +86,10 @@ class GlyphSheetTest {
             val oy = (idx / cols) * ch
             g.color = Color(0xE8E3D6); g.fillRect(ox + 2, oy + 2, cw - 4, ch - 4)
             val frame = 1.coerceAtMost(anim.poses.size - 1)
-            val fig = anim.keyframe(frame).fit(cw.toDouble(), ch.toDouble(), 20 * d, anim.bounds, top = 8 * d)
+            // As the page opens in screenshots or when paused: fitted to the pose on show.
+            val kf = anim.keyframe(frame)
+            val own = anim.props(kf).fold(kf.bounds) { acc, sh -> acc.union(sh.box) }
+            val fig = kf.fit(cw.toDouble(), ch.toDouble(), 20 * d, own, top = 8 * d)
             draw(g, fig, anim, ox, oy, cw, stroke = (5 * d).toFloat(), annotate = false)
             // The pause disc and its keep-out box (48dp disc 8dp in, plus 8dp).
             val disc = 48 * d

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -115,7 +116,7 @@ fun TickRuler(
                     // At large text every second label, so they don't crowd the sheet's edges.
                     majorSeen++
                     if (big && majorSeen % 2 == 0) continue
-                    val layout = measurer.measure(tickLabel(v), labelStyle)
+                    val layout = tickLabel(v).let { t -> measurer.measure(t, labelStyle.forScript(t)) }
                     // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced.
                     drawText(layout, topLeft = Offset(x - layout.size.width / 2f, base + 6.dp.toPx()))
                 } else {

@@ -99,7 +99,24 @@ interface CameraResultDao {
             "ORDER BY s.startedAt, l.position, l.setIndex, c.id",
     )
     suspend fun allForExport(): List<CameraResultRow>
+
+    /** Every camera result with its session's start, for Progress → Camera form (newest sessions last). */
+    @Query(
+        "SELECT s.uid AS sessionUid, s.startedAt AS startedAt, c.exerciseId AS exerciseId, c.reps AS reps, c.flaggedReps AS flaggedReps " +
+            "FROM camera_result c JOIN logged_set l ON l.id = c.setId JOIN workout_session s ON s.id = l.sessionId " +
+            "ORDER BY s.startedAt, c.id",
+    )
+    fun formRows(): kotlinx.coroutines.flow.Flow<List<CameraFormEntityRow>>
 }
+
+/** A camera result with its session's start, as [CameraResultDao.formRows] reads it. */
+data class CameraFormEntityRow(
+    val sessionUid: String,
+    val startedAt: Long,
+    val exerciseId: String,
+    val reps: Int,
+    val flaggedReps: Int,
+)
 
 /** A camera result with where its set is, as [CameraResultDao.allForExport] reads it. */
 data class CameraResultRow(

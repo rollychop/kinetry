@@ -2,6 +2,9 @@
 
 package app.klabs.kinetry.ui.screens
 
+import app.klabs.kinetry.core.log.CameraForm
+import app.klabs.kinetry.core.log.CameraFormRow
+import app.klabs.kinetry.core.log.CameraFormSeries
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -105,6 +108,7 @@ import app.klabs.kinetry.ui.player.elapsedClock
 import app.klabs.kinetry.ui.player.prKind
 import app.klabs.kinetry.ui.player.prValue
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import app.klabs.kinetry.ui.theme.KtShape
 import app.klabs.kinetry.ui.timeOfDay
 import app.klabs.kinetry.ui.unitLabel
@@ -162,7 +166,7 @@ fun LoggedSessionCard(
     }
 }
 
-private enum class Chart { E1RM, VOLUME, MINUTES }
+private enum class Chart { E1RM, VOLUME, MINUTES, FORM }
 
 /**
  * Progress (B8): range and discipline filter, the calendar, e1RM / weekly volume / minutes charts each
@@ -182,12 +186,15 @@ fun ProgressScreen(
     initialFilter: Discipline? = null,
     initialTables: Boolean = false,
     listState: LazyListState = rememberLazyListState(),
+    /** Camera coach sets with their sessions' starts, for the Camera form card. */
+    cameraForm: List<CameraFormRow> = emptyList(),
 ) {
     val c = Kt.colors
     val margin = screenMargin()
     var range by rememberSaveable { mutableStateOf(initialRange) }
     var filter by rememberSaveable { mutableStateOf(initialFilter) }
     var lift by rememberSaveable { mutableStateOf<String?>(null) }
+    var formMove by rememberSaveable { mutableStateOf<String?>(null) }
     var tables by rememberSaveable { mutableStateOf(if (initialTables) Chart.entries.map { it.name }.toSet() else emptySet()) }
     var daySheet by rememberSaveable { mutableStateOf<Long?>(null) }
     // A 4-week calendar row opens its whole week (the row is the 48dp target, B9.1).
@@ -274,6 +281,16 @@ fun ProgressScreen(
             if (data.minutes.any { it.total > 0 }) {
                 item { SectionHeader(stringResource(R.string.progress_minutes), Modifier.padding(top = 8.dp)) }
                 item { MinutesCard(data, periods, range, filter, today, Chart.MINUTES.name in tables) { toggle(Chart.MINUTES) } }
+            }
+            // Camera form: per camera rep coach, the share of reps counted in each session (held poses have no reps).
+            val form = CameraForm.series(cameraForm, today, range.weeks, zone)
+                .filter { s -> filter == null || content.exercise(s.exerciseId)?.discipline == filter }
+            if (form.isNotEmpty()) {
+                val chosen = form.firstOrNull { it.exerciseId == formMove } ?: form.first()
+                item { SectionHeader(stringResource(R.string.progress_form), Modifier.padding(top = 8.dp)) }
+                item {
+                    FormCard(form, chosen, content, Chart.FORM.name in tables, onMove = { formMove = it }, onToggle = { toggle(Chart.FORM) })
+                }
             }
             // Only the standing best per move and kind of record: a record later beaten is not listed.
             val records = data.prs.distinctBy { Triple(it.exerciseId, it.type, it.weightKg) }
@@ -465,6 +482,49 @@ private fun E1rmCard(
                 listOf(stringResource(R.string.progress_col_day), stringResource(if (largeText()) R.string.progress_col_estimate_short else R.string.progress_col_estimate, u)),
                 points.asReversed().map { (d, kg) -> listOf(dayMonth(d), estimateNumber(kg, unit)) },
                 best = points.asReversed().withIndex().maxByOrNull { it.value.second }?.index?.takeIf { points.size > 1 },
+            )
+        },
+    )
+}
+
+/** Camera form for one move: the sentence, a line of % reps counted per session (or its table), move chips. */
+@Composable
+private fun FormCard(
+    all: List<CameraFormSeries>, series: CameraFormSeries, content: ContentRepository, table: Boolean,
+    onMove: (String) -> Unit, onToggle: () -> Unit,
+) {
+    val name = content.exercise(series.exerciseId)?.name ?: series.exerciseId
+    val insight = insightText(CameraForm.insight(name, series))
+    val p = series.points
+    val values = p.map { it.percent.toFloat() }
+    val description = stringResource(
+        R.string.a11y_chart_form, name, p.size, (p.firstOrNull()?.percent ?: 0).toString(), (p.lastOrNull()?.percent ?: 0).toString(),
+    ) + " " + insight
+    ChartCard(
+        insight, table, onToggle,
+        top = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.progress_form_sub), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+                if (all.size > 1) {
+                    ChipRow(Modifier.bleed(16.dp), selected = series.exerciseId, fade = true, startPadding = 16.dp, endPadding = 16.dp, fadeColor = Kt.colors.surface) {
+                        all.take(8).forEach { s ->
+                            KtChip(content.exercise(s.exerciseId)?.name ?: s.exerciseId, { onMove(s.exerciseId) }, Modifier.chipKey(s.exerciseId), selected = s.exerciseId == series.exerciseId, role = Role.RadioButton)
+                        }
+                    }
+                }
+            }
+        },
+        chart = {
+            LineChart(
+                values, description, { v -> "${v.roundToInt()}%" },
+                color = content.exercise(series.exerciseId)?.discipline?.let { Kt.colors.of(it).line } ?: Kt.colors.strength.line,
+                xLabels = p.mapIndexed { i, pt -> if (i == 0 || i == p.lastIndex || pt.date.month != p[i - 1].date.month) dayMonth(pt.date).uppercase(Locale.getDefault()) else null },
+            )
+        },
+        rows = {
+            ChartTable(
+                listOf(stringResource(R.string.progress_col_day), stringResource(R.string.progress_col_good), stringResource(R.string.progress_col_share)),
+                p.asReversed().map { pt -> listOf(dayMonth(pt.date), "${pt.good}/${pt.attempts}", "${pt.percent}%") },
             )
         },
     )
@@ -685,7 +745,7 @@ private fun YearStrip(data: ProgressData, today: LocalDate, summary: String) {
             if (wi == 0 && data.weeks.take(3).drop(1).any { it.month != w.month }) return@forEachIndexed
             val m = w.plusDays(6).month.takeIf { wi == 0 } ?: w.month
             val name = m.getDisplayName(TextStyle.NARROW, locale).uppercase(locale)
-            val l = measurer.measure(name, style)
+            val l = measurer.measure(name, style.forScript(name))
             val x0 = cell * wi
             val x = if (rtl) size.width - x0 - l.size.width else x0
             if (x > lastRight) {

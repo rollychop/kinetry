@@ -81,7 +81,9 @@ import app.klabs.kinetry.ui.kit.StepTicks
 import app.klabs.kinetry.ui.kit.focusRing
 import app.klabs.kinetry.ui.kit.largeText
 import app.klabs.kinetry.ui.kit.screenMargin
+import app.klabs.kinetry.ui.camera.PlacementDiagram
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import app.klabs.kinetry.ui.theme.KtMotion
 import app.klabs.kinetry.ui.theme.KtShape
 
@@ -302,7 +304,7 @@ private fun OptionCard(title: String, sub: String, selected: Boolean, onClick: (
 private fun CameraStep() {
     val c = Kt.colors
     Headline(stringResource(R.string.first_run_camera_title))
-    SetupDiagram(Modifier.fillMaxWidth().height(180.dp))
+    SetupDiagram(Modifier.fillMaxWidth())
     Text(stringResource(R.string.first_run_camera_body), style = Kt.type.body, color = c.ink)
     Row(
         Modifier.clip(KtShape.control).background(c.surfaceSunk).padding(horizontal = 12.dp, vertical = 8.dp),
@@ -330,53 +332,31 @@ private fun CameraStep() {
     }
 }
 
-/** The setup diagram: phone propped at hip height, about 2 m from a side-on figure. */
+/**
+ * The setup diagram: the same top-down plan as the camera explainer (phone, ≈ 2 m, footprints facing
+ * along the phone's plane), so the two never disagree (UI recheck minor 5), with the hip-height note
+ * the plan can't show from above.
+ */
 @Composable
 fun SetupDiagram(modifier: Modifier = Modifier) {
     val c = Kt.colors
-    val measurer = rememberTextMeasurer()
-    val label = Kt.type.annotation.copy(color = c.inkMuted)
-    val distance = stringResource(R.string.setup_distance)
-    val hip = stringResource(R.string.setup_hip_height)
-    val stand = Vignettes.squat
-    val desc = stringResource(R.string.a11y_setup_diagram)
-    Box(modifier.clip(KtShape.plate).ruledPlate().semantics { contentDescription = desc }) {
-        Canvas(Modifier.fillMaxSize()) {
-            val rtl = layoutDirection == LayoutDirection.Rtl
-            fun x(v: Float) = if (rtl) size.width - v else v
-            val ground = size.height - 16.dp.toPx()
-            val hipY = ground - size.height * 0.36f
-            val phoneW = 12.dp.toPx()
-            val phoneH = 22.dp.toPx()
-            val px = 32.dp.toPx()
-            // Tripod.
-            drawLine(c.inkMuted, Offset(x(px), hipY + phoneH / 2), Offset(x(px - 10.dp.toPx()), ground), strokeWidth = 1.5.dp.toPx())
-            drawLine(c.inkMuted, Offset(x(px), hipY + phoneH / 2), Offset(x(px + 10.dp.toPx()), ground), strokeWidth = 1.5.dp.toPx())
-            drawLine(c.outline.copy(alpha = 0.7f), Offset(0f, ground), Offset(size.width, ground), strokeWidth = 1.dp.toPx())
-            // Phone.
-            val left = if (rtl) size.width - px - phoneW / 2 else px - phoneW / 2
-            drawRoundRect(c.ink, Offset(left, hipY - phoneH / 2), Size(phoneW, phoneH), CornerRadius(3.dp.toPx()), style = Stroke(2.dp.toPx()))
-            // Distance line to the figure.
-            val end = size.width - 72.dp.toPx()
-            drawLine(
-                c.inkMuted, Offset(x(px + phoneW), hipY), Offset(x(end), hipY),
-                strokeWidth = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
-            )
-            drawLine(c.inkMuted, Offset(x(end), hipY - 5.dp.toPx()), Offset(x(end), hipY + 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
-            val d = measurer.measure(distance, label)
-            val mid = (px + phoneW + end) / 2
-            drawText(d, topLeft = Offset(x(mid) - d.size.width / 2f, hipY - d.size.height - 4.dp.toPx()))
-            val h = measurer.measure(hip, label)
-            drawText(h, topLeft = Offset(x(mid) - h.size.width / 2f, hipY + 6.dp.toPx()))
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PlacementDiagram(SIDE_ON_SQUAT, Modifier.fillMaxWidth().height(180.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // A level mark: the phone's height, as a short rule with a tick.
+            Canvas(Modifier.size(18.dp)) {
+                val y = size.height / 2
+                drawLine(c.inkMuted, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx())
+                drawLine(c.inkMuted, Offset(size.width / 2, y - 5.dp.toPx()), Offset(size.width / 2, y + 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
+            }
+            AnnotationText(stringResource(R.string.setup_hip_note))
         }
-        PoseGlyph(
-            stand,
-            Modifier.align(Alignment.BottomEnd).fillMaxHeight().width(88.dp),
-            discipline = Discipline.STRENGTH,
-            motion = GlyphMotion.Still(0),
-            // A neutral diagram: the whole figure in ink, no discipline colour (M1 minor 17).
-            working = c.ink,
-            tile = null, grid = false, padding = 16.dp,
-        )
     }
 }
+
+/** A side-on rep coach, for the first-run plan. */
+private val SIDE_ON_SQUAT = app.klabs.kinetry.core.content.CameraSpec(
+    id = "squat",
+    kind = app.klabs.kinetry.core.content.CameraKind.REPS,
+    view = app.klabs.kinetry.core.content.CameraView.SIDE,
+)

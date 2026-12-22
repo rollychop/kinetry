@@ -116,6 +116,16 @@ class PlayerDeps(
      * clearing the draft. The app passes [app.klabs.kinetry.data.AppScope]; null runs it in the ViewModel's scope.
      */
     val saveScope: CoroutineScope? = null,
+    /**
+     * Fires when the phone's clock or time zone is set (N14): the rest notification's chronometer counts
+     * to a wall-clock time, so it is posted again. The player's own clock doesn't move.
+     */
+    val clockChanges: Flow<Unit>? = null,
+    /**
+     * Runs once a workout is saved (after the screen has closed), in [saveScope]: the app writes it to
+     * Health Connect when that is on. A failure here never touches the saved workout.
+     */
+    val onSaved: suspend (LogSession) -> Unit = {},
 )
 
 /** Everything the player screen can ask for. */
@@ -248,7 +258,17 @@ class PlayerViewModel(
 
     init {
         if (autoLoad) viewModelScope.launch { load() }
-        d.settingsFlow?.let { f -> viewModelScope.launch { f.collect { settingsNow = it } } }
+        d.settingsFlow?.let { f ->
+            viewModelScope.launch {
+                f.collect { s ->
+                    val before = settingsNow
+                    settingsNow = s
+                    // Rest over switched off (or on) mid-rest: cancel (or set) the alarm already made (N14).
+                    if (before != null && before.restOverAlert != s.restOverAlert) _state.value?.let(::alertRest)
+                }
+            }
+        }
+        d.clockChanges?.let { f -> viewModelScope.launch { f.collect { refreshRestAlert() } } }
         if (d.autoTick) {
             viewModelScope.launch {
                 // Wakes only while a rest or a running timer needs it.
@@ -581,6 +601,7 @@ class PlayerViewModel(
             if (s.source.includesNext && id != null) runCatching { d.updateSettings { it.copy(nextSession = emptyList()) } }
             savedId = id
             close()
+            if (id != null) (d.saveScope ?: viewModelScope).launch { runCatching { d.onSaved(session) } }
             id
         } catch (e: CancellationException) {
             throw e

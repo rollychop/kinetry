@@ -326,6 +326,7 @@
     <string name="first_run_camera_body">Prop your phone at hip height, about 2&#160;m away, side-on. It counts reps and shows one plain cue at a time.</string>
     <string name="first_run_camera_permission">Kinetry asks for the camera only when you first open the coach, not now.</string>
     <string name="setup_distance">≈ 2 m</string>
+    <string name="setup_hip_note">Phone at hip height</string>
     <string name="setup_hip_height">Hip height</string>
 
     <!-- Accessibility -->
@@ -433,9 +434,9 @@
         <item quantity="one">Your longest %2$s session so far: %1$s minute</item>
         <item quantity="other">Your longest %2$s session so far: %1$s minutes</item>
     </plurals>
-    <plurals name="insight_session_minutes">
-        <item quantity="one">%1$s minute of %2$s</item>
-        <item quantity="other">%1$s minutes of %2$s</item>
+    <plurals name="insight_session_count">
+        <item quantity="one">Your first %2$s session</item>
+        <item quantity="other">%3$s %2$s sessions logged so far</item>
     </plurals>
     <string name="insight_no_data">Log a few sets of %s to see your estimate.</string>
     <!-- Common (M2) -->
@@ -674,6 +675,7 @@
     <string name="data_error_not_kinetry">That file isn\'t a Kinetry export. Nothing changed.</string>
     <string name="data_error_newer">This file is from a newer Kinetry. Update the app, then import it.</string>
     <string name="data_error_values">Some values in the file don\'t look right, so nothing was imported.</string>
+    <string name="data_error_too_large">This file is over 20 MB, too large for a Kinetry export. Pick the file Export made.</string>
     <string name="data_import_title">Import this file?</string>
     <plurals name="data_found_sessions">
         <item quantity="one">%d session</item>
@@ -849,4 +851,25 @@
     <string name="perm_denied">Camera access is off. Allow it in your phone\'s settings to use the coach.</string>
     <string name="settings_perf">Show performance</string>
     <string name="settings_perf_sub">Frames per second and detection time over the camera.</string>
+    <string name="health_connect_title">Health Connect</string>
+    <string name="health_connect_sub">Off. Turn on to write each finished workout to Health Connect as an exercise session.</string>
+    <string name="health_connect_on">Each finished workout is written as an exercise session. Kinetry reads nothing from Health Connect.</string>
+    <string name="health_connect_install">Health Connect isn\'t on this phone. Tap to get it from Google Play.</string>
+    <string name="health_connect_update">Health Connect needs an update. Tap to update it on Google Play.</string>
+    <string name="health_connect_permission_missing">Permission to write exercise sessions was turned off in Health Connect. Turn on to ask again.</string>
+    <string name="health_privacy_title">How Kinetry uses Health Connect</string>
+    <string name="health_privacy_write">Only if you turn it on in Settings, Kinetry writes each workout you finish to Health Connect as an exercise session: its type (strength, yoga, stretching or intervals), start and end time, and title. Nothing else, and no camera data.</string>
+    <string name="health_privacy_read">Kinetry asks for no read permission and never reads your health data.</string>
+    <string name="health_privacy_stop">To stop, turn Health Connect off in Kinetry\'s Settings or take the permission back in Health Connect. Sessions already written stay in Health Connect until you delete them there.</string>
+    <string name="insight_form_first">%1$s: %2$s%% of reps counted in your first camera session</string>
+    <string name="insight_form_up">%1$s: %2$s%% of reps counted lately, up from %3$s%%</string>
+    <plurals name="insight_form_steady">
+        <item quantity="one">%1$s: %2$s%% of reps counted in %3$s camera session</item>
+        <item quantity="other">%1$s: %2$s%% of reps counted across %3$s camera sessions</item>
+    </plurals>
+    <string name="progress_form">Camera form</string>
+    <string name="progress_form_sub">Reps counted out of every rep the camera coach saw, per session.</string>
+    <string name="progress_col_good">Counted</string>
+    <string name="progress_col_share">Share</string>
+    <string name="a11y_chart_form">%1$s camera form, %2$d sessions, from %3$s%% to %4$s%% of reps counted.</string>
 </resources>
