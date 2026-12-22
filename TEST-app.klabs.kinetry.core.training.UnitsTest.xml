@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.training.UnitsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-22T06:53:36.632Z" hostname="runnervmee2he" time="0.0">
+  <properties/>
+  <testcase name="plateRounding" classname="app.klabs.kinetry.core.training.UnitsTest" time="0.0"/>
+  <testcase name="plateLoading" classname="app.klabs.kinetry.core.training.UnitsTest" time="0.0"/>
+  <testcase name="conversion" classname="app.klabs.kinetry.core.training.UnitsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
