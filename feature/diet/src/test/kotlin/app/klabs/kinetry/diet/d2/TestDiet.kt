@@ -2,6 +2,7 @@ package app.klabs.kinetry.diet.d2
 
 import android.content.Context
 import app.klabs.kinetry.core.diet.MealSlot
+import app.klabs.kinetry.core.diet.NoTargetsReason
 import app.klabs.kinetry.core.diet.OilLevel
 import app.klabs.kinetry.diet.DietContainer
 import app.klabs.kinetry.diet.Fixtures
@@ -37,7 +38,7 @@ class TestDietContainer(context: Context, packs: PackManager?) :
     fun adult(today: java.time.LocalDate) = runBlocking {
         repo.saveProfile(DietProfile(birthYear = today.year - 30, sexForEstimate = "M", heightCm = 175.0, activity = "MODERATE", goal = "MAINTAIN"))
         repo.addWeighIn(today.toEpochDay(), 70.0)
-        safety.save(app.klabs.kinetry.core.diet.NoTargetsReason.NONE)
+        safety.save(NoTargetsReason.NONE)
     }
 }
 
