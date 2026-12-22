@@ -123,7 +123,8 @@ fun EnergyArc(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(value, style = if (compact) Kt.type.title else Kt.type.numeralM, color = c.ink, maxLines = 1, textAlign = TextAlign.Center)
-            AnnotationText(caption, textAlign = TextAlign.Center, maxLines = 2)
+            // The compact arc (Today card) has its words beside it; the caption would be cut inside a small arc.
+            if (!compact) AnnotationText(caption, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
 }

@@ -501,7 +501,7 @@ fun TargetsCard(ui: DietUi, onOpen: () -> Unit) {
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.diet_targets_how), style = Kt.type.label, color = c.ink, modifier = Modifier.weight(1f))
+            Text(stringResource(if (t == null) R.string.diet_support_title else R.string.diet_targets_how), style = Kt.type.label, color = c.ink, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted)
         }
     }

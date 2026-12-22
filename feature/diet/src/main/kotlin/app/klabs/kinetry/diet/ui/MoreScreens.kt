@@ -104,11 +104,11 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
                     Fact(stringResource(R.string.diet_how_target), stringResource(R.string.food_kcal_approx, DietFormat.int((t.kcal ?: 0).toDouble())), stringResource(R.string.diet_how_rounded))
                     RowDivider()
                 }
-                Fact(stringResource(R.string.food_protein), stringResource(R.string.diet_target_protein, t.proteinG), stringResource(R.string.diet_how_protein))
+                Fact(stringResource(R.string.food_protein), stringResource(R.string.food_grams, t.proteinG.toString()), stringResource(R.string.diet_how_protein))
                 RowDivider()
-                Fact(stringResource(R.string.food_fibre), stringResource(R.string.diet_target_fibre, t.fibreG), stringResource(R.string.diet_how_fibre))
+                Fact(stringResource(R.string.food_fibre), stringResource(R.string.food_grams, t.fibreG.toString()), stringResource(R.string.diet_how_fibre))
                 RowDivider()
-                Fact(stringResource(R.string.food_water), stringResource(R.string.diet_target_water, t.waterGlasses), stringResource(R.string.diet_how_water))
+                Fact(stringResource(R.string.food_water), "${t.waterGlasses} × " + stringResource(R.string.food_ml, "250"), stringResource(R.string.diet_how_water))
             }
             if (t.floorApplied || t.customClamped) {
                 Text(stringResource(R.string.diet_floor_note), style = Kt.type.body, color = c.ink)
