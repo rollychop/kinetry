@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestCameraBig" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-22T02:10:18.722Z" hostname="runnervmee2he" time="22.405">
+  <properties/>
+  <testcase name="setupNotFramed" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraBig" time="18.452"/>
+  <testcase name="summaryReps" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraBig" time="1.684"/>
+  <testcase name="setupCountdown" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraBig" time="0.916"/>
+  <testcase name="liveFault" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraBig" time="0.749"/>
+  <testcase name="landscapeFault" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraBig" time="0.603"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
