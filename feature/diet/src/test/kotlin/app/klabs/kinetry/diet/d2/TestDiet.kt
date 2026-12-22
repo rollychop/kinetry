@@ -58,3 +58,17 @@ object TestPacks {
 fun serving(unit: String, count: Double, oil: OilLevel = OilLevel.MEDIUM) = Serving(unit, count, null, oil)
 
 val LUNCH = MealSlot.LUNCH
+
+/** A ViewModel in its own store, so a test can clear it (cancelling its flows) before closing the databases. */
+class VmHolder(c: DietContainer, clock: app.klabs.kinetry.diet.ui.DietClock) {
+    private val store = androidx.lifecycle.ViewModelStore()
+    val vm: app.klabs.kinetry.diet.ui.DietViewModel = androidx.lifecycle.ViewModelProvider(
+        store,
+        object : androidx.lifecycle.ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T = app.klabs.kinetry.diet.ui.DietViewModel(c, clock) as T
+        },
+    )[app.klabs.kinetry.diet.ui.DietViewModel::class.java]
+
+    fun clear() = store.clear()
+}

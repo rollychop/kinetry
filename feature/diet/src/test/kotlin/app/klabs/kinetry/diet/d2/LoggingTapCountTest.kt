@@ -42,6 +42,7 @@ class LoggingTapCountTest {
     private val today = LocalDate.of(2026, 12, 22)
     private lateinit var c: TestDietContainer
     private lateinit var vm: DietViewModel
+    private lateinit var holder: VmHolder
     private var taps = 0
 
     @Before fun setUp() {
@@ -49,12 +50,14 @@ class LoggingTapCountTest {
         c = TestDietContainer(context, packs)
         c.reset()
         c.adult(today)
-        vm = DietViewModel(c, DietClock(today = { today }, hour = { 13 }, now = { System.currentTimeMillis() }))
+        holder = VmHolder(c, DietClock(today = { today }, hour = { 13 }, now = { System.currentTimeMillis() }))
+        vm = holder.vm
     }
 
     @After fun tearDown() = runBlocking {
+        holder.clear()
         rule.waitForIdle()
-        Thread.sleep(300)
+        Thread.sleep(200)
         c.packs?.close(PackKind.FOOD_BASE)
         c.db.close()
         File(context.noBackupFilesDir, "diet").deleteRecursively()

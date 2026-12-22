@@ -43,6 +43,7 @@ class NoNetworkBeforeTapTest {
     private var requests = 0
     private val oldFactory = DietPacks.fetcherFactory
     private lateinit var c: TestDietContainer
+    private var holder: VmHolder? = null
 
     @Before fun setUp() {
         DietPacks.fetcherFactory = {
@@ -58,11 +59,14 @@ class NoNetworkBeforeTapTest {
 
     @After fun tearDown() {
         DietPacks.fetcherFactory = oldFactory
+        holder?.clear()
+        rule.waitForIdle()
+        Thread.sleep(200)
         c.db.close()
     }
 
     @Test fun everyDietScreenOpensWithoutTouchingTheNetwork() {
-        val vm = DietViewModel(c, DietClock(today = { today }, hour = { 9 }))
+        val vm = VmHolder(c, DietClock(today = { today }, hour = { 9 })).also { holder = it }.vm
         var nav: NavHostController? = null
         rule.setContent { DietHarness(vm) { nav = it } }
         awaitTrue { vm.ui.value.loaded }
