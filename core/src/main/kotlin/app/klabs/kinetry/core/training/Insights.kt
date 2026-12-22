@@ -51,8 +51,12 @@ enum class InsightKind(val key: String) {
     /** args: minutes, discipline. quantity = minutes. "Your longest cardio session so far: 26 minutes". */
     SESSION_LONGEST("insight.session_longest"),
 
-    /** args: minutes, discipline. quantity = minutes. "26 minutes of cardio". */
-    SESSION_MINUTES("insight.session_minutes"),
+    /**
+     * args: minutes, discipline, count. quantity = count. "Your first cardio session" or "5 cardio
+     * sessions logged so far": a session no longer than the last, said without repeating its minutes,
+     * which the card already shows (UI recheck minor 9).
+     */
+    SESSION_COUNT("insight.session_count"),
 }
 
 /**
@@ -99,7 +103,8 @@ object Insights {
             InsightKind.NO_DATA -> "Log a few sets of ${a[0]} to see your estimate."
             InsightKind.SESSION_LONGER -> "${plural(a[0].toInt(), "minute", "minutes")} longer than your last ${a[1]} session"
             InsightKind.SESSION_LONGEST -> "Your longest ${a[1]} session so far: ${plural(a[0].toInt(), "minute", "minutes")}"
-            InsightKind.SESSION_MINUTES -> "${plural(a[0].toInt(), "minute", "minutes")} of ${a[1]}"
+            InsightKind.SESSION_COUNT ->
+                if (a[2] == "1") "Your first ${a[1]} session" else "${a[2]} ${a[1]} sessions logged so far"
         }
     }
 
@@ -153,8 +158,8 @@ object Insights {
     /**
      * About one session (Today's last-session card): its minutes in its main discipline, set against the
      * earlier sessions of that discipline ([earlier], oldest first). Longer than every one of at least two
-     * earlier sessions: the longest so far; longer than the last: by how much; else just its minutes. A
-     * shorter session is never framed as a drop.
+     * earlier sessions: the longest so far; longer than the last: by how much; else how many sessions of
+     * it there have been. A shorter session is never framed as a drop.
      */
     fun session(discipline: String, minutes: Int, earlier: List<Int>): Insight {
         val prev = earlier.filter { it > 0 }
@@ -165,7 +170,7 @@ object Insights {
                 val more = minutes - prev.last()
                 Insight(InsightKind.SESSION_LONGER, listOf(more.toString(), discipline, minutes.toString()), more)
             }
-            else -> Insight(InsightKind.SESSION_MINUTES, listOf(minutes.toString(), discipline), minutes)
+            else -> (prev.size + 1).let { n -> Insight(InsightKind.SESSION_COUNT, listOf(minutes.toString(), discipline, n.toString()), n) }
         }
     }
 

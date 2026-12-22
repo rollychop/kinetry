@@ -320,6 +320,7 @@
     <string name="first_run_camera_body">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर, बगल से रखें। यह रेप्स गिनता है और एक बार में एक सीधी सलाह दिखाता है।</string>
     <string name="first_run_camera_permission">Kinetry कैमरे की अनुमति तभी माँगेगा जब आप पहली बार कोच खोलेंगे, अभी नहीं।</string>
     <string name="setup_distance">≈ 2 मी</string>
+    <string name="setup_hip_note">फ़ोन कूल्हे की ऊँचाई पर</string>
     <string name="setup_hip_height">कूल्हे की ऊँचाई</string>
 
     <string name="a11y_glyph">%1$s दिखाती रेखा-आकृति, %2$s %3$d डिग्री पर</string>
@@ -418,9 +419,9 @@
         <item quantity="one">अब तक का सबसे लंबा %2$s सेशन: %1$s मिनट</item>
         <item quantity="other">अब तक का सबसे लंबा %2$s सेशन: %1$s मिनट</item>
     </plurals>
-    <plurals name="insight_session_minutes">
-        <item quantity="one">%2$s का %1$s मिनट</item>
-        <item quantity="other">%2$s के %1$s मिनट</item>
+    <plurals name="insight_session_count">
+        <item quantity="one">आपका पहला %2$s सेशन</item>
+        <item quantity="other">अब तक %2$s के %3$s सेशन</item>
     </plurals>
     <string name="insight_no_data">अपना अनुमान देखने के लिए %s के कुछ सेट दर्ज करें।</string>
     <!-- सामान्य (M2) -->

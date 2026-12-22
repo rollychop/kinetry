@@ -235,14 +235,30 @@ private fun PrRow(pr: PersonalRecord, env: PlayerEnv, onDrawn: () -> Unit) {
     }
 }
 
-/** 1–5 with words under each number; one may be chosen, or none. Wraps to a list at large text. */
+/**
+ * 1–5 with words under each number; one may be chosen, or none. At large text the five stay in one
+ * row as numerals only, and the words go under the row: the chosen one's, or the two ends' (UI recheck
+ * minor 12: a full-width stack put tile 1 half under the sheet's fade).
+ */
 @Composable
 fun FeelScale(selected: Int?, onPick: (Int) -> Unit) {
     val big = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
-    val item: @Composable (Int, Modifier) -> Unit = { n, m -> FeelItem(n, selected == n, m) { onPick(n) } }
+    val item: @Composable (Int, Modifier) -> Unit = { n, m -> FeelItem(n, selected == n, m, showLabel = !big) { onPick(n) } }
     if (big) {
-        Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (n in 1..5) item(n, Modifier.fillMaxWidth())
+        val c = Kt.colors
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (n in 1..5) item(n, Modifier.weight(1f))
+            }
+            val words = Kt.type.bodyS
+            if (selected != null) {
+                Text("$selected · " + stringResource(FeelLabels[selected - 1]), style = words, color = c.ink, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("1 · " + stringResource(FeelLabels[0]), style = words, color = c.inkMuted, modifier = Modifier.weight(1f))
+                    Text("5 · " + stringResource(FeelLabels[4]), style = words, color = c.inkMuted, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                }
+            }
         }
     } else {
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -252,23 +268,25 @@ fun FeelScale(selected: Int?, onPick: (Int) -> Unit) {
 }
 
 @Composable
-private fun FeelItem(n: Int, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun FeelItem(n: Int, on: Boolean, modifier: Modifier, showLabel: Boolean = true, onClick: () -> Unit) {
     val c = Kt.colors
+    val label = stringResource(FeelLabels[n - 1])
     Column(
         modifier
-            .heightIn(min = 72.dp)
+            .heightIn(min = if (showLabel) 72.dp else 56.dp)
+            .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = "$n, $label" })
             .focusRing(KtShape.control)
             .clip(KtShape.control)
             .then(if (on) Modifier.border(2.dp, c.ink, KtShape.control) else Modifier.border(1.dp, c.outline, KtShape.control))
             .selectable(on, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.Top),
+        verticalArrangement = if (showLabel) Arrangement.spacedBy(2.dp, Alignment.Top) else Arrangement.Center,
     ) {
         Text("$n", style = Kt.type.title, color = c.ink, textAlign = TextAlign.Center)
         // Proportional 13sp words (not mono): they wrap evenly and Devanagari keeps normal word gaps.
-        Text(
-            stringResource(FeelLabels[n - 1]), style = Kt.type.bodyS.copy(fontSize = 13.sp, lineHeight = 16.sp),
+        if (showLabel) Text(
+            label, style = Kt.type.bodyS.copy(fontSize = 13.sp, lineHeight = 16.sp),
             color = if (on) c.ink else c.inkMuted, textAlign = TextAlign.Center, maxLines = 2,
         )
     }

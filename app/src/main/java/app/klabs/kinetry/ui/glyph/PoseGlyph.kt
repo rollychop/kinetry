@@ -53,6 +53,7 @@ import app.klabs.kinetry.core.glyph.PropShape
 import app.klabs.kinetry.core.glyph.PropStyle
 import app.klabs.kinetry.core.glyph.Segment
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import app.klabs.kinetry.ui.theme.KtMotion
 import app.klabs.kinetry.ui.theme.KtShape
 import kotlin.math.atan2
@@ -402,7 +403,7 @@ private fun DrawScope.drawAngle(
     // The label's spot comes from core's AngleLabelPlacer (shared with the tests): clear of every limb,
     // the head, props and the [avoid] boxes (a control over the tile), else at least clear of the controls.
     val text = "$stem ${m.degrees.roundToInt()}°"
-    val layout = measurer.measure(text, style)
+    val layout = measurer.measure(text, style.forScript(text))
     val w = layout.size.width.toFloat()
     val h = layout.size.height.toFloat()
     val m4 = 4.dp.toPx()

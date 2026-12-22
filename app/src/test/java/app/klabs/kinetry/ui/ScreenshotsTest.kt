@@ -156,7 +156,8 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun firstRunBasics() = shot("03-first-run-basics") { FirstRunScreen(AppSettings(), {}, initialStep = 2) }
     @Test fun firstRunCamera() = shot("04-first-run-camera") { FirstRunScreen(AppSettings(), {}, initialStep = 3) }
 
-    @Test fun today() = shot("05-today") { Today(TestData.planned, TestData.wednesday) }
+    // The shared fixture (UI recheck minor 13): the same plan and six weeks of history as 48 and Plans.
+    @Test fun today() = shot("05-today") { TodayWithLog() }
     @Test fun todayRest() = shot("06-today-rest-day") { Today(TestData.planned, TestData.thursday) }
     @Test fun todayNoPlan() = shot("07-today-no-plan") { Today(TestData.fresh, TestData.wednesday) }
     @Test fun todayScrolled() = shot("08-today-lower", before = { rule.onNode(hasScrollAction()).performScrollToIndex(7) }) {
@@ -360,8 +361,8 @@ abstract class ScreenshotsBase(private val look: Look) {
     }
     @Test fun plansCustom() = shot("46-plans-custom") {
         val prog = M2Fixtures.customPlan.toProgram { repo.exercise(it)?.discipline }
-        val active = app.klabs.kinetry.data.ActivePlan(prog.id, TestData.plan.start, 0b0010101)
-        Frame(Routes.PLANS) { PlansScreen(repo, active, TestData.wednesday, custom = listOf(prog), doneInPlan = 6) {} }
+        // The same active plan as Today (the shared fixture); the custom plan is listed beside it.
+        Frame(Routes.PLANS) { PlansScreen(repo, TestData.plan, TestData.wednesday, custom = listOf(prog), doneInPlan = 6) {} }
     }
 
     @Test fun settingsData() = shot("47-settings-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(9) }) {

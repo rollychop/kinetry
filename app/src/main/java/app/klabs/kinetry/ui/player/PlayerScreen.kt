@@ -849,9 +849,11 @@ private fun RestDial(state: PlayerState, rest: Phase.Resting, now: () -> Long) {
         else -> stringResource(R.string.player_rest_started, clock(total))
     }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(if (big) 150.dp else 170.dp), contentAlignment = Alignment.Center) {
+        // At large text the dial grows and its words sit lower, so the label stays inside the arc's
+        // stroke and ticks instead of touching them (UI recheck minor 11).
+        Box(Modifier.fillMaxWidth().height(if (big) 196.dp else 170.dp), contentAlignment = Alignment.Center) {
             RestArc(left.toFloat() / total, Modifier.fillMaxSize())
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 8.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = if (big) 28.dp else 8.dp)) {
                 AnnotationText(
                     when {
                         paused -> stringResource(R.string.player_rest_paused)

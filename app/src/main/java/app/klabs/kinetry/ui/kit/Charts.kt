@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
@@ -66,8 +67,8 @@ fun guides(lo: Float, hi: Float, zeroBased: Boolean): List<Float> {
 /** Indic text in a chart label is set in the text face: mono spaces leave wide gaps in Devanagari. */
 private val indic = Regex("[\\u0900-\\u0DFF]")
 
-private fun TextStyle.forText(t: String, textFace: TextStyle): TextStyle =
-    if (indic.containsMatchIn(t)) copy(fontFamily = textFace.fontFamily, letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified) else this
+private fun TextStyle.forText(t: String, textFace: TextStyle = this): TextStyle =
+    if (indic.containsMatchIn(t)) copy(fontFamily = textFace.fontFamily).forScript(t) else this
 
 /** The plot area left after the y labels, and the y mapping. */
 private class Frame(val left: Float, val top: Float, val right: Float, val bottom: Float, val lo: Float, val hi: Float) {
@@ -81,7 +82,7 @@ private fun DrawScope.frame(
     /** Room above the plot, for a label that must sit above the tallest bar. */
     headroom: Float = 14.dp.toPx(),
 ): Frame {
-    val labels = gs.map { measurer.measure(label(it), style) }
+    val labels = gs.map { label(it).let { t -> measurer.measure(t, style.forText(t)) } }
     val labelW = (labels.maxOfOrNull { it.size.width } ?: 0) + 8.dp.toPx()
     val xh = if (xFirst != null || xRow) measurer.measure("0", style).size.height + 6.dp.toPx() else 0f
     val top = headroom
@@ -96,11 +97,11 @@ private fun DrawScope.frame(
     drawLine(outline, Offset(f.left, f.bottom), Offset(f.right, f.bottom), strokeWidth = 1.dp.toPx())
     drawLine(hairline, Offset(f.left, f.top), Offset(f.left, f.bottom), strokeWidth = 1.dp.toPx())
     if (xFirst != null) {
-        val a = measurer.measure(xFirst, style)
+        val a = measurer.measure(xFirst, style.forText(xFirst))
         drawText(a, topLeft = Offset(f.left, f.bottom + 4.dp.toPx()))
     }
     if (xLast != null) {
-        val b = measurer.measure(xLast, style)
+        val b = measurer.measure(xLast, style.forText(xLast))
         drawText(b, topLeft = Offset(f.right - b.size.width, f.bottom + 4.dp.toPx()))
     }
     return f
@@ -173,7 +174,7 @@ private fun DrawScope.pointLabels(f: Frame, xs: List<Float>, labels: List<String
     var edgeR = Float.NEGATIVE_INFINITY // its right edge (for RTL, where x falls as i rises)
     for (i in labels.indices.reversed()) {
         val t = labels[i] ?: continue
-        val m = measurer.measure(t, style)
+        val m = measurer.measure(t, style.forText(t))
         val x = (xs[i] - m.size.width / 2f).coerceIn(0f, size.width - m.size.width)
         val r = x + m.size.width
         val clear = i == labels.lastIndex || r + gap <= edge || x >= edgeR + gap

@@ -105,6 +105,7 @@ import app.klabs.kinetry.ui.player.elapsedClock
 import app.klabs.kinetry.ui.player.prKind
 import app.klabs.kinetry.ui.player.prValue
 import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.forScript
 import app.klabs.kinetry.ui.theme.KtShape
 import app.klabs.kinetry.ui.timeOfDay
 import app.klabs.kinetry.ui.unitLabel
@@ -685,7 +686,7 @@ private fun YearStrip(data: ProgressData, today: LocalDate, summary: String) {
             if (wi == 0 && data.weeks.take(3).drop(1).any { it.month != w.month }) return@forEachIndexed
             val m = w.plusDays(6).month.takeIf { wi == 0 } ?: w.month
             val name = m.getDisplayName(TextStyle.NARROW, locale).uppercase(locale)
-            val l = measurer.measure(name, style)
+            val l = measurer.measure(name, style.forScript(name))
             val x0 = cell * wi
             val x = if (rtl) size.width - x0 - l.size.width else x0
             if (x > lastRight) {

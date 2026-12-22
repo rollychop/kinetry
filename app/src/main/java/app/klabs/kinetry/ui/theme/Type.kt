@@ -49,6 +49,29 @@ private fun mono(weight: Int) = FontFamily(
     ),
 )
 
+/** Indic scripts: Devanagari's vowel signs and conjuncts don't read at the 12sp annotation size. */
+private val indicScript = Regex("[\\u0900-\\u0DFF]")
+
+/** Smallest size for annotation-style text in an Indic script (UI recheck: Hindi annotations at 13sp). */
+val IndicAnnotationMin = 13.sp
+
+/**
+ * [this] style for [text]: when the text has Devanagari (or another Indic script) and the style is
+ * smaller than [IndicAnnotationMin], it grows to that size with room for the marks above and below.
+ * Applies theme-wide to every annotation, chart label and glyph label, so English stays at 12sp.
+ */
+fun TextStyle.forScript(text: String): TextStyle {
+    if (!indicScript.containsMatchIn(text)) return this
+    val size = fontSize
+    if (size.isSp && size.value >= IndicAnnotationMin.value) return this
+    val lh = lineHeight
+    return copy(
+        fontSize = IndicAnnotationMin,
+        lineHeight = if (lh.isSp) maxOf(lh.value, 19f).sp else 19.sp,
+        letterSpacing = 0.sp,
+    )
+}
+
 /** Trims the extra leading above the first line and below the last, so numerals sit tight. */
 private val tight = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
 

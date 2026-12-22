@@ -326,6 +326,7 @@
     <string name="first_run_camera_body">Prop your phone at hip height, about 2&#160;m away, side-on. It counts reps and shows one plain cue at a time.</string>
     <string name="first_run_camera_permission">Kinetry asks for the camera only when you first open the coach, not now.</string>
     <string name="setup_distance">≈ 2 m</string>
+    <string name="setup_hip_note">Phone at hip height</string>
     <string name="setup_hip_height">Hip height</string>
 
     <!-- Accessibility -->
@@ -433,9 +434,9 @@
         <item quantity="one">Your longest %2$s session so far: %1$s minute</item>
         <item quantity="other">Your longest %2$s session so far: %1$s minutes</item>
     </plurals>
-    <plurals name="insight_session_minutes">
-        <item quantity="one">%1$s minute of %2$s</item>
-        <item quantity="other">%1$s minutes of %2$s</item>
+    <plurals name="insight_session_count">
+        <item quantity="one">Your first %2$s session</item>
+        <item quantity="other">%3$s %2$s sessions logged so far</item>
     </plurals>
     <string name="insight_no_data">Log a few sets of %s to see your estimate.</string>
     <!-- Common (M2) -->
