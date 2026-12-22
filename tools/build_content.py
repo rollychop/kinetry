@@ -71,6 +71,8 @@ ARCHETYPES = {
     "rdl_single", "renegade_row", "reverse_crunch", "reverse_table", "rower", "russian_twist", "shoulder_car",
     "shoulder_tap", "side_leg_raise", "skull_crusher", "squat_sumo", "standing_backbend", "sun_salutation_a",
     "sun_salutation_b", "v_up", "vajrasana", "wheel",
+    # Distinct figures for the rc2 review.
+    "band_row", "breath_belly", "breath_bhramari", "breath_nostril", "kapalabhati", "pass_through",
 }
 OVERRIDE_KEYS = {
     "torso", "neck", "l_shoulder", "l_elbow", "l_hip", "l_knee", "r_shoulder", "r_elbow", "r_hip", "r_knee", "lift",
@@ -326,7 +328,7 @@ GLYPHS = {
     "face_pull": "face_pull",
     "skull_crusher": "skull_crusher",
     "triceps_pushdown": "pushdown",
-    "seated_band_row": "cable_row",
+    "seated_band_row": "band_row",
     "renegade_row": "renegade_row",
     "crunch": "crunch",
     "reverse_crunch": "reverse_crunch",
@@ -354,10 +356,10 @@ GLYPHS = {
     "standing_backbend": "standing_backbend",
     # Legs held about 30 degrees off the floor.
     "raised_leg_pose": o("leg_raise", frames=[1], l_hip=30, r_hip=30),
-    "belly_breathing": "easy_pose",
-    "alternate_nostril_breathing": "easy_pose",
-    "bhramari_breathing": "easy_pose",
-    "kapalabhati": "vajrasana",
+    "belly_breathing": "breath_belly",
+    "alternate_nostril_breathing": "breath_nostril",
+    "bhramari_breathing": "breath_bhramari",
+    "kapalabhati": "kapalabhati",
     "hip_cars": "hip_car",
     # One arm circles; the far arm hangs.
     "shoulder_cars": o("shoulder_car", r_shoulder=-2, r_elbow=0),
@@ -368,7 +370,7 @@ GLYPHS = {
     # Deeper than the side lunge, straight leg further out.
     "cossack_squat": o("lunge_lateral", frames=[1], torso=-14, l_hip=48, l_knee=0, r_hip=98, r_knee=84),
     "inchworm": "inchworm",
-    "band_pass_through": "shoulder_car",
+    "band_pass_through": "pass_through",
 }
 
 # Camera checks. Rep counters are written in Kotlin; yoga holds are driven by research targets.

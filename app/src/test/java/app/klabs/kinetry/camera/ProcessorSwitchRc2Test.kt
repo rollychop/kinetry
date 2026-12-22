@@ -7,7 +7,6 @@ import app.klabs.kinetry.ui.TestData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.util.ArrayDeque
 import java.util.concurrent.Executor
@@ -22,9 +21,9 @@ class ProcessorSwitchRc2Test {
         return Step.Stay
     }
 
-    @Test fun aMedianExactlyAtTheBudgetIsTimedAgainstTheCpu() {
+    @Test fun aMedianAtOrOverTheOldBudgetIsTimedAgainstTheCpu() {
         assertEquals(Step.Use(Processor.CPU), DelegateChooser(ProcessingChoice.AUTO).answers(Processor.GPU, 60))
-        assertEquals(Step.Use(Processor.CPU, remember = true), DelegateChooser(ProcessingChoice.AUTO).answers(Processor.GPU, 61))
+        assertEquals(Step.Use(Processor.CPU), DelegateChooser(ProcessingChoice.AUTO).answers(Processor.GPU, 61))
     }
 
     @Test fun aMedianExactlyAtFastIsKept() {
@@ -43,7 +42,7 @@ class ProcessorSwitchRc2Test {
         val c = DelegateChooser(ProcessingChoice.AUTO)
         // 7 answers spread over 3 s: still waiting for the 8th.
         for (i in 0 until 7) assertEquals(Step.Stay, c.result(Processor.GPU, 90, i * 500L))
-        assertEquals(Step.Use(Processor.CPU, remember = true), c.result(Processor.GPU, 90, 3500))
+        assertEquals(Step.Use(Processor.CPU), c.result(Processor.GPU, 90, 3500))
     }
 
     @Test fun theMedianOfAnEvenCountAveragesTheMiddleTwo() {
@@ -158,7 +157,6 @@ class ProcessorSwitchRc2Test {
         assertEquals(emptyList<Processor>(), remembered)
     }
 
-    @Ignore("BUG: an answer from the GPU detector that arrives after the switch to the CPU is timed as a CPU answer")
     @Test fun aLateGpuAnswerIsNotCountedForTheCpu() {
         // Real threads: the camera hands the next frame to the GPU before the coach thread acts on the
         // answer that decides the switch. Modelled with a queued coach executor.
@@ -183,7 +181,6 @@ class ProcessorSwitchRc2Test {
         assertEquals("the CPU (10 ms) is faster than the GPU (45 ms)", Processor.CPU, s.active)
     }
 
-    @Ignore("BUG?: a GPU over the 60 ms budget is dropped for the CPU without timing the CPU, even when the CPU is slower (low-end phones)")
     @Test fun aSlowGpuIsKeptWhenTheCpuIsSlowerStill() {
         val p = pipeline()
         val f = Factory(p, gpuMs = 70, cpuMs = 160)

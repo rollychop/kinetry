@@ -431,8 +431,9 @@ private fun SetTable(state: PlayerState, e: PlayerEntry, env: PlayerEnv, onEdit:
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
             AnnotationText(stringResource(R.string.player_col_set), Modifier.width(setCol))
             AnnotationText(stringResource(R.string.player_col_prev), Modifier.weight(1.3f))
-            if (e.weighted) AnnotationText(unitLabel(unit), Modifier.weight(1f), textAlign = TextAlign.End)
-            AnnotationText(stringResource(R.string.player_col_reps), Modifier.weight(1f), textAlign = TextAlign.End)
+            // KG and REPS are centred over their values, so the two headers never read as one ("KG REPS").
+            if (e.weighted) AnnotationText(unitLabel(unit), Modifier.weight(1f), textAlign = TextAlign.Center)
+            AnnotationText(stringResource(R.string.player_col_reps), Modifier.weight(1f), textAlign = TextAlign.Center)
             Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) { AnnotationText("✓") }
         }
         Column(Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface)) {
@@ -523,8 +524,8 @@ private fun SetRow(
         Text(prev, style = Kt.type.bodyS, color = if (done) dc.onContainer else c.inkMuted, modifier = Modifier.weight(1.3f), maxLines = 1)
         // The set to log next shows the values it will log, muted until it is done.
         val valueInk = if (pending) c.inkMuted else ink
-        if (weighted) Text(kg, style = Kt.type.titleS, color = valueInk, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
-        Text(reps, style = Kt.type.titleS, color = valueInk, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+        if (weighted) Text(kg, style = Kt.type.titleS, color = valueInk, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+        Text(reps, style = Kt.type.titleS, color = valueInk, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
         Box(Modifier.width(56.dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier

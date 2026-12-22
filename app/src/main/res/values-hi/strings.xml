@@ -854,7 +854,7 @@
     </plurals>
     <string name="progress_form">कैमरा फ़ॉर्म</string>
     <string name="progress_form_sub">कैमरा कोच ने जितने रेप देखे, उनमें से कितने गिने गए, हर सेशन में।</string>
-    <string name="progress_col_good">गिने गए</string>
+    <string name="progress_col_good">रेप</string>
     <string name="progress_col_share">हिस्सा</string>
     <string name="a11y_chart_form">%1$s कैमरा फ़ॉर्म, %2$d सेशन, %3$s%% से %4$s%% रेप गिने गए।</string>
 </resources>

@@ -48,6 +48,8 @@ class MediaPipeLandmarker private constructor(private val landmarker: PoseLandma
          * inference time is the time since then.
          */
         fun create(context: Context, pipeline: CoachPipeline<Bitmap>, processor: Processor = Processor.CPU): MediaPipeLandmarker {
+            // The answers name this detector, so the pipeline can tell them from a replaced one's.
+            var self: MediaPipeLandmarker? = null
             fun build(delegate: Delegate): PoseLandmarker {
                 val base = BaseOptions.builder().setModelAssetPath(MODEL).setDelegate(delegate).build()
                 val options = PoseLandmarker.PoseLandmarkerOptions.builder()
@@ -64,13 +66,13 @@ class MediaPipeLandmarker private constructor(private val landmarker: PoseLandma
                         val lms = pose?.map { l ->
                             Landmark(l.x(), l.y(), l.z(), l.visibility().orElse(0f), l.presence().orElse(0f))
                         }.orEmpty()
-                        pipeline.onResult(PoseResult(ts, lms, image.width, image.height, SystemClock.uptimeMillis() - ts))
+                        pipeline.onResult(PoseResult(ts, lms, image.width, image.height, SystemClock.uptimeMillis() - ts), self)
                     }
-                    .setErrorListener { e -> pipeline.onError(e) }
+                    .setErrorListener { e -> pipeline.onError(e, self) }
                     .build()
                 return PoseLandmarker.createFromOptions(context, options)
             }
-            return MediaPipeLandmarker(build(if (processor == Processor.GPU) Delegate.GPU else Delegate.CPU))
+            return MediaPipeLandmarker(build(if (processor == Processor.GPU) Delegate.GPU else Delegate.CPU)).also { self = it }
         }
     }
 }

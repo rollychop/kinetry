@@ -208,6 +208,14 @@ fun ProgressScreen(
         val d = ProgressModel.build(history, range, filter, today, zone, disciplineOf)
         d to Periods.of(d, range, today, zone, locale, disciplineOf)
     }
+    // Camera form: per camera rep coach, the share of reps counted in each session (held poses have no reps).
+    // Grouped and sorted off the main thread, and only again when its inputs change.
+    val form = app.klabs.kinetry.ui.rememberOffMain(
+        cameraForm, today, range, filter, zone, content, inline = cameraForm.size <= app.klabs.kinetry.ui.INLINE_HISTORY,
+    ) {
+        CameraForm.series(cameraForm, today, range.weeks, zone)
+            .filter { s -> filter == null || content.exercise(s.exerciseId)?.discipline == filter }
+    }
     val unit = settings.unit
     fun toggle(ch: Chart) { tables = if (ch.name in tables) tables - ch.name else tables + ch.name }
 
@@ -282,9 +290,6 @@ fun ProgressScreen(
                 item { SectionHeader(stringResource(R.string.progress_minutes), Modifier.padding(top = 8.dp)) }
                 item { MinutesCard(data, periods, range, filter, today, Chart.MINUTES.name in tables) { toggle(Chart.MINUTES) } }
             }
-            // Camera form: per camera rep coach, the share of reps counted in each session (held poses have no reps).
-            val form = CameraForm.series(cameraForm, today, range.weeks, zone)
-                .filter { s -> filter == null || content.exercise(s.exerciseId)?.discipline == filter }
             if (form.isNotEmpty()) {
                 val chosen = form.firstOrNull { it.exerciseId == formMove } ?: form.first()
                 item { SectionHeader(stringResource(R.string.progress_form), Modifier.padding(top = 8.dp)) }

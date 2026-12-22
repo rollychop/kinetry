@@ -64,6 +64,9 @@ import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.CoachPipeline
 import app.klabs.kinetry.camera.CueSpeaker
 import app.klabs.kinetry.camera.DelegateChooser
+import app.klabs.kinetry.camera.FileGpuMarks
+import app.klabs.kinetry.camera.GpuCrashGuard
+import app.klabs.kinetry.camera.GpuMarks
 import app.klabs.kinetry.camera.Landmarker
 import app.klabs.kinetry.camera.MediaPipeLandmarker
 import app.klabs.kinetry.camera.ProcessingChoice
@@ -140,13 +143,17 @@ class CoachViewModel(
     private val wallClock: () -> Long = System::currentTimeMillis,
     private val saved: SavedStateHandle? = null,
     /** Settings → Camera coach → Processing. */
-    processing: ProcessingChoice = ProcessingChoice.AUTO,
+    private val processing: ProcessingChoice = ProcessingChoice.AUTO,
     /** Automatic's choice remembered for this phone, if any. */
-    rememberedProcessor: Processor? = null,
+    private val rememberedProcessor: Processor? = null,
     /** Saves Automatic's choice for this phone (called on the coach thread). */
-    onRemember: (Processor) -> Unit = {},
+    private val onRemember: (Processor) -> Unit = {},
     /** Makes the detector on a processor; MediaPipe unless a test passes a fake. */
-    detectorFactory: ((CoachPipeline<Bitmap>, Processor) -> Landmarker<Bitmap>)? = null,
+    private val detectorFactory: ((CoachPipeline<Bitmap>, Processor) -> Landmarker<Bitmap>)? = null,
+    /** This phone's GPU crash marks (`no_backup/`); null in tests leaves the guard out. */
+    private val gpuMarks: GpuMarks? = null,
+    /** The GPU picked by hand crashed the app last time: Settings → Processing goes back to CPU. */
+    private val onManualGpuCrashed: () -> Unit = {},
 ) : ViewModel() {
     private val app = context.applicationContext
     val executor: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "kinetry-coach").apply { priority = Thread.NORM_PRIORITY + 1 } }
@@ -193,14 +200,27 @@ class CoachViewModel(
     /** The screen has been left once (a second tap on Close, Save or Discard must not pop again). */
     private var left = false
 
-    /** Which processor runs the detector, with the GPU's fallback to the CPU (Settings → Processing). */
-    private val processors = ProcessorSwitch(
-        pipeline, executor, DelegateChooser(processing, rememberedProcessor),
-        create = { p -> detectorFactory?.invoke(pipeline, p) ?: MediaPipeLandmarker.create(app, pipeline, p) },
-        clock = SystemClock::uptimeMillis,
-        remember = onRemember,
-        failed = { _startFailed.value = true },
-    )
+    /**
+     * Which processor runs the detector, with the GPU's fallback to the CPU (Settings → Processing). Made on
+     * the coach thread at the first start, after the GPU crash guard has read its marks there.
+     */
+    @Volatile private var processors: ProcessorSwitch<Bitmap>? = null
+
+    /** On the coach thread: the switch, made the first time (the crash guard may change the choice). */
+    private fun switch(): ProcessorSwitch<Bitmap> = processors ?: run {
+        val g = gpuMarks?.let { runCatching { GpuCrashGuard.start(processing, rememberedProcessor, it) }.getOrNull() }
+            ?: GpuCrashGuard.Start(processing, rememberedProcessor)
+        if (g.saveCpu) onRemember(Processor.CPU)
+        if (g.manualToCpu) onManualGpuCrashed()
+        ProcessorSwitch(
+            pipeline, executor, DelegateChooser(g.choice, g.remembered),
+            create = { p -> detectorFactory?.invoke(pipeline, p) ?: MediaPipeLandmarker.create(app, pipeline, p) },
+            clock = SystemClock::uptimeMillis,
+            remember = onRemember,
+            failed = { _startFailed.value = true },
+            gpuTrying = { on -> gpuMarks?.trying = on },
+        ).also { processors = it }
+    }
 
     init {
         val restored = saved?.get<String>(KEY_SUMMARY)?.let(SummaryCodec::decode)
@@ -218,7 +238,13 @@ class CoachViewModel(
      * Loads the model on the coach thread. A detector made before (Retry) is closed there first, so a
      * second load never leaks a graph.
      */
-    private fun createLandmarker() = processors.start()
+    private fun createLandmarker() {
+        try {
+            executor.execute { switch().start() }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            // Closed.
+        }
+    }
 
     /** Gives up on the detector only when an error is followed by no result at all for a while. */
     private fun watchErrors() {
@@ -241,10 +267,14 @@ class CoachViewModel(
 
     /** Try again from the error screen: the camera is bound again, and the model loaded again if it isn't running. */
     fun retry() {
+        val stalled = _detectorFailed.value
         _detectorFailed.value = false
         if (_startFailed.value) {
             _startFailed.value = false
-            if (!processors.running) createLandmarker()
+            if (processors?.running != true) createLandmarker()
+        } else if (stalled) {
+            // The detector stopped answering: build it again (a GPU gives way to the CPU).
+            processors?.recover() ?: createLandmarker()
         }
     }
 
@@ -326,7 +356,8 @@ class CoachViewModel(
     override fun onCleared() {
         // On the coach thread, after any frame being handed to MediaPipe (and after a model still loading:
         // attach() then closes it). MediaPipe's close isn't synchronised with detectAsync.
-        runCatching { executor.execute { pipeline.close() } }.onFailure { pipeline.close() }
+        // The switch (if made by then) closes it, clearing the GPU mark of a detector closed cleanly.
+        runCatching { executor.execute { processors?.closeNow() ?: pipeline.close() } }.onFailure { pipeline.close() }
         executor.shutdown()
     }
 
@@ -579,6 +610,12 @@ private fun CoachContent(
                                 // Only if Automatic is still the choice (the user may have picked one meanwhile).
                                 if (s.cameraProcessing == ProcessingChoice.AUTO) s.copy(cameraAutoProcessor = ProcessorMemory.encode(p, device)) else s
                             }
+                        }
+                    },
+                    gpuMarks = FileGpuMarks(context.applicationContext.noBackupFilesDir),
+                    onManualGpuCrashed = {
+                        AppScope.launch {
+                            store.update { s -> if (s.cameraProcessing == ProcessingChoice.GPU) s.copy(cameraProcessing = ProcessingChoice.CPU) else s }
                         }
                     },
                 )

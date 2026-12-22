@@ -81,12 +81,19 @@ interface DeviceMarks {
     var notificationsAsked: Boolean
 }
 
-/** [DeviceMarks] as empty marker files in [dir] (the app's `noBackupFilesDir`). */
+/**
+ * [DeviceMarks] as empty marker files in [dir] (the app's `noBackupFilesDir`). The file is looked at once
+ * and then kept in memory (updated when written), so settings emissions never touch the disk.
+ */
 class FileDeviceMarks(private val dir: java.io.File) : DeviceMarks {
     private val notif get() = java.io.File(dir, "notifications_asked")
+
+    @Volatile private var asked: Boolean? = null
+
     override var notificationsAsked: Boolean
-        get() = notif.exists()
+        get() = asked ?: notif.exists().also { asked = it }
         set(v) {
+            asked = v
             runCatching { if (v) { dir.mkdirs(); notif.createNewFile() } else notif.delete() }
         }
 }

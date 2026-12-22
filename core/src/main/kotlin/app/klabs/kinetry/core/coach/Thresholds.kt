@@ -71,7 +71,7 @@ data class CoachThresholds(
     )
 
     data class PushUp(
-        val rest: Double = 160.0,
+        val rest: Double = 155.0,
         val start: Double = 135.0,
         val peak: Double = 95.0,
         /** Signed body line below this = hips sagging. */

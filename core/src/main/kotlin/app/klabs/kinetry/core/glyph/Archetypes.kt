@@ -667,6 +667,11 @@ object Archetypes {
             k(side(10, lb(86, 88), lb(84, 40))),
             k(side(-6, lb(-70, 90), lb(84, 40))),
         ),
+        // Seated on the floor, legs long, the band round the feet: arms reach to it, then row back.
+        floor("band_row", elbow, S.ARMS, listOf(Prop.STRAP), anchor = P.L_HIP).of(
+            k(side(14, lb(82, 82), lb(90, 90))),
+            k(side(-4, lb(-60, 88), lb(90, 90))),
+        ),
         floor("bench_dip", elbow, S.ARMS, listOf(Prop.BENCH_HANDS), anchor = P.L_ANKLE).of(
             k(side(-6, lb(-14, -14), lb(84, 0)), pins = hands(P.L_ANKLE, -0.3, -0.26)),
             k(side(-6, lb(-120, -10), lb(72, -10)), pins = hands(P.L_ANKLE, -0.3, -0.26)),
@@ -735,6 +740,23 @@ object Archetypes {
             k(frontSym(lb(14, 50), lb(66, -104)), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, -0.01, -0.035), pin(P.R_WRIST, P.R_KNEE, 0.01, -0.035))),
             k(frontSym(lb(14, 50), lb(66, -104), neck = 4), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, -0.01, -0.035), pin(P.R_WRIST, P.R_KNEE, 0.01, -0.035))),
         ),
+        // Breathing drills, cross-legged: told apart by the hands.
+        // Belly breathing: one hand on the belly, the other on its knee.
+        frontFloor("breath_belly", hip, core).of(
+            k(frontSym(lb(14, 50), lb(66, -104)), pins = arrayOf(pin(P.L_WRIST, P.L_HIP, -0.035, -0.07), pin(P.R_WRIST, P.R_KNEE, 0.01, -0.035))),
+            k(frontSym(lb(14, 50), lb(66, -104), neck = 4), pins = arrayOf(pin(P.L_WRIST, P.L_HIP, -0.02, -0.07), pin(P.R_WRIST, P.R_KNEE, 0.01, -0.035))),
+        ),
+        // Alternate-nostril breathing: the right hand's fingers at the nose, the left hand on its knee.
+        // (The elbow lifts out to the side: in a flat front view a hand at the nose can't hang below it.)
+        frontFloor("breath_nostril", hip, core).of(
+            k(front(lb(14, 50), lb(-150, -240), lb(66, -104), lb(-66, 104)), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, -0.01, -0.035), pin(P.R_WRIST, P.HEAD, -0.02, 0.03))),
+            k(front(lb(14, 50), lb(-150, -240), lb(66, -104), lb(-66, 104), neck = 4), pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, -0.01, -0.035), pin(P.R_WRIST, P.HEAD, 0.0, 0.03))),
+        ),
+        // Bhramari (humming bee): both hands at the ears, elbows out.
+        frontFloor("breath_bhramari", hip, core).of(
+            k(frontSym(lb(14, 50), lb(66, -104)), pins = arrayOf(pin(P.L_WRIST, P.HEAD, 0.07, 0.0), pin(P.R_WRIST, P.HEAD, -0.07, 0.0))),
+            k(frontSym(lb(14, 50), lb(66, -104), neck = 4), pins = arrayOf(pin(P.L_WRIST, P.HEAD, 0.07, 0.0), pin(P.R_WRIST, P.HEAD, -0.07, 0.0))),
+        ),
         frontFloor("bound_angle", knee, S.THIGHS).of(
             k(frontSym(lb(24, -20), lb(70, -80)),
                 pins = arrayOf(pin(P.L_ANKLE, P.L_HIP, -0.05, 0.075), pin(P.R_ANKLE, P.R_HIP, 0.05, 0.075), pin(P.L_WRIST, P.L_HIP, 0.1, 0.035), pin(P.R_WRIST, P.R_HIP, -0.1, 0.035))),
@@ -752,21 +774,26 @@ object Archetypes {
             k(side(2, lb(8, 10), lb(10, 2), lb(4, 6), lb(-8, -12))),
             k(side(2, lb(90, 92), lb(10, 2), lb(86, 88), lb(-8, -12))),
         ),
-        stand("face_pull", elbow, S.ARMS).of(
-            k(side(-4, lb(84, 88), lb(10, 2), lb(80, 86), lb(-10, -14))),
-            k(side(-4, lb(-28, 166), lb(10, 2), lb(-32, 162), lb(-10, -14))),
+        // A rope to a post at head height: arms long toward it, then pulled to the face, elbows high and
+        // back (the upper arm level with the shoulder, the hands by the ears).
+        stand("face_pull", elbow, S.ARMS, listOf(Prop.ROPE_FRONT)).of(
+            k(side(-4, lb(100, 100), lb(10, 2), lb(98, 98), lb(-10, -14))),
+            k(side(-6, lb(-84, 130), lb(10, 2), lb(-80, 128), lb(-10, -14))),
         ),
         stand("pushdown", elbow, S.ARMS, listOf(Prop.CABLE_BAR)).of(
             k(side(10, lb(8, 120), lb(8, 2), lb(6, 118), lb(-8, -12))),
             k(side(10, lb(10, 12), lb(8, 2), lb(8, 10), lb(-8, -12))),
         ),
-        stand("pallof", elbow, core + S.ARMS).of(
-            k(side(4, lb(30, 150), lb(12, -2), lb(26, 146), lb(-12, -16)), pins = hands(P.NECK, 0.08, 0.13)),
-            k(side(4, lb(88, 90), lb(12, -2), lb(86, 88), lb(-12, -16))),
+        // Side-on to a band post, knees soft in a staggered stance: hands at the chest, then pressed
+        // straight out at chest height against the band's pull.
+        stand("pallof", elbow, core + S.ARMS, listOf(Prop.BAND_ANCHOR)).of(
+            k(side(4, lb(16, 120), lb(22, -4), lb(12, 116), lb(-10, -30)), pins = hands(P.NECK, 0.07, 0.11)),
+            k(side(4, lb(78, 78), lb(22, -4), lb(76, 76), lb(-10, -30))),
         ),
+        // Arms overhead, then the whole front arches back from the hips (about 145° at the hip).
         stand("standing_backbend", hip, core).of(
-            k(side(0, lb(-30, 30), lb(2, 2), lb(-30, 30), lb(-2, -2)), pins = hands(P.L_HIP, -0.07, -0.03)),
-            k(side(-24, lb(-30, 30), lb(6, 6), lb(-30, 30), lb(2, 2), neck = -16), pins = hands(P.L_HIP, -0.07, -0.03)),
+            k(side(0, lb(172, 174), lb(2, 2), lb(170, 172), lb(-2, -2))),
+            k(side(-48, lb(228, 234), lb(10, 10), lb(226, 232), lb(6, 6), neck = -18)),
         ),
         stand("hip_car", hip, nearLeg, anchor = P.R_ANKLE).of(
             k(side(0, lb(-35, 62), lb(94, -4), lb(-35, 62), straight)),
@@ -787,9 +814,15 @@ object Archetypes {
             k(frontSym(lb(8, 10), lb(4, 4))),
             k(front(lb(40, 150), lb(-40, -150), lb(48, 48), lb(-62, -6), torso = -8), pins = hands(P.NECK, 0.0, 0.17)),
         ),
+        // The hug first, so the page and the tiles open on the arms wide (the hug alone reads as hands on hips).
         frontStand("chest_fly", shoulder, S.ARMS).of(
-            k(frontSym(lb(82, 70), lb(4, 4))),
             k(frontSym(lb(40, -30), lb(4, 4)), pins = hands(P.NECK, 0.0, 0.2)),
+            k(frontSym(lb(82, 70), lb(4, 4))),
+        ),
+        // Band pass-through: both arms long, wide grip on the band, from the hips to overhead.
+        frontStand("pass_through", shoulder, S.ARMS, listOf(Prop.BAND)).of(
+            k(frontSym(lb(24, 24), lb(4, 4))),
+            k(frontSym(lb(152, 152), lb(4, 4))),
         ),
         // Floor, side view
         floor("crunch", hip, core, anchor = P.L_ANKLE).of(
@@ -834,9 +867,11 @@ object Archetypes {
             k(side(140, lb(40, 40), lb(-36, -36)), P.L_WRIST to P.L_ANKLE),
             k(plankHigh, P.L_WRIST to P.L_ANKLE),
         ),
-        floor("quad_rock", elbow, S.ARMS, anchor = P.L_KNEE).of(
-            k(quadruped, P.L_WRIST to P.L_KNEE),
-            k(side(84, lb(-22, -22), lb(10, -90)), P.L_WRIST to P.L_KNEE),
+        floor("quad_rock", elbow, S.ARMS).of(
+            // Hands and knees with the hands on the floor (the arm is longer than the thigh, so the
+            // shoulders sit a little above the hips), then rocking forward over the wrists.
+            k(side(76, lb(0, 0), lb(0, -90))),
+            k(side(76, lb(-22, -22), lb(-22, -90))),
         ),
         floor("donkey_kick", hip, nearLeg + core, anchor = P.R_KNEE).of(
             k(quadruped, P.L_WRIST to P.L_KNEE),
@@ -850,9 +885,16 @@ object Archetypes {
             k(side(30, lb(40, 40), lb(90, -10), lb(40, 40), lb(-20, 176)), P.R_KNEE to P.L_ANKLE, pins = hands(P.L_KNEE, 0.0, -0.02)),
             k(side(2, lb(30, 60), lb(90, -10), lb(30, 60), lb(-24, 176)), P.R_KNEE to P.L_ANKLE, pins = hands(P.L_KNEE, -0.02, -0.03)),
         ),
+        // Kneeling, sitting back on the heels: hips raised to heel height, the shin flat behind the knee
+        // and the foot behind the hips.
         floor("vajrasana", hip, core, anchor = P.L_KNEE).of(
-            k(side(0, lb(14, 70), lb(80, -90)), P.L_KNEE to P.L_ANKLE, pins = hands(P.L_KNEE, -0.07, -0.025)),
-            k(side(0, lb(14, 70), lb(80, -90), neck = 5), P.L_KNEE to P.L_ANKLE, pins = hands(P.L_KNEE, -0.07, -0.025)),
+            k(side(0, lb(14, 70), lb(62, -96)), P.L_KNEE to P.L_ANKLE, pins = hands(P.L_KNEE, -0.07, -0.025)),
+            k(side(0, lb(14, 70), lb(62, -96), neck = 5), P.L_KNEE to P.L_ANKLE, pins = hands(P.L_KNEE, -0.07, -0.025)),
+        ),
+        // Skull-shining breath on the heels: hands on the knees, the belly snapping in (a small curl).
+        floor("kapalabhati", hip, core, anchor = P.L_KNEE).of(
+            k(side(0, lb(14, 70), lb(62, -96)), P.L_KNEE to P.L_ANKLE, pins = hands(P.L_KNEE, -0.02, -0.02)),
+            k(side(7, lb(14, 70), lb(62, -96), neck = 6), P.L_KNEE to P.L_ANKLE, pins = hands(P.L_KNEE, -0.02, -0.02)),
         ),
         floor("reverse_table", hip, core + S.THIGHS, anchor = P.L_ANKLE).of(
             k(side(-24, lb(-16, -16), lb(116, 16))),
@@ -872,11 +914,13 @@ object Archetypes {
             k(side(56, lb(-60, 10), lb(-88, -88), neck = -12), pins = hands(P.L_ANKLE, 0.62, 0.0)),
             k(side(140, lb(40, 40), lb(-36, -36)), P.L_WRIST to P.L_ANKLE),
         ),
+        // Warrior I, chair, chaturanga, down dog (the flow's own loop, started one step on so the page and
+        // the tiles open on chair pose; the flat chaturanga reads as lying down at tile size).
         floor("sun_salutation_b", knee, S.THIGHS + S.ARMS, anchor = P.L_ANKLE).of(
+            k(side(-4, lb(150, 158), lb(76, -8), lb(146, 154), lb(-40, -40)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.55, 0.0))),
             k(side(35, lb(132, 136), lb(50, -15), lb(132, 136), lb(50, -15))),
             k(side(84, lb(210, 370), lb(-84, -84)), pins = hands(P.L_ANKLE, 0.6, 0.0)),
             k(side(140, lb(40, 40), lb(-36, -36)), P.L_WRIST to P.L_ANKLE),
-            k(side(-4, lb(150, 158), lb(76, -8), lb(146, 154), lb(-40, -40)), pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.55, 0.0))),
         ),
         // Machines and benches
         floor("leg_press", knee, S.THIGHS, listOf(Prop.BENCH_INCLINE, Prop.FOOTPLATE), anchor = P.L_HIP).of(
@@ -899,7 +943,7 @@ object Archetypes {
             k(side(100, lb(0, 0), lb(-100, -100))),
             k(side(112, lb(-128, 30), lb(-112, -112))),
         ),
-        floor("bike", knee, S.LEGS, listOf(Prop.SEAT), anchor = P.L_HIP).of(
+        floor("bike", knee, S.LEGS, listOf(Prop.BIKE), anchor = P.L_HIP).of(
             k(side(30, lb(62, 66), lb(30, -6), lb(62, 66), lb(110, 2))),
             k(side(30, lb(62, 66), lb(110, 2), lb(62, 66), lb(30, -6))),
         ),

@@ -43,16 +43,18 @@ class ProcessorSwitchTest {
         assertTrue(c.settled)
     }
 
-    @Test fun automaticDropsASlowGraphicsChipForTheCpu() {
+    @Test fun automaticDropsASlowGraphicsChipForAFasterCpu() {
+        // A slow GPU (85 ms) is timed against the CPU before it is dropped.
         val c = DelegateChooser(ProcessingChoice.AUTO)
-        assertEquals(Step.Use(Processor.CPU, remember = true), c.answers(Processor.GPU, 85))
+        assertEquals(Step.Use(Processor.CPU), c.answers(Processor.GPU, 85))
+        assertEquals(Step.Use(Processor.CPU, remember = true), c.answers(Processor.CPU, 40, t0 = 5000))
     }
 
     @Test fun automaticWaitsForTwoSecondsAndEnoughAnswers() {
         val c = DelegateChooser(ProcessingChoice.AUTO)
         // 1.9 s of answers is not enough to judge.
         for (i in 0 until 20) assertEquals(Step.Stay, c.result(Processor.GPU, 90, i * 100L))
-        assertEquals(Step.Use(Processor.CPU, remember = true), c.result(Processor.GPU, 90, 2000))
+        assertEquals(Step.Use(Processor.CPU), c.result(Processor.GPU, 90, 2000))
     }
 
     @Test fun automaticComparesAMiddlingGraphicsChipWithTheCpu() {
@@ -194,7 +196,7 @@ class ProcessorSwitchTest {
         val remembered = ArrayList<Processor>()
         val s = ProcessorSwitch(p, direct, DelegateChooser(ProcessingChoice.AUTO), f, { now }, remember = { remembered += it })
         s.start()
-        run(p, 3000)
+        run(p, 5000) // the GPU timed, then the CPU
         assertEquals(Processor.CPU, s.active)
         assertEquals("CPU", p.processor)
         assertEquals(listOf(Processor.GPU, Processor.CPU), f.made.map { it.processor })

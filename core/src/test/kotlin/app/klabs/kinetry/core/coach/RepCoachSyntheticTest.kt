@@ -155,6 +155,12 @@ class RepCoachSyntheticTest {
     }
 
     @Test
+    fun pushUpLockoutStaysAt155() {
+        // research-pose.md and PushUpCoach: a rep ends once the elbow is back to 155° (soft elbows still count).
+        assertEquals(155.0, CoachThresholds().pushUp.rest)
+    }
+
+    @Test
     fun pushUpShallowRepsCueChestLower() {
         val gen = SyntheticPose(GlyphView.SIDE, jitterPx = 1.0)
         val (s, states) = session(PushUpCoach(), reps(gen, push, 3, 0.5))

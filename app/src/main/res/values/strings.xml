@@ -869,7 +869,7 @@
     </plurals>
     <string name="progress_form">Camera form</string>
     <string name="progress_form_sub">Reps counted out of every rep the camera coach saw, per session.</string>
-    <string name="progress_col_good">Counted</string>
+    <string name="progress_col_good">Reps</string>
     <string name="progress_col_share">Share</string>
     <string name="a11y_chart_form">%1$s camera form, %2$d sessions, from %3$s%% to %4$s%% of reps counted.</string>
 </resources>

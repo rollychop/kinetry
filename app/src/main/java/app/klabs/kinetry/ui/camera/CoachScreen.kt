@@ -237,7 +237,8 @@ fun CoachScreen(
         // The ghost shows where to stand until the user is framed; it is centred where the camera sees them.
         if (!live && feed.framing != FramingStatus.OK) {
             val ghost = if (landscape) {
-                Modifier.align(Alignment.TopCenter).fillMaxWidth(0.4f).fillMaxHeight().padding(top = h * 0.08f, bottom = 24.dp)
+                // Below the privacy chip and the framing meter, so the head never sits under them.
+                Modifier.align(Alignment.TopCenter).fillMaxWidth(0.4f).fillMaxHeight().padding(top = maxOf(h * 0.08f, safeTop + SETUP_TOP_CHROME), bottom = 24.dp)
             } else {
                 Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight().padding(top = h * 0.10f, bottom = bottomChrome + 8.dp)
             }
@@ -321,20 +322,22 @@ private fun LandscapeChrome(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (railAtStart) LandscapeRail(ui, cueText, actions, live, paused)
+        if (railAtStart) LandscapeRail(ui, cueText, actions, live, paused, frames)
         Box(Modifier.weight(1f).fillMaxHeight()) {
             if (!live) PrivacyChip(Modifier.align(Alignment.TopStart).padding(top = 6.dp, end = 104.dp))
             FramingMeterView(feed, Modifier.align(Alignment.TopEnd))
-            if (ui.showPerf) PerfTag(frames, Modifier.align(if (railAtStart) Alignment.BottomEnd else Alignment.BottomStart))
             feed.countdown?.let { Countdown(it, Modifier.align(Alignment.Center)) }
         }
-        if (!railAtStart) LandscapeRail(ui, cueText, actions, live, paused)
+        if (!railAtStart) LandscapeRail(ui, cueText, actions, live, paused, frames)
     }
 }
 
-/** The landscape rail: the count on top, then the cue (or setup) card and the controls at the bottom. */
+/**
+ * The landscape rail: the count on top, then the performance tag (when on), the cue (or setup) card and
+ * the controls at the bottom; nothing of it is over the person.
+ */
 @Composable
-private fun LandscapeRail(ui: CoachUi, cueText: CueText, actions: CoachActions, live: Boolean, paused: Boolean) {
+private fun LandscapeRail(ui: CoachUi, cueText: CueText, actions: CoachActions, live: Boolean, paused: Boolean, frames: () -> CoachFeed?) {
     val state = ui.feed.state
     run {
         Column(Modifier.width(RAIL).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -344,6 +347,7 @@ private fun LandscapeRail(ui: CoachUi, cueText: CueText, actions: CoachActions, 
                 }
             }
             Spacer(Modifier.weight(1f))
+            if (ui.showPerf) PerfTag(frames)
             if (live) CueCard(ui, cueText, paused) else SetupCard(ui, cueText, compact = true)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 EndButton(live, actions)

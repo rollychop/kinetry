@@ -1,6 +1,7 @@
 package app.klabs.kinetry.data
 
 import android.content.Context
+import android.os.Build
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -73,20 +74,38 @@ object HealthConnectMapping {
 /** Whether Health Connect can be used on this phone. */
 enum class HealthConnectStatus { AVAILABLE, NOT_INSTALLED, UPDATE_REQUIRED }
 
-/** Talks to Health Connect for [HealthConnectMapping]; every call is safe when it is missing. */
-class HealthConnectSync(context: Context) {
+/**
+ * Talks to Health Connect for [HealthConnectMapping]; every call is safe when it is missing.
+ *
+ * @param sdkStatus Health Connect's availability ([HealthConnectClient.getSdkStatus] unless a test fakes it).
+ * @param clientProvider makes the client ([HealthConnectClient.getOrCreate] unless a test passes a fake).
+ */
+class HealthConnectSync(
+    context: Context,
+    private val sdkStatus: (Context) -> Int = { HealthConnectClient.getSdkStatus(it, HealthConnectMapping.PROVIDER) },
+    private val clientProvider: (Context) -> HealthConnectClient = { HealthConnectClient.getOrCreate(it) },
+) {
     private val app = context.applicationContext
 
-    fun status(): HealthConnectStatus = when (
-        runCatching { HealthConnectClient.getSdkStatus(app, HealthConnectMapping.PROVIDER) }.getOrDefault(HealthConnectClient.SDK_UNAVAILABLE)
-    ) {
-        HealthConnectClient.SDK_AVAILABLE -> HealthConnectStatus.AVAILABLE
-        HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> HealthConnectStatus.UPDATE_REQUIRED
-        else -> HealthConnectStatus.NOT_INSTALLED
+    fun status(): HealthConnectStatus {
+        val sdk = runCatching { sdkStatus(app) }.getOrDefault(HealthConnectClient.SDK_UNAVAILABLE)
+        return when {
+            sdk == HealthConnectClient.SDK_AVAILABLE -> HealthConnectStatus.AVAILABLE
+            // Android 9–13 without Health Connect's app also reports "update required": it isn't here at all.
+            sdk == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED && !providerOnPhone() -> HealthConnectStatus.NOT_INSTALLED
+            sdk == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> HealthConnectStatus.UPDATE_REQUIRED
+            else -> HealthConnectStatus.NOT_INSTALLED
+        }
+    }
+
+    /** True from Android 14 (Health Connect is part of the system), or when its app is installed. */
+    private fun providerOnPhone(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return true
+        return runCatching { app.packageManager.getPackageInfo(HealthConnectMapping.PROVIDER, 0) }.isSuccess
     }
 
     private fun client(): HealthConnectClient? =
-        if (status() == HealthConnectStatus.AVAILABLE) runCatching { HealthConnectClient.getOrCreate(app) }.getOrNull() else null
+        if (status() == HealthConnectStatus.AVAILABLE) runCatching { clientProvider(app) }.getOrNull() else null
 
     /** True when the write permission is granted on this phone. */
     suspend fun granted(): Boolean =

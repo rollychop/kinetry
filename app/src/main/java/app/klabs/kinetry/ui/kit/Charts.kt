@@ -175,7 +175,8 @@ private fun DrawScope.pointLabels(f: Frame, xs: List<Float>, labels: List<String
     for (i in labels.indices.reversed()) {
         val t = labels[i] ?: continue
         val m = measurer.measure(t, style.forText(t))
-        val x = (xs[i] - m.size.width / 2f).coerceIn(0f, size.width - m.size.width)
+        // Never left of the plot: the first date would run under the lowest y label ("40%" / "9 NOV").
+        val x = (xs[i] - m.size.width / 2f).coerceIn(f.left, (size.width - m.size.width).coerceAtLeast(f.left))
         val r = x + m.size.width
         val clear = i == labels.lastIndex || r + gap <= edge || x >= edgeR + gap
         if (!clear) continue

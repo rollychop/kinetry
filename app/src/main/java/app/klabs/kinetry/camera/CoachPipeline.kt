@@ -184,9 +184,18 @@ class CoachPipeline<I>(
 
     /**
      * Told of every detection, true for a result with its inference time, false for an error, on the
-     * detector's thread. [ProcessorSwitch] uses it to judge the GPU. Not called once the set has ended.
+     * detector's thread, with the [generation] of the detector that answered. [ProcessorSwitch] uses it to
+     * judge the GPU. Not called once the set has ended, nor for answers from a detector already replaced.
      */
-    @Volatile var onDetection: ((ok: Boolean, inferenceMs: Long) -> Unit)? = null
+    @Volatile var onDetection: ((ok: Boolean, inferenceMs: Long, generation: Int) -> Unit)? = null
+
+    /** Goes up each time a detector is attached or taken out: an answer is judged only for its own generation. */
+    @Volatile var generation = 0
+        private set
+
+    /** The last frame time handed to a detector, and the last one handed to a detector since replaced. */
+    @Volatile private var lastOffered = NONE
+    @Volatile private var staleUpTo = NONE
 
     /** End's summary callback while a detection handed over before End is still out ([end]). */
     private val pendingEnd = AtomicReference<((SessionSummary) -> Unit)?>(null)
@@ -213,8 +222,11 @@ class CoachPipeline<I>(
     private var lastCountdown: Int? = null
     private var switchShownAt = NONE
     private var switchDone = false
-    private var phase = CoachPhase.SETUP
+    @Volatile private var phase = CoachPhase.SETUP
     private var subjectRight = false
+
+    /** True while reps are being counted (after the countdown, before End). */
+    val counting: Boolean get() = phase == CoachPhase.LIVE && !stopped
 
     /** Frames handed to the detector, and dropped because it was busy (for tests and the overlay). */
     @Volatile var offered = 0
@@ -237,8 +249,10 @@ class CoachPipeline<I>(
         if (old != null && old !== l) {
             landmarker = null
             busySince = NONE
+            staleUpTo = lastOffered
             runCatching { old.close() }
         }
+        if (old !== l) generation++
         landmarker = l
         // close() ran between the check and the write: it saw no detector, so close this one here.
         if (closed && landmarker === l) {
@@ -256,6 +270,11 @@ class CoachPipeline<I>(
         landmarker = null
         // A detection in flight on the old detector may never answer: don't wait out the busy timeout.
         busySince = NONE
+        if (l != null) {
+            // Its late answers (frames up to here) are ignored, not taken for the next detector's.
+            staleUpTo = lastOffered
+            generation++
+        }
         return l
     }
 
@@ -288,6 +307,7 @@ class CoachPipeline<I>(
             return false
         } ?: return false
         busySince = now
+        lastOffered = timestampMs
         offered++
         try {
             l.detectAsync(input, timestampMs)
@@ -301,16 +321,23 @@ class CoachPipeline<I>(
 
     /**
      * The detector's answer; may come on any thread. A result for a frame handed over before End still
-     * counts (it can be the return of the last rep): [end] waits for it.
+     * counts (it can be the return of the last rep): [end] waits for it. [source] is the detector that
+     * answered, when it says so; an answer from a detector already replaced (or for a frame handed to one)
+     * is ignored, so it is neither timed as the new detector's nor taken for its frame in flight.
      */
-    fun onResult(r: PoseResult) {
+    fun onResult(r: PoseResult, source: Landmarker<*>? = null) {
+        if (isStale(source) || (staleUpTo != NONE && r.timestampMs <= staleUpTo)) return
+        val gen = generation
         busySince = NONE
         if (closed) return
         lastResultAt = clock()
-        if (!stopped) onDetection?.invoke(true, r.inferenceMs)
+        if (!stopped) onDetection?.invoke(true, r.inferenceMs, gen)
         onThread { process(r) }
         flushEnd()
     }
+
+    /** True when [source] names a detector that isn't the attached one. */
+    private fun isStale(source: Landmarker<*>?): Boolean = source != null && source !== landmarker
 
     /** Runs [block] on the pipeline's thread; nothing once that thread has been shut down. */
     private fun onThread(block: () -> Unit) {
@@ -325,10 +352,12 @@ class CoachPipeline<I>(
      * The detector failed. A failure on one frame isn't fatal: the camera keeps running, and the screen
      * gives up only when no result has come for a while after it ([lastResultAt]).
      */
-    fun onError(t: Throwable) {
+    fun onError(t: Throwable, source: Landmarker<*>? = null) {
+        if (isStale(source)) return
+        val gen = generation
         busySince = NONE
         if (closed) return
-        if (!stopped) onDetection?.invoke(false, 0L)
+        if (!stopped) onDetection?.invoke(false, 0L, gen)
         _error.value = t
         flushEnd()
     }

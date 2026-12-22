@@ -125,6 +125,15 @@ enum class GlyphProp(val fixed: Boolean) {
 
     /** A water bottle in the near hand. */
     BOTTLE(false),
+
+    /** A band from the hands back to a post beside the person at chest height (Pallof press). */
+    BAND_ANCHOR(false),
+
+    /** A rope from the hands forward to a post at head height (face pull). */
+    ROPE_FRONT(false),
+
+    /** A stationary bike: saddle, seat post, crank circle between the feet and the handlebar. */
+    BIKE(true),
     ;
 
     /** Shapes for [f]; fixed props use [ref] (the first keyframe) so they stay put. */
@@ -250,6 +259,41 @@ enum class GlyphProp(val fixed: Boolean) {
             BOTTLE -> {
                 val w = g[P.L_WRIST]
                 listOf(PropShape.Box(Rect(w.x - 0.018, w.y - 0.03, w.x + 0.018, w.y + 0.075), PropStyle.PLATE, front = true))
+            }
+            BAND_ANCHOR -> {
+                // The post stays where the first keyframe puts it; the band follows the hands.
+                val x = ref.pelvis.x - 0.26
+                val at = Vec2(x, ref[P.L_SHOULDER].y + 0.1)
+                listOf(
+                    PropShape.Line(Vec2(x, 1.0), Vec2(x, at.y - 0.12), PropStyle.FURNITURE),
+                    PropShape.Line(at, hands(), PropStyle.BAND, front = true),
+                )
+            }
+            ROPE_FRONT -> {
+                val start = Vec2.mid(ref[P.L_WRIST], ref[P.R_WRIST])
+                val x = start.x + 0.1
+                val at = Vec2(x, ref[P.HEAD].y + 0.02)
+                listOf(
+                    PropShape.Line(Vec2(x, 1.0), Vec2(x, at.y - 0.1), PropStyle.FURNITURE),
+                    PropShape.Line(at, hands(), PropStyle.BAND, front = true),
+                )
+            }
+            BIKE -> {
+                val p = g.pelvis
+                val crank = Vec2.mid(g[P.L_ANKLE], g[P.R_ANKLE])
+                // The pedals' circle, kept off the floor.
+                val r = minOf((g[P.L_ANKLE] - g[P.R_ANKLE]).length / 2 + 0.01, 1.0 - crank.y - 0.03).coerceAtLeast(0.03)
+                val bar = hands()
+                val seat = Vec2(p.x, p.y + 0.035)
+                listOf(
+                    PropShape.Line(Vec2(seat.x - 0.06, seat.y), Vec2(seat.x + 0.05, seat.y), PropStyle.BAR),
+                    PropShape.Line(seat, crank, PropStyle.FURNITURE),
+                    PropShape.Line(crank, Vec2(bar.x + 0.02, bar.y + 0.03), PropStyle.FURNITURE),
+                    PropShape.Line(Vec2(bar.x - 0.02, bar.y + 0.005), Vec2(bar.x + 0.05, bar.y + 0.005), PropStyle.BAR),
+                    PropShape.Circle(crank, r, PropStyle.FURNITURE),
+                    PropShape.Line(Vec2(crank.x, crank.y + r), Vec2(crank.x, 1.0), PropStyle.FURNITURE),
+                    PropShape.Line(Vec2(crank.x - 0.2, 1.0), Vec2(crank.x + 0.2, 1.0), PropStyle.FURNITURE),
+                )
             }
         }
     }

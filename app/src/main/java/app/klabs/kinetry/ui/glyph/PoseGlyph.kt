@@ -418,7 +418,10 @@ private fun DrawScope.drawAngle(
         val px = (v.x).coerceIn(lx - m4, lx + w + m4)
         val py = (v.y).coerceIn(ly - 2.dp.toPx(), ly + h + 2.dp.toPx())
         val u = unit(Offset(px, py) - v)
-        drawLine(muted, Offset(v.x + u.x * r, v.y + u.y * r), Offset(px, py), strokeWidth = 1.dp.toPx())
+        // A plate just past the arc needs no leader: a stub there reads as a stray tick (large text).
+        if ((Offset(px, py) - v).getDistance() > r + 12.dp.toPx()) {
+            drawLine(muted, Offset(v.x + u.x * r, v.y + u.y * r), Offset(px, py), strokeWidth = 1.dp.toPx())
+        }
     }
     drawRoundRect(labelPlate, Offset(lx - m4, ly - 2.dp.toPx()), Size(w + 2 * m4, h + 4.dp.toPx()), CornerRadius(m4, m4))
     drawText(layout, topLeft = Offset(lx, ly))

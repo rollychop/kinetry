@@ -58,10 +58,10 @@ class TrainingRepository(
         .map { list -> list.mapNotNull { s -> s.takeIf { it.sets.isNotEmpty() }?.let(::toLog) } }
         .flowOn(Dispatchers.Default)
 
-    /** Every camera coach set with its session's start, for Progress → Camera form. */
+    /** Every camera coach set with its session's start, for Progress → Camera form. Mapped off the main thread. */
     val cameraForm: Flow<List<app.klabs.kinetry.core.log.CameraFormRow>> = cameras.formRows().map { list ->
         list.map { app.klabs.kinetry.core.log.CameraFormRow(it.sessionUid, it.startedAt, it.exerciseId, it.reps, it.flaggedReps) }
-    }
+    }.flowOn(Dispatchers.Default)
 
     fun session(id: Long): Flow<LogSession?> = sessions.byId(id).map { it?.let(::toLog) }
 

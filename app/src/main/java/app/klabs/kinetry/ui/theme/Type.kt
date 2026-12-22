@@ -122,20 +122,23 @@ val KtTypography = KtType(
     headline = TextStyle(
         fontFamily = bricolage(650, 100f, 28f), fontWeight = FontWeight(650),
         fontSize = 28.sp, lineHeight = 34.sp,
-        // Long names wrap at a hyphen or syllable, never mid-word ("Downward-f / acing", B9.3).
-        lineBreak = LineBreak.Heading, hyphens = Hyphens.Auto,
+        // Titles wrap between words (or at a name's own hyphen, "Downward- / facing"), never with an added
+        // hyphen ("cam- / era", B9.3).
+        lineBreak = LineBreak.Heading, hyphens = Hyphens.None,
     ),
     title = TextStyle(
         fontFamily = bricolage(600, 100f, 20f), fontWeight = FontWeight(600),
         fontSize = 20.sp, lineHeight = 26.sp,
-        // Long names wrap at a hyphen or syllable, never mid-word ("Downward-f / acing", B9.3).
-        lineBreak = LineBreak.Heading, hyphens = Hyphens.Auto,
+        // Titles wrap between words (or at a name's own hyphen, "Downward- / facing"), never with an added
+        // hyphen ("cam- / era", B9.3).
+        lineBreak = LineBreak.Heading, hyphens = Hyphens.None,
     ),
     titleS = TextStyle(
         fontFamily = instrument(600), fontWeight = FontWeight(600),
         fontSize = 16.sp, lineHeight = 22.sp,
-        // Long names wrap at a hyphen or syllable, never mid-word ("Downward-f / acing", B9.3).
-        lineBreak = LineBreak.Heading, hyphens = Hyphens.Auto,
+        // Titles wrap between words (or at a name's own hyphen, "Downward- / facing"), never with an added
+        // hyphen ("cam- / era", B9.3).
+        lineBreak = LineBreak.Heading, hyphens = Hyphens.None,
     ),
     body = TextStyle(
         fontFamily = instrument(400), fontWeight = FontWeight(400),

@@ -12,7 +12,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -85,7 +84,6 @@ class HealthConnectRc2Test {
     }
 
     @Config(sdk = [33])
-    @Ignore("BUG: on Android 9-13 without Health Connect, getSdkStatus says UPDATE_REQUIRED, so the row says \"needs an update\" instead of \"isn't on this phone\"")
     @Test fun androidThirteenWithoutTheAppIsNotInstalled() = runBlocking {
         val sync = HealthConnectSync(RuntimeEnvironment.getApplication())
         assertEquals(HealthConnectStatus.NOT_INSTALLED, sync.status())
@@ -102,5 +100,29 @@ class HealthConnectRc2Test {
         val sync = HealthConnectSync(app)
         assertNotEquals(HealthConnectStatus.AVAILABLE, sync.status())
         assertFalse(sync.writeIfOn(session, AppSettings(healthConnect = true), disc))
+    }
+
+    @Test fun aFakeClientThatCannotBeMadeIsNeverWrittenTo() = runBlocking {
+        var asked = 0
+        val sync = HealthConnectSync(
+            RuntimeEnvironment.getApplication(),
+            sdkStatus = { androidx.health.connect.client.HealthConnectClient.SDK_AVAILABLE },
+            clientProvider = { asked++; throw IllegalStateException("no client") },
+        )
+        assertEquals(HealthConnectStatus.AVAILABLE, sync.status())
+        assertFalse(sync.granted())
+        assertFalse(sync.writeIfOn(session, AppSettings(healthConnect = true), disc))
+        // Off: the client is never asked for.
+        val before = asked
+        assertFalse(sync.writeIfOn(session, AppSettings(healthConnect = false), disc))
+        assertEquals(before, asked)
+    }
+
+    @Config(sdk = [33])
+    @Test fun anUpdateRequiredWithTheAppInstalledStaysUpdateRequired() {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.packageManager).installPackage(PackageInfo().apply { packageName = m.PROVIDER; longVersionCode = 1 })
+        val sync = HealthConnectSync(app, sdkStatus = { androidx.health.connect.client.HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED })
+        assertEquals(HealthConnectStatus.UPDATE_REQUIRED, sync.status())
     }
 }

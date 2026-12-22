@@ -3181,7 +3181,7 @@
    "breath": null,
    "alternativeId": "inverted_row",
    "glyph": {
-    "archetype": "cable_row"
+    "archetype": "band_row"
    },
    "camera": null
   },
@@ -7967,7 +7967,7 @@
    "breath": "Slow nasal breathing into the belly, with a gentle, slightly longer exhale.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "easy_pose"
+    "archetype": "breath_belly"
    },
    "camera": null
   },
@@ -8012,7 +8012,7 @@
    "breath": "Even, slow breaths, about as long in as out; no holding.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "easy_pose"
+    "archetype": "breath_nostril"
    },
    "camera": null
   },
@@ -8057,7 +8057,7 @@
    "breath": "Normal in-breath through the nose; slow, humming out-breath.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "easy_pose"
+    "archetype": "breath_bhramari"
    },
    "camera": null
   },
@@ -8104,7 +8104,7 @@
    "breath": "Short forceful exhales through the nose, each followed by a passive inhale.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "vajrasana"
+    "archetype": "kapalabhati"
    },
    "camera": null
   },
@@ -9751,7 +9751,7 @@
    "breath": "Inhale as the arms rise; exhale as they pass behind.",
    "alternativeId": null,
    "glyph": {
-    "archetype": "shoulder_car"
+    "archetype": "pass_through"
    },
    "camera": null
   }
