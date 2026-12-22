@@ -75,7 +75,7 @@ class DietViewModelTest {
 
     @Test fun skippedWeightIsJustTrack() {
         vm.finishSetup(adultSetup(weight = null).let { it.copy(profile = it.profile.copy(goal = "TRACK")) })
-        awaitTrue { vm.ui.value.settings.setupState == SetupState.DONE }
+        awaitTrue { vm.ui.value.settings.setupState == SetupState.DONE && vm.ui.value.profile != null && vm.ui.value.safety != null }
         assertEquals(DietMode.TRACK, vm.ui.value.mode)
         assertNull(vm.ui.value.targets)
     }
