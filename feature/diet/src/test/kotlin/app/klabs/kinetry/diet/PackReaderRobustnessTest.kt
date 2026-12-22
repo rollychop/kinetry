@@ -167,7 +167,7 @@ class PackReaderRobustnessTest {
         assertEquals("kin:roasted-peanuts", reopened.foods().search("मूंगफली*", 5).single().id)
     }
 
-    @Ignore("BUG: a pack corrupted on disk after install (same size, so still 'installed') makes FoodSearch.search throw SQLiteException instead of returning nothing")
+    // CI-ROUND-1 unignored: "BUG: a pack corrupted on disk after install (same size, so still 'installed') makes FoodSearch.search throw SQLiteException instead of returning nothing"
     @Test
     fun aPackCorruptedAfterInstallDoesNotCrashSearch() = runBlocking {
         val f = Fixtures.install(packs, PackKind.FOOD_BASE, "fixture-base.db")
