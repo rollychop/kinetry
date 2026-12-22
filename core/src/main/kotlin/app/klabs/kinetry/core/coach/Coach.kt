@@ -101,6 +101,11 @@ abstract class RepCoach(
     config: RepConfig,
     protected val thresholds: CoachThresholds,
     private val smooth: Boolean = true,
+    /**
+     * True: the [ready] gate is enforced only before the set (and after leaving the frame); during
+     * the set brief failures are ignored. False (default): every frame must be ready.
+     */
+    private val gateOnlyAtSetup: Boolean = false,
     sideSelector: SideSelector = SideSelector(thresholds.timing.sideSwitchMargin, thresholds.timing.sideSwitchHoldMs),
 ) : ExerciseCoach {
     final override val kind = CameraKind.REPS
@@ -124,9 +129,10 @@ abstract class RepCoach(
 
     /**
      * True when the user is in the exercise's start posture on this frame (called only when the
-     * feature is visible). Enforced before the set starts and again after leaving the frame for
-     * [CoachThresholds.Timing.leaveFrameResetMs]; while a set is running, brief failures do not
-     * reset the counter or show "Get into position".
+     * feature is visible). Reps start, and faults are reported, only when ready. With
+     * [gateOnlyAtSetup] it is enforced only before the set starts and again after leaving the frame
+     * for [CoachThresholds.Timing.leaveFrameResetMs]; while a set is running, brief failures then do
+     * not reset the counter or show "Get into position".
      */
     protected open fun ready(angles: JointAngles, frame: PoseFrame): Boolean = true
 
@@ -170,7 +176,7 @@ abstract class RepCoach(
         }
         if (raw != null) lastTrackedMs = t
         val rawReady = raw != null && ready(angles, frame)
-        val effectiveReady = if (setActive) raw != null else rawReady
+        val effectiveReady = if (setActive && gateOnlyAtSetup) raw != null else rawReady
         val value = raw?.let {
             val last = lastFeatureMs
             if (last != NONE && (t - last > thresholds.timing.gapMs || t < last)) filter.reset()

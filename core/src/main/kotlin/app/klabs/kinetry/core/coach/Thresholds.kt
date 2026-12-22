@@ -56,6 +56,11 @@ data class CoachThresholds(
         val minRom: Double = 40.0,
         /** Feet planted (ready): the ankles' heights differ by at most this fraction of leg length. */
         val plantedMax: Double = 0.1,
+        /**
+         * A rep window with a lifted foot still counts only with squat evidence: the hip drops at
+         * least this fraction of the standing leg length, or both knees bend past [start].
+         */
+        val hipDropMin: Double = 0.2,
     )
 
     data class PushUp(

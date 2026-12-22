@@ -81,8 +81,9 @@ private fun facing(frame: PoseFrame, near: Side): Int {
 
 /**
  * Bodyweight squat, side view. Counts on the near knee angle (rest ≥ 160°, start < 140°, depth ≤ 100°).
- * Ready when both feet are planted (ankle heights within 10% of leg length), so a walking stride
- * never starts a rep. Live: chest lean > 45° ("Chest up"), heel rising > 3% of the standing leg
+ * Ready when both feet are planted (ankle heights within 10% of leg length), checked only before
+ * the set. A rep window with a lifted foot counts only if it reaches depth and the hip drops
+ * (≥ 20% of leg length) or both knees bend, so walking strides and high-knee marching never count. Live: chest lean > 45° ("Chest up"), heel rising > 3% of the standing leg
  * length above its standing baseline ("Keep heels down").
  * Per rep: shallow → "Go a bit lower", not standing up → "Stand all the way up", too fast → "Slow it down".
  */
@@ -90,6 +91,7 @@ class SquatCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
     "squat", CameraView.SIDE,
     thresholds.squat.let { timingConfig(thresholds, it.rest, it.start, it.peak, RepDirection.DECREASING, it.minRom) },
     thresholds,
+    gateOnlyAtSetup = true,
     sideSelector = SideSelector(thresholds.timing.sideSwitchMargin, thresholds.timing.sideSwitchHoldMs, SideSelector.LEG),
 ) {
     override val keyLabel = "KNEE"
@@ -100,22 +102,59 @@ class SquatCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
     private val legAtBaseline = doubleArrayOf(Double.NaN, Double.NaN)
     private var unplantedInWindow = false
     private var windowMin = Double.NaN
+    /** Standing near-hip height and leg length, per side, for the hip-drop check. */
+    private val hipBaseline = doubleArrayOf(Double.NaN, Double.NaN)
+    private val legAtHipBaseline = doubleArrayOf(Double.NaN, Double.NaN)
+    private var maxHipDrop = 0.0
+    private var bothKneesBent = false
 
     override fun feature(angles: JointAngles, frame: PoseFrame): Double? {
-        if (counter.phase != RepPhase.MOVING && counter.phase != RepPhase.BOTTOM) startWindow()
         val knee = nearFirst(angles) { it.knee } ?: return null
-        if (windowMin.isNaN() || knee < windowMin) windowMin = knee
-        if (!ready(angles, frame)) unplantedInWindow = true
+        if (counter.phase != RepPhase.MOVING && counter.phase != RepPhase.BOTTOM && knee >= s.rest) recordStanding(angles, frame)
         return knee
+    }
+
+    /** Updates the standing hip height of the near side (knee straight, outside a rep). */
+    private fun recordStanding(angles: JointAngles, frame: PoseFrame) {
+        val side = angles.side ?: Side.LEFT
+        val hip = frame.position(PoseLandmark.of(side).hip) ?: return
+        val leg = legLength(frame, side)
+        if (!(leg > 0)) return
+        val k = side.ordinal
+        hipBaseline[k] = if (hipBaseline[k].isNaN()) hip.y else hipBaseline[k] * 0.8 + hip.y * 0.2
+        legAtHipBaseline[k] = if (legAtHipBaseline[k].isNaN()) leg else legAtHipBaseline[k] * 0.8 + leg * 0.2
+    }
+
+    override fun observe(angles: JointAngles, frame: PoseFrame, feature: Double, phase: RepPhase) {
+        // Smoothed knee, the same value the counter uses, so a noisy raw dip can't make a stride "deep".
+        if (windowMin.isNaN() || feature < windowMin) windowMin = feature
+        if (!ready(angles, frame)) unplantedInWindow = true
+        val l = angles.left.knee
+        val r = angles.right.knee
+        if (l != null && r != null && l < s.start && r < s.start) bothKneesBent = true
+        for (side in arrayOf(angles.side ?: Side.LEFT, (angles.side ?: Side.LEFT).other)) {
+            val k = side.ordinal
+            if (hipBaseline[k].isNaN()) continue
+            val hip = frame.position(PoseLandmark.of(side).hip) ?: continue
+            val drop = (hip.y - hipBaseline[k]) / legAtHipBaseline[k]
+            if (drop > maxHipDrop) maxHipDrop = drop
+            break
+        }
     }
 
     override fun startWindow() {
         unplantedInWindow = false
         windowMin = Double.NaN
+        maxHipDrop = 0.0
+        bothKneesBent = false
     }
 
-    /** Rejects shallow walking strides (lifted foot without reaching squat depth) while keeping deep squats. */
-    override fun windowValid(): Boolean = !unplantedInWindow || (!windowMin.isNaN() && windowMin <= s.peak)
+    /**
+     * Rejects windows with a lifted foot (walking stride, high-knee march, step-up) unless they
+     * reach squat depth and show squat evidence: the hip drops, or both knees bend.
+     */
+    override fun windowValid(): Boolean = !unplantedInWindow ||
+        (!windowMin.isNaN() && windowMin <= s.peak && (maxHipDrop >= s.hipDropMin || bothKneesBent))
 
     override fun ready(angles: JointAngles, frame: PoseFrame): Boolean {
         val la = frame.position(PoseLandmark.LEFT_ANKLE) ?: return true
@@ -152,6 +191,7 @@ class SquatCoach(thresholds: CoachThresholds = CoachThresholds()) : RepCoach(
 
     override fun reset() {
         super.reset(); heelBaseline.fill(Double.NaN); legAtBaseline.fill(Double.NaN)
+        hipBaseline.fill(Double.NaN); legAtHipBaseline.fill(Double.NaN)
     }
 
     private companion object {

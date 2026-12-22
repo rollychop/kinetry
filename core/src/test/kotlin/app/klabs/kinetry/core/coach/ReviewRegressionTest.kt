@@ -428,4 +428,81 @@ class ReviewRegressionTest {
         assertTrue(backLate.none { it.ready })
         assertTrue(backLate.last().cue?.key == CueKey.GET_READY.key)
     }
+
+    // --- fix-squat review: opt-in setup gate, march rejection, smoothed window minimum --------------
+
+    @Test
+    fun pushUpGateStaysOnAfterTheSetWhenStandingAndBendingArms() {
+        val (top, bottom) = archetypePoses("push_up")
+        val stand = archetypePoses("stand")[0]
+        val setEnd = 1500L + 3 * 2000 + 500
+        val frames = SyntheticPose(GlyphView.SIDE, seed = 4).at(30, 0, setEnd + 8_000, 0.004) { t ->
+            val l = t - 1500
+            when {
+                t >= setEnd -> stand.copy(lShoulder = 60.0, rShoulder = 60.0, lElbow = 10 + 110 * cycle(t, 1500), rElbow = 10 + 110 * cycle(t, 1500))
+                l < 0 || l >= 6_000 -> top
+                else -> GlyphPose.lerp(top, bottom, cycle(l, 2000))
+            }
+        }
+        val (sum, states) = run(PushUpCoach(), frames)
+        assertEquals(3 to 0, sum.reps to sum.noReps, "no-reps: ${sum.noRepsByReason}")
+        val after = states.filter { it.timestampMs >= setEnd }
+        assertTrue(after.none { it.spoken != null }, "spoke ${after.mapNotNull { it.spoken?.key }}")
+    }
+
+    @Test
+    fun highKneeMarchingNeverCountsAsSquats() {
+        val stand = archetypePoses("squat")[0]
+        for (vis in listOf(0.3f, 0.9f)) for (period in listOf(1000L, 1600L)) {
+            val frames = SyntheticPose(GlyphView.SIDE, seed = 6, farVisibility = vis).at(30, 0, 1500 + 12_000, 0.004) { t ->
+                val l = t - 1500
+                if (l < 0) stand else {
+                    val c = cycle(l, period)
+                    // Near (left) and far legs take turns: thigh up to level, near knee down to ~80°.
+                    if ((l / period) % 2 == 0L) stand.copy(lHip = 95 * c, lKnee = 100 * c) else stand.copy(rHip = 95 * c, rKnee = 100 * c)
+                }
+            }
+            val (sum, states) = run(SquatCoach(), frames)
+            assertEquals(0 to 0, sum.reps to sum.noReps, "far $vis period $period: ${sum.noRepsByReason}")
+            assertTrue(states.none { it.spoken != null }, "far $vis spoke ${states.mapNotNull { it.spoken?.key }}")
+        }
+    }
+
+    @Test
+    fun noisyKneeDipsWhileWalkingNeverSayGoLower() {
+        for (vis in listOf(0.4f, 0.9f)) {
+            // One-frame raw dips of the near knee to ~90° every 700 ms; the smoothed knee never gets there.
+            val frames = SyntheticPose(GlyphView.SIDE, seed = 8, farVisibility = vis).at(30, 0, 20_000, 0.005) { t ->
+                val g = gait(t)
+                if (t % 700 < 33) g.copy(lKnee = 90.0) else g
+            }
+            val (sum, states) = run(SquatCoach(), frames)
+            assertEquals(0 to 0, sum.reps to sum.noReps, "far $vis: ${sum.noRepsByReason}")
+            assertTrue(states.none { it.cue?.key == CueKey.GO_LOWER.key || it.spoken?.key == CueKey.GO_LOWER.key }, "far $vis said go lower")
+        }
+    }
+
+    @Test
+    fun realPhoneSideSquatWithFarLegDimCountsEveryRepAt15And30Fps() {
+        val stand = archetypePoses("squat")[0]
+        // Measured knee angle at the bottom of each rep, as seen on the phone.
+        val bottoms = listOf(56.0, 70.0, 94.0, 62.0, 80.0, 88.0).map { m ->
+            val knee = 180 - m
+            GlyphPose.sym(torso = 40.0, shoulder = 130.0, hip = knee + 20, knee = knee)
+        }
+        val n = bottoms.size
+        for (fps in listOf(15, 30)) for (farVis in listOf(0.15f, 0.3f)) for (drift in listOf(false, true)) {
+            val raw = SyntheticPose(GlyphView.SIDE, seed = 9, farVisibility = farVis).at(fps, 0, 1500L + n * 2000 + 1500, 0.004) { t ->
+                val l = t - 1500
+                if (l < 0 || l >= n * 2000L) stand else GlyphPose.lerp(stand, bottoms[(l / 2000).toInt()], cycle(l, 2000))
+            }
+            val frames = if (!drift) raw else raw.map { f ->
+                val l = f.timestampMs - 1500
+                if (l in 0 until n * 2000L && cycle(l, 2000) > 0.65) FrameOps.edit(f, intArrayOf(PoseLandmark.RIGHT_ANKLE)) { it.copy(y = it.y - 0.08f) } else f
+            }
+            val (sum, states) = run(SquatCoach(), frames)
+            assertEquals(n to 0, sum.reps to sum.noReps, "fps $fps far $farVis drift $drift: ${sum.noRepsByReason}")
+            assertTrue(states.none { it.cue?.key == CueKey.GET_READY.key }, "fps $fps far $farVis drift $drift: GET_READY")
+        }
+    }
 }
