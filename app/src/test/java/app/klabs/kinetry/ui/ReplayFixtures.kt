@@ -27,6 +27,7 @@ import java.io.ByteArrayOutputStream
 object ReplayFixtures {
     private const val W = 720
     private const val H = 960
+    private const val RAISE = 0.2f
 
     /** Records [frames] for [exerciseId]; [cutBytes] chops the file's end off, as a killed app leaves it. */
     fun record(repo: ContentRepository, exerciseId: String, frames: List<PoseFrame>, holdTargetSec: Int = 0, cutBytes: Int = 0): ReplayFeeds {
@@ -41,7 +42,9 @@ object ReplayFixtures {
         val codec = ChunkCodec()
         val out = ByteArrayOutputStream()
         out.write(enc.preamble())
-        for (f in frames) {
+        for (f0 in frames) {
+            // The synthetic figure stands on the bottom edge: raise it to where a framed person stands.
+            val f = if (f0.isEmpty) f0 else f0.copy(landmarks = f0.landmarks.map { it.copy(y = it.y - RAISE) })
             enc.frame(f, session.update(f))
             while (true) out.write(codec.deflate(enc.takeChunk() ?: break))
         }
