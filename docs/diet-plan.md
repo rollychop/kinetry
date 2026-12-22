@@ -8,7 +8,7 @@ Fixed limits for this module:
 - Estimates only, always labelled. No medical claims. Adults only for numbers.
 - Download only. No upload, no account, no API key, no analytics.
 - No IFCT 2017 or INDB numbers (NIN copyright; INDB has no licence). They may be read by a human to sanity-check our values, never stored.
-- Repo is public: no secrets in it. The test signing key stays a test key. The manifest-signing private key lives only in an Actions secret (§8.3).
+- Repo is public: no secrets in it. The test signing key stays a test key. **v1 has no manifest-signing key at all** (§8.3 "v1 trust model"): the app pins the SHA-256 of the manifest and of every pack in its own build.
 - **No network request before the user taps a Download button** that shows the size (§7). Until then the app uses only the manifest bundled in the APK.
 - Diet data and the safety answers never go to Google cloud backup (§6.4; owner can change).
 
@@ -467,6 +467,10 @@ Steps:
 - Open item for the owner (§12 item 5): a licence for our own recipe files and computed values (suggest CC BY 4.0); until chosen, they are "© Kitewise, published for use in Kinetry".
 
 ### 8.3 Manifest signing and version scheme (D1)
+
+**v1 trust model, as built in D1 (lead decision; owner can change).** No Actions secret and no signing key. The pipeline (`.github/workflows/diet-data.yml`, `tools/diet-data/pipeline/`) publishes `data-vN` and then commits two files into the app on the branch it ran on: `feature/diet/src/main/assets/diet/manifest.json` (the published manifest, byte for byte) and the generated `feature/diet/src/main/kotlin/app/klabs/kinetry/diet/data/pack/DataPins.kt` (SHA-256 of that manifest and of every pack file). The app reads only the bundled manifest, checks it against `DataPins`, and checks every download against the pinned hash before it unpacks it, so it can install only packs this build was made with. Consequences: **data updates ship with app updates in v1**; there is no runtime manifest fetch, no `data-current` release and no rollback window to defend; "Check for updates" (D2) has nothing to fetch until signing is added. The owner can add signing later as described below (then the app also accepts a newer signed manifest from `data-current`). The rest of this section describes that later design and stays the plan for it; `compat`, `roomIdentityHash` and the two-schema rule apply already.
+
+Other D1 differences from the text below: the pipeline lives in `tools/diet-data/` (not `tools/diet/` and `data/diet/`), the workflow is `diet-data.yml`, CoFID's XLSX is read with the standard library (no `openpyxl`), and the matched ingredient ids are written to `tools/diet-data/matches.toml` for review. USDA retention factors are not applied: they cover vitamins and minerals, not the energy and macronutrients the app shows.
 HTTPS and the per-file SHA-256 only prove the files came from GitHub. A signed manifest also proves they came from our pipeline, which matters because pack data bypasses Play review and crafted FTS3/4 databases have a memory-corruption history (Magellan, 2018).
 
 **Signing**

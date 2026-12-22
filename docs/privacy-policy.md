@@ -8,7 +8,7 @@ Kinetry is made by Kitewise. This policy explains what the app does with your in
 
 ## In short
 
-Kinetry has no account, no ads and no analytics. The app does not have Android's internet permission, so it cannot send anything from your phone to us or to anyone else.
+Kinetry has no account, no ads and no analytics. It uses the internet for one thing only: downloading food data from GitHub when you tap a Download button. It never uploads anything: workouts, meals, photos and camera frames stay on your phone.
 
 ## What we collect
 
@@ -20,11 +20,15 @@ When you use the camera form coach, the camera picture is read on your phone, fr
 
 - Camera frames are never saved, recorded or sent anywhere.
 - What the coach keeps after a set is a summary: the reps or hold time, which reps were flagged, the main cue and a short trace of joint angles. This is saved in your training log on the phone, like any set you log by hand.
-- MediaPipe can try to send usage and performance metrics to Google. Because Kinetry has no internet permission, these can't be sent.
+- MediaPipe, the Google library that runs the pose model, tries to send usage and performance statistics to Google. Kinetry is built to stop these connections (only downloads from GitHub are allowed), but until that is confirmed on real phones, treat these statistics (app information and performance diagnostics, never camera images) as possibly sent to Google under Google's privacy policy.
 
 ## Motion replays (off unless you turn them on)
 
 If you turn on Settings → Camera coach → Save motion replays, Kinetry keeps, for each camera set, the positions of 23 body points and the angles, rep counts and cues the coach worked out, so you can watch the set again as a moving skeleton. No camera picture or video is ever saved. Replays stay on your phone, are not included in Android backup or in the exported log, and are deleted with their set, with Delete all data, or in Settings → Data → Delete all motion replays; the oldest are removed when they pass 50 MB. A replay leaves your phone only if you save it to a file yourself (Save tuning data), and then goes where you choose.
+
+## Downloads (food data)
+
+The food and body features (in development) use food data that Kinetry downloads from GitHub (github.com and its download servers) only when you tap a Download button that shows the size. The request contains only the file's name and the normal details of any web request, such as your IP address, which Kinetry does not use or store; GitHub handles them under its own privacy policy. Nothing is uploaded. You can choose to download on Wi-Fi only. The data comes from USDA FoodData Central, UK CoFID, Open Food Facts and Kinetry's own recipes (Settings → About → Licences).
 
 ## What stays on your phone
 
@@ -60,6 +64,8 @@ Settings → Data → Delete all data removes every session, set and plan you bu
 | Camera | Only for the camera form coach, and only when you open it. You can use every other part of the app without it. |
 | Notifications | Shows the rest countdown while the app is in the background, and the "rest over" alert. |
 | Health Connect: write exercise | Only if you turn on Settings → Health Connect: writes each finished workout as an exercise session. No read permission is asked for. |
+| Internet | Only to download food data from GitHub after you tap Download. Nothing is uploaded. |
+| Network state | Lets a download wait for Wi-Fi when you choose Wi-Fi only. |
 
 Kinetry also sets an alarm at the end of a rest so the alert arrives on time; this needs no extra permission and sends nothing. It can open Kitewise's other apps in the Play Store app from the More apps screen; the Play Store app does that, not Kinetry.
 

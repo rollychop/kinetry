@@ -26,8 +26,12 @@ def _norm(c):
 def _find_header(rows, sheet=""):
     for i, r in enumerate(rows[:40]):
         cells = [_norm(c) for c in r]
-        if "food code" in cells and "food name" in cells:
-            return i, cells
+        if "food name" in cells:
+            # The Inorganics sheet leaves the code column's header blank.
+            if "food code" not in cells and cells.index("food name") > 0 and not cells[cells.index("food name") - 1]:
+                cells[cells.index("food name") - 1] = "food code"
+            if "food code" in cells:
+                return i, cells
     dump = "\n".join(f"  row {i}: {[str(c)[:30] for c in r[:12]]}" for i, r in enumerate(rows[:8]))
     raise SystemExit(f"CoFID {sheet}: no header row with 'Food Code' and 'Food Name'. First rows:\n{dump}")
 
