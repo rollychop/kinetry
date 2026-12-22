@@ -111,6 +111,7 @@
     <string name="angle_hip">Hip</string>
     <string name="angle_elbow">Elbow</string>
     <string name="angle_shoulder">Shoulder</string>
+    <string name="angle_torso">Torso</string>
 
     <string name="unit_kg">kg</string>
     <string name="unit_lb">lb</string>

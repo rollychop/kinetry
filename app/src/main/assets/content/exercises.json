@@ -2549,7 +2549,13 @@
    "glyph": {
     "archetype": "squat_sumo"
    },
-   "camera": null
+   "camera": {
+    "id": "sumo_squat",
+    "kind": "reps",
+    "view": "front",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "lateral_lunge",
@@ -2596,7 +2602,13 @@
    "glyph": {
     "archetype": "lunge_lateral"
    },
-   "camera": null
+   "camera": {
+    "id": "side_lunge",
+    "kind": "reps",
+    "view": "front",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "single_leg_rdl",
@@ -2643,7 +2655,13 @@
    "glyph": {
     "archetype": "rdl_single"
    },
-   "camera": null
+   "camera": {
+    "id": "single_leg_rdl",
+    "kind": "reps",
+    "view": "side",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "side_lying_leg_raise",
@@ -2688,7 +2706,13 @@
    "glyph": {
     "archetype": "side_leg_raise"
    },
-   "camera": null
+   "camera": {
+    "id": "side_leg_raise",
+    "kind": "reps",
+    "view": "front",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "donkey_kick",
@@ -2733,7 +2757,13 @@
    "glyph": {
     "archetype": "donkey_kick"
    },
-   "camera": null
+   "camera": {
+    "id": "donkey_kick",
+    "kind": "reps",
+    "view": "side",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "leg_press",
@@ -2912,7 +2942,13 @@
    "glyph": {
     "archetype": "push_up_decline"
    },
-   "camera": null
+   "camera": {
+    "id": "push_up",
+    "kind": "reps",
+    "view": "side",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "band_chest_fly",
@@ -3002,7 +3038,13 @@
    "glyph": {
     "archetype": "front_raise"
    },
-   "camera": null
+   "camera": {
+    "id": "front_raise",
+    "kind": "reps",
+    "view": "side",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "face_pull",
@@ -3275,7 +3317,13 @@
    "glyph": {
     "archetype": "crunch"
    },
-   "camera": null
+   "camera": {
+    "id": "crunch",
+    "kind": "reps",
+    "view": "side",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "reverse_crunch",
@@ -3319,7 +3367,13 @@
    "glyph": {
     "archetype": "reverse_crunch"
    },
-   "camera": null
+   "camera": {
+    "id": "reverse_crunch",
+    "kind": "reps",
+    "view": "side",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "v_up",
@@ -3364,7 +3418,13 @@
    "glyph": {
     "archetype": "v_up"
    },
-   "camera": null
+   "camera": {
+    "id": "v_up",
+    "kind": "reps",
+    "view": "side",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "russian_twist",
@@ -3498,7 +3558,13 @@
    "glyph": {
     "archetype": "leg_raise"
    },
-   "camera": null
+   "camera": {
+    "id": "leg_raise",
+    "kind": "reps",
+    "view": "side",
+    "variant": null,
+    "targets": []
+   }
   },
   {
    "id": "plank_shoulder_tap",
@@ -4522,7 +4588,13 @@
    "glyph": {
     "archetype": "split_squat"
    },
-   "camera": null
+   "camera": {
+    "id": "lunge",
+    "kind": "reps",
+    "view": "side",
+    "variant": "jump",
+    "targets": []
+   }
   },
   {
    "id": "sprint_intervals",
@@ -7767,7 +7839,41 @@
    "glyph": {
     "archetype": "vajrasana"
    },
-   "camera": null
+   "camera": {
+    "id": "thunderbolt_pose",
+    "kind": "hold",
+    "view": "side",
+    "variant": null,
+    "targets": [
+     {
+      "joint": "left_knee",
+      "target": 30,
+      "tolerance": 30,
+      "cueIfLow": "Sit tall on your heels.",
+      "cueIfHigh": "Sit back onto your heels.",
+      "cueShortIfLow": "Sit tall on heels",
+      "cueShortIfHigh": "Sit on your heels"
+     },
+     {
+      "joint": "left_hip",
+      "target": 100,
+      "tolerance": 25,
+      "cueIfLow": "Sit up tall.",
+      "cueIfHigh": "Sit back onto your heels.",
+      "cueShortIfLow": "Sit up tall",
+      "cueShortIfHigh": "Sit on your heels"
+     },
+     {
+      "joint": "torso_lean",
+      "target": 5,
+      "tolerance": 15,
+      "cueIfLow": "Keep your chest lifted.",
+      "cueIfHigh": "Sit up tall.",
+      "cueShortIfLow": "Chest lifted",
+      "cueShortIfHigh": "Sit up tall"
+     }
+    ]
+   }
   },
   {
    "id": "reverse_tabletop",
@@ -7817,7 +7923,50 @@
    "glyph": {
     "archetype": "reverse_table"
    },
-   "camera": null
+   "camera": {
+    "id": "reverse_tabletop",
+    "kind": "hold",
+    "view": "side",
+    "variant": null,
+    "targets": [
+     {
+      "joint": "left_hip",
+      "target": 175,
+      "tolerance": 15,
+      "cueIfLow": "Lift your hips higher.",
+      "cueIfHigh": "Lift your hips higher.",
+      "cueShortIfLow": "Hips higher",
+      "cueShortIfHigh": "Hips higher"
+     },
+     {
+      "joint": "left_knee",
+      "target": 90,
+      "tolerance": 20,
+      "cueIfLow": "Walk your feet a little further out.",
+      "cueIfHigh": "Bring your feet closer to your hips.",
+      "cueShortIfLow": "Feet further out",
+      "cueShortIfHigh": "Feet closer in"
+     },
+     {
+      "joint": "left_elbow",
+      "target": 175,
+      "tolerance": 15,
+      "cueIfLow": "Straighten your arms.",
+      "cueIfHigh": "Straighten your arms.",
+      "cueShortIfLow": "Straighten your arms",
+      "cueShortIfHigh": "Straighten your arms"
+     },
+     {
+      "joint": "left_shoulder",
+      "target": 90,
+      "tolerance": 25,
+      "cueIfLow": "Place your hands under your shoulders.",
+      "cueIfHigh": "Bring your hands in under your shoulders.",
+      "cueShortIfLow": "Hands under shoulders",
+      "cueShortIfHigh": "Hands in closer"
+     }
+    ]
+   }
   },
   {
    "id": "standing_backbend",
@@ -7924,7 +8073,41 @@
      }
     ]
    },
-   "camera": null
+   "camera": {
+    "id": "raised_leg_pose",
+    "kind": "hold",
+    "view": "side",
+    "variant": null,
+    "targets": [
+     {
+      "joint": "left_hip",
+      "target": 150,
+      "tolerance": 15,
+      "cueIfLow": "Lower your legs a little.",
+      "cueIfHigh": "Lift your legs a little higher.",
+      "cueShortIfLow": "Legs a bit lower",
+      "cueShortIfHigh": "Legs a bit higher"
+     },
+     {
+      "joint": "left_knee",
+      "target": 175,
+      "tolerance": 12,
+      "cueIfLow": "Straighten your legs.",
+      "cueIfHigh": "Straighten your legs.",
+      "cueShortIfLow": "Straighten your legs",
+      "cueShortIfHigh": "Straighten your legs"
+     },
+     {
+      "joint": "torso_lean",
+      "target": 90,
+      "tolerance": 20,
+      "cueIfLow": "Lie flat on your back.",
+      "cueIfHigh": "Keep your hips on the mat.",
+      "cueShortIfLow": "Lie flat",
+      "cueShortIfHigh": "Hips on the mat"
+     }
+    ]
+   }
   },
   {
    "id": "belly_breathing",

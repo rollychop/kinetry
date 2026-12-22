@@ -19,6 +19,13 @@ data class CoachThresholds(
     val jack: JumpingJack = JumpingJack(),
     val hold: Hold = Hold(),
     val framing: Framing = Framing(),
+    val hinge: Hinge = Hinge(),
+    val lyingCore: LyingCore = LyingCore(),
+    val kick: DonkeyKick = DonkeyKick(),
+    val frontRaise: FrontRaise = FrontRaise(),
+    val sumo: SumoSquat = SumoSquat(),
+    val sideLunge: SideLunge = SideLunge(),
+    val sideLegRaise: SideLegRaise = SideLegRaise(),
 ) {
     /** Shared timing rules. */
     @Serializable
@@ -120,6 +127,11 @@ data class CoachThresholds(
         val thighForwardFront: Double = 0.2,
         /** Near knee at most this far ahead of its hip (behind it when negative): the near leg is the back leg. */
         val thighForwardBack: Double = 0.05,
+        /**
+         * Jump lunges never stand up between reps: the knees only straighten this far in the air, so this
+         * is the rest angle of the `jump` variant (which also uses 1-frame dwell, the move is quick).
+         */
+        val jumpRest: Double = 150.0,
     )
 
     @Serializable
@@ -199,5 +211,142 @@ data class CoachThresholds(
         val sideRatio: Double = 0.35,
         /** A new framing status must last this long before it changes. */
         val debounceMs: Long = 700,
+    )
+
+    /**
+     * Single-leg Romanian deadlift, side view. Counts on the smaller hip angle (shoulder–hip–knee): the
+     * standing leg's, since the free leg stays in line with the torso.
+     */
+    @Serializable
+    data class Hinge(
+        val rest: Double = 160.0,
+        val start: Double = 140.0,
+        /** About 60° of torso lean with the standing thigh upright. */
+        val peak: Double = 120.0,
+        val minRom: Double = 30.0,
+        /** The free foot must rise at least this fraction of leg length above the standing foot during the rep. */
+        val footLift: Double = 0.15,
+        /** The torso must lean at least this far during the rep (a high-knee march keeps it upright). */
+        val minLean: Double = 30.0,
+        /** Standing knee bent more than this at the bottom → "Push your hips back" (a squat, not a hinge). */
+        val standingKneeMin: Double = 130.0,
+        /** Free leg's hip angle below this at the bottom → "Reach your leg back". */
+        val backLegMin: Double = 150.0,
+    )
+
+    /** Lying core moves, side view at floor level. Each counts on one angle; see [LyingCoreCoach]. */
+    @Serializable
+    data class LyingCore(
+        /** Crunch: shoulders' lift, the hip→shoulder line from horizontal (0 = flat). */
+        val crunchRest: Double = 10.0,
+        val crunchStart: Double = 15.0,
+        val crunchPeak: Double = 25.0,
+        val crunchMinRom: Double = 12.0,
+        /** Crunch rising past this is a sit-up → "Just lift your shoulders". */
+        val crunchSitUpAbove: Double = 60.0,
+        /** Reverse crunch: hip angle shoulder–hip–knee from knees over hips (~90°) to knees at the chest. */
+        val reverseRest: Double = 80.0,
+        val reverseStart: Double = 72.0,
+        val reversePeak: Double = 58.0,
+        val reverseMinRom: Double = 18.0,
+        /** Lying leg raise: hip angle with straight legs, from near the floor to pointing up. */
+        val legRaiseRest: Double = 150.0,
+        val legRaiseStart: Double = 140.0,
+        val legRaisePeak: Double = 105.0,
+        val legRaiseMinRom: Double = 40.0,
+        /** V-up: hip angle from lying flat to the V. */
+        val vUpRest: Double = 150.0,
+        val vUpStart: Double = 130.0,
+        val vUpPeak: Double = 85.0,
+        val vUpMinRom: Double = 50.0,
+        /** Ready (lying down): the hip→shoulder line (or hip→ankle for the crunch) within this of horizontal. */
+        val lyingMax: Double = 30.0,
+        /** Reverse crunch: the pelvis curls up, so the torso may tilt this far and still count as lying. */
+        val reverseLyingMax: Double = 40.0,
+        /** Leg raise and V-up: knee bent more than this → "Keep your legs straight". */
+        val straightKneeMin: Double = 140.0,
+    )
+
+    /**
+     * Donkey kick, side view on hands and knees. Counts on the kicking leg's hip extension: the signed
+     * shoulder–hip–knee angle seen from the floor, 90° with the thigh under the hip, 180° in line with the
+     * back, more when the leg passes the line (arching).
+     */
+    @Serializable
+    data class DonkeyKick(
+        val rest: Double = 110.0,
+        val start: Double = 125.0,
+        val peak: Double = 155.0,
+        val minRom: Double = 30.0,
+        val archAbove: Double = 195.0,
+        /** Ready: the near shoulder–hip line within this of horizontal… */
+        val horizontalMax: Double = 35.0,
+        /** …and the supporting thigh under the hip (its extension at most this). */
+        val supportMax: Double = 125.0,
+    )
+
+    /** Dumbbell front raise, side view. Counts on the hip–shoulder–wrist angle. */
+    @Serializable
+    data class FrontRaise(
+        val rest: Double = 25.0,
+        val start: Double = 45.0,
+        val peak: Double = 80.0,
+        val minRom: Double = 35.0,
+        /** Raised past this → "Stop at shoulder height". */
+        val overAbove: Double = 115.0,
+        /** Torso lean above this during a rep → "Don't lean back". */
+        val leanMax: Double = 15.0,
+        /** Ready: standing (torso lean at most this). */
+        val uprightMax: Double = 30.0,
+    )
+
+    /** Sumo squat, front view. Counts on the mean knee angle seen face-on (knees travel out, so it shows). */
+    @Serializable
+    data class SumoSquat(
+        val rest: Double = 155.0,
+        val start: Double = 140.0,
+        /** Looser than the side-view squat: a face-on knee angle is foreshortened. */
+        val peak: Double = 115.0,
+        val minRom: Double = 35.0,
+        /** Ready: a wide stance, ankle gap at least this many shoulder widths… */
+        val wideStance: Double = 1.3,
+        /** …and standing (torso lean at most this). */
+        val uprightMax: Double = 30.0,
+        /** During a rep the knee gap below this fraction of the ankle gap → "Push your knees out". */
+        val kneesInMin: Double = 0.85,
+        val torsoLeanMax: Double = 35.0,
+    )
+
+    /** Side (lateral) lunge, front view. Counts on the more bent knee; tallied per bent leg. */
+    @Serializable
+    data class SideLunge(
+        val rest: Double = 155.0,
+        val start: Double = 140.0,
+        val peak: Double = 110.0,
+        val minRom: Double = 35.0,
+        /** At the bottom the ankles at least this many shoulder widths apart (a step out, not a squat). */
+        val minStep: Double = 1.4,
+        /** At the bottom the other knee straighter than this, or the rep was a squat and is ignored. */
+        val squatKnee: Double = 120.0,
+        /** At the bottom the other knee bent past this → "Keep other leg straight". */
+        val straightMin: Double = 150.0,
+        val uprightMax: Double = 30.0,
+        val torsoLeanMax: Double = 45.0,
+    )
+
+    /**
+     * Side-lying leg raise, filmed face-on with the body across the picture. Counts on the top leg's hip
+     * angle (shoulder–hip–knee): about 180° with the legs stacked, smaller as the leg lifts.
+     */
+    @Serializable
+    data class SideLegRaise(
+        val rest: Double = 165.0,
+        val start: Double = 157.0,
+        val peak: Double = 145.0,
+        val minRom: Double = 15.0,
+        /** Ready (lying on the side): torso lean within this of horizontal (90°). */
+        val lyingMax: Double = 30.0,
+        /** The lifted knee bent more than this → "Keep your legs straight". */
+        val straightKneeMin: Double = 150.0,
     )
 }

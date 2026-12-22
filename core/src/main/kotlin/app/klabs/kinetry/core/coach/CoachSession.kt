@@ -226,18 +226,87 @@ class CoachSession(
 /** Creates coaches from content [CameraSpec]s. */
 object Coaches {
     /** Ids of the built-in (code) coaches. Any other id is a data-driven yoga hold. */
-    val BUILT_IN = setOf("squat", "push_up", "lunge", "plank", "glute_bridge", "jumping_jack")
+    val BUILT_IN: Set<String> get() = builtIn.keys
+
+    /**
+     * Coaches filmed with the phone low near the floor, side-on (push-ups, planks, lying and kneeling moves),
+     * for the setup words and diagram. Built-in ids and yoga hold (exercise) ids.
+     */
+    val FLOOR: Set<String> = setOf(
+        "push_up", "plank", "glute_bridge", "downward_dog", "cobra_pose",
+        "crunch", "reverse_crunch", "leg_raise", "v_up", "donkey_kick",
+        "thunderbolt_pose", "reverse_tabletop", "raised_leg_pose",
+    )
 
     private class BuiltIn(val kind: CameraKind, val view: CameraView, val variants: Set<String?>)
 
-    private val builtIn = mapOf(
+    private val builtIn = linkedMapOf(
         "squat" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
         "push_up" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null, "knee")),
-        "lunge" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
+        "lunge" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null, "jump")),
         "plank" to BuiltIn(CameraKind.HOLD, CameraView.SIDE, setOf(null, "forearm", "high")),
         "glute_bridge" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
         "jumping_jack" to BuiltIn(CameraKind.REPS, CameraView.FRONT, setOf(null, "arms_only")),
+        "single_leg_rdl" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
+        "crunch" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
+        "reverse_crunch" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
+        "leg_raise" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
+        "v_up" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
+        "donkey_kick" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
+        "front_raise" to BuiltIn(CameraKind.REPS, CameraView.SIDE, setOf(null)),
+        "sumo_squat" to BuiltIn(CameraKind.REPS, CameraView.FRONT, setOf(null)),
+        "side_lunge" to BuiltIn(CameraKind.REPS, CameraView.FRONT, setOf(null)),
+        "side_leg_raise" to BuiltIn(CameraKind.REPS, CameraView.FRONT, setOf(null)),
     )
+
+    /**
+     * The fixed cues a built-in coach can give, for the exercise page ("What the camera checks"); empty for
+     * a yoga hold (its cues are its targets').
+     */
+    fun checks(spec: CameraSpec): List<CueKey> = when (spec.id) {
+        "squat" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.CHEST_UP, CueKey.HEELS_DOWN, CueKey.SLOW_DOWN)
+        "push_up" -> listOf(CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.CHEST_LOWER, CueKey.STRAIGHTEN_ARMS, CueKey.SLOW_DOWN)
+        "lunge" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.STAY_TALL, CueKey.BACK_KNEE_LOWER, CueKey.LONGER_STEP)
+        "glute_bridge" -> listOf(CueKey.DONT_ARCH, CueKey.HIPS_HIGHER, CueKey.FEET_FURTHER, CueKey.HEELS_CLOSER)
+        "jumping_jack" -> if (spec.variant == "arms_only") listOf(CueKey.HANDS_OVERHEAD, CueKey.SLOW_DOWN)
+        else listOf(CueKey.HANDS_OVERHEAD, CueKey.FEET_WIDER, CueKey.SLOW_DOWN)
+        "plank" -> if (spec.variant == "high") listOf(CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.STRAIGHTEN_ARMS)
+        else listOf(CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.STACK_SHOULDERS)
+        "single_leg_rdl" -> listOf(CueKey.HINGE_LOWER, CueKey.STAND_TALL, CueKey.HINGE_HIPS, CueKey.BACK_LEG_LONG, CueKey.SLOW_DOWN)
+        "crunch" -> listOf(CueKey.CURL_HIGHER, CueKey.SHOULDERS_ONLY, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
+        "reverse_crunch" -> listOf(CueKey.KNEES_TO_CHEST, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
+        "leg_raise" -> listOf(CueKey.LEGS_HIGHER, CueKey.LEGS_STRAIGHT, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
+        "v_up" -> listOf(CueKey.REACH_SHINS, CueKey.LEGS_STRAIGHT, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
+        "donkey_kick" -> listOf(CueKey.KICK_HIGHER, CueKey.DONT_ARCH, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
+        "front_raise" -> listOf(CueKey.RAISE_HIGHER, CueKey.STOP_AT_SHOULDER, CueKey.NO_LEAN_BACK, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
+        "sumo_squat" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.KNEES_OUT, CueKey.CHEST_UP, CueKey.SLOW_DOWN)
+        "side_lunge" -> listOf(CueKey.GO_LOWER, CueKey.STAND_TALL, CueKey.OTHER_LEG_STRAIGHT, CueKey.CHEST_UP, CueKey.SLOW_DOWN)
+        "side_leg_raise" -> listOf(CueKey.LEG_HIGHER, CueKey.LEGS_STRAIGHT, CueKey.LOWER_FULLY, CueKey.SLOW_DOWN)
+        else -> emptyList()
+    }
+
+    /**
+     * A rep coach's start and target key angle (degrees), for the summary's per-rep chart: the rest angle
+     * and the angle a counted rep must reach. Null for holds and unknown ids.
+     */
+    fun repRange(coachId: String, t: CoachThresholds = CoachThresholds()): Pair<Double, Double>? = when (coachId) {
+        "squat" -> t.squat.rest to t.squat.peak
+        "push_up" -> t.pushUp.rest to t.pushUp.peak
+        "lunge" -> t.lunge.rest to t.lunge.peak
+        "glute_bridge" -> t.bridge.rest to t.bridge.peak
+        "jumping_jack" -> t.jack.armsClosed to t.jack.armsOpen
+        "single_leg_rdl" -> t.hinge.rest to t.hinge.peak
+        "crunch" -> t.lyingCore.crunchRest to t.lyingCore.crunchPeak
+        "reverse_crunch" -> t.lyingCore.reverseRest to t.lyingCore.reversePeak
+        "leg_raise" -> t.lyingCore.legRaiseRest to t.lyingCore.legRaisePeak
+        "v_up" -> t.lyingCore.vUpRest to t.lyingCore.vUpPeak
+        "donkey_kick" -> t.kick.rest to t.kick.peak
+        "front_raise" -> t.frontRaise.rest to t.frontRaise.peak
+        "sumo_squat" -> t.sumo.rest to t.sumo.peak
+        "side_lunge" -> t.sideLunge.rest to t.sideLunge.peak
+        "side_leg_raise" -> t.sideLegRaise.rest to t.sideLegRaise.peak
+        else -> null
+    }
 
     /** True if [spec] can be coached. */
     fun supports(spec: CameraSpec): Boolean = problems(spec).isEmpty()
@@ -285,10 +354,17 @@ object Coaches {
         return when (spec.id) {
             "squat" -> SquatCoach(thresholds)
             "push_up" -> PushUpCoach(kneeMode = spec.variant == "knee", thresholds = thresholds)
-            "lunge" -> LungeCoach(thresholds)
+            "lunge" -> LungeCoach(thresholds, jump = spec.variant == "jump")
             "plank" -> PlankCoach(if (spec.variant == "high") PlankStyle.HIGH else PlankStyle.FOREARM, thresholds)
             "glute_bridge" -> GluteBridgeCoach(thresholds)
             "jumping_jack" -> JumpingJackCoach(armsOnly = spec.variant == "arms_only", thresholds = thresholds)
+            "single_leg_rdl" -> HingeCoach(thresholds)
+            "crunch", "reverse_crunch", "leg_raise", "v_up" -> LyingCoreCoach(LyingMove.ofId(spec.id)!!, thresholds)
+            "donkey_kick" -> DonkeyKickCoach(thresholds)
+            "front_raise" -> FrontRaiseCoach(thresholds)
+            "sumo_squat" -> SumoSquatCoach(thresholds)
+            "side_lunge" -> SideLungeCoach(thresholds)
+            "side_leg_raise" -> SideLegRaiseCoach(thresholds)
             else -> PoseHoldCoach(spec.id, spec.view, spec.targets, side, thresholds)
         }
     }

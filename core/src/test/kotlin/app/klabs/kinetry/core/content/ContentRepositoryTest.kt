@@ -78,7 +78,8 @@ class ContentRepositoryTest {
     @Test
     fun cameraTargetsCopiedFromResearch() {
         val cam = repo.cameraExercises()
-        assertEquals(22, cam.size)
+        // 22 from the first passes, 12 rep moves and 3 yoga holds from the new-coaches pass.
+        assertEquals(37, cam.size)
         val tree = repo.exercise("tree_pose")!!.camera!!
         assertEquals(CameraKind.HOLD, tree.kind)
         assertEquals(CameraView.FRONT, tree.view)
@@ -89,6 +90,14 @@ class ContentRepositoryTest {
         yoga.forEach { assertTrue(repo.exercise(it)!!.camera!!.targets.isNotEmpty(), it) }
         assertEquals("knee", repo.exercise("knee_push_up")!!.camera!!.variant)
         assertEquals(CameraView.FRONT, repo.exercise("jumping_jack")!!.camera!!.view)
+        assertEquals("jump", repo.exercise("jump_lunge")!!.camera!!.variant)
+        assertEquals("leg_raise", repo.exercise("lying_leg_raise")!!.camera!!.id)
+        assertEquals(CameraView.FRONT, repo.exercise("side_lying_leg_raise")!!.camera!!.view)
+        for (id in listOf("thunderbolt_pose", "reverse_tabletop", "raised_leg_pose")) {
+            val spec = repo.exercise(id)!!.camera!!
+            assertEquals(CameraKind.HOLD to CameraView.SIDE, spec.kind to spec.view, id)
+            assertTrue(spec.targets.size >= 3, id)
+        }
     }
 
     @Test
@@ -157,7 +166,7 @@ class SearchAndFilterTest {
         assertTrue(hips.all { e -> e.primaryMuscles.any { it.region == BodyRegion.HIPS } })
         val inter = repo.filter(ContentFilter(levels = setOf(Level.INTERMEDIATE)))
         assertTrue(inter.isNotEmpty() && inter.all { it.level == Level.INTERMEDIATE })
-        assertEquals(22, repo.filter(ContentFilter(cameraOnly = true)).size)
+        assertEquals(37, repo.filter(ContentFilter(cameraOnly = true)).size)
         val cameraYoga = repo.search("pose", ContentFilter(disciplines = setOf(Discipline.YOGA), cameraOnly = true))
         assertTrue(cameraYoga.all { it.hasCamera && it.discipline == Discipline.YOGA })
     }

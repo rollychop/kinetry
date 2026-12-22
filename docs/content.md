@@ -66,10 +66,13 @@ yoga convention (right leg front/lifted).
                  "cueIfHigh": "Bend your lifted knee more and bring the foot higher." } ] }
 ```
 
-- `id`: a built-in coach (`squat`, `push_up`, `lunge`, `plank`, `glute_bridge`, `jumping_jack`) or,
-  for a data-driven yoga hold, the exercise id. 22 exercises have a camera check.
+- `id`: a built-in coach (`squat`, `push_up`, `lunge`, `plank`, `glute_bridge`, `jumping_jack`, and from
+  the new-coaches pass `single_leg_rdl`, `crunch`, `reverse_crunch`, `leg_raise`, `v_up`, `donkey_kick`,
+  `front_raise`, `sumo_squat`, `side_lunge`, `side_leg_raise`) or, for a data-driven yoga hold, the
+  exercise id. 37 exercises have a camera check. Yoga targets come from the research file, plus
+  `EXTRA_TARGETS` in `tools/build_content.py` (thunderbolt, reverse tabletop, raised leg pose).
 - `kind`: `reps` or `hold`. `view`: `side` or `front`.
-- `variant`: `knee` (knee push-up), `forearm` / `high` (plank), `arms_only` (step jack).
+- `variant`: `knee` (knee push-up), `forearm` / `high` (plank), `arms_only` (step jack), `jump` (jump lunge).
   A built-in coach must be used with its own `kind`, `view` and one of its variants
   (`Coaches.problems` lists the table); a data-driven hold has no variant.
 - The jumping jacks are `measure: time` (timed intervals in the plans) but their camera check counts

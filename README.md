@@ -22,7 +22,7 @@ Debug APKs: see [Releases](../../releases) (prereleases named "Debug build N"). 
 - **Plans**: 22 built-in plans, beginner to intermediate, on the days you pick; a plan builder for your own.
 - **Workout player**: sets with weight (kg/lb), reps or hold time; rest timer with -15/+15/skip and a notification countdown; interval timer for cardio; breathing guide for yoga; finish summary with personal records.
 - **Progress**: history calendar, estimated one-rep max per lift, weekly volume, minutes per discipline, camera form trend and PRs; every chart has a one-line summary and a table view.
-- **Camera form coach**: squat, lunge, push-up, glute bridge, jumping jack and plank, plus 8 yoga poses (mountain, tree, warrior II, chair, triangle, goddess, downward dog, cobra). Live skeleton, rep count or hold timer, one plain cue at a time, framing meter, spoken cues and haptics. On-device MediaPipe Pose Landmarker lite.
+- **Camera form coach**: squat, lunge (also jump lunge), push-up, glute bridge, jumping jack and plank; single-leg RDL, crunch, reverse crunch, leg raise, V-up, donkey kick, front raise, sumo squat, side lunge and side-lying leg raise; plus 11 yoga poses (mountain, tree, warrior II, chair, triangle, goddess, downward dog, cobra, thunderbolt, reverse tabletop, raised leg). Live skeleton, rep count or hold timer, one plain cue at a time, framing meter, spoken cues and haptics. On-device MediaPipe Pose Landmarker lite.
 - **Settings and data**: units, timers, voice, haptics, theme, reduce motion, English or Hindi, export (JSON/CSV), import, delete all, licences, safety note, More apps.
 - **Private**: no account, no ads, no analytics, no internet permission.
 

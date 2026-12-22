@@ -1,6 +1,8 @@
 package app.klabs.kinetry.core.replay
 
 import app.klabs.kinetry.core.coach.SessionSummary
+import app.klabs.kinetry.core.geom.Side
+import app.klabs.kinetry.core.glyph.GlyphView
 import app.klabs.kinetry.core.pose.PoseFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -50,6 +52,42 @@ class ReplayRerunTest {
     @Test fun splitSquat() {
         val s = check("split_squat", ReplayKit.splitSquats())
         assertTrue(s.reps >= 3, "${s.reps} reps")
+    }
+
+    // ---- Coaches for the new moves ----
+
+    @Test fun singleLegRdl() {
+        for (fps in listOf(30, 15)) {
+            val frames = ReplayKit.reps(GlyphView.SIDE, "hinge", n = 5, fps = fps, periodMs = 2000) +
+                ReplayKit.reps(GlyphView.SIDE, "hinge", n = 2, fps = fps, periodMs = 2000, depth = 0.55, startMs = 15_000)
+            val s = check("single_leg_rdl", frames)
+            assertEquals(5, s.reps)
+            assertEquals(2, s.noReps)
+            assertEquals(mapOf(Side.LEFT to 5), s.repsBySide)
+        }
+    }
+
+    @Test fun sideLungeBothLegs() {
+        for (fps in listOf(30, 15)) {
+            val frames = ReplayKit.reps(GlyphView.FRONT, "lunge_lateral", n = 3, fps = fps, periodMs = 2000) +
+                ReplayKit.reps(GlyphView.FRONT, "lunge_lateral", n = 3, fps = fps, periodMs = 2000, startMs = 10_000, mirror = true)
+            val s = check("lateral_lunge", frames)
+            assertEquals(mapOf(Side.RIGHT to 3, Side.LEFT to 3), s.repsBySide)
+        }
+    }
+
+    @Test fun donkeyKick() {
+        for (fps in listOf(30, 15)) {
+            val s = check("donkey_kick", ReplayKit.reps(GlyphView.SIDE, "donkey_kick", n = 5, fps = fps))
+            assertEquals(5, s.reps)
+            assertEquals(mapOf(Side.LEFT to 5), s.repsBySide)
+        }
+    }
+
+    @Test fun crunch() {
+        val s = check("crunch", ReplayKit.reps(GlyphView.SIDE, "crunch", n = 4) + ReplayKit.reps(GlyphView.SIDE, "crunch", n = 2, depth = 0.6, startMs = 12_000))
+        assertEquals(4, s.reps)
+        assertEquals(2, s.noReps)
     }
 
     @Test fun plankHold() {

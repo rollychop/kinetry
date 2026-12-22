@@ -39,6 +39,11 @@ class ReplayAllExercisesTest {
         "glute_bridge" -> archetypePoses("bridge").let { it[0] to it[1] }
         "push_up" -> archetypePoses("push_up").let { it[0] to it[1] }
         "jumping_jack" -> archetypePoses("jump_jack").let { it[0] to it[1] }
+        "single_leg_rdl" -> archetypePoses("hinge").let { it[0] to it[1] }
+        "crunch", "reverse_crunch", "leg_raise", "v_up", "donkey_kick", "front_raise", "side_leg_raise" ->
+            archetypePoses(coachId).let { it[0] to it[1] }
+        "sumo_squat" -> archetypePoses("squat_sumo").let { it[0] to it[1] }
+        "side_lunge" -> archetypePoses("lunge_lateral").let { it[0] to it[1] }
         else -> error("no rep poses for $coachId")
     }
 
@@ -151,8 +156,8 @@ class ReplayAllExercisesTest {
         return again
     }
 
-    @Test fun thereAreTwentyTwoCameraExercisesAndEveryCoachIsBuiltFromItsHeader() {
-        assertEquals(22, cameraExercises.size, cameraExercises.map { it.id }.toString())
+    @Test fun thereAreThirtySevenCameraExercisesAndEveryCoachIsBuiltFromItsHeader() {
+        assertEquals(37, cameraExercises.size, cameraExercises.map { it.id }.toString())
         for (e in cameraExercises) {
             val h = ReplayKit.header(e.id)
             val back = ReplayFormat.json.decodeFromString(RecordingHeader.serializer(), ReplayFormat.json.encodeToString(RecordingHeader.serializer(), h))

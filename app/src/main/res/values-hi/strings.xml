@@ -107,6 +107,7 @@
     <string name="angle_hip">कूल्हा</string>
     <string name="angle_elbow">कोहनी</string>
     <string name="angle_shoulder">कंधा</string>
+    <string name="angle_torso">धड़</string>
 
     <string name="unit_kg">कि.ग्रा.</string>
     <string name="unit_lb">पाउंड</string>

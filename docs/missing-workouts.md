@@ -56,15 +56,39 @@ a home circuit and sprints), **Yoga Flow 20** (beginner, 2 flows) and **Breath a
 
 ## Camera candidates
 
-`camera` is null for every new move. These could be judged later from one 2D view with the existing
-coaches or a data-driven hold:
+Done on branch `wip/new-coaches`: 15 of the new moves now have a camera check (37 camera exercises in
+all). Thresholds are starting values in `CoachThresholds`, to be tuned on real reps
+([real-phone-tests.md](real-phone-tests.md) checks 23–25).
 
-- **Rep counters, side view:** decline push-up (push-up coach), jumping lunge (lunge coach),
-  single-leg RDL (hip angle), dumbbell front raise (shoulder angle), crunch and reverse crunch
-  (hip angle), lying leg raise and V-up (hip angle), donkey kick (hip angle).
-- **Rep counters, front view:** dumbbell sumo squat and side lunge (knee angle, like the squat
-  coach), side-lying leg raise (hip angle with the body horizontal; needs a lying-down check).
-- **Holds (yoga targets):** thunderbolt pose, reverse tabletop, standing half wheel, raised leg pose,
-  lizard pose, crow pose, wheel pose; plank shoulder tap could reuse the plank hold.
-- **Not suitable:** breathing practices, machines (the machine hides the body), bear crawl and
-  sprints (the body leaves the frame), CARs and sun salutations (a sequence, not one angle).
+| Move | Coach | View | What it judges |
+|---|---|---|---|
+| Decline push-up | `push_up` | side | Elbow depth and lockout, hips sagging or piking (the push-up coach; the feet-up line is still within its "lying" gate) |
+| Jump lunge | `lunge`, variant `jump` | side | Each landing, per front leg; rest at 150° (knees only straighten that far in the air), 1-frame dwell |
+| Single-leg RDL | `single_leg_rdl` | side | Standing leg's hip angle 160° → 120°, per standing leg; needs the free foot up and the torso leaning, so a two-footed bend or a march never counts; squatting and a short back leg are cued |
+| Crunch | `crunch` | side | Shoulder lift 10° → 25° (hip→shoulder line from flat); a sit-up past 60° is cued |
+| Reverse crunch | `reverse_crunch` | side | Hip angle from knees over hips (80°) to knees at the chest (58°) |
+| Lying leg raise | `leg_raise` | side | Hip angle 150° → 105°; bent knees cued; must be lying down |
+| V-up | `v_up` | side | Hip angle 150° → 85°; lying checked before the set only |
+| Donkey kick | `donkey_kick` | side | Kicking leg's hip extension 110° → 155° per leg, on all fours; past the line (arching) is a safety cue |
+| Dumbbell front raise | `front_raise` | side | Shoulder angle 25° → 80°; above 115° and leaning back are cued |
+| Dumbbell sumo squat | `sumo_squat` | front | Mean knee angle face-on 155° → 115° from a wide stance; knees caving in is cued |
+| Side lunge | `side_lunge` | front | The bent knee 155° → 110°, per leg; needs a step out and the other knee straight (a wide squat isn't counted) |
+| Side-lying leg raise | `side_leg_raise` | front | Top leg's hip angle 165° → 145°, per leg, lying on the side across the picture |
+| Thunderbolt pose | hold | side | Knees folded, thighs level (hip 100° ± 25°), torso upright |
+| Reverse tabletop | hold | side | Hips level (175°), knees 90°, arms straight and under the shoulders (so a glute bridge doesn't pass) |
+| Raised leg pose | hold | side | Straight legs at about 30° (hip 150° ± 15°), lying flat |
+
+**Skipped, with the reason:**
+
+- **Standing half wheel:** a backward lean and a forward lean give the same 2D angles; the data-driven
+  hold has no signed lean or facing check, so a forward bend would pass.
+- **Lizard pose:** a one-sided side-view hold; the data-driven hold reads only the near leg, so it fails
+  whenever the far leg is in front, and the forearms on the floor hide the hip.
+- **Crow pose:** feet lifted can't be told from the squatting set-up with the hands down, and the knees
+  pressed on the arms mix up the arm and leg landmarks.
+- **Wheel pose:** upside down with the head near the floor, where BlazePose tracks poorly; an advanced
+  pose where a wrong "good" is a risk.
+- **Plank shoulder tap:** counted in taps, which the plank hold would time instead of count; in a side
+  view the far hand's taps are hidden behind the body.
+- **Not suitable (unchanged):** breathing practices, machines (the machine hides the body), bear crawl
+  and sprints (the body leaves the frame), CARs and sun salutations (a sequence, not one angle).

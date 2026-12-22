@@ -1,6 +1,7 @@
 package app.klabs.kinetry.camera
 
 import app.klabs.kinetry.core.coach.CoachThresholds
+import app.klabs.kinetry.core.coach.Coaches
 import app.klabs.kinetry.core.coach.Cue
 import app.klabs.kinetry.core.coach.CueKey
 import app.klabs.kinetry.core.coach.RepTrace
@@ -72,7 +73,7 @@ object CoachJoints {
             return triple(kindOf(j), j.side!!)
         }
         val kind = (if (target != null) kindOf(target) else kindOf(keyLabel)) ?: return null
-        val toWrist = spec.id == "jumping_jack"
+        val toWrist = spec.id == "jumping_jack" || spec.id == "front_raise"
         val left = triple(kind, Side.LEFT, toWrist)
         val right = triple(kind, Side.RIGHT, toWrist)
         if (keyAngle == null) return nearer(frame, left, right)
@@ -118,6 +119,12 @@ object CoachJoints {
             CueKey.FEET_FURTHER, CueKey.HEELS_CLOSER -> at(Kind.KNEE)
             CueKey.HANDS_OVERHEAD -> if (front) both(Kind.WRIST) else at(Kind.WRIST)
             CueKey.FEET_WIDER -> both(Kind.ANKLE)
+            CueKey.KNEES_OUT, CueKey.OTHER_LEG_STRAIGHT -> both(Kind.KNEE)
+            CueKey.LEGS_STRAIGHT -> at(Kind.KNEE)
+            CueKey.HINGE_HIPS, CueKey.HINGE_LOWER, CueKey.BACK_LEG_LONG, CueKey.NO_LEAN_BACK, CueKey.KNEES_TO_CHEST,
+            CueKey.LEGS_HIGHER, CueKey.LEG_HIGHER, CueKey.REACH_SHINS, CueKey.KICK_HIGHER, CueKey.CURL_HIGHER,
+            CueKey.SHOULDERS_ONLY -> at(Kind.HIP)
+            CueKey.RAISE_HIGHER, CueKey.STOP_AT_SHOULDER -> at(Kind.SHOULDER)
             else -> emptyList()
         }
     }
@@ -150,6 +157,8 @@ object CoachJoints {
                 CueKey.CHEST_UP, CueKey.STAY_TALL, CueKey.HIPS_SAG, CueKey.HIPS_HIGH, CueKey.DONT_ARCH, CueKey.HIPS_HIGHER -> Kind.HIP
                 CueKey.CHEST_LOWER, CueKey.STRAIGHTEN_ARMS, CueKey.FOREARMS_DOWN -> Kind.ELBOW
                 CueKey.STACK_SHOULDERS -> Kind.SHOULDER
+                CueKey.LEGS_STRAIGHT -> Kind.KNEE
+                CueKey.NO_LEAN_BACK -> Kind.HIP
                 else -> return null
             }
             t = if (k == CueKey.BACK_KNEE_LOWER) {
@@ -197,13 +206,7 @@ data class RepTarget(val top: Double, val target: Double) {
 
     companion object {
         /** The target for coach [coachId], or null for holds. */
-        fun of(coachId: String, t: CoachThresholds = CoachThresholds()): RepTarget? = when (coachId) {
-            "squat" -> RepTarget(t.squat.rest, t.squat.peak)
-            "push_up" -> RepTarget(t.pushUp.rest, t.pushUp.peak)
-            "lunge" -> RepTarget(t.lunge.rest, t.lunge.peak)
-            "glute_bridge" -> RepTarget(t.bridge.rest, t.bridge.peak)
-            "jumping_jack" -> RepTarget(t.jack.armsClosed, t.jack.armsOpen)
-            else -> null
-        }
+        fun of(coachId: String, t: CoachThresholds = CoachThresholds()): RepTarget? =
+            Coaches.repRange(coachId, t)?.let { (top, target) -> RepTarget(top, target) }
     }
 }
