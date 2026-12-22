@@ -1,5 +1,7 @@
 package app.klabs.kinetry.ui.player
 
+import app.klabs.kinetry.data.DateTicker
+import app.klabs.kinetry.data.HealthConnectSync
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -77,10 +79,10 @@ fun PlayerRoute(
                         alerts = RestNotifier(app),
                         settingsFlow = store.settings,
                         saveScope = AppScope,
-                        clockChanges = app.klabs.kinetry.data.DateTicker.clockChanges(app),
+                        clockChanges = DateTicker.clockChanges(app),
                         onSaved = { session ->
-                            app.klabs.kinetry.data.HealthConnectSync(app)
-                                .writeIfOn(session, store.settings.first()) { id -> content.exercise(id)?.discipline }
+                            HealthConnectSync(app)
+                                .writeIfOn(session, store.settings.first()) { id: String -> content.exercise(id)?.discipline }
                         },
                         text = PlayerText(
                             two = { a, b -> app.getString(R.string.session_title_two, a, b) },
