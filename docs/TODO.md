@@ -14,12 +14,14 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:
-- [x] **Review fixes for `wip/fix-squat`** (this branch) (works on a real phone; review says changes needed, see [fix-squat-review.md](reviews/fix-squat-review.md)). Before merging:
+- [ ] **Squat (should fix):** stepping down from a box ~25 cm or higher could count as a rep; add an end-of-rep hip-return check. "Both knees bent" can be set by one noisy frame. See [squat-voice-review.md](reviews/squat-voice-review.md).
+- [ ] **Rep voice (should fix):** the app always uses Google's speech engine when installed, ignoring the engine picked in phone settings; and the Voice row does nothing on phones with no speech settings screen.
+- [x] **Review fixes for `wip/fix-squat`** (d0ef77d) (works on a real phone; review says changes needed, see [fix-squat-review.md](reviews/fix-squat-review.md)). Before merging:
   1. HIGH, `Coach.kt:173`: the "gate only before the set" change sits in the base `RepCoach`, so push-up, glute bridge and jumping jack lose their start gates too. Make it opt-in (`gateOnlyAtSetup = true` for squat, maybe lunge) and add a push-up regression test.
   2. MEDIUM, `RepCoaches.kt:118`: the deep-knee exception in `windowValid` lets high-knee marching or step-ups count. Also require the hip to drop (~0.25 leg length) or both knees to bend.
   3. MEDIUM, `RepCoaches.kt:104-110`: `windowMin` uses the raw knee angle while the counter uses the smoothed one. Track the minimum from the smoothed value.
 - [ ] **Split squat reps not counted on a real phone,** same symptom as squat. Re-evaluate the split squat / lunge coach with the same approach as `wip/fix-squat` (setup-only gate, near leg, smoothing, hold last angle), counted per leg, with tests at the real-phone knee range.
-- [x] **Squat reps not counted on a real phone (side view).** (this branch) At the bottom (knee 56–94°) the cue flips to "Get into position" and the counter stays 0. Fix prompt:
+- [x] **Squat reps not counted on a real phone (side view).** (d0ef77d) At the bottom (knee 56–94°) the cue flips to "Get into position" and the counter stays 0. Fix prompt:
   > In `core/.../coach` (squat coach, `RepCounter`, ready gate in `CoachThresholds`): check the start-position gate only before the first rep, not during a rep; use the leg nearer the camera (higher visibility) and keep it for the set; smooth the knee angle (One Euro); count a rep going below 100° then back above 160° with hysteresis; during short visibility dropouts hold the last good angle instead of resetting; add unit tests with a side-view squat whose far leg is hidden and knee reaches 56–94°, at 15 and 30 fps. Keep the other coaches' tests green.
 - [ ] **X2:** a pose result that arrives after End is dropped (`camera/` pipeline). Low impact.
 - [ ] **X3:** a camera set handed back to the player is matched by exercise only, not by entry, and a mismatch is dropped with no message (`PlayerRoute` decode).
