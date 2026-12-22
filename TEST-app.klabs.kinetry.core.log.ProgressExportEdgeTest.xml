@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.log.ProgressExportEdgeTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-22T11:33:00.562Z" hostname="runnervmee2he" time="0.325">
+  <properties/>
+  <testcase name="threeMonthRangeCrossesMonthEnds" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.009"/>
+  <testcase name="dstChangeWeekStillHasSevenDays" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.001"/>
+  <testcase name="csvParsesBackToTheSameCellsWithNastyTitles" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.002"/>
+  <testcase name="csvDefusesTabAndCarriageReturnLeadingCells" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.0"/>
+  <testcase name="recordsAreDatedByTheLocalDay" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.0"/>
+  <testcase name="earlyMondayInKolkataIsMondayNotSunday" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.001"/>
+  <testcase name="lateSundayInLosAngelesStaysInItsOwnWeek" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.0"/>
+  <testcase name="importRefusesPlansTheBuilderWouldRefuse" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.001"/>
+  <testcase name="mergeSkipsDuplicateUidsAndKeepsNewOnes" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.0"/>
+  <testcase name="malformedFilesAreRefusedNotThrown" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.016"/>
+  <testcase name="bigExportParsesQuickly" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.29"/>
+  <testcase name="yearRangeCrossesNewYearOnMondayWeeks" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.001"/>
+  <testcase name="aResumedWorkoutDoesNotCountTheGapAsTraining" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.0"/>
+  <testcase name="unicodeAndHindiSurviveJsonAndCsv" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.001"/>
+  <testcase name="olderSchemaWithMissingOptionalFieldsImports" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.001"/>
+  <testcase name="byteOrderMarkIsAccepted" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.0"/>
+  <testcase name="sessionLaterTodayInAnotherZoneIsNotDroppedAsFuture" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.0"/>
+  <testcase name="csvEscapesCommasQuotesNewlinesAndFormulas" classname="app.klabs.kinetry.core.log.ProgressExportEdgeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

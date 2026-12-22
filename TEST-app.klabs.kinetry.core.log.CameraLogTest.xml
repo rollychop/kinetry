@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.log.CameraLogTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-22T11:33:00.467Z" hostname="runnervmee2he" time="0.019">
+  <properties/>
+  <testcase name="holdLogsTheShorterSideWhenBothWereDone" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.005"/>
+  <testcase name="repsSummaryKeepsCountsCueAndTrace" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.001"/>
+  <testcase name="cameraSetLogsRepsWithTheChosenWeight" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.009"/>
+  <testcase name="cameraResultsFollowTheSessionsSetOrder" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.002"/>
+  <testcase name="standaloneSessionIsOneCameraSet" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.0"/>
+  <testcase name="cameraIntervalKeepsRepsAndTime" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.0"/>
+  <testcase name="cameraHoldIsLoggedWholeEvenForOneSidedPoses" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.001"/>
+  <testcase name="badTraceReadsAsEmpty" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.0"/>
+  <testcase name="nothingDoneIsNotWork" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.0"/>
+  <testcase name="emptyCameraSetOrFinishedWorkoutChangesNothing" classname="app.klabs.kinetry.core.log.CameraLogTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
