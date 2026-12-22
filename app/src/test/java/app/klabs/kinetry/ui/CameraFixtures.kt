@@ -134,7 +134,7 @@ object CameraFixtures {
         ).feed.value
     }
 
-    /** [squatLeanLandscape] with the person standing right of centre: the rail moves to the left. */
+    /** [squatLeanLandscape] with the person right of centre in the (mirrored) preview: the rail moves to the left. */
     fun squatLeanLandscapeRight(): CoachFeed {
         val gen = SyntheticPose(GlyphView.SIDE, jitterPx = 1.0, width = 960, height = 720, scalePx = 400.0)
         val stand = 1000L
@@ -146,7 +146,7 @@ object CameraFixtures {
             }
         })
         return run(
-            squatEx, frames, raise = 0.12f, shiftX = 0.24f,
+            squatEx, frames, raise = 0.12f, shiftX = -0.24f,
             until = { f -> f.state?.cue?.key == app.klabs.kinetry.core.coach.CueKey.CHEST_UP.key && (f.state?.keyAngle ?: 180.0) < 120.0 },
         ).feed.value
     }
