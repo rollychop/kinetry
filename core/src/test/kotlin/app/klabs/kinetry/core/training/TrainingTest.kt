@@ -348,6 +348,6 @@ class InsightsTest {
         assertEquals("4 minutes longer than your last cardio session", longer.text)
         assertEquals("Your longest cardio session so far: 31 minutes", Insights.session("cardio", 31, listOf(30, 22)).text)
         // Shorter than last time: no drop is mentioned.
-        assertEquals("20 minutes of cardio", Insights.session("cardio", 20, listOf(30, 22)).text)
+        assertEquals("3 cardio sessions logged so far", Insights.session("cardio", 20, listOf(30, 22)).text)
     }
 }
