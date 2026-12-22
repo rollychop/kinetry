@@ -5,7 +5,6 @@ import app.klabs.kinetry.diet.data.pack.PackKind
 import app.klabs.kinetry.diet.data.search.FoodSearch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -56,9 +55,16 @@ class PackReaderRobustnessTest {
 
     @Test
     fun truncatedFilesAreRefusedWithoutThrowing() {
-        for (n in listOf(0, 1, 15, 16, 99, 100, 101, 4095, 4096, 8192, good.size / 2, good.size - 4096, good.size - 1)) {
+        for (n in listOf(0, 1, 15, 16, 99, 100, 101, 4095, 4096, 8192, good.size / 2, good.size - 4096)) {
             val f = file("cut-$n.db", good.copyOf(n))
             assertFalse(packs.validate(PackKind.FOOD_BASE, f), "truncated to $n bytes")
+        }
+        // Losing only trailing zero bytes of the last page reads the same (SQLite zero-fills a short read), so
+        // quick_check may pass; the downloader's size and SHA-256 checks run before this and catch it anyway.
+        val original = dump(file("orig.db", good))
+        for (n in listOf(good.size - 1, good.size - 2)) {
+            val f = file("cut-$n.db", good.copyOf(n))
+            if (packs.validate(PackKind.FOOD_BASE, f)) assertEquals(original, dump(f), "truncated to $n passed but reads differently")
         }
     }
 
@@ -167,7 +173,6 @@ class PackReaderRobustnessTest {
         assertEquals("kin:roasted-peanuts", reopened.foods().search("मूंगफली*", 5).single().id)
     }
 
-    // CI-ROUND-1 unignored: "BUG: a pack corrupted on disk after install (same size, so still 'installed') makes FoodSearch.search throw SQLiteException instead of returning nothing"
     @Test
     fun aPackCorruptedAfterInstallDoesNotCrashSearch() = runBlocking {
         val f = Fixtures.install(packs, PackKind.FOOD_BASE, "fixture-base.db")
