@@ -205,6 +205,28 @@ object KtIcons {
         }
     }
 
+    /** Previous rep: a bar and a triangle pointing back. */
+    val RepPrev: ImageVector by lazy {
+        outline("RepPrev") {
+            line(6f, 6f, 6f, 18f)
+            moveTo(18f, 6.5f)
+            lineTo(9.5f, 12f)
+            lineTo(18f, 17.5f)
+            close()
+        }
+    }
+
+    /** Next rep: a triangle pointing on and a bar. */
+    val RepNext: ImageVector by lazy {
+        outline("RepNext") {
+            line(18f, 6f, 18f, 18f)
+            moveTo(6f, 6.5f)
+            lineTo(14.5f, 12f)
+            lineTo(6f, 17.5f)
+            close()
+        }
+    }
+
     val Play: ImageVector by lazy {
         outline("Play") {
             moveTo(8f, 5.5f)

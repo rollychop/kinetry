@@ -33,6 +33,8 @@ import app.klabs.kinetry.core.log.ImportResult
 import app.klabs.kinetry.data.ImportMode
 import app.klabs.kinetry.data.LogTransfer
 import app.klabs.kinetry.data.ImportOutcome
+import app.klabs.kinetry.data.ReplayUsage
+import androidx.compose.runtime.LaunchedEffect
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
 import app.klabs.kinetry.ui.kit.KtIcons
@@ -67,6 +69,12 @@ interface DataActions {
     /** Sessions in the log now, to say what Replace would remove. */
     val sessionCount: Int
 
+    /** Motion replays kept on this phone now (tidied first); null when the app keeps none. */
+    suspend fun replayUsage(): ReplayUsage? = null
+
+    /** Deletes every motion replay; the sets and their counts stay. */
+    suspend fun deleteReplays() = Unit
+
     object None : DataActions {
         override suspend fun exportJson(out: java.io.OutputStream) = Unit
         override suspend fun exportCsv(out: java.io.OutputStream) = Unit
@@ -80,6 +88,7 @@ interface DataActions {
 sealed interface DataSheet {
     data class Import(val result: ImportResult.Ok, val confirmReplace: Boolean = false) : DataSheet
     data object Delete : DataSheet
+    data object DeleteReplays : DataSheet
 }
 
 /** The Data section's state: its file launchers and open sheet, kept above the list so they survive scrolling. */
@@ -92,7 +101,12 @@ class DataController internal constructor(
     internal val deleteAll: () -> Unit,
     internal val sessionCount: Int,
     internal val busyState: androidx.compose.runtime.MutableState<Boolean> = mutableStateOf(false),
+    internal val replayState: androidx.compose.runtime.MutableState<ReplayUsage?> = mutableStateOf(null),
+    internal val deleteReplays: () -> Unit = {},
 ) {
+    /** Motion replays kept now, once read (null: none kept by this app, or not read yet). */
+    val replays: ReplayUsage? get() = replayState.value
+
     var sheet: DataSheet?
         get() = sheetState.value
         set(v) { sheetState.value = v }
@@ -122,7 +136,13 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
         ImportError.TOO_LARGE to stringResource(R.string.data_error_too_large),
     )
     val deleted = stringResource(R.string.data_deleted)
+    val replaysDeleted = stringResource(R.string.data_replays_deleted)
     val busy = remember { mutableStateOf(false) }
+    val replays = remember { mutableStateOf<ReplayUsage?>(null) }
+    // Read when Settings opens (the app tidies the folder first) and again after anything that may change it.
+    LaunchedEffect(data, busy.value) {
+        if (!busy.value) replays.value = runCatching { data.replayUsage() }.getOrNull()
+    }
 
     /** Runs [work] unless something else is running; the rows stay inert until it ends. */
     fun guarded(work: suspend () -> Unit) {
@@ -176,6 +196,14 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
         },
         sessionCount = data.sessionCount,
         busyState = busy,
+        replayState = replays,
+        deleteReplays = {
+            sheet.value = null
+            guarded {
+                val ok = runCatching { data.deleteReplays() }.isSuccess
+                toast.show(if (ok) replaysDeleted else failed)
+            }
+        },
     )
 }
 
@@ -214,6 +242,24 @@ fun DataRows(ctrl: DataController) {
             trailing = { Icon(androidx.compose.material.icons.Icons.Filled.Delete, null, tint = if (on) Kt.colors.error else Kt.colors.inkMuted) },
         )
     }
+    val usage = ctrl.replays ?: return
+    // Motion replays: what they take on this phone, and deleting them all (the sets stay).
+    RowGroup(Modifier.padding(start = margin, end = margin, top = 12.dp)) {
+        KtRow(
+            stringResource(R.string.data_replays),
+            subtitle = if (usage.count == 0) stringResource(R.string.data_replays_none) else pluralStringResource(
+                R.plurals.data_replays_sub, usage.count, usage.count, app.klabs.kinetry.ui.replay.fileSize(usage.bytes),
+            ),
+        )
+        if (usage.count > 0) {
+            RowDivider()
+            KtRow(
+                stringResource(R.string.data_replays_delete),
+                onClick = { ctrl.sheet = DataSheet.DeleteReplays }, enabled = on,
+                trailing = { Icon(androidx.compose.material.icons.Icons.Filled.Delete, null, tint = if (on) Kt.colors.error else Kt.colors.inkMuted) },
+            )
+        }
+    }
 }
 
 /** The import and delete sheets, drawn outside the list. */
@@ -227,6 +273,13 @@ fun DataSheets(ctrl: DataController) {
             },
             onDismiss = { ctrl.sheet = null },
         )
+        DataSheet.DeleteReplays -> KtSheet({ ctrl.sheet = null }) {
+            val n = ctrl.replays?.count ?: 0
+            SheetTitle(pluralStringResource(R.plurals.data_replays_delete_title, n, n), stringResource(R.string.data_replays_delete_body))
+            DangerButton(stringResource(R.string.data_replays_delete), ctrl.deleteReplays)
+            Spacer(Modifier.height(8.dp))
+            KtButton(stringResource(R.string.finish_keep), { ctrl.sheet = null }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
+        }
         DataSheet.Delete -> KtSheet({ ctrl.sheet = null }) {
             SheetTitle(stringResource(R.string.data_delete_title), stringResource(R.string.data_delete_body))
             DangerButton(stringResource(R.string.data_delete_confirm), ctrl.deleteAll)

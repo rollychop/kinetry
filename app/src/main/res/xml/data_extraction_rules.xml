@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 12 and up: the training log (kinetry.db) and settings go to cloud backup and device transfer.
      The workout in progress lives in no_backup/, so it never moves to another phone. The privacy policy
-     and Data safety form must say the log is backed up by Android. -->
+     and Data safety form must say the log is backed up by Android.
+     Motion replays (no_backup/recordings/) are left out on purpose: they stay on this phone. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="database" path="." />

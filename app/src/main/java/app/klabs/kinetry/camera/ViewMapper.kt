@@ -1,6 +1,7 @@
 package app.klabs.kinetry.camera
 
 import androidx.compose.ui.geometry.Offset
+import app.klabs.kinetry.core.replay.NormRect
 
 /**
  * Maps a pose landmark (normalised 0..1 in the image the detector saw) to a pixel of the preview
@@ -13,6 +14,9 @@ import androidx.compose.ui.geometry.Offset
  *   so one dimension is cropped equally on both sides.
  * - [mirror] flips left and right for drawing only (the front camera's preview is a mirror image).
  *   Landmarks themselves always come from the unmirrored image, so anatomical left stays left.
+ * - [fit] (motion replay): instead of covering the view with the whole image, the region [fit] of the
+ *   upright image (normalised, before mirroring) is scaled uniformly to *fit* the view and centred, so
+ *   angles stay true and the figure fills the screen however small it stood in frame.
  */
 class ViewMapper(
     private val imageWidth: Int,
@@ -21,6 +25,7 @@ class ViewMapper(
     val viewWidth: Float,
     val viewHeight: Float,
     private val mirror: Boolean,
+    private val fit: NormRect? = null,
 ) {
     init {
         require(imageWidth > 0 && imageHeight > 0) { "image size must be positive" }
@@ -35,17 +40,27 @@ class ViewMapper(
     /** Height of the upright image in pixels. */
     val uprightHeight: Int = if (turned) imageWidth else imageHeight
 
-    /** View pixels per upright image pixel (cover: the larger of the two ratios). */
-    val scale: Float = maxOf(viewWidth / uprightWidth, viewHeight / uprightHeight)
+    private val fitW = fit?.let { (it.right - it.left).coerceAtLeast(1e-3f) } ?: 1f
+    private val fitH = fit?.let { (it.bottom - it.top).coerceAtLeast(1e-3f) } ?: 1f
+
+    /** View pixels per upright image pixel (cover: the larger of the two ratios; [fit]: the smaller, for the region). */
+    val scale: Float = if (fit == null) {
+        maxOf(viewWidth / uprightWidth, viewHeight / uprightHeight)
+    } else {
+        minOf(viewWidth / (uprightWidth * fitW), viewHeight / (uprightHeight * fitH))
+    }
 
     private val drawnW = uprightWidth * scale
     private val drawnH = uprightHeight * scale
 
     /** Where the image's left edge lands (negative when the sides are cropped). */
-    val left: Float = (viewWidth - drawnW) / 2f
+    val left: Float = if (fit == null) (viewWidth - drawnW) / 2f else {
+        val fitLeft = if (mirror) 1f - fit.right else fit.left
+        (viewWidth - fitW * drawnW) / 2f - fitLeft * drawnW
+    }
 
     /** Where the image's top edge lands (negative when the top and bottom are cropped). */
-    val top: Float = (viewHeight - drawnH) / 2f
+    val top: Float = if (fit == null) (viewHeight - drawnH) / 2f else (viewHeight - fitH * drawnH) / 2f - fit.top * drawnH
 
     /** A detector-image point turned upright, still normalised. */
     fun upright(nx: Float, ny: Float): Pair<Float, Float> = when (rotationDegrees) {
@@ -63,8 +78,8 @@ class ViewMapper(
     }
 
     /** True when this mapper was made for these sizes, unrotated (so it can be reused from frame to frame). */
-    fun matches(w: Int, h: Int, vw: Float, vh: Float, mirror: Boolean): Boolean =
-        rotationDegrees == 0 && w == imageWidth && h == imageHeight && vw == viewWidth && vh == viewHeight && mirror == this.mirror
+    fun matches(w: Int, h: Int, vw: Float, vh: Float, mirror: Boolean, fit: NormRect? = null): Boolean =
+        rotationDegrees == 0 && w == imageWidth && h == imageHeight && vw == viewWidth && vh == viewHeight && mirror == this.mirror && fit == this.fit
 
     /** True when [o] is inside the view (a landmark in a cropped-away strip is not). */
     fun inView(o: Offset): Boolean = o.x in 0f..viewWidth && o.y in 0f..viewHeight

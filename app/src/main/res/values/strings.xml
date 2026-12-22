@@ -284,7 +284,7 @@
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_privacy_title">Privacy</string>
-    <string name="privacy_line">Camera frames are processed on this phone and never stored or sent. Kinetry has no internet permission.</string>
+    <string name="privacy_line">Camera frames are processed on this phone and never stored or sent. Motion replays, if you turn them on, keep body points, not pictures. Kinetry has no internet permission.</string>
     <string name="settings_safety_title">A note on safety</string>
     <string name="safety_note">Kinetry gives general exercise guidance, not medical advice. Check with a doctor or physio before starting if you have an injury or health condition. Stop if you feel pain, dizziness or shortness of breath.</string>
     <string name="settings_licences_sub">Fonts, the pose model and libraries</string>

@@ -396,6 +396,22 @@ abstract class ScreenshotsBase(private val look: Look) {
         val ok = app.klabs.kinetry.core.log.Importer.parse(text) as app.klabs.kinetry.core.log.ImportResult.Ok
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.Import(ok))
     }
+    // Motion replays: the Camera coach switch on, its explainer, and the storage row in Data.
+    @Test fun settingsReplays() = shot("29d-settings-motion-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(5) }) {
+        SettingsScreen(TestData.fresh.copy(cameraReplays = true, cameraReplaysExplained = true), "0.1.0-debug", {}, {}, {}, {})
+    }
+    @Test fun settingsReplayExplainer() = shot("29e-settings-motion-replay-explainer") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, replayExplainerOpen = true)
+    }
+    private val replayData = object : app.klabs.kinetry.ui.screens.DataActions by app.klabs.kinetry.ui.screens.DataActions.None {
+        override suspend fun replayUsage() = app.klabs.kinetry.data.ReplayUsage(14, 1_258_291)
+    }
+    @Test fun settingsDataReplays() = shot("47e-settings-data-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, data = replayData)
+    }
+    @Test fun settingsReplayDelete() = shot("47f-settings-delete-replays-sheet") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, data = replayData, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.DeleteReplays)
+    }
     @Test fun settingsDelete() = shot("47c-settings-delete-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.Delete)
     }

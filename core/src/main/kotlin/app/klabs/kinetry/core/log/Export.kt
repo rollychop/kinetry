@@ -6,6 +6,7 @@ import app.klabs.kinetry.core.content.Program
 import app.klabs.kinetry.core.content.ProgramDay
 import app.klabs.kinetry.core.content.ProgramItem
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.util.Locale
@@ -105,6 +106,11 @@ data class CameraResultData(
     val flaggedReps: Int,
     val topCue: String? = null,
     val angleTraceJson: String = "[]",
+    /**
+     * The set's motion replay, on this phone only: never written to or read from an export file (motion
+     * replays stay out of the exported log), so the export schema doesn't change.
+     */
+    @Transient val recordingId: String? = null,
 )
 
 /** Everything Kinetry keeps about the user's training, as one JSON file. */

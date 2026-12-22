@@ -164,6 +164,11 @@ class CoachPipeline<I>(
     private val spec: CameraSpec? = null,
     /** Runs a block after a delay in ms, on any thread (End's wait for a detection in flight). */
     private val schedule: (Long, () -> Unit) -> Unit = ::scheduleLater,
+    /**
+     * Records the set's motion replay (Settings → Save motion replays): told of the start, every frame the
+     * coach judged with its state, the side switch and the end, on [executor]. Null records nothing.
+     */
+    private val recorder: SetRecorder? = null,
 ) {
     /**
      * Written by [attach] and [close], read by [offer]. In the app all three run on [executor] (the camera
@@ -391,11 +396,13 @@ class CoachPipeline<I>(
                 phase = g.phase
                 if (phase == CoachPhase.LIVE) {
                     session.reset()
+                    recorder?.start()
                     emit(CoachEvent.Started)
                 }
             }
             CoachPhase.LIVE -> {
                 val s = session.update(frame)
+                recorder?.frame(frame, s)
                 state = s
                 framing = s.framing
                 when (val ev = s.event) {
@@ -415,6 +422,7 @@ class CoachPipeline<I>(
                     if (first >= holdTargetSec) {
                         switchDone = true
                         switchShownAt = now
+                        recorder?.switchSides(frame.timestampMs)
                         emit(CoachEvent.SwitchSides)
                         emit(CoachEvent.Speak(SWITCH_SIDES))
                         important = true
@@ -466,6 +474,7 @@ class CoachPipeline<I>(
             phase = CoachPhase.LIVE
             gate.forceLive()
             session.reset()
+            recorder?.start()
             emit(CoachEvent.Started)
             _feed.value = _feed.value.copy(phase = CoachPhase.LIVE, countdown = null)
         }
@@ -497,7 +506,10 @@ class CoachPipeline<I>(
     private fun finishEnd(done: (SessionSummary) -> Unit) = onThread {
         phase = CoachPhase.ENDED
         _feed.value = _feed.value.copy(phase = CoachPhase.ENDED)
-        done(session.summary())
+        val summary = session.summary()
+        // The replay's END is queued before the summary shows; its file work runs on the recorder's own thread.
+        recorder?.finish(summary)
+        done(summary)
     }
 
     /** True once [end] was called. */
@@ -510,6 +522,8 @@ class CoachPipeline<I>(
     fun close() {
         stopped = true
         closed = true
+        // Closed before the set ended (left mid-set): its replay is dropped.
+        if (phase != CoachPhase.ENDED) recorder?.abort()
         val l = landmarker
         landmarker = null
         runCatching { l?.close() }

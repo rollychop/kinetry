@@ -120,6 +120,9 @@ fun SessionDetailScreen(
     edits: SessionEdits,
     zone: ZoneId = ZoneId.systemDefault(),
     toast: ToastState = rememberToast(),
+    /** Motion replays of this session's camera sets, by set id (only those whose file is here). */
+    replays: Map<Long, String> = emptyMap(),
+    onReplay: (String) -> Unit = {},
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -172,7 +175,7 @@ fun SessionDetailScreen(
                     val id = sets.first().exerciseId
                     val name = content.exercise(id)?.name ?: id
                     item(key = "h${sets.first().order}") { SectionHeader(name, Modifier.padding(top = 8.dp)) }
-                    item(key = "t${sets.first().order}") { LoggedSetTable(sets, unit) { editing = it.id } }
+                    item(key = "t${sets.first().order}") { LoggedSetTable(sets, unit, name, replays, onReplay) { editing = it.id } }
                 }
                 if (session.sets.isNotEmpty()) {
                     item {
@@ -243,12 +246,16 @@ private fun EmptySessionOffer(onDelete: () -> Unit) {
 }
 
 @Composable
-private fun LoggedSetTable(sets: List<LogSet>, unit: WeightUnit, onEdit: (LogSet) -> Unit) {
+private fun LoggedSetTable(
+    sets: List<LogSet>, unit: WeightUnit, name: String, replays: Map<Long, String>, onReplay: (String) -> Unit, onEdit: (LogSet) -> Unit,
+) {
     val c = Kt.colors
     val weighted = sets.any { it.weightKg != null }
     val timed = sets.all { it.reps == null }
+    // A camera set with a motion replay gets a trailing play button; the other rows keep its room, so columns line up.
+    val anyReplay = sets.any { it.id in replays }
     Column(Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).clearAndSetSemantics { }) {
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = if (anyReplay) 64.dp else 12.dp, top = 8.dp, bottom = 8.dp).clearAndSetSemantics { }) {
             AnnotationText(stringResource(R.string.player_col_set), Modifier.width(44.dp))
             if (weighted) AnnotationText(unitLabel(unit), Modifier.weight(1f), textAlign = TextAlign.End)
             AnnotationText(stringResource(if (timed) R.string.player_time else R.string.player_col_reps), Modifier.weight(1f), textAlign = TextAlign.End)
@@ -264,19 +271,30 @@ private fun LoggedSetTable(sets: List<LogSet>, unit: WeightUnit, onEdit: (LogSet
                 s.reps != null -> stringResource(R.string.a11y_set_done, s.setIndex + 1, s.reps ?: 0)
                 else -> stringResource(R.string.a11y_set_done_time, s.setIndex + 1, amount)
             }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .focusRing(KtShape.plate)
-                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_edit_set_action)) { onEdit(s) }
-                    .clearAndSetSemantics { contentDescription = spoken }
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("${s.setIndex + 1}", style = Kt.type.titleS, color = c.inkMuted, modifier = Modifier.width(44.dp))
-                if (weighted) Text(s.weightKg?.let { weightNumber(it, unit) } ?: "–", style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
-                Text(amount, style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+            val replay = replays[s.id]
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp)
+                        .focusRing(KtShape.plate)
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_edit_set_action)) { onEdit(s) }
+                        .clearAndSetSemantics { contentDescription = spoken }
+                        .padding(start = 12.dp, end = if (anyReplay && replay == null) 64.dp else 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("${s.setIndex + 1}", style = Kt.type.titleS, color = c.inkMuted, modifier = Modifier.width(44.dp))
+                    if (weighted) Text(s.weightKg?.let { weightNumber(it, unit) } ?: "–", style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                    Text(amount, style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                }
+                if (replay != null) {
+                    app.klabs.kinetry.ui.kit.KtIconButton(
+                        app.klabs.kinetry.ui.kit.KtIcons.Play,
+                        stringResource(R.string.replay_watch_a11y, s.setIndex + 1, name),
+                        { onReplay(replay) },
+                        Modifier.padding(end = 4.dp),
+                    )
+                }
             }
         }
     }

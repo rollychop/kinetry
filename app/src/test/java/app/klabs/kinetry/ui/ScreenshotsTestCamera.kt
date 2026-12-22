@@ -72,6 +72,28 @@ abstract class CameraShotsBase(private val suffix: String, private val hindi: Bo
         )
     }
 
+    /** The motion replay screen at [playheadMs] ([playing] shows Pause; the playhead stays put for the picture). */
+    @Composable
+    protected fun Replay(
+        feeds: app.klabs.kinetry.ui.replay.ReplayFeeds, id: String, playheadMs: Long, playing: Boolean = false,
+        sheet: app.klabs.kinetry.ui.replay.ReplaySheet? = null,
+    ) {
+        app.klabs.kinetry.ui.replay.ReplayScreen(
+            feeds, repo.exercise(id), mirrorPreference = true, cueText = cueText(), onBack = {},
+            initialPlayheadMs = playheadMs, initialPlaying = playing, initialSheet = sheet, frozen = true,
+        )
+    }
+
+    protected val squatReplay by lazy { ReplayFixtures.squats(repo) }
+
+    /** Mid-way down the third rep. */
+    protected fun midRep(f: app.klabs.kinetry.ui.replay.ReplayFeeds): Long =
+        f.timeline.attempts.filter { it.counted }[2].let { it.startMs + (it.bottomMs - it.startMs) * 3 / 4 }
+
+    /** Just after the shallow rep: NO REP · DEPTH and "Go a bit lower". */
+    protected fun afterNoRep(f: app.klabs.kinetry.ui.replay.ReplayFeeds): Long =
+        f.timeline.attempts.first { !it.counted }.endMs + 450
+
     protected fun ui(id: String, feed: CoachFeed, hold: Int? = null, noRep: NoRepFlash? = null, perf: Boolean = false) =
         CameraFixtures.ui(repo, id, feed, hold = hold).copy(noRep = noRep, showPerf = perf)
 
@@ -128,6 +150,35 @@ class ScreenshotsTestCamera : CameraShotsBase("dark") {
     @Test fun permissionTree() = shot("09c-camera-permission-tree") { app.klabs.kinetry.ui.camera.CameraPermissionScreen(repo.exercise("tree_pose")!!, {}, {}, {}) }
     @Test fun denied() = shot("09d-camera-denied-settings") { app.klabs.kinetry.ui.camera.CameraDeniedScreen({}, {}, {}, openSettings = true) }
     @Test fun errorRetry() = shot("56b-coach-cant-start-retry") { CoachErrorScreen({}, {}, onRetry = {}) }
+
+    // Motion replays.
+    @Test fun replayPlaying() = shot("59-replay-playing") { Replay(squatReplay, "squat", midRep(squatReplay), playing = true) }
+    @Test fun replayPausedNoRep() = shot("59b-replay-paused-no-rep") { Replay(squatReplay, "squat", afterNoRep(squatReplay)) }
+    @Test fun replayHold() = shot("59c-replay-hold") {
+        val f = ReplayFixtures.plank(repo)
+        Replay(f, "plank", f.timeline.lostForm.first().first + 700)
+    }
+    @Test fun replayPartial() = shot("59d-replay-partial") {
+        val f = ReplayFixtures.squats(repo, cutBytes = 300)
+        Replay(f, "squat", midRep(f))
+    }
+    @Test fun replayReps() = shot("59f-replay-reps-sheet") {
+        Replay(squatReplay, "squat", afterNoRep(squatReplay), sheet = app.klabs.kinetry.ui.replay.ReplaySheet.REPS)
+    }
+    @Test fun replayExport() = shot("59g-replay-tuning-sheet") {
+        Replay(squatReplay, "squat", midRep(squatReplay), sheet = app.klabs.kinetry.ui.replay.ReplaySheet.EXPORT)
+    }
+
+    @Config(qualifiers = "w800dp-h360dp-xxhdpi")
+    @Test fun replayLandscape() = shot("59e-replay-landscape") { Replay(squatReplay, "squat", midRep(squatReplay), playing = true) }
+
+    @Test fun summaryReplay() = shot("55d-coach-summary-replay") {
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = app.klabs.kinetry.ui.camera.ReplayRow("x", 58, 66_000)))
+    }
+    @Test fun summaryReplayHint() = shot("55e-coach-summary-replay-hint") {
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replayHint = true))
+    }
+    @Test fun setupSavingMotion() = shot("51d-coach-setup-motion-saved") { Coach(ui("squat", CameraFixtures.setupNotFramed()).copy(savingMotion = true)) }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -143,6 +194,14 @@ class ScreenshotsTestCameraBig : CameraShotsBase("big-text") {
     @Test fun summaryReps() = shot("55-coach-summary") {
         Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()))
     }
+    @Test fun replayPlaying() = shot("59-replay-playing") { Replay(squatReplay, "squat", midRep(squatReplay), playing = true) }
+    @Test fun replayHold() = shot("59c-replay-hold") {
+        val f = ReplayFixtures.plank(repo)
+        Replay(f, "plank", f.timeline.lostForm.first().first + 700)
+    }
+    @Test fun summaryReplay() = shot("55d-coach-summary-replay") {
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = app.klabs.kinetry.ui.camera.ReplayRow("x", 58, 66_000)))
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -157,5 +216,10 @@ class ScreenshotsTestCameraHindi : CameraShotsBase("hindi", hindi = true) {
     @Test fun tree() = shot("54-coach-tree-hold") { Coach(ui("tree_pose", CameraFixtures.tree(), hold = 30)) }
     @Test fun summaryReps() = shot("55-coach-summary") {
         Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()))
+    }
+    @Test fun replayPlaying() = shot("59-replay-playing") { Replay(squatReplay, "squat", midRep(squatReplay), playing = true) }
+    @Test fun replayPausedNoRep() = shot("59b-replay-paused-no-rep") { Replay(squatReplay, "squat", afterNoRep(squatReplay)) }
+    @Test fun summaryReplay() = shot("55d-coach-summary-replay") {
+        Coach(ui("squat", CameraFixtures.squatMidRep()), summary("squat", CameraFixtures.squatSummary()).copy(replay = app.klabs.kinetry.ui.camera.ReplayRow("x", 58, 66_000)))
     }
 }

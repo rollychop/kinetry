@@ -67,6 +67,11 @@ data class CameraResultEntity(
     val topCue: String?,
     /** Key-angle samples per rep, as JSON. */
     val angleTraceJson: String,
+    /**
+     * The set's motion replay file (`no_backup/recordings/<id>.krec`), when one was saved (schema 2). The
+     * row may outlive its file (a restore on a new phone): the replay button then just doesn't show.
+     */
+    val recordingId: String? = null,
 )
 
 /** A plan the user built. [daysJson] is a JSON list of core's ProgramDay. */

@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** The training log. Schema files for each version are exported to app/schemas and kept in git. */
 @Database(
@@ -33,10 +34,17 @@ abstract class KinetryDatabase : RoomDatabase() {
          * The schema version. Raising it needs a [Migration] in [MIGRATIONS] from every older version
          * and its schema file in app/schemas; DbMigrationTest opens each old version with them.
          */
-        const val VERSION = 1
+        const val VERSION = 2
 
-        /** Migrations between schema versions (none yet). There is no destructive fallback. */
-        val MIGRATIONS: Array<Migration> = arrayOf()
+        /** 1 → 2: camera results can link a motion replay file. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE camera_result ADD COLUMN recordingId TEXT")
+            }
+        }
+
+        /** Migrations between schema versions. There is no destructive fallback. */
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
 
         fun build(context: Context): KinetryDatabase =
             Room.databaseBuilder(context.applicationContext, KinetryDatabase::class.java, NAME).addMigrations(*MIGRATIONS).build()

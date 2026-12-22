@@ -122,9 +122,12 @@ fun SettingsScreen(
     data: DataActions = DataActions.None,
     initialDataSheet: DataSheet? = null,
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
+    /** Tests: open with the motion replay explainer showing. */
+    replayExplainerOpen: Boolean = false,
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
+    var replayExplainer by rememberSaveable { mutableStateOf(replayExplainerOpen) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val toast = app.klabs.kinetry.ui.kit.rememberToast()
     val dataCtrl = rememberDataController(data, toast, initialDataSheet)
@@ -206,6 +209,17 @@ fun SettingsScreen(
                         checked = settings.cameraPerf, onCheckedChange = { v -> onChange { it.copy(cameraPerf = v) } },
                     )
                     RowDivider()
+                    // Off by default; turning it on the first time explains what is kept (never a picture) first.
+                    KtRow(
+                        stringResource(R.string.settings_replays), subtitle = stringResource(R.string.settings_replays_sub),
+                        checked = settings.cameraReplays,
+                        onCheckedChange = { v ->
+                            app.klabs.kinetry.ui.replay.replaysToggle(settings.cameraReplaysExplained, v, { replayExplainer = true }) { on ->
+                                onChange { it.copy(cameraReplays = on) }
+                            }
+                        },
+                    )
+                    RowDivider()
                     ProcessingRow(settings, onChange)
                     RowDivider()
                     TtsVoiceRow()
@@ -282,6 +296,15 @@ fun SettingsScreen(
     app.klabs.kinetry.ui.kit.KtToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
     }
     if (restSheet) RestSheet(settings.defaultRestSec, { v -> onChange { it.copy(defaultRestSec = v) } }, { restSheet = false })
+    if (replayExplainer) {
+        app.klabs.kinetry.ui.replay.ReplayExplainerSheet(
+            onTurnOn = {
+                replayExplainer = false
+                onChange { it.copy(cameraReplays = true, cameraReplaysExplained = true, replayHintDismissed = true) }
+            },
+            onDismiss = { replayExplainer = false },
+        )
+    }
     DataSheets(dataCtrl)
 }
 

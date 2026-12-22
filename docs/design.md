@@ -194,16 +194,20 @@ If the Material3 version provides `MotionScheme.expressive()`, use it for compon
 | **Bottom nav switch** | Fade-through, 210ms | none |
 | **Camera cue change** | The cue card cross-fades 150ms. A cue stays at least 1.5s and is debounced (the same fault must persist ~400ms before it shows) | `TICK` on a new cue only if voice cues are off |
 | **Breathing guide** (yoga) | A hairline sine wave scrolls under the pose. A dot rides it, rising 4s on inhale and falling 6s on exhale | none |
+| **Motion replay playback** | User-started content, like a video: the skeleton moves only while the user plays it. Opens and autoplays once at 1×; jumps (rep, scrubber) are instant; the count changes with no bump. Playback is silent: no voice, haptics or rep sounds | none |
 
 **Reduced motion:**
 - **Trigger:** `Settings.Global.ANIMATOR_DURATION_SCALE == 0`, or the in-app setting Reduce motion = On (default: follow system).
 - **When on:**
   - all springs become 120ms `standard` fades or instant changes;
   - no slides, scale bumps, shakes, looping glyphs, scrolling breath waves or path-drawing (the PR ellipse appears fully drawn);
-  - shared elements become a 150ms cross-fade.
+  - shared elements become a 150ms cross-fade;
+  - a motion replay opens paused on the first rep's lowest frame (no autoplay). Playing it is still allowed: the user starts it.
 - **Haptics** are a separate setting (Off / Light / Full, default Full). Reduced motion does not disable them.
 
 ### B8. Screen-by-screen
+
+- **Motion replay** (`ui/replay/ReplayScreen.kt`): always-dark camera chrome; the set's skeleton (the live `SkeletonOverlay`, framed to fit the body over the whole set) on a graphite plate with the 16dp ruled grid; the count (or hold timer) at the top and the cue card at the bottom as they were at the playhead; a scrubber whose only accent is the playhead, with marks that never rely on colour (solid bar: counted rep at its bottom; hollow hatched bar: no-rep; outline diamond: fault cue; ring: switch sides; hatched span: a hold out of form); 56dp previous/next rep, a 64dp white-on-graphite play button, 0.5× · 1× · 2× and a Reps list (used instead of the marks at 1.6× text). TalkBack hears a summary with the title first, the scrubber's position and rep with Next/Previous rep actions, and one line per rep jump.
 
 Navigation: a bottom bar with 4 labelled destinations: **Today · Library · Progress · Plans**. Settings opens from a gear (48dp) in Today's top bar. The camera coach opens from Exercise detail, from the Player (per exercise), and from a card on Today. No FAB.
 

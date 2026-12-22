@@ -74,7 +74,13 @@ import kotlin.math.roundToInt
 /** What the summary says about the weight a loaded move (goblet squat) is saved with on its own. */
 enum class WeightNote { LAST, NONE }
 
-/** The end summary's inputs. [fromPlayer]: Save adds the set to the workout in progress. */
+/** The set's motion replay as the summary shows it: `MOTION REPLAY · 0:58 · 64 KB` and Watch replay. */
+data class ReplayRow(val id: String, val seconds: Int, val bytes: Long, val truncated: Boolean = false)
+
+/**
+ * The end summary's inputs. [fromPlayer]: Save adds the set to the workout in progress. [replay]: the set's
+ * motion replay, once written. [replayHint]: the one-time line offering motion replays (while they're off).
+ */
 data class SummaryUi(
     val exercise: Exercise,
     val spec: CameraSpec,
@@ -84,6 +90,8 @@ data class SummaryUi(
     val saveFailed: Boolean = false,
     val confirmDiscard: Boolean = false,
     val weightNote: WeightNote? = null,
+    val replay: ReplayRow? = null,
+    val replayHint: Boolean = false,
 ) {
     val isHold: Boolean get() = spec.kind == CameraKind.HOLD
     val hasWork: Boolean get() = CameraLog.hasWork(CameraLog.fromSummary(summary, isHold))
@@ -101,6 +109,9 @@ fun CoachSummarySheet(
     onSave: () -> Unit,
     onDiscard: () -> Unit,
     onConfirmDiscard: (Boolean) -> Unit,
+    onWatchReplay: (String) -> Unit = {},
+    onReplayHint: () -> Unit = {},
+    onDismissReplayHint: () -> Unit = {},
 ) {
     val c = Kt.colors
     val sum = s.summary
@@ -150,6 +161,10 @@ fun CoachSummarySheet(
                     Legend()
                 }
             }
+            s.replay?.let { r ->
+                Spacer(Modifier.height(20.dp))
+                app.klabs.kinetry.ui.replay.ReplaySummaryRow(r, onWatch = { onWatchReplay(r.id) })
+            }
             Spacer(Modifier.height(24.dp))
             AnnotationText(stringResource(R.string.coach_top_cue))
             Spacer(Modifier.height(8.dp))
@@ -173,6 +188,10 @@ fun CoachSummarySheet(
                 } else {
                     Text(stringResource(R.string.coach_no_cue), style = Kt.type.bodyS, color = c.inkMuted)
                 }
+            }
+            if (s.replayHint && s.replay == null) {
+                Spacer(Modifier.height(16.dp))
+                app.klabs.kinetry.ui.replay.ReplayHint(onTurnOn = onReplayHint, onDismiss = onDismissReplayHint)
             }
             Spacer(Modifier.height(24.dp))
             Actions(s, onSave, onDiscard, onConfirmDiscard)
@@ -421,7 +440,7 @@ private fun WeightLine(note: WeightNote) {
 private fun Actions(s: SummaryUi, onSave: () -> Unit, onDiscard: () -> Unit, onConfirmDiscard: (Boolean) -> Unit) {
     val c = Kt.colors
     if (s.confirmDiscard) {
-        Text(stringResource(R.string.coach_discard_q), style = Kt.type.body, color = c.ink)
+        Text(stringResource(if (s.replay != null) R.string.coach_discard_q_replay else R.string.coach_discard_q), style = Kt.type.body, color = c.ink)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             KtButton(stringResource(R.string.coach_keep), { onConfirmDiscard(false) }, Modifier.weight(1f), style = KtButtonStyle.Outlined, tall = true)
