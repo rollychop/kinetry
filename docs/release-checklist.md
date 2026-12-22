@@ -1,5 +1,7 @@
 # Kinetry release checklist
 
+> **The repo is public.** `app/upload-test.jks` and its password are public, so it must never sign a Play upload. Use a new upload key kept only in GitHub repository secrets. Never commit real keys, tokens or passwords.
+
 > **DRAFT.** Items marked **[You]** need Rohit: they involve the Play Console account, money, legal checks, secrets or publishing. Items marked **[Build]** can be done in the repo once he says go. Nothing here has been done yet.
 
 ## 1. Name and identity

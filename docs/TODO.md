@@ -7,7 +7,7 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 
 ## Must do before release
 - [ ] **Real-phone tests.** Nothing has run on a phone yet. Work through [real-phone-tests.md](real-phone-tests.md): camera FPS and battery on a low-end phone, rep thresholds (lunge and jumping jack at 15 fps), rotation and front/back mirroring, TTS voices (Hindi voice may be missing), notifications and rest alarm, zero network traffic.
-- [ ] **Replace the test signing key.** `app/upload-test.jks` (password `kinetry-test`) is in the repo only for test release builds. Make a real upload key, keep it out of git, pass it to `release-build.yml` from repository secrets, and delete the test key.
+- [ ] **Replace the test signing key.** The repo is public, so `app/upload-test.jks` (password `kinetry-test`) is public too: NEVER use it for Play. Make a real upload key, keep it out of git, pass it to `release-build.yml` from repository secrets, and delete the test key. Never commit real keys or secrets to this repo.
 - [ ] **Your release steps** in [release-checklist.md](release-checklist.md): name and trademark check for "Kinetry", Play Console app, upload key and `KT_*` secrets, release workflow (none yet), host the privacy policy, store assets, pricing, Health apps declaration.
 - [ ] **Drafts to check:** [privacy-policy.md](privacy-policy.md), [store-listing.md](store-listing.md), [data-safety.md](data-safety.md). Confirm whether Android Auto Backup must be declared.
 - [ ] **Hindi content** (`app/src/main/assets/content/hi/`): needs a read by a native speaker.
