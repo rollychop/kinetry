@@ -22,8 +22,10 @@ class BackupRulesTest {
         var dir: File? = File("").absoluteFile
         while (dir != null && !File(dir, "app/src/main/res/xml/$name").exists() && !File(dir, "src/main/res/xml/$name").exists()) dir = dir.parentFile
         val f = listOf(File(dir, "app/src/main/res/xml/$name"), File(dir, "src/main/res/xml/$name")).first { it.exists() }
-        assertFalse(f.readText().contains("no_backup"), "$name must not name no_backup")
-        return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f).documentElement
+        val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(f).documentElement
+        val paths = (rules(root, "include") + rules(root, "exclude"))
+        assertFalse("$name must not name no_backup: $paths", paths.any { it.contains("no_backup") })
+        return root
     }
 
     private fun rules(parent: Element, tag: String): Set<String> {
