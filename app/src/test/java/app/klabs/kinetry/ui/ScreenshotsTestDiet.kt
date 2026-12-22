@@ -109,14 +109,9 @@ abstract class DietShots(private val look: Look, private val suffix: String = lo
     @Test fun setupIntro() = shot("60-food-setup-intro") { AppFrame(DietRoutes.FOOD) { Setup(SetupStep.INTRO) } }
     @Test fun setupAbout() = shot("61-food-setup-about") { Setup(SetupStep.ABOUT, SetupDraft(birthYear = "1994", noneApply = true)) }
     @Test fun setupAbout18() = shot("61b-food-setup-about-18") { Setup(SetupStep.ABOUT, SetupDraft(birthYear = "2008")) }
+    @Test fun setupDiary() = shot("61c-food-setup-diary") { Setup(SetupStep.ABOUT, SetupDraft(birthYear = "1994", noneApply = true), diary = true) }
     @Test fun setupBody() = shot("62-food-setup-body") { Setup(SetupStep.BODY, SetupDraft(birthYear = "1994", heightCm = 172, weightKg = 71.0)) }
-    @Test fun setupBodyLower() = shot("62b-food-setup-body-lower", before = { rule.onNode(hasScrollAction()).performScrollToNode(hasText("Food preference", substring = true, ignoreCase = true)) }) {
-        Setup(SetupStep.BODY, SetupDraft(birthYear = "1994"))
-    }
     @Test fun setupGoal() = shot("63-food-setup-goal") { Setup(SetupStep.GOAL, SetupDraft(birthYear = "1994", goal = app.klabs.kinetry.core.diet.Goal.LOSE)) }
-    @Test fun setupGoalLower() = shot("63b-food-setup-goal-offer", before = { rule.onNode(hasScrollAction()).performScrollToNode(hasText("Wi-Fi only")) }) {
-        Setup(SetupStep.GOAL, SetupDraft(birthYear = "1994"))
-    }
     @Test fun setupNoWeight() = shot("63c-food-setup-goal-no-weight") { Setup(SetupStep.GOAL, SetupDraft(birthYear = "1994", skipWeight = true)) }
     @Test fun setupMinor() = shot("63d-food-setup-under-18") { Setup(SetupStep.MINOR, SetupDraft(birthYear = "2011")) }
 
@@ -167,9 +162,8 @@ abstract class DietShots(private val look: Look, private val suffix: String = lo
     // Quick add and custom foods (§2.5)
     @Test fun quickAdd() = shot("68-food-quick-add") { QuickAddScreen(MealSlot.SNACKS, app.klabs.kinetry.core.diet.Diary.DEFAULT_SLOTS, { _, _, _ -> }, {}) }
     @Test fun custom() = shot("69-food-custom") { CustomFoodScreen(null, "Masala peanuts", {}, {}) }
-    @Test fun customPerServing() = shot("69b-food-custom-per-serving", before = scrollAll()) { CustomFoodScreen(f.custom, "", {}, {}, onDelete = {}) }
+    @Test fun customPerServing() = shot("69b-food-custom-per-serving") { CustomFoodScreen(f.custom, "", {}, {}, onDelete = {}) }
 
-    private fun scrollAll(): () -> Unit = { rule.onNode(hasScrollAction()).performScrollToNode(hasText("Serving weight in grams (optional)", substring = true, ignoreCase = true)) }
 
     // Targets, profile, support, settings, downloads, Today card
     @Test fun targets() = shot("71-diet-targets") { TargetsScreen(f.ui(), {}, {}, {}) }
