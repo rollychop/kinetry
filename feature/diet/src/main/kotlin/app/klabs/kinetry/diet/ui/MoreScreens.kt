@@ -1,0 +1,507 @@
+package app.klabs.kinetry.diet.ui
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.klabs.kinetry.core.diet.BmiCutoffs
+import app.klabs.kinetry.core.diet.Goal
+import app.klabs.kinetry.core.diet.SafetyAnswers
+import app.klabs.kinetry.core.diet.TargetMath
+import app.klabs.kinetry.diet.R
+import app.klabs.kinetry.diet.data.pack.PackProgress
+import app.klabs.kinetry.diet.data.user.DietProfile
+import app.klabs.kinetry.diet.settings.DietSettings
+import app.klabs.kinetry.diet.settings.LengthUnit
+import app.klabs.kinetry.ui.glyph.Vignettes
+import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
+import app.klabs.kinetry.ui.kit.AnnotationText
+import app.klabs.kinetry.ui.kit.EmptyState
+import app.klabs.kinetry.ui.kit.EnergyArc
+import app.klabs.kinetry.ui.kit.Hairline
+import app.klabs.kinetry.ui.kit.Headline
+import app.klabs.kinetry.ui.kit.KtButton
+import app.klabs.kinetry.ui.kit.KtButtonStyle
+import app.klabs.kinetry.ui.kit.KtCard
+import app.klabs.kinetry.ui.kit.KtRow
+import app.klabs.kinetry.ui.kit.KtScreen
+import app.klabs.kinetry.ui.kit.KtTopBar
+import app.klabs.kinetry.ui.kit.PlumbCard
+import app.klabs.kinetry.ui.kit.RowDivider
+import app.klabs.kinetry.ui.kit.RowGroup
+import app.klabs.kinetry.ui.kit.SectionHeader
+import app.klabs.kinetry.ui.kit.largeText
+import app.klabs.kinetry.ui.kit.screenMargin
+import app.klabs.kinetry.ui.kit.stickyBarPadding
+import app.klabs.kinetry.ui.theme.Kt
+
+/**
+ * How this was worked out (`diet/targets`, §2.8 item 4): BMR method and value, activity, goal adjustment, the
+ * floor note when it applied (neutral copy, BN §1.4), protein, fibre and water; and a custom energy target,
+ * clamped at the floor with the same note, asking again above 5000. D2 shows the formula estimate only.
+ */
+@Composable
+fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit, onBack: () -> Unit) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    val t = ui.targets
+    var typed by rememberSaveable { mutableStateOf(ui.profile?.customKcal?.toString() ?: "") }
+    var confirm by remember { mutableStateOf<Int?>(null) }
+    KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.food_estimate)) }) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(FormGap),
+        ) {
+            Headline(stringResource(R.string.diet_targets_how))
+            if (t == null) {
+                Text(stringResource(noTargetsText(ui)), style = Kt.type.body, color = c.ink)
+                KtButton(stringResource(R.string.diet_support_title), onSupport, style = KtButtonStyle.Outlined)
+                return@Column
+            }
+            val input = ui.input!!
+            RowGroup {
+                if (ui.showKcal) {
+                    Fact(stringResource(R.string.diet_how_bmr), stringResource(R.string.food_kcal_approx, DietFormat.int(t.bmr)), stringResource(R.string.diet_how_bmr_method))
+                    RowDivider()
+                    Fact(stringResource(R.string.diet_how_activity), activityLabel(input.activity), stringResource(R.string.diet_how_pal, input.activity.pal.toString()))
+                    RowDivider()
+                    Fact(stringResource(R.string.diet_how_tdee), stringResource(R.string.food_kcal_approx, DietFormat.int(t.tdee)), null)
+                    if (t.adjustment > 0) {
+                        RowDivider()
+                        val sign = if (input.goal == Goal.GAIN) "+" else "−"
+                        Fact(stringResource(R.string.diet_how_goal), "$sign${DietFormat.int(t.adjustment)}", goalLine(input.goal, input.ratePctPerWeek))
+                    }
+                    RowDivider()
+                    Fact(stringResource(R.string.diet_how_target), stringResource(R.string.food_kcal_approx, DietFormat.int((t.kcal ?: 0).toDouble())), stringResource(R.string.diet_how_rounded))
+                    RowDivider()
+                }
+                Fact(stringResource(R.string.food_protein), stringResource(R.string.diet_target_protein, t.proteinG), stringResource(R.string.diet_how_protein))
+                RowDivider()
+                Fact(stringResource(R.string.food_fibre), stringResource(R.string.diet_target_fibre, t.fibreG), stringResource(R.string.diet_how_fibre))
+                RowDivider()
+                Fact(stringResource(R.string.food_water), stringResource(R.string.diet_target_water, t.waterGlasses), stringResource(R.string.diet_how_water))
+            }
+            if (t.floorApplied || t.customClamped) {
+                Text(stringResource(R.string.diet_floor_note), style = Kt.type.body, color = c.ink)
+            }
+            Text(stringResource(R.string.diet_how_prior), style = Kt.type.bodyS, color = c.inkMuted)
+            if (ui.showKcal && t.kcal != null) {
+                SectionHeader(stringResource(R.string.diet_custom_target))
+                DietField(stringResource(R.string.diet_custom_kcal), typed, { typed = it }, number = true, note = stringResource(R.string.diet_custom_note))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KtButton(stringResource(R.string.food_save), {
+                        val v = typed.toIntOrNull()
+                        if (v != null && TargetMath.needsConfirm(v)) confirm = v else onSetCustom(v)
+                    }, style = KtButtonStyle.Outlined, enabled = typed.toIntOrNull() != null)
+                    if (ui.profile?.customKcal != null) KtButton(stringResource(R.string.diet_custom_clear), { typed = ""; onSetCustom(null) }, style = KtButtonStyle.Ghost)
+                }
+            }
+        }
+    }
+    confirm?.let { v ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(R.string.diet_custom_confirm_title), style = Kt.type.title) },
+            text = { Text(stringResource(R.string.diet_custom_confirm, DietFormat.int(v.toDouble())), style = Kt.type.body) },
+            confirmButton = { KtButton(stringResource(R.string.food_save), { onSetCustom(v); confirm = null }, style = KtButtonStyle.Ink) },
+            dismissButton = { KtButton(stringResource(R.string.diet_cancel), { confirm = null }, style = KtButtonStyle.Ghost) },
+            containerColor = Kt.colors.surface,
+        )
+    }
+}
+
+@Composable
+private fun goalLine(goal: Goal, rate: Double): String = when (goal) {
+    Goal.LOSE -> stringResource(R.string.diet_how_goal_lose, rate.toString())
+    Goal.GAIN -> stringResource(R.string.diet_how_goal_gain)
+    else -> ""
+}
+
+/** A fact row: title and method on the left, the value in mono on the right. */
+@Composable
+private fun Fact(title: String, value: String, method: String?) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = Kt.type.titleS, color = Kt.colors.ink)
+            if (!method.isNullOrEmpty()) Text(method, style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+        }
+        AnnotationText(value, color = Kt.colors.ink)
+    }
+}
+
+/** Profile (`body/profile`): edit the setup answers, goal and pace, cut-offs and diet preference. */
+@Composable
+fun ProfileScreen(
+    ui: DietUi,
+    defaultAsian: Boolean,
+    onSave: (DietProfile, Double?) -> Unit,
+    onHealthQuestion: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val margin = screenMargin()
+    val base = ui.profile
+    var d by remember(base) {
+        mutableStateOf(base?.let { SetupDraft.from(it, ui.weightKg, if (defaultAsian) BmiCutoffs.ASIAN else BmiCutoffs.WHO) } ?: SetupDraft())
+    }
+    KtScreen(
+        topBar = { KtTopBar(onBack = onBack) },
+        stickyBar = {
+            Column(Modifier.fillMaxWidth()) {
+                Hairline()
+                KtButton(
+                    stringResource(R.string.food_save),
+                    {
+                        val p = d.toProfile()
+                        onSave(
+                            (base ?: p).copy(
+                                birthYear = p.birthYear, birthdayPassed = p.birthdayPassed, sexForEstimate = p.sexForEstimate,
+                                heightCm = p.heightCm, activity = p.activity, goal = p.goal, ratePctPerWeek = p.ratePctPerWeek,
+                                dietPref = p.dietPref, bmiCutoffs = p.bmiCutoffs,
+                            ),
+                            if (d.skipWeight || d.weightKg == ui.weightKg) null else d.weightKg,
+                        )
+                        onBack()
+                    },
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp),
+                    enabled = d.ageReady(ui.today), tall = true,
+                )
+            }
+        },
+    ) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).stickyBarPadding(),
+            verticalArrangement = Arrangement.spacedBy(FormGap),
+        ) {
+            Headline(stringResource(R.string.diet_profile_title))
+            DietField(stringResource(R.string.diet_birth_year), d.birthYear, { d = d.copy(birthYear = it.take(4), birthdayPassed = null) }, number = true)
+            KtButton(stringResource(R.string.diet_health_question), onHealthQuestion, style = KtButtonStyle.Outlined)
+            BodyFields(d, ui.pounds, hideWeight = ui.settings.hideWeight) { d = it }
+            GoalFields(d, ui.today, showDisplay = false) { d = it }
+        }
+    }
+}
+
+/** The optional question on its own (after a restore, or changed from Profile). Only the outcome is kept. */
+@Composable
+fun SafetyQuestionScreen(onSave: (SafetyAnswers) -> Unit, onBack: () -> Unit) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    var a by remember { mutableStateOf(SafetyAnswers()) }
+    var none by remember { mutableStateOf(false) }
+    KtScreen(
+        topBar = { KtTopBar(onBack = onBack) },
+        stickyBar = {
+            Column(Modifier.fillMaxWidth()) {
+                Hairline()
+                KtButton(
+                    stringResource(R.string.food_save), { onSave(a); onBack() },
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp),
+                    enabled = none || a.reason != app.klabs.kinetry.core.diet.NoTargetsReason.NONE, tall = true,
+                )
+            }
+        },
+    ) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).stickyBarPadding(),
+            verticalArrangement = Arrangement.spacedBy(FormGap),
+        ) {
+            Headline(stringResource(R.string.diet_conditions_q))
+            Text(stringResource(R.string.diet_conditions_sub), style = Kt.type.bodyS, color = c.inkMuted)
+            CheckRow(stringResource(R.string.diet_condition_pregnant), a.pregnantOrBreastfeeding) { a = a.copy(pregnantOrBreastfeeding = it); none = false }
+            CheckRow(stringResource(R.string.diet_condition_ed), a.eatingDisorder) { a = a.copy(eatingDisorder = it); none = false }
+            CheckRow(stringResource(R.string.diet_condition_health), a.healthCondition) { a = a.copy(healthCondition = it); none = false }
+            CheckRow(stringResource(R.string.diet_condition_none), none) { none = it; if (it) a = SafetyAnswers() }
+            Text(stringResource(R.string.diet_conditions_kept), style = Kt.type.bodyS, color = c.inkMuted)
+        }
+    }
+}
+
+/** Support (`diet/support`, §3.5): Tele-MANAS 14416 through the dialer (no permission), generic line, no claims. */
+@Composable
+fun SupportScreen(onBack: () -> Unit) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    val context = LocalContext.current
+    KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(FormGap),
+        ) {
+            Headline(stringResource(R.string.diet_support_title))
+            Text(stringResource(R.string.diet_support_body), style = Kt.type.body, color = c.ink)
+            PlumbCard(rule = c.inkMuted) {
+                AnnotationText(stringResource(R.string.diet_support_india))
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.diet_support_telemanas), style = Kt.type.title, color = c.ink)
+                Text(stringResource(R.string.diet_support_telemanas_sub), style = Kt.type.bodyS, color = c.inkMuted)
+                Spacer(Modifier.height(12.dp))
+                KtButton(
+                    stringResource(R.string.diet_support_call),
+                    {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:14416")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        } catch (_: ActivityNotFoundException) {
+                        }
+                    },
+                    style = KtButtonStyle.Outlined, icon = Icons.Filled.Call,
+                )
+            }
+            Text(stringResource(R.string.diet_support_elsewhere), style = Kt.type.bodyS, color = c.inkMuted)
+            Hairline()
+            Text(stringResource(R.string.diet_disclaimer), style = Kt.type.bodyS, color = c.inkMuted)
+        }
+    }
+}
+
+/** What Settings → Diet can ask for. */
+interface DietSettingsActions {
+    fun settings(change: (DietSettings) -> DietSettings) {}
+    fun profile(change: (DietProfile) -> DietProfile) {}
+    fun packs() {}
+    fun support() {}
+    fun licences() {}
+    fun deleteAll() {}
+    fun back() {}
+}
+
+/** Settings → Diet (`settings/diet`, §2.10). */
+@Composable
+fun DietSettingsScreen(ui: DietUi, actions: DietSettingsActions, confirmOpen: Boolean = false) {
+    val margin = screenMargin()
+    val s = ui.settings
+    var confirm by remember { mutableStateOf(confirmOpen) }
+    KtScreen(topBar = { KtTopBar(onBack = actions::back) }) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+            item { Headline(stringResource(R.string.diet_settings_title), Modifier.padding(start = margin, end = margin, bottom = 8.dp)) }
+            item { Header(R.string.diet_settings_tab) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    KtRow(stringResource(R.string.diet_show_tab), subtitle = stringResource(R.string.diet_show_tab_sub), checked = s.showFoodTab, onCheckedChange = { v -> actions.settings { it.copy(showFoodTab = v) } })
+                }
+            }
+            item { Header(R.string.diet_display) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    KtRow(stringResource(R.string.diet_hide_calories), subtitle = stringResource(R.string.diet_hide_calories_sub), checked = s.hideCalories, onCheckedChange = { v -> actions.settings { it.copy(hideCalories = v) } })
+                    RowDivider()
+                    KtRow(stringResource(R.string.diet_hide_weight), subtitle = stringResource(R.string.diet_hide_weight_sub), checked = s.hideWeight, onCheckedChange = { v -> actions.settings { it.copy(hideWeight = v) } })
+                    RowDivider()
+                    KtRow(stringResource(R.string.diet_hide_body_fat), checked = s.hideBodyFat, onCheckedChange = { v -> actions.settings { it.copy(hideBodyFat = v) } })
+                    RowDivider()
+                    KtRow(stringResource(R.string.diet_just_track), subtitle = stringResource(R.string.diet_just_track_sub), checked = s.justTrack, onCheckedChange = { v -> actions.settings { it.copy(justTrack = v) } })
+                }
+            }
+            item { Header(R.string.diet_settings_meals) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    KtRow(stringResource(R.string.diet_show_early_tea), checked = s.showEarlyTea, onCheckedChange = { v -> actions.settings { it.copy(showEarlyTea = v) } })
+                    RowDivider()
+                    KtRow(stringResource(R.string.diet_show_late_night), checked = s.showLateNight, onCheckedChange = { v -> actions.settings { it.copy(showLateNight = v) } })
+                }
+            }
+            item { Header(R.string.diet_settings_units) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    Column(Modifier.padding(16.dp)) {
+                        ChoiceChips(
+                            listOf(LengthUnit.CM to stringResource(R.string.diet_unit_cm), LengthUnit.IN to stringResource(R.string.diet_unit_in)),
+                            s.lengthUnit, { v -> actions.settings { it.copy(lengthUnit = v) } }, label = stringResource(R.string.diet_length_unit),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.diet_units_note), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+                    }
+                }
+            }
+            if (ui.profile != null && !ui.minor) {
+                item { Header(R.string.diet_settings_estimates) }
+                item {
+                    RowGroup(Modifier.padding(horizontal = margin)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ChoiceChips(
+                                listOf(BmiCutoffs.ASIAN.name to stringResource(R.string.diet_cutoffs_asian), BmiCutoffs.WHO.name to stringResource(R.string.diet_cutoffs_who)),
+                                ui.profile.bmiCutoffs, { v -> actions.profile { it.copy(bmiCutoffs = v) } }, label = stringResource(R.string.diet_cutoffs),
+                            )
+                            ChoiceChips(
+                                listOf("VEG" to stringResource(R.string.diet_pref_veg), "EGG" to stringResource(R.string.diet_pref_egg), "NONVEG" to stringResource(R.string.diet_pref_nonveg), "ANY" to stringResource(R.string.diet_pref_any)),
+                                ui.profile.dietPref, { v -> actions.profile { it.copy(dietPref = v) } }, label = stringResource(R.string.diet_pref),
+                            )
+                        }
+                    }
+                }
+            }
+            item { Header(R.string.diet_settings_more) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    KtRow(stringResource(R.string.diet_downloads), subtitle = stringResource(R.string.diet_downloads_sub), chevron = true, onClick = actions::packs)
+                    RowDivider()
+                    KtRow(stringResource(R.string.diet_support_title), subtitle = stringResource(R.string.diet_support_sub), chevron = true, onClick = actions::support)
+                    RowDivider()
+                    KtRow(stringResource(R.string.diet_delete), subtitle = stringResource(R.string.diet_delete_sub), onClick = { confirm = true })
+                }
+            }
+            item { Header(R.string.diet_settings_about) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.diet_about_estimates), style = Kt.type.titleS, color = Kt.colors.ink)
+                        Text(stringResource(R.string.diet_disclaimer), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+                    }
+                    RowDivider()
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.diet_about_privacy), style = Kt.type.titleS, color = Kt.colors.ink)
+                        Text(stringResource(R.string.diet_privacy_line), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+                    }
+                    RowDivider()
+                    KtRow(stringResource(R.string.diet_licences), subtitle = stringResource(R.string.diet_licences_sub), chevron = true, onClick = actions::licences)
+                }
+            }
+        }
+    }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.diet_delete_confirm_title), style = Kt.type.title) },
+            text = { Text(stringResource(R.string.diet_delete_confirm), style = Kt.type.body) },
+            confirmButton = { KtButton(stringResource(R.string.diet_delete_action), { confirm = false; actions.deleteAll() }, style = KtButtonStyle.Ink) },
+            dismissButton = { KtButton(stringResource(R.string.diet_cancel), { confirm = false }, style = KtButtonStyle.Ghost) },
+            containerColor = Kt.colors.surface,
+        )
+    }
+}
+
+@Composable
+private fun Header(res: Int) {
+    val margin = screenMargin()
+    SectionHeader(stringResource(res), Modifier.padding(start = margin, end = margin, top = 24.dp, bottom = 8.dp))
+}
+
+/** Settings → Diet → Downloads (`settings/diet/packs`, §2.10): what is on the phone, read from disk. */
+@Composable
+fun PacksScreen(ui: DietUi, wifiOnly: Boolean, onWifi: (Boolean) -> Unit, actions: FoodActions, onRemove: () -> Unit, onBack: () -> Unit) {
+    val c = Kt.colors
+    val margin = screenMargin()
+    val pack = ui.pack
+    var checked by remember { mutableStateOf(false) }
+    KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(FormGap),
+        ) {
+            Headline(stringResource(R.string.diet_downloads))
+            Text(stringResource(R.string.diet_downloads_line), style = Kt.type.bodyS, color = c.inkMuted)
+            if (!pack.installed) {
+                if (pack.progress.state == PackProgress.State.IDLE || pack.progress.state == PackProgress.State.FAILED) {
+                    EmptyState(Vignettes.restDay, stringResource(R.string.diet_packs_empty), frame = 1)
+                }
+                DataCard(pack, wifiOnly, actions)
+            } else {
+                KtCard {
+                    Text(stringResource(R.string.diet_pack_base), style = Kt.type.title, color = c.ink)
+                    Spacer(Modifier.height(6.dp))
+                    val facts = listOfNotNull(
+                        pack.version?.let { stringResource(R.string.diet_pack_version, it) },
+                        pack.installedBytes?.let { stringResource(R.string.diet_pack_installed_size, DietFormat.mb(it)) },
+                        pack.downloadBytes?.let { stringResource(R.string.diet_pack_download_size, DietFormat.mb(it)) },
+                    )
+                    AnnotationText(facts.joinToString(ANNOTATION_SEP))
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.diet_pack_sources), style = Kt.type.bodyS, color = c.inkMuted)
+                    Spacer(Modifier.height(12.dp))
+                    KtButton(stringResource(R.string.diet_pack_remove), onRemove, style = KtButtonStyle.Outlined)
+                }
+                KtButton(stringResource(R.string.diet_pack_check), { checked = true }, style = KtButtonStyle.Ghost)
+                if (checked) Text(stringResource(R.string.diet_pack_up_to_date), style = Kt.type.bodyS, color = c.ink)
+            }
+            RowGroup {
+                KtRow(stringResource(R.string.diet_wifi_only), subtitle = stringResource(R.string.diet_wifi_only_sub), checked = wifiOnly, onCheckedChange = onWifi, horizontalPadding = 16.dp)
+            }
+        }
+    }
+}
+
+/**
+ * The Food today card (§2.9): compact arc (or plate balance, or totals) with one line and an outlined Add food;
+ * Today's accent stays on Start session. Under 18 or without targets: "3 meals logged today".
+ */
+@Composable
+fun FoodTodayCard(ui: DietUi, onAdd: () -> Unit, onOpen: () -> Unit) {
+    val c = Kt.colors
+    val s = ui.summary
+    val t = ui.targets
+    val kcalTarget = t?.kcal
+    val meals = ui.slots.count { slot -> ui.slotEntries(slot).isNotEmpty() }
+    KtCard(onClick = onOpen) {
+        SectionHeader(stringResource(R.string.food_today_card))
+        Spacer(Modifier.height(8.dp))
+        val line: String
+        when {
+            ui.minor || t == null || ui.occasion || kcalTarget == null -> {
+                line = if (ui.showKcal && !ui.minor && s.items > 0) {
+                    listOf(
+                        stringResource(R.string.food_kcal_total, DietFormat.int(s.totals.kcal)),
+                        androidx.compose.ui.res.pluralStringResource(R.plurals.food_meals_logged, meals, meals),
+                    ).joinToString(ANNOTATION_SEP)
+                } else androidx.compose.ui.res.pluralStringResource(R.plurals.food_meals_logged, meals, meals)
+                Text(line, style = Kt.type.titleS, color = c.ink)
+            }
+            ui.settings.hideCalories -> {
+                line = stringResource(R.string.food_today_protein, DietFormat.int(s.totals.protein), t.proteinG)
+                Text(line, style = Kt.type.titleS, color = c.ink)
+            }
+            else -> {
+                val big = largeText()
+                val arc: @Composable () -> Unit = {
+                    EnergyArc(
+                        s.totals.kcal.toFloat(), kcalTarget.toFloat(), DietFormat.approx(s.totals.kcal),
+                        stringResource(R.string.food_of_target, DietFormat.int(kcalTarget.toDouble())),
+                        stringResource(R.string.food_energy_a11y, DietFormat.int(s.totals.kcal), DietFormat.int(kcalTarget.toDouble())),
+                        diameter = 120.dp, compact = true,
+                    )
+                }
+                val words: @Composable (Modifier) -> Unit = { m ->
+                    Text(
+                        stringResource(R.string.food_today_line, DietFormat.int(s.totals.kcal), DietFormat.int(kcalTarget.toDouble()), DietFormat.int(s.totals.protein), t.proteinG),
+                        style = Kt.type.body, color = c.ink, modifier = m,
+                    )
+                }
+                if (big) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { arc(); words(Modifier) }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) { arc(); words(Modifier.weight(1f)) }
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        KtButton(stringResource(R.string.food_add), onAdd, style = KtButtonStyle.Outlined, icon = Icons.Filled.Add)
+    }
+}
+

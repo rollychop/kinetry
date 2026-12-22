@@ -1,0 +1,113 @@
+package app.klabs.kinetry.diet.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import app.klabs.kinetry.ui.kit.AnnotationText
+import app.klabs.kinetry.ui.kit.KtChip
+import app.klabs.kinetry.ui.kit.focusRing
+import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.KtShape
+
+/** A labelled field in the kit's style: mono label over a sunk well with an outline edge. */
+@Composable
+fun DietField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    hint: String? = null,
+    number: Boolean = false,
+    decimal: Boolean = false,
+    note: String? = null,
+) {
+    val c = Kt.colors
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        AnnotationText(label)
+        BasicTextField(
+            value = value,
+            onValueChange = { v ->
+                val clean = when {
+                    decimal -> v.filter { it.isDigit() || it == '.' }.take(7)
+                    number -> v.filter { it.isDigit() }.take(5)
+                    else -> v.take(80)
+                }
+                onChange(clean)
+            },
+            singleLine = true,
+            textStyle = Kt.type.body.copy(color = c.ink),
+            cursorBrush = SolidColor(c.accent),
+            keyboardOptions = KeyboardOptions(
+                capitalization = if (number || decimal) KeyboardCapitalization.None else KeyboardCapitalization.Sentences,
+                keyboardType = when {
+                    decimal -> KeyboardType.Decimal
+                    number -> KeyboardType.Number
+                    else -> KeyboardType.Text
+                },
+                imeAction = ImeAction.Next,
+            ),
+            modifier = Modifier.fillMaxWidth().focusRing(KtShape.control).semantics { contentDescription = label },
+            decorationBox = { inner ->
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(KtShape.control).background(c.surfaceSunk)
+                        .border(1.dp, c.outline, KtShape.control).padding(horizontal = 14.dp, vertical = 12.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (value.isEmpty() && hint != null) Text(hint, style = Kt.type.body, color = c.inkMuted)
+                    inner()
+                }
+            },
+        )
+        if (note != null) Text(note, style = Kt.type.bodyS, color = c.inkMuted)
+    }
+}
+
+/** A single choice of a few, as wrapping chips (labels may be long in Hindi or at 1.6× text). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun <T> ChoiceChips(
+    options: List<Pair<T, String>>,
+    selected: T?,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (label != null) AnnotationText(label)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { (v, text) ->
+                KtChip(text, { onSelect(v) }, selected = v == selected, showCheck = true, role = Role.RadioButton)
+            }
+        }
+    }
+}
+
+/** Parses a typed decimal ("62.5"), or null. */
+fun parseNumber(s: String): Double? = s.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+
+/** Spacing helper for form columns. */
+val FormGap = 16.dp
+
+internal fun Modifier.formPadding(): Modifier = this.padding(vertical = 4.dp)

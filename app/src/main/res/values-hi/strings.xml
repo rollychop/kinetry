@@ -12,6 +12,11 @@
     <string name="nav_library">लाइब्रेरी</string>
     <string name="nav_progress">प्रगति</string>
     <string name="nav_plans">प्लान</string>
+    <string name="nav_food">खाना</string>
+    <string name="food_tab_hidden">खाना टैब छिपा दिया गया। इसे सेटिंग्स → खाना और शरीर में चालू करें।</string>
+    <string name="settings_diet">खाना और शरीर</string>
+    <string name="settings_diet_row">खाना टैब, क्या दिखे, डाउनलोड</string>
+    <string name="settings_diet_sub">संख्याएँ छिपाएँ, भोजन, इकाइयाँ और फ़ूड डेटा</string>
 
 
     <string name="equipment_none">बिना उपकरण</string>

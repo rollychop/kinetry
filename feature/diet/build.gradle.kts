@@ -1,10 +1,11 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // The diet module (docs/diet-plan.md): food packs (read-only Room databases downloaded on first use), their
-// download worker and food search. D1 has no screens yet; D2 adds the Food tab.
+// download worker, food search, the food diary (diet.db) and the Food tab's screens (D2).
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
@@ -36,6 +37,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        compose = true
     }
     testOptions {
         unitTests {
@@ -60,6 +62,7 @@ kotlin {
 dependencies {
     implementation(project(":core"))
     implementation(project(":core:net"))
+    implementation(project(":core:designsystem"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.room.runtime)
@@ -68,10 +71,15 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.androidx.room.testing)
 }

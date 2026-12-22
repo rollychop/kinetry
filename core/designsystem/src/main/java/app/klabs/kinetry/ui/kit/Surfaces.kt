@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -142,12 +143,41 @@ fun EmptyState(
 data class BottomItem<T>(val key: T, val label: String, val icon: ImageVector)
 
 /**
- * The bottom bar: four always-labelled destinations on a surface whose top edge is a ruler. The
- * active item gets a plumb line hanging from the ruler, ink icon and heavier label.
+ * How big the bottom bar's labels are drawn, as a factor on the label token's size (which already carries the
+ * user's text scale), and whether a label may wrap at a space.
+ */
+data class BottomLabelFit(val factor: Float, val wrap: Boolean)
+
+/**
+ * Fits five or more labels to their slot by measurement (docs/diet-plan.md §4.3). [widthOf] measures a text at a
+ * factor; [slotPx] is the room each label has. The factor steps down from 1 until the widest label fits on one
+ * line, never below the system's default size ([fontScale] 1.0). If even that doesn't fit, labels may wrap at a
+ * space, and a single word that is still too wide shrinks until it fits (floor 12sp). Never mid-word, never cut.
+ */
+fun fitBottomLabels(labels: List<String>, fontScale: Float, slotPx: Float, widthOf: (String, Float) -> Float): BottomLabelFit {
+    val floor = (1f / fontScale).coerceAtMost(1f)
+    var k = 1f
+    while (k > floor + 1e-4f && labels.any { widthOf(it, k) > slotPx }) k = (k - 0.025f).coerceAtLeast(floor)
+    if (labels.all { widthOf(it, k) <= slotPx }) return BottomLabelFit(k, wrap = false)
+    // Wrap at spaces; shrink further only for a word that doesn't fit on its own line (down to 12sp of 15sp).
+    val wordFloor = (0.8f / fontScale).coerceAtMost(floor)
+    val words = labels.flatMap { it.split(' ', '\u00A0') }.filter { it.isNotEmpty() }
+    while (k > wordFloor + 1e-4f && words.any { widthOf(it, k) > slotPx }) k = (k - 0.025f).coerceAtLeast(wordFloor)
+    return BottomLabelFit(k, wrap = true)
+}
+
+/**
+ * The bottom bar: always-labelled destinations on a surface whose top edge is a ruler. The active item gets a
+ * plumb line hanging from the ruler, ink icon and heavier label. Four labels keep their 1.3× cap; five or more
+ * are fitted to the slot by measurement ([fitBottomLabels]) and their icons grow at large text.
  */
 @Composable
 fun <T> KtBottomBar(items: List<BottomItem<T>>, selected: T, onSelect: (T) -> Unit) {
     val c = Kt.colors
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val fontScale = density.fontScale
+    val five = items.size >= 5
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     Box(
         Modifier
             .fillMaxWidth()
@@ -168,43 +198,64 @@ fun <T> KtBottomBar(items: List<BottomItem<T>>, selected: T, onSelect: (T) -> Un
             .navigationBarsPadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Row(Modifier.widthIn(max = KtSpace.maxContent).fillMaxWidth().selectableGroup()) {
-            items.forEach { item ->
-                val on = item.key == selected
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .heightIn(min = 64.dp)
-                        .focusRing(KtShape.plate)
-                        .selectable(on, role = Role.Tab) { onSelect(item.key) }
-                        .drawBehind {
-                            if (on) {
-                                val x = if (layoutDirection == LayoutDirection.Rtl) size.width / 2 else size.width / 2
-                                drawLine(c.ink, Offset(x, 0f), Offset(x, 10.dp.toPx()), strokeWidth = 2.dp.toPx())
-                                drawCircle(c.ink, 2.5.dp.toPx(), Offset(x, 10.dp.toPx()))
+        BoxWithConstraints(Modifier.widthIn(max = KtSpace.maxContent).fillMaxWidth()) {
+            val base = Kt.type.label
+            val fit = if (five) {
+                val slotPx = with(density) { (maxWidth / items.size - 4.dp).toPx() }
+                androidx.compose.runtime.remember(items.map { it.label }, fontScale, slotPx) {
+                    // Measured at the selected weight (600), the wider of the two.
+                    fitBottomLabels(items.map { it.label }, fontScale, slotPx) { text, k ->
+                        measurer.measure(
+                            text,
+                            base.copy(fontSize = base.fontSize * k, lineHeight = base.lineHeight * k),
+                            softWrap = false,
+                            maxLines = 1,
+                        ).size.width.toFloat()
+                    }
+                }
+            } else {
+                // The label token (B3). Four labels share 360dp, so their text scale stops at 1.3×, as platform nav
+                // bars do, rather than breaking a word across lines.
+                BottomLabelFit(if (fontScale > 1.3f) 1.3f / fontScale else 1f, wrap = true)
+            }
+            Row(Modifier.fillMaxWidth().selectableGroup()) {
+                items.forEach { item ->
+                    val on = item.key == selected
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 64.dp)
+                            .focusRing(KtShape.plate)
+                            .selectable(on, role = Role.Tab) { onSelect(item.key) }
+                            .semantics { contentDescription = item.label }
+                            .drawBehind {
+                                if (on) {
+                                    val x = size.width / 2
+                                    drawLine(c.ink, Offset(x, 0f), Offset(x, 10.dp.toPx()), strokeWidth = 2.dp.toPx())
+                                    drawCircle(c.ink, 2.5.dp.toPx(), Offset(x, 10.dp.toPx()))
+                                }
                             }
-                        }
-                        .padding(top = 16.dp, bottom = 8.dp, start = 2.dp, end = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Icon(item.icon, null, tint = if (on) c.ink else c.inkMuted, modifier = Modifier.size(24.dp))
-                    // The label token (B3). Four labels share 360dp, so its text scale stops at 1.3×,
-                    // as platform nav bars do, rather than breaking a word across lines.
-                    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                    val cap = if (fontScale > 1.3f) 1.3f / fontScale else 1f
-                    Text(
-                        item.label,
-                        style = Kt.type.label.copy(
-                            fontSize = Kt.type.label.fontSize * cap,
-                            lineHeight = Kt.type.label.lineHeight * cap,
-                            fontWeight = if (on) Kt.type.label.fontWeight else androidx.compose.ui.text.font.FontWeight(500),
-                            textAlign = TextAlign.Center,
-                        ),
-                        color = if (on) c.ink else c.inkMuted,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                            .padding(top = 16.dp, bottom = 8.dp, start = 2.dp, end = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        val icon = if (five && fontScale >= 1.3f) 28.dp else 24.dp
+                        Icon(item.icon, null, tint = if (on) c.ink else c.inkMuted, modifier = Modifier.size(icon))
+                        Text(
+                            item.label,
+                            style = base.copy(
+                                fontSize = base.fontSize * fit.factor,
+                                lineHeight = base.lineHeight * fit.factor,
+                                fontWeight = if (on) base.fontWeight else androidx.compose.ui.text.font.FontWeight(500),
+                                textAlign = TextAlign.Center,
+                                hyphens = androidx.compose.ui.text.style.Hyphens.None,
+                            ),
+                            color = if (on) c.ink else c.inkMuted,
+                            maxLines = if (fit.wrap) 2 else 1,
+                            softWrap = fit.wrap,
+                            overflow = if (five) TextOverflow.Visible else TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }

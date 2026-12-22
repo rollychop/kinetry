@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,6 +86,15 @@ import app.klabs.kinetry.ui.screens.SessionEdits
 import app.klabs.kinetry.ui.screens.disciplinesOf
 import app.klabs.kinetry.ui.screens.sessionTitle
 import kotlinx.coroutines.launch
+import app.klabs.kinetry.core.training.WeightUnit
+import app.klabs.kinetry.diet.DietRoutes
+import app.klabs.kinetry.diet.FoodTodaySlot
+import app.klabs.kinetry.diet.deleteAllDietData
+import app.klabs.kinetry.diet.dietGraph
+import app.klabs.kinetry.diet.ui.DietViewModel
+import app.klabs.kinetry.ui.kit.KtToastHost
+import app.klabs.kinetry.ui.kit.rememberToast
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 /** Routes. */
 object Routes {
@@ -104,7 +115,7 @@ object Routes {
     const val BUILDER = "builder/{id}"
     const val REPLAY = "replay/{id}"
 
-    val TOP = listOf(TODAY, LIBRARY, PROGRESS, PLANS)
+    val TOP = listOf(TODAY, DietRoutes.FOOD, LIBRARY, PROGRESS, PLANS)
 
     fun exercise(id: String) = "exercise/$id"
     fun plan(id: String) = "plan/$id"
@@ -155,6 +166,8 @@ fun KinetryApp(
     onSettingsNow: suspend ((AppSettings) -> AppSettings) -> Unit = { onSettings(it) },
     /** The motion replay files (the app's `no_backup/recordings`). */
     replays: ReplayStore? = null,
+    /** The diet module's state (the Food tab, its Today card and Settings → Food and body). */
+    diet: DietViewModel = viewModel(factory = DietViewModel.factory(LocalContext.current)),
 ) {
     val context = LocalContext.current
     val log = training
@@ -193,12 +206,21 @@ fun KinetryApp(
     fun play(l: PlayerLaunch) = nav.navigate(PlayerLaunch.route(l)) { launchSingleTop = true }
     fun playDay(info: SessionInfo) = play(PlayerLaunch.PlanDay(info.program.id, info.dayIndex))
 
-    val items = listOf(
+    // The diet module follows the app's day and weight unit.
+    val dietUi by diet.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(today) { diet.setDay(today) }
+    LaunchedEffect(settings.unit) { diet.setPounds(settings.unit == WeightUnit.LB) }
+    val toast = rememberToast()
+    val tabHidden = stringResource(R.string.food_tab_hidden)
+    val showFood = dietUi.settings.showFoodTab
+    val items = listOfNotNull(
         BottomItem(Routes.TODAY, stringResource(R.string.nav_today), KtIcons.Today),
+        if (showFood) BottomItem(DietRoutes.FOOD, stringResource(R.string.nav_food), KtIcons.Food) else null,
         BottomItem(Routes.LIBRARY, stringResource(R.string.nav_library), KtIcons.Library),
         BottomItem(Routes.PROGRESS, stringResource(R.string.nav_progress), KtIcons.Progress),
         BottomItem(Routes.PLANS, stringResource(R.string.nav_plans), KtIcons.Plans),
     )
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(Kt.colors.bg)) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             NavHost(
@@ -248,8 +270,27 @@ fun KinetryApp(
                             onResume = { play(PlayerLaunch.Resume) },
                             onDiscardDraft = { scope.launch { log.clearDraft() } },
                         ),
+                        foodCard = if (dietUi.loaded && dietUi.settings.todayCard) ({
+                            FoodTodaySlot(
+                                diet,
+                                onAdd = {
+                                    diet.setSlot(dietUi.currentSlot)
+                                    diet.setQuery("")
+                                    nav.navigate(DietRoutes.SEARCH) { launchSingleTop = true }
+                                },
+                                onOpen = { goTop(DietRoutes.FOOD) },
+                            )
+                        }) else null,
                     )
                 }
+                dietGraph(
+                    nav, diet,
+                    onTabHidden = {
+                        goTop(Routes.TODAY)
+                        toast.show(tabHidden)
+                    },
+                    onLicences = { nav.navigate(Routes.LICENCES) },
+                )
                 composable(Routes.LIBRARY) {
                     LibraryScreen(repo, library, onLibrary, onOpen = { nav.navigate(Routes.exercise(it.id)) })
                 }
@@ -416,7 +457,11 @@ fun KinetryApp(
                             // custom one that Replace or Delete all removed is cleared.
                             override suspend fun import(file: ExportFile, mode: ImportMode): ImportOutcome = transfer.import(file, mode)
 
-                            override suspend fun deleteAll() = transfer.deleteAll()
+                            override suspend fun deleteAll() {
+                                transfer.deleteAll()
+                                // Delete all data includes the diet data (docs/diet-plan.md §2.10).
+                                AppScope.async(Dispatchers.IO) { deleteAllDietData(context) }.await()
+                            }
 
                             override val sessionCount: Int = history.size
 
@@ -438,6 +483,7 @@ fun KinetryApp(
                         onLicences = { nav.navigate(Routes.LICENCES) },
                         onMoreApps = { nav.navigate(Routes.MORE_APPS) },
                         data = data,
+                        onDiet = { nav.navigate(DietRoutes.SETTINGS) },
                     )
                 }
                 composable(Routes.LICENCES) {
@@ -500,6 +546,8 @@ fun KinetryApp(
         if (route in Routes.TOP) {
             KtBottomBar(items, route) { goTop(it) }
         }
+    }
+    KtToastHost(toast, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 88.dp))
     }
 }
 

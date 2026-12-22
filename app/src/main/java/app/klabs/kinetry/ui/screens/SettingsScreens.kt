@@ -124,6 +124,8 @@ fun SettingsScreen(
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
     /** Tests: open with the motion replay explainer showing. */
     replayExplainerOpen: Boolean = false,
+    /** Settings → Food and body (the diet module's settings); null hides the row. */
+    onDiet: (() -> Unit)? = null,
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
@@ -275,6 +277,14 @@ fun SettingsScreen(
             item {
                 RowGroup(Modifier.padding(start = margin, end = margin, top = 12.dp)) {
                     app.klabs.kinetry.ui.health.HealthConnectRow(settings.healthConnect) { v -> onChange { it.copy(healthConnect = v) } }
+                }
+            }
+            if (onDiet != null) {
+                item { Header(R.string.settings_diet) }
+                item {
+                    RowGroup(Modifier.padding(horizontal = margin)) {
+                        KtRow(stringResource(R.string.settings_diet_row), subtitle = stringResource(R.string.settings_diet_sub), chevron = true, onClick = onDiet)
+                    }
                 }
             }
             item { Header(R.string.settings_about) }
