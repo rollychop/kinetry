@@ -27,21 +27,21 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [ ] **X3:** a camera set handed back to the player is matched by exercise only, not by entry, and a mismatch is dropped with no message (`PlayerRoute` decode).
 - [ ] **X4:** Retry after a detector error can create a second landmarker and leak the first. Close the old one on the coach executor before creating a new one.
 - [ ] **X5:** `ImageProxy.toBitmap()` still allocates every frame on phones with padded rows (`PoseAnalyzer`).
-- [ ] Nits N8, N9, N14 in [int-code-recheck.md](reviews/int-code-recheck.md), e.g. a restored backup never asks for the notification permission on the new phone.
+- [x] Nits N8, N9, N14 in [int-code-recheck.md](reviews/int-code-recheck.md), e.g. a restored backup never asks for the notification permission on the new phone. (this branch: "asked" is also marked in `no_backup/`; import and Delete all await the settings write; a too-large import says so; the rest alarm follows Rest over and clock changes)
 
 ## Open UI findings (from [ui-final-recheck.md](reviews/ui-final-recheck.md), 14 minors, no majors)
 - [ ] Camera: the angle pill shows `KNEE` while the cue is about the chest; show the angle behind the current cue.
 - [ ] Camera: during setup the skeleton shows through the scrims of the controls and framing meter.
 - [ ] Camera landscape: the side rail can cover the person if they stand right of centre.
-- [ ] Hindi annotations at 13sp (theme-wide).
-- [ ] Glyphs only partly improved: eagle, figure four, open book, seated twist; squat sits low in its hero tile; arms-overhead poses tilt the head back.
-- [ ] The rest are listed in the recheck file.
+- [x] Hindi annotations at 13sp (theme-wide). (this branch: `TextStyle.forScript`, used by annotations, chart and glyph labels)
+- [x] Glyphs only partly improved: eagle, figure four, open book, seated twist; squat sits low in its hero tile; arms-overhead poses tilt the head back. (this branch: raised arms pass beside the face; a paused or screenshot hero fits its pose)
+- [x] The rest are listed in the recheck file. (this branch: first-run plan diagram, last-session sentence, rest dial and feel tiles at 1.6×, shared fixture; 8 and 10 were already fixed; camera minors 1–4 left to the camera stream)
 
 ## Not built yet
 - [ ] **README screenshots.** CI makes them on every push (branch `ci-screens-main`); copy the chosen ones into `docs/screens/` with the names the README table uses (`today-light.png` etc.).
-- [ ] Camera form trend chart on Progress.
+- [x] Camera form trend chart on Progress. (this branch)
 - [ ] GPU delegate for MediaPipe (CPU only now).
-- [ ] Health Connect sync (optional, v1.1).
+- [x] Health Connect sync (optional, v1.1). (this branch: write-only exercise sessions, off by default; check on a real phone)
 - [ ] Cobra pose camera targets need checking on real people (the stick figure can't reach them).
 
 - [ ] **Find all missing workouts.** Some exercises he expected aren't in the app. List what's missing from the library (151 exercises) and from the camera coach (squat, push-up, lunge/split squat, glute bridge, jumping jack, plank, 8 yoga poses), then add the most-wanted ones to `tools/build_content.py` content and, where a 2D side or front view can judge them, to the coach.

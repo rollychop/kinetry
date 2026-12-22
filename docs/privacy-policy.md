@@ -28,6 +28,14 @@ When you use the camera form coach, the camera picture is read on your phone, fr
 - **Settings:** units, timers, voice and haptics choices, theme, language and your active plan.
 - **Workout in progress:** kept on the phone so an unfinished workout can be resumed.
 
+## Health Connect (optional, off by default)
+
+If you turn on Settings → Health Connect, Kinetry asks Android's Health Connect for one permission: to write exercise sessions. Each workout you finish is then written there as an exercise session with its type (strength training, yoga, stretching or interval training), start and end time and title. Nothing else is written, and no camera data.
+
+- Kinetry asks for no read permission and never reads your health data.
+- Health Connect keeps the data on your phone. Other apps can read it only if you allow them in Health Connect; their use is covered by their own policies.
+- To stop, turn the setting off in Kinetry or take the permission back in Health Connect. Sessions already written stay in Health Connect until you delete them there.
+
 ## Android backup
 
 If backup is turned on for your phone, Android may copy your training log and settings to your own Google account backup, and move them to a new phone when you set it up. Google handles that backup under its own privacy policy; we can't see it. The workout in progress is left out of backups and phone transfers.
@@ -46,6 +54,7 @@ Settings → Data → Delete all data removes every session, set and plan you bu
 |---|---|
 | Camera | Only for the camera form coach, and only when you open it. You can use every other part of the app without it. |
 | Notifications | Shows the rest countdown while the app is in the background, and the "rest over" alert. |
+| Health Connect: write exercise | Only if you turn on Settings → Health Connect: writes each finished workout as an exercise session. No read permission is asked for. |
 
 Kinetry also sets an alarm at the end of a rest so the alert arrives on time; this needs no extra permission and sends nothing. It can open Kitewise's other apps in the Play Store app from the More apps screen; the Play Store app does that, not Kinetry.
 

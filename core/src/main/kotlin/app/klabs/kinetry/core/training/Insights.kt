@@ -57,6 +57,15 @@ enum class InsightKind(val key: String) {
      * which the card already shows (UI recheck minor 9).
      */
     SESSION_COUNT("insight.session_count"),
+
+    /** args: name, percent. "Squat: 80% of reps counted in your first camera session". */
+    FORM_FIRST("insight.form_first"),
+
+    /** args: name, now, before. "Squat: 92% of reps counted lately, up from 75%". */
+    FORM_UP("insight.form_up"),
+
+    /** args: name, percent, sessions. quantity = sessions. "Squat: 88% of reps counted across 6 camera sessions". */
+    FORM_STEADY("insight.form_steady"),
 }
 
 /**
@@ -103,6 +112,9 @@ object Insights {
             InsightKind.NO_DATA -> "Log a few sets of ${a[0]} to see your estimate."
             InsightKind.SESSION_LONGER -> "${plural(a[0].toInt(), "minute", "minutes")} longer than your last ${a[1]} session"
             InsightKind.SESSION_LONGEST -> "Your longest ${a[1]} session so far: ${plural(a[0].toInt(), "minute", "minutes")}"
+            InsightKind.FORM_FIRST -> "${a[0]}: ${a[1]}% of reps counted in your first camera session"
+            InsightKind.FORM_UP -> "${a[0]}: ${a[1]}% of reps counted lately, up from ${a[2]}%"
+            InsightKind.FORM_STEADY -> "${a[0]}: ${a[1]}% of reps counted across ${a[2]} camera sessions"
             InsightKind.SESSION_COUNT ->
                 if (a[2] == "1") "Your first ${a[1]} session" else "${a[2]} ${a[1]} sessions logged so far"
         }

@@ -54,6 +54,22 @@ object DateTicker {
     fun msUntilNextDay(now: ZonedDateTime): Long =
         Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay(now.zone)).toMillis().coerceAtLeast(0) + 1_000
 
+    /** Emits each time the phone's clock or time zone is set (not at midnight). */
+    fun clockChanges(context: Context): Flow<Unit> = callbackFlow {
+        val app = context.applicationContext
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context?, intent: Intent?) {
+                trySend(Unit)
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        awaitClose { runCatching { app.unregisterReceiver(receiver) } }
+    }
+
     fun today(context: Context): Flow<Today> = callbackFlow {
         val app = context.applicationContext
         trySend(Today.now())

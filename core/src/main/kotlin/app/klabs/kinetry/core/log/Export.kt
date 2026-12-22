@@ -125,7 +125,8 @@ data class ExportFile(
 }
 
 /** Why an import file was refused. */
-enum class ImportError { NOT_JSON, NOT_KINETRY, NEWER_SCHEMA, BAD_VALUES }
+/** Why an import was refused. [TOO_LARGE]: over the app's size cap, not read at all. */
+enum class ImportError { NOT_JSON, NOT_KINETRY, NEWER_SCHEMA, BAD_VALUES, TOO_LARGE }
 
 sealed interface ImportResult {
     data class Ok(val file: ExportFile, val sets: Int, val firstAt: Long?, val lastAt: Long?) : ImportResult

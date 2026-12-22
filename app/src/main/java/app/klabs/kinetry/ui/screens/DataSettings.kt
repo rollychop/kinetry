@@ -119,6 +119,7 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
         ImportError.NOT_KINETRY to stringResource(R.string.data_error_not_kinetry),
         ImportError.NEWER_SCHEMA to stringResource(R.string.data_error_newer),
         ImportError.BAD_VALUES to stringResource(R.string.data_error_values),
+        ImportError.TOO_LARGE to stringResource(R.string.data_error_too_large),
     )
     val deleted = stringResource(R.string.data_deleted)
     val busy = remember { mutableStateOf(false) }

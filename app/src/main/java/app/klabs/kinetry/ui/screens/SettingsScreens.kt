@@ -256,6 +256,11 @@ fun SettingsScreen(
                 )
             }
             item { DataRows(dataCtrl) }
+            item {
+                RowGroup(Modifier.padding(start = margin, end = margin, top = 12.dp)) {
+                    app.klabs.kinetry.ui.health.HealthConnectRow(settings.healthConnect) { v -> onChange { it.copy(healthConnect = v) } }
+                }
+            }
             item { Header(R.string.settings_about) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {

@@ -58,13 +58,44 @@ data class AppSettings(
     val notificationsAsked: Boolean = false,
     /** A short "Rest over" alert when a rest runs out while the app is in the background. */
     val restOverAlert: Boolean = true,
+    /**
+     * Settings → Health Connect: finished workouts are written to Health Connect as exercise sessions.
+     * Off by default; writing also needs the permission on this phone (see HealthConnectSync).
+     */
+    val healthConnect: Boolean = false,
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-/** Reads and writes [AppSettings]. */
-class SettingsStore(private val store: DataStore<Preferences>) {
-    constructor(context: Context) : this(context.applicationContext.dataStore)
+/**
+ * Answers kept on this phone only (in `no_backup/`), for settings whose truth is the phone's, not the
+ * user's: a permission asked for on the old phone was never granted on the new one (N8).
+ */
+interface DeviceMarks {
+    /** True when the notification permission was asked for on this phone. */
+    var notificationsAsked: Boolean
+}
+
+/** [DeviceMarks] as empty marker files in [dir] (the app's `noBackupFilesDir`). */
+class FileDeviceMarks(private val dir: java.io.File) : DeviceMarks {
+    private val notif get() = java.io.File(dir, "notifications_asked")
+    override var notificationsAsked: Boolean
+        get() = notif.exists()
+        set(v) {
+            runCatching { if (v) { dir.mkdirs(); notif.createNewFile() } else notif.delete() }
+        }
+}
+
+/**
+ * Reads and writes [AppSettings]. With [marks], [AppSettings.notificationsAsked] is true only when it
+ * was asked on this phone too: cloud backup restores DataStore to a new phone where the permission was
+ * never granted, and the player should still ask there.
+ */
+class SettingsStore(private val store: DataStore<Preferences>, private val marks: DeviceMarks? = null) {
+    constructor(context: Context) : this(
+        context.applicationContext.dataStore,
+        FileDeviceMarks(context.applicationContext.noBackupFilesDir),
+    )
 
     private object K {
         val unit = stringPreferencesKey("unit")
@@ -90,6 +121,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val next = stringPreferencesKey("next_session")
         val notifAsked = booleanPreferencesKey("notifications_asked")
         val restOver = booleanPreferencesKey("rest_over_alert")
+        val healthConnect = booleanPreferencesKey("health_connect")
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -120,6 +152,8 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             p[K.days] = s.preferredDaysMask
             p[K.next] = s.nextSession.joinToString(",")
             p[K.notifAsked] = s.notificationsAsked
+            if (s.notificationsAsked != old.notificationsAsked) marks?.notificationsAsked = s.notificationsAsked
+            p[K.healthConnect] = s.healthConnect
             p[K.restOver] = s.restOverAlert
             val plan = s.activePlan
             if (plan == null) {
@@ -159,7 +193,8 @@ class SettingsStore(private val store: DataStore<Preferences>) {
                 ActivePlan(planId, LocalDate.ofEpochDay(planStart), planDays)
             } else null,
             nextSession = p[K.next].orEmpty().split(',').filter { it.isNotBlank() },
-            notificationsAsked = p[K.notifAsked] ?: d.notificationsAsked,
+            notificationsAsked = (p[K.notifAsked] ?: d.notificationsAsked) && (marks?.notificationsAsked ?: true),
+            healthConnect = p[K.healthConnect] ?: d.healthConnect,
             restOverAlert = p[K.restOver] ?: d.restOverAlert,
         )
     }

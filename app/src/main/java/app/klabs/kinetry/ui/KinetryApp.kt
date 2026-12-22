@@ -140,6 +140,8 @@ fun KinetryApp(
     /** The training log (tests pass one over an in-memory database). */
     training: TrainingRepository,
     nav: NavHostController = rememberNavController(),
+    /** Changes the settings and returns once written: import and Delete all await it in AppScope (N9). */
+    onSettingsNow: suspend ((AppSettings) -> AppSettings) -> Unit = { onSettings(it) },
 ) {
     val context = LocalContext.current
     val log = training
@@ -237,11 +239,13 @@ fun KinetryApp(
                     LibraryScreen(repo, library, onLibrary, onOpen = { nav.navigate(Routes.exercise(it.id)) })
                 }
                 composable(Routes.PROGRESS) {
+                    val form by log.cameraForm.collectAsStateWithLifecycle(emptyList())
                     ProgressScreen(
                         history, repo, settings, today, programOf,
                         onStartSession = { playDay(TodayModel.state(repo, settings, today, programOf).session) },
                         onOpenSession = { nav.navigate(Routes.logged(it)) },
                         zone = zone,
+                        cameraForm = form,
                     )
                 }
                 composable(Routes.PLANS) {
@@ -371,7 +375,7 @@ fun KinetryApp(
                 }
                 composable(Routes.SETTINGS) {
                     val settingsNow by rememberUpdatedState(settings)
-                    val transfer = remember(log, repo) { LogTransfer(log, onSettings, isBuiltIn = { repo.program(it) != null }) }
+                    val transfer = remember(log, repo) { LogTransfer(log, onSettingsNow, isBuiltIn = { repo.program(it) != null }) }
                     val data = remember(transfer, history.size) {
                         object : DataActions {
                             override suspend fun exportJson(out: java.io.OutputStream) =

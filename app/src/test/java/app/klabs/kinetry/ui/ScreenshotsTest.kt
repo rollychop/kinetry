@@ -228,7 +228,7 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun settingsMotion() = shot("29c-settings-motion-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(8) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
-    @Test fun settingsLower() = shot("30-settings-about", before = { rule.onNode(hasScrollAction()).performScrollToIndex(12) }) {
+    @Test fun settingsLower() = shot("30-settings-about", before = { rule.onNode(hasScrollAction()).performScrollToIndex(13) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
     @Test fun settingsRest() = shot("31-settings-rest-sheet") {
@@ -324,6 +324,7 @@ abstract class ScreenshotsBase(private val look: Look) {
             app.klabs.kinetry.ui.screens.ProgressScreen(
                 history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {},
                 zone = utc, initialTables = tables, initialFilter = filter, initialRange = range,
+                cameraForm = TestData.cameraForm,
             )
         }
 
@@ -332,7 +333,9 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun progressVolume() = shot("41-progress-volume-minutes", before = toIndex(7)) { Progress() }
     @Test fun progressTables() = shot("42-progress-tables", before = toIndex(5)) { Progress(tables = true) }
     @Test fun progressMinutesTable() = shot("42b-progress-minutes-table", before = toIndex(9)) { Progress(tables = true) }
-    @Test fun progressLower() = shot("43-progress-records-sessions", before = toIndex(11)) { Progress() }
+    @Test fun progressLower() = shot("43-progress-records-sessions", before = toIndex(13)) { Progress() }
+    @Test fun progressForm() = shot("42c-progress-camera-form", before = toIndex(11)) { Progress(range = app.klabs.kinetry.core.log.ProgressRange.M3) }
+    @Test fun progressFormTable() = shot("42d-progress-camera-form-table", before = toIndex(11)) { Progress(tables = true) }
     @Test fun progressYearVolume() = shot("43c-progress-year-volume", before = toIndex(7)) {
         Progress(range = app.klabs.kinetry.core.log.ProgressRange.Y1)
     }
@@ -368,6 +371,26 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun settingsData() = shot("47-settings-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(9) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
+    private fun healthConnect(name: String, settings: AppSettings, state: app.klabs.kinetry.ui.health.HealthConnectState) =
+        shot(name, before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
+            androidx.compose.runtime.CompositionLocalProvider(app.klabs.kinetry.ui.health.LocalHealthConnectState provides state) {
+                SettingsScreen(settings, "0.1.0-debug", {}, {}, {}, {})
+            }
+        }
+    @Test fun settingsHealthOff() = healthConnect(
+        "47d-settings-health-connect-off", TestData.fresh,
+        app.klabs.kinetry.ui.health.HealthConnectState(app.klabs.kinetry.data.HealthConnectStatus.AVAILABLE, granted = false),
+    )
+    @Test fun settingsHealthOn() = healthConnect(
+        "47e-settings-health-connect-on", TestData.fresh.copy(healthConnect = true),
+        app.klabs.kinetry.ui.health.HealthConnectState(app.klabs.kinetry.data.HealthConnectStatus.AVAILABLE, granted = true),
+    )
+    @Test fun settingsHealthMissing() = healthConnect(
+        "47f-settings-health-connect-install", TestData.fresh,
+        app.klabs.kinetry.ui.health.HealthConnectState(app.klabs.kinetry.data.HealthConnectStatus.NOT_INSTALLED, granted = false),
+    )
+    @Test fun healthPrivacy() = shot("47g-health-connect-privacy") { app.klabs.kinetry.ui.health.HealthPrivacyScreen {} }
+
     @Test fun settingsImport() = shot("47b-settings-import-sheet") {
         val text = app.klabs.kinetry.core.log.Exporter.toJson(app.klabs.kinetry.core.log.ExportFile(exportedAt = 1, sessions = history))
         val ok = app.klabs.kinetry.core.log.Importer.parse(text) as app.klabs.kinetry.core.log.ImportResult.Ok

@@ -85,6 +85,17 @@ class ScreenshotsTestHindi {
 
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }
 
+    @Test fun settingsHealth() = shot("47e-settings-health-connect-on") {
+        androidx.compose.runtime.CompositionLocalProvider(
+            app.klabs.kinetry.ui.health.LocalHealthConnectState provides
+                app.klabs.kinetry.ui.health.HealthConnectState(app.klabs.kinetry.data.HealthConnectStatus.AVAILABLE, granted = true),
+        ) {
+            SettingsScreen(TestData.fresh.copy(healthConnect = true), "0.1.0-debug", {}, {}, {}, {}, listState = androidx.compose.foundation.lazy.rememberLazyListState(10))
+        }
+    }
+
+    @Test fun healthPrivacy() = shot("47g-health-connect-privacy") { app.klabs.kinetry.ui.health.HealthPrivacyScreen {} }
+
     @Test fun playerStrength() = shot("34-player-strength") {
         val (st, now) = hi(M2Fixtures.strength)
         app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
@@ -119,6 +130,14 @@ class ScreenshotsTestHindi {
         app.klabs.kinetry.ui.screens.ProgressScreen(
             TestData.history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {}, zone = java.time.ZoneOffset.UTC,
             listState = androidx.compose.foundation.lazy.rememberLazyListState(7),
+        )
+    }
+
+    @Test fun progressForm() = shot("42c-progress-camera-form") {
+        app.klabs.kinetry.ui.screens.ProgressScreen(
+            TestData.history, repo, TestData.planned, TestData.wednesday, repo::program, {}, {}, zone = java.time.ZoneOffset.UTC,
+            initialRange = app.klabs.kinetry.core.log.ProgressRange.M3, cameraForm = TestData.cameraForm,
+            listState = androidx.compose.foundation.lazy.rememberLazyListState(11),
         )
     }
 
