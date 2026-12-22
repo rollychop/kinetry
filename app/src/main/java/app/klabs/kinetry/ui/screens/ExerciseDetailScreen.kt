@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R as DsR
 import app.klabs.kinetry.core.coach.Cue
 import app.klabs.kinetry.core.coach.CuePriority
 import app.klabs.kinetry.core.content.Exercise
@@ -245,7 +246,7 @@ private fun DetailTopBar(exercise: Exercise, titleGone: Boolean, scrolled: Boole
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 8.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
+            KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(DsR.string.common_back), onBack)
             Spacer(Modifier.width(4.dp))
             Crossfade(titleGone, Modifier.weight(1f), animationSpec = tween(if (reduce) 120 else 180), label = "bar-title") { gone ->
                 if (gone) {

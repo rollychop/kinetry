@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R as DsR
 import app.klabs.kinetry.core.content.ContentRepository
 import app.klabs.kinetry.core.replay.ReplayReadResult
 import app.klabs.kinetry.core.replay.ReplayReader
@@ -142,7 +143,7 @@ fun ReplayMessage(text: Int, onBack: () -> Unit) {
         Modifier.fillMaxSize().background(CameraChrome.graphite).windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack, tint = Color.White)
+        KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(DsR.string.common_back), onBack, tint = Color.White)
         Text(stringResource(text), style = Kt.type.title, color = Color.White, modifier = Modifier.padding(horizontal = 16.dp))
     }
 }

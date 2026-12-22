@@ -35,7 +35,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.forScript
 import kotlin.math.cos

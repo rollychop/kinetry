@@ -65,7 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtShape

@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R as DsR
 import app.klabs.kinetry.camera.CoachFeed
 import app.klabs.kinetry.camera.CoachJoints
 import app.klabs.kinetry.camera.CoachMarks
@@ -529,7 +530,7 @@ private fun TopBar(feeds: ReplayFeeds, exercise: Exercise?, onBack: () -> Unit, 
     val annotation = stringResource(R.string.replay_annotation) + if (why != null) ANNOTATION_SEP + stringResource(R.string.replay_partial) else ""
     val summary = summaryWords(feeds, name)
     Row(modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack, size = 48.dp)
+        RoundButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(DsR.string.common_back), onBack, size = 48.dp)
         Column(
             Modifier.weight(1f).padding(horizontal = 8.dp).semantics(mergeDescendants = true) {
                 heading()

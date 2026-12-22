@@ -53,7 +53,7 @@ This app includes the following third-party components.
    Copyright JetBrains s.r.o. and contributors
    License: Apache License 2.0 - https://github.com/Kotlin/kotlinx.coroutines/blob/master/LICENSE.txt
 
-9. Fonts (bundled in app/src/main/res/font, licence text in app/src/main/assets/licenses/)
+9. Fonts (bundled in core/designsystem/src/main/res/font, licence text in app/src/main/assets/licenses/)
    - Bricolage Grotesque - Copyright The Bricolage Grotesque Project Authors - SIL Open Font License 1.1
      https://github.com/ateliertriay/bricolage
    - Instrument Sans - Copyright The Instrument Sans Project Authors - SIL Open Font License 1.1

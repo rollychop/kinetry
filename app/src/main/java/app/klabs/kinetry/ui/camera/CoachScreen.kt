@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R as DsR
 import app.klabs.kinetry.camera.CoachFeed
 import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.CoachPipeline
@@ -365,10 +366,10 @@ private fun LandscapeRail(ui: CoachUi, cueText: CueText, actions: CoachActions, 
 /** Every angle's name by label (`HIP` → `HIP`, `हिप`…), for a pill about a cue's own joint. */
 @Composable
 internal fun angleStems(): Map<String, String> {
-    val knee = stringResource(R.string.angle_knee).uppercase()
-    val hip = stringResource(R.string.angle_hip).uppercase()
-    val elbow = stringResource(R.string.angle_elbow).uppercase()
-    val shoulder = stringResource(R.string.angle_shoulder).uppercase()
+    val knee = stringResource(DsR.string.angle_knee).uppercase()
+    val hip = stringResource(DsR.string.angle_hip).uppercase()
+    val elbow = stringResource(DsR.string.angle_elbow).uppercase()
+    val shoulder = stringResource(DsR.string.angle_shoulder).uppercase()
     val torso = stringResource(R.string.angle_torso).uppercase()
     return remember(knee, hip, elbow, shoulder, torso) {
         mapOf("KNEE" to knee, "HIP" to hip, "ELBOW" to elbow, "SHOULDER" to shoulder, "TORSO" to torso)
@@ -378,10 +379,10 @@ internal fun angleStems(): Map<String, String> {
 @Composable
 internal fun angleStemFor(label: String): String? {
     val res = when (label) {
-        "KNEE" -> R.string.angle_knee
-        "HIP" -> R.string.angle_hip
-        "ELBOW" -> R.string.angle_elbow
-        "SHOULDER" -> R.string.angle_shoulder
+        "KNEE" -> DsR.string.angle_knee
+        "HIP" -> DsR.string.angle_hip
+        "ELBOW" -> DsR.string.angle_elbow
+        "SHOULDER" -> DsR.string.angle_shoulder
         "TORSO" -> R.string.angle_torso
         else -> return null
     }
@@ -529,7 +530,7 @@ private fun numeralAt(width: Int, weight: Int): TextStyle {
         base.copy(
             fontFamily = FontFamily(
                 Font(
-                    R.font.bricolage_grotesque, weight = FontWeight(weight),
+                    DsR.font.bricolage_grotesque, weight = FontWeight(weight),
                     variationSettings = FontVariation.Settings(
                         FontVariation.weight(weight), FontVariation.width(width.toFloat()), FontVariation.Setting("opsz", 96f),
                     ),
@@ -553,7 +554,7 @@ private fun cueXL(): TextStyle {
         base.copy(
             fontFamily = FontFamily(
                 Font(
-                    R.font.instrument_sans, weight = FontWeight(700),
+                    DsR.font.instrument_sans, weight = FontWeight(700),
                     variationSettings = FontVariation.Settings(FontVariation.weight(700), FontVariation.width(85f)),
                 ),
             ),
@@ -911,7 +912,7 @@ private fun SideControls(ui: CoachUi, actions: CoachActions) {
             )
         }
         val english = ui.voiceOn && ui.voiceInEnglish && !ui.voiceFailed
-        val state = stringResource(if (ui.voiceOn) R.string.common_on else R.string.common_off)
+        val state = stringResource(if (ui.voiceOn) DsR.string.common_on else DsR.string.common_off)
         RoundControl(
             if (ui.voiceOn && !ui.voiceFailed) KtIcons.Voice else KtIcons.VoiceOff,
             stringResource(R.string.settings_voice),

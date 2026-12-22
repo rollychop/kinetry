@@ -20,7 +20,7 @@ jobs:
         run: |
           set -e
           B=https://raw.githubusercontent.com/google/fonts/main/ofl
-          F=app/src/main/res/font
+          F=core/designsystem/src/main/res/font
           L=app/src/main/assets/licenses
           mkdir -p $F $L
           curl -fsSL --retry 3 -o $F/bricolage_grotesque.ttf "$B/bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf"
@@ -38,6 +38,6 @@ jobs:
           ls -la $F $L
       - name: Commit
         run: |
-          git add app/src/main/res/font app/src/main/assets/licenses
+          git add core/designsystem/src/main/res/font app/src/main/assets/licenses
           git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -m "Add Bricolage Grotesque, Instrument Sans and JetBrains Mono (SIL OFL)" || exit 0
           git push

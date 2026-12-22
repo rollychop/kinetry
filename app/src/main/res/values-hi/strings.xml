@@ -1,27 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- सामान्य -->
-    <string name="common_back">वापस</string>
     <string name="common_next">आगे</string>
     <string name="common_skip">छोड़ें</string>
     <string name="common_done">हो गया</string>
     <string name="common_got_it">समझ गया</string>
-    <string name="common_on">चालू</string>
-    <string name="common_off">बंद</string>
     <string name="common_on_choice">चालू</string>
     <string name="common_off_choice">बंद</string>
-    <string name="common_increase">बढ़ाएँ</string>
-    <string name="common_decrease">घटाएँ</string>
 
     <string name="nav_today">आज</string>
     <string name="nav_library">लाइब्रेरी</string>
     <string name="nav_progress">प्रगति</string>
     <string name="nav_plans">प्लान</string>
 
-    <string name="discipline_strength">स्ट्रेंथ</string>
-    <string name="discipline_yoga">योग</string>
-    <string name="discipline_mobility">मोबिलिटी</string>
-    <string name="discipline_cardio">कार्डियो</string>
 
     <string name="equipment_none">बिना उपकरण</string>
     <string name="equipment_mat">मैट</string>
@@ -103,10 +94,6 @@
     <string name="section_mobility_spine">रीढ़ और कोर</string>
     <string name="section_mobility_upper">कंधे और ऊपरी शरीर</string>
 
-    <string name="angle_knee">घुटना</string>
-    <string name="angle_hip">कूल्हा</string>
-    <string name="angle_elbow">कोहनी</string>
-    <string name="angle_shoulder">कंधा</string>
     <string name="angle_torso">धड़</string>
 
     <string name="unit_kg">कि.ग्रा.</string>
@@ -151,7 +138,6 @@
     <!-- लाइब्रेरी -->
     <string name="library_title">लाइब्रेरी</string>
     <string name="library_search_hint">एक्सरसाइज़, मांसपेशी या उपकरण खोजें</string>
-    <string name="library_search_clear">खोज मिटाएँ</string>
     <string name="library_all">सभी</string>
     <string name="library_filters">फ़िल्टर</string>
     <string name="library_filters_count">फ़िल्टर · %d</string>
@@ -324,7 +310,6 @@
     <string name="setup_hip_note">फ़ोन कूल्हे की ऊँचाई पर</string>
     <string name="setup_hip_height">कूल्हे की ऊँचाई</string>
 
-    <string name="a11y_glyph">%1$s दिखाती रेखा-आकृति, %2$s %3$d डिग्री पर</string>
     <string name="a11y_welcome_glyph">स्क्वाट से आगे झुकने और फिर लंज में जाती रेखा-आकृति</string>
     <string name="a11y_setup_diagram">चित्र: कूल्हे की ऊँचाई पर स्टैंड पर रखा फ़ोन, बगल से खड़े व्यक्ति से लगभग 2&#160;मीटर दूर</string>
     <string name="a11y_today">आज</string>
@@ -333,7 +318,6 @@
     <string name="a11y_day_free">कोई सेशन तय नहीं</string>
     <string name="a11y_expanded">खुला हुआ</string>
     <string name="a11y_collapsed">बंद</string>
-    <string name="a11y_progress_percent">%d प्रतिशत</string>
 
     <string name="session_overview">सेशन</string>
     <string name="session_begin">%s खोलें</string>
@@ -451,8 +435,6 @@
     </plurals>
     <string name="player_weight_reps">%1$s %2$s × %3$d</string>
     <string name="player_bodyweight">अपने शरीर का वज़न</string>
-    <string name="player_less">%s घटाएँ</string>
-    <string name="player_more">%s बढ़ाएँ</string>
     <string name="player_log_set">सेट दर्ज करें</string>
     <string name="player_add_set">एक सेट और जोड़ें</string>
     <string name="player_col_set">सेट</string>
@@ -591,8 +573,6 @@
     <string name="a11y_set_done_time">सेट %1$d, %2$s, पूरा</string>
     <string name="a11y_set_next">सेट %1$d, अगला। पिछली बार %2$s</string>
     <string name="a11y_set_todo">सेट %1$d, बाकी। पिछली बार %2$s</string>
-    <string name="a11y_move_up">ऊपर ले जाएँ</string>
-    <string name="a11y_move_down">नीचे ले जाएँ</string>
 
     <!-- आज (M2) -->
     <string name="today_see_moves">कसरतें देखें</string>
@@ -774,7 +754,6 @@
         <item quantity="one">%d एक्सरसाइज़ शुरू नहीं हुई।</item>
         <item quantity="other">%d एक्सरसाइज़ शुरू नहीं हुईं।</item>
     </plurals>
-    <string name="search_short">खोजें</string>
     <!-- कैमरा कोच (M3) -->
     <string name="coach_setup_side">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर रखें और बगल से खड़े हों, कोई भी तरफ़।</string>
     <string name="coach_setup_front">फ़ोन को कूल्हे की ऊँचाई पर, लगभग 2&#160;मीटर दूर रखें और उसकी ओर मुँह करें</string>

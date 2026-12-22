@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Strings the design system (theme, kit, pose glyph) shows. :app reads them as app.klabs.kinetry.designsystem.R. -->
+    <string name="a11y_glyph">%1$s दिखाती रेखा-आकृति, %2$s %3$d डिग्री पर</string>
+    <string name="a11y_move_down">नीचे ले जाएँ</string>
+    <string name="a11y_move_up">ऊपर ले जाएँ</string>
+    <string name="a11y_progress_percent">%d प्रतिशत</string>
+    <string name="angle_elbow">कोहनी</string>
+    <string name="angle_hip">कूल्हा</string>
+    <string name="angle_knee">घुटना</string>
+    <string name="angle_shoulder">कंधा</string>
+    <string name="common_back">वापस</string>
+    <string name="common_decrease">घटाएँ</string>
+    <string name="common_increase">बढ़ाएँ</string>
+    <string name="common_off">बंद</string>
+    <string name="common_on">चालू</string>
+    <string name="library_search_clear">खोज मिटाएँ</string>
+    <string name="player_less">%s घटाएँ</string>
+    <string name="player_more">%s बढ़ाएँ</string>
+    <string name="search_short">खोजें</string>
+    <string name="discipline_strength">स्ट्रेंथ</string>
+    <string name="discipline_yoga">योग</string>
+    <string name="discipline_mobility">मोबिलिटी</string>
+    <string name="discipline_cardio">कार्डियो</string>
+</resources>

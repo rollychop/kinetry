@@ -25,3 +25,5 @@ dependencyResolutionManagement {
 rootProject.name = "Kinetry"
 include(":app")
 include(":core")
+// Theme, UI kit, pose glyph, fonts and their strings, shared by :app and later feature modules.
+include(":core:designsystem")

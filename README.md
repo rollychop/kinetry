@@ -80,7 +80,9 @@ The full list is in [real-phone-tests.md](docs/real-phone-tests.md).
 ## Build
 
 - Android Studio, JDK 17+. `./gradlew :app:assembleDebug`.
+- Modules: `:app`; `:core` (pure Kotlin: content, plans, pose maths, coaches); `:core:designsystem` (Android library: theme, UI kit, pose glyph, fonts and their strings; packages `app.klabs.kinetry.ui.*`, R class `app.klabs.kinetry.designsystem.R`).
 - `:core` (pure Kotlin) tests without the Android SDK: `gradle -p tools/core-test test`.
+- Screenshot check: on `wip/` branches CI compares each screenshot with `ci-screens-main` (`tools/screens/compare.py`). It fails on any changed pixel for `wip/d0*` and `wip/refactor-*` branches and only reports otherwise.
 - CI (GitHub Actions) runs unit tests, builds the debug APK, takes screenshots and publishes a prerelease on every push to `main`.
 
 ## Privacy

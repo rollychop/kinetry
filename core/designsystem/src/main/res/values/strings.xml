@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Strings the design system (theme, kit, pose glyph) shows. :app reads them as app.klabs.kinetry.designsystem.R. -->
+    <string name="a11y_glyph">Stick figure showing %1$s, %2$s at %3$d degrees</string>
+    <string name="a11y_move_down">Move down</string>
+    <string name="a11y_move_up">Move up</string>
+    <string name="a11y_progress_percent">%d percent</string>
+    <string name="angle_elbow">Elbow</string>
+    <string name="angle_hip">Hip</string>
+    <string name="angle_knee">Knee</string>
+    <string name="angle_shoulder">Shoulder</string>
+    <string name="common_back">Back</string>
+    <string name="common_decrease">Decrease</string>
+    <string name="common_increase">Increase</string>
+    <string name="common_off">Off</string>
+    <string name="common_on">On</string>
+    <string name="library_search_clear">Clear search</string>
+    <string name="player_less">Decrease %s</string>
+    <string name="player_more">Increase %s</string>
+    <string name="search_short">Search</string>
+    <string name="discipline_strength">Strength</string>
+    <string name="discipline_yoga">Yoga</string>
+    <string name="discipline_mobility">Mobility</string>
+    <string name="discipline_cardio">Cardio</string>
+</resources>

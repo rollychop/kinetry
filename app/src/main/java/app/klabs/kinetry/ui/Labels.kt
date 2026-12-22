@@ -13,18 +13,8 @@ import app.klabs.kinetry.core.content.Muscle
 import app.klabs.kinetry.core.training.Insight
 import app.klabs.kinetry.core.training.InsightKind
 
-/* Display names for content enums. Exercise text itself stays English in v1 (content.md). */
-
-@StringRes
-fun disciplineRes(d: Discipline): Int = when (d) {
-    Discipline.STRENGTH -> R.string.discipline_strength
-    Discipline.YOGA -> R.string.discipline_yoga
-    Discipline.MOBILITY -> R.string.discipline_mobility
-    Discipline.CARDIO -> R.string.discipline_cardio
-}
-
-@Composable
-fun disciplineLabel(d: Discipline): String = stringResource(disciplineRes(d))
+/* Display names for content enums. Exercise text itself stays English in v1 (content.md).
+   disciplineRes and disciplineLabel live in :core:designsystem (DisciplineLabels.kt), same package. */
 
 /** Disciplines in the order the UI lists them (B8 chip row). */
 val DisciplineOrder = listOf(Discipline.STRENGTH, Discipline.YOGA, Discipline.MOBILITY, Discipline.CARDIO)

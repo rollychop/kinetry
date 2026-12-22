@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R
 import app.klabs.kinetry.ui.theme.Kt
 
 /**

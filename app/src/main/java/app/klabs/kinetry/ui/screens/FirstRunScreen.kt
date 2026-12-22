@@ -57,6 +57,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R as DsR
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.training.TrainingDays
 import app.klabs.kinetry.core.training.WeightUnit
@@ -198,7 +199,7 @@ private fun StepFrame(
     KtScreen(
         topBar = {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back), onBack)
+                KtIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(DsR.string.common_back), onBack)
                 Spacer(Modifier.width(4.dp))
                 StepTicks(step - 1, 3)
                 Spacer(Modifier.width(10.dp))

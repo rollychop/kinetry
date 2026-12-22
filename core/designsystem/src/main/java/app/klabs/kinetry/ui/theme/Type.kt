@@ -13,7 +13,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R
 
 /*
  * Type scale from docs/design.md B3. Each style gets its own instance of a variable font with the

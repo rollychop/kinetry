@@ -60,6 +60,20 @@ jobs:
           if ! grep -rlq "class ScreenshotsTest" app/src/test; then echo "No screenshot tests"; exit 0; fi
           ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ScreenshotsTest*' -PktScreens=true
 
+      # On wip/ branches: compare every screenshot with main's (ci-screens-main), pixel by pixel. Refactor
+      # branches (wip/d0*, wip/refactor-*) must match exactly; other branches only list what changed.
+      - name: Compare screenshots with main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          [ -d app/build/screens ] || { echo "No screenshots"; exit 0; }
+          git fetch -q --depth=1 origin ci-screens-main || { echo "No ci-screens-main yet"; exit 0; }
+          mkdir -p /tmp/screens-main
+          git archive FETCH_HEAD | tar -x -C /tmp/screens-main
+          STRICT=""
+          case "$GITHUB_REF_NAME" in wip/d0*|wip/refactor-*) STRICT="--strict" ;; esac
+          set -o pipefail
+          python3 -I tools/screens/compare.py /tmp/screens-main app/build/screens $STRICT | tee screens-diff.txt
+
       # Artifacts can't be fetched from the cloud build checker, so the pictures go on a throwaway branch
       # per source branch (ci-screens-main, ci-screens-wip-x); README pictures are copied from ci-screens-main.
       - name: Keep the screenshots
@@ -80,6 +94,7 @@ jobs:
           mkdir -p /tmp/ci-output
           touch build.log
           cp build.log /tmp/ci-output/
+          [ -f screens-diff.txt ] && cp screens-diff.txt /tmp/ci-output/ || true
           [ -d app/schemas ] && cp -r app/schemas /tmp/ci-output/schemas || true
           find . -path '*/build/test-results/*' -name '*.xml' -exec cp {} /tmp/ci-output/ \; || true
           cd /tmp/ci-output

@@ -3,17 +3,12 @@
     <string name="app_name" translatable="false">Kinetry</string>
 
     <!-- Common -->
-    <string name="common_back">Back</string>
     <string name="common_next">Next</string>
     <string name="common_skip">Skip</string>
     <string name="common_done">Done</string>
     <string name="common_got_it">Got it</string>
-    <string name="common_on">On</string>
-    <string name="common_off">Off</string>
     <string name="common_on_choice">On</string>
     <string name="common_off_choice">Off</string>
-    <string name="common_increase">Increase</string>
-    <string name="common_decrease">Decrease</string>
 
     <!-- Navigation -->
     <string name="nav_today">Today</string>
@@ -22,10 +17,6 @@
     <string name="nav_plans">Plans</string>
 
     <!-- Disciplines and content labels -->
-    <string name="discipline_strength">Strength</string>
-    <string name="discipline_yoga">Yoga</string>
-    <string name="discipline_mobility">Mobility</string>
-    <string name="discipline_cardio">Cardio</string>
 
     <string name="equipment_none">No equipment</string>
     <string name="equipment_mat">Mat</string>
@@ -107,10 +98,6 @@
     <string name="section_mobility_spine">Spine and core</string>
     <string name="section_mobility_upper">Shoulders and upper body</string>
 
-    <string name="angle_knee">Knee</string>
-    <string name="angle_hip">Hip</string>
-    <string name="angle_elbow">Elbow</string>
-    <string name="angle_shoulder">Shoulder</string>
     <string name="angle_torso">Torso</string>
 
     <string name="unit_kg">kg</string>
@@ -155,7 +142,6 @@
     <!-- Library -->
     <string name="library_title">Library</string>
     <string name="library_search_hint">Search moves, muscles, kit</string>
-    <string name="library_search_clear">Clear search</string>
     <string name="library_all">All</string>
     <string name="library_filters">Filters</string>
     <string name="library_filters_count">Filters · %d</string>
@@ -331,7 +317,6 @@
     <string name="setup_hip_height">Hip height</string>
 
     <!-- Accessibility -->
-    <string name="a11y_glyph">Stick figure showing %1$s, %2$s at %3$d degrees</string>
     <string name="a11y_welcome_glyph">Stick figure moving from a squat to a forward fold to a lunge</string>
     <string name="a11y_setup_diagram">Diagram: phone on a stand at hip height, about 2 metres from a person standing side-on</string>
     <string name="a11y_today">Today</string>
@@ -340,7 +325,6 @@
     <string name="a11y_day_free">No session planned</string>
     <string name="a11y_expanded">Expanded</string>
     <string name="a11y_collapsed">Collapsed</string>
-    <string name="a11y_progress_percent">%d percent</string>
 
     <!-- Session overview -->
     <string name="session_overview">Session</string>
@@ -466,8 +450,6 @@
     </plurals>
     <string name="player_weight_reps">%1$s %2$s × %3$d</string>
     <string name="player_bodyweight">Bodyweight</string>
-    <string name="player_less">Decrease %s</string>
-    <string name="player_more">Increase %s</string>
     <string name="player_log_set">Log set</string>
     <string name="player_add_set">Add a set</string>
     <string name="player_col_set">Set</string>
@@ -606,8 +588,6 @@
     <string name="a11y_set_done_time">Set %1$d, %2$s, done</string>
     <string name="a11y_set_next">Set %1$d, next. Last time %2$s</string>
     <string name="a11y_set_todo">Set %1$d, to do. Last time %2$s</string>
-    <string name="a11y_move_up">Move up</string>
-    <string name="a11y_move_down">Move down</string>
 
     <!-- Today (M2) -->
     <string name="today_see_moves">See the moves</string>
@@ -789,7 +769,6 @@
         <item quantity="one">%d move not started.</item>
         <item quantity="other">%d moves not started.</item>
     </plurals>
-    <string name="search_short">Search</string>
     <!-- Camera coach (M3) -->
     <string name="coach_setup_side">Prop your phone at hip height, about 2&#160;m away, side-on. Either side to the phone.</string>
     <string name="coach_setup_front">Prop your phone at hip height, about 2&#160;m away, facing you</string>

@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import app.klabs.kinetry.core.geom.Rect as GeomRect
 import androidx.compose.ui.unit.dp
-import app.klabs.kinetry.R
+import app.klabs.kinetry.designsystem.R
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.content.Exercise
 import app.klabs.kinetry.core.geom.Vec2
