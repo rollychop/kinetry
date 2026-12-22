@@ -18,8 +18,8 @@ Debug APKs: see [Releases](../../releases) (prereleases named "Debug build N"). 
 
 ## Features
 
-- **Library**: 151 exercises (53 strength, 50 yoga, 30 mobility, 18 cardio) with steps, cues, common mistakes, easier and harder versions, and a stick-figure diagram drawn in code. Search and filters.
-- **Plans**: 16 built-in plans, beginner to intermediate, on the days you pick; a plan builder for your own.
+- **Library**: 202 exercises (77 strength, 63 yoga, 38 mobility, 24 cardio, including breathing practices and sun salutations) with steps, cues, common mistakes, easier and harder versions, and a stick-figure diagram drawn in code. Search and filters.
+- **Plans**: 22 built-in plans, beginner to intermediate, on the days you pick; a plan builder for your own.
 - **Workout player**: sets with weight (kg/lb), reps or hold time; rest timer with -15/+15/skip and a notification countdown; interval timer for cardio; breathing guide for yoga; finish summary with personal records.
 - **Progress**: history calendar, estimated one-rep max per lift, weekly volume, minutes per discipline, camera form trend and PRs; every chart has a one-line summary and a table view.
 - **Camera form coach**: squat, lunge, push-up, glute bridge, jumping jack and plank, plus 8 yoga poses (mountain, tree, warrior II, chair, triangle, goddess, downward dog, cobra). Live skeleton, rep count or hold timer, one plain cue at a time, framing meter, spoken cues and haptics. On-device MediaPipe Pose Landmarker lite.
@@ -33,9 +33,9 @@ Light and dark theme for each screen, from the screenshot tests in CI.
 | Screen | Light | Dark |
 |---|---|---|
 | **Today**<br>Today's session from your plan, with a camera check one tap away. | <img src="docs/screens/today-light.png" width="200" alt="Today, light theme"> | <img src="docs/screens/today-dark.png" width="200" alt="Today, dark theme"> |
-| **Library**<br>151 exercises with search, discipline chips and filters. | <img src="docs/screens/library-light.png" width="200" alt="Library, light theme"> | <img src="docs/screens/library-dark.png" width="200" alt="Library, dark theme"> |
+| **Library**<br>202 exercises with search, discipline chips and filters. | <img src="docs/screens/library-light.png" width="200" alt="Library, light theme"> | <img src="docs/screens/library-dark.png" width="200" alt="Library, dark theme"> |
 | **Exercise detail**<br>Steps, cues, mistakes and the stick-figure diagram. | <img src="docs/screens/exercise-detail-light.png" width="200" alt="Exercise detail, light theme"> | <img src="docs/screens/exercise-detail-dark.png" width="200" alt="Exercise detail, dark theme"> |
-| **Plans**<br>16 built-in plans and your own. | <img src="docs/screens/plans-light.png" width="200" alt="Plans, light theme"> | <img src="docs/screens/plans-dark.png" width="200" alt="Plans, dark theme"> |
+| **Plans**<br>22 built-in plans and your own. | <img src="docs/screens/plans-light.png" width="200" alt="Plans, light theme"> | <img src="docs/screens/plans-dark.png" width="200" alt="Plans, dark theme"> |
 | **Plan detail**<br>Weeks, days and exercises before you start a plan. | <img src="docs/screens/plan-detail-light.png" width="200" alt="Plan detail, light theme"> | <img src="docs/screens/plan-detail-dark.png" width="200" alt="Plan detail, dark theme"> |
 | **Workout player**<br>Logging weight and reps for a set. | <img src="docs/screens/player-light.png" width="200" alt="Workout player, light theme"> | <img src="docs/screens/player-dark.png" width="200" alt="Workout player, dark theme"> |
 | **Rest timer**<br>Countdown with -15, +15 and skip. | <img src="docs/screens/rest-light.png" width="200" alt="Rest timer, light theme"> | <img src="docs/screens/rest-dark.png" width="200" alt="Rest timer, dark theme"> |

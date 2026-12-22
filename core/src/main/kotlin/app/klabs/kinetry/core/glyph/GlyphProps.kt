@@ -81,6 +81,9 @@ enum class GlyphProp(val fixed: Boolean) {
     /** Bench under the rear foot (Bulgarian split squat). */
     BENCH_REAR_FOOT(true),
 
+    /** Bench or box under the feet (decline push-up). */
+    BENCH_FEET(true),
+
     /** Step or box under the near (front) foot. */
     STEP(true),
 
@@ -102,6 +105,9 @@ enum class GlyphProp(val fixed: Boolean) {
     /** A wall just behind the back. */
     WALL_BACK(true),
 
+    /** A wall (or sofa back) behind the rearmost point: the rear shin rests on it (couch stretch). */
+    WALL_REAR(true),
+
     /** A wall at the front-most hand or foot. */
     WALL_FRONT(true),
 
@@ -113,6 +119,9 @@ enum class GlyphProp(val fixed: Boolean) {
 
     /** A strap from the near hand to the near foot. */
     STRAP(false),
+
+    /** A machine foot plate across the near foot, square to the hip-to-foot line (leg press, rowing machine). */
+    FOOTPLATE(false),
 
     /** A water bottle in the near hand. */
     BOTTLE(false),
@@ -182,6 +191,10 @@ enum class GlyphProp(val fixed: Boolean) {
                 val a = g[P.R_ANKLE]
                 bench(a.x - 0.16, a.x + 0.05, a.y + 0.02)
             }
+            BENCH_FEET -> {
+                val a = g[P.L_ANKLE]
+                bench(a.x - 0.12, a.x + 0.06, a.y + 0.025)
+            }
             STEP -> {
                 val a = g[P.L_ANKLE]
                 listOf(PropShape.Box(Rect(a.x - 0.07, a.y + 0.012, a.x + 0.17, 1.0), PropStyle.FURNITURE))
@@ -213,6 +226,10 @@ enum class GlyphProp(val fixed: Boolean) {
                 val x = minOf(g[P.NECK].x, g.pelvis.x, g[P.L_SHOULDER].x) - 0.035
                 listOf(PropShape.Line(Vec2(x, 1.0), Vec2(x, g.bounds.top - 0.06), PropStyle.FURNITURE))
             }
+            WALL_REAR -> {
+                val x = g.points.minOf { it.x } - 0.015
+                listOf(PropShape.Line(Vec2(x, 1.0), Vec2(x, g.bounds.top - 0.06), PropStyle.FURNITURE))
+            }
             WALL_FRONT -> {
                 val x = maxOf(g[P.L_WRIST].x, g[P.R_WRIST].x, g[P.L_ANKLE].x, g[P.R_ANKLE].x, g.feet.maxOf { it.toe.x }) + 0.015
                 listOf(PropShape.Line(Vec2(x, 1.0), Vec2(x, g.bounds.top - 0.06), PropStyle.FURNITURE))
@@ -223,6 +240,13 @@ enum class GlyphProp(val fixed: Boolean) {
             }
             BAND -> listOf(PropShape.Line(g[P.L_WRIST], g[P.R_WRIST], PropStyle.BAND, front = true))
             STRAP -> listOf(PropShape.Line(g[P.L_WRIST], g.feet.first().toe, PropStyle.BAND, front = true))
+            FOOTPLATE -> {
+                val a = g[P.L_ANKLE]
+                val along = forward(P.L_HIP, P.L_ANKLE)
+                val across = Vec2(-along.y, along.x)
+                val c = a + along * 0.03
+                listOf(PropShape.Line(c - across * 0.1, c + across * 0.1, PropStyle.FURNITURE, front = true))
+            }
             BOTTLE -> {
                 val w = g[P.L_WRIST]
                 listOf(PropShape.Box(Rect(w.x - 0.018, w.y - 0.03, w.x + 0.018, w.y + 0.075), PropStyle.PLATE, front = true))

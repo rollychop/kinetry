@@ -14,3 +14,8 @@ Reference only; all app text is our own wording.
 - https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/how-to-improve-strength-flexibility/
 - https://yogainternational.com/article/view/7-common-misconceptions-about-down-dog/
 - https://yogainternational.com/article/view/the-five-most-common-alignment-mistakes-in-warrior-ii
+
+Added for the missing-workouts pass (docs/missing-workouts.md):
+
+- https://www.mea.gov.in/images/pdf/common-yoga-protocol-english.pdf (Common Yoga Protocol: practice order, cautions for kapalabhati and bhramari)
+- https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/strength-exercises/

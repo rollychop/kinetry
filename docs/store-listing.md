@@ -17,13 +17,13 @@ Strength, yoga, mobility and cardio, with a camera form coach. Offline, private.
 Kinetry puts strength, yoga, mobility and cardio in one app, with a camera form coach that runs on your phone. No account, no ads, no internet needed.
 
 EXERCISE LIBRARY
-• 151 exercises: 53 strength, 50 yoga, 30 mobility and 18 cardio
+• 202 exercises: 77 strength, 63 yoga, 38 mobility and 24 cardio, including sun salutations and breathing practices
 • Steps, cues, common mistakes and easier or harder versions for each
 • A clear stick-figure diagram for every move
 • Search and filter by discipline, equipment, body area, level and camera support
 
 PLANS
-• 16 ready-made plans, from bodyweight basics and a barbell starter to beginner yoga, desk-worker mobility, walk-to-jog and a bedtime wind-down
+• 22 ready-made plans, from bodyweight basics and a barbell starter to glutes and legs, beginner yoga, a 20-minute yoga flow, breathing, desk-worker mobility, walk-to-jog and a bedtime wind-down
 • Pick your training days and Kinetry lines up each session
 • Build your own plan
 

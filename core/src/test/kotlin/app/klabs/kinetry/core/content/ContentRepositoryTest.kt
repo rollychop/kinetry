@@ -15,10 +15,10 @@ class ContentRepositoryTest {
 
     @Test
     fun loadsAllShippedContent() {
-        assertEquals(151, repo.exercises.size)
+        assertEquals(202, repo.exercises.size)
         val byDiscipline = repo.exercises.groupingBy { it.discipline }.eachCount()
-        assertEquals(mapOf(Discipline.STRENGTH to 53, Discipline.CARDIO to 18, Discipline.YOGA to 50, Discipline.MOBILITY to 30), byDiscipline)
-        assertEquals(16, repo.programs.size)
+        assertEquals(mapOf(Discipline.STRENGTH to 77, Discipline.CARDIO to 24, Discipline.YOGA to 63, Discipline.MOBILITY to 38), byDiscipline)
+        assertEquals(22, repo.programs.size)
         assertEquals(repo.exercises.size, repo.exercises.map { it.id }.toSet().size)
         assertTrue(ContentRepository.validate(repo.exercises, repo.programs).isEmpty())
     }
@@ -107,9 +107,9 @@ class SearchAndFilterTest {
 
     @Test
     fun blankQueryReturnsFilteredLibrary() {
-        assertEquals(151, ids("").size)
-        assertEquals(151, ids("   ").size)
-        assertEquals(50, ids("", ContentFilter(disciplines = setOf(Discipline.YOGA))).size)
+        assertEquals(202, ids("").size)
+        assertEquals(202, ids("   ").size)
+        assertEquals(63, ids("", ContentFilter(disciplines = setOf(Discipline.YOGA))).size)
     }
 
     @Test

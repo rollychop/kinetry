@@ -1244,6 +1244,587 @@
    ]
   },
   {
+   "id": "glutes_legs",
+   "name": "Glutes and legs",
+   "disciplines": [
+    "strength"
+   ],
+   "level": "intermediate",
+   "goal": "muscle",
+   "daysPerWeek": 2,
+   "weeks": 8,
+   "summary": "Two lower-body sessions a week with dumbbells and a bench: squats, hinges, lunges and glute work. Alternate Day A and Day B with at least a day between.",
+   "progression": "Use double progression: when every set reaches the top of its rep range with good form, add a little weight and start again at the bottom of the range.",
+   "days": [
+    {
+     "name": "Day A",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "sumo_squat",
+       "sets": 3,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 90
+      },
+      {
+       "exerciseId": "single_leg_rdl",
+       "sets": 3,
+       "reps": "8-10",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "glute_bridge",
+       "sets": 3,
+       "reps": "12-15",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "lateral_lunge",
+       "sets": 2,
+       "reps": "8-10",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "side_lying_leg_raise",
+       "sets": 2,
+       "reps": "12-15",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "calf_raise",
+       "sets": 3,
+       "reps": "12-15",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      }
+     ]
+    },
+    {
+     "name": "Day B",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "bulgarian_split_squat",
+       "sets": 3,
+       "reps": "8-10",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_romanian_deadlift",
+       "sets": 3,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 90
+      },
+      {
+       "exerciseId": "step_up",
+       "sets": 3,
+       "reps": "8-10",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "donkey_kick",
+       "sets": 2,
+       "reps": "12-15",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "single_leg_glute_bridge",
+       "sets": 2,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "wall_sit",
+       "sets": 2,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": 45,
+       "perSide": false,
+       "restSec": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "upper_body_dumbbell",
+   "name": "Upper body dumbbell",
+   "disciplines": [
+    "strength"
+   ],
+   "level": "beginner",
+   "goal": "muscle",
+   "daysPerWeek": 2,
+   "weeks": 8,
+   "summary": "Chest, back, shoulders and arms with a pair of dumbbells and a bench. A push day and a pull day; pair it with a lower-body plan or walking.",
+   "progression": "Add 1-2 reps per set each week; once you reach the top of every range, move to slightly heavier dumbbells and drop back to the bottom of the range.",
+   "days": [
+    {
+     "name": "Push",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "dumbbell_bench_press",
+       "sets": 3,
+       "reps": "8-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 90
+      },
+      {
+       "exerciseId": "dumbbell_shoulder_press",
+       "sets": 3,
+       "reps": "8-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 90
+      },
+      {
+       "exerciseId": "incline_dumbbell_press",
+       "sets": 2,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "front_raise",
+       "sets": 2,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "skull_crusher",
+       "sets": 2,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "plank_shoulder_tap",
+       "sets": 2,
+       "reps": "16-20",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      }
+     ]
+    },
+    {
+     "name": "Pull",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "dumbbell_row",
+       "sets": 3,
+       "reps": "8-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "lateral_raise",
+       "sets": 3,
+       "reps": "12-15",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "dumbbell_curl",
+       "sets": 3,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "triceps_extension",
+       "sets": 2,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "farmer_carry",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": 40,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "russian_twist",
+       "sets": 2,
+       "reps": "16-20",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "core_builder",
+   "name": "Core builder",
+   "disciplines": [
+    "strength",
+    "cardio"
+   ],
+   "level": "intermediate",
+   "goal": "strength",
+   "daysPerWeek": 3,
+   "weeks": 6,
+   "summary": "A step up from Core foundations: curls, twists, leg lowers and anti-rotation holds for the whole trunk. About 20 minutes on a mat.",
+   "progression": "Weeks 1-2 as written; weeks 3-4 add 2 reps or 5 seconds to each set; weeks 5-6 add a third set to the first two moves of each day.",
+   "days": [
+    {
+     "name": "Day A",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "crunch",
+       "sets": 3,
+       "reps": "12-15",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "reverse_crunch",
+       "sets": 3,
+       "reps": "10-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "russian_twist",
+       "sets": 3,
+       "reps": "16-20",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "plank_shoulder_tap",
+       "sets": 3,
+       "reps": "16-20",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "side_plank",
+       "sets": 2,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": 30,
+       "perSide": true,
+       "restSec": 30
+      }
+     ]
+    },
+    {
+     "name": "Day B",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "lying_leg_raise",
+       "sets": 3,
+       "reps": "8-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "flutter_kicks",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": 30,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "hollow_hold",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 15,
+       "holdSecMax": 30,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "bird_dog",
+       "sets": 2,
+       "reps": "8-10",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "bear_crawl",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 15,
+       "holdSecMax": 20,
+       "perSide": false,
+       "restSec": 60
+      }
+     ]
+    },
+    {
+     "name": "Day C",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "v_up",
+       "sets": 3,
+       "reps": "6-10",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "dead_bug",
+       "sets": 3,
+       "reps": "8-10",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "plank",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": 45,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "bicycle_crunch",
+       "sets": 3,
+       "reps": "8-10",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "superman",
+       "sets": 2,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": 30,
+       "perSide": false,
+       "restSec": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cardio_mix",
+   "name": "Cardio mix",
+   "disciplines": [
+    "cardio"
+   ],
+   "level": "intermediate",
+   "goal": "conditioning",
+   "daysPerWeek": 3,
+   "weeks": 6,
+   "summary": "Three kinds of cardio a week: a gym machine day, a no-equipment home circuit and short sprint intervals. Do Day A, Day B and Day C in order on non-consecutive days.",
+   "progression": "Each week add 1 minute to the bike, 5 seconds to the home intervals, and one sprint up to 8; keep every sprint relaxed and fast.",
+   "days": [
+    {
+     "name": "Day A: machines",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "stationary_bike",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 600,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "rowing_machine",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 180,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 90
+      }
+     ]
+    },
+    {
+     "name": "Day B: home circuit",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "step_touch",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 45,
+       "holdSecMax": 60,
+       "perSide": false,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "high_knees",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": 30,
+       "perSide": false,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "bear_crawl",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 15,
+       "holdSecMax": 20,
+       "perSide": false,
+       "restSec": 45
+      },
+      {
+       "exerciseId": "lateral_shuffle",
+       "sets": 3,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": 30,
+       "perSide": false,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "jump_lunge",
+       "sets": 2,
+       "reps": "8-12",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "march_in_place",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 60,
+       "holdSecMax": 90,
+       "perSide": false,
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Day C: sprints",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "jog",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 300,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 60
+      },
+      {
+       "exerciseId": "sprint_intervals",
+       "sets": 6,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 100
+      },
+      {
+       "exerciseId": "brisk_walk",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 300,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "morning_flow_10",
    "name": "10-minute morning flow",
    "disciplines": [
@@ -2426,6 +3007,310 @@
        "holdSec": 20,
        "holdSecMax": null,
        "perSide": true,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yoga_flow_20",
+   "name": "Yoga flow 20",
+   "disciplines": [
+    "yoga",
+    "mobility"
+   ],
+   "level": "beginner",
+   "goal": "flexibility",
+   "daysPerWeek": 3,
+   "weeks": 4,
+   "summary": "Twenty-minute flows built on sun salutations, standing poses and floor stretches, ending in rest. Alternate Flow A and Flow B.",
+   "progression": "Weeks 1-2 as written; weeks 3-4 add one round of sun salutations and 5 seconds to each standing hold.",
+   "days": [
+    {
+     "name": "Flow A",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "easy_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 60,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cat_cow",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 45,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "sun_salutation_a",
+       "sets": 1,
+       "reps": "3",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "warrior_2",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "reverse_warrior",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "triangle_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "lizard_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "thunderbolt_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 60,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "bridge_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "supine_twist",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 180,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Flow B",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "child_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 60,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "downward_dog",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "sun_salutation_a",
+       "sets": 1,
+       "reps": "2",
+       "holdSec": null,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "chair_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "warrior_1",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "pyramid_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 30,
+       "holdSecMax": null,
+       "perSide": true,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "standing_backbend",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 15,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "reverse_tabletop",
+       "sets": 2,
+       "reps": null,
+       "holdSec": 20,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 15
+      },
+      {
+       "exerciseId": "raised_leg_pose",
+       "sets": 2,
+       "reps": null,
+       "holdSec": 15,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 15
+      },
+      {
+       "exerciseId": "seated_forward_fold",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 45,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "alternate_nostril_breathing",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 120,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 120,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "breath_and_calm",
+   "name": "Breath and calm",
+   "disciplines": [
+    "yoga"
+   ],
+   "level": "beginner",
+   "goal": "relaxation",
+   "daysPerWeek": 7,
+   "weeks": 2,
+   "summary": "Ten quiet minutes of seated breathing practice: belly breathing, alternate nostril breathing and humming bee breath, closing with rest. Any time of day.",
+   "progression": "In week 2 add 30 seconds to each breathing practice if it feels easy and calm.",
+   "days": [
+    {
+     "name": "Breathing practice",
+     "fromWeek": null,
+     "toWeek": null,
+     "items": [
+      {
+       "exerciseId": "thunderbolt_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 60,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "belly_breathing",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 120,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "alternate_nostril_breathing",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 180,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "bhramari_breathing",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 90,
+       "holdSecMax": null,
+       "perSide": false,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "sets": 1,
+       "reps": null,
+       "holdSec": 120,
+       "holdSecMax": null,
+       "perSide": false,
        "restSec": 0
       }
      ]

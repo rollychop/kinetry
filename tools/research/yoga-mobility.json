@@ -2049,6 +2049,566 @@
    "breath": "Let the breath return to its natural pace."
   },
   {
+   "id": "sun_salutation_a",
+   "name": "Sun Salutation A",
+   "sanskrit": "Surya Namaskar A",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "full_body"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "hamstrings",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "reps",
+   "sides": false,
+   "steps": [
+    "Stand in Mountain Pose and sweep the arms up overhead.",
+    "Fold forward over the legs, bending the knees as much as you need.",
+    "Lift halfway with a long back, then step or float back to Plank Pose.",
+    "Lower through Four-Limbed Staff or to the knees, then lift into Cobra Pose.",
+    "Press back to Downward-Facing Dog for a few breaths.",
+    "Step the feet to the hands, fold, and rise back to standing; that is one round."
+   ],
+   "cues": [
+    "One breath per movement",
+    "Soft knees in the folds",
+    "Smooth, not rushed"
+   ],
+   "commonMistakes": [
+    "Holding the breath",
+    "Collapsing the lower back in Cobra",
+    "Rushing the step back"
+   ],
+   "modifications": [
+    "Lower the knees to the mat before lowering the chest.",
+    "Step back one foot at a time instead of jumping."
+   ],
+   "safety": "Move slowly if you have high blood pressure or feel light-headed when folding and rising.",
+   "breath": "Inhale to reach up, exhale to fold, inhale to lift halfway, exhale to lower, inhale into Cobra, exhale to Downward-Facing Dog."
+  },
+  {
+   "id": "sun_salutation_b",
+   "name": "Sun Salutation B",
+   "sanskrit": "Surya Namaskar B",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "full_body"
+   ],
+   "secondaryMuscles": [
+    "quads",
+    "shoulders",
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "reps",
+   "sides": false,
+   "steps": [
+    "Stand in Mountain Pose, bend the knees and sweep the arms up into Chair Pose.",
+    "Fold forward, lift halfway, then step back and lower through Four-Limbed Staff.",
+    "Lift into Upward-Facing Dog or Cobra, then press back to Downward-Facing Dog.",
+    "Step the right foot forward and rise into Warrior I; flow back through Plank to Downward-Facing Dog.",
+    "Repeat Warrior I with the left foot forward and flow back to Downward-Facing Dog.",
+    "Step forward, fold, and rise into Chair Pose before standing; that is one round."
+   ],
+   "cues": [
+    "Breath leads the movement",
+    "Front knee over the ankle in Warrior I",
+    "Steady pace"
+   ],
+   "commonMistakes": [
+    "Letting the front knee cave in Warrior I",
+    "Dropping the hips in the transitions",
+    "Holding the breath"
+   ],
+   "modifications": [
+    "Lower the knees for every Four-Limbed Staff.",
+    "Hold each Warrior I for an extra breath instead of flowing straight on."
+   ],
+   "safety": "Learn Sun Salutation A first; rest in Child's Pose whenever you need to.",
+   "breath": "Inhale into Chair Pose and Warrior I; exhale into each fold, lowering and Downward-Facing Dog."
+  },
+  {
+   "id": "crow_pose",
+   "name": "Crow Pose",
+   "sanskrit": "Bakasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "core"
+   ],
+   "secondaryMuscles": [
+    "triceps",
+    "forearms",
+    "hip_flexors"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 10,
+   "sides": false,
+   "steps": [
+    "Squat with feet together and place your hands flat on the mat, shoulder-width apart.",
+    "Bend the elbows slightly back and rest your knees high on the backs of your upper arms.",
+    "Look forward, lean your weight into your hands and lift onto your toes.",
+    "Lift one foot, then the other, drawing the heels toward your seat.",
+    "Hold, then lower the feet with control."
+   ],
+   "cues": [
+    "Gaze forward, not down",
+    "Knees squeeze the arms",
+    "Round the upper back"
+   ],
+   "commonMistakes": [
+    "Looking straight down and tipping forward",
+    "Letting the elbows splay out",
+    "Jumping the feet up"
+   ],
+   "modifications": [
+    "Stand on a block to start higher.",
+    "Keep the toes on the mat and just shift the weight forward."
+   ],
+   "safety": "Put a cushion in front of your face while learning; skip it if your wrists hurt.",
+   "breath": "Exhale as you shift forward and lift; keep breathing slowly in the balance."
+  },
+  {
+   "id": "wheel_pose",
+   "name": "Wheel Pose",
+   "sanskrit": "Urdhva Dhanurasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "shoulders",
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "quads",
+    "chest",
+    "triceps"
+   ],
+   "level": "advanced",
+   "type": "time",
+   "defaultHoldSec": 10,
+   "sides": false,
+   "steps": [
+    "Lie on your back with knees bent and feet flat, hip-width apart, close to your seat.",
+    "Place your hands beside your ears, fingers pointing toward your shoulders.",
+    "Press into the feet and lift the hips, then press into the hands to rest on the crown of the head.",
+    "Straighten the arms to lift the head and chest off the floor.",
+    "Hold, then tuck the chin and lower slowly onto the upper back."
+   ],
+   "cues": [
+    "Feet and knees stay parallel",
+    "Press the floor away",
+    "Chest moves toward the wall behind you"
+   ],
+   "commonMistakes": [
+    "Knees and feet turning out",
+    "Pushing up from cold muscles",
+    "Dropping straight onto the head when coming down"
+   ],
+   "modifications": [
+    "Stay in Bridge Pose instead.",
+    "Stop at the crown of the head and hold there with elbows in."
+   ],
+   "safety": "Warm up well first; avoid this with shoulder, wrist, neck or lower-back problems.",
+   "breath": "Inhale to lift; keep breathing; exhale to lower."
+  },
+  {
+   "id": "lizard_pose",
+   "name": "Lizard Pose",
+   "sanskrit": "Utthan Pristhasana",
+   "category": "yoga",
+   "equipment": [
+    "mat",
+    "block"
+   ],
+   "primaryMuscles": [
+    "hip_flexors",
+    "adductors"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "From Downward-Facing Dog, step the right foot to the outside of the right hand.",
+    "Lower the back knee to the mat and slide it back a little.",
+    "Keep both hands inside the front foot and let the hips sink forward and down.",
+    "Stay on the hands or lower to the forearms on blocks or the mat.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Front knee over the ankle",
+    "Hips sink low",
+    "Long spine"
+   ],
+   "commonMistakes": [
+    "Letting the front knee fall out to the side",
+    "Rounding the back to reach the forearms down",
+    "Holding the breath"
+   ],
+   "modifications": [
+    "Place the forearms on a block instead of the floor.",
+    "Pad the back knee with a folded blanket."
+   ],
+   "safety": "Ease off if you feel pinching in the front hip or pain in the knee.",
+   "breath": "Breathe slowly; let each exhale soften the hips a little lower."
+  },
+  {
+   "id": "thunderbolt_pose",
+   "name": "Thunderbolt Pose",
+   "sanskrit": "Vajrasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 60,
+   "sides": false,
+   "steps": [
+    "Kneel on the mat with knees together and the tops of the feet flat behind you.",
+    "Let the big toes touch and the heels open slightly apart.",
+    "Sit back so your seat rests on your heels.",
+    "Rest your hands on your thighs and sit tall with relaxed shoulders."
+   ],
+   "cues": [
+    "Tall spine",
+    "Shoulders soft",
+    "Weight settles evenly on the heels"
+   ],
+   "commonMistakes": [
+    "Slumping through the lower back",
+    "Leaning back onto the hands",
+    "Staying in it through numbness"
+   ],
+   "modifications": [
+    "Place a cushion between your seat and heels.",
+    "Roll a towel under the ankles."
+   ],
+   "safety": "Come out if your knees or ankles hurt or your feet go numb.",
+   "breath": "Breathe slowly through the nose."
+  },
+  {
+   "id": "reverse_tabletop",
+   "name": "Reverse Tabletop",
+   "sanskrit": "Ardha Purvottanasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "triceps",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 20,
+   "sides": false,
+   "steps": [
+    "Sit with knees bent and feet flat, hip-width apart.",
+    "Place your hands on the mat behind your hips, fingers pointing toward you.",
+    "Press into the hands and feet and lift the hips until your body is level like a table.",
+    "Keep the knees over the ankles and let the head stay in line or tip back gently.",
+    "Hold, then lower the hips slowly."
+   ],
+   "cues": [
+    "Knees over ankles",
+    "Hips level with the shoulders",
+    "Open the chest"
+   ],
+   "commonMistakes": [
+    "Letting the hips sag",
+    "Dropping the head back sharply",
+    "Shrugging the shoulders to the ears"
+   ],
+   "modifications": [
+    "Lift the hips only halfway.",
+    "Turn the fingers out to the sides if the wrists complain."
+   ],
+   "safety": "Keep the neck neutral if dropping the head back feels uncomfortable.",
+   "breath": "Inhale to lift; breathe evenly; exhale to lower."
+  },
+  {
+   "id": "standing_backbend",
+   "name": "Standing Half Wheel",
+   "sanskrit": "Ardha Chakrasana",
+   "category": "yoga",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "lower_back",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "chest",
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 15,
+   "sides": false,
+   "steps": [
+    "Stand with feet hip-width apart.",
+    "Place your palms on your lower back, fingers pointing down.",
+    "Lift your chest and lengthen the spine upward.",
+    "Lean back gently from the upper back, pressing the hips slightly forward.",
+    "Hold, then return to standing with control."
+   ],
+   "cues": [
+    "Lift before you lean",
+    "Support the lower back with the hands",
+    "Keep the neck long"
+   ],
+   "commonMistakes": [
+    "Collapsing into the lower back",
+    "Bending the knees deeply",
+    "Throwing the head back"
+   ],
+   "modifications": [
+    "Keep the backbend very small and look forward.",
+    "Stand with your back near a wall for confidence."
+   ],
+   "safety": "Avoid this if you feel dizzy, have high blood pressure that is not controlled, or have neck or back problems.",
+   "breath": "Inhale to lift and lean back; exhale to return."
+  },
+  {
+   "id": "raised_leg_pose",
+   "name": "Raised Leg Pose",
+   "sanskrit": "Uttanapadasana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "quads"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 15,
+   "sides": false,
+   "steps": [
+    "Lie on your back with legs straight and arms by your sides, palms down.",
+    "Press the lower back gently into the mat.",
+    "Keeping the legs together and straight, lift them to about 30 degrees from the floor.",
+    "Hold with steady breathing, then lower the legs slowly."
+   ],
+   "cues": [
+    "Lower back stays on the mat",
+    "Legs together",
+    "Relaxed face and neck"
+   ],
+   "commonMistakes": [
+    "Arching the lower back",
+    "Holding the breath",
+    "Dropping the legs quickly"
+   ],
+   "modifications": [
+    "Lift one leg at a time with the other knee bent.",
+    "Raise the legs higher, to about 60 degrees, to ease the load."
+   ],
+   "safety": "Avoid this with lower-back pain, recent abdominal surgery or during pregnancy.",
+   "breath": "Inhale to lift; breathe evenly in the hold; exhale to lower."
+  },
+  {
+   "id": "belly_breathing",
+   "name": "Belly Breathing",
+   "sanskrit": "",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 120,
+   "sides": false,
+   "steps": [
+    "Sit comfortably or lie on your back with knees bent.",
+    "Place one hand on your chest and the other on your belly.",
+    "Breathe in slowly through the nose so the belly hand rises while the chest hand stays almost still.",
+    "Breathe out slowly through the nose or gently pursed lips, letting the belly fall.",
+    "Keep the breath smooth and unforced for the whole time."
+   ],
+   "cues": [
+    "Belly rises, chest stays quiet",
+    "Slow and smooth",
+    "Longer breath out than in"
+   ],
+   "commonMistakes": [
+    "Forcing the belly out",
+    "Lifting the shoulders to breathe",
+    "Breathing too fast"
+   ],
+   "modifications": [
+    "Lie down if sitting tall is tiring.",
+    "Count four in and six out once the breath is relaxed."
+   ],
+   "safety": "Return to normal breathing if you feel light-headed.",
+   "breath": "Slow nasal breathing into the belly, with a gentle, slightly longer exhale."
+  },
+  {
+   "id": "alternate_nostril_breathing",
+   "name": "Alternate Nostril Breathing",
+   "sanskrit": "Nadi Shodhana",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 180,
+   "sides": false,
+   "steps": [
+    "Sit tall in a comfortable cross-legged pose or on a chair.",
+    "Rest the left hand on the knee; bring the right thumb near the right nostril and the ring finger near the left.",
+    "Close the right nostril with the thumb and breathe in slowly through the left.",
+    "Close the left nostril with the ring finger, release the thumb and breathe out through the right.",
+    "Breathe in through the right, switch, and breathe out through the left; that is one round."
+   ],
+   "cues": [
+    "Light touch on the nose",
+    "Smooth, quiet breaths",
+    "Sit tall, shoulders relaxed"
+   ],
+   "commonMistakes": [
+    "Pressing the nose hard",
+    "Holding the breath",
+    "Letting the raised elbow tire and drop"
+   ],
+   "modifications": [
+    "Rest the raised elbow on your other hand or a cushion.",
+    "Just imagine the switching if one nostril is blocked."
+   ],
+   "safety": "Practise when the nose is clear; stop if you feel light-headed.",
+   "breath": "Even, slow breaths, about as long in as out; no holding."
+  },
+  {
+   "id": "bhramari_breathing",
+   "name": "Humming Bee Breath",
+   "sanskrit": "Bhramari",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 90,
+   "sides": false,
+   "steps": [
+    "Sit tall with eyes closed and the face relaxed.",
+    "Gently close the ear flaps with your thumbs and rest the fingers lightly over the eyes or forehead.",
+    "Breathe in slowly through the nose.",
+    "Breathe out slowly while making a soft, steady humming sound with the lips closed.",
+    "Rest for a normal breath, then repeat."
+   ],
+   "cues": [
+    "Soft, even hum",
+    "Relaxed jaw",
+    "Long breath out"
+   ],
+   "commonMistakes": [
+    "Pressing hard on the ears or eyes",
+    "Humming loudly and forcing the breath",
+    "Clenching the teeth"
+   ],
+   "modifications": [
+    "Keep the hands on the knees and just hum.",
+    "Practise lying down before sleep."
+   ],
+   "safety": "Skip it with an ear or nose infection; stop if you feel dizzy.",
+   "breath": "Normal in-breath through the nose; slow, humming out-breath."
+  },
+  {
+   "id": "kapalabhati",
+   "name": "Skull-Shining Breath",
+   "sanskrit": "Kapalabhati",
+   "category": "yoga",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [
+    "obliques"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 60,
+   "sides": false,
+   "steps": [
+    "Sit tall in a comfortable cross-legged pose with hands on the knees.",
+    "Take a normal breath in.",
+    "Breathe out with a short, sharp pull of the lower belly through the nose.",
+    "Let the breath in happen passively as the belly relaxes.",
+    "Do about 20 to 30 strokes at a steady pace, then rest with normal breathing."
+   ],
+   "cues": [
+    "Active out-breath, passive in-breath",
+    "Movement comes from the lower belly",
+    "Shoulders and face still"
+   ],
+   "commonMistakes": [
+    "Forcing the in-breath",
+    "Moving the shoulders or chest",
+    "Going too fast or too many rounds"
+   ],
+   "modifications": [
+    "Slow the pace to about one stroke a second.",
+    "Do fewer strokes per round and rest longer."
+   ],
+   "safety": "Avoid this if you are pregnant or menstruating, or have high blood pressure, a heart condition, hernia, ulcer, epilepsy, vertigo or recent surgery; stop if dizzy.",
+   "breath": "Short forceful exhales through the nose, each followed by a passive inhale."
+  },
+  {
    "id": "cat_cow",
    "name": "Cat-Cow",
    "sanskrit": "Marjaryasana-Bitilasana",
@@ -3121,6 +3681,354 @@
    ],
    "safety": "Stay in a pain-free range.",
    "breath": "Breathe naturally."
+  },
+  {
+   "id": "hip_cars",
+   "name": "Hip CARs",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "wall"
+   ],
+   "primaryMuscles": [
+    "glutes",
+    "hip_flexors"
+   ],
+   "secondaryMuscles": [
+    "adductors",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Stand tall beside a wall, one hand on it for balance.",
+    "Lift the outside knee up in front of you to hip height.",
+    "Slowly open the knee out to the side as far as you can without the pelvis moving.",
+    "Turn the knee down and sweep the leg back behind you, then return to standing.",
+    "Repeat slow circles for the time, then reverse the direction and switch legs."
+   ],
+   "cues": [
+    "Slow and controlled",
+    "Pelvis stays still",
+    "Biggest circle you can own"
+   ],
+   "commonMistakes": [
+    "Rushing the circle",
+    "Twisting the trunk to fake range",
+    "Leaning on the wall"
+   ],
+   "modifications": [
+    "Make the circle smaller.",
+    "Do it on hands and knees for more support."
+   ],
+   "safety": "Stay in a pain-free range; a pinch at the front of the hip means circle smaller.",
+   "breath": "Breathe slowly and steadily through each circle."
+  },
+  {
+   "id": "shoulder_cars",
+   "name": "Shoulder CARs",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": true,
+   "steps": [
+    "Stand tall and brace your stomach so the ribs don't flare.",
+    "With a straight arm, raise one hand forward and up overhead, thumb leading.",
+    "Turn the palm out and keep reaching back as the arm circles behind you.",
+    "Bring the arm down by your side and back to the start.",
+    "Do slow circles for the time, then reverse and switch arms."
+   ],
+   "cues": [
+    "Straight arm, slow circle",
+    "Ribs stay down",
+    "Only the shoulder moves"
+   ],
+   "commonMistakes": [
+    "Arching the back to get the arm further",
+    "Bending the elbow",
+    "Swinging the arm fast"
+   ],
+   "modifications": [
+    "Make the circle smaller.",
+    "Lie on your back to keep the trunk still."
+   ],
+   "safety": "Keep the circle pain-free and stop if the shoulder clicks with pain.",
+   "breath": "Breathe slowly through each circle."
+  },
+  {
+   "id": "wrist_rocks",
+   "name": "Kneeling Wrist Rocks",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "mat"
+   ],
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Come onto hands and knees with hands under shoulders, fingers spread.",
+    "Keep the palms flat and slowly rock the shoulders forward past the wrists.",
+    "Rock back until the hips move toward the heels.",
+    "Repeat with fingers turned out, then with the backs of the hands down if comfortable."
+   ],
+   "cues": [
+    "Palms stay flat",
+    "Small, slow rocks",
+    "Spread the fingers"
+   ],
+   "commonMistakes": [
+    "Letting the heel of the hand lift",
+    "Rocking too far, too soon",
+    "Locking the elbows hard"
+   ],
+   "modifications": [
+    "Make fists and rock on the knuckles.",
+    "Do the stretch standing with hands on a table."
+   ],
+   "safety": "Stay gentle; wrist pain that lingers means do less.",
+   "breath": "Breathe slowly; exhale as you rock forward."
+  },
+  {
+   "id": "roll_down",
+   "name": "Standing Roll-Down",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "lower_back",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "upper_back",
+    "core"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": false,
+   "steps": [
+    "Stand with feet hip-width apart and knees soft, arms relaxed.",
+    "Tuck the chin and slowly round forward, one part of the spine at a time.",
+    "Let the arms and head hang heavy at the bottom; bend the knees as much as you need.",
+    "Roll back up slowly, stacking the spine from the bottom, head last.",
+    "Repeat slowly for the time."
+   ],
+   "cues": [
+    "One part of the spine at a time",
+    "Soft knees",
+    "Head comes up last"
+   ],
+   "commonMistakes": [
+    "Dropping fast with straight, locked knees",
+    "Coming up quickly and feeling dizzy",
+    "Holding the breath"
+   ],
+   "modifications": [
+    "Roll down only halfway.",
+    "Sit on a chair and roll down over your thighs."
+   ],
+   "safety": "Skip it with a recent back injury or disc problem, and rise slowly if you get light-headed.",
+   "breath": "Exhale as you roll down; inhale as you roll up."
+  },
+  {
+   "id": "couch_stretch",
+   "name": "Couch Stretch",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "wall",
+    "mat"
+   ],
+   "primaryMuscles": [
+    "hip_flexors",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "core"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 45,
+   "sides": true,
+   "steps": [
+    "Kneel facing away from a wall or sofa, with a cushion under the back knee.",
+    "Slide the back knee close to the wall and rest that shin up against it.",
+    "Step the other foot forward into a lunge, knee over the ankle.",
+    "Squeeze the glute of the back leg and lift the chest slowly toward upright.",
+    "Hold, then switch sides."
+   ],
+   "cues": [
+    "Squeeze the back glute",
+    "Tuck the tailbone slightly",
+    "Lift the chest slowly"
+   ],
+   "commonMistakes": [
+    "Arching the lower back",
+    "Forcing the chest upright too soon",
+    "Kneeling on a bare, hard floor"
+   ],
+   "modifications": [
+    "Move the knee further from the wall.",
+    "Keep the hands on the front knee or a chair."
+   ],
+   "safety": "Use plenty of padding under the knee and back off if the knee hurts.",
+   "breath": "Breathe slowly; exhale as you squeeze and lift."
+  },
+  {
+   "id": "cossack_squat",
+   "name": "Cossack Squat",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "adductors",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "hamstrings",
+    "calves"
+   ],
+   "level": "intermediate",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Stand with feet very wide, toes turned out slightly.",
+    "Shift your weight to one side and bend that knee, sitting the hips down and back.",
+    "Keep the other leg straight and let its toes point up as you sink.",
+    "Go as low as you can with the bent heel down, then shift through the middle to the other side.",
+    "Keep moving slowly side to side for the time."
+   ],
+   "cues": [
+    "Heel of the bent leg stays down",
+    "Chest up",
+    "Slow side to side"
+   ],
+   "commonMistakes": [
+    "Lifting the heel of the bent leg",
+    "Rounding the back to get lower",
+    "Dropping into the bottom without control"
+   ],
+   "modifications": [
+    "Hold a doorframe or chair for balance.",
+    "Only go halfway down."
+   ],
+   "safety": "Stop short of any pain in the knees or groin.",
+   "breath": "Exhale as you sink to a side; inhale as you pass through the middle."
+  },
+  {
+   "id": "inchworm",
+   "name": "Inchworm",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "none"
+   ],
+   "primaryMuscles": [
+    "hamstrings",
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "chest"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 40,
+   "sides": false,
+   "steps": [
+    "Stand tall, then fold forward and place your hands on the floor, bending the knees if needed.",
+    "Walk the hands forward until you reach a high plank.",
+    "Hold the plank for a breath with a straight body.",
+    "Walk the feet in toward the hands with small steps, keeping the legs as straight as is comfortable.",
+    "Roll up to standing and repeat."
+   ],
+   "cues": [
+    "Small hand steps",
+    "Firm plank",
+    "Legs as straight as comfortable"
+   ],
+   "commonMistakes": [
+    "Letting the hips sag in the plank",
+    "Walking the hands out too far",
+    "Locking the knees hard"
+   ],
+   "modifications": [
+    "Bend the knees more when folding.",
+    "Walk out only halfway."
+   ],
+   "safety": "Keep the wrists warm and stop if the lower back aches.",
+   "breath": "Exhale as you fold and walk out; inhale in the plank."
+  },
+  {
+   "id": "band_pass_through",
+   "name": "Band Pass-Through",
+   "sanskrit": "",
+   "category": "mobility",
+   "equipment": [
+    "band"
+   ],
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "chest",
+    "upper_back"
+   ],
+   "level": "beginner",
+   "type": "time",
+   "defaultHoldSec": 30,
+   "sides": false,
+   "steps": [
+    "Hold a light band or strap in both hands, well wider than shoulder-width.",
+    "Stand tall with arms straight in front of your hips and ribs down.",
+    "Lift the band up and over your head with straight arms.",
+    "Keep going until the band is behind you near your lower back.",
+    "Reverse the path to the front and repeat slowly."
+   ],
+   "cues": [
+    "Straight arms",
+    "Wide grip",
+    "Ribs stay down"
+   ],
+   "commonMistakes": [
+    "Bending the elbows to squeeze through",
+    "Arching the back as the arms pass overhead",
+    "Gripping too narrow"
+   ],
+   "modifications": [
+    "Widen the grip.",
+    "Go only as far as overhead and back."
+   ],
+   "safety": "Widen the grip if a shoulder pinches; never force the arms behind you.",
+   "breath": "Inhale as the arms rise; exhale as they pass behind."
   }
  ],
  "programs": [
@@ -3926,6 +4834,213 @@
       {
        "exerciseId": "standing_side_bend",
        "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yoga_flow_20",
+   "name": "Yoga Flow 20",
+   "level": "beginner",
+   "goal": "flexibility",
+   "daysPerWeek": 3,
+   "weeks": 4,
+   "summary": "Twenty-minute flows built on sun salutations, standing poses and floor stretches, ending in rest. Alternate Flow A and Flow B.",
+   "progression": "Weeks 1-2 as written; weeks 3-4 add one round of sun salutations and 5 seconds to each standing hold.",
+   "days": [
+    {
+     "name": "Flow A",
+     "items": [
+      {
+       "exerciseId": "easy_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "cat_cow",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "sun_salutation_a",
+       "reps": "3",
+       "sets": 1,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "warrior_2",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "reverse_warrior",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "triangle_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "lizard_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "thunderbolt_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "bridge_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "supine_twist",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "holdSec": 180,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    },
+    {
+     "name": "Flow B",
+     "items": [
+      {
+       "exerciseId": "child_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "downward_dog",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "sun_salutation_a",
+       "reps": "2",
+       "sets": 1,
+       "restSec": 30
+      },
+      {
+       "exerciseId": "chair_pose",
+       "holdSec": 20,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "warrior_1",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "pyramid_pose",
+       "holdSec": 30,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "standing_backbend",
+       "holdSec": 15,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "reverse_tabletop",
+       "holdSec": 20,
+       "sets": 2,
+       "restSec": 15
+      },
+      {
+       "exerciseId": "raised_leg_pose",
+       "holdSec": 15,
+       "sets": 2,
+       "restSec": 15
+      },
+      {
+       "exerciseId": "seated_forward_fold",
+       "holdSec": 45,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "alternate_nostril_breathing",
+       "holdSec": 120,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "holdSec": 120,
+       "sets": 1,
+       "restSec": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "breath_and_calm",
+   "name": "Breath and Calm",
+   "level": "beginner",
+   "goal": "relaxation",
+   "daysPerWeek": 7,
+   "weeks": 2,
+   "summary": "Ten quiet minutes of seated breathing practice: belly breathing, alternate nostril breathing and humming bee breath, closing with rest. Any time of day.",
+   "progression": "In week 2 add 30 seconds to each breathing practice if it feels easy and calm.",
+   "days": [
+    {
+     "name": "Breathing practice",
+     "items": [
+      {
+       "exerciseId": "thunderbolt_pose",
+       "holdSec": 60,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "belly_breathing",
+       "holdSec": 120,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "alternate_nostril_breathing",
+       "holdSec": 180,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "bhramari_breathing",
+       "holdSec": 90,
+       "sets": 1,
+       "restSec": 0
+      },
+      {
+       "exerciseId": "corpse_pose",
+       "holdSec": 120,
        "sets": 1,
        "restSec": 0
       }

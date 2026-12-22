@@ -44,7 +44,8 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [ ] Health Connect sync (optional, v1.1).
 - [ ] Cobra pose camera targets need checking on real people (the stick figure can't reach them).
 
-- [ ] **Find all missing workouts.** Some exercises he expected aren't in the app. List what's missing from the library (151 exercises) and from the camera coach (squat, push-up, lunge/split squat, glute bridge, jumping jack, plank, 8 yoga poses), then add the most-wanted ones to `tools/build_content.py` content and, where a 2D side or front view can judge them, to the coach.
+- [x] **Find all missing workouts.** Some exercises he expected aren't in the app. List what's missing from the library (151 exercises) and from the camera coach (squat, push-up, lunge/split squat, glute bridge, jumping jack, plank, 8 yoga poses), then add the most-wanted ones to `tools/build_content.py` content and, where a 2D side or front view can judge them, to the coach. (this branch, `wip/workouts`: 51 exercises and 6 plans added; gap list in [missing-workouts.md](missing-workouts.md))
+- [ ] **Camera coach for the new moves.** Candidates a 2D view could judge are listed in [missing-workouts.md](missing-workouts.md#camera-candidates) (`camera` is null for all of them now).
 
 ## Last (later, not now)
 - [ ] **Optional session recording for tuning.** Let the user record a coach session on the phone (video with the skeleton overlay, plus a landmark and angle log) and export it, so the rep thresholds can be improved from real clips. Opt-in, stored only on the phone; the app keeps no internet permission.

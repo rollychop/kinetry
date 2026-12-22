@@ -64,6 +64,13 @@ ARCHETYPES = {
     "supine_twist", "thread_needle", "tree", "triangle", "triceps_ext", "tuck_jump", "upward_dog", "walk",
     "wall_sit", "wall_slides", "warrior_1", "warrior_2", "warrior_3", "warrior_3_chair", "wgs", "wide_fold",
     "wrist_stretch",
+    # Added with the missing-workouts pass.
+    "bear_crawl", "bike", "chest_fly", "couch_stretch", "crow", "crunch", "donkey_kick", "face_pull",
+    "flutter_kick", "front_raise", "hip_car", "inchworm", "leg_curl", "leg_extension", "leg_press",
+    "leg_raise", "lizard", "lunge_lateral", "pallof", "push_up_decline", "pushdown", "quad_rock",
+    "rdl_single", "renegade_row", "reverse_crunch", "reverse_table", "rower", "russian_twist", "shoulder_car",
+    "shoulder_tap", "side_leg_raise", "skull_crusher", "squat_sumo", "standing_backbend", "sun_salutation_a",
+    "sun_salutation_b", "v_up", "vajrasana", "wheel",
 }
 OVERRIDE_KEYS = {
     "torso", "neck", "l_shoulder", "l_elbow", "l_hip", "l_knee", "r_shoulder", "r_elbow", "r_hip", "r_knee", "lift",
@@ -82,7 +89,7 @@ NAME_OVERRIDES = {
 }
 
 # Words that keep their capital in sentence-case names: proper nouns and Roman numerals.
-KEEP_CAPS = {"I", "II", "III", "IV", "HIIT", "RDL", "Romanian", "Bulgarian", "Russian", "Turkish", "Farmer's"}
+KEEP_CAPS = {"I", "II", "III", "IV", "HIIT", "RDL", "Romanian", "Bulgarian", "Russian", "Turkish", "Farmer's", "CARs", "Pallof", "A", "B"}
 
 
 def sentence_case(name):
@@ -137,6 +144,7 @@ PHASES = {
 STRENGTH_SIDES = {
     "split_squat", "bulgarian_split_squat", "lunge", "reverse_lunge", "walking_lunge", "step_up",
     "single_leg_glute_bridge", "dumbbell_row", "side_plank", "dead_bug", "bird_dog",
+    "lateral_lunge", "single_leg_rdl", "side_lying_leg_raise", "donkey_kick", "renegade_row", "pallof_press",
 }
 
 # Default hold for timed strength/cardio moves that no program uses.
@@ -303,6 +311,64 @@ GLYPHS = {
     "pelvic_tilts": "pelvic_tilt",
     "butterfly_stretch": "bound_angle",
     "scapular_cat": "cat_cow",
+    # Added with the missing-workouts pass (docs/missing-workouts.md).
+    "sumo_squat": "squat_sumo",
+    "lateral_lunge": "lunge_lateral",
+    "single_leg_rdl": "rdl_single",
+    "side_lying_leg_raise": "side_leg_raise",
+    "donkey_kick": "donkey_kick",
+    "leg_press": "leg_press",
+    "leg_extension": "leg_extension",
+    "lying_leg_curl": "leg_curl",
+    "decline_push_up": "push_up_decline",
+    "band_chest_fly": "chest_fly",
+    "front_raise": "front_raise",
+    "face_pull": "face_pull",
+    "skull_crusher": "skull_crusher",
+    "triceps_pushdown": "pushdown",
+    "seated_band_row": "cable_row",
+    "renegade_row": "renegade_row",
+    "crunch": "crunch",
+    "reverse_crunch": "reverse_crunch",
+    "v_up": "v_up",
+    "russian_twist": "russian_twist",
+    "flutter_kicks": "flutter_kick",
+    "lying_leg_raise": "leg_raise",
+    "plank_shoulder_tap": "shoulder_tap",
+    "pallof_press": "pallof",
+    "bear_crawl": "bear_crawl",
+    "jump_lunge": "split_squat",
+    "sprint_intervals": "run",
+    "rowing_machine": "rower",
+    "stationary_bike": "bike",
+    # Step jack with bent, swinging arms.
+    "step_touch": ("step_jack", [{"frames": [0], "angles": {"l_shoulder": 10, "l_elbow": 70, "r_shoulder": 10, "r_elbow": 70}},
+                                 {"frames": [1], "angles": {"l_shoulder": 25, "l_elbow": 75, "r_shoulder": 25, "r_elbow": 75}}]),
+    "sun_salutation_a": "sun_salutation_a",
+    "sun_salutation_b": "sun_salutation_b",
+    "crow_pose": "crow",
+    "wheel_pose": "wheel",
+    "lizard_pose": "lizard",
+    "thunderbolt_pose": "vajrasana",
+    "reverse_tabletop": "reverse_table",
+    "standing_backbend": "standing_backbend",
+    # Legs held about 30 degrees off the floor.
+    "raised_leg_pose": o("leg_raise", frames=[1], l_hip=30, r_hip=30),
+    "belly_breathing": "easy_pose",
+    "alternate_nostril_breathing": "easy_pose",
+    "bhramari_breathing": "easy_pose",
+    "kapalabhati": "vajrasana",
+    "hip_cars": "hip_car",
+    # One arm circles; the far arm hangs.
+    "shoulder_cars": o("shoulder_car", r_shoulder=-2, r_elbow=0),
+    "wrist_rocks": "quad_rock",
+    # Starts standing with the arms down, not overhead.
+    "roll_down": o("forward_fold", frames=[0], l_shoulder=2, l_elbow=4, r_shoulder=-2, r_elbow=4),
+    "couch_stretch": "couch_stretch",
+    # Deeper than the side lunge, straight leg further out.
+    "cossack_squat": o("lunge_lateral", frames=[1], torso=-14, l_hip=48, l_knee=0, r_hip=98, r_knee=84),
+    "inchworm": "inchworm",
+    "band_pass_through": "shoulder_car",
 }
 
 # Camera checks. Rep counters are written in Kotlin; yoga holds are driven by research targets.

@@ -10,7 +10,7 @@ python3 -I tools/build_content.py --check    # exit 1 if the files on disk are s
 
 The script merges `strength-cardio.json` and `yoga-mobility.json` (vendored in `tools/research/`,
 override with `--research DIR`), validates everything and
-writes `exercises.json` (151 exercises) and `programs.json` (16 plans). Glyph archetypes and camera
+writes `exercises.json` (202 exercises) and `programs.json` (22 plans). Glyph archetypes and camera
 checks are assigned in the script's `GLYPHS` and `CAMERA` tables.
 
 ## exercises.json
@@ -38,6 +38,11 @@ checks are assigned in the script's `GLYPHS` and `CAMERA` tables.
 | `glyph` | Glyph | see below |
 | `camera` | Camera \| null | see below |
 
+Sun salutations (`sun_salutation_a`, `sun_salutation_b`) are yoga moves with `measure: reps`, one rep
+being one full round. The breathing practices (belly breathing, alternate nostril, humming bee,
+kapalabhati) are timed yoga moves with `core` as their primary muscle (the diaphragm); they have no
+camera check.
+
 ### Glyph
 
 ```json
@@ -45,7 +50,7 @@ checks are assigned in the script's `GLYPHS` and `CAMERA` tables.
   "overrides": [ { "frames": [1], "angles": { "l_shoulder": 80, "r_shoulder": 80 } } ] }
 ```
 
-`archetype` names one of the 46 archetypes in `core/glyph/Archetypes.kt` (2–4 keyframes each).
+`archetype` names one of the 180 archetypes in `core/glyph/Archetypes.kt` (2–4 keyframes each); several exercises may share one.
 `overrides` (optional) replace joint angles in degrees; `frames` lists keyframe indexes, or is
 omitted for every keyframe. Later overrides win. Angle keys: `torso`, `neck`, `l_shoulder`,
 `l_elbow`, `l_hip`, `l_knee`, `r_shoulder`, `r_elbow`, `r_hip`, `r_knee`, `lift`. Conventions are in
@@ -115,7 +120,7 @@ one-sided move is done on each side for the given reps or time.
 | strength item `reps: "8-10 each side"` | `reps: "8-10", perSide: true` |
 | `bodyweightAlternative` | `alternativeId` |
 | strength `time` moves without a hold | `defaultHoldSec` = most common hold in the plans, else 30 |
-| strength `sides` (missing) | true for split squats, lunges, step-up, single-leg bridge, one-arm row, side plank, dead bug, bird dog, or anything a plan marks "each side" |
+| strength `sides` (missing) | true for split squats, lunges (side lunge too), step-up, single-leg bridge and RDL, one-arm and renegade row, side plank, side-lying leg raise, donkey kick, Pallof press, dead bug, bird dog, or anything a plan marks "each side" |
 | yoga `side_plank`, mobility `band_pull_apart` (id clash) | renamed `side_plank_pose`, `band_pull_apart_flow`, named "Side plank (yoga)" and "Band pull-apart flow" (`NAME_OVERRIDES`) |
 | item `perSide` | the exercise's `sides` |
 | burpee step wording ("feet back to your hands") | fixed in `TEXT_FIXES` ("feet forward to your hands") |
@@ -141,8 +146,8 @@ reported in `ContentRepository.warnings` (and to the `onWarning` callback) for l
 
 ### Hindi (`content/hi/`)
 
-v1 ships Hindi for all 151 exercises (name, steps, cues, mistakes, modifications, safety, breath) and
-all 16 plans (name, summary, progression, day names). Translated names must stay unique, like the
+v1 ships Hindi for all 202 exercises (name, steps, cues, mistakes, modifications, safety, breath) and
+all 22 plans (name, summary, progression, day names). Translated names must stay unique, like the
 English ones. `sanskrit` is not overridden: it stays romanised (Vṛkṣāsana), so the Hindi name carries
 the Devanagari ("वृक्षासन (ट्री पोज़)") and Latin searches still work. Numbers, units and ids are
 unchanged. `HindiContentTest` checks that the files load with no warnings, cover every id with the
