@@ -539,10 +539,14 @@ private fun Controls(
                 actions.togglePlay, size = 64.dp, fill = Color(0xFF2E2E2B),
             )
             RoundButton(KtIcons.RepNext, stringResource(R.string.replay_next_rep), actions.next, enabled = tl.nextAttempt(playhead) != null)
-            if (!compact) Spacer(Modifier.weight(1f))
-            if (tl.attempts.isNotEmpty()) {
-                PillButton(stringResource(R.string.replay_reps)) { actions.openSheet(ReplaySheet.REPS) }
+            if (!compact) {
+                Spacer(Modifier.weight(1f))
+                if (tl.attempts.isNotEmpty()) PillButton(stringResource(R.string.replay_reps)) { actions.openSheet(ReplaySheet.REPS) }
             }
+        }
+        // The side rail is narrow: Reps gets its own row there.
+        if (compact && tl.attempts.isNotEmpty()) {
+            PillButton(stringResource(R.string.replay_reps)) { actions.openSheet(ReplaySheet.REPS) }
         }
         SpeedControl(speed, actions.speed)
     }

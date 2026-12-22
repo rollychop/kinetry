@@ -406,10 +406,10 @@ abstract class ScreenshotsBase(private val look: Look) {
     private val replayData = object : app.klabs.kinetry.ui.screens.DataActions by app.klabs.kinetry.ui.screens.DataActions.None {
         override suspend fun replayUsage() = app.klabs.kinetry.data.ReplayUsage(14, 1_258_291)
     }
-    @Test fun settingsDataReplays() = shot("47e-settings-data-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
+    @Test fun settingsDataReplays() = shot("47g-settings-data-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, data = replayData)
     }
-    @Test fun settingsReplayDelete() = shot("47f-settings-delete-replays-sheet") {
+    @Test fun settingsReplayDelete() = shot("47h-settings-delete-replays-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, data = replayData, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.DeleteReplays)
     }
     @Test fun settingsDelete() = shot("47c-settings-delete-sheet") {
