@@ -1,7 +1,8 @@
 """Builds the India barcode pack from the Open Food Facts CSV export (docs/diet-plan.md §6.2, §8.1).
 
 The export (about 1 GB gzipped) is streamed: hashed on the way in and checked against OFF's published
-gz-sha256sum, gunzipped, and only lines naming en:india are parsed. A product is kept when it has a valid
+checksum when there is one (OFF's gz-sha256sum lists only its MongoDB dump; otherwise HTTPS and the gzip
+CRC protect it and the SHA-256 is recorded in the pack), gunzipped, and only lines naming en:india are parsed. A product is kept when it has a valid
 GTIN, a name, and energy, protein, carbohydrate and fat per 100 g that pass the checks (≤ 900 kcal, no
 negatives, Atwater within ±20 %). The filtered rows are cached by export date for re-runs.
 
@@ -92,20 +93,27 @@ class _Hashing(io.RawIOBase):
         return len(data)
 
 
-def published_sha():
-    req = urllib.request.Request(SUMS_URL, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        text = r.read().decode("utf-8", "replace")
-    for line in text.splitlines():
-        parts = line.replace("*", " ").split()
-        if len(parts) >= 2 and parts[-1].rsplit("/", 1)[-1] == "en.openfoodfacts.org.products.csv.gz":
-            return parts[0].lower()
-    raise SystemExit("OFF: no checksum for the CSV export in gz-sha256sum. File starts:\n" + text[:1500])
+def published_sha(log=print):
+    """OFF's published SHA-256 of the CSV export, or None when it publishes none (it lists only some files)."""
+    for url in (SUMS_URL, SUMS_URL.replace("gz-sha256sum", "sha256sum")):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                text = r.read().decode("utf-8", "replace")
+        except Exception as e:  # noqa: BLE001 - a missing checksum file is not fatal
+            log(f"OFF: {url}: {e}")
+            continue
+        for line in text.splitlines():
+            parts = line.replace("*", " ").split()
+            if len(parts) >= 2 and parts[-1].rsplit("/", 1)[-1] == "en.openfoodfacts.org.products.csv.gz":
+                return parts[0].lower()
+    log("OFF: no published checksum for the CSV export; relying on HTTPS and the gzip CRC, and recording its SHA-256")
+    return None
 
 
 def stream_india(log=print):
     """Yields raw row dicts of Indian products from the live export, after checking its hash."""
-    expected = published_sha()
+    expected = published_sha(log)
     req = urllib.request.Request(CSV_URL, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=600) as r:
         last_modified = r.headers.get("Last-Modified", "")
@@ -130,10 +138,10 @@ def stream_india(log=print):
         while hashing.readinto(bytearray(1 << 20)):
             pass
     got = hashing.h.hexdigest()
-    if got != expected:
+    if expected and got != expected:
         raise SystemExit(f"OFF: export sha256 {got} != published {expected} (file changed during download?)")
     log(f"OFF: {total} lines, {len(rows)} naming en:india, {hashing.n / 1e6:.0f} MB, Last-Modified {last_modified}")
-    return rows, {"sha256": got, "size": hashing.n, "lastModified": last_modified}
+    return rows, {"sha256": got, "size": hashing.n, "lastModified": last_modified, "checksumPublished": bool(expected)}
 
 
 def india_products(cache_dir, log=print):
