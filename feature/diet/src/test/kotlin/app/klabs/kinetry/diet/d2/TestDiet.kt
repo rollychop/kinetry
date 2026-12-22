@@ -1,0 +1,59 @@
+package app.klabs.kinetry.diet.d2
+
+import android.content.Context
+import app.klabs.kinetry.core.diet.MealSlot
+import app.klabs.kinetry.core.diet.OilLevel
+import app.klabs.kinetry.diet.DietContainer
+import app.klabs.kinetry.diet.Fixtures
+import app.klabs.kinetry.diet.data.FoodChoice
+import app.klabs.kinetry.diet.data.Serving
+import app.klabs.kinetry.diet.data.pack.PackKind
+import app.klabs.kinetry.diet.data.pack.PackManager
+import app.klabs.kinetry.diet.data.pack.PackProgress
+import app.klabs.kinetry.diet.data.user.DietDatabase
+import app.klabs.kinetry.diet.data.user.DietProfile
+import app.klabs.kinetry.diet.settings.SetupState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+
+/** A container over an in-memory diet.db that counts download taps instead of starting work. */
+class TestDietContainer(context: Context, packs: PackManager?) :
+    DietContainer(context, DietDatabase.inMemory(context), packs) {
+    var downloads = 0
+    override fun progress(): Flow<PackProgress> = flowOf(PackProgress(PackProgress.State.IDLE))
+    override fun metered(): Boolean = false
+    override fun download(wifiOnly: Boolean, mobileDataOnce: Boolean) { downloads++ }
+    override fun cancelDownload() {}
+
+    /** Fresh settings (DataStore outlives a Robolectric test), setup finished unless [state] says otherwise. */
+    fun reset(state: SetupState = SetupState.DONE) = runBlocking {
+        settings.reset()
+        settings.update { it.copy(setupState = state, showFoodTab = true) }
+        safety.clear()
+    }
+
+    /** An adult with a weight, so targets show (the safety answer saved as NONE). */
+    fun adult(today: java.time.LocalDate) = runBlocking {
+        repo.saveProfile(DietProfile(birthYear = today.year - 30, sexForEstimate = "M", heightCm = 175.0, activity = "MODERATE", goal = "MAINTAIN"))
+        repo.addWeighIn(today.toEpochDay(), 70.0)
+        safety.save(app.klabs.kinetry.core.diet.NoTargetsReason.NONE)
+    }
+}
+
+object TestPacks {
+    /** A pack manager with the fixture base pack installed. */
+    fun withFixture(context: Context): PackManager = Fixtures.managerWithoutManifest(context).also {
+        Fixtures.install(it, PackKind.FOOD_BASE, "fixture-base.db")
+    }
+
+    fun choice(packs: PackManager, id: String): FoodChoice = runBlocking {
+        val dao = packs.foodDb()!!.foods()
+        FoodChoice.fromPack(dao.food(id)!!, dao.portions(listOf(id)), 1)
+    }
+}
+
+/** Shorthands. */
+fun serving(unit: String, count: Double, oil: OilLevel = OilLevel.MEDIUM) = Serving(unit, count, null, oil)
+
+val LUNCH = MealSlot.LUNCH

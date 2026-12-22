@@ -239,8 +239,9 @@ private fun SearchRoute(nav: NavHostController, vm: DietViewModel) {
     // "Added 2 roti · Undo": the words are built where resources are at hand.
     val added = remember { mutableStateOf<FoodLogEntry?>(null) }
     added.value?.let { e ->
-        val what = e.unit?.let { unitAmount(it, e.unitCount ?: 1.0) + " " } ?: ""
-        val msg = stringResource(R.string.food_added, what + displayName(e.name, e.nameHi))
+        val name = displayName(e.name, e.nameHi)
+        val what = e.unit?.let { "$name · " + unitAmount(it, e.unitCount ?: 1.0) } ?: name
+        val msg = stringResource(R.string.food_added, what)
         LaunchedEffect(e.uid) {
             toast.show(msg, undo) { vm.undoLog(e) }
             added.value = null

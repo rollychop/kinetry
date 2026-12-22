@@ -289,8 +289,8 @@ abstract class DietDao {
      */
     @Query(
         """SELECT f.* FROM food_log f
-           JOIN (SELECT foodRef AS ref, MAX(loggedAt) AS last FROM food_log WHERE foodRef IS NOT NULL GROUP BY foodRef) r
-             ON f.foodRef = r.ref AND f.loggedAt = r.last
+           JOIN (SELECT foodRef AS ref, MAX(loggedAt) AS lastAt FROM food_log WHERE foodRef IS NOT NULL GROUP BY foodRef) r
+             ON f.foodRef = r.ref AND f.loggedAt = r.lastAt
            GROUP BY f.foodRef ORDER BY f.loggedAt DESC LIMIT 20"""
     )
     abstract fun recent(): Flow<List<FoodLogEntry>>
