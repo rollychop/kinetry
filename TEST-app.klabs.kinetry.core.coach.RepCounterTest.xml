@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.RepCounterTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-22T07:33:38.741Z" hostname="runnervmee2he" time="0.008">
+  <properties/>
+  <testcase name="recordedLandmarkDropoutsAtBottomStillCount" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="shortGapHoldsState" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="lockoutNoRepWhenNotReturningToTop" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="rangeBelowMinimumIsNoRep" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="longGapAbandonsRepAndRearms" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="tooFastAndTooSlow" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="recordedDipTo130CountsZero" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.001"/>
+  <testcase name="nullBeforeAnyValueIsIgnored" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="recordedNormalSquatCountsOne" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="doesNotCountBeforeArmed" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="movementInsideDeadBandIsIgnored" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="increasingDirection" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.001"/>
+  <testcase name="resetClearsCounts" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="countsCleanReps" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="jitterAtThresholdsDoesNotDoubleCount" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.001"/>
+  <testcase name="shallowRepIsNoRepWithDepthReason" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.002"/>
+  <testcase name="recordedFiveSquatsCountFive" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.001"/>
+  <testcase name="rejectsUnorderedThresholds" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <testcase name="recordedJitterAround160DoesNotDoubleCount" classname="app.klabs.kinetry.core.coach.RepCounterTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

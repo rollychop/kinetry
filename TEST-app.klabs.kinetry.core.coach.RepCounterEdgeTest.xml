@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.RepCounterEdgeTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-22T07:33:38.573Z" hostname="runnervmee2he" time="0.163">
+  <properties/>
+  <testcase name="repStartsAtTheLastRestFrameSoATopPauseIsNotPartOfTheRep" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.002"/>
+  <testcase name="duplicateTimestampsAreHarmless" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.001"/>
+  <testcase name="bounceAroundThePeakCountsOnce" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.007"/>
+  <testcase name="comingBackPastTheStartLineAndDownAgainIsALockoutNoRep" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.001"/>
+  <testcase name="infiniteValueIsNotARep" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.001"/>
+  <testcase name="startingInTheBottomPositionDoesNotCountUntilStanding" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.0"/>
+  <testcase name="randomSequencesKeepTheInvariants" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.14"/>
+  <testcase name="nanAndNullBothHoldStateAndLongGapAbandons" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.0"/>
+  <testcase name="firstFramesNullThenValuesStillArm" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.0"/>
+  <testcase name="increasingDirectionMirrorsDecreasing" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.009"/>
+  <testcase name="backwardsTimestampOnTheFinishingFrameStillCounts" classname="app.klabs.kinetry.core.coach.RepCounterEdgeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
