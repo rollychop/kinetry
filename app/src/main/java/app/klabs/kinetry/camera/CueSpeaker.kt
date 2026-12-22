@@ -147,7 +147,9 @@ class RepCadence {
         }
         if (praise == null) return reps.toString()
         if (praise == lastPraise) {
-            lastPraise = null // said plainly this time, so the words may come back next time
+            // Said plainly this time (the praise slot still counts), so the words may come back next slot.
+            lastPraise = null
+            lastPraiseRep = reps
             return reps.toString()
         }
         lastPraise = praise
