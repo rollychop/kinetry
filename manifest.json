@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "dataVersion": 2,
+ "compat": 1,
+ "builtAt": "2026-12-22T19:43:52Z",
+ "release": "data-v2",
+ "packs": [
+  {
+   "id": "food-base",
+   "version": 2,
+   "file": "food-base-v2-s1.db.gz",
+   "size": 406317,
+   "sha256": "dd1a3421fe78966329be66b242b96af2eeb2b051b8f6642c25b0229473712c35",
+   "unpackedSize": 1617920,
+   "unpackedSha256": "5e3b94a228d1ec42def9d0f1aa2fb1dd9affebe0ab8ca775f88aa4d4623e43fc",
+   "roomSchemaVersion": 1,
+   "roomIdentityHash": "4247380986c750d19646993383ca9181",
+   "licence": "CC0 1.0 + OGL-UK-3.0 + CC BY 4.0 (see ATTRIBUTION.txt)",
+   "rows": 3999,
+   "urls": [
+    "https://github.com/rollychop/kinetry/releases/download/data-v2/food-base-v2-s1.db.gz"
+   ]
+  }
+ ]
+}
