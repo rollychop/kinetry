@@ -320,9 +320,13 @@ object Archetypes {
             k(side(10, lb(150, 156), straight, lb(-40, -40), lb(-30, -170)), pins = arrayOf(pin(P.R_WRIST, P.R_ANKLE))),
             k(side(30, lb(130, 134), straight, lb(-60, -60), lb(-100, 165)), pins = arrayOf(pin(P.R_WRIST, P.R_ANKLE))),
         ),
+        // Elbows stacked at shoulder height, forearms up in front of the face; the far leg crosses over
+        // the standing thigh and its foot hooks behind the standing calf (it never floats).
         stand("eagle", knee, S.THIGHS + S.ARMS).of(
-            k(side(14, lb(92, 178), lb(50, -24), lb(86, 176), lb(76, 6))),
-            k(side(20, lb(92, 178), lb(58, -28), lb(86, 176), lb(84, 10), neck = 3)),
+            k(side(14, lb(92, 178), lb(50, -24), lb(86, 176), lb(70, -20)),
+                pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.04, -0.09))),
+            k(side(20, lb(92, 178), lb(58, -28), lb(86, 176), lb(76, -24)),
+                pins = arrayOf(pin(P.R_ANKLE, P.L_ANKLE, -0.04, -0.10))),
         ),
         stand("forward_fold", hip, S.THIGHS + core).of(
             k(side(0, armsUp, straight, armsUp, lb(-2, -2))),
@@ -576,11 +580,14 @@ object Archetypes {
             k(side(0, lb(170, 172), lb(90, 90), farLeg = lb(70, -110))),
             k(side(62, lb(92, 92), lb(90, 90), farLeg = lb(70, -110), neck = 8), pins = hands(P.L_ANKLE, -0.02, -0.03)),
         ),
+        // Sitting tall, the far leg long on the mat, the near knee up with its foot planted by the far
+        // knee. The near arm hugs the knee, then hooks the elbow outside it with the forearm up; the far
+        // hand props on the floor behind the hips.
         floor("seated_twist", hip, core, anchor = P.L_HIP).of(
-            k(side(0, lb(30, 30), lb(140, -8), lb(-20, -20), lb(90, 90)),
-                pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.02, 0.06), pin(P.R_WRIST, P.L_HIP, -0.16, 0.0))),
-            k(side(0, lb(30, 30), lb(140, -8), lb(-20, -20), lb(90, 90), neck = -10),
-                pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.02, 0.06), pin(P.R_WRIST, P.L_HIP, -0.18, 0.0))),
+            k(side(0, lb(30, 30), lb(130, -10), lb(-20, -20), lb(90, 90)),
+                pins = arrayOf(pin(P.L_WRIST, P.L_KNEE, 0.03, 0.05), pin(P.R_WRIST, P.L_HIP, -0.16, 0.0))),
+            k(side(-4, lb(70, 172), lb(130, -10), lb(-20, -20), lb(90, 90)),
+                pins = arrayOf(pin(P.R_WRIST, P.L_HIP, -0.17, 0.0))),
         ),
         floor("boat", hip, core + S.THIGHS, anchor = P.L_HIP).of(
             k(side(-28, lb(92, 92), lb(132, 90))),
@@ -684,11 +691,14 @@ object Archetypes {
             k(side(-90, lb(150, 160), lb(150, 150), lb(88, 88), lb(86, 86))),
             k(side(-90, lb(160, 170), lb(184, 184), lb(88, 88), lb(86, 86))),
         ),
+        // On the back. The far (support) leg in tabletop: thigh up, shin level. The near ankle crosses
+        // over the support thigh just below its knee, the near knee falling open toward the feet; both
+        // hands hold behind the support thigh and draw it in.
         floor("figure_four", hip, S.THIGHS, anchor = P.L_HIP).of(
-            k(side(-90, lb(150, 150), lb(130, 40), lb(150, 150), lb(150, 90)),
-                pins = arrayOf(pin(P.L_ANKLE, P.R_KNEE, 0.0, -0.03), pin(P.L_WRIST, P.R_KNEE, -0.05, 0.04), pin(P.R_WRIST, P.R_KNEE, -0.05, 0.04))),
-            k(side(-90, lb(150, 150), lb(130, 40), lb(150, 150), lb(166, 90)),
-                pins = arrayOf(pin(P.L_ANKLE, P.R_KNEE, 0.0, -0.03), pin(P.L_WRIST, P.R_KNEE, -0.05, 0.04), pin(P.R_WRIST, P.R_KNEE, -0.05, 0.04))),
+            k(side(-90, lb(88, 88), lb(120, 60), lb(88, 88), lb(172, 90)),
+                pins = arrayOf(pin(P.L_ANKLE, P.R_KNEE, 0.0, 0.05))),
+            k(side(-90, lb(150, 150), lb(130, 64), lb(150, 150), lb(190, 100)),
+                pins = arrayOf(pin(P.L_ANKLE, P.R_KNEE, 0.0, 0.05), pin(P.L_WRIST, P.R_KNEE, -0.03, 0.09), pin(P.R_WRIST, P.R_KNEE, -0.03, 0.09))),
         ),
         // On the back, knees bent; they lower to one side under the near hand. (An arm out to the side
         // would point at the viewer, so the near hand rests on the knees instead of standing up.)
@@ -696,9 +706,12 @@ object Archetypes {
             k(side(-90, lb(122, 112), lb(150, 70), lb(-96, -96), lb(150, 70))),
             k(side(-90, lb(104, 96), lb(112, 30), lb(-96, -96), lb(118, 40))),
         ),
+        // Knees drawn up and together, the far hand resting by the hips. The near arm starts reaching
+        // straight up over the chest, then sweeps open and lays on the mat past the head, the head
+        // turning to follow the hand (the opening of the book).
         floor("open_book", shoulder, core + setOf(S.L_UPPER_ARM, S.L_FOREARM), anchor = P.L_HIP).of(
-            k(side(-90, lb(120, 120), lb(130, 40), lb(120, 120), lb(130, 40))),
-            k(side(-90, lb(-120, -120), lb(130, 40), lb(120, 120), lb(130, 40))),
+            k(side(-90, lb(172, 172), lb(140, 40), lb(88, 88), lb(140, 40))),
+            k(side(-90, lb(-94, -94), lb(140, 40), lb(88, 88), lb(140, 40), neck = -6)),
         ),
         floor("legs_up_wall", hip, S.THIGHS, listOf(Prop.WALL_FRONT), anchor = P.L_HIP).of(
             k(side(-90, lb(-96, -96), lb(180, 180))),
