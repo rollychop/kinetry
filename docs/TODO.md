@@ -30,7 +30,7 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [x] Nits N8, N9, N14 in [int-code-recheck.md](reviews/int-code-recheck.md), e.g. a restored backup never asks for the notification permission on the new phone. (this branch: "asked" is also marked in `no_backup/`; import and Delete all await the settings write; a too-large import says so; the rest alarm follows Rest over and clock changes)
 
 ## Open UI findings (from [ui-final-recheck.md](reviews/ui-final-recheck.md), 14 minors, no majors)
-- [x] Camera: the angle pill shows `KNEE` while the cue is about the chest; show the angle behind the current cue. (this branch)
+- [x] Camera: the angle pill shows `KNEE` while the cue is about the chest; show the angle behind the current cue. (merged to main)
 - [x] Camera: during setup the skeleton shows through the scrims of the controls and framing meter. (this branch: clipped out of the chrome bands)
 - [x] Camera landscape: the side rail can cover the person if they stand right of centre. (this branch: the rail moves to the other side)
 - [x] Hindi annotations at 13sp (theme-wide). (this branch: `TextStyle.forScript`, used by annotations, chart and glyph labels)
@@ -39,7 +39,7 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 
 ## Not built yet
 - [x] **README screenshots.** (done: 40 images in docs/screens from CI run on 8ae52c9) CI makes them on every push (branch `ci-screens-main`); copy the chosen ones into `docs/screens/` with the names the README table uses (`today-light.png` etc.).
-- [x] Camera form trend chart on Progress. (this branch)
+- [x] Camera form trend chart on Progress. (merged to main)
 - [x] GPU delegate for MediaPipe (CPU only now). (this branch: Settings → Camera coach → Processing; Automatic times the GPU once per phone and falls back to the CPU; needs a real-phone check)
 - [x] Health Connect sync (optional, v1.1). (this branch: write-only exercise sessions, off by default; check on a real phone)
 - [ ] Cobra pose camera targets need checking on real people (the stick figure can't reach them).
@@ -50,3 +50,4 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 ## Last (later, not now)
 - [x] **Optional session recording for tuning: motion replays.** (this branch, `wip/replay`: no video, only the calculated pose data. Settings → Camera coach → Save motion replays, off by default, with an explainer; every frame the coach judged is kept as 23 body points, the key angle, hold time and rep/cue events in a compact `.krec` file, under 0.2 MB a minute, in `no_backup/recordings/`, out of backup and the export. Watch it from the camera summary or the session's set as an animated skeleton with a scrubber, rep jumps and 0.5×/1×/2×; save tuning data as CSV or the raw file through the file picker; the core re-run harness replays `.krec` files through the coach. Design: [recording-design.md](reviews/recording-design.md), [critique](reviews/recording-design-critique.md).)
 - [ ] **Motion replays, later:** an entry on the exercise page's History tab; Share (FileProvider) besides Save; measure real KB per minute and MediaPipe jitter on a phone ([real-phone-tests.md](real-phone-tests.md)); drop real-phone `.krec` files with an `.expected.json` into `core/src/test/resources/recordings/` as the tuning corpus.
+- [ ] RDL camera coach (minor, from [new-coaches-recheck.md](reviews/new-coaches-recheck.md)): if the far hip is hidden too, a two-footed bend could count; one frame with the ankle visible switches the rep to the foot-lift rule.
