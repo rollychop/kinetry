@@ -105,8 +105,18 @@ class ScreenshotsTestHindi {
             app.klabs.kinetry.ui.health.LocalHealthConnectState provides
                 app.klabs.kinetry.ui.health.HealthConnectState(app.klabs.kinetry.data.HealthConnectStatus.AVAILABLE, granted = true),
         ) {
-            SettingsScreen(TestData.fresh.copy(healthConnect = true), "0.1.0-debug", {}, {}, {}, {}, listState = androidx.compose.foundation.lazy.rememberLazyListState(10))
+            SettingsScreen(TestData.fresh.copy(healthConnect = true), "0.1.0-debug", {}, {}, {}, {}, listState = androidx.compose.foundation.lazy.rememberLazyListState(12))
         }
+    }
+
+    @Test fun settingsSound() = shot("29f-settings-sound-voice") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, listState = androidx.compose.foundation.lazy.rememberLazyListState(3))
+    }
+    @Test fun settingsCueVolume() = shot("29h-settings-cue-volume-sheet") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.VOLUME)
+    }
+    @Test fun settingsSoundMore() = shot("29i-settings-sound-more-sheet") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.MORE)
     }
 
     @Test fun healthPrivacy() = shot("47g-health-connect-privacy") { app.klabs.kinetry.ui.health.HealthPrivacyScreen {} }

@@ -6,11 +6,12 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
+import app.klabs.kinetry.core.cue.CueHaptic
 import app.klabs.kinetry.data.HapticsLevel
 
 /**
  * B7's haptics through the view (no vibrate permission, and the phone's own haptics setting applies).
- * Light keeps the confirmations and rejections; Full adds the rest countdown ticks. Every haptic is
+ * Light keeps the confirmations, rejections and side switches; Full adds the countdown ticks. Every haptic is
  * paired with something on screen.
  */
 class Haptics(private val view: View, private val level: HapticsLevel) {
@@ -28,6 +29,27 @@ class Haptics(private val view: View, private val level: HapticsLevel) {
     fun reject() {
         if (level == HapticsLevel.OFF) return
         view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
+    }
+
+    /** Side switch: two clock ticks 120 ms apart (the sound's two blips are 120 ms apart too). Light and Full. */
+    fun sideSwitch() {
+        if (level == HapticsLevel.OFF) return
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        android.os.Handler(android.os.Looper.getMainLooper())
+            .postDelayed({ view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }, SIDE_SWITCH_GAP_MS)
+    }
+
+    /** A cue's haptic, from the cue scheduler (R10). */
+    fun play(h: CueHaptic) = when (h) {
+        CueHaptic.NONE -> Unit
+        CueHaptic.TICK -> tick()
+        CueHaptic.CONFIRM -> confirm()
+        CueHaptic.SIDE_SWITCH -> sideSwitch()
+        CueHaptic.REJECT -> reject()
+    }
+
+    companion object {
+        const val SIDE_SWITCH_GAP_MS = 120L
     }
 }
 

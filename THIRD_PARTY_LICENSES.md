@@ -2,6 +2,13 @@
 
 Every library, model, font and data source in Kinetry, with its licence. All allow use in a paid app. Update this file whenever a dependency is added.
 
+## Sounds
+
+The cue sounds (`app/src/main/res/raw/cue_*.ogg`) are Kinetry's own, made from nothing but maths by
+`tools/sounds/gen_sounds.py` (Python standard library) and encoded with ffmpeg/libvorbis. No third-party
+recording, sample or sound pack is used, so no licence or credit applies. If they are ever swapped for
+Kenney's *Interface Sounds* (CC0), credit Kenney here and on the Licences screen.
+
 ## Software, models and fonts
 
 ```

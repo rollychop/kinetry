@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- सेटिंग → ध्वनि और आवाज़, और प्लेयर के संकेत संदेश। -->
+<resources>
+    <string name="settings_sound">ध्वनि और आवाज़</string>
+    <string name="settings_sounds">ध्वनियाँ</string>
+    <string name="settings_sounds_sub">उल्टी गिनती और हर आराम व होल्ड के शुरू और अंत पर हल्की ध्वनि। ये आपके मीडिया वॉल्यूम पर चलती हैं।</string>
+    <string name="settings_voice_detail">आवाज़ कितना बताए</string>
+    <string name="settings_voice_detail_sub">कम: गिनती और सुधार। सामान्य: आधे समय की घंटी भी। गाइडेड: होल्ड में साँस की ध्वनि भी।</string>
+    <string name="voice_detail_minimal">कम</string>
+    <string name="voice_detail_standard">सामान्य</string>
+    <string name="voice_detail_guided">गाइडेड</string>
+    <string name="settings_cue_volume">संकेत का वॉल्यूम</string>
+    <string name="settings_cue_volume_sub">ध्वनि और आवाज़ कितनी तेज़ हो, आपके मीडिया वॉल्यूम के भीतर।</string>
+    <string name="settings_cue_volume_sheet_sub">सबसे ऊँची हद आपका मीडिया वॉल्यूम है। उल्टी गिनती और बोले गए संकेतों के समय संगीत की आवाज़ थोड़ी देर धीमी होती है।</string>
+    <string name="settings_sound_more">और ध्वनि विकल्प</string>
+    <string name="settings_sound_more_sub">साइलेंट मोड, फ़ोन की आवाज़</string>
+    <string name="settings_quiet_silent">फ़ोन साइलेंट पर हो तो शांत रहें</string>
+    <string name="settings_quiet_silent_sub">रिंगर साइलेंट या वाइब्रेट पर हो तो कोई ध्वनि या आवाज़ नहीं। कंपन और स्क्रीन फिर भी संकेत देंगे।</string>
+    <string name="player_media_muted">मीडिया वॉल्यूम बंद है। संकेत सिर्फ़ कंपन और स्क्रीन पर मिलेंगे।</string>
+    <string name="settings_cues_haptic_only">संकेत सिर्फ़ कंपन और स्क्रीन पर मिलेंगे।</string>
+    <string name="settings_cues_screen_only">संकेत सिर्फ़ स्क्रीन पर मिलेंगे।</string>
+    <string name="settings_cues_haptics_link">कंपन</string>
+    <string name="settings_cue_sample">नमूना सुनें</string>
+</resources>

@@ -97,6 +97,7 @@ fun FinishSheet(
     var feel by rememberSaveable { mutableStateOf(initialFeel) }
     var confirm by rememberSaveable { mutableStateOf(false) }
     val haptics = rememberHaptics(env.settings.haptics)
+    val cueEvents = app.klabs.kinetry.audio.LocalCueEvents.current
     val empty = state.sets.isEmpty()
     KtSheet(onDismiss = { if (!saving) onBack() }) {
         // The list fades out above the buttons while there is more below, instead of a hard cut.
@@ -124,7 +125,7 @@ fun FinishSheet(
                     Spacer(Modifier.height(8.dp))
                     var stamped by remember { mutableStateOf(false) }
                     LaunchedEffect(stamped) {
-                        if (stamped) { haptics.confirm(); delay(120); haptics.confirm() }
+                        if (stamped) { cueEvents.pr(); haptics.confirm(); delay(120); haptics.confirm() }
                     }
                     summary.prs.forEachIndexed { i, pr -> PrRow(pr, env, onDrawn = { if (i == 0) stamped = true }) }
                 }
