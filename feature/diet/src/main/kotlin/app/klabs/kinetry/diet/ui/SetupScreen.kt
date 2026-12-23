@@ -191,6 +191,7 @@ fun SetupScreen(
     initial: SetupDraft = SetupDraft(cutoffs = if (defaultAsian) BmiCutoffs.ASIAN else BmiCutoffs.WHO),
     initialDiaryOnly: Boolean = false,
 ) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DIET_EDIT)
     var step by rememberSaveable { mutableStateOf(initialStep) }
     var diaryOnly by rememberSaveable { mutableStateOf(initialDiaryOnly) }
     var d by rememberSaveable(stateSaver = SetupDraftSaver) { mutableStateOf(initial) }

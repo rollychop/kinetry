@@ -148,8 +148,13 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
     fun guarded(work: suspend () -> Unit) {
         if (busy.value) return
         busy.value = true
+        // Holds the update guard (no update restarts the app mid-write); released however the work ends.
+        app.klabs.kinetry.ui.session.ActiveSessionGuard.acquire(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DATA_TRANSFER)
         scope.launch {
-            try { work() } finally { busy.value = false }
+            try { work() } finally {
+                busy.value = false
+                app.klabs.kinetry.ui.session.ActiveSessionGuard.release(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DATA_TRANSFER)
+            }
         }
     }
 

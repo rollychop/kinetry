@@ -9,7 +9,8 @@ AndroidManifest.xml under app/build/intermediates and fails (exit 1) unless:
 - the application sets android:networkSecurityConfig and allows no cleartext;
 - the network security config trusts only the dead CA in its base config, lists exactly the hosts of
   core/net/allowed-hosts.txt (no subdomains) with system CAs, has no user CAs and no debug overrides;
-- the dead CA file matches tools/net/kt_dead_ca.sha256.
+- the dead CA file matches tools/net/kt_dead_ca.sha256;
+- the only com.google.android.play components and <queries> packages are the expected ones (in-app updates).
 The network security config is read from app/src/main/res/xml (the source), not from the packaged APK; no
 other variant or flavour has its own copy today. Python standard library only.
 """
@@ -34,6 +35,17 @@ EXPECTED_PERMISSIONS = {
 }
 # androidx.core adds <applicationId>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (signature-level, app-private).
 DYNAMIC_SUFFIX = ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+
+# Components the Play In-App Updates library (:core:update, docs/release-checklist.md "In-app updates") adds. It
+# talks to the Play Store app over IPC and needs no permission; anything else from com.google.android.play fails.
+EXPECTED_PLAY_COMPONENTS = {
+    "com.google.android.play.core.common.PlayCoreDialogWrapperActivity",
+}
+# Packages the merged manifest may name in <queries>. Play In-App Updates may add the Play Store's own package.
+EXPECTED_QUERY_PACKAGES = {
+    "com.android.vending",
+    "com.google.android.apps.healthdata",
+}
 
 TRANSPORT_DISCOVERY = "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
 CCT_BACKEND = "backend:com.google.android.datatransport.cct.CctBackendFactory"
@@ -100,6 +112,18 @@ def check_manifest(path, errors):
     if missing:
         errors.append(f"{path}: missing permissions {sorted(missing)}")
     app = root.find("application")
+    play = set()
+    for tag in ("activity", "service", "receiver", "provider"):
+        for el in root.iter(tag):
+            name = el.get(A + "name") or ""
+            if name.startswith("com.google.android.play."):
+                play.add(name)
+    if play - EXPECTED_PLAY_COMPONENTS:
+        errors.append(f"{path}: unexpected Play library components {sorted(play - EXPECTED_PLAY_COMPONENTS)}")
+    queried = {q.get(A + "name") for qs in root.iter("queries") for q in qs.iter("package")}
+    if queried - EXPECTED_QUERY_PACKAGES:
+        errors.append(f"{path}: unexpected <queries> packages {sorted(queried - EXPECTED_QUERY_PACKAGES)}")
+    print(f"{path}: Play library components {sorted(play)}; queries {sorted(queried)}")
     for svc in root.iter("service"):
         if svc.get(A + "name") == TRANSPORT_DISCOVERY:
             errors.append(f"{path}: {TRANSPORT_DISCOVERY} is still declared")

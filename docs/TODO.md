@@ -25,7 +25,14 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 - [ ] **Data card copy:** v1 has no remote manifest (pinned hashes), so the card says new food data comes with app updates instead of "checks GitHub once a day" (R7 copy). Restore that line if manifest signing comes back.
 - [x] **Gentle flags** (§3.4) and "target edited below the floor twice" come with D3, with the weigh-in trend. (wip/d3: `core/diet/GentleFlags.kt`, `target_edit` table)
 - [ ] **Real phone:** setup, logging speed and the Food tab at 1.6× and in Hindi (labels fitted by measurement, §4.3).
-- [ ] **In-app updates (Play In-App Updates):** soft prompt, forced after N days (owner said 14, maybe 7) — research → critic → build. Research: [research-more/in-app-updates.md](research-more/in-app-updates.md); YouTube, sounds and spoken yoga timer: [research-more/media-sound-voice.md](research-more/media-sound-voice.md).
+- [x] **In-app updates (Play In-App Updates):** soft prompt, forced after N days (owner said 14, maybe 7) — research → critic → build (branch `wip/updates`, docs/release-checklist.md §3b). Research: [research-more/in-app-updates.md](research-more/in-app-updates.md); YouTube, sounds and spoken yoga timer: [research-more/media-sound-voice.md](research-more/media-sound-voice.md).
+
+## In-app updates (branch `wip/updates`, see [release-checklist.md](release-checklist.md) §3b)
+- [ ] **Real phone:** checks 36–39 in [real-phone-tests.md](real-phone-tests.md) (internal app sharing, internal track priority and staleness, no sockets, GitHub check).
+- [ ] **Owner choice:** Data safety answer for Play's update check ([data-safety.md](data-safety.md) "In-app updates", To confirm).
+- [ ] **Optional:** `PLAY_SERVICE_ACCOUNT_JSON` secret for the internal-track upload with priority; pin `r0adkll/upload-google-play` to a commit first.
+- [ ] **Hindi read-through** of the update strings (`update_*`, `forced_*`, `github_*`, `whats_new_*`).
+- [ ] **Food photo camera (D3):** hold `ActiveSessionGuard.Holder.DIET_CAMERA` on its screen when it lands.
 
 ## Diet module, D3 (branch `wip/d3`, see [diet-plan.md](diet-plan.md) §2.8, §5, §11 D3)
 - [ ] **Owner: Allow writing weight to Health Connect? (built, off).** Diet-plan §10 keeps weight out of Health Connect in v1, so fix round 1 turned it off: `HealthConnectMapping.WEIGHT_WRITES = false`, no WRITE_WEIGHT permission in the manifest, no Settings row, no writes. To turn it on: set the flag, add the permission back (manifest and `tools/net/check_merged_manifest.py`), restore the Settings → Food and body row, and update the Health Connect rationale text (EN + HI), [privacy-policy.md](privacy-policy.md) and [data-safety.md](data-safety.md). Also then: delete Kinetry's records on Delete diet data and Replace import (review #5).

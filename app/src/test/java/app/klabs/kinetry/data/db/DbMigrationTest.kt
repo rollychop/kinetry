@@ -56,6 +56,16 @@ class DbMigrationTest {
         }
     }
 
+    /** The oldest schema in the field straight to the newest, validated column by column (in-app updates). */
+    @Test fun oldestStepsToNewestInOneGo() {
+        val file = "oldest-$name"
+        helper.createDatabase(file, 1).apply {
+            execSQL("INSERT INTO workout_session (id, uid, startedAt, endedAt, planId, planDay, title, feel, notes) VALUES (1, 'u1', 1000, 2000, NULL, NULL, 'Old', NULL, NULL)")
+            close()
+        }
+        helper.runMigrationsAndValidate(file, KinetryDatabase.VERSION, true, *KinetryDatabase.MIGRATIONS).close()
+    }
+
     /** 1 → 2 (motion replays): the column is added, a version-1 camera result reads with no replay. */
     @Test fun version1MigratesTo2WithNoReplayLinks() {
         val file = "v1-to-2-$name"

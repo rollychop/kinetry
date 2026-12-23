@@ -127,11 +127,23 @@ fun TodayScreen(
         is TodayState.Suggested -> null
     }
     val annotation = listOfNotNull(shortDate(today), context).joinToString(ANNOTATION_SEP)
+    // The in-app update card (docs/release-checklist.md "In-app updates"); null outside the app.
+    val update = app.klabs.kinetry.update.LocalUpdateState.current
     KtScreen(
         navBarInset = false,
         topBar = {
             KtTopBar(annotation = annotation) {
-                KtIconButton(KtIcons.Gear, stringResource(R.string.settings_title), onSettings)
+                val dot = update?.ui?.dot == true
+                Box {
+                    KtIconButton(
+                        KtIcons.Gear,
+                        stringResource(if (dot) R.string.update_a11y_settings_dot else R.string.settings_title),
+                        onSettings,
+                    )
+                    // A small ink dot from day 0 of an update: the quietest surface there is (not the accent: a
+                    // red-looking badge is the most naggy idiom). It leads to the row at the top of Settings.
+                    if (dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Kt.colors.ink))
+                }
             }
         },
     ) {
@@ -159,6 +171,10 @@ fun TodayScreen(
                         added = nextSession.count { a -> info.lines.none { it.exercise.id == a.id } },
                     )
                 }
+            }
+            // The update card sits under the day's session: training stays the first thing on Home.
+            update?.takeIf { app.klabs.kinetry.update.homeCardShown(it.ui) }?.let { u ->
+                item { app.klabs.kinetry.update.UpdateHomeCard(u) }
             }
             // Moves added from the Library join the next workout started. With a session card here they are
             // counted on it ("6 + 2 exercises") and listed in its overview; on a rest day they keep a card.

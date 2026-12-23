@@ -1,3 +1,7 @@
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -7,6 +11,21 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
+
+// versionCode keeps going up: CI passes KT_VERSION_CODE (1000 + N, where release-N is the release workflow's run
+// number) and KT_VERSION_NAME (<versionBase>.<N>, release/version.properties); the debug workflow uses the latest
+// release's N. Local builds get versionCode 1 and "<versionBase>.0-local"; a local release build (a Play AAB) must
+// pass KT_VERSION_CODE too, or -PktLocalVersion=true for a throwaway one (preReleaseBuild below).
+val ktVersionCode = System.getenv("KT_VERSION_CODE")?.toIntOrNull() ?: 1
+val ktVersionBase = Properties().apply { rootProject.file("release/version.properties").inputStream().use { load(it) } }
+    .getProperty("versionBase")?.trim()?.takeIf { it.matches(Regex("^[0-9]+\\.[0-9]+$")) }
+    ?: throw GradleException("release/version.properties: versionBase must be major.minor, like 0.1")
+val ktVersionName = System.getenv("KT_VERSION_NAME")?.trim()?.takeIf { it.isNotEmpty() } ?: "$ktVersionBase.0-local"
+// The day this build was made (UTC epoch day), for the GitHub build-age reminder in Settings → About.
+val ktBuildEpochDay = System.getenv("KT_BUILD_EPOCH_DAY")?.toLongOrNull()
+    ?: LocalDate.now(ZoneOffset.UTC).toEpochDay()
+// N, the days before a Play update becomes compulsory when the release asked for nothing stricter.
+val ktForceAfterDays = (findProperty("kinetry.update.forceAfterDays") as String?)?.toIntOrNull() ?: 14
 
 android {
     // Code namespace avoids "in", which is a reserved word in Kotlin.
@@ -19,8 +38,10 @@ android {
         // MediaPipe Tasks needs API 28.
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = ktVersionCode
+        versionName = ktVersionName
+        buildConfigField("long", "BUILD_EPOCH_DAY", "${ktBuildEpochDay}L")
+        buildConfigField("int", "UPDATE_FORCE_AFTER_DAYS", "$ktForceAfterDays")
     }
 
     signingConfigs {
@@ -94,8 +115,27 @@ android {
                 if (screens) {
                     it.setForkEvery(1)
                     it.maxParallelForks = 2
+                    // Each picture's name in the log, and a stuck one fails the step instead of the job's time limit.
+                    it.testLogging { events("started", "failed") }
+                    it.timeout.set(Duration.ofMinutes(20))
                 }
                 it.systemProperty("roborazzi.test.record", "true")
+            }
+        }
+    }
+}
+
+// A release build must carry a real versionCode (Play and the GitHub version.json compare it): CI passes one; a
+// local Play AAB needs KT_VERSION_CODE=1000+N (docs/release-checklist.md), or -PktLocalVersion=true for a throwaway.
+tasks.configureEach {
+    if (name == "preReleaseBuild") {
+        doFirst {
+            val local = project.findProperty("ktLocalVersion") == "true"
+            if (ktVersionCode <= 1 && !local) {
+                throw GradleException(
+                    "versionCode is $ktVersionCode: set KT_VERSION_CODE (1000 + the release number) and KT_VERSION_NAME, " +
+                        "or pass -PktLocalVersion=true for a build that never goes to Play",
+                )
             }
         }
     }
@@ -116,6 +156,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:net"))
+    implementation(project(":core:update"))
     implementation(project(":feature:diet"))
 
     implementation(libs.androidx.core.ktx)
@@ -129,6 +170,7 @@ dependencies {
     implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)

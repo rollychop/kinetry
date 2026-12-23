@@ -43,6 +43,12 @@ abstract class DietDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "diet.db"
+
+        /**
+         * The schema version. Raising it needs a migration in [MIGRATIONS] from every older version and the new
+         * schema file in schemas/ (DietDbMigrationTest fails otherwise). There is no destructive fallback: an
+         * update (forced ones too, docs/release-checklist.md "In-app updates") must never lose the diary.
+         */
         const val VERSION = 2
 
         /**

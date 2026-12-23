@@ -35,6 +35,12 @@ Play counts data as **collected** when it is sent off the device by the app, and
 - Export files are made on the phone and saved through Android's file picker where the user chooses; that is the user's own action, not the app sending data.
 - Android Auto Backup copies the log and settings to the user's own Google account backup when they have backup on (`backup_rules.xml`, `data_extraction_rules.xml`; the workout in progress in `no_backup/` is excluded). This is Android's service under the user's control, not data the developer receives. **To confirm:** Play's help on whether Auto Backup must be declared; the privacy policy discloses it either way.
 
+### In-app updates (To confirm, owner)
+
+Play installs use Play In-App Updates: the library asks the Play Store app over IPC, and the **Play Store app** sends device metadata, the app version and installed modules to Google to answer. Kinetry's process opens no connection for it and never sees that data. Play defines "collect" as transmitting data off the device *from your app*; here Google's own app transmits for Google's update service, which is close to the Play Billing case ("if the app never accesses that data"), but no Play page states an exemption for Play Core. **To confirm (owner):** keep "No data collected" with this reason, or declare "App info and performance → Other" as collected for app functionality. Google adds "You are solely responsible for how you answer". The privacy policy says it either way (Updates section).
+
+GitHub builds' manual "Check for updates on GitHub" sends a GET for one file (`version.json`), with the app version in the User-Agent, only when the user taps. GitHub builds aren't distributed by Play, so it isn't in the Play form; it is in the privacy policy.
+
 ### Answers
 
 | Question | Answer |
