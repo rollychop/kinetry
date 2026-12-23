@@ -1,40 +1,40 @@
 {
  "schema": 1,
- "dataVersion": 1,
+ "dataVersion": 2,
  "compat": 1,
- "builtAt": "2026-12-22T19:03:24Z",
- "release": "data-v1",
+ "builtAt": "2026-12-23T00:13:59Z",
+ "release": "data-v2",
  "packs": [
   {
    "id": "food-base",
-   "version": 1,
-   "file": "food-base-v1-s1.db.gz",
-   "size": 406317,
-   "sha256": "4f22f9343506863ac3747f81ed673ab29276729cd28c9aab9882f7ef47a6d2c4",
-   "unpackedSize": 1617920,
-   "unpackedSha256": "41c5b80b9cd5700931b0b2318aeedeac4483ee3f68fd0fabae06e799b249e88e",
+   "version": 2,
+   "file": "food-base-v2-s1.db.gz",
+   "size": 429398,
+   "sha256": "730d542526f66c9fe7f55672f1201a7cf51206c6ac3efc8bc474df31ca008234",
+   "unpackedSize": 1687552,
+   "unpackedSha256": "a72c1b1ed504f2787982d9efc13389cf3f38139c5f6e1c713f7d9e6cfdfa0c90",
    "roomSchemaVersion": 1,
    "roomIdentityHash": "4247380986c750d19646993383ca9181",
-   "licence": "CC0 1.0 + OGL-UK-3.0 + CC BY 4.0 (see ATTRIBUTION.txt)",
+   "licence": "CC0 1.0 + OGL-UK-3.0 + Kinetry recipes (c) Kitewise (see ATTRIBUTION.txt)",
    "rows": 3999,
    "urls": [
-    "https://github.com/rollychop/kinetry/releases/download/data-v1/food-base-v1-s1.db.gz"
+    "https://github.com/rollychop/kinetry/releases/download/data-v2/food-base-v2-s1.db.gz"
    ]
   },
   {
    "id": "food-barcode-in",
-   "version": 1,
-   "file": "food-barcode-in-v1-s1.db.gz",
+   "version": 2,
+   "file": "food-barcode-in-v2-s1.db.gz",
    "size": 519342,
-   "sha256": "4046e4479bbc13bd1afc66542db3d13d8c57a9e96ed096f47d2747507112c030",
+   "sha256": "47f45b4dce594aaaa292b0496ee47c53523980187ffc0c17d7790a1fbb95b007",
    "unpackedSize": 1298432,
-   "unpackedSha256": "7a8008ff8539ddb45e1023965d80df766c090eaa57247e6be5026c0d0492beb1",
+   "unpackedSha256": "d88bac82ad98c7c6529a7f66f928a41d2eb29ccd2be6be19561c07cc57411a30",
    "roomSchemaVersion": 1,
    "roomIdentityHash": "54c053c7561b9af0eef67bcfa2912a4b",
    "licence": "ODbL-1.0",
    "rows": 10408,
    "urls": [
-    "https://github.com/rollychop/kinetry/releases/download/data-v1/food-barcode-in-v1-s1.db.gz"
+    "https://github.com/rollychop/kinetry/releases/download/data-v2/food-barcode-in-v2-s1.db.gz"
    ]
   }
  ]

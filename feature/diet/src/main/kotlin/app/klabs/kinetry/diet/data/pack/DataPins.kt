@@ -6,11 +6,11 @@ package app.klabs.kinetry.diet.data.pack
  * manifest (assets/diet/manifest.json) and of every pack file it lists. Downloads are checked against these.
  */
 object DataPins {
-    const val DATA_VERSION = 1
-    const val RELEASE = "data-v1"
-    const val MANIFEST_SHA256 = "c285974bc19e67f1637c5359c15007b3010c31193d4a042df487edad816718d5"
+    const val DATA_VERSION = 2
+    const val RELEASE = "data-v2"
+    const val MANIFEST_SHA256 = "39d6919e191e7ed3af34967be759092ea8cd1a37a3c4eaa5c999becd21e53fc4"
     val PACK_SHA256: Map<String, String> = mapOf(
-        "food-barcode-in-v1-s1.db.gz" to "4046e4479bbc13bd1afc66542db3d13d8c57a9e96ed096f47d2747507112c030",
-        "food-base-v1-s1.db.gz" to "4f22f9343506863ac3747f81ed673ab29276729cd28c9aab9882f7ef47a6d2c4",
+        "food-barcode-in-v2-s1.db.gz" to "47f45b4dce594aaaa292b0496ee47c53523980187ffc0c17d7790a1fbb95b007",
+        "food-base-v2-s1.db.gz" to "730d542526f66c9fe7f55672f1201a7cf51206c6ac3efc8bc474df31ca008234",
     )
 }
