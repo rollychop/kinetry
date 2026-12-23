@@ -30,7 +30,8 @@ import kotlin.test.assertTrue
 
 /** Texts that give a weight away: a number with a weight unit, a BMI number, or one of the weights itself. */
 internal fun weightLeaks(texts: List<String>, weights: List<Double>, pounds: Boolean = false): List<String> {
-    val unit = Regex("\\d+([.,]\\d+)?\\s*(kg|lb|किलो|पाउंड)", RegexOption.IGNORE_CASE)
+    // "किलो कैलोरी" is kilocalories, not kilograms.
+    val unit = Regex("\\d+([.,]\\d+)?\\s*(kg|lb|किलो(?!\\s*कैलोरी)|पाउंड)", RegexOption.IGNORE_CASE)
     val bmi = Regex("BMI\\s*\\d")
     val values = weights.flatMap { kg -> listOf(kg, kg / 0.45359237).map { String.format(java.util.Locale.US, "%.1f", it) } }
     return texts.filter { t -> unit.containsMatchIn(t) || bmi.containsMatchIn(t) || values.any { v -> t.contains(v) } }

@@ -40,7 +40,9 @@ class TesterBodyVmD3Test {
     private val context = RuntimeEnvironment.getApplication()
     private val today = LocalDate.of(2026, 12, 22)
     private val day = today.toEpochDay()
-    private var now = 1_800_000_000_000L
+    /** The repository stamps flags with the system clock, so the fake clock starts from it. */
+    private val start = System.currentTimeMillis()
+    private var now = start
     private val dayMs = 86_400_000L
     private lateinit var c: TestDietContainer
     private var holder: VmHolder? = null
@@ -90,7 +92,7 @@ class TesterBodyVmD3Test {
         awaitTrue { flagRow()?.dismissedAt != null }
 
         for (d in listOf(1L, 7L, 13L)) {
-            now = 1_800_000_000_000L + d * dayMs
+            now = start + d * dayMs
             vm = restart()
             awaitTrue { vm.ui.value.weighIns.size == 29 }
             vm.onFoodOpen()
@@ -99,12 +101,13 @@ class TesterBodyVmD3Test {
             assertFalse(FlagKind.FAST_LOSS in vm.ui.value.flags, "shown again after a restart on day $d")
             assertEquals(firstShown, flagRow()!!.lastShownAt, "no new showing started on day $d")
         }
-        now = 1_800_000_000_000L + 14 * dayMs
+        now = start + 14 * dayMs
         vm = restart()
         awaitTrue { vm.ui.value.weighIns.size == 29 }
         vm.onFoodOpen()
         awaitTrue { FlagKind.FAST_LOSS in vm.ui.value.flags }
-        assertEquals(now, flagRow()!!.lastShownAt)
+        assertTrue(flagRow()!!.lastShownAt > firstShown, "a new showing starts after 14 days")
+        assertNull(flagRow()!!.dismissedAt)
     }
 
     /** A flag on screen and not dismissed is the same showing after a restart: its 14 days don't start again. */

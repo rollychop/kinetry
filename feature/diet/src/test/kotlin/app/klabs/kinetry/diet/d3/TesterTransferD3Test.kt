@@ -216,6 +216,7 @@ class TesterTransferD3Test {
         assertTrue(p.heightCm == null || p.heightCm!! in 120.0..220.0, "height ${p.heightCm} kept")
         assertTrue(ui.bmi == null || ui.bmi!!.isFinite(), "BMI ${ui.bmi}")
         ui.targets?.let { assertTrue(it.proteinG > 0, "protein ${it.proteinG} g") }
+        Unit
     }
 
     /**
