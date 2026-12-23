@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -291,7 +292,10 @@ class TesterBarcodeScreenTest {
         rule.onNodeWithText("Add as my food").performClick()
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Name").performScrollTo().performTextInput("Masala peanuts")
-        rule.onNodeWithContentDescription("Energy (kcal)").performScrollTo().performTextInput("560")
+        // The energy field shows only when this profile shows numbers; fill it when it is there.
+        if (rule.onAllNodesWithContentDescription("Energy (kcal)").fetchSemanticsNodes().isNotEmpty()) {
+            rule.onNodeWithContentDescription("Energy (kcal)").performScrollTo().performTextInput("560")
+        }
         rule.onNodeWithText("Save").performClick()
         rule.waitForIdle()
         awaitTrue { runBlocking { cont.repo.lookupBarcode("012345678905") } is BarcodeLookup.Found }
