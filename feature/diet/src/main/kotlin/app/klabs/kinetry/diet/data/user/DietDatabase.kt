@@ -501,6 +501,10 @@ abstract class DietDao {
     @Query("DELETE FROM target_snapshot")
     abstract suspend fun clearSnapshots()
 
+    /** The day energy use was last reset because the activity level changed (adaptive learns again from it). */
+    @Query("SELECT MAX(weekStartEpochDay) FROM target_snapshot WHERE reason = 'ACTIVITY_CHANGED'")
+    abstract suspend fun lastActivityChange(): Long?
+
     // Flags
     @Query("SELECT * FROM flag_shown WHERE kind = :kind")
     abstract suspend fun flag(kind: String): FlagShown?
@@ -557,4 +561,23 @@ abstract class DietDao {
 
     @Insert
     abstract suspend fun insertMeasurements(m: List<Measurement>)
+
+    // Replace import: the user's rows go inside the import's own transaction, so a failed import keeps them. The
+    // flag throttle (flag_shown, target_edit) stays, so a flag just dismissed doesn't come back (D3 review #13).
+    @Query("DELETE FROM diet_profile") abstract suspend fun clearProfile()
+    @Query("DELETE FROM weigh_in") abstract suspend fun clearWeighIns()
+    @Query("DELETE FROM measurement") abstract suspend fun clearMeasurements()
+    @Query("DELETE FROM food_log") abstract suspend fun clearFoodLog()
+    @Query("DELETE FROM day_status") abstract suspend fun clearDayStatus()
+    @Query("DELETE FROM water") abstract suspend fun clearWater()
+    @Query("DELETE FROM favourite") abstract suspend fun clearFavourites()
+    @Query("DELETE FROM plate_item") abstract suspend fun clearPlateItems()
+    @Query("DELETE FROM plate") abstract suspend fun clearPlates()
+    @Query("DELETE FROM custom_food") abstract suspend fun clearCustom()
+
+    /** Every table a Replace import replaces (call inside a transaction). */
+    open suspend fun clearForReplace() {
+        clearProfile(); clearWeighIns(); clearMeasurements(); clearFoodLog(); clearDayStatus(); clearWater()
+        clearFavourites(); clearPlateItems(); clearPlates(); clearCustom(); clearSnapshots()
+    }
 }

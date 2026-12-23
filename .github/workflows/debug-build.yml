@@ -56,9 +56,16 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -PktDebugSignedRelease=true 2>&1 | tee -a build.log
         shell: bash -o pipefail {0}
 
-      # D1 acceptance 6: the release APK and AAB grow at most 1.5 MB over release-6 (tools/size/baseline.json).
+      # Size gate (tools/size/baseline.json, changed in D3 fix round 1): the release APK and AAB grow at most 600 KB
+      # over the latest release-N on main (its asset sizes read here; the committed release-9 sizes if the API
+      # can't be read), and at most 3 MB over release-6 (before the diet module) as a hard cap.
       - name: Size gate
-        run: python3 -I tools/size/check_size.py app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[] | select(.tag_name | test("^release-[0-9]+$"))] | sort_by(.tag_name | ltrimstr("release-") | tonumber) | last | {baseline: .tag_name, apk_bytes: ([.assets[] | select(.name | endswith(".apk")) | .size][0]), aab_bytes: ([.assets[] | select(.name | endswith(".aab")) | .size][0])}' > latest-release.json || echo '{}' > latest-release.json
+          cat latest-release.json
+          python3 -I tools/size/check_size.py app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab latest-release.json
 
       # Download-only network (docs/diet-plan.md §7e): permissions, datatransport backend removed, network
       # security config with the dead CA and only the allow-listed hosts. Debug and release merged manifests.

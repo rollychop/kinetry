@@ -110,19 +110,20 @@ fun TargetsScreen(
             RowGroup {
                 if (ui.showKcal) {
                     if (!hideW) {
-                        Fact(stringResource(R.string.diet_how_bmr), stringResource(R.string.food_kcal_approx, DietFormat.int(t.bmr)), bmrMethod)
+                        // Rounded to 10: "≈1,589" is false precision for an estimate (D3 UI #13).
+                        Fact(stringResource(R.string.diet_how_bmr), stringResource(R.string.food_kcal_approx, DietFormat.int(round10(t.bmr))), bmrMethod)
                         RowDivider()
                     }
                     Fact(stringResource(R.string.diet_how_activity), activityLabel(input.activity), if (hideW) null else stringResource(R.string.diet_how_pal, input.activity.pal.toString()))
                     if (!hideW) {
                         RowDivider()
-                        Fact(stringResource(R.string.diet_how_tdee), stringResource(R.string.food_kcal_approx, DietFormat.int(t.tdee)), adaptiveMethod(ui))
+                        Fact(stringResource(R.string.diet_how_tdee), stringResource(R.string.food_kcal_approx, DietFormat.int(round10(t.tdee))), adaptiveMethod(ui))
                     }
                     if (t.adjustment > 0) {
                         RowDivider()
                         // In words, not a sign: the mono face draws a minus like a hyphen (D2 UI R4).
                         val words = if (input.goal == Goal.GAIN) R.string.food_kcal_more else R.string.food_kcal_less
-                        val value = if (hideW) stringResource(if (input.goal == Goal.GAIN) R.string.body_goal_surplus else R.string.body_goal_deficit) else stringResource(words, DietFormat.int(t.adjustment))
+                        val value = if (hideW) stringResource(if (input.goal == Goal.GAIN) R.string.body_goal_surplus else R.string.body_goal_deficit) else stringResource(words, DietFormat.int(round10(t.adjustment)))
                         Fact(stringResource(R.string.diet_how_goal), value, goalLine(input.goal, input.ratePctPerWeek))
                     }
                     if (t.floorApplied || t.customClamped) {
@@ -149,8 +150,17 @@ fun TargetsScreen(
             if (t.floorApplied || t.customClamped) {
                 Text(stringResource(R.string.diet_floor_note), style = Kt.type.bodyS, color = c.ink)
             }
-            Text(stringResource(if (ui.showKcal && ui.snapshot != null && ui.adaptiveFactor != 1.0) R.string.body_how_adaptive else R.string.diet_how_prior), style = Kt.type.bodyS, color = c.inkMuted)
-            adaptiveLine(ui)?.let { Text(it, style = Kt.type.bodyS, color = c.ink) }
+            // The status first, with how much it moved (not under Hide weight or Hide calories), then why.
+            val adapted = ui.showKcal && ui.snapshot != null && ui.adaptiveFactor != 1.0
+            if (adapted && !hideW) {
+                Text(
+                    stringResource(R.string.body_adaptive_on_amounts, DietFormat.int(round10(t.tdee)), DietFormat.int(round10(t.tdeePrior))),
+                    style = Kt.type.bodyS, color = c.ink,
+                )
+            } else {
+                adaptiveLine(ui)?.let { Text(it, style = Kt.type.bodyS, color = c.ink) }
+            }
+            Text(stringResource(if (adapted) R.string.body_how_adaptive else R.string.diet_how_prior), style = Kt.type.bodyS, color = c.inkMuted)
             // Katch–McArdle: only with a scale/scan value or a tape estimate, and only when the user chooses it.
             val bf = ui.bodyFat
             if (bf != null && bf.method.usableForBmr && !ui.settings.hideBodyFat && ui.showKcal) {
@@ -185,6 +195,9 @@ fun TargetsScreen(
         )
     }
 }
+
+/** An estimate shown to the nearest 10 kcal. */
+private fun round10(v: Double): Double = kotlin.math.round(v / 10) * 10
 
 /** The energy-use row's method: the formula alone, or adjusted from the logs (estimate). */
 @Composable

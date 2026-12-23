@@ -289,7 +289,7 @@
     <string name="diet_floor_note">We’ve set a gentler pace so your daily target stays at a level that’s generally considered safe without professional support.</string>
     <string name="diet_custom_target">Your own target</string>
     <string name="diet_custom_kcal">Daily energy (kcal)</string>
-    <string name="diet_custom_note">A target can’t go below the level above.</string>
+    <string name="diet_custom_note">A target can’t go below the safe level worked out above.</string>
     <string name="diet_custom_clear">Use the estimate</string>
     <string name="diet_custom_confirm_title">Use this target?</string>
     <string name="diet_custom_confirm">%1$s kcal a day is a lot more than most people need. Save it anyway?</string>
@@ -441,16 +441,20 @@
     <string name="body_bmi_value">BMI %1$s</string>
     <string name="body_bmi_asian">Asian cut-offs</string>
     <string name="body_bmi_who">WHO cut-offs</string>
-    <string name="body_bmi_below">Below the typical range</string>
+    <string name="body_bmi_below">Below typical range</string>
     <string name="body_bmi_typical">Typical range</string>
-    <string name="body_bmi_above">Above the typical range</string>
+    <string name="body_bmi_above">Above typical range</string>
     <string name="body_bmi_high">High range</string>
     <string name="body_fat">Body fat</string>
     <string name="body_fat_none">Add your waist, or a weigh-in, for an estimate.</string>
+    <string name="body_fat_none_waist">Add your waist for an estimate.</string>
     <string name="body_fat_value">≈%1$s%%</string>
     <string name="body_fat_likely">Likely %1$s–%2$s%%</string>
     <string name="body_fat_rough">Rough, based on BMI. Add your waist for a better estimate.</string>
     <string name="body_fat_remeasure">Your neck and waist readings give an unusual result, so this uses your waist alone. Measure again to use the tape method.</string>
+    <string name="body_fat_remeasure_waist">Your waist and height give an unusual result. Please measure your waist again.</string>
+    <string name="body_fat_sites_old">Your neck or hip reading is more than a month older than your waist, so this uses your waist alone. Measure them again to use the tape method.</string>
+    <string name="body_readings_old">From your measurements of %1$s. Measure again for an up-to-date estimate.</string>
     <string name="body_fat_low_note">Very low body fat can affect health. If you’re aiming lower, consider talking to a professional.</string>
     <string name="body_method_device">Scale or scan</string>
     <string name="body_method_navy">Navy tape</string>
@@ -472,6 +476,7 @@
     <string name="body_trend_words_up">Trend: going up</string>
     <string name="body_trend_words_none">The trend starts after two weigh-ins.</string>
     <string name="body_trend_words_paused">Trend paused: no weigh-ins in the last two weeks.</string>
+    <string name="body_trend_words_early">The trend needs a week of weigh-ins before it says which way it’s going.</string>
     <string name="body_weigh_often">Once or twice a week is plenty.</string>
     <string name="body_weigh_add">Add weigh-in</string>
     <string name="body_trend_last">Last %1$s · %2$s</string>
@@ -491,6 +496,17 @@
     <string name="body_trend_early">The trend needs a week of weigh-ins before it says which way it’s going.</string>
     <string name="body_trend_paused">No weigh-ins in the last two weeks, so the trend line is paused until the next one.</string>
     <string name="body_trend_water">Your trend smooths out day-to-day water changes.</string>
+    <string name="body_unit_kg">KG</string>
+    <string name="body_unit_lb">LB</string>
+    <string name="body_goal_set_maintain">Goal set to Maintain</string>
+    <string name="body_pace_set_gentle">Pace set to gentle</string>
+    <string name="body_weigh_outlier_title">Save this weigh-in?</string>
+    <string name="body_weigh_outlier_body">That’s quite different from your recent weigh-ins. Check the number, or save it anyway.</string>
+    <string name="body_weigh_outlier_save">Save anyway</string>
+    <string name="body_weigh_outlier_check">Check again</string>
+    <string name="body_device_optional">Optional</string>
+    <string name="body_table_hint">Tap a weigh-in to delete it.</string>
+    <string name="body_table_gap">No weigh-ins · %1$s</string>
     <string name="body_trend_table">View as table</string>
     <string name="body_measurements">Measurements</string>
     <string name="body_measurements_none">No measurements yet. A tape measure takes a minute.</string>
@@ -518,7 +534,7 @@
     <string name="body_method_bmi_india">Indian clinical guidance starts the high range at 25. You can change the cut-offs in Settings → Food and body.</string>
     <string name="body_method_bmi_limits">BMI can’t tell muscle from fat, so read it with care if you’re muscular or 65 or older.</string>
     <string name="body_method_fat_order">Kinetry uses the best method your measurements allow: a scale or scan value, then the tape methods, then BMI. Each is an estimate with a range.</string>
-    <string name="body_method_navy_how">Navy tape: from your height, neck and waist (and hip for women). Usually within about 4 points.</string>
+    <string name="body_method_navy_how">Navy tape: from your height, neck and waist (and hip for women). Usually within about 4 percentage points.</string>
     <string name="body_method_rfm_how">RFM: from your height and waist. Usually within about 5 points. Not yet checked in Indian adults.</string>
     <string name="body_method_bmi_fat_how">From BMI (Deurenberg): rough, within about 6 points, and it reads low in South Asians. Add your waist for a better estimate.</string>
     <string name="body_method_fat_typical">For your age the typical range goes up to about %1$s%% for men and %2$s%% for women. Very low body fat isn’t a goal.</string>
@@ -532,6 +548,7 @@
     <string name="body_goal_surplus">A little more</string>
     <string name="body_adaptive_learning">Learning from your logs · %1$d of %2$d complete days</string>
     <string name="body_adaptive_on">Adjusted from your logs (estimate)</string>
+    <string name="body_adaptive_on_amounts">Adjusted from your logs: energy use ≈%1$s kcal (formula ≈%2$s kcal).</string>
     <string name="body_use_bf">Use my body fat estimate</string>
     <string name="body_use_bf_sub">Energy use at rest then also counts lean mass (Katch–McArdle). Off unless you turn it on.</string>
     <string name="body_hide_trend_words">Hide the trend too</string>
@@ -553,7 +570,7 @@
     <string name="body_how_waist_x">Around your waist at your belly button, level all the way round.</string>
     <string name="body_how_neck">Around your neck just below the voice box, the tape sloping down a little at the front.</string>
     <string name="body_how_hip">Around the widest part of your hips and bottom, with your feet together.</string>
-    <string name="body_hip_optional">Optional for men: their tape method doesn’t use it.</string>
+    <string name="body_hip_optional">Men can skip this: the tape method for men doesn’t use it.</string>
     <string name="body_readings">Readings (%1$s)</string>
     <string name="body_reading_1">1st</string>
     <string name="body_reading_2">2nd</string>
@@ -564,7 +581,7 @@
         <item quantity="one">Average of %1$d reading</item>
         <item quantity="other">Average of %1$d readings</item>
     </plurals>
-    <string name="body_device_title">From a scale or scan (optional)</string>
+    <string name="body_device_title">Scale or scan</string>
     <string name="body_device_sub">If a smart scale or a body scan gave you a body fat value, add it here. It’s used first, with where it came from.</string>
     <string name="body_device_pct" formatted="false">Body fat %</string>
     <string name="body_device_check">Use a value between 2 and 70.</string>
@@ -572,8 +589,8 @@
     <string name="body_device_label_hint">Smart scale</string>
     <string name="body_table_title">Weigh-ins</string>
     <string name="body_table_date">Date</string>
-    <string name="body_table_weigh">Weigh-in</string>
-    <string name="body_table_trend">Trend</string>
+    <string name="body_table_weigh">Weigh-in (%1$s)</string>
+    <string name="body_table_trend">Trend (%1$s)</string>
     <string name="body_table_delete_a11y">Delete the weigh-in of %1$s</string>
     <string name="body_table_delete_title">Delete this weigh-in?</string>
     <string name="body_table_delete_body">The weigh-in of %1$s goes, and the trend is worked out again without it.</string>

@@ -176,9 +176,10 @@ fun KinetryApp(
     val log = training
     // Once per process: replay files left by a set the app was killed in, or no longer referred to.
     LaunchedEffect(replays) { replays?.let { store -> sweepReplaysOnce(store, log) } }
-    // Weigh-ins also go to Health Connect when both settings are on (D3); the sink reads the latest settings.
+    // Weigh-ins would also go to Health Connect when both settings are on (D3); built but off until the owner
+    // approves (HealthConnectMapping.WEIGHT_WRITES), so no sink is set. The sink reads the latest settings.
     val settingsForSink by rememberUpdatedState(settings)
-    DisposableEffect(context) {
+    if (app.klabs.kinetry.data.HealthConnectMapping.WEIGHT_WRITES) DisposableEffect(context) {
         val hc = app.klabs.kinetry.data.HealthConnectSync(context)
         app.klabs.kinetry.diet.DietContainer.weightSink = object : app.klabs.kinetry.diet.WeightSink {
             override suspend fun written(epochDay: Long, kg: Double) { runCatching { hc.writeWeightIfOn(epochDay, kg, settingsForSink) } }
@@ -311,9 +312,8 @@ fun KinetryApp(
                     },
                     onLicences = { nav.navigate(Routes.LICENCES) },
                     onPlans = { goTop(Routes.PLANS) },
-                    healthRow = if (settings.healthConnect) ({
-                        app.klabs.kinetry.ui.health.HealthWeightRow(settings.healthConnectWeight) { v -> onSettings { it.copy(healthConnectWeight = v) } }
-                    }) else null,
+                    // No "Save weigh-ins to Health Connect" row: writing weight is off (HealthConnectMapping.WEIGHT_WRITES).
+                    healthRow = null,
                 )
                 composable(Routes.LIBRARY) {
                     LibraryScreen(repo, library, onLibrary, onOpen = { nav.navigate(Routes.exercise(it.id)) })
@@ -472,7 +472,11 @@ fun KinetryApp(
                         LogTransfer(
                             log, onSettingsNow, isBuiltIn = { repo.program(it) != null },
                             dietExport = { app.klabs.kinetry.diet.exportDietData(context) },
-                            dietImport = { section, replace -> app.klabs.kinetry.diet.importDietData(context, section, replace) },
+                            dietImport = { section, replace ->
+                                app.klabs.kinetry.diet.importDietData(context, section, replace)?.let {
+                                    app.klabs.kinetry.data.DietImported(true, it.entries, it.weighIns, it.measurements, it.skipped + if (it.profileSkipped) 1 else 0)
+                                } ?: app.klabs.kinetry.data.DietImported(ok = false)
+                            },
                         )
                     }
                     val data = remember(transfer, history.size) {

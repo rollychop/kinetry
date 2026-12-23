@@ -63,26 +63,42 @@ object BodyComp {
 
     fun bmi(kg: Double, cm: Double): Double = kg / ((cm / 100) * (cm / 100))
 
-    /** BMI words for the selected cut-off set: WHO 18.5 / 25 / 30, Asian 18.5 / 23 / 27.5 (BN §3.1). */
+    /** Float error allowed when a value sits exactly on a cut-off (64.0 kg / 1.6² = 24.999999999999996). */
+    private const val EPS = 1e-9
+
+    /**
+     * The BMI as shown: one decimal, rounded down (so 18.46 shows "18.4", not "18.5" beside Below), with float error
+     * on a cut-off forgiven. The range words are decided on this same value.
+     */
+    fun bmiShown(bmi: Double): Double = kotlin.math.floor(bmi * 10 + EPS) / 10
+
+    /** BMI words for the selected cut-off set: WHO 18.5 / 25 / 30, Asian 18.5 / 23 / 27.5 (BN §3.1), on [bmiShown]. */
     fun bmiClass(bmi: Double, set: BmiCutoffs): BmiClass {
         val (above, high) = when (set) {
             BmiCutoffs.WHO -> 25.0 to 30.0
             BmiCutoffs.ASIAN -> 23.0 to 27.5
         }
+        val b = bmiShown(bmi)
         return when {
-            bmi < BMI_LOW -> BmiClass.BELOW
-            bmi < above -> BmiClass.TYPICAL
-            bmi < high -> BmiClass.ABOVE
+            b < BMI_LOW -> BmiClass.BELOW
+            b < above -> BmiClass.TYPICAL
+            b < high -> BmiClass.ABOVE
             else -> BmiClass.HIGH
         }
     }
 
     fun whtr(waistCm: Double, heightCm: Double): Double = waistCm / heightCm
 
-    fun whtrBand(r: Double): WhtrBand = when {
-        r < 0.5 -> WhtrBand.UNDER_HALF
-        r < 0.6 -> WhtrBand.ABOVE_HALF
-        else -> WhtrBand.WELL_ABOVE_HALF
+    /** Waist-to-height as shown: two decimals, rounded down (0.4994 shows "0.49"); the band is decided on it. */
+    fun whtrShown(r: Double): Double = kotlin.math.floor(r * 100 + EPS) / 100
+
+    fun whtrBand(r: Double): WhtrBand {
+        val v = whtrShown(r)
+        return when {
+            v < 0.5 -> WhtrBand.UNDER_HALF
+            v < 0.6 -> WhtrBand.ABOVE_HALF
+            else -> WhtrBand.WELL_ABOVE_HALF
+        }
     }
 
     /** Navy, men, metric (Hodgdon–Beckett): null when waist − neck ≤ 0. */
@@ -161,14 +177,17 @@ object BodyComp {
         }
         if (heightCm == null || heightCm <= 0) return null
         if (waistCm != null && waistCm > 0) {
-            val r = rfm(sex, heightCm, waistCm).coerceIn(3.0, 60.0)
+            val rawRfm = rfm(sex, heightCm, waistCm)
+            // RFM outside 5–55 is a tape or typing slip, like Navy's: shown clamped, with "please re-measure".
+            val rfmOff = rawRfm.isNaN() || rawRfm < NAVY_SANE_LOW || rawRfm > NAVY_SANE_HIGH
+            val r = rawRfm.coerceIn(3.0, 60.0)
             val n = navy(sex, heightCm, waistCm, neckCm, hipCm)
             return when {
-                n != null && !n.second -> {
+                n != null && !n.second && !rfmOff -> {
                     val mean = (n.first + r) / 2
                     BfEstimate(mean, min(n.first, r) - RANGE_BOTH - widen, max(n.first, r) + RANGE_BOTH + widen, BfMethod.NAVY_RFM)
                 }
-                else -> BfEstimate(r, r - RANGE_RFM - widen, r + RANGE_RFM + widen, BfMethod.RFM, remeasure = n != null)
+                else -> BfEstimate(r, r - RANGE_RFM - widen, r + RANGE_RFM + widen, BfMethod.RFM, remeasure = n != null || rfmOff)
             }.clamped()
         }
         if (kg == null || age == null) return null
@@ -207,7 +226,7 @@ object BodyComp {
 
     /** More fat around the middle: WHtR ≥ 0.5 or a large waist. */
     fun centralFat(sex: EstimateSex, waistCm: Double, heightCm: Double): Boolean =
-        whtr(waistCm, heightCm) >= 0.5 || largeWaist(sex, waistCm)
+        whtrBand(whtr(waistCm, heightCm)) != WhtrBand.UNDER_HALF || largeWaist(sex, waistCm)
 
     /**
      * "Higher body fat at a typical weight" (BN §3.4): BMI in the typical range and (more fat around the middle, or
@@ -228,7 +247,8 @@ object BodyComp {
         if (age == null || age < Safety.ADULT_AGE || kg == null || heightCm == null || heightCm <= 0 || waistCm == null || waistCm <= 0) return null
         if (bmiClass(bmi(kg, heightCm), cutoffs) != BmiClass.TYPICAL) return null
         val waist = centralFat(sex, waistCm, heightCm)
-        val fat = !hideBodyFat && bf != null && bf.method != BfMethod.DEURENBERG && bf.pct >= aboveTypical(age, sex) + HIGH_BF_MARGIN
+        // A tape slip (re-measure) says nothing about body fat.
+        val fat = !hideBodyFat && bf != null && !bf.remeasure && bf.method != BfMethod.DEURENBERG && bf.pct >= aboveTypical(age, sex) + HIGH_BF_MARGIN
         return if (waist || fat) Insight(waist, fat) else null
     }
 
@@ -237,5 +257,45 @@ object BodyComp {
         EstimateSex.F -> 14.0
         EstimateSex.M -> 6.0
         EstimateSex.X -> 10.0
+    }
+}
+
+/** A reading of one site (cm, or % for a scale or scan) and the day it was taken. */
+data class SiteReading(val value: Double, val day: Long)
+
+/**
+ * The readings a body fat estimate may use (D3 review #3): sites are measured on their own days, so an old neck,
+ * hip or scale value is not combined with today's waist.
+ *
+ * - Navy uses the neck and hip only when each is within [COMBINE_DAYS] of the waist used; otherwise RFM alone, and
+ *   [sitesDropped] asks for them again.
+ * - A scale or scan value counts only when it is at most [OLD_DAYS] old and not older than the latest waist.
+ * - [old]: the newest reading used is more than [OLD_DAYS] old; the card says when it is from, and Katch–McArdle
+ *   (the targets) never uses it.
+ */
+data class BodySites(
+    val waist: SiteReading?,
+    val neck: SiteReading?,
+    val hip: SiteReading?,
+    val device: SiteReading?,
+    val sitesDropped: Boolean,
+) {
+    /** The newest reading an estimate from these sites rests on (the device's, or the waist's). */
+    val newestDay: Long? get() = device?.day ?: waist?.day
+
+    fun old(today: Long): Boolean = newestDay?.let { today - it > OLD_DAYS } == true
+
+    companion object {
+        const val COMBINE_DAYS = 30
+        const val OLD_DAYS = 90
+
+        fun pick(waist: SiteReading?, neck: SiteReading?, hip: SiteReading?, device: SiteReading?, today: Long): BodySites {
+            fun near(r: SiteReading?) = r?.takeIf { w -> waist != null && kotlin.math.abs(w.day - waist.day) <= COMBINE_DAYS }
+            val n = near(neck)
+            val h = near(hip)
+            val dropped = waist != null && ((neck != null && n == null) || (hip != null && h == null))
+            val d = device?.takeIf { today - it.day <= OLD_DAYS && (waist == null || it.day >= waist.day) }
+            return BodySites(waist, n, h, d, dropped)
+        }
     }
 }

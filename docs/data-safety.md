@@ -94,9 +94,8 @@ Play Console asks every app (App content → Health apps) whether it has health 
 
 - Select the fitness / activity-tracking type of feature only (workout logging, exercise guidance). Wording in Console: pick the option closest to "Activity and fitness".
 - **Not** a medical device; no diagnosis, treatment, monitoring of a condition, medication, or clinical claims. The listing and app carry the safety note and make no medical claims.
-- **Health Connect (optional, off by default):** the app declares `android.permission.health.WRITE_EXERCISE` and `android.permission.health.WRITE_WEIGHT` and nothing else from Health Connect. Fill in the Health Connect section of the declaration:
+- **Health Connect (optional, off by default):** the app declares `android.permission.health.WRITE_EXERCISE` and nothing else from Health Connect. Fill in the Health Connect section of the declaration:
   - Permission: Exercise (write). Use: "When the user turns on Settings → Health Connect, each workout they finish in Kinetry is written as an exercise session (type, start and end time, title), so their other fitness apps can see it."
-  - Permission: Weight (write), D3. Use: "Only when the user also turns on Settings → Food and body → Save weigh-ins to Health Connect, each weigh-in they enter in Kinetry is written as a weight record (one per day), and deleted there when they delete it in Kinetry."
   - No read permissions; no data leaves the phone through Kinetry.
   - The privacy rationale screen (`HealthPrivacyActivity`, opened by Health Connect's permission screen) and [privacy-policy.md](privacy-policy.md) describe this. The hosted privacy policy must include the Health Connect section before the build goes to Play.
 - The camera is used for form checking on the phone only; no images are stored or sent. No body measurements, heart rate or other sensor data are read.

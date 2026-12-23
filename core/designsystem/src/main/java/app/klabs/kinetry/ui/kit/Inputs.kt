@@ -222,7 +222,7 @@ private val niceMajors = listOf(5.0, 10.0, 20.0, 25.0, 50.0, 100.0)
 
 /**
  * A weight ruler that scrolls under a fixed centre mark (B4): minor ticks every [increment], major
- * labelled ticks on round numbers, the chosen value a 3×28dp accent tick in the middle. Drag to move by
+ * labelled ticks on round numbers, the chosen value a 3×28dp ink tick in the middle (as TickRuler; B2). Drag to move by
  * whole increments; − and + step once. Values are in the user's unit.
  */
 @Composable

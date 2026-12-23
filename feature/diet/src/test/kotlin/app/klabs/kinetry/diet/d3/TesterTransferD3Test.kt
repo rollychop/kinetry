@@ -24,7 +24,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -78,8 +77,8 @@ class TesterTransferD3Test {
     @Test fun realisticRoundTripRemapsCustomRefsKeepsNullSitesAndReimportsNothing() = runBlocking {
         c.repo.saveProfile(DietProfile(birthYear = 1990, sexForEstimate = "F", heightCm = 160.0, goal = "LOSE", bfForBmr = true))
         c.safety.save(NoTargetsReason.NONE)
-        // Weigh-ins at the import limits and across a long gap.
-        for ((d, kg) in listOf(day - 400 to 20.0, day - 30 to 61.2, day - 1 to 60.9, day to 400.0)) c.repo.addWeighIn(d, kg)
+        // Weigh-ins at the import limits (the app's own 25–350 kg since fix round 1) and across a long gap.
+        for ((d, kg) in listOf(day - 400 to 25.0, day - 30 to 61.2, day - 1 to 60.9, day to 350.0)) c.repo.addWeighIn(d, kg)
         c.repo.addMeasurement(Measurement(epochDay = day - 3, waistCm = 74.5, neckCm = null, hipCm = 98.0, createdAt = 0))
         c.repo.addMeasurement(Measurement(epochDay = day - 2, deviceBfPct = 31.0, deviceLabel = "Scale", createdAt = 0))
         val cid = c.repo.saveCustom(custom(0, "Protein bar", barcode = "8901234567890"))
@@ -105,7 +104,7 @@ class TesterTransferD3Test {
             assertEquals(4, n.weighIns)
             assertEquals(2, n.measurements)
             val od = other.db.diet()
-            assertEquals(listOf(20.0, 61.2, 60.9, 400.0), od.weighInsNow().map { it.kg })
+            assertEquals(listOf(25.0, 61.2, 60.9, 350.0), od.weighInsNow().map { it.kg })
             assertTrue(od.weighInsNow().all { it.source == WeighIn.SOURCE_IMPORT })
             val bar = od.allCustom().single { it.name == "Protein bar" }
             assertEquals("custom:${bar.id}", od.allEntries().single { it.uid == "u-custom" }.foodRef)
@@ -187,7 +186,6 @@ class TesterTransferD3Test {
      * insert throws, the transaction rolls back, and with Replace the diary was already cleared outside it. The app
      * swallows the exception (LogTransfer's runCatching), so the user's diet data is simply gone.
      */
-    @Ignore("BUG: a file with two custom foods sharing a barcode throws mid-import; with Replace all diet data is lost")
     @Test fun duplicateBarcodesInAFileNeitherThrowNorLoseData() = runBlocking {
         c.repo.addWeighIn(day - 3, 70.0)
         c.repo.log(entry("mine"))
@@ -206,7 +204,6 @@ class TesterTransferD3Test {
      * Setup only takes heights 120–220 cm, but a file's profile is saved as it is. Height 0 gives BMI = Infinity
      * ("High range" on the Body tab) and a protein target of 0 g.
      */
-    @Ignore("BUG: an imported profile isn't range-checked: height 0 cm gives BMI Infinity and 0 g protein")
     @Test fun anImportedProfileWithAnImpossibleHeightIsNotTakenAsIs() = runBlocking {
         val file = DietExport(profile = DietProfile(birthYear = 1990, sexForEstimate = "M", heightCm = 0.0, goal = "MAINTAIN"), weighIns = listOf(WeighIn(day, 70.0, 0)))
         DietTransfer.import(c.repo, c.db, file, replace = false)
@@ -223,7 +220,6 @@ class TesterTransferD3Test {
      * Food log names are capped at 200 characters, but favourites, plate names and plate items aren't checked. One
      * row over 2 MB would not fit Android's CursorWindow, and every read of that table would then fail.
      */
-    @Ignore("BUG: favourite and plate names from a file aren't length-checked (food log names are capped at 200)")
     @Test fun overlongNamesInFavouritesAndPlatesAreSkipped() = runBlocking {
         val long = "x".repeat(100_000)
         val file = DietExport(

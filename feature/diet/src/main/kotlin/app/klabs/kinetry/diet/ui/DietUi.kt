@@ -3,6 +3,9 @@ package app.klabs.kinetry.diet.ui
 import app.klabs.kinetry.core.diet.Activity
 import app.klabs.kinetry.core.diet.AgeBand
 import app.klabs.kinetry.core.diet.BfEstimate
+import app.klabs.kinetry.core.diet.BfMethod
+import app.klabs.kinetry.core.diet.BodySites
+import app.klabs.kinetry.core.diet.SiteReading
 import app.klabs.kinetry.core.diet.BmiClass
 import app.klabs.kinetry.core.diet.BmiCutoffs
 import app.klabs.kinetry.core.diet.BodyComp
@@ -88,17 +91,34 @@ data class DietUi(
     val sex: EstimateSex get() = EstimateSex.entries.firstOrNull { it.name == profile?.sexForEstimate } ?: EstimateSex.X
     val cutoffs: BmiCutoffs get() = if (profile?.bmiCutoffs == BmiCutoffs.WHO.name) BmiCutoffs.WHO else BmiCutoffs.ASIAN
 
-    /** The latest value of each site (sites are measured on their own days; the latest of each counts). */
+    /** The latest value of each site (sites are measured on their own days; the Measurements card lists these). */
     val waist: Measured? get() = measurements.lastOrNull { it.waistCm != null }?.let { Measured(it.waistCm!!, it.epochDay) }
     val neck: Measured? get() = measurements.lastOrNull { it.neckCm != null }?.let { Measured(it.neckCm!!, it.epochDay) }
     val hip: Measured? get() = measurements.lastOrNull { it.hipCm != null }?.let { Measured(it.hipCm!!, it.epochDay) }
     val device: Measurement? get() = measurements.lastOrNull { it.deviceBfPct != null }
 
+    /**
+     * The readings the body fat estimate may combine (D3 review #3): neck and hip within 30 days of the waist, a
+     * scale or scan value at most 90 days old and not older than the waist.
+     */
+    val sites: BodySites by lazy {
+        BodySites.pick(
+            waist?.let { SiteReading(it.cm, it.day) }, neck?.let { SiteReading(it.cm, it.day) }, hip?.let { SiteReading(it.cm, it.day) },
+            device?.let { d -> d.deviceBfPct?.let { SiteReading(it, d.epochDay) } }, today.toEpochDay(),
+        )
+    }
+
+    /**
+     * Pregnancy or a health condition (which includes the eating-disorder answer) was given: no targets, and no
+     * BMI, waist or body fat verdicts either (they don't apply in pregnancy and read as judgement; D3 UI #1).
+     */
+    val noTargetsReason: Boolean get() = safety == NoTargetsReason.PREGNANCY_OR_BREASTFEEDING || safety == NoTargetsReason.HEALTH_CONDITION
+
     /** The trend at each weigh-in (time-aware EMA). */
     val trend: List<TrendPoint> by lazy { Trend.ema(weighIns.map { WeightPoint(it.epochDay, it.kg) }) }
 
-    /** Adults only: under 18 there are no body numbers at all (§3.1). */
-    private val bodyNumbers: Boolean get() = age?.let { it >= Safety.ADULT_AGE } == true
+    /** Adults only: under 18 there are no body numbers at all (§3.1); none either with a no-targets reason. */
+    private val bodyNumbers: Boolean get() = age?.let { it >= Safety.ADULT_AGE } == true && !noTargetsReason
 
     val bmi: Double? get() = if (bodyNumbers) weightKg?.let { w -> profile?.heightCm?.let { h -> BodyComp.bmi(w, h) } } else null
     val bmiClass: BmiClass? get() = bmi?.let { BodyComp.bmiClass(it, cutoffs) }
@@ -107,21 +127,32 @@ data class DietUi(
     /** The body fat estimate (device, tape or BMI), or null; adults only. */
     val bodyFat: BfEstimate? by lazy {
         if (!bodyNumbers) null
-        else BodyComp.estimate(sex, profile?.heightCm, weightKg, age, waist?.cm, neck?.cm, hip?.cm, device?.deviceBfPct)
+        else BodyComp.estimate(sex, profile?.heightCm, weightKg, age, sites.waist?.value, sites.neck?.value, sites.hip?.value, sites.device?.value)
     }
+
+    /**
+     * The body fat estimate as the Body tab shows it: under Hide weight the BMI-only one is left out, since with age
+     * and height it gives the weight back (D3 review #9); the screen asks for the waist instead.
+     */
+    val bodyFatShown: BfEstimate? get() = bodyFat?.takeIf { !(settings.hideWeight && it.method == BfMethod.DEURENBERG) }
 
     /** "Higher body fat at a typical weight" as shown (Hide body fat drops its body-fat reason). */
     val insight: Insight? by lazy {
-        BodyComp.insight(sex, age, weightKg, profile?.heightCm, waist?.cm, bodyFat, cutoffs, settings.hideBodyFat)
+        if (!bodyNumbers) null else BodyComp.insight(sex, age, weightKg, profile?.heightCm, sites.waist?.value, bodyFat, cutoffs, settings.hideBodyFat)
     }
 
     /** The same rule for the protein target, which doesn't depend on what is shown. */
     private val insightForTargets: Insight? by lazy {
-        BodyComp.insight(sex, age, weightKg, profile?.heightCm, waist?.cm, bodyFat, cutoffs, hideBodyFat = false)
+        if (!bodyNumbers) null else BodyComp.insight(sex, age, weightKg, profile?.heightCm, sites.waist?.value, bodyFat, cutoffs, hideBodyFat = false)
     }
 
-    /** A body fat value Katch–McArdle may use (device or tape; never BMI only), when the user chose to use it. */
-    val bodyFatForBmr: Double? get() = bodyFat?.takeIf { profile?.bfForBmr == true && it.method.usableForBmr }?.pct
+    /**
+     * A body fat value Katch–McArdle may use (device or tape; never BMI only, never a re-measure result, never
+     * readings over 90 days old), when the user chose to use it.
+     */
+    val bodyFatForBmr: Double? get() = bodyFat?.takeIf {
+        profile?.bfForBmr == true && it.method.usableForBmr && !it.remeasure && !sites.old(today.toEpochDay())
+    }?.pct
 
     /** Null without a valid birth year (no numbers); 17 at exactly 18 by year until this year's birthday answer. */
     val age: Int? get() = profile?.let { Safety.effectiveAge(it.birthYear, today.year, it.birthdayPassed, it.birthdayAnsweredYear) }

@@ -13,6 +13,12 @@ data class WeightPoint(val day: Long, val kg: Double)
  */
 data class TrendPoint(val day: Long, val raw: Double, val trend: Double, val gapBefore: Boolean = false)
 
+/**
+ * Where a stretch really starts: [day] with the trend carried to it ([carried]), or, when the weigh-in it would carry
+ * from is more than [Trend.GAP_DAYS] older, the first weigh-in on or after [day] and its trend.
+ */
+data class TrendStart(val day: Long, val trend: Double, val carried: Boolean)
+
 /** Which way the trend went, in words only (Hide weight shows this and nothing else). */
 enum class TrendDirection { DOWN, STEADY, UP }
 
@@ -27,6 +33,10 @@ data class TrendSummary(val fromDay: Long, val toDay: Long, val deltaKg: Double,
  * knows about time. Each weigh-in moves the trend by α_eff = 1 − (1 − α)^Δdays, Δdays being the days since the
  * previous weigh-in, so twice-weekly weigh-ins (the app's own advice) don't lag weeks behind daily ones, and a long
  * gap lets the next weigh-in count for nearly all of it. Days without a weigh-in carry the trend.
+ *
+ * After a gap (more than [GAP_DAYS] with no weigh-in) the trend starts again at the next weigh-in: a value carried
+ * across weeks with no data says nothing about now, so flags, the trend sentence and adaptive energy use never
+ * measure a change from it (D3 review #1).
  */
 object Trend {
     const val N = 20
@@ -58,7 +68,7 @@ object Trend {
                 out += TrendPoint(e.key, e.value, trend)
             } else {
                 val gap = e.key - last
-                trend += alphaFor(gap) * (e.value - trend)
+                trend = if (gap > GAP_DAYS) e.value else trend + alphaFor(gap) * (e.value - trend)
                 out += TrendPoint(e.key, e.value, trend, gapBefore = gap > GAP_DAYS)
             }
             last = e.key
@@ -70,17 +80,29 @@ object Trend {
     fun at(trend: List<TrendPoint>, day: Long): Double? = trend.lastOrNull { it.day <= day }?.trend
 
     /**
-     * The trend over the last [windowDays] up to [today]: from the trend at the window's start (carried, or the
-     * first weigh-in inside it) to the last weigh-in. Null with fewer than two weigh-ins, when the last weigh-in is
-     * more than [STALE_DAYS] old (paused, not guessed), or when the stretch is under a week.
+     * The start of a stretch beginning on [day]: the trend carried to [day] when the weigh-in it carries from is at
+     * most [GAP_DAYS] before it; otherwise the first weigh-in on or after [day] (a value carried across a gap is not
+     * recent). Null when there is no weigh-in on or after [day] and nothing recent to carry.
+     */
+    fun startAt(trend: List<TrendPoint>, day: Long): TrendStart? {
+        val before = trend.lastOrNull { it.day <= day }
+        if (before != null && day - before.day <= GAP_DAYS) return TrendStart(day, before.trend, carried = before.day < day)
+        return trend.firstOrNull { it.day >= day }?.let { TrendStart(it.day, it.trend, carried = false) }
+    }
+
+    /**
+     * The trend over the last [windowDays] up to [today]: from [startAt] the window's start (carried only from a
+     * recent weigh-in, else the first weigh-in inside it) to the last weigh-in. Null with fewer than two weigh-ins,
+     * when the last weigh-in is more than [STALE_DAYS] old (paused, not guessed), or when the stretch is under a week.
      */
     fun summary(trend: List<TrendPoint>, today: Long, windowDays: Int = 28): TrendSummary? {
         if (trend.size < 2) return null
         val last = trend.last()
         if (today - last.day > STALE_DAYS) return null
         val start = today - windowDays
-        val (fromDay, fromTrend) = trend.lastOrNull { it.day <= start }?.let { start to it.trend }
-            ?: trend.first().let { it.day to it.trend }
+        val from = startAt(trend, start) ?: return null
+        val fromDay = from.day
+        val fromTrend = from.trend
         if (last.day - fromDay < 7) return null
         val delta = last.trend - fromTrend
         val dir = when {
@@ -89,6 +111,19 @@ object Trend {
             else -> TrendDirection.UP
         }
         return TrendSummary(fromDay, last.day, delta, dir)
+    }
+
+    /** A new weigh-in this far (as a fraction) from the current trend asks "Save anyway?" (a typo guard). */
+    const val OUTLIER_FRACTION = 0.05
+
+    /**
+     * True when [kg] is more than 5% from the trend of recent weigh-ins (the last one at most [GAP_DAYS] before
+     * [today]): the weigh-in screen asks before saving, without showing either number. False with no recent trend.
+     */
+    fun outlier(trend: List<TrendPoint>, kg: Double, today: Long): Boolean {
+        val last = trend.lastOrNull() ?: return false
+        if (today - last.day > GAP_DAYS || last.trend <= 0) return false
+        return abs(kg - last.trend) / last.trend > OUTLIER_FRACTION
     }
 
     /** True when the last weigh-in is too old for a trend sentence (the chart still shows the history). */

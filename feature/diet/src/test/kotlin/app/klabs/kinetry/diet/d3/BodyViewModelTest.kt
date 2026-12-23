@@ -68,9 +68,10 @@ class BodyViewModelTest {
     /** The data just written has reached the screen state (onFoodOpen reads it from there). */
     private fun settled(weighIns: Int) = awaitTrue { vm.ui.value.weighIns.size == weighIns && vm.ui.value.profile != null }
 
+    /** Fix round 1: the switch goes by the trend, so it needs weigh-ins that stay low, not one low number. */
     @Test fun loseGoalSwitchesToMaintainUnderBmi185() {
-        profile("LOSE")
-        runBlocking { c.repo.addWeighIn(day - 7, 60.0) }
+        profile("LOSE", weigh = false)
+        runBlocking { for (d in day - 21..day - 1 step 3) c.repo.addWeighIn(d, 56.0) }
         // 56 kg at 175 cm is BMI 18.3.
         vm.saveWeighIn(56.0)
         awaitTrue { vm.ui.value.profile?.goal == "MAINTAIN" }

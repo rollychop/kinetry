@@ -36,7 +36,9 @@ data class TrendDot(val day: Long, val raw: Float, val trend: Float, val gapBefo
  * The weight trend (§2.8 item 2): x is time (days, not point index, so uneven weigh-ins sit where they happened),
  * raw weigh-ins as dim dots, the trend as an ink line, and the last trend point as the one accent dot with its
  * value. A gap of more than two weeks with no weigh-ins is a dashed hairline, not a solid line: the chart doesn't
- * pretend to know. [carriedIn] is the trend carried into the range from before [fromDay], drawn from the left edge.
+ * pretend to know. [carriedIn] is the trend carried into the range from before [fromDay], drawn from the left edge
+ * as a dashed hairline (it is not a weigh-in in the range, so it mustn't read as a real drop). The axis is padded to
+ * the data, [unit] ("KG") sits over the top label, and the last value's plate never covers its own weigh-in dot.
  * One TalkBack node with [description].
  */
 @Composable
@@ -50,6 +52,7 @@ fun TrendChart(
     xLast: String,
     modifier: Modifier = Modifier,
     carriedIn: Float? = null,
+    unit: String? = null,
     height: Dp = 184.dp,
 ) {
     val c = Kt.colors
@@ -60,13 +63,15 @@ fun TrendChart(
         if (dots.isEmpty()) return@Canvas
         val values = dots.flatMap { listOf(it.raw, it.trend) } + listOfNotNull(carriedIn)
         val span = (values.max() - values.min()).coerceAtLeast(1f)
-        val gs = guides(values.min() - span * 0.15f, values.max() + span * 0.15f, zeroBased = false)
-        val lo = gs.first()
-        val hi = gs.last()
+        // Padded to the data (not out to the next round guide), with the round guides that fall inside.
+        val lo = values.min() - span * 0.12f
+        val hi = values.max() + span * 0.12f
+        val gs = guides(lo, hi, zeroBased = false).filter { it in lo..hi }.ifEmpty { listOf(lo, hi) }
         val labels = gs.map { valueLabel(it).let { t -> measurer.measure(t, style.forScript(t)) } }
         val left = (labels.maxOfOrNull { it.size.width } ?: 0) + 8.dp.toPx()
         val xh = measurer.measure("0", style).size.height + 6.dp.toPx()
-        val top = 22.dp.toPx()
+        val unitText = unit?.let { measurer.measure(it, style.forScript(it)) }
+        val top = 22.dp.toPx() + (unitText?.size?.height ?: 0)
         val bottom = size.height - xh
         val right = size.width - 12.dp.toPx()
         val rtl = layoutDirection == LayoutDirection.Rtl
@@ -80,9 +85,11 @@ fun TrendChart(
         gs.forEachIndexed { i, g ->
             val gy = y(g)
             val lx = if (rtl) size.width - left + 6.dp.toPx() else left - labels[i].size.width - 6.dp.toPx()
-            if (i > 0) drawLine(c.hairline, Offset(if (rtl) size.width - right else left, gy), Offset(if (rtl) size.width - left else right, gy), strokeWidth = 1.dp.toPx())
+            drawLine(c.hairline, Offset(if (rtl) size.width - right else left, gy), Offset(if (rtl) size.width - left else right, gy), strokeWidth = 1.dp.toPx())
             drawText(labels[i], topLeft = Offset(lx, gy - labels[i].size.height / 2f))
         }
+        // The unit over the axis labels.
+        unitText?.let { u -> drawText(u, topLeft = Offset(if (rtl) size.width - u.size.width.toFloat() else 0f, 0f)) }
         drawLine(c.outline, Offset(if (rtl) size.width - right else left, bottom), Offset(if (rtl) size.width - left else right, bottom), strokeWidth = 1.dp.toPx())
         val first = measurer.measure(xFirst, style.forScript(xFirst))
         val last = measurer.measure(xLast, style.forScript(xLast))
@@ -99,8 +106,9 @@ fun TrendChart(
         var path = Path()
         var started = false
         if (carriedIn != null) {
-            path.moveTo(x(fromDay), y(carriedIn))
-            started = true
+            // The trend carried in from before the range: a dashed hairline to the first weigh-in in it.
+            val f = dots.first()
+            drawLine(c.inkMuted, Offset(x(fromDay), y(carriedIn)), Offset(x(f.day), y(f.trend)), strokeWidth = 1.dp.toPx(), pathEffect = dash)
         }
         for ((i, d) in dots.withIndex()) {
             val p = Offset(x(d.day), y(d.trend))
@@ -112,7 +120,7 @@ fun TrendChart(
             if (d.gapBefore) {
                 drawPath(path, c.ink, style = solid)
                 val prev = dots.getOrNull(i - 1)
-                val from = prev?.let { Offset(x(it.day), y(it.trend)) } ?: carriedIn?.let { Offset(x(fromDay), y(it)) }
+                val from = prev?.let { Offset(x(it.day), y(it.trend)) }
                 if (from != null) drawLine(c.inkMuted, from, p, strokeWidth = 1.dp.toPx(), pathEffect = dash)
                 path = Path().apply { moveTo(p.x, p.y) }
             } else {
@@ -127,7 +135,11 @@ fun TrendChart(
         drawCircle(c.accent, 4.5.dp.toPx(), p)
         val l = measurer.measure(valueLabel(end.trend), strong)
         val lx = (p.x - l.size.width / 2f).coerceIn(0f, size.width - l.size.width)
-        val ly = (p.y - l.size.height - 8.dp.toPx()).coerceAtLeast(0f)
+        // Above both the trend point and its own weigh-in dot; below them when there is no room above.
+        val upper = minOf(p.y, y(end.raw))
+        val lower = maxOf(p.y, y(end.raw))
+        val above = upper - l.size.height - 8.dp.toPx()
+        val ly = if (above >= 0f) above else (lower + 8.dp.toPx()).coerceAtMost(bottom - l.size.height)
         // A small surface plate behind the value, so a raw dot under it never reads as part of the digits.
         drawRoundRect(
             c.surface, topLeft = Offset(lx - 3.dp.toPx(), ly), size = androidx.compose.ui.geometry.Size(l.size.width + 6.dp.toPx(), l.size.height.toFloat()),

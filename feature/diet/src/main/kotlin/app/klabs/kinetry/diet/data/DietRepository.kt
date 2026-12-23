@@ -80,6 +80,7 @@ class DietRepository(
 
     suspend fun latestSnapshotNow(): TargetSnapshot? = dao.latestSnapshotNow()
     suspend fun saveSnapshot(s: TargetSnapshot) = dao.saveSnapshot(s)
+    suspend fun lastActivityChange(): Long? = dao.lastActivityChange()
 
     suspend fun flagRecords(): Map<FlagKind, FlagRecord> = dao.flagsNow().mapNotNull { f ->
         FlagKind.entries.firstOrNull { it.name == f.kind }?.let { it to FlagRecord(f.lastShownAt, f.dismissedAt) }

@@ -17,13 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -110,26 +113,39 @@ fun shortDate(epochDay: Long): String =
 fun BodyTab(ui: DietUi, actions: FoodActions, initialSheet: MethodSheet? = null, initialRange: TrendRange = TrendRange.W4) {
     val margin = screenMargin()
     var sheet by rememberSaveable { mutableStateOf(initialSheet) }
-    // The one-time "often called 'skinny fat'" line: decided when the tab opens, so it stays while it is read and
-    // never comes back (the setting is written once it has been on screen).
-    val akaNow = remember { !ui.settings.akaShown }
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = margin, end = margin, top = 12.dp, bottom = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        ui.flags.forEach { k -> item(key = "flag-$k") { FlagCard(k, ui, actions) } }
-        item(key = "composition") { CompositionCard(ui, actions) { sheet = it } }
-        ui.insight?.let { ins -> item(key = "insight") { InsightCard(ins, ui, akaNow, actions) } }
-        item(key = "trend") { TrendCard(ui, actions, initialRange) }
-        item(key = "measurements") { MeasurementsCard(ui, actions) }
-        item(key = "targets") { TargetsCard(ui, actions::openTargets) }
+    // The one-time "often called 'skinny fat'" line: decided when the tab opens and kept across rotation, so it
+    // stays while it is read; the setting is written once the line has really been on screen (InsightCard).
+    val akaNow = rememberSaveable { !ui.settings.akaShown }
+    val rows: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
         item(key = "rows") {
             RowGroup {
                 KtRow(stringResource(R.string.diet_profile_title), subtitle = stringResource(R.string.diet_profile_sub), chevron = true, onClick = actions::openProfile, horizontalPadding = 16.dp)
                 RowDivider()
                 KtRow(stringResource(R.string.diet_support_title), subtitle = stringResource(R.string.diet_support_sub), chevron = true, onClick = actions::openSupport, horizontalPadding = 16.dp)
             }
+        }
+    }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = margin, end = margin, top = 12.dp, bottom = 48.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (ui.noTargetsReason) {
+            // Pregnancy or a health condition (eating disorders included): the no-targets card first, as in D2, and
+            // no BMI, waist or body fat verdicts, insight or flags (D3 UI #1). The trend (no flags) and
+            // measurements stay.
+            item(key = "targets") { TargetsCard(ui, actions::openTargets) }
+            item(key = "trend") { TrendCard(ui, actions, initialRange) }
+            item(key = "measurements") { MeasurementsCard(ui, actions) }
+            rows()
+        } else {
+            ui.flags.forEach { k -> item(key = "flag-$k") { FlagCard(k, ui, actions) } }
+            item(key = "composition") { CompositionCard(ui, actions) { sheet = it } }
+            ui.insight?.let { ins -> item(key = "insight") { InsightCard(ins, ui, akaNow, actions) } }
+            item(key = "trend") { TrendCard(ui, actions, initialRange) }
+            item(key = "measurements") { MeasurementsCard(ui, actions) }
+            item(key = "targets") { TargetsCard(ui, actions::openTargets) }
+            rows()
         }
     }
     sheet?.let { s -> MethodInfoSheet(s, ui) { sheet = null } }
@@ -145,6 +161,12 @@ private fun CompositionCard(ui: DietUi, actions: FoodActions, onInfo: (MethodShe
     KtCard {
         SectionHeader(stringResource(R.string.body_composition), trailing = stringResource(R.string.body_estimates))
         Spacer(Modifier.height(12.dp))
+        // Readings over 90 days old: say when they are from (and the targets don't use them).
+        val today = ui.today.toEpochDay()
+        ui.sites.newestDay?.takeIf { ui.sites.old(today) }?.let { d ->
+            Text(stringResource(R.string.body_readings_old, shortDate(d)), style = Kt.type.bodyS, color = c.ink)
+            Spacer(Modifier.height(8.dp))
+        }
         // Waist-to-height
         val r = ui.whtr
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -160,10 +182,11 @@ private fun CompositionCard(ui: DietUi, actions: FoodActions, onInfo: (MethodShe
                 }
             }
         } else {
+            // The band is decided on the number shown (rounded down to two decimals).
             val band = BodyComp.whtrBand(r)
             Column(Modifier.semantics(mergeDescendants = true) {}) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(twoDecimals(r), style = Kt.type.numeralM, color = c.ink)
+                    Text(twoDecimals(BodyComp.whtrShown(r)), style = Kt.type.numeralM, color = c.ink)
                     Text(whtrWords(band), style = Kt.type.titleS, color = c.ink, modifier = Modifier.padding(bottom = 6.dp).weight(1f))
                 }
                 WhtrScale(r.toFloat(), stringResource(R.string.body_whtr_half))
@@ -186,7 +209,7 @@ private fun CompositionCard(ui: DietUi, actions: FoodActions, onInfo: (MethodShe
                     Text(bmiWords(cls), style = Kt.type.titleS, color = c.ink)
                     // Hide weight hides the number too: BMI and height give the weight back.
                     val sub = listOfNotNull(
-                        if (!ui.settings.hideWeight) stringResource(R.string.body_bmi_value, oneDecimal(bmi)) else null,
+                        if (!ui.settings.hideWeight) stringResource(R.string.body_bmi_value, oneDecimal(BodyComp.bmiShown(bmi))) else null,
                         stringResource(if (ui.cutoffs == app.klabs.kinetry.core.diet.BmiCutoffs.ASIAN) R.string.body_bmi_asian else R.string.body_bmi_who),
                     ).joinToString(ANNOTATION_SEP)
                     AnnotationText(sub)
@@ -199,20 +222,23 @@ private fun CompositionCard(ui: DietUi, actions: FoodActions, onInfo: (MethodShe
             Spacer(Modifier.height(4.dp))
             Hairline()
             Spacer(Modifier.height(4.dp))
-            val bf = ui.bodyFat
+            // Under Hide weight the BMI-only estimate isn't shown: with age and height it gives the weight back.
+            val bf = ui.bodyFatShown
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     AnnotationText(stringResource(R.string.body_fat))
                     if (bf == null) {
-                        Text(stringResource(R.string.body_fat_none), style = Kt.type.bodyS, color = c.inkMuted)
+                        Text(stringResource(if (ui.settings.hideWeight) R.string.body_fat_none_waist else R.string.body_fat_none), style = Kt.type.bodyS, color = c.inkMuted)
                     } else {
                         Text(stringResource(R.string.body_fat_value, DietFormat.int(bf.pct)), style = Kt.type.titleS, color = c.ink)
                         AnnotationText(
                             listOf(stringResource(R.string.body_fat_likely, DietFormat.int(bf.low), DietFormat.int(bf.high)), methodName(bf, ui)).joinToString(ANNOTATION_SEP),
                         )
                         if (bf.method == BfMethod.DEURENBERG) Text(stringResource(R.string.body_fat_rough), style = Kt.type.bodyS, color = c.inkMuted)
-                        if (bf.remeasure) Text(stringResource(R.string.body_fat_remeasure), style = Kt.type.bodyS, color = c.ink)
-                        if (BodyComp.lowBodyFat(bf, ui.sex)) Text(stringResource(R.string.body_fat_low_note), style = Kt.type.bodyS, color = c.ink)
+                        if (bf.remeasure) Text(stringResource(if (bf.method == BfMethod.RFM && ui.sites.neck == null) R.string.body_fat_remeasure_waist else R.string.body_fat_remeasure), style = Kt.type.bodyS, color = c.ink)
+                        if (ui.sites.sitesDropped && bf.method == BfMethod.RFM) Text(stringResource(R.string.body_fat_sites_old), style = Kt.type.bodyS, color = c.ink)
+                        // No low body fat note on a re-measure result: it is a tape slip, not a reading.
+                        if (!bf.remeasure && BodyComp.lowBodyFat(bf, ui.sex)) Text(stringResource(R.string.body_fat_low_note), style = Kt.type.bodyS, color = c.ink)
                     }
                 }
                 KtIconButton(Icons.Outlined.Info, stringResource(R.string.body_method_open, stringResource(R.string.body_fat)), { onInfo(MethodSheet.BODY_FAT) }, tint = c.inkMuted)
@@ -258,7 +284,7 @@ private fun methodName(bf: BfEstimate, ui: DietUi): String = when (bf.method) {
 @Composable
 private fun InsightCard(insight: Insight, ui: DietUi, aka: Boolean, actions: FoodActions) {
     val c = Kt.colors
-    if (aka) LaunchedEffect(Unit) { actions.markAkaShown() }
+    var marked by rememberSaveable { mutableStateOf(false) }
     PlumbCard(rule = c.inkMuted) {
         // The title already says "(estimate)".
         Text(stringResource(R.string.body_insight_title), style = Kt.type.title, color = c.ink, modifier = Modifier.semantics { heading() })
@@ -269,11 +295,20 @@ private fun InsightCard(insight: Insight, ui: DietUi, aka: Boolean, actions: Foo
             else -> R.string.body_insight_fat
         }
         Text(stringResource(why), style = Kt.type.body, color = c.ink)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.body_insight_body), style = Kt.type.body, color = c.ink)
         if (aka) {
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.diet_insight_aka), style = Kt.type.bodyS, color = c.inkMuted)
+            Spacer(Modifier.height(8.dp))
+            // Marked shown only once it is laid out inside the window (a prefetched item isn't placed).
+            Text(
+                stringResource(R.string.diet_insight_aka), style = Kt.type.bodyS, color = c.inkMuted,
+                modifier = Modifier.onGloballyPositioned { co ->
+                    if (!marked && co.isAttached && co.boundsInWindow().height > 0f) {
+                        marked = true
+                        actions.markAkaShown()
+                    }
+                },
+            )
         }
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.body_insight_suggest), style = Kt.type.bodyS, color = c.inkMuted)
@@ -304,8 +339,9 @@ private fun TrendCard(ui: DietUi, actions: FoodActions, initialRange: TrendRange
                 if (!ui.settings.hideTrendWords) {
                     val words = when {
                         trend.size < 2 -> stringResource(R.string.body_trend_words_none)
-                        summary == null -> stringResource(R.string.body_trend_words_paused)
-                        else -> stringResource(directionWords(summary.direction))
+                        summary != null -> stringResource(directionWords(summary.direction))
+                        Trend.stale(trend, today) -> stringResource(R.string.body_trend_words_paused)
+                        else -> stringResource(R.string.body_trend_words_early)
                     }
                     Text(words, style = Kt.type.titleS, color = c.ink)
                     Spacer(Modifier.height(4.dp))
@@ -324,7 +360,7 @@ private fun TrendCard(ui: DietUi, actions: FoodActions, initialRange: TrendRange
                 }
             }
             else -> {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(TrendRange.W4 to R.string.body_range_4w, TrendRange.M3 to R.string.body_range_3m, TrendRange.Y1 to R.string.body_range_1y).forEach { (r, res) ->
                         KtChip(stringResource(res), { range = r }, selected = range == r, role = androidx.compose.ui.semantics.Role.RadioButton)
                     }
@@ -332,7 +368,8 @@ private fun TrendCard(ui: DietUi, actions: FoodActions, initialRange: TrendRange
                 Spacer(Modifier.height(8.dp))
                 val from = today - range.days
                 val shown = trend.filter { it.day > from }
-                val carried = Trend.at(trend, from)
+                // Carried in only from a recent weigh-in (not across a gap), as the trend sentence does.
+                val carried = Trend.startAt(trend, from)?.takeIf { it.carried }?.trend
                 if (shown.isEmpty()) {
                     Text(stringResource(R.string.body_trend_none_in_range), style = Kt.type.bodyS, color = c.inkMuted)
                 } else {
@@ -346,9 +383,10 @@ private fun TrendCard(ui: DietUi, actions: FoodActions, initialRange: TrendRange
                         toDay = maxOf(today, shown.last().day),
                         description = listOf(stringResource(R.string.body_trend_chart_a11y, shown.size), sentence).joinToString(". "),
                         valueLabel = label,
-                        xFirst = shortDate(if (carried != null) from else shown.first().day),
-                        xLast = shortDate(today),
+                        xFirst = shortDate(if (carried != null) from else shown.first().day).uppercase(LocalConfiguration.current.locales[0]),
+                        xLast = shortDate(today).uppercase(LocalConfiguration.current.locales[0]),
                         carriedIn = carried?.let { conv(it).toFloat() },
+                        unit = stringResource(if (unit) R.string.body_unit_lb else R.string.body_unit_kg),
                     )
                     if (shown.any { it.gapBefore }) AnnotationText(stringResource(R.string.body_trend_gap))
                     Spacer(Modifier.height(8.dp))
@@ -357,7 +395,7 @@ private fun TrendCard(ui: DietUi, actions: FoodActions, initialRange: TrendRange
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.body_trend_water), style = Kt.type.bodyS, color = c.inkMuted)
                 Spacer(Modifier.height(12.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     KtButton(stringResource(R.string.body_weigh_add), actions::openWeighIn, style = KtButtonStyle.Outlined)
                     KtButton(stringResource(R.string.body_trend_table), actions::openWeightTable, style = KtButtonStyle.Ghost)
                 }
@@ -440,14 +478,20 @@ fun FlagCard(kind: FlagKind, ui: DietUi, actions: FoodActions) {
             Text(stringResource(title), style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f).semantics { heading() })
             KtIconButton(Icons.Filled.Close, stringResource(R.string.body_flag_dismiss), { actions.dismissFlag(kind) }, tint = c.inkMuted)
         }
+        Spacer(Modifier.height(8.dp))
         Text(stringResource(body), style = Kt.type.body, color = c.ink, modifier = Modifier.padding(start = 32.dp))
         val gentle = kind == FlagKind.FAST_LOSS && ui.goal == Goal.LOSE && (ui.profile?.ratePctPerWeek ?: 0.0) > 0.25
-        val support = kind == FlagKind.FAST_LOSS || kind == FlagKind.LOW_INTAKE || kind == FlagKind.BELOW_FLOOR_EDITS
-        if (gentle || support) {
+        // Every flag offers Support, the goal switch included (D3 UI #12).
+        run {
             Spacer(Modifier.height(12.dp))
-                FlowRow(Modifier.padding(start = 32.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The first button's frame starts at the text column; a Ghost-only row is pulled back by its 12dp inset
+            // so its label lines up with the text (D3 UI #9).
+            FlowRow(
+                Modifier.padding(start = if (gentle) 32.dp else 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 if (gentle) KtButton(stringResource(R.string.body_flag_gentle), actions::useGentlePace, style = KtButtonStyle.Outlined)
-                if (support) KtButton(stringResource(R.string.diet_support_title), actions::openSupport, style = KtButtonStyle.Ghost)
+                KtButton(stringResource(R.string.diet_support_title), actions::openSupport, style = KtButtonStyle.Ghost)
             }
         }
     }
@@ -458,31 +502,34 @@ fun FlagCard(kind: FlagKind, ui: DietUi, actions: FoodActions) {
 private fun MethodInfoSheet(s: MethodSheet, ui: DietUi, onDismiss: () -> Unit) {
     val c = Kt.colors
     KtSheet(onDismiss) {
-        when (s) {
-            MethodSheet.WHTR -> {
-                SheetTitle(stringResource(R.string.body_whtr_name), annotation = stringResource(R.string.food_estimate))
-                Para(stringResource(R.string.body_method_whtr_how))
-                Para(stringResource(R.string.body_method_whtr_bands))
-                Para(stringResource(R.string.body_method_whtr_why))
+        // The text scrolls and Close stays on screen, even at big text (D3 UI #15).
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            when (s) {
+                MethodSheet.WHTR -> {
+                    SheetTitle(stringResource(R.string.body_whtr_name), annotation = stringResource(R.string.food_estimate))
+                    Para(stringResource(R.string.body_method_whtr_how))
+                    Para(stringResource(R.string.body_method_whtr_bands))
+                    Para(stringResource(R.string.body_method_whtr_why))
+                }
+                MethodSheet.BMI -> {
+                    SheetTitle(stringResource(R.string.body_bmi_name), annotation = stringResource(R.string.food_estimate))
+                    Para(stringResource(R.string.body_method_bmi_how))
+                    Para(stringResource(if (ui.cutoffs == app.klabs.kinetry.core.diet.BmiCutoffs.ASIAN) R.string.body_method_bmi_asian else R.string.body_method_bmi_who))
+                    Para(stringResource(R.string.body_method_bmi_india))
+                    Para(stringResource(R.string.body_method_bmi_limits))
+                }
+                MethodSheet.BODY_FAT -> {
+                    SheetTitle(stringResource(R.string.body_fat), annotation = stringResource(R.string.food_estimate))
+                    Para(stringResource(R.string.body_method_fat_order))
+                    Para(stringResource(R.string.body_method_navy_how))
+                    Para(stringResource(R.string.body_method_rfm_how))
+                    Para(stringResource(R.string.body_method_bmi_fat_how))
+                    Para(stringResource(R.string.body_method_fat_typical, DietFormat.int(BodyComp.aboveTypical(ui.age ?: 30, app.klabs.kinetry.core.diet.EstimateSex.M)), DietFormat.int(BodyComp.aboveTypical(ui.age ?: 30, app.klabs.kinetry.core.diet.EstimateSex.F))))
+                }
             }
-            MethodSheet.BMI -> {
-                SheetTitle(stringResource(R.string.body_bmi_name), annotation = stringResource(R.string.food_estimate))
-                Para(stringResource(R.string.body_method_bmi_how))
-                Para(stringResource(if (ui.cutoffs == app.klabs.kinetry.core.diet.BmiCutoffs.ASIAN) R.string.body_method_bmi_asian else R.string.body_method_bmi_who))
-                Para(stringResource(R.string.body_method_bmi_india))
-                Para(stringResource(R.string.body_method_bmi_limits))
-            }
-            MethodSheet.BODY_FAT -> {
-                SheetTitle(stringResource(R.string.body_fat), annotation = stringResource(R.string.food_estimate))
-                Para(stringResource(R.string.body_method_fat_order))
-                Para(stringResource(R.string.body_method_navy_how))
-                Para(stringResource(R.string.body_method_rfm_how))
-                Para(stringResource(R.string.body_method_bmi_fat_how))
-                Para(stringResource(R.string.body_method_fat_typical, DietFormat.int(BodyComp.aboveTypical(ui.age ?: 30, app.klabs.kinetry.core.diet.EstimateSex.M)), DietFormat.int(BodyComp.aboveTypical(ui.age ?: 30, app.klabs.kinetry.core.diet.EstimateSex.F))))
-            }
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.body_disclaimer_short), style = Kt.type.bodyS, color = c.inkMuted)
         }
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.body_disclaimer_short), style = Kt.type.bodyS, color = c.inkMuted)
         Spacer(Modifier.height(16.dp))
         KtButton(stringResource(R.string.body_close), onDismiss, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined)
         Spacer(Modifier.height(8.dp))

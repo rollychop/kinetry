@@ -49,15 +49,28 @@ class TesterHealthWeightD3Test {
             }
         } as HealthConnectClient
 
-        fun sync() = HealthConnectSync(
+        /** [weightWrites]: the build flag; the code it guards is checked with it on (fix round 1 turned it off). */
+        fun sync(weightWrites: Boolean = true) = HealthConnectSync(
             RuntimeEnvironment.getApplication(),
             sdkStatus = { HealthConnectClient.SDK_AVAILABLE },
             clientProvider = { made++; client },
+            weightWrites = weightWrites,
         )
     }
 
     private val day = 20_444L
     private val both = AppSettings(healthConnect = true, healthConnectWeight = true)
+
+    /** D3 fix round 1: the owner hasn't approved writing weight, so the build writes nothing even with both on. */
+    @Test fun thisBuildWritesNoWeightEvenWithBothSettingsOn() = runBlocking {
+        assertFalse(HealthConnectMapping.WEIGHT_WRITES)
+        val f = Fake(HealthConnectMapping.WEIGHT_PERMISSIONS + HealthConnectMapping.PERMISSIONS)
+        val s = f.sync(weightWrites = HealthConnectMapping.WEIGHT_WRITES)
+        assertFalse(s.writeWeightIfOn(day, 70.0, both))
+        assertFalse(s.deleteWeightIfOn(day, both))
+        assertEquals(0, f.made)
+        assertTrue(f.inserted.isEmpty() && f.deleted.isEmpty())
+    }
 
     @Test fun nothingIsWrittenOrAskedUnlessBothSettingsAreOn() = runBlocking {
         val f = Fake(HealthConnectMapping.WEIGHT_PERMISSIONS)
@@ -98,6 +111,7 @@ class TesterHealthWeightD3Test {
             RuntimeEnvironment.getApplication(),
             sdkStatus = { HealthConnectClient.SDK_AVAILABLE },
             clientProvider = { throw SecurityException("revoked") },
+            weightWrites = true,
         )
         assertFalse(s.writeWeightIfOn(day, 70.0, both))
         assertFalse(s.deleteWeightIfOn(day, both))

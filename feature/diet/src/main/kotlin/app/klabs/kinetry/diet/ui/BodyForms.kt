@@ -138,19 +138,43 @@ private fun DrawScope.drawTape(f: FittedFigure, site: TapeSite, ink: androidx.co
  * afterwards only "Saved". "Once or twice a week is plenty." No reminders.
  */
 @Composable
-fun WeighInScreen(ui: DietUi, onSave: (Double) -> Unit, onBack: () -> Unit, initiallySaved: Boolean = false) {
+fun WeighInScreen(
+    ui: DietUi,
+    onSave: (Double) -> Unit,
+    onBack: () -> Unit,
+    initiallySaved: Boolean = false,
+    /** True when a value is more than 5% from the recent trend: ask "Save anyway?" first (D3 review #8). */
+    isOutlier: (Double) -> Boolean = { false },
+    /** Tests: the "Save anyway?" question already open. */
+    initiallyAsking: Boolean = false,
+) {
     val c = Kt.colors
     val margin = screenMargin()
+    val scroll = rememberScrollState()
     val hidden = ui.settings.hideWeight
     val lb = ui.pounds
     val start = ui.weighIns.lastOrNull()?.kg ?: 65.0
     var kg by rememberSaveable { mutableStateOf(start) }
     var typed by rememberSaveable { mutableStateOf("") }
     var saved by rememberSaveable { mutableStateOf(initiallySaved) }
+    var asking by rememberSaveable { mutableStateOf(initiallyAsking) }
     val typedKg = parseNumber(typed)?.let { if (lb) it * 0.45359237 else it }
     val typedOk = typedKg != null && typedKg in MIN_WEIGHT_KG..MAX_WEIGHT_KG
+    fun save() {
+        val v = if (hidden) typedKg else kg
+        if (v != null) {
+            onSave(v)
+            typed = ""
+            saved = true
+        }
+    }
     KtScreen(
-        topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.body_today_date, shortDate(ui.today.toEpochDay()))) },
+        topBar = {
+            Column {
+                KtTopBar(onBack = onBack, annotation = stringResource(R.string.body_today_date, shortDate(ui.today.toEpochDay())))
+                if (scroll.value > 0) Hairline()
+            }
+        },
         stickyBar = if (saved) null else ({
             Column(Modifier.fillMaxWidth()) {
                 Hairline()
@@ -158,11 +182,8 @@ fun WeighInScreen(ui: DietUi, onSave: (Double) -> Unit, onBack: () -> Unit, init
                     stringResource(R.string.food_save),
                     {
                         val v = if (hidden) typedKg else kg
-                        if (v != null) {
-                            onSave(v)
-                            typed = ""
-                            saved = true
-                        }
+                        // Far from the recent trend: ask first, without showing either number (a typo guard).
+                        if (v != null && isOutlier(v)) asking = true else save()
                     },
                     Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp),
                     enabled = !hidden || typedOk, tall = true,
@@ -171,7 +192,7 @@ fun WeighInScreen(ui: DietUi, onSave: (Double) -> Unit, onBack: () -> Unit, init
         }),
     ) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).stickyBarPadding(),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = margin).stickyBarPadding(),
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
             Headline(stringResource(R.string.body_weigh_title))
@@ -182,7 +203,8 @@ fun WeighInScreen(ui: DietUi, onSave: (Double) -> Unit, onBack: () -> Unit, init
                     Text(stringResource(R.string.body_weigh_saved), style = Kt.type.title, color = c.ink)
                 }
                 Text(stringResource(R.string.body_weigh_often), style = Kt.type.body, color = c.inkMuted)
-                KtButton(stringResource(R.string.body_done), onBack, style = KtButtonStyle.Outlined)
+                // The one thing left to do: Done is the primary button (D3 UI #11).
+                KtButton(stringResource(R.string.body_done), onBack, Modifier.fillMaxWidth(), style = KtButtonStyle.Ink, tall = true)
                 return@Column
             }
             if (hidden) {
@@ -216,6 +238,20 @@ fun WeighInScreen(ui: DietUi, onSave: (Double) -> Unit, onBack: () -> Unit, init
             Text(stringResource(R.string.body_weigh_one_a_day), style = Kt.type.bodyS, color = c.inkMuted)
         }
     }
+    if (asking && !saved) OutlierDialog(onSave = { asking = false; save() }, onCheck = { asking = false })
+}
+
+/** "Save anyway?" for a weigh-in far from the recent trend: no number in it, so Hide weight shows none. */
+@Composable
+private fun OutlierDialog(onSave: () -> Unit, onCheck: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCheck,
+        title = { Text(stringResource(R.string.body_weigh_outlier_title), style = Kt.type.title) },
+        text = { Text(stringResource(R.string.body_weigh_outlier_body), style = Kt.type.body) },
+        confirmButton = { KtButton(stringResource(R.string.body_weigh_outlier_save), onSave, style = KtButtonStyle.Ink) },
+        dismissButton = { KtButton(stringResource(R.string.body_weigh_outlier_check), onCheck, style = KtButtonStyle.Ghost) },
+        containerColor = Kt.colors.surface,
+    )
 }
 
 /** A site's readings as typed (up to three) in the user's length unit. */
@@ -260,7 +296,13 @@ fun MeasureScreen(
     val deviceBad = device.isNotBlank() && (deviceVal == null || deviceVal !in 2.0..70.0)
     val anything = avg(waist, TapeSite.WAIST) != null || avg(neck, TapeSite.NECK) != null || avg(hip, TapeSite.HIP) != null || (deviceVal != null && !deviceBad)
     KtScreen(
-        topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.body_today_date, shortDate(ui.today.toEpochDay()))) },
+        topBar = {
+            // A hairline under the bar once the content scrolls under it, as on the other screens (D3 UI #15).
+            Column {
+                KtTopBar(onBack = onBack, annotation = stringResource(R.string.body_today_date, shortDate(ui.today.toEpochDay())))
+                if (scroll.value > 0) Hairline()
+            }
+        },
         stickyBar = {
             Column(Modifier.fillMaxWidth()) {
                 Hairline()
@@ -337,7 +379,8 @@ fun MeasureScreen(
             }
             if (!ui.settings.hideBodyFat) {
                 Spacer(Modifier.height(4.dp))
-                SectionHeader(stringResource(R.string.body_device_title))
+                // "SCALE OR SCAN ———— OPTIONAL": the trailing annotation never wraps the header (D3 UI #4).
+                SectionHeader(stringResource(R.string.body_device_title), trailing = stringResource(R.string.body_device_optional))
                 Text(stringResource(R.string.body_device_sub), style = Kt.type.bodyS, color = c.inkMuted)
                 DietField(stringResource(R.string.body_device_pct), device, { device = it }, decimal = true)
                 if (deviceBad) Text(stringResource(R.string.body_device_check), style = Kt.type.bodyS, color = c.ink)
@@ -381,6 +424,9 @@ fun WeightTableScreen(ui: DietUi, onDelete: (Long) -> Unit, onBack: () -> Unit) 
     val margin = screenMargin()
     var confirm by remember { mutableStateOf<WeighIn?>(null) }
     val trend = ui.trend.associateBy { it.day }
+    val big = largeText()
+    val unit = stringResource(if (ui.pounds) R.string.body_unit_lb else R.string.body_unit_kg)
+    fun num(kg: Double) = oneDecimal(if (ui.pounds) kg / 0.45359237 else kg)
     KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.body_trend_title)) }) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -388,11 +434,17 @@ fun WeightTableScreen(ui: DietUi, onDelete: (Long) -> Unit, onBack: () -> Unit) 
         ) {
             item {
                 Headline(stringResource(R.string.body_table_title))
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    AnnotationText(stringResource(R.string.body_table_date), Modifier.weight(1.2f))
-                    AnnotationText(stringResource(R.string.body_table_weigh), Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                    AnnotationText(stringResource(R.string.body_table_trend), Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.body_table_hint), style = Kt.type.bodyS, color = c.inkMuted)
+                Spacer(Modifier.height(8.dp))
+                // The unit is in the headers only, so the value columns never run together (D3 UI #3). Big text
+                // has no column headers: each row says what its numbers are.
+                if (!big) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        AnnotationText(stringResource(R.string.body_table_date), Modifier.weight(1f))
+                        AnnotationText(stringResource(R.string.body_table_weigh, unit), Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                        AnnotationText(stringResource(R.string.body_table_trend, unit), Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                    }
                 }
             }
             item {
@@ -400,17 +452,36 @@ fun WeightTableScreen(ui: DietUi, onDelete: (Long) -> Unit, onBack: () -> Unit) 
                     val rows = ui.weighIns.asReversed()
                     rows.forEachIndexed { i, w ->
                         if (i > 0) RowDivider()
+                        // A gap row where the chart draws a dashed line (more than two weeks with no weigh-in).
+                        val older = rows.getOrNull(i + 1)
                         val t = trend[w.epochDay]?.trend
                         val delete = stringResource(R.string.body_table_delete_a11y, shortDate(w.epochDay))
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRing(KtShape.plate)
-                                .clickable(role = Role.Button, onClickLabel = delete) { confirm = w }
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(shortDate(w.epochDay), style = Kt.type.body, color = c.ink, modifier = Modifier.weight(1.2f))
-                            AnnotationText(weightText(w.kg, ui.pounds), Modifier.weight(1f), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                            AnnotationText(t?.let { weightText(it, ui.pounds) } ?: "", Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                        val rowMod = Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRing(KtShape.plate)
+                            .clickable(role = Role.Button, onClickLabel = delete) { confirm = w }
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                        if (big) {
+                            Column(rowMod.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(shortDate(w.epochDay), style = Kt.type.body, color = c.ink)
+                                val parts = listOfNotNull(
+                                    stringResource(R.string.body_table_weigh, unit) + " " + num(w.kg),
+                                    t?.let { stringResource(R.string.body_table_trend, unit) + " " + num(it) },
+                                )
+                                AnnotationText(parts.joinToString(ANNOTATION_SEP), color = c.ink)
+                            }
+                        } else {
+                            Row(rowMod, verticalAlignment = Alignment.CenterVertically) {
+                                Text(shortDate(w.epochDay), style = Kt.type.body, color = c.ink, modifier = Modifier.weight(1f))
+                                AnnotationText(num(w.kg), Modifier.weight(1.2f), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                                AnnotationText(t?.let { num(it) } ?: "", Modifier.weight(1.2f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            }
+                        }
+                        if (older != null && w.epochDay - older.epochDay > app.klabs.kinetry.core.diet.Trend.GAP_DAYS) {
+                            RowDivider()
+                            val weeks = ((w.epochDay - older.epochDay) / 7).toInt()
+                            AnnotationText(
+                                stringResource(R.string.body_table_gap, androidx.compose.ui.res.pluralStringResource(R.plurals.body_weeks, weeks, weeks)),
+                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                            )
                         }
                     }
                 }

@@ -281,7 +281,7 @@
     <string name="diet_how_goal_lose">हफ़्ते में शरीर के वज़न का %1$s%%, एक सीमा तक</string>
     <string name="diet_how_goal_gain">थोड़ा ज़्यादा, एक सीमा तक</string>
     <string name="diet_how_target">रोज़ का लक्ष्य</string>
-    <string name="diet_how_rounded">50 के पास गोल किया गया</string>
+    <string name="diet_how_rounded">नज़दीकी 50 तक गोल किया गया</string>
     <string name="diet_how_protein">शरीर के हर किलो पर, आपकी सक्रियता और लक्ष्य के हिसाब से</string>
     <string name="diet_how_fibre">रोज़ कम से कम 25 ग्राम</string>
     <string name="diet_how_water">250 मि.ली. के गिलास; गर्मी या ट्रेनिंग में ज़्यादा</string>
@@ -289,7 +289,7 @@
     <string name="diet_floor_note">हमने रफ़्तार थोड़ी धीमी रखी है, ताकि आपका रोज़ का लक्ष्य ऐसे स्तर पर रहे जो बिना विशेषज्ञ की मदद के आम तौर पर सुरक्षित माना जाता है।</string>
     <string name="diet_custom_target">अपना लक्ष्य</string>
     <string name="diet_custom_kcal">रोज़ की ऊर्जा (कैलोरी)</string>
-    <string name="diet_custom_note">लक्ष्य ऊपर बताए स्तर से कम नहीं हो सकता।</string>
+    <string name="diet_custom_note">लक्ष्य ऊपर निकाले गए सुरक्षित स्तर से कम नहीं हो सकता।</string>
     <string name="diet_custom_clear">अनुमान ही रखें</string>
     <string name="diet_custom_confirm_title">यही लक्ष्य रखें?</string>
     <string name="diet_custom_confirm">रोज़ %1$s कैलोरी ज़्यादातर लोगों की ज़रूरत से काफ़ी ज़्यादा है। फिर भी सेव करें?</string>
@@ -423,17 +423,17 @@
     <string name="body_lb">%1$s पाउंड</string>
     <string name="body_cm">%1$s सेमी</string>
     <string name="body_in">%1$s इंच</string>
-    <string name="body_composition">शरीर की बनावट</string>
+    <string name="body_composition">शरीर की संरचना</string>
     <string name="body_estimates">अनुमान</string>
-    <string name="body_whtr">कमर और लंबाई</string>
-    <string name="body_whtr_name">कमर और लंबाई का अनुपात</string>
+    <string name="body_whtr">कमर-लंबाई अनुपात</string>
+    <string name="body_whtr_name">कमर-लंबाई अनुपात</string>
     <string name="body_whtr_half">0.5</string>
     <string name="body_whtr_under">लंबाई के आधे से कम</string>
     <string name="body_whtr_above">लंबाई के आधे से थोड़ा ज़्यादा</string>
     <string name="body_whtr_well_above">लंबाई के आधे से काफ़ी ज़्यादा</string>
     <string name="body_whtr_rule">अपनी कमर को अपनी लंबाई के आधे से कम रखें।</string>
     <string name="body_method_open">यह कैसे निकाला गया: %1$s</string>
-    <string name="body_empty_waist">कमर और लंबाई का अनुपात देखने के लिए अपनी कमर का नाप जोड़ें।</string>
+    <string name="body_empty_waist">कमर-लंबाई अनुपात देखने के लिए अपनी कमर का नाप जोड़ें।</string>
     <string name="body_measure">नापें</string>
     <string name="body_bmi">BMI</string>
     <string name="body_bmi_name">बॉडी मास इंडेक्स (BMI)</string>
@@ -447,10 +447,14 @@
     <string name="body_bmi_high">ऊँची रेंज</string>
     <string name="body_fat">बॉडी फ़ैट</string>
     <string name="body_fat_none">अनुमान के लिए अपनी कमर का नाप या वज़न जोड़ें।</string>
+    <string name="body_fat_none_waist">अनुमान के लिए अपनी कमर का नाप जोड़ें।</string>
     <string name="body_fat_value">≈%1$s%%</string>
-    <string name="body_fat_likely">शायद %1$s–%2$s%%</string>
+    <string name="body_fat_likely">संभावित %1$s–%2$s%%</string>
     <string name="body_fat_rough">कच्चा अनुमान, BMI से। बेहतर अनुमान के लिए कमर का नाप जोड़ें।</string>
     <string name="body_fat_remeasure">गर्दन और कमर के नाप से अजीब नतीजा आ रहा है, इसलिए यह सिर्फ़ कमर से निकाला गया है। टेप वाले तरीके के लिए फिर से नापें।</string>
+    <string name="body_fat_remeasure_waist">कमर और लंबाई से अजीब नतीजा आ रहा है। कृपया अपनी कमर फिर से नापें।</string>
+    <string name="body_fat_sites_old">गर्दन या कूल्हे का नाप कमर के नाप से एक महीने से ज़्यादा पुराना है, इसलिए यह सिर्फ़ कमर से निकाला गया है। टेप वाले तरीके के लिए उन्हें फिर से नापें।</string>
+    <string name="body_readings_old">%1$s के नाप से। नए अनुमान के लिए फिर से नापें।</string>
     <string name="body_fat_low_note">बहुत कम बॉडी फ़ैट सेहत पर असर डाल सकता है। अगर आप इसे और कम करना चाहते हैं, तो किसी विशेषज्ञ से बात करने पर विचार करें।</string>
     <string name="body_method_device">स्केल या स्कैन</string>
     <string name="body_method_navy">नेवी टेप</string>
@@ -461,7 +465,7 @@
     <string name="body_insight_waist">आपका वज़न आम रेंज में है, और कमर के नाप से लगता है कि पेट के आसपास थोड़ा ज़्यादा फ़ैट है।</string>
     <string name="body_insight_fat">आपका वज़न आम रेंज में है, और आपके बॉडी फ़ैट का अनुमान आपकी उम्र की आम रेंज से थोड़ा ऊपर है।</string>
     <string name="body_insight_both">आपका वज़न आम रेंज में है, और कमर के नाप और बॉडी फ़ैट के अनुमान से लगता है कि पेट के आसपास थोड़ा ज़्यादा फ़ैट है।</string>
-    <string name="body_insight_body">ऐसा अक्सर होता है, और स्ट्रेंथ ट्रेनिंग, सक्रिय रहने और पूरा प्रोटीन लेने से बदलता है। वज़न शायद ज़्यादा न बदले, इसलिए कमर और ताकत पर नज़र रखें।</string>
+    <string name="body_insight_body">ऐसा अक्सर होता है, और स्ट्रेंथ ट्रेनिंग, सक्रिय रहने और पर्याप्त प्रोटीन लेने से बदलता है। वज़न शायद ज़्यादा न बदले, इसलिए कमर और ताकत पर नज़र रखें।</string>
     <string name="diet_insight_aka">इसे अक्सर ‘स्किनी फ़ैट’ कहा जाता है।</string>
     <string name="body_insight_suggest">कम खाने के बजाय कोई स्ट्रेंथ प्लान आज़माएँ, लक्ष्य ‘वज़न बनाए रखना’ रखें और प्रोटीन लगभग 1.6 ग्राम प्रति किलो लें।</string>
     <string name="body_insight_plan">स्ट्रेंथ प्लान देखें</string>
@@ -472,6 +476,7 @@
     <string name="body_trend_words_up">रुझान: बढ़ रहा है</string>
     <string name="body_trend_words_none">रुझान दो बार वज़न लेने के बाद शुरू होता है।</string>
     <string name="body_trend_words_paused">रुझान रुका है: पिछले दो हफ़्तों में वज़न नहीं लिया गया।</string>
+    <string name="body_trend_words_early">रुझान किस तरफ़ जा रहा है, यह बताने के लिए एक हफ़्ते के वज़न चाहिए।</string>
     <string name="body_weigh_often">हफ़्ते में एक-दो बार काफ़ी है।</string>
     <string name="body_weigh_add">वज़न जोड़ें</string>
     <string name="body_trend_last">पिछला %1$s · %2$s</string>
@@ -491,6 +496,17 @@
     <string name="body_trend_early">रुझान की दिशा बताने से पहले एक हफ़्ते का वज़न चाहिए।</string>
     <string name="body_trend_paused">पिछले दो हफ़्तों में वज़न नहीं लिया गया, इसलिए अगली बार तक रुझान की रेखा रुकी है।</string>
     <string name="body_trend_water">रुझान रोज़ के पानी के उतार-चढ़ाव को बराबर कर देता है।</string>
+    <string name="body_unit_kg">किलो</string>
+    <string name="body_unit_lb">पाउंड</string>
+    <string name="body_goal_set_maintain">लक्ष्य अब वज़न बनाए रखना है</string>
+    <string name="body_pace_set_gentle">रफ़्तार अब धीमी है</string>
+    <string name="body_weigh_outlier_title">यह वज़न सेव करें?</string>
+    <string name="body_weigh_outlier_body">यह आपके हाल के वज़न से काफ़ी अलग है। नंबर जाँच लें, या फिर भी सेव करें।</string>
+    <string name="body_weigh_outlier_save">फिर भी सेव करें</string>
+    <string name="body_weigh_outlier_check">फिर से जाँचें</string>
+    <string name="body_device_optional">ज़रूरी नहीं</string>
+    <string name="body_table_hint">किसी वज़न को मिटाने के लिए उस पर टैप करें।</string>
+    <string name="body_table_gap">कोई वज़न नहीं · %1$s</string>
     <string name="body_trend_table">तालिका में देखें</string>
     <string name="body_measurements">नाप</string>
     <string name="body_measurements_none">अभी कोई नाप नहीं है। टेप से नापने में एक मिनट लगता है।</string>
@@ -518,7 +534,7 @@
     <string name="body_method_bmi_india">भारत की क्लिनिकल गाइडलाइन में ऊँची रेंज 25 से शुरू होती है। पैमाना सेटिंग्स → खाना और शरीर में बदल सकते हैं।</string>
     <string name="body_method_bmi_limits">BMI मांसपेशी और फ़ैट में फ़र्क नहीं कर पाता, इसलिए अगर आपकी मांसपेशियाँ ज़्यादा हैं या उम्र 65 या ऊपर है, तो इसे सावधानी से पढ़ें।</string>
     <string name="body_method_fat_order">Kinetry आपके नाप के हिसाब से सबसे अच्छा तरीका लेता है: पहले स्केल या स्कैन, फिर टेप वाले तरीके, फिर BMI। हर एक रेंज वाला अनुमान है।</string>
-    <string name="body_method_navy_how">नेवी टेप: लंबाई, गर्दन और कमर से (महिलाओं के लिए कूल्हा भी)। आम तौर पर लगभग 4 अंक ऊपर-नीचे।</string>
+    <string name="body_method_navy_how">नेवी टेप: लंबाई, गर्दन और कमर से (महिलाओं के लिए कूल्हा भी)। आम तौर पर लगभग 4 प्रतिशत अंक ऊपर-नीचे।</string>
     <string name="body_method_rfm_how">RFM: लंबाई और कमर से। आम तौर पर लगभग 5 अंक ऊपर-नीचे। भारतीय वयस्कों पर अभी जाँचा नहीं गया है।</string>
     <string name="body_method_bmi_fat_how">BMI से (डॉयरेनबर्ग): कच्चा अनुमान, लगभग 6 अंक ऊपर-नीचे, और दक्षिण एशियाई लोगों में कम आता है। बेहतर अनुमान के लिए कमर का नाप जोड़ें।</string>
     <string name="body_method_fat_typical">आपकी उम्र में आम रेंज पुरुषों के लिए लगभग %1$s%% और महिलाओं के लिए लगभग %2$s%% तक जाती है। बहुत कम बॉडी फ़ैट कोई लक्ष्य नहीं है।</string>
@@ -532,6 +548,7 @@
     <string name="body_goal_surplus">थोड़ा ज़्यादा</string>
     <string name="body_adaptive_learning">आपके लॉग से सीख रहा है · %2$d में से %1$d पूरे दिन</string>
     <string name="body_adaptive_on">आपके लॉग से बदला गया (अनुमान)</string>
+    <string name="body_adaptive_on_amounts">आपके लॉग से बदला गया: ऊर्जा खर्च ≈%1$s kcal (फ़ॉर्मूला ≈%2$s kcal)।</string>
     <string name="body_use_bf">मेरे बॉडी फ़ैट का अनुमान इस्तेमाल करें</string>
     <string name="body_use_bf_sub">तब आराम की हालत में ऊर्जा की खपत में लीन मास भी गिना जाता है (कैच–मैकआर्डल)। आप चालू करें, तभी चालू होता है।</string>
     <string name="body_hide_trend_words">रुझान भी छिपाएँ</string>
@@ -553,7 +570,7 @@
     <string name="body_how_waist_x">नाभि की सीध में कमर के चारों ओर, हर तरफ़ बराबर ऊँचाई पर।</string>
     <string name="body_how_neck">गले की घंटी के ठीक नीचे गर्दन के चारों ओर, सामने टेप थोड़ा नीचे की ओर झुका हुआ।</string>
     <string name="body_how_hip">कूल्हों के सबसे चौड़े हिस्से के चारों ओर, पैर साथ रखकर।</string>
-    <string name="body_hip_optional">पुरुषों के लिए ज़रूरी नहीं: उनके टेप वाले तरीके में इसकी ज़रूरत नहीं।</string>
+    <string name="body_hip_optional">पुरुष इसे छोड़ सकते हैं: पुरुषों के टेप वाले तरीके में इसकी ज़रूरत नहीं।</string>
     <string name="body_readings">नाप (%1$s)</string>
     <string name="body_reading_1">पहला</string>
     <string name="body_reading_2">दूसरा</string>
@@ -564,7 +581,7 @@
         <item quantity="one">%1$d नाप का औसत</item>
         <item quantity="other">%1$d नापों का औसत</item>
     </plurals>
-    <string name="body_device_title">स्केल या स्कैन से (ज़रूरी नहीं)</string>
+    <string name="body_device_title">स्केल या स्कैन</string>
     <string name="body_device_sub">अगर किसी स्मार्ट स्केल या बॉडी स्कैन ने बॉडी फ़ैट बताया है, तो यहाँ जोड़ें। यह पहले इस्तेमाल होता है, उसके स्रोत के साथ।</string>
     <string name="body_device_pct" formatted="false">बॉडी फ़ैट %</string>
     <string name="body_device_check">2 से 70 के बीच की संख्या लिखें।</string>
@@ -572,8 +589,8 @@
     <string name="body_device_label_hint">स्मार्ट स्केल</string>
     <string name="body_table_title">वज़न</string>
     <string name="body_table_date">तारीख</string>
-    <string name="body_table_weigh">वज़न</string>
-    <string name="body_table_trend">रुझान</string>
+    <string name="body_table_weigh">वज़न (%1$s)</string>
+    <string name="body_table_trend">रुझान (%1$s)</string>
     <string name="body_table_delete_a11y">%1$s का वज़न हटाएँ</string>
     <string name="body_table_delete_title">यह वज़न हटाएँ?</string>
     <string name="body_table_delete_body">%1$s का वज़न हट जाएगा, और रुझान इसके बिना फिर से निकाला जाएगा।</string>

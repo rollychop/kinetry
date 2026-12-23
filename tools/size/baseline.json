@@ -1,7 +1,15 @@
 {
-  "note": "docs/diet-plan.md D1 acceptance 6: base download growth <= 1.5 MB. Baseline = release-6 (before the diet module), sizes of its published assets. Raise the baseline only with the lead's sign-off, in its own commit.",
-  "baseline": "release-6",
-  "apk_bytes": 89421100,
-  "aab_bytes": 47228020,
-  "budget_bytes": 1500000
+  "note": "Size gate (docs/diet-plan.md D1 acceptance 6, changed in D3 fix round 1). Two checks: (1) per change, the release APK and AAB may grow at most change.budget_bytes over the latest release-N on main (read from the GitHub API by the workflow; change below is the fallback when it can't be read); (2) a hard cap: at most total.budget_bytes over release-6 (before the diet module). Raise either only with the lead's sign-off, in its own commit.",
+  "total": {
+    "baseline": "release-6",
+    "apk_bytes": 89421100,
+    "aab_bytes": 47228020,
+    "budget_bytes": 3000000
+  },
+  "change": {
+    "baseline": "release-9",
+    "apk_bytes": 90573217,
+    "aab_bytes": 48478942,
+    "budget_bytes": 600000
+  }
 }

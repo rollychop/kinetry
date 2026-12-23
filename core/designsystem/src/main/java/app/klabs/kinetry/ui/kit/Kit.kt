@@ -457,7 +457,7 @@ fun Hairline(modifier: Modifier = Modifier, color: Color = Kt.colors.hairline) {
  * Section header: annotation text, then a hairline running to the edge, then an optional count.
  * The words get most of the row and the hairline takes what is left, level with the last line. A
  * word is never split: when the longest word doesn't fit beside the hairline (big text), the
- * hairline gives up its room.
+ * hairline gives up its room, and a hairline shorter than 48dp is left out.
  */
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
@@ -481,7 +481,8 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String?
         val longestWord = label.minIntrinsicWidth(Constraints.Infinity)
         val labelMax = maxOf(free * 4 / 5, minOf(longestWord, width - trailRoom)).coerceAtLeast(0)
         val labelP = label.measure(Constraints(maxWidth = labelMax))
-        val hairWidth = (width - trailRoom - labelP.width - gap).coerceAtLeast(0)
+        // A stub of hairline between words reads as a dash (big text): under 48dp it is left out.
+        val hairWidth = (width - trailRoom - labelP.width - gap).let { if (it < 48.dp.roundToPx()) 0 else it }
         val hair = measurables[1].measure(Constraints.fixedWidth(hairWidth))
         val height = maxOf(labelP.height, hair.height, trail?.height ?: 0, constraints.minHeight)
         layout(width, height) {

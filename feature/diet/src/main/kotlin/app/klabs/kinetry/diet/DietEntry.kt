@@ -106,7 +106,7 @@ fun NavGraphBuilder.dietGraph(
     composable(DietRoutes.FOOD) { FoodRoute(nav, vm, onTabHidden, onPlans) }
     composable(DietRoutes.WEIGH) {
         val ui by vm.ui.collectAsStateWithLifecycle()
-        if (ui.loaded) WeighInScreen(ui, onSave = vm::saveWeighIn, onBack = { nav.popBackStack() })
+        if (ui.loaded) WeighInScreen(ui, onSave = vm::saveWeighIn, onBack = { nav.popBackStack() }, isOutlier = vm::weighInOutlier)
     }
     composable(DietRoutes.MEASURE) {
         val ui by vm.ui.collectAsStateWithLifecycle()
@@ -244,6 +244,8 @@ private fun FoodRoute(nav: NavHostController, vm: DietViewModel, onTabHidden: ()
     val deleted = stringResource(R.string.food_deleted)
     val undo = stringResource(R.string.food_undo)
     val repeatedNone = stringResource(R.string.food_repeat_none)
+    val maintainSet = stringResource(R.string.body_goal_set_maintain)
+    val gentleSet = stringResource(R.string.body_pace_set_gentle)
     FoodScreen(
         ui,
         object : FoodActions {
@@ -277,8 +279,9 @@ private fun FoodRoute(nav: NavHostController, vm: DietViewModel, onTabHidden: ()
             override fun openMeasure() { nav.navigate(DietRoutes.MEASURE) { launchSingleTop = true } }
             override fun openWeightTable() { nav.navigate(DietRoutes.WEIGHTS) { launchSingleTop = true } }
             override fun openPlans() = onPlans()
-            override fun useMaintain() { vm.useMaintain() }
-            override fun useGentlePace() { vm.useGentlePace() }
+            // One tap changes the goal or pace, so say so, with Undo (D3 UI #9).
+            override fun useMaintain() { vm.useMaintain { old -> toast.show(maintainSet, undo) { vm.restoreProfile(old) } } }
+            override fun useGentlePace() { vm.useGentlePace { old -> toast.show(gentleSet, undo) { vm.restoreProfile(old) } } }
             override fun dismissFlag(kind: app.klabs.kinetry.core.diet.FlagKind) { vm.dismissFlag(kind) }
             override fun markAkaShown() { vm.markAkaShown() }
         },
@@ -403,14 +406,14 @@ suspend fun exportDietData(context: android.content.Context): kotlinx.serializat
     app.klabs.kinetry.diet.data.DietTransfer.exportJson(DietContainer.get(context).db)
 
 /**
- * Imports a file's `diet` section ([replace]: diet.db is cleared first). A profile from the file finishes setup
- * here; the safety question is asked again before any target, as after a restore. Returns false when the section
- * can't be read.
+ * Imports a file's `diet` section ([replace]: the diet rows are replaced, in one transaction). A profile from the
+ * file finishes setup here; the safety question is asked again before any target, as after a restore. Returns what
+ * was added, or null when the section can't be read; throws when the import failed (nothing was changed).
  */
-suspend fun importDietData(context: android.content.Context, section: kotlinx.serialization.json.JsonObject, replace: Boolean): Boolean {
+suspend fun importDietData(context: android.content.Context, section: kotlinx.serialization.json.JsonObject, replace: Boolean): app.klabs.kinetry.diet.data.DietImportCount? {
     val c = DietContainer.get(context)
-    val data = app.klabs.kinetry.diet.data.DietTransfer.parse(section) ?: return false
-    app.klabs.kinetry.diet.data.DietTransfer.import(c.repo, c.db, data, replace)
-    if (data.profile != null) c.settings.update { if (it.setupState == SetupState.NONE) it.copy(setupState = SetupState.DONE) else it }
-    return true
+    val data = app.klabs.kinetry.diet.data.DietTransfer.parse(section) ?: return null
+    val n = app.klabs.kinetry.diet.data.DietTransfer.import(c.repo, c.db, data, replace)
+    if (data.profile != null && !n.profileSkipped) c.settings.update { if (it.setupState == SetupState.NONE) it.copy(setupState = SetupState.DONE) else it }
+    return n
 }

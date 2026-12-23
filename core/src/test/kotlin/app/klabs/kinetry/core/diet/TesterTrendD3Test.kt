@@ -91,12 +91,18 @@ class TesterTrendD3Test {
         assertFalse(Trend.stale(t, inLa))
     }
 
-    @Test fun summaryAcrossAGapUsesTheCarriedTrendAtTheWindowStart() {
+    /**
+     * Fix round 1 (review #1): a trend carried across a 56-day gap is not "recent", so the 4-week sentence doesn't
+     * say "down 4 kg in 4 weeks"; the stretch starts at the first weigh-in after the gap (3 days: too short to say).
+     */
+    @Test fun summaryAcrossAGapDoesNotCarryTheOldTrendIn() {
         val t = Trend.ema(listOf(WeightPoint(today - 60, 80.0), WeightPoint(today - 59, 80.0), WeightPoint(today - 3, 76.0), WeightPoint(today, 75.8)))
-        val s = Trend.summary(t, today)!!
+        assertNull(Trend.summary(t, today))
+        // With a recent carry (the window start 10 days after a weigh-in) it still carries.
+        val near = Trend.ema(listOf(WeightPoint(today - 38, 80.0), WeightPoint(today - 20, 79.0), WeightPoint(today, 78.0)))
+        val s = Trend.summary(near, today)!!
         assertEquals(today - 28, s.fromDay)
         assertEquals(TrendDirection.DOWN, s.direction)
-        assertTrue(s.deltaKg < 0)
     }
 
     // ---- Adaptive energy use ----

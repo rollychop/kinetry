@@ -23,7 +23,8 @@ data class AdaptiveResult(
  *
  * - Window: the 21 days up to yesterday (today isn't complete yet); with a deficit goal, the first 7 days after the
  *   goal started are left out (early loss is mostly water and glycogen).
- * - Needs ≥ 14 complete days and ≥ 6 weigh-ins in the window; otherwise the prior stays ("Not enough data yet").
+ * - Needs ≥ 14 complete days and ≥ 6 weigh-ins in the window, and a recent trend start ([Trend.startAt], after any
+ *   gap) with two weeks and 6 weigh-ins from it; otherwise the prior stays ("Not enough data yet").
  * - Intake: the mean of complete days only (unlogged days are never zero).
  * - TDEE_obs = intake − Δtrend × 7700 / D; confidence = clamp(days / 28) × clamp(weigh-ins / 10); blend with the
  *   prior and clamp to 0.75–1.35 × prior.
@@ -34,6 +35,8 @@ object AdaptiveTdee {
     const val WINDOW = 21
     const val MIN_DAYS = 14
     const val MIN_WEIGH_INS = 6
+    /** The recent stretch the trend change is measured over must cover at least two weeks (13 days apart). */
+    const val MIN_SPAN_DAYS = 13
     const val SKIP_AFTER_DEFICIT = 7
     const val RECOMPUTE_DAYS = 7
     const val MAX_STEP = 150.0
@@ -41,11 +44,15 @@ object AdaptiveTdee {
     const val CLAMP_LOW = 0.75
     const val CLAMP_HIGH = 1.35
 
-    /** The window that counts: up to yesterday, 21 days, starting no earlier than 7 days after a deficit began. */
-    fun window(today: Long, goalStartedDay: Long, deficit: Boolean): LongRange {
+    /**
+     * The window that counts: up to yesterday, 21 days, starting no earlier than 7 days after a deficit began, and
+     * not before [learnFrom] (the day the activity level changed: older logs reflect the old activity).
+     */
+    fun window(today: Long, goalStartedDay: Long, deficit: Boolean, learnFrom: Long = Long.MIN_VALUE): LongRange {
         val end = today - 1
         var start = end - (WINDOW - 1)
         if (deficit) start = maxOf(start, goalStartedDay + SKIP_AFTER_DEFICIT)
+        start = maxOf(start, learnFrom)
         return start..end
     }
 
@@ -56,17 +63,24 @@ object AdaptiveTdee {
         prior: Double,
         goalStartedDay: Long,
         deficit: Boolean,
+        learnFrom: Long = Long.MIN_VALUE,
     ): AdaptiveResult {
-        val w = window(today, goalStartedDay, deficit)
+        val w = window(today, goalStartedDay, deficit, learnFrom)
         val complete = days.filter { it.complete && it.day in w && it.kcal.isFinite() }.distinctBy { it.day }
-        val inWindow = weighIns.filter { it.day in w }.distinctBy { it.day }
+        val inWindow = weighIns.filter { it.day in w && it.kg.isFinite() && it.kg > 0 }.distinctBy { it.day }
         val notReady = AdaptiveResult(false, complete.size, inWindow.size, null, 0.0, prior, w.first, w.last)
         if (w.isEmpty() || complete.size < MIN_DAYS || inWindow.size < MIN_WEIGH_INS) return notReady
         // The trend uses every weigh-in up to the window's end (older ones smooth its start).
         val trend = Trend.ema(weighIns.filter { it.day <= w.last })
-        val first = trend.firstOrNull { it.day >= w.first } ?: return notReady
-        val (startDay, startTrend) = Trend.at(trend, w.first)?.let { w.first to it } ?: (first.day to first.trend)
+        // The start must be recent: carried only from a weigh-in at most GAP_DAYS old, and after the last gap
+        // inside the window (the trend starts again there). A setup weigh-in months ago is never the start.
+        var start = Trend.startAt(trend, w.first) ?: return notReady
+        trend.lastOrNull { it.gapBefore && it.day > start.day && it.day <= w.last }?.let { start = TrendStart(it.day, it.trend, false) }
+        val startDay = start.day
+        val startTrend = start.trend
         val endTrend = Trend.at(trend, w.last) ?: return notReady
+        // Enough recent data from that start: a span of MIN_SPAN_DAYS and MIN_WEIGH_INS weigh-ins in it.
+        if (w.last - startDay < MIN_SPAN_DAYS || trend.count { it.day in startDay..w.last } < MIN_WEIGH_INS) return notReady
         val span = (w.last - startDay).coerceAtLeast(1).toDouble()
         val intake = complete.sumOf { it.kcal } / complete.size
         val obs = intake - (endTrend - startTrend) * KCAL_PER_KG / span

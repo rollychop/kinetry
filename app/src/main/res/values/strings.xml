@@ -681,6 +681,12 @@
         <item quantity="one">Imported %d session</item>
         <item quantity="other">Imported %d sessions</item>
     </plurals>
+    <string name="data_imported_diet">Diet: %1$d food entries, %2$d weigh-ins, %3$d measurements added.</string>
+    <plurals name="data_imported_diet_skipped">
+        <item quantity="one">%d item was left out because a value couldn\'t be right.</item>
+        <item quantity="other">%d items were left out because a value couldn\'t be right.</item>
+    </plurals>
+    <string name="data_imported_diet_failed">The diet data couldn\'t be imported. Your diet data is unchanged.</string>
     <string name="data_delete_title">Delete all training data?</string>
     <string name="data_delete_body">Every session, set and plan you built, on this phone. Settings stay. This can\'t be undone, so export first if you may want them.</string>
     <string name="data_delete_confirm">Delete all training data</string>
@@ -844,10 +850,6 @@
     <string name="health_connect_install">Health Connect isn\'t on this phone. Tap to get it from Google Play.</string>
     <string name="health_connect_update">Health Connect needs an update. Tap to update it on Google Play.</string>
     <string name="health_connect_permission_missing">Permission to write exercise sessions was turned off in Health Connect. Turn on to ask again.</string>
-    <string name="health_weight_title">Save weigh-ins to Health Connect</string>
-    <string name="health_weight_sub">Off. Turn on to also write each weigh-in to Health Connect. Kinetry reads nothing from it.</string>
-    <string name="health_weight_on">Each weigh-in is also written to Health Connect. Kinetry reads nothing from it.</string>
-    <string name="health_weight_missing">Permission to write weight was turned off in Health Connect. Turn on to ask again.</string>
     <string name="health_privacy_title">How Kinetry uses Health Connect</string>
     <string name="health_privacy_write">Only if you turn it on in Settings, Kinetry writes each workout you finish to Health Connect as an exercise session: its type (strength, yoga, stretching or intervals), start and end time, and title. Nothing else, and no camera data.</string>
     <string name="health_privacy_read">Kinetry asks for no read permission and never reads your health data.</string>

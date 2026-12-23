@@ -25,8 +25,6 @@ EXPECTED_PERMISSIONS = {
     "android.permission.CAMERA",
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.health.WRITE_EXERCISE",
-    # D3: Settings → Food and body → Save weigh-ins to Health Connect (opt-in, write only; nothing is read).
-    "android.permission.health.WRITE_WEIGHT",
     # Download-only network (food packs) and WorkManager's wait for Wi-Fi.
     "android.permission.INTERNET",
     "android.permission.ACCESS_NETWORK_STATE",

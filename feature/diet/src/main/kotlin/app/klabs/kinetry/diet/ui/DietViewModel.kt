@@ -213,8 +213,8 @@ class DietViewModel(
                 goalStartedEpochDay = epochDay,
             ),
         )
-        result.weightKg?.let { repo.addWeighIn(epochDay, it) }
         result.safety?.let { a -> withContext(Dispatchers.IO) { c.safety.save(a.reason) } }
+        result.weightKg?.let { recordWeighIn(epochDay, it) }
         c.settings.update {
             it.copy(
                 setupState = result.state,
@@ -239,11 +239,33 @@ class DietViewModel(
         repo.saveProfile(p.copy(birthdayPassed = hadBirthday, birthdayAnsweredYear = day.value.year))
     }
 
+    /**
+     * Profile → Save. The goal's start day moves only on a goal change (a pace tweak doesn't restart adaptive's
+     * skip of a deficit's first week; D3 review #10). An activity change resets adaptive energy use to the formula,
+     * learning again from that day. A weight given here is a weigh-in like any other ([recordWeighIn]).
+     */
     fun saveProfile(p: DietProfile, weightKg: Double? = null) = viewModelScope.launch {
         val old = repo.profileNow()
-        val goalChanged = old == null || old.goal != p.goal || old.ratePctPerWeek != p.ratePctPerWeek
+        val goalChanged = old == null || old.goal != p.goal
         repo.saveProfile(p.copy(goalStartedEpochDay = if (goalChanged) epochDay else p.goalStartedEpochDay))
-        weightKg?.let { repo.addWeighIn(epochDay, it) }
+        if (old != null && old.activity != p.activity) resetAdaptive(p)
+        weightKg?.let { recordWeighIn(epochDay, it) }
+    }
+
+    /**
+     * The activity level changed: the adaptive factor partly made up for the old level, so it goes back to 1 (the
+     * formula alone) with the reason ACTIVITY_CHANGED, and learns again from logs made after today.
+     */
+    private suspend fun resetAdaptive(p: DietProfile) = adaptiveLock.withLock {
+        val input = ui.value.copy(profile = p, snapshot = null).input ?: return@withLock
+        val t = TargetMath.compute(input.copy(tdeeFactor = 1.0))
+        repo.saveSnapshot(
+            TargetSnapshot(
+                weekStartEpochDay = epochDay, tdeePrior = t.tdeePrior, tdeeObs = null, confidence = 0.0, tdeeUsed = t.tdeePrior,
+                kcalTarget = t.kcal ?: 0, proteinG = t.proteinG, fibreG = t.fibreG, waterMl = t.waterMl,
+                floorApplied = t.floorApplied, reason = REASON_ACTIVITY_CHANGED,
+            ),
+        )
     }
 
     /**
@@ -331,12 +353,27 @@ class DietViewModel(
      * A weigh-in for today ([kg] in kilograms). Also written to Health Connect when the user turned that on. Under
      * Hide weight the screen shows only "Saved" afterwards.
      */
-    fun saveWeighIn(kg: Double) = viewModelScope.launch {
-        val day = epochDay
+    fun saveWeighIn(kg: Double) = viewModelScope.launch { recordWeighIn(epochDay, kg) }
+
+    /**
+     * Every weigh-in, from the weigh-in screen, setup or Profile: saved, copied to the app's sink (none in this
+     * build: writing weight to Health Connect is off until the owner approves it), then the low-BMI check and flags.
+     */
+    private suspend fun recordWeighIn(day: Long, kg: Double) {
         repo.addWeighIn(day, kg)
         withContext(Dispatchers.IO) { runCatching { DietContainer.weightSink?.written(day, kg) } }
         checkLowBmi()
         evaluateFlags()
+    }
+
+    /**
+     * True when [kg] is more than 5% from the trend of recent weigh-ins (today's own left out, since a second
+     * weigh-in today replaces it): the weigh-in screen asks "Save anyway?" without showing either number (#8).
+     */
+    fun weighInOutlier(kg: Double): Boolean {
+        val today = epochDay
+        val t = app.klabs.kinetry.core.diet.Trend.ema(ui.value.weighIns.filter { it.epochDay < today }.map { app.klabs.kinetry.core.diet.WeightPoint(it.epochDay, it.kg) })
+        return app.klabs.kinetry.core.diet.Trend.outlier(t, kg, today)
     }
 
     fun deleteWeighIn(day: Long) = viewModelScope.launch {
@@ -369,17 +406,24 @@ class DietViewModel(
     fun markAkaShown() = updateSettings { if (it.akaShown) it else it.copy(akaShown = true) }
 
     /** From the insight card: Maintain (recomposition) instead of a deficit or surplus. */
-    fun useMaintain() = viewModelScope.launch {
+    fun useMaintain(onDone: (previous: DietProfile) -> Unit = {}) = viewModelScope.launch {
         val p = repo.profileNow() ?: return@launch
-        if (p.goal != Goal.MAINTAIN.name) repo.saveProfile(p.copy(goal = Goal.MAINTAIN.name, goalStartedEpochDay = epochDay))
+        if (p.goal != Goal.MAINTAIN.name) {
+            repo.saveProfile(p.copy(goal = Goal.MAINTAIN.name, goalStartedEpochDay = epochDay))
+            onDone(p)
+        }
     }
 
-    /** From the fast-loss flag: the gentle pace (0.25% a week). */
-    fun useGentlePace() = viewModelScope.launch {
+    /** From the fast-loss flag: the gentle pace (0.25% a week). A pace change keeps the goal's start day. */
+    fun useGentlePace(onDone: (previous: DietProfile) -> Unit = {}) = viewModelScope.launch {
         val p = repo.profileNow() ?: return@launch
-        repo.saveProfile(p.copy(ratePctPerWeek = app.klabs.kinetry.core.diet.Pace.GENTLE.pctPerWeek, goalStartedEpochDay = epochDay))
+        repo.saveProfile(p.copy(ratePctPerWeek = app.klabs.kinetry.core.diet.Pace.GENTLE.pctPerWeek))
         dismissFlag(FlagKind.FAST_LOSS)
+        onDone(p)
     }
+
+    /** Undo of Use Maintain or the gentle pace: the profile as it was (the flag stays dismissed). */
+    fun restoreProfile(p: DietProfile) = viewModelScope.launch { repo.saveProfile(p) }
 
     /** Flag work one at a time: an evaluation already running can't bring back a flag just dismissed. */
     private val flagLock = kotlinx.coroutines.sync.Mutex()
@@ -391,13 +435,17 @@ class DietViewModel(
         }
     }
 
-    /** A Lose goal under BMI 18.5 switches to Maintain, with a kind note (§3.3). */
+    /**
+     * A Lose goal under BMI 18.5 switches to Maintain, with a kind note (§3.3). It goes by the trend, not the last
+     * weigh-in, so one typo (57 typed for 75, blind under Hide weight) doesn't switch the goal (D3 review #8).
+     */
     private suspend fun checkLowBmi() {
         val p = repo.profileNow() ?: return
         if (p.goal != Goal.LOSE.name) return
         val h = p.heightCm ?: return
-        val kg = repo.weighInsNow().lastOrNull()?.kg ?: return
-        if (BodyComp.bmi(kg, h) < BodyComp.BMI_LOW - 1e-9) {
+        val kg = app.klabs.kinetry.core.diet.Trend.ema(repo.weighInsNow().map { app.klabs.kinetry.core.diet.WeightPoint(it.epochDay, it.kg) })
+            .lastOrNull()?.trend ?: return
+        if (BodyComp.bmiClass(BodyComp.bmi(kg, h), app.klabs.kinetry.core.diet.BmiCutoffs.WHO) == app.klabs.kinetry.core.diet.BmiClass.BELOW) {
             repo.saveProfile(p.copy(goal = Goal.MAINTAIN.name, goalStartedEpochDay = epochDay))
             repo.flagShown(FlagKind.GOAL_SWITCHED)
         }
@@ -407,7 +455,11 @@ class DietViewModel(
      * Adaptive energy use (§5): the counts for "Learning from your logs" every time, and a recompute at most once a
      * week, moving the energy use by at most ±150 kcal. Only with targets.
      */
-    private suspend fun recomputeAdaptive() {
+    private val adaptiveLock = kotlinx.coroutines.sync.Mutex()
+
+    private suspend fun recomputeAdaptive() = adaptiveLock.withLock { recomputeAdaptiveLocked() }
+
+    private suspend fun recomputeAdaptiveLocked() {
         val u = ui.value
         val input = u.input
         if (u.mode != DietMode.TARGETS || input == null) {
@@ -420,7 +472,7 @@ class DietViewModel(
         val weighs = repo.weighInsNow().map { app.klabs.kinetry.core.diet.WeightPoint(it.epochDay, it.kg) }
         val profile = repo.profileNow() ?: return
         val deficit = input.goal == Goal.LOSE
-        val r = AdaptiveTdee.compute(today, days, weighs, prior, profile.goalStartedEpochDay, deficit)
+        val r = AdaptiveTdee.compute(today, days, weighs, prior, profile.goalStartedEpochDay, deficit, learnFrom = repo.lastActivityChange() ?: Long.MIN_VALUE)
         adaptive.value = AdaptiveStatus(r.completeDays, r.weighIns, r.ready)
         val last = repo.latestSnapshotNow()
         if (!r.ready || !AdaptiveTdee.due(last?.weekStartEpochDay, today)) return
@@ -441,7 +493,9 @@ class DietViewModel(
 
     private suspend fun evaluateFlagsLocked() {
         val u = ui.value
-        if (!u.loaded || u.minor || u.profile == null) {
+        // Flags are about targets (a floor, a pace): none without them, so none in Just track, for under-18s or
+        // with a no-targets reason (pregnancy, a health condition including an eating disorder; D3 review #2).
+        if (!u.loaded || u.minor || u.profile == null || u.mode != DietMode.TARGETS || u.noTargetsReason) {
             flags.value = emptyList()
             return
         }
@@ -451,7 +505,8 @@ class DietViewModel(
         // The trend from the database, not the screen state: a weigh-in saved a moment ago counts.
         val trend = app.klabs.kinetry.core.diet.Trend.ema(repo.weighInsNow().map { app.klabs.kinetry.core.diet.WeightPoint(it.epochDay, it.kg) })
         val held = buildList {
-            if (GentleFlags.fastLoss(trend, today)) add(FlagKind.FAST_LOSS)
+            // "Faster than the pace you picked": only a Lose goal has a pace.
+            if (u.goal == Goal.LOSE && GentleFlags.fastLoss(trend, today)) add(FlagKind.FAST_LOSS)
             val floor = u.input?.let { app.klabs.kinetry.core.diet.TargetMath.compute(it).floorKcal }
             if (floor != null && GentleFlags.lowIntake(repo.intakes(today - GentleFlags.LOW_INTAKE_LOOKBACK, today - 1), floor, today)) add(FlagKind.LOW_INTAKE)
             val since = records[FlagKind.BELOW_FLOOR_EDITS]?.dismissedAt ?: 0L
@@ -493,6 +548,9 @@ class DietViewModel(
             withContext(Dispatchers.IO) { c.safety.clear() }
             c.settings.reset()
         }
+
+        /** A target snapshot that resets adaptive energy use after an activity change. */
+        const val REASON_ACTIVITY_CHANGED = "ACTIVITY_CHANGED"
 
         private const val KEY_QUERY = "diet.search.query"
         private const val KEY_TAB = "diet.search.tab"

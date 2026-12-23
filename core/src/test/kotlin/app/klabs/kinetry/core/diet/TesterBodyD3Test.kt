@@ -106,7 +106,6 @@ class TesterBodyD3Test {
      * clamps a result of −5% (190 cm, 55 cm waist: both inside the Measure form's limits) to "about 3%" with no
      * re-measure mark, and the low body fat note then shows on a typo.
      */
-    @Ignore("BUG: an RFM-only result outside 5–55 is clamped to 3 or 60 but not marked re-measure (Navy is)")
     @Test fun anRfmResultOutsideTheSaneRangeAsksForARemeasure() {
         val low = BodyComp.estimate(EstimateSex.M, 190.0, 80.0, 30, 55.0, null, null)!!
         assertEquals(BfMethod.RFM, low.method)
@@ -138,7 +137,6 @@ class TesterBodyD3Test {
      * in floating point (64.0 / 1.6² = 24.999999999999996), so the class is one band low while the screen shows
      * "25.0". Every such pair from 25–350 kg and 120–220 cm (found by exact fractions).
      */
-    @Ignore("BUG: BMI exactly on a cut-off (64.0 kg at 160 cm = 25.0) is classed one band low by float error")
     @Test fun bmiExactlyOnACutOffFromRealInputsGetsTheUpperBand() {
         val cases = listOf(
             Triple(64.0, 160.0, BmiCutoffs.WHO) to BmiClass.ABOVE,

@@ -23,6 +23,15 @@ object HealthConnectMapping {
     val WRITE_EXERCISE: String = HealthPermission.getWritePermission(ExerciseSessionRecord::class)
     val PERMISSIONS: Set<String> = setOf(WRITE_EXERCISE)
 
+    /**
+     * Writing weigh-ins to Health Connect is built but OFF: the owner hasn't approved it (diet-plan §10 keeps
+     * nutrition and weight out of Health Connect in v1; docs/TODO.md "Allow writing weight to Health Connect?").
+     * Off means no WRITE_WEIGHT permission in the manifest, no Settings row and no writes. To turn it on: set this
+     * true, add the permission back to AndroidManifest.xml and tools/net/check_merged_manifest.py, restore the
+     * Settings row and update the rationale text, privacy policy and Data safety form.
+     */
+    const val WEIGHT_WRITES = false
+
     /** Asked for only by Settings → Food and body → Save weigh-ins to Health Connect: write weight, never read. */
     val WRITE_WEIGHT: String = HealthPermission.getWritePermission(WeightRecord::class)
     val WEIGHT_PERMISSIONS: Set<String> = setOf(WRITE_WEIGHT)
@@ -107,6 +116,8 @@ class HealthConnectSync(
     context: Context,
     private val sdkStatus: (Context) -> Int = { HealthConnectClient.getSdkStatus(it, HealthConnectMapping.PROVIDER) },
     private val clientProvider: (Context) -> HealthConnectClient = { HealthConnectClient.getOrCreate(it) },
+    /** [HealthConnectMapping.WEIGHT_WRITES]; tests turn it on to check the code that stays out of use. */
+    private val weightWrites: Boolean = HealthConnectMapping.WEIGHT_WRITES,
 ) {
     private val app = context.applicationContext
 
@@ -138,7 +149,7 @@ class HealthConnectSync(
     suspend fun weightGranted(): Boolean =
         runCatching { client()?.permissionController?.getGrantedPermissions()?.containsAll(HealthConnectMapping.WEIGHT_PERMISSIONS) }.getOrNull() == true
 
-    private fun weightOn(settings: AppSettings) = settings.healthConnect && settings.healthConnectWeight
+    private fun weightOn(settings: AppSettings) = weightWrites && settings.healthConnect && settings.healthConnectWeight
 
     /** Writes a weigh-in when both settings are on and the permission is granted. Never throws. */
     suspend fun writeWeightIfOn(epochDay: Long, kg: Double, settings: AppSettings, now: Long = System.currentTimeMillis()): Boolean {

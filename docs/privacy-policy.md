@@ -32,12 +32,12 @@ The food and body features (in development) use food data that Kinetry downloads
 
 ## Food and body (the Food tab)
 
-The Food tab keeps a food diary and, for adults who want them, estimated targets for energy, protein, fibre and water. Everything you enter stays on your phone: your birth year, the sex used for the estimate, height, weight, activity, goal, the foods you log, water, custom foods, favourites and saved plates.
+The Food tab keeps a food diary and, for adults who want them, estimated targets for energy, protein, fibre and water. Everything you enter stays on your phone: your birth year, the sex used for the estimate, height, weight and weigh-ins, waist, neck and hip measurements, body fat values you type from a scale or scan, activity, goal, the foods you log, water, custom foods, favourites and saved plates. Weigh-ins are not written to Health Connect.
 
 - **Not in Google cloud backup.** Food, weight and body data are left out of Android's cloud backup. Android's phone-to-phone transfer can copy them to your new phone when you set it up.
 - **The optional health question** ("Do any of these apply?") is kept only as whether targets are on, never which box you ticked, in a file that is never backed up or transferred. On a new phone the app asks again.
 - **Under 18:** the app asks for a birth year before showing any number and keeps a food diary without numbers for under-18s.
-- **Deleting:** Settings → Food and body → Delete diet data removes the profile, food log, water, weigh-ins, custom foods, favourites and plates (downloaded food data stays until you remove it in Downloads). Settings → Data → Delete all data deletes them too.
+- **Deleting:** Settings → Food and body → Delete diet data removes the profile, food log, water, weigh-ins, measurements (waist, neck, hip and scale or scan values), custom foods, favourites and plates (downloaded food data stays until you remove it in Downloads). Settings → Data → Delete all data deletes them too.
 - These are general estimates for healthy adults, not medical advice.
 
 ## What stays on your phone
@@ -55,7 +55,6 @@ If you turn on Settings → Health Connect, Kinetry asks Android's Health Connec
 - Kinetry asks for no read permission and never reads your health data.
 - Health Connect keeps the data on your phone. Other apps can read it only if you allow them in Health Connect; their use is covered by their own policies.
 - To stop, turn the setting off in Kinetry or take the permission back in Health Connect. Sessions already written stay in Health Connect until you delete them there.
-- **Weigh-ins (optional, off by default):** with Settings → Health Connect on, you can also turn on Settings → Food and body → Save weigh-ins to Health Connect. Kinetry then asks for one more permission, to write weight, and writes each weigh-in you enter (one per day). Deleting a weigh-in in Kinetry deletes the one Kinetry wrote. Kinetry never reads weight or any other data from Health Connect.
 
 ## Android backup
 
@@ -63,7 +62,7 @@ If backup is turned on for your phone, Android may copy your training log and se
 
 ## Export and import
 
-When you export your log (JSON or CSV), the file is made on your phone and saved where you choose. Where it goes after that is up to you. Import only reads a file you pick.
+When you export your log (JSON or CSV), the file is made on your phone and saved where you choose. Where it goes after that is up to you. The JSON file also holds your food and body data: profile, food log, water, weigh-ins, measurements, custom foods, favourites and plates (never the optional health answer). It holds your weight even with Hide weight on, since Hide weight only changes what the screens show. Import only reads a file you pick.
 
 ## Deleting your data
 
@@ -76,7 +75,6 @@ Settings → Data → Delete all data removes every session, set and plan you bu
 | Camera | Only for the camera form coach, and only when you open it. You can use every other part of the app without it. |
 | Notifications | Shows the rest countdown while the app is in the background, and the "rest over" alert. |
 | Health Connect: write exercise | Only if you turn on Settings → Health Connect: writes each finished workout as an exercise session. No read permission is asked for. |
-| Health Connect: write weight | Only if you also turn on Settings → Food and body → Save weigh-ins to Health Connect: writes each weigh-in. No read permission is asked for. |
 | Internet | Only to download food data from GitHub after you tap Download. Nothing is uploaded. |
 | Network state | Lets a download wait for Wi-Fi when you choose Wi-Fi only. |
 

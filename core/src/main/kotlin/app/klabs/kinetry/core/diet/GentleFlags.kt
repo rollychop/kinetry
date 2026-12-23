@@ -22,6 +22,8 @@ data class FlagRecord(val lastShownAt: Long, val dismissedAt: Long?)
 object GentleFlags {
     const val FAST_LOSS_PCT_PER_WEEK = 1.0
     const val FAST_LOSS_WEEKS = 3
+    /** Weigh-ins (the start's included) the 3 weeks must hold before fast loss can show. */
+    const val FAST_LOSS_MIN_WEIGH_INS = 3
     const val LOW_INTAKE_DAYS = 5
     const val LOW_INTAKE_OF = 7
     /** Complete days are looked for this far back for LOW_INTAKE. */
@@ -31,15 +33,19 @@ object GentleFlags {
 
     /**
      * Trend loss over 1% of body weight a week, averaged over the last 3 weeks: the trend 21 days before the last
-     * weigh-in against the last trend, with the last weigh-in in the past week (old data doesn't flag).
+     * weigh-in against the last trend, with the last weigh-in in the past week (old data doesn't flag). The start
+     * must be recent ([Trend.startAt]): a full 3 weeks of data, at least [FAST_LOSS_MIN_WEIGH_INS] weigh-ins in it
+     * and no gap inside, so a setup weigh-in months ago never makes a "losing fast" card.
      */
     fun fastLoss(trend: List<TrendPoint>, today: Long): Boolean {
         val last = trend.lastOrNull() ?: return false
         if (today - last.day > 7) return false
-        val startDay = last.day - FAST_LOSS_WEEKS * 7
-        val start = Trend.at(trend, startDay) ?: return false
-        if (start <= 0) return false
-        val lossPctPerWeek = (start - last.trend) / start * 100 / FAST_LOSS_WEEKS
+        val start = Trend.startAt(trend, last.day - FAST_LOSS_WEEKS * 7) ?: return false
+        val span = last.day - start.day
+        if (span < FAST_LOSS_WEEKS * 7 || start.trend <= 0) return false
+        val inside = trend.filter { it.day > start.day && it.day <= last.day }
+        if (inside.any { it.gapBefore } || inside.size + 1 < FAST_LOSS_MIN_WEIGH_INS) return false
+        val lossPctPerWeek = (start.trend - last.trend) / start.trend * 100 / (span / 7.0)
         return lossPctPerWeek > FAST_LOSS_PCT_PER_WEEK
     }
 

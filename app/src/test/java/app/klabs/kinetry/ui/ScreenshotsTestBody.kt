@@ -139,7 +139,53 @@ abstract class BodyShots(private val look: Look, private val suffix: String = lo
         TargetsScreen(f.ui(settings = DietSettings(setupState = SetupState.DONE, hideWeight = true), weighIns = f.weighIns), {}, {}, {})
     }
 
+    // ---- D3 fix round 1: states the critique couldn't judge ----
+    private val done = DietSettings(setupState = SetupState.DONE, akaShown = true)
+    private val day = f.today.toEpochDay()
+    private val oldWeighIns get() = f.weighIns.filter { it.epochDay < day - 20 }
+
+    @Test fun bodyNoTargetsCondition() = shot("65m-food-body-no-targets-condition") {
+        Body(f.body(done).copy(safety = app.klabs.kinetry.core.diet.NoTargetsReason.HEALTH_CONDITION))
+    }
+    @Test fun bodyTrendPaused() = shot("65n-food-body-trend-paused", before = toKey("trend")) { Body(f.ui(settings = done, weighIns = oldWeighIns, measurements = f.measurements)) }
+    @Test fun bodyTrendPausedHidden() = shot("65o-food-body-trend-paused-hide-weight", before = toKey("trend")) {
+        Body(f.ui(settings = done.copy(hideWeight = true), weighIns = oldWeighIns, measurements = f.measurements))
+    }
+    @Test fun bodyHideBodyFatInsight() = shot("65p-food-body-hide-body-fat-insight", before = toKey("insight")) { Body(f.body(done.copy(hideBodyFat = true))) }
+    @Test fun bodyScaleValue() = shot("65q-food-body-scale-value") {
+        Body(f.ui(settings = done, weighIns = f.weighIns, measurements = f.measurements + app.klabs.kinetry.diet.data.user.Measurement(3, day - 1, deviceBfPct = 18.0, deviceLabel = "Smart scale", createdAt = 0)))
+    }
+    @Test fun bodyLowBodyFat() = shot("65r-food-body-low-body-fat") {
+        Body(f.ui(settings = done, weighIns = f.weighIns, measurements = f.measurements + app.klabs.kinetry.diet.data.user.Measurement(3, day - 1, deviceBfPct = 5.0, createdAt = 0)))
+    }
+    @Test fun bodyRemeasure() = shot("65s-food-body-remeasure") {
+        Body(f.ui(settings = done, weighIns = f.weighIns, measurements = listOf(app.klabs.kinetry.diet.data.user.Measurement(1, day - 1, waistCm = 55.0, createdAt = 0))))
+    }
+    @Test fun bodyMoreFlags() = shot("65t-food-body-more-flags") {
+        Body(f.body(done, flags = listOf(app.klabs.kinetry.core.diet.FlagKind.GOAL_SWITCHED, app.klabs.kinetry.core.diet.FlagKind.LOW_INTAKE, app.klabs.kinetry.core.diet.FlagKind.BELOW_FLOOR_EDITS)))
+    }
+    @Test fun bodyPounds() = shot("65u-food-body-trend-lb", before = toKey("trend")) { Body(f.body(done).copy(pounds = true)) }
+    @Test fun bodyInches() = shot("65v-food-body-measurements-in", before = toKey("measurements")) {
+        Body(f.body(done.copy(lengthUnit = app.klabs.kinetry.diet.settings.LengthUnit.IN)).copy(pounds = true))
+    }
+    @Test fun bodyHideWeightNoWaist() = shot("65w-food-body-hide-weight-no-waist") { Body(f.ui(settings = done.copy(hideWeight = true), weighIns = f.weighIns)) }
+    @Test fun bodyHideTrendToo() = shot("65x-food-body-hide-weight-and-trend", before = toKey("trend")) {
+        Body(f.body(done.copy(hideWeight = true, hideTrendWords = true)))
+    }
+    @Test fun bodyOldReadings() = shot("65y-food-body-old-readings") {
+        Body(f.ui(settings = done, weighIns = f.weighIns, measurements = listOf(app.klabs.kinetry.diet.data.user.Measurement(1, day - 120, waistCm = 89.5, neckCm = 37.5, createdAt = 0))))
+    }
+    @Test fun bodyStaleNeck() = shot("65z-food-body-stale-neck") {
+        Body(f.ui(settings = done, weighIns = f.weighIns, measurements = listOf(
+            app.klabs.kinetry.diet.data.user.Measurement(1, day - 200, neckCm = 37.5, createdAt = 0),
+            app.klabs.kinetry.diet.data.user.Measurement(2, day - 2, waistCm = 88.0, createdAt = 0),
+        )))
+    }
+    @Test fun weighInOutlier() = shot("77d-body-weigh-in-outlier") {
+        app.klabs.kinetry.diet.ui.WeighInScreen(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true)), {}, {}, initiallyAsking = true)
+    }
+
     companion object {
-        val HINDI = setOf("65-food-body", "65c-food-body-insight", "77-body-weigh-in", "78-body-measure", "71e-diet-targets-learning")
+        val HINDI = setOf("65-food-body", "65c-food-body-insight", "77-body-weigh-in", "78-body-measure", "71e-diet-targets-learning", "65m-food-body-no-targets-condition")
     }
 }

@@ -36,8 +36,11 @@ class LogTransfer(
     private val isBuiltIn: (String) -> Boolean,
     /** The diet module's `diet` section for the export (null: no diet data). Never holds the safety answer. */
     private val dietExport: suspend () -> kotlinx.serialization.json.JsonObject? = { null },
-    /** Imports a file's `diet` section; the Boolean is Replace. A file without one leaves the diet data alone. */
-    private val dietImport: suspend (kotlinx.serialization.json.JsonObject, Boolean) -> Unit = { _, _ -> },
+    /**
+     * Imports a file's `diet` section; the Boolean is Replace. A file without one leaves the diet data alone. It
+     * may throw: the diet import is one transaction, so a failure changes nothing, and the outcome says so.
+     */
+    private val dietImport: suspend (kotlinx.serialization.json.JsonObject, Boolean) -> DietImported = { _, _ -> DietImported(ok = false) },
 ) {
     /** Writes the whole log as Kinetry's JSON to [out], streamed. */
     @OptIn(ExperimentalSerializationApi::class)
@@ -71,11 +74,13 @@ class LogTransfer(
     suspend fun import(file: ExportFile, mode: ImportMode, now: Long = System.currentTimeMillis()): ImportOutcome =
         AppScope.async {
             val out = training.import(file, mode, now)
-            file.diet?.let { section -> runCatching { dietImport(section, mode == ImportMode.REPLACE) } }
+            val diet = file.diet?.let { section ->
+                runCatching { dietImport(section, mode == ImportMode.REPLACE) }.getOrElse { DietImported(ok = false) }
+            }
             val customs = training.customProgramIds()
             fun exists(id: String) = isBuiltIn(id) || id in customs
             updateSettings { s -> s.copy(activePlan = activePlanAfterImport(s.activePlan, out.activePlan, mode, ::exists)) }
-            out
+            out.copy(diet = diet)
         }.await()
 
     /** Deletes the whole log; a custom active plan goes with it. */
