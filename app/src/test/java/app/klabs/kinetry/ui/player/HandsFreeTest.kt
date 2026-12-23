@@ -8,6 +8,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -128,7 +132,7 @@ class HandsFreeTest {
     @Test fun brightnessIsTheWindowsOwnAgainWhenTheScreenCloses() {
         var shown by mutableStateOf(true)
         rule.setContent {
-            KinetryTheme {
+            KinetryTheme(darkTheme = false) {
                 if (shown) HandsFreeScreen(state, { t0 }, HANDS_FREE_FLOOR, PlayerActions.None, onPickMode = {}, onExit = {})
             }
         }
