@@ -1,6 +1,6 @@
 # Kinetry — handoff (read this first)
 
-Updated: 2026-12-23 14:00 UTC. Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
+Updated: 2026-12-23 14:35 UTC. Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
 
 ## Fixed rules (never change without Rohit's yes)
 - Repo: https://github.com/rollychop/kinetry (PUBLIC). Android, Kotlin 2.2.20, AGP 8.13, Compose, Room, minSdk 28, target 36. App id `in.klabs.kinetry`, namespace `app.klabs.kinetry`.
@@ -21,18 +21,19 @@ Start every agent prompt with this shared prefix, then the job:
 - Size gate: ≤ 600 KB per change over latest release-N; hard cap 3 MB over release-6.
 
 ## State
-- main 74a7034 = release-9 / debug-179: D0 refactor, D1 food data (packs data-v2, pins in DataPins.kt), D2 Food tab/targets/log/safety, M-S sounds + cue scheduler.
-- IN PROGRESS (cut off by usage limit): /home/claude/kmain has a local, unpushed main with caeb1fc (D3 as one commit, Rohit) and an unfinished `git merge --squash origin/wip/updates` with conflicts in .github/workflows/debug-build.yml and feature/diet/build.gradle.kts. Either finish it (keep both sides; D3 size gate + updates versioning must both work) or reset that clone to origin/main and redo: merge wip/d3, then SQUASH wip/updates (its history has merge 16e195e authored "Claude" — must not reach main).
-- wip/d3 adbff80: reviewed PASS (code + UI). 5 code minors + 6 UI minors left (see d3-*.md Recheck 1) → TODO.
-- wip/updates 8948821: reviewed PASS; follow-ups done, CI green. Merge by SQUASH only.
-- wip/voice-video fb1a2bc (M-V spoken yoga timer + M-Y form videos in Partial Custom Tab): code PASS; UI FAIL + 4 tester bugs → fix round 1 pushed, CI green. Needs: confirm "Fix round 1" tables appended to mv-my-*.md, merge origin/main, then UI recheck + code recheck, then merge.
-- Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck.
+- main 24e3eb3 = release-11 (versionCode 1011, versionName 0.1.11, version.json on the release) / debug-207: everything up to release-9 plus D3 (Body tab, weigh-ins, trend, measurements, adaptive TDEE, gentle flags; diet.db v2 with MIGRATION_1_2) and in-app updates (squashed, no "Claude" history). release-10 (c251ac0) has the same app; its debug run failed on a stale VersionLineTest (fixed in 24e3eb3).
+- Sizes vs release-9: APK 91,023,015 B (+449,798), AAB 48,883,087 B (+404,145). vs release-6: about +1.6 MB of the 3 MB cap.
+- Size gate caveat: on main the release build publishes release-N from the same commit before the debug gate reads it, so the main gate compares with itself (+0). The gate only means something on wip/* branches; check sizes by hand on merges.
+- Real-phone numbering on main: 26 traffic, 27–35 sounds, 36–39 in-app updates. wip/voice-video uses 39–47: renumber to 40–48 at its merge; D4 takes the next free numbers after that.
+- D3 review minors (R1–R5 code, U1–U6 UI) are in docs/TODO.md.
+- wip/voice-video fb1a2bc (M-V spoken yoga timer + M-Y form videos in Partial Custom Tab): code PASS; UI FAIL + 4 tester bugs → fix round 1 pushed, CI green. Needs: confirm "Fix round 1" tables appended to mv-my-*.md, merge origin/main (expect conflicts in strings, Settings, real-phone-tests, TODO), then UI recheck + code recheck, then merge.
+- Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck, wip/d3, wip/updates (merged).
 
 ## Next (in order)
-1. Finish main merge (D3 + squashed updates) → CI green → new release-N. Copy this file to docs/HANDOFF.md in that push.
+1. (Done: release-11.) 
 2. Voice-video recheck (code + UI) → merge to main.
 3. Guided mode G-A (see reviews/guided-mode-critique.md: R1–R17; blockers: auto-start holds with saved readyAt, GUIDED sets listed on finish sheet before Save, double-tap screen as main "done", Air breath sound via streaming AudioTrack off main thread, keep Minimal/Standard/Full levels, Hindi fixes). G-B screen-off and G-C spoken "done" deferred (R18 stays). Owner decisions D1–D6 in that file: use critic's leanings as defaults.
-4. D4 barcode (ZXing core, Open Food Facts pack) + photo Beta (TinyCLIP int8, off by default, LAION note). Real-phone checks 36–38 reserved.
+4. D4 barcode (ZXing core, Open Food Facts pack) + photo Beta (TinyCLIP int8, off by default, LAION note). Real-phone checks: next free numbers after voice-video.
 5. Each merge: update README screenshots, TODO, this file.
 
 ## Rohit's decisions so far
@@ -43,4 +44,4 @@ Start every agent prompt with this shared prefix, then the job:
 - Repo public; test key public.
 
 ## Owner items (his, not ours)
-Real-phone checks (docs/real-phone-tests.md incl. 26 no-traffic, sound listening 27–35, updates, voice 39–47); real signing key; Play Console + Data safety answers; Hindi read-through; recipe licence choice; delete data-v1?; Health Connect weight writes (built, off); eating-disorder answer → Hide weight by default?; MediaPipe metrics; optional NIN permission for IFCT; Play upload secret (optional).
+Real-phone checks (docs/real-phone-tests.md incl. 26 no-traffic, sound listening 27–35, updates 36–39, voice 39–47 → 40–48 at merge); real signing key; Play Console + Data safety answers; Hindi read-through; recipe licence choice; delete data-v1?; Health Connect weight writes (built, off); eating-disorder answer → Hide weight by default?; MediaPipe metrics; optional NIN permission for IFCT; Play upload secret (optional).
