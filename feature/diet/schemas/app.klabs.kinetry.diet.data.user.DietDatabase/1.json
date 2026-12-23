@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "8212c2dcae44c02e61938012c42941dc",
+    "identityHash": "ed56390f1e766fc664d995857c7678f4",
     "entities": [
       {
         "tableName": "diet_profile",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `birthYear` INTEGER NOT NULL, `birthdayPassed` INTEGER, `sexForEstimate` TEXT NOT NULL, `heightCm` REAL, `activity` TEXT NOT NULL, `goal` TEXT NOT NULL, `ratePctPerWeek` REAL NOT NULL, `gainPct` REAL NOT NULL, `goalWeightKg` REAL, `dietPref` TEXT NOT NULL, `bmiCutoffs` TEXT NOT NULL, `goalStartedEpochDay` INTEGER NOT NULL, `customKcal` INTEGER, `disclaimerSeenAt` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `birthYear` INTEGER, `birthdayPassed` INTEGER, `birthdayAnsweredYear` INTEGER, `sexForEstimate` TEXT NOT NULL, `heightCm` REAL, `activity` TEXT NOT NULL, `goal` TEXT NOT NULL, `ratePctPerWeek` REAL NOT NULL, `gainPct` REAL NOT NULL, `goalWeightKg` REAL, `dietPref` TEXT NOT NULL, `bmiCutoffs` TEXT NOT NULL, `goalStartedEpochDay` INTEGER NOT NULL, `customKcal` INTEGER, `disclaimerSeenAt` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -17,12 +17,16 @@
           {
             "fieldPath": "birthYear",
             "columnName": "birthYear",
-            "affinity": "INTEGER",
-            "notNull": true
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "birthdayPassed",
             "columnName": "birthdayPassed",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "birthdayAnsweredYear",
+            "columnName": "birthdayAnsweredYear",
             "affinity": "INTEGER"
           },
           {
@@ -434,6 +438,16 @@
             ],
             "orders": [],
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_food_log_uid` ON `${TABLE_NAME}` (`uid`)"
+          },
+          {
+            "name": "index_food_log_foodRef_loggedAt",
+            "unique": false,
+            "columnNames": [
+              "foodRef",
+              "loggedAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_food_log_foodRef_loggedAt` ON `${TABLE_NAME}` (`foodRef`, `loggedAt`)"
           }
         ]
       },
@@ -944,7 +958,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8212c2dcae44c02e61938012c42941dc')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ed56390f1e766fc664d995857c7678f4')"
     ]
   }
 }
