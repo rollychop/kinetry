@@ -130,57 +130,7 @@ abstract class DietShots(private val look: Look, private val suffix: String = lo
     @Test fun logRestored() = shot("64j-food-log-restored") { Food(f.ui(safety = null)) }
     @Test fun logPlateSheet() = shot("64k-food-save-plate") { Food(f.ui(), plate = MealSlot.LUNCH) }
 
-    // Body (§2.8)
-    @Composable
-    private fun Body(ui: app.klabs.kinetry.diet.ui.DietUi, sheet: app.klabs.kinetry.diet.ui.MethodSheet? = null, range: app.klabs.kinetry.diet.ui.TrendRange = app.klabs.kinetry.diet.ui.TrendRange.W4) =
-        AppFrame(DietRoutes.FOOD) { FoodScreen(ui, none, initialTab = FoodTab.BODY, bodySheet = sheet, trendRange = range) }
-
-    private fun scrollToText(t: String): () -> Unit = { rule.onNode(hasScrollAction()).performScrollToNode(hasText(t, substring = true)) }
-
-    @Test fun body() = shot("65-food-body") { Body(f.body()) }
-    @Test fun bodyInsight() = shot("65c-food-body-insight", before = scrollToText("typical weight (estimate)")) { Body(f.body()) }
-    @Test fun bodyTrend() = shot("65d-food-body-trend", before = scrollToText("smooths out")) { Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true))) }
-    @Test fun bodyTrend3m() = shot("65e-food-body-trend-3m", before = scrollToText("smooths out")) {
-        Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true)), range = app.klabs.kinetry.diet.ui.TrendRange.M3)
-    }
-    @Test fun bodyLower() = shot("65f-food-body-measurements", before = scrollToText("Profile")) { Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true))) }
-    @Test fun bodyEmpty() = shot("65g-food-body-empty") { Body(f.ui()) }
-    @Test fun bodyEmptyLower() = shot("65h-food-body-empty-trend", before = scrollToText("two weigh-ins")) { Body(f.ui(weighIns = f.weighIns.takeLast(1))) }
-    @Test fun bodyHideWeight() = shot("65i-food-body-hide-weight") { Body(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true, akaShown = true))) }
-    @Test fun bodyHideWeightLower() = shot("65j-food-body-hide-weight-trend", before = scrollToText("Add weigh-in")) {
-        Body(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true, hideBodyFat = true, akaShown = true)))
-    }
-    @Test fun bodyFlags() = shot("65k-food-body-flags") {
-        Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true), flags = listOf(app.klabs.kinetry.core.diet.FlagKind.GOAL_SWITCHED, app.klabs.kinetry.core.diet.FlagKind.FAST_LOSS)))
-    }
-    @Test fun bodySheet() = shot("65l-food-body-method-sheet") { Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true)), sheet = app.klabs.kinetry.diet.ui.MethodSheet.BODY_FAT) }
-    @Test fun logFlag() = shot("64l-food-log-flag") { Food(f.ui(flags = listOf(app.klabs.kinetry.core.diet.FlagKind.LOW_INTAKE))) }
-    @Test fun weighIn() = shot("77-body-weigh-in") { app.klabs.kinetry.diet.ui.WeighInScreen(f.body(), {}, {}) }
-    @Test fun weighInHidden() = shot("77b-body-weigh-in-hidden") { app.klabs.kinetry.diet.ui.WeighInScreen(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true)), {}, {}) }
-    @Test fun weighInSaved() = shot("77c-body-weigh-in-saved") { app.klabs.kinetry.diet.ui.WeighInScreen(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true)), {}, {}, initiallySaved = true) }
-    @Test fun measure() = shot("78-body-measure") { app.klabs.kinetry.diet.ui.MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}) }
-    @Test fun measureNeck() = shot("78b-body-measure-neck") { app.klabs.kinetry.diet.ui.MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}, initialSite = app.klabs.kinetry.diet.ui.TapeSite.NECK) }
-    @Test fun measureHip() = shot("78c-body-measure-hip", before = scrollToText("scale or scan")) {
-        app.klabs.kinetry.diet.ui.MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}, initialSite = app.klabs.kinetry.diet.ui.TapeSite.HIP)
-    }
-    @Test fun weightsTable() = shot("79-body-weights-table") { app.klabs.kinetry.diet.ui.WeightTableScreen(f.body(), {}, {}) }
-    @Test fun targetsAdaptive() = shot("71d-diet-targets-adaptive", before = scrollToText("body fat estimate")) {
-        val b = f.body()
-        val prior = app.klabs.kinetry.core.diet.TargetMath.compute(b.input!!).tdeePrior
-        TargetsScreen(
-            f.ui(
-                profile = f.profile.copy(bfForBmr = true), weighIns = f.weighIns, measurements = f.measurements,
-                snapshot = app.klabs.kinetry.diet.data.user.TargetSnapshot(f.today.toEpochDay() - 2, prior, prior - 260, 0.75, prior - 150, 0, 0, 0, 0, false, "ADAPTIVE"),
-            ),
-            {}, {}, {},
-        )
-    }
-    @Test fun targetsLearning() = shot("71e-diet-targets-learning") {
-        TargetsScreen(f.ui(weighIns = f.weighIns, adaptive = app.klabs.kinetry.diet.ui.AdaptiveStatus(9, 7, false)), {}, {}, {})
-    }
-    @Test fun targetsHideWeight() = shot("71f-diet-targets-hide-weight") {
-        TargetsScreen(f.ui(settings = DietSettings(setupState = SetupState.DONE, hideWeight = true), weighIns = f.weighIns), {}, {}, {})
-    }
+    // Body (§2.8): the D3 Body tab and its screens are in ScreenshotsTestBody (own JVM, so neither class fills the heap).
     @Test fun bodyNoTargets() = shot("65b-food-body-no-targets") { Food(f.ui(safety = NoTargetsReason.PREGNANCY_OR_BREASTFEEDING, profile = f.profile.copy(sexForEstimate = "F")), FoodTab.BODY) }
 
     // Search (§2.3, §2.11)
@@ -256,7 +206,6 @@ abstract class DietShots(private val look: Look, private val suffix: String = lo
             "60-food-setup-intro", "61-food-setup-about", "62-food-setup-body", "63-food-setup-goal", "64-food-log", "64b-food-log-slots",
             "64f-food-log-hide-calories", "66-food-search", "66b-food-search-recent", "67-food-serving-dal", "71-diet-targets",
             "73-diet-support", "74-diet-settings", "76-today-food-card",
-            "65-food-body", "77-body-weigh-in", "78-body-measure", "71e-diet-targets-learning",
-        )
+                    )
     }
 }
