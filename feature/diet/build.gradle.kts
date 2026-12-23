@@ -1,3 +1,4 @@
+import java.time.Duration
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // The diet module (docs/diet-plan.md): food packs (read-only Room databases downloaded on first use), their
@@ -52,7 +53,7 @@ android {
                 it.maxHeapSize = "3g"
                 it.forkEvery = 12
                 // A stuck test fails the task in 15 minutes instead of running into the job's limit.
-                it.timeout.set(java.time.Duration.ofMinutes(15))
+                it.timeout.set(Duration.ofMinutes(15))
             }
         }
     }
