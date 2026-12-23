@@ -5,7 +5,6 @@ import app.klabs.kinetry.diet.barcode.Luma
 import app.klabs.kinetry.diet.d4.BarcodeDecodeTest.Companion.EAN13
 import app.klabs.kinetry.diet.d4.BarcodeDecodeTest.Companion.frame
 import com.google.zxing.BarcodeFormat
-import java.lang.management.ManagementFactory
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,13 +41,19 @@ class BarcodeFrameCostTest {
     }
 
     @Test fun aMissFrameAllocatesNoFullFrameCopy() {
-        val bean = ManagementFactory.getThreadMXBean() as? com.sun.management.ThreadMXBean ?: return
-        if (!bean.isThreadAllocatedMemorySupported) return
+        // HotSpot's per-thread allocation counter, by reflection (Android's API surface has no java.lang.management).
+        val allocated: () -> Long = runCatching {
+            val bean = Class.forName("java.lang.management.ManagementFactory").getMethod("getThreadMXBean").invoke(null)
+            val method = Class.forName("com.sun.management.ThreadMXBean").getMethod("getThreadAllocatedBytes", Long::class.javaPrimitiveType)
+            val id = Thread.currentThread().id
+            val f = { method.invoke(bean, id) as Long }
+            f().also { require(it >= 0) }
+            f
+        }.getOrNull() ?: return
         repeat(10) { readMiss() } // the band array is made once
-        val id = Thread.currentThread().id
-        val before = bean.getThreadAllocatedBytes(id)
+        val before = allocated()
         repeat(20) { readMiss() }
-        val perFrame = (bean.getThreadAllocatedBytes(id) - before) / 20
+        val perFrame = (allocated() - before) / 20
         println("barcode miss frame: $perFrame bytes allocated")
         assertTrue(perFrame < w * h / 4, "$perFrame bytes per frame; a full-frame copy is ${w * h}")
     }

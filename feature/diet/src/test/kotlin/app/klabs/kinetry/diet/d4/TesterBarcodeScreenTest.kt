@@ -346,7 +346,7 @@ class TesterBarcodeScreenTest {
         typeAndLookUp("8901058000290")
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Not in your foods, and barcode data isn’t downloaded yet.")).fetchSemanticsNodes().isNotEmpty() }
         // The download finishes while Not found is up: the same number is looked up again and the product opens.
-        Fixtures.install(cont.packs, PackKind.BARCODE_IN, "fixture-barcode.db")
+        Fixtures.install(cont.packs!!, PackKind.BARCODE_IN, "fixture-barcode.db")
         h.vm.refreshPacks()
         rule.waitUntil(5_000) { rule.allTextEveryRoot().any { it.contains("Fixture biscuits") } }
         assertEquals(0, cont.barcodeDownloads, "no download from the refresh")
