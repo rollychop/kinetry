@@ -150,7 +150,7 @@ class TesterTransferD3Test {
         assertNull(DietTransfer.parse(obj("""{"foodLog": [{"uid": 1}]}""")))
         assertNull(DietTransfer.parse(obj("""{"profile": [1, 2, 3]}""")))
         // Unknown keys are fine (a newer app's extras).
-        val ok = DietTransfer.parse(obj("""{"version": 1, "futureThing": {"a": 1}, "weighIns": [{"epochDay": 20000, "kg": 70.5, "createdAt": 1}]}""")))
+        val ok = DietTransfer.parse(obj("""{"version": 1, "futureThing": {"a": 1}, "weighIns": [{"epochDay": 20000, "kg": 70.5, "createdAt": 1}]}"""))
         assertNotNull(ok)
         assertEquals(70.5, ok.weighIns.single().kg)
     }
