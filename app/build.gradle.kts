@@ -1,3 +1,5 @@
+import java.time.LocalDate
+import java.time.ZoneOffset
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -13,7 +15,7 @@ plugins {
 val ktVersionCode = System.getenv("KT_VERSION_CODE")?.toIntOrNull() ?: 1
 // The day this build was made (UTC epoch day), for the GitHub build-age reminder in Settings → About.
 val ktBuildEpochDay = System.getenv("KT_BUILD_EPOCH_DAY")?.toLongOrNull()
-    ?: java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay()
+    ?: LocalDate.now(ZoneOffset.UTC).toEpochDay()
 // N, the days before a Play update becomes compulsory when the release asked for nothing stricter.
 val ktForceAfterDays = (findProperty("kinetry.update.forceAfterDays") as String?)?.toIntOrNull() ?: 14
 
