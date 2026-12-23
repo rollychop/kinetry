@@ -29,10 +29,12 @@ Start every agent prompt with this shared prefix, then the job:
 - D3 review minors (R1–R5 code, U1–U6 UI) are in docs/TODO.md.
 - Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck, wip/d3, wip/updates, wip/voice-video (all merged).
 
+- wip/guided (G-A built, from main 0ebf8e6): Auto/Ask/Manual (default Manual + one-time "Try hands-free?" chip) with saved lead-in time (Guide.startAt, held after process death/Home), hands-free Done → sets marked `guided` and listed on the finish sheet before Save, Full's session lines EN/HI (core/cue/GuidePlan.kt, voice_guide_*), Air breath sound (core/cue/BreathSynth.kt, app/audio/SessionAudio.kt: one streaming AudioTrack, mixed, ducked 8 dB under speech, silence while guided), Breath guide + Pace, hands-free screen Floor/Pocket (ui/player/HandsFree.kt), earphone buttons opt-in (framework MediaSession). Owner items D1–D6 + deferred G-B/G-C in docs/TODO.md "Guided mode G-A". Real-phone checks 57–64 (53–56 kept for the D4b photo Beta). Size vs release-12: APK +132,284 B, AAB +82,042 B (critique wanted ≤ 60 KB APK: over, within the 600 KB gate). CI green on 9bd0eda; screenshots in screens/guided/ (95–98, light/dark/big-text/Hindi, checked). Needs: code review + UI critic + tester, then merge.
+
 ## Next (in order)
 1. (Done: release-11.) 
 2. (Done: voice-video merged, release-12.)
-3. Guided mode G-A (see reviews/guided-mode-critique.md: R1–R17; blockers: auto-start holds with saved readyAt, GUIDED sets listed on finish sheet before Save, double-tap screen as main "done", Air breath sound via streaming AudioTrack off main thread, keep Minimal/Standard/Full levels, Hindi fixes). G-B screen-off and G-C spoken "done" deferred (R18 stays). Owner decisions D1–D6 in that file: use critic's leanings as defaults.
+3. Guided mode G-A built on wip/guided (review loop next; see reviews/guided-mode-critique.md: R1–R17; blockers: auto-start holds with saved readyAt, GUIDED sets listed on finish sheet before Save, double-tap screen as main "done", Air breath sound via streaming AudioTrack off main thread, keep Minimal/Standard/Full levels, Hindi fixes). G-B screen-off and G-C spoken "done" deferred (R18 stays). Owner decisions D1–D6 in that file: use critic's leanings as defaults.
 4. D4 barcode (ZXing core, Open Food Facts pack) + photo Beta (TinyCLIP int8, off by default, LAION note). Real-phone checks 49–51 (reserved).
 5. Each merge: update README screenshots, TODO, this file.
 
