@@ -5,7 +5,6 @@ import app.klabs.kinetry.core.update.UpdateDecision.Forced
 import app.klabs.kinetry.core.update.UpdateDecision.ForcedUnavailable
 import app.klabs.kinetry.core.update.UpdateDecision.SettingsDot
 import app.klabs.kinetry.core.update.UpdateDecision.SoftCard
-import org.junit.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -240,7 +239,6 @@ class UpdatePolicyBreakTest {
      * can't move, with no "Continue for now" (91b has only "Back up my data"). The critique's offline fallback
      * says the user must be let go when the update truly can't happen now.
      */
-    @Ignore("BUG: forced + download under way + offline shows a frozen progress screen with no Continue for now")
     @Test fun offlineDuringAForcedDownloadLetsTheUserContinue() {
         for (st in listOf(InstallState.DOWNLOADING, InstallState.PENDING)) {
             assertEquals(ForcedUnavailable(Blocker.OFFLINE), decide(input(20, install = st, checkFailed = true)), "$st")
@@ -251,7 +249,6 @@ class UpdatePolicyBreakTest {
      * An immediate update left in progress (Play's DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) when Play then can't be
      * reached: the forced screen shows "Update now", which can't start offline, and no "Continue for now".
      */
-    @Ignore("BUG: immediate update in progress + check failed gives Forced(READY) with no way to continue offline")
     @Test fun anImmediateFlowInProgressOfflineLetsTheUserContinue() {
         assertEquals(
             ForcedUnavailable(Blocker.OFFLINE),
@@ -264,7 +261,6 @@ class UpdatePolicyBreakTest {
      * and adds PLAY_UNREACHABLE): the forced screen says "You're offline" (91d) instead of "Couldn't reach Google
      * Play" with "Open Play Store" (91e), because a failed check is read as offline before the blockers are.
      */
-    @Ignore("BUG: a check that fails with Play missing/unreachable shows the offline screen, not the Play-unreachable one")
     @Test fun aPlayErrorOnTheCheckSaysPlayNotOffline() {
         assertEquals(ForcedUnavailable(Blocker.PLAY_UNREACHABLE), decide(input(20, checkFailed = true, blockers = setOf(Blocker.PLAY_UNREACHABLE))))
     }

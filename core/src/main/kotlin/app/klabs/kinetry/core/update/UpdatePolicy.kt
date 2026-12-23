@@ -19,6 +19,9 @@ object UpdatePolicy {
     /** How long "Later" hides the soft card, at most (and never past the countdown start). */
     const val SNOOZE_DAYS = 3
 
+    /** Closed or failed Play update screens (immediate flows) before the forced screen offers "Continue for now". */
+    const val MAX_FAILED_ATTEMPTS = 2
+
     /** Days of countdown before N (the countdown starts at N − 3, clamped to 0). */
     const val COUNTDOWN_DAYS = 3
 
@@ -82,17 +85,24 @@ object UpdatePolicy {
         val n = forceAfterDays(input.priority, input.defaultForceAfterDays)
         val days = effectiveDays(input.stalenessDays, input.firstSeenEpochDay, input.today)
         val quietToday = input.dismissedOn == input.today
+        // An immediate flow this app started and Play still holds: it comes back whatever the day.
+        val immediate = input.availability == Availability.IMMEDIATE_IN_PROGRESS
 
-        if (input.availability == Availability.IMMEDIATE_IN_PROGRESS && !input.continuedForNow) {
-            return UpdateDecision.Forced(ForcedMode.READY)
-        }
-        if (days >= n) {
-            // Forced phase. A finished download only needs the restart.
+        if (days >= n || immediate) {
+            // Forced phase. A finished download only needs the restart (no network needed).
             if (downloaded) return UpdateDecision.Forced(ForcedMode.RESTART)
             if (input.continuedForNow) return UpdateDecision.SettingsDot
-            if (input.firstLaunchAfterOnboarding) return UpdateDecision.SettingsDot
+            if (input.firstLaunchAfterOnboarding && !immediate) return UpdateDecision.SettingsDot
+            // Never trap anyone: a check that didn't reach Play lets the user go, even with a download under way
+            // (it can't move offline) or an immediate flow left open. Play itself missing beats "offline".
+            if (input.checkFailed) {
+                return UpdateDecision.ForcedUnavailable(if (Blocker.PLAY_UNREACHABLE in input.blockers) Blocker.PLAY_UNREACHABLE else Blocker.OFFLINE)
+            }
+            // Play's update screen was closed or failed MAX_FAILED_ATTEMPTS times (Play may answer from its cache
+            // while offline): the update can't happen now.
+            if (input.failedAttempts >= MAX_FAILED_ATTEMPTS) return UpdateDecision.ForcedUnavailable(Blocker.NOT_NOW)
+            if (immediate) return UpdateDecision.Forced(ForcedMode.READY)
             if (downloading) return UpdateDecision.Forced(ForcedMode.DOWNLOADING)
-            if (input.checkFailed) return UpdateDecision.ForcedUnavailable(Blocker.OFFLINE)
             // A real blocker (storage, battery) comes first: opening Play wouldn't get past it either.
             Blocker.entries.firstOrNull { it != Blocker.NEEDS_STORE && it in input.blockers }?.let { return UpdateDecision.ForcedUnavailable(it) }
             if (Blocker.NEEDS_STORE in input.blockers) return UpdateDecision.Forced(ForcedMode.OPEN_PLAY)
@@ -116,7 +126,11 @@ object UpdatePolicy {
     }
 }
 
-/** What Play says about an update, as last read. */
+/**
+ * What Play says about an update, as last read. [IMMEDIATE_IN_PROGRESS] is Play's DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+ * for an immediate flow this app started (the controller remembers that); the same answer for a flexible download
+ * is read as [AVAILABLE] with its install state, so a soft-card download never turns into the forced screen.
+ */
 enum class Availability { UNKNOWN, NOT_AVAILABLE, AVAILABLE, IMMEDIATE_IN_PROGRESS }
 
 /** The flexible download's state (Play's InstallStatus). */
@@ -154,6 +168,11 @@ data class UpdateInput(
     val snoozedUntil: Long? = null,
     /** The day an update card was last put away (Later, or the countdown dismissed for the day). */
     val dismissedOn: Long? = null,
+    /**
+     * Immediate flows (the forced screen's Update now) that Play closed or failed in this run of the app. At
+     * [UpdatePolicy.MAX_FAILED_ATTEMPTS] the forced screen says why and offers "Continue for now".
+     */
+    val failedAttempts: Int = 0,
     /** "Continue for now" was chosen on the forced screen since the last check. */
     val continuedForNow: Boolean = false,
     /** The first launch after onboarding: nothing but the dot (the forced screen waits for the next launch). */

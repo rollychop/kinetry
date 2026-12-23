@@ -7,6 +7,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.compose.runtime.compositionLocalOf
 import app.klabs.kinetry.BuildConfig
 import app.klabs.kinetry.data.AppScope
@@ -47,8 +53,36 @@ object AppUpdates {
             defaultForceAfterDays = BuildConfig.UPDATE_FORCE_AFTER_DAYS,
             sessionActive = ActiveSessionGuard.holders.map { it.isNotEmpty() },
             restBusy = { RestNotifier.busy(app) },
+            awayInAnotherApp = { AwayFromApp.away },
             today = { LocalDate.now().toEpochDay() },
-        ).also { updater.register() }
+        ).also { c ->
+            // Process-scoped: the listener holds no Activity and lives as long as the process, so it is never
+            // unregistered (the simulator swaps it through useUpdater).
+            updater.register()
+            // The silent install of a finished download runs only when the whole app goes to the background
+            // (ProcessLifecycleOwner waits ~700 ms, so a rotation isn't one), never on one activity's ON_STOP.
+            Handler(Looper.getMainLooper()).post {
+                ProcessLifecycleOwner.get().lifecycle.addObserver(
+                    LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) c.onBackground() },
+                )
+            }
+        }
+    }
+
+    /**
+     * The release number of a version code: release-N is built as 1000 + N (app/build.gradle.kts, the release
+     * workflow), and its version name ends in .N. Null for codes outside that scheme (local builds).
+     */
+    fun releaseOf(versionCode: Long): Long? = (versionCode - RELEASE_CODE_OFFSET).takeIf { it > 0 }
+
+    const val RELEASE_CODE_OFFSET = 1000L
+
+    /** Android's storage settings (no permission needed): the forced screen's way past "not enough space". */
+    fun openStorageSettings(context: Context): Boolean = try {
+        context.startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
     }
 
     /** The first check of this process (a cold start); later calls do nothing. */
@@ -133,6 +167,7 @@ interface UpdateActions {
     fun restart() = Unit
     fun continueForNow() = Unit
     fun openPlay() = Unit
+    fun openStorage() = Unit
     fun backup() = Unit
     fun checkNow() = Unit
 
@@ -153,7 +188,27 @@ data class UpdateState(
     val github: GitHubState = GitHubState.Idle,
     val buildAgeDays: Int = 0,
     val actions: UpdateActions = UpdateActions.None,
+    /** "Restart" was tapped while a rest or timer notification is up: the restart rows say to finish it first. */
+    val restBlocked: Boolean = false,
 )
+
+/**
+ * Kinetry has opened another app's screen for the user (a file picker, a share sheet, the Chrome sheet, Play's
+ * update screen) and the user hasn't come back yet. MainActivity sets it on every activity start and clears it on
+ * resume. While it is set, the app being in the background is not a time for a silent install.
+ */
+object AwayFromApp {
+    @Volatile var away: Boolean = false
+        private set
+
+    fun leaving() {
+        away = true
+    }
+
+    fun back() {
+        away = false
+    }
+}
 
 /** Null outside the app (screen tests that don't set it show no update surface). */
 val LocalUpdateState = compositionLocalOf<UpdateState?> { null }

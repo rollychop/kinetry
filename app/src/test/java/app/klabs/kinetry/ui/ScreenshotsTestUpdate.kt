@@ -56,7 +56,10 @@ class ScreenshotsTestUpdateHindi : UpdateShots(Look.LIGHT, suffix = "hindi")
 
 abstract class UpdateShots(private val look: Look, private val suffix: String = look.suffix, private val only: Set<String>? = null) {
     companion object {
-        val BIG = setOf("90-update-card", "90c-update-downloading", "90f-update-countdown-3", "91-update-forced", "91d-update-forced-offline")
+        val BIG = setOf(
+            "90-update-card", "90c-update-downloading", "90e-update-restart-row", "90f-update-countdown-3", "91-update-forced",
+            "91d-update-forced-offline", "93g-update-about-github-reinstall",
+        )
     }
 
     @get:Rule val rule = createComposeRule()
@@ -87,7 +90,9 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
         row: SettingsRow = SettingsRow.AVAILABLE,
         github: GitHubState = GitHubState.Idle,
         age: Int = 3,
-    ) = UpdateState(UpdateUi(d, dist, progress, 12L * 1_048_576, 1012, row), "0.1.0-debug", metered, github, age)
+        hint: Blocker? = null,
+        restBlocked: Boolean = false,
+    ) = UpdateState(UpdateUi(d, dist, progress, 12L * 1_048_576, 1013, row, hint), "0.1.12-debug", metered, github, age, restBlocked = restBlocked)
 
     /** Today with [s] provided, as the app shows it. */
     @Composable
@@ -102,12 +107,13 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
     private fun Forced(s: UpdateState) = CompositionLocalProvider(LocalUpdateState provides s) { ForcedUpdateScreen(s) }
 
     /**
-     * Settings opened at About (item 13: headline, then the Training, Feedback, Camera, Appearance and Data
-     * sections). An initial list position, not a scroll: a scroll waits on animations the paused clock never ends.
+     * Settings opened at About (item 15: headline, then the Training, Sound, Feedback, Camera, Appearance and Data
+     * sections), the same way in every locale. An initial list position, not a scroll: a scroll waits on
+     * animations the paused clock never ends.
      */
     private fun about(name: String, s: UpdateState) = shot(name) {
         CompositionLocalProvider(LocalUpdateState provides s) {
-            SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, listState = androidx.compose.foundation.lazy.rememberLazyListState(13))
+            SettingsScreen(TestData.fresh, "0.1.12-debug", {}, {}, {}, {}, listState = androidx.compose.foundation.lazy.rememberLazyListState(ABOUT_ITEM))
         }
     }
 
@@ -120,6 +126,14 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
     @Test fun countdown3() = shot("90f-update-countdown-3") { Home(state(UpdateDecision.Countdown(3))) }
     @Test fun countdown1() = shot("90g-update-countdown-1") { Home(state(UpdateDecision.Countdown(1))) }
     @Test fun dotOnly() = shot("90h-update-dot-only") { Home(state(UpdateDecision.SettingsDot)) }
+    @Test fun failedReason() = shot("90i-update-failed-reason") { Home(state(UpdateDecision.Failed, hint = Blocker.LOW_STORAGE)) }
+    @Test fun restartRowRestTimer() = shot("90j-update-restart-row-rest-timer") { Home(state(UpdateDecision.Restart, row = SettingsRow.RESTART, restBlocked = true)) }
+    // Where the dot leads: the update row at the top of Settings.
+    @Test fun settingsTop() = shot("90k-update-settings-top") {
+        CompositionLocalProvider(LocalUpdateState provides state(UpdateDecision.SettingsDot)) {
+            SettingsScreen(TestData.fresh, "0.1.12-debug", {}, {}, {}, {})
+        }
+    }
 
     // The forced screen in every mode.
     @Test fun forced() = shot("91-update-forced") { Forced(state(UpdateDecision.Forced(ForcedMode.READY))) }
@@ -130,6 +144,8 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
     @Test fun forcedStorage() = shot("91f-update-forced-low-storage") { Forced(state(UpdateDecision.ForcedUnavailable(Blocker.LOW_STORAGE))) }
     @Test fun forcedBattery() = shot("91g-update-forced-low-battery") { Forced(state(UpdateDecision.ForcedUnavailable(Blocker.LOW_BATTERY))) }
     @Test fun forcedOpenPlay() = shot("91h-update-forced-open-play") { Forced(state(UpdateDecision.Forced(ForcedMode.OPEN_PLAY))) }
+    @Test fun forcedNotNow() = shot("91i-update-forced-not-now") { Forced(state(UpdateDecision.ForcedUnavailable(Blocker.NOT_NOW))) }
+    @Test fun forcedRestTimer() = shot("91j-update-forced-restart-rest-timer") { Forced(state(UpdateDecision.Forced(ForcedMode.RESTART), restBlocked = true)) }
 
     @Test fun whatsNew() = shot("92-update-whats-new") { Home(state(UpdateDecision.None)); WhatsNewSheet {} }
 
@@ -139,12 +155,15 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
     @Test fun aboutGitHub() = about("93c-update-about-github", state(UpdateDecision.None, dist = Distribution.GITHUB, row = SettingsRow.NONE))
     @Test fun aboutGitHubFound() = about(
         "93d-update-about-github-found",
-        state(UpdateDecision.None, dist = Distribution.GITHUB, row = SettingsRow.NONE, github = GitHubState.Found("0.1.0", "https://github.com/rollychop/kinetry/releases/tag/release-12", false)),
+        state(UpdateDecision.None, dist = Distribution.GITHUB, row = SettingsRow.NONE, github = GitHubState.Found("0.1.13", "https://github.com/rollychop/kinetry/releases/tag/release-13", false)),
     )
     @Test fun aboutGitHubLatest() = about("93e-update-about-github-latest", state(UpdateDecision.None, dist = Distribution.GITHUB, row = SettingsRow.NONE, github = GitHubState.UpToDate))
     @Test fun aboutGitHubAge() = about("93f-update-about-github-build-age", state(UpdateDecision.None, dist = Distribution.GITHUB, row = SettingsRow.NONE, age = 41))
     @Test fun aboutGitHubReinstall() = about(
         "93g-update-about-github-reinstall",
-        state(UpdateDecision.None, dist = Distribution.GITHUB, row = SettingsRow.NONE, github = GitHubState.Found("0.2.0", "https://github.com/rollychop/kinetry/releases/tag/release-30", true)),
+        state(UpdateDecision.None, dist = Distribution.GITHUB, row = SettingsRow.NONE, github = GitHubState.Found("0.2.30", "https://github.com/rollychop/kinetry/releases/tag/release-30", true)),
     )
 }
+
+/** Settings → About's place in the list (SettingsScreen without the diet row). */
+private const val ABOUT_ITEM = 15

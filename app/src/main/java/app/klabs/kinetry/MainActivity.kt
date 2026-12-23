@@ -1,5 +1,7 @@
 package app.klabs.kinetry
 
+import android.content.Intent
+import android.content.IntentSender
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -21,8 +23,33 @@ import app.klabs.kinetry.ui.screens.FirstRunScreen
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KinetryTheme
 import app.klabs.kinetry.ui.theme.ReduceMotionChoice
+import app.klabs.kinetry.update.AwayFromApp
 
 class MainActivity : ComponentActivity() {
+    // Every screen Kinetry opens in another app (a file picker, a share sheet, the Chrome sheet, a browser, Play's
+    // update screen) passes here: until the user is back, the app being stopped is not the background, so no
+    // update installs silently under them (AwayFromApp, docs/release-checklist.md "In-app updates").
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        AwayFromApp.leaving()
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun startIntentSenderForResult(
+        intent: IntentSender, requestCode: Int, fillInIntent: Intent?, flagsMask: Int, flagsValues: Int, extraFlags: Int, options: Bundle?,
+    ) {
+        AwayFromApp.leaving()
+        super.startIntentSenderForResult(intent, requestCode, fillInIntent, flagsMask, flagsValues, extraFlags, options)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AwayFromApp.back()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

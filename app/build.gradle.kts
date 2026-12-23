@@ -11,9 +11,15 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// versionCode keeps going up: CI passes KT_VERSION_CODE (1000 + the release workflow's run number, so release-N is
-// 1000 + N); local builds stay at 1. A release build on CI with versionCode 1 fails (preReleaseBuild below).
+// versionCode keeps going up: CI passes KT_VERSION_CODE (1000 + N, where release-N is the release workflow's run
+// number) and KT_VERSION_NAME (<versionBase>.<N>, release/version.properties); the debug workflow uses the latest
+// release's N. Local builds get versionCode 1 and "<versionBase>.0-local"; a local release build (a Play AAB) must
+// pass KT_VERSION_CODE too, or -PktLocalVersion=true for a throwaway one (preReleaseBuild below).
 val ktVersionCode = System.getenv("KT_VERSION_CODE")?.toIntOrNull() ?: 1
+val ktVersionBase = java.util.Properties().apply { rootProject.file("release/version.properties").inputStream().use { load(it) } }
+    .getProperty("versionBase")?.trim()?.takeIf { it.matches(Regex("^[0-9]+\\.[0-9]+$")) }
+    ?: throw GradleException("release/version.properties: versionBase must be major.minor, like 0.1")
+val ktVersionName = System.getenv("KT_VERSION_NAME")?.trim()?.takeIf { it.isNotEmpty() } ?: "$ktVersionBase.0-local"
 // The day this build was made (UTC epoch day), for the GitHub build-age reminder in Settings → About.
 val ktBuildEpochDay = System.getenv("KT_BUILD_EPOCH_DAY")?.toLongOrNull()
     ?: LocalDate.now(ZoneOffset.UTC).toEpochDay()
@@ -32,7 +38,7 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = ktVersionCode
-        versionName = "0.1.0"
+        versionName = ktVersionName
         buildConfigField("long", "BUILD_EPOCH_DAY", "${ktBuildEpochDay}L")
         buildConfigField("int", "UPDATE_FORCE_AFTER_DAYS", "$ktForceAfterDays")
     }
@@ -118,12 +124,17 @@ android {
     }
 }
 
-// A release build on CI must carry a real versionCode (Play and the GitHub version.json compare it).
+// A release build must carry a real versionCode (Play and the GitHub version.json compare it): CI passes one; a
+// local Play AAB needs KT_VERSION_CODE=1000+N (docs/release-checklist.md), or -PktLocalVersion=true for a throwaway.
 tasks.configureEach {
     if (name == "preReleaseBuild") {
         doFirst {
-            if (System.getenv("CI") == "true" && ktVersionCode <= 1) {
-                throw GradleException("versionCode is $ktVersionCode on CI: set KT_VERSION_CODE (1000 + the release run number)")
+            val local = project.findProperty("ktLocalVersion") == "true"
+            if (ktVersionCode <= 1 && !local) {
+                throw GradleException(
+                    "versionCode is $ktVersionCode: set KT_VERSION_CODE (1000 + the release number) and KT_VERSION_NAME, " +
+                        "or pass -PktLocalVersion=true for a build that never goes to Play",
+                )
             }
         }
     }
@@ -158,6 +169,7 @@ dependencies {
     implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)

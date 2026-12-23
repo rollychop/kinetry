@@ -1,6 +1,11 @@
 package app.klabs.kinetry.net
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
@@ -22,9 +27,7 @@ class GitHubVersionCheck(
     private val timeoutMs: Long = 20_000,
 ) {
     suspend fun check(installedVersionCode: Long, installedCertSha256: String?): GitHubCheckResult {
-        val body = withTimeoutOrNull(timeoutMs) {
-            runCatching { read() }.getOrElse { e -> return@withTimeoutOrNull Fail("${e::class.simpleName}: ${e.message}") }
-        } ?: return GitHubCheckResult.CouldNotCheck("timeout")
+        val body = fetchWithin() ?: return GitHubCheckResult.CouldNotCheck("timeout")
         if (body is Fail) return GitHubCheckResult.CouldNotCheck(body.why)
         val v = parse(body as ByteArray) ?: return GitHubCheckResult.CouldNotCheck("bad version.json")
         val page = releasePage(v.tag) ?: return GitHubCheckResult.CouldNotCheck("bad tag")
@@ -35,8 +38,34 @@ class GitHubVersionCheck(
 
     private class Fail(val why: String)
 
-    private suspend fun read(): Any {
+    /**
+     * The whole request, headers and body, within [timeoutMs]. The body is read on an IO thread with blocking
+     * reads that a coroutine timeout can't interrupt, so on timeout the response is closed under the reader (its
+     * read then fails at once): a server that trickles bytes can't hold "Checking…" past the timeout.
+     */
+    private suspend fun fetchWithin(): Any? {
+        val open = AtomicReference<FetchResult?>(null)
+        // Not a child of the caller: on timeout the caller returns at once, even if the request is still stuck
+        // in a blocking call (it then ends on OkHttp's own timeouts and closes its response).
+        val work = CoroutineScope(Dispatchers.IO).async {
+            try {
+                read(open)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Fail("${e::class.simpleName}: ${e.message}")
+            }
+        }
+        return withTimeoutOrNull(timeoutMs) { work.await() } ?: run {
+            open.getAndSet(null)?.let { r -> runCatching { r.close() } }
+            work.cancel()
+            null
+        }
+    }
+
+    private suspend fun read(open: AtomicReference<FetchResult?>): Any {
         fetcher.get(url).use { r ->
+            open.set(r)
             if (r.code != 200) return Fail("HTTP ${r.code}")
             if (r.contentLength > MAX_BYTES) return Fail("too big")
             val out = ByteArrayOutputStream()

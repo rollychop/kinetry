@@ -70,7 +70,7 @@ class UpdateGuardBreakTest {
         override val state: StateFlow<UpdateSnapshot> = s
         var completed = 0
         override suspend fun check() = s.value
-        override suspend fun start(type: FlowType, launcher: ActivityResultLauncher<IntentSenderRequest>) = true
+        override suspend fun start(type: FlowType, launcher: ActivityResultLauncher<IntentSenderRequest>): FlowType? = type
         override suspend fun completeUpdate(): Boolean {
             completed++
             return true

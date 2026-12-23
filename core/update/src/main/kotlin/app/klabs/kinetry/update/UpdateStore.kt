@@ -28,32 +28,40 @@ class UpdateStore(private val data: DataStore<Preferences>) {
         val dismissedOn: Long? = null,
         val lastCheckMs: Long = 0,
         val lastRunVersionCode: Long? = null,
+        /**
+         * Set while an immediate flow this app started may still be open in Play (the version it was for), so that
+         * Play's "developer-triggered update in progress" is read as that flow and not as a flexible download.
+         */
+        val immediateFor: Long? = null,
     )
 
     val saved: Flow<Saved> = data.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { p ->
             Saved(
-                firstSeen = FirstSeen(p[FS_DAY], p[FS_CODE], p[FS_STREAK] ?: 0),
+                firstSeen = firstSeen(p),
                 snoozedUntil = p[SNOOZED],
                 dismissedOn = p[DISMISSED],
                 lastCheckMs = p[LAST_CHECK] ?: 0,
                 lastRunVersionCode = p[LAST_RUN],
+                immediateFor = p[IMMEDIATE_FOR],
             )
         }
+
+    private fun firstSeen(p: Preferences) = FirstSeen(p[FS_DAY], p[FS_CODE], p[FS_STREAK] ?: 0, p[FS_NA_DAY])
 
     suspend fun now(): Saved = saved.first()
 
     suspend fun edit(change: (Saved) -> Saved) {
         data.edit { p ->
-            val old = Saved(
-                FirstSeen(p[FS_DAY], p[FS_CODE], p[FS_STREAK] ?: 0), p[SNOOZED], p[DISMISSED], p[LAST_CHECK] ?: 0, p[LAST_RUN],
-            )
+            val old = Saved(firstSeen(p), p[SNOOZED], p[DISMISSED], p[LAST_CHECK] ?: 0, p[LAST_RUN], p[IMMEDIATE_FOR])
             val s = change(old)
             fun <T> put(key: Preferences.Key<T>, v: T?) { if (v == null) p.remove(key) else p[key] = v }
             put(FS_DAY, s.firstSeen.epochDay)
             put(FS_CODE, s.firstSeen.versionCode)
             put(FS_STREAK, s.firstSeen.notAvailableStreak.takeIf { it > 0 })
+            put(FS_NA_DAY, s.firstSeen.lastNotAvailableDay)
+            put(IMMEDIATE_FOR, s.immediateFor)
             put(SNOOZED, s.snoozedUntil)
             put(DISMISSED, s.dismissedOn)
             put(LAST_CHECK, s.lastCheckMs.takeIf { it > 0 })
@@ -65,6 +73,8 @@ class UpdateStore(private val data: DataStore<Preferences>) {
         private val FS_DAY = longPreferencesKey("first_seen_day")
         private val FS_CODE = longPreferencesKey("first_seen_code")
         private val FS_STREAK = intPreferencesKey("not_available_streak")
+        private val FS_NA_DAY = longPreferencesKey("not_available_day")
+        private val IMMEDIATE_FOR = longPreferencesKey("immediate_for")
         private val SNOOZED = longPreferencesKey("snoozed_until")
         private val DISMISSED = longPreferencesKey("dismissed_on")
         private val LAST_CHECK = longPreferencesKey("last_check_ms")

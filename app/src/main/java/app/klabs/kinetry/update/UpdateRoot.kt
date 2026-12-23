@@ -16,6 +16,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -24,6 +27,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.klabs.kinetry.BuildConfig
 import app.klabs.kinetry.data.AppScope
 import app.klabs.kinetry.data.LogTransfer
+import app.klabs.kinetry.core.update.UpdateDecision
+import app.klabs.kinetry.ui.session.ActiveSessionGuard
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -33,6 +38,7 @@ import java.time.LocalDate
  * What's-new sheet once after an update, and drives the checks from the lifecycle (cold start, resume, Home).
  * [backup] writes the user's export (the forced screen's "Back up my data").
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun UpdateRoot(
     controller: UpdateController,
@@ -51,21 +57,32 @@ fun UpdateRoot(
         controller.onFlowResult(r.resultCode, forcedFlow)
     }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) AppScope.launch { LogTransfer.writeDocument(context.contentResolver, uri) { backupNow(it) } }
+        if (uri != null) {
+            // Holds the guard while writing: no restart or silent install under the backup.
+            ActiveSessionGuard.acquire(ActiveSessionGuard.Holder.DATA_TRANSFER)
+            AppScope.launch {
+                try {
+                    LogTransfer.writeDocument(context.contentResolver, uri) { backupNow(it) }
+                } finally {
+                    ActiveSessionGuard.release(ActiveSessionGuard.Holder.DATA_TRANSFER)
+                }
+            }
+        }
     }
 
+    // Resume checks follow a download or a flow under way. The silent install is driven by the whole app going to
+    // the background (AppUpdates: ProcessLifecycleOwner), never by this activity's ON_STOP: a file picker, the
+    // Chrome sheet or a rotation stops the activity too.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, controller) {
         val observer = LifecycleEventObserver { _, e ->
-            when (e) {
-                Lifecycle.Event.ON_RESUME -> controller.requestCheck(CheckReason.RESUME)
-                Lifecycle.Event.ON_STOP -> controller.onBackground()
-                else -> Unit
-            }
+            if (e == Lifecycle.Event.ON_RESUME) controller.requestCheck(CheckReason.RESUME)
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    var restBlocked by remember { mutableStateOf(false) }
+    LaunchedEffect(ui.decision) { restBlocked = false }
     LaunchedEffect(controller) {
         AppUpdates.coldStart(controller)
         if (controller.takeWhatsNew()) whatsNew = true
@@ -76,13 +93,21 @@ fun UpdateRoot(
         object : UpdateActions {
             override fun update(forced: Boolean) {
                 forcedFlow = forced
-                AppScope.launch { controller.update(flow, forced) }
+                AppScope.launch {
+                    // When Play won't open its flexible flow from the card, its store page still updates.
+                    if (!controller.update(flow, forced) && !forced && controller.ui.value.decision != UpdateDecision.None) {
+                        AppUpdates.openPlayListing(context)
+                    }
+                }
             }
             override fun later() { controller.later() }
             override fun dismissForToday() { controller.dismissForToday() }
-            override fun restart() { AppScope.launch { controller.restart() } }
+            override fun restart() {
+                AppScope.launch { if (!controller.restart() && controller.restBlocked()) restBlocked = true }
+            }
             override fun continueForNow() = controller.continueForNow()
             override fun openPlay() { AppUpdates.openPlayListing(context) }
+            override fun openStorage() { AppUpdates.openStorageSettings(context) }
             override fun backup() = export.launch("kinetry-${LocalDate.now()}.json")
             override fun checkNow() = controller.requestCheck(CheckReason.MANUAL)
             override fun onHome() = controller.requestCheck(CheckReason.HOME)
@@ -95,13 +120,24 @@ fun UpdateRoot(
             override fun leave() { (context as? Activity)?.moveTaskToBack(true) }
         }
     }
+    // An immediate flow left open in Play (the user left its screen, or the process died): open it again, once.
+    val resume by controller.resumeImmediate.collectAsStateWithLifecycle()
+    LaunchedEffect(resume) {
+        if (resume) {
+            controller.resumeTaken()
+            actions.update(forced = true)
+        }
+    }
     val metered = remember(ui.decision) { AppUpdates.metered(context) }
-    val state = UpdateState(ui, BuildConfig.VERSION_NAME, metered, github, AppUpdates.buildAgeDays(), actions)
+    val state = UpdateState(ui, BuildConfig.VERSION_NAME, metered, github, AppUpdates.buildAgeDays(), actions, restBlocked)
     val forced = onboarded && forcedShown(ui)
     CompositionLocalProvider(LocalUpdateState provides state) {
         Box(Modifier.fillMaxSize()) {
-            // Under the forced screen the app keeps its state but takes no touches and isn't read by TalkBack.
-            Box(if (forced) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) { content() }
+            // Under the forced screen the app keeps its state but takes no touches, isn't read by TalkBack and
+            // can't take keyboard focus (a hardware keyboard's Tab stays on the forced screen).
+            Box(
+                if (forced) Modifier.fillMaxSize().clearAndSetSemantics { }.focusProperties { enter = { FocusRequester.Cancel } }.focusGroup() else Modifier.fillMaxSize(),
+            ) { content() }
             if (forced) ForcedUpdateOverlay(state)
         }
         if (whatsNew) WhatsNewSheet { whatsNew = false }

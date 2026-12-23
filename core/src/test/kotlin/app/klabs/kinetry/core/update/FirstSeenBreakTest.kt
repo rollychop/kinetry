@@ -1,6 +1,5 @@
 package app.klabs.kinetry.core.update
 
-import org.junit.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -10,20 +9,20 @@ class FirstSeenBreakTest {
     private val today = 20_000L
 
     @Test fun aNoUpdateBetweenTwoUpdatesResetsTheStreak() {
-        val fs = FirstSeen().onAvailable(1012, today).onNotAvailable().onAvailable(1013, today + 1).onNotAvailable()
+        val fs = FirstSeen().onAvailable(1012, today).onNotAvailable(today).onAvailable(1013, today + 1).onNotAvailable(today + 1)
         assertEquals(today, fs.epochDay, "not two in a row")
         assertEquals(1, fs.notAvailableStreak)
-        assertNull(fs.onNotAvailable().epochDay, "now two in a row")
+        assertNull(fs.onNotAvailable(today + 2).epochDay, "now two in a row")
     }
 
     @Test fun noUpdateAnswersWithNothingStoredChangeNothing() {
         var fs = FirstSeen()
-        repeat(5) { fs = fs.onNotAvailable() }
+        repeat(5) { fs = fs.onNotAvailable(today + it) }
         assertEquals(FirstSeen(), fs)
     }
 
     @Test fun afterClearingTheNextUpdateStartsAFreshCount() {
-        val cleared = FirstSeen().onAvailable(1012, today).onNotAvailable().onNotAvailable()
+        val cleared = FirstSeen().onAvailable(1012, today).onNotAvailable(today).onNotAvailable(today + 1)
         val next = cleared.onAvailable(1014, today + 30)
         assertEquals(today + 30, next.epochDay)
         assertEquals(1014L, next.versionCode)
@@ -68,7 +67,6 @@ class FirstSeenBreakTest {
      * future, so the local count stays at 0 until the real date reaches it, and every later onAvailable keeps it.
      * Without Play's staleness the forced day slips by however far the clock was ahead.
      */
-    @Ignore("BUG: a first-seen day in the future (clock was ahead) is kept, delaying the forced update by that much")
     @Test fun aFirstSeenDayInTheFutureIsPulledBackToToday() {
         val fs = FirstSeen().onAvailable(1012, today + 365).onAvailable(1012, today)
         assertEquals(today, fs.epochDay)

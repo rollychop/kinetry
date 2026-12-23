@@ -75,8 +75,11 @@ interface AppUpdater {
     /** Asks for fresh information; returns what it learned (with [UpdateSnapshot.checkFailed] when it couldn't). */
     suspend fun check(): UpdateSnapshot
 
-    /** Starts Play's flow of [type] with fresh information; false when it couldn't start. */
-    suspend fun start(type: FlowType, launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean
+    /**
+     * Starts Play's flow of [type] with fresh information; returns the type Play's screen opened with (the forced
+     * screen may get a flexible flow when Play allows only that), or null when no flow started.
+     */
+    suspend fun start(type: FlowType, launcher: ActivityResultLauncher<IntentSenderRequest>): FlowType?
 
     /** Installs a finished flexible download (Play restarts the app). */
     suspend fun completeUpdate(): Boolean
@@ -92,6 +95,6 @@ object NoOpAppUpdater : AppUpdater {
     private val none = MutableStateFlow(UpdateSnapshot(availability = Availability.NOT_AVAILABLE))
     override val state: StateFlow<UpdateSnapshot> = none.asStateFlow()
     override suspend fun check(): UpdateSnapshot = none.value
-    override suspend fun start(type: FlowType, launcher: ActivityResultLauncher<IntentSenderRequest>) = false
+    override suspend fun start(type: FlowType, launcher: ActivityResultLauncher<IntentSenderRequest>): FlowType? = null
     override suspend fun completeUpdate() = false
 }

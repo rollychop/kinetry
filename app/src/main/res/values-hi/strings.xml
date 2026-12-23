@@ -864,7 +864,7 @@
         <item quantity="one">कृपया %d दिन में अपडेट करें</item>
         <item quantity="other">कृपया %d दिन में अपडेट करें</item>
     </plurals>
-    <string name="update_countdown_body">उसके बाद, ट्रेनिंग से पहले Kinetry अपडेट करने को कहेगा।</string>
+    <string name="update_countdown_body">उसके बाद ट्रेनिंग जारी रखने के लिए अपडेट ज़रूरी होगा।</string>
     <string name="update_failed">अपडेट पूरा नहीं हुआ। फिर कोशिश करें?</string>
     <string name="update_try_again">फिर कोशिश करें</string>
     <string name="update_a11y_progress">अपडेट डाउनलोड, %1$d प्रतिशत</string>
@@ -900,14 +900,33 @@
     <string name="github_check">GitHub पर अपडेट देखें</string>
     <string name="github_check_note">सिर्फ़ टैप करने पर github.com से जुड़ता है। GitHub आपका IP पता और ऐप का वर्ज़न देख सकता है।</string>
     <string name="github_checking">GitHub पर देख रहे हैं…</string>
-    <string name="github_found">Kinetry %1$s GitHub पर उपलब्ध है</string>
+    <string name="github_found">Kinetry का नया वर्ज़न (%1$s) GitHub पर उपलब्ध है</string>
     <string name="github_open">रिलीज़ पेज खोलें</string>
     <string name="github_up_to_date">आप लेटेस्ट वर्ज़न पर हैं</string>
     <string name="github_couldnt">जाँच नहीं हो पाई। बाद में कोशिश करें।</string>
-    <string name="github_reinstall">इस अपडेट के लिए ऐप दोबारा इंस्टॉल करना होगा। पहले अपना डेटा एक्सपोर्ट करें।</string>
+    <string name="github_reinstall">इस अपडेट के लिए ऐप दोबारा इंस्टॉल करना होगा</string>
     <string name="github_export">मेरा डेटा एक्सपोर्ट करें</string>
-    <string name="github_build_age">यह बिल्ड %1$d दिन से ज़्यादा पुराना है। अपडेट देखें?</string>
+    <string name="github_build_age">यह बिल्ड %1$d+ दिन पुराना है। जाँचने के लिए टैप करें।</string>
     <string name="settings_developer">डेवलपर</string>
     <string name="settings_update_sim">अपडेट सिम्युलेटर</string>
     <string name="settings_update_sim_sub">सिर्फ़ डीबग बिल्ड: नकली Play अपडेट स्थितियाँ</string>
+    <string name="update_release">रिलीज़ %1$d</string>
+    <string name="github_reinstall_body">यह वर्ज़न अलग कुंजी से साइन किया गया है। इसे इंस्टॉल करने के लिए Android को यह कॉपी हटानी होगी, और इसके साथ आपके वर्कआउट और हिस्ट्री भी। पहले अपना डेटा एक्सपोर्ट करें, फिर बाद में इम्पोर्ट करें।</string>
+    <string name="forced_annotation_waiting">अपडेट · बाकी</string>
+    <string name="forced_title_waiting">जब हो सके अपडेट करें</string>
+    <string name="forced_title_offline">ऑनलाइन होने पर अपडेट करें</string>
+    <string name="forced_next_size">आगे Google Play की अपडेट स्क्रीन खुलेगी। वह लगभग %1$d MB डाउनलोड करेगी, फिर Kinetry ख़ुद रीस्टार्ट होगा। इसमें लगभग एक मिनट लगता है।</string>
+    <string name="forced_next">आगे Google Play की अपडेट स्क्रीन खुलेगी। वह अपडेट डाउनलोड करेगी, फिर Kinetry ख़ुद रीस्टार्ट होगा। इसमें लगभग एक मिनट लगता है।</string>
+    <string name="forced_next_restart">Kinetry एक पल के लिए बंद होकर नए वर्ज़न पर फिर खुलेगा।</string>
+    <string name="forced_storage_settings">स्टोरेज सेटिंग्स खोलें</string>
+    <string name="forced_stalled">डाउनलोड रुक गया है। अपना कनेक्शन देखें, या अभी जारी रखें।</string>
+    <string name="update_rest_blocked">पहले अपना रेस्ट टाइमर पूरा करें या रोकें, फिर रीस्टार्ट करें।</string>
+    <string name="update_failed_storage">फ़ोन में जगह कम थी।</string>
+    <string name="update_failed_battery">बैटरी बहुत कम थी।</string>
+    <string name="update_failed_network">कनेक्शन टूट गया।</string>
+    <string name="update_restart_row">अपडेट डाउनलोड हो गया</string>
+    <string name="update_restart_row_note">रीस्टार्ट में कुछ सेकंड लगते हैं।</string>
+    <string name="settings_update_how">अपडेट कैसे होते हैं</string>
+    <string name="privacy_line_play">कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं; Kinetry इन्हें न सहेजता है, न कहीं भेजता है। मोशन रीप्ले, अगर आप चालू करें, तो शरीर के बिंदु रखते हैं, तस्वीरें नहीं। Kinetry इंटरनेट का इस्तेमाल सिर्फ़ तब करता है जब आप खाने का डेटा डाउनलोड करने के लिए डाउनलोड दबाते हैं; आपका डेटा फ़ोन पर ही रहता है।</string>
+    <string name="forced_version">वर्ज़न %1$s</string>
 </resources>

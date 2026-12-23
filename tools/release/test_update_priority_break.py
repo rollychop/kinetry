@@ -94,7 +94,7 @@ class PriorityBreakTest(unittest.TestCase):
                 json.dump([rel("release-4", 3, 5)], f)
             out = subprocess.run(
                 [sys.executable, "-I", os.path.join(HERE, "update_priority.py"), "--policy", policy, "--history", hist,
-                 "--today", TODAY.isoformat(), "--override", "  ", "--test-only", " FALSE "],
+                 "--today", TODAY.isoformat(), "--override", "  ", "--test-only", " FALSE ", "--history-complete", "true"],
                 capture_output=True, text=True, check=True,
             ).stdout.splitlines()
             self.assertEqual(["priority=5", "force_after_days=now", "carried_from=release-4"], out)
@@ -140,10 +140,66 @@ class ReleaseWiringTest(unittest.TestCase):
         self.assertLess(upload, publish)
 
     def test_history_read_is_large_enough(self):
-        # Carry-forward looks 14 days back. Debug and data prereleases share the list, so one page must cover them.
-        m = re.search(r"releases\?per_page=(\d+)", self.wf)
+        # Carry-forward looks 14 days back. Debug and data prereleases share the list, so it is read page by page
+        # until it reaches past the window, and the script is told whether the list ended.
+        m = re.search(r"releases\?per_page=(\d+)&page=\$\{PAGE\}", self.wf)
         self.assertIsNotNone(m)
         self.assertGreaterEqual(int(m.group(1)), 50)
+        self.assertIn('--history-complete "$COMPLETE"', self.wf)
+
+    def test_play_action_is_pinned_and_its_job_least_privileged(self):
+        m = re.search(r"uses: r0adkll/upload-google-play@(\S+)", self.wf)
+        self.assertIsNotNone(m)
+        self.assertRegex(m.group(1), r"^[0-9a-f]{40}$", "pinned to a full commit, not a movable tag")
+        job = self.wf[self.wf.index("  play-upload:"):]
+        self.assertIn("contents: read", job)
+        self.assertNotIn("secrets.PLAY_SERVICE_ACCOUNT_JSON", self.wf[:self.wf.index("  play-upload:")], "the secret is read only in its job")
+        self.assertIn("permissions: {}", self.wf)
+        self.assertIn("cancel-in-progress: false", self.wf)
+
+
+class HistoryWindowTest(unittest.TestCase):
+    """Fail closed when the release history may be cut off inside the 14-day window."""
+
+    def _run(self, history, complete, lines=False):
+        with tempfile.TemporaryDirectory() as d:
+            policy = os.path.join(d, "p.properties")
+            hist = os.path.join(d, "h.json")
+            with open(policy, "w") as f:
+                f.write("forceAfterDays=14\n")
+            with open(hist, "w") as f:
+                if lines:
+                    f.write("".join(json.dumps(r) + "\n" for r in history))
+                else:
+                    json.dump(history, f)
+            return subprocess.run(
+                [sys.executable, "-I", os.path.join(HERE, "update_priority.py"), "--policy", policy, "--history", hist,
+                 "--today", TODAY.isoformat(), "--history-complete", complete],
+                capture_output=True, text=True,
+            )
+
+    def test_a_cut_off_list_fails_closed(self):
+        # 100 debug prereleases from the last 3 days, and nothing older: release-9 (priority 5) may be on page 2.
+        page = [rel(f"debug-{i}", i % 3, prerelease=True) for i in range(100)]
+        r = self._run(page, "false")
+        self.assertEqual(1, r.returncode, r.stdout)
+        self.assertNotIn("priority=", r.stdout)
+
+    def test_a_list_that_reaches_past_the_window_is_enough(self):
+        h = [rel("debug-5", 1, prerelease=True), rel("release-9", 4, 5), rel("debug-1", 20, prerelease=True)]
+        r = self._run(h, "false", lines=True)
+        self.assertEqual(0, r.returncode, r.stderr)
+        self.assertIn("priority=5", r.stdout)
+
+    def test_a_complete_list_is_enough_even_if_short(self):
+        r = self._run([rel("release-9", 2, 3)], "true", lines=True)
+        self.assertEqual(0, r.returncode, r.stderr)
+        self.assertIn("priority=3", r.stdout)
+
+    def test_an_empty_complete_list_gives_the_policy(self):
+        r = self._run([], "true")
+        self.assertEqual(0, r.returncode, r.stderr)
+        self.assertIn("priority=0", r.stdout)
 
 
 class NoUpdateSimulatorInReleaseTest(unittest.TestCase):

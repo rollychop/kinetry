@@ -15,6 +15,7 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallErrorCode
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.android.play.core.install.model.UpdatePrecondition
 import com.google.android.play.core.ktx.clientVersionStalenessDays
 import com.google.android.play.core.ktx.isFlexibleUpdateAllowed
 import com.google.android.play.core.ktx.isImmediateUpdateAllowed
@@ -45,10 +46,14 @@ class PlayAppUpdater(
 
     private val listener = InstallStateUpdatedListener { st ->
         val code = st.installErrorCode()
+        val install = installState(st.installStatus())
+        // While a download is pending or running, Play's numbers are the truth, 0 included (a retried download
+        // starts its bar again at 0). Other states (installing, failed) often report 0: keep the last numbers then.
+        val live = install == InstallState.PENDING || install == InstallState.DOWNLOADING
         snapshot.update {
             val next = it.copy(
-                install = installState(st.installStatus()),
-                bytesDownloaded = st.bytesDownloaded().takeIf { b -> b > 0 } ?: it.bytesDownloaded,
+                install = install,
+                bytesDownloaded = if (live) st.bytesDownloaded().coerceAtLeast(0) else st.bytesDownloaded().takeIf { b -> b > 0 } ?: it.bytesDownloaded,
                 totalBytes = st.totalBytesToDownload().takeIf { b -> b > 0 } ?: it.totalBytes,
                 installError = code,
             )
@@ -81,23 +86,44 @@ class PlayAppUpdater(
         return set(snapshotOf(info, snapshot.value))
     }
 
-    override suspend fun start(type: FlowType, launcher: ActivityResultLauncher<IntentSenderRequest>): Boolean {
-        val info = runCatching { withTimeoutOrNull(timeoutMs) { manager.appUpdateInfo.awaitTask() } }.getOrNull() ?: run {
+    override suspend fun start(type: FlowType, launcher: ActivityResultLauncher<IntentSenderRequest>): FlowType? {
+        val info = try {
+            withTimeoutOrNull(timeoutMs) { manager.appUpdateInfo.awaitTask() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        } ?: run {
             set(snapshot.value.copy(checkFailed = true))
-            return false
+            return null
         }
         set(snapshotOf(info, snapshot.value))
-        // The forced screen asks for IMMEDIATE; when Play allows only a flexible flow now, that still updates
-        // (the screen shows the download, then "Restart to finish").
+        val inProgress = info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
         val t = when {
+            // Play's guide: an immediate update left in progress is resumed by starting the immediate flow again.
+            type == FlowType.IMMEDIATE && inProgress -> AppUpdateType.IMMEDIATE
             type == FlowType.IMMEDIATE && info.isImmediateUpdateAllowed -> AppUpdateType.IMMEDIATE
+            // The forced screen still updates when Play allows only a flexible flow now (the screen shows the
+            // download, then "Restart to finish"). The soft card never falls back to an immediate flow.
             info.isFlexibleUpdateAllowed -> AppUpdateType.FLEXIBLE
-            info.isImmediateUpdateAllowed -> AppUpdateType.IMMEDIATE
-            info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> AppUpdateType.IMMEDIATE
-            else -> return false
+            else -> return null
         }
-        val options = AppUpdateOptions.newBuilder(t).setAllowAssetPackDeletion(false).build()
-        return runCatching { manager.startUpdateFlowForResult(info, launcher, options) }.getOrDefault(false)
+        val options = if (inProgress) {
+            AppUpdateOptions.defaultOptions(t)
+        } else {
+            AppUpdateOptions.newBuilder(t).setAllowAssetPackDeletion(false).build()
+        }
+        val started = try {
+            manager.startUpdateFlowForResult(info, launcher, options)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+        if (!started) return null
+        // A new attempt starts its progress at 0, not at the last attempt's percentage.
+        if (t == AppUpdateType.FLEXIBLE && !inProgress) snapshot.update { it.copy(bytesDownloaded = 0, installError = 0) }
+        return if (t == AppUpdateType.IMMEDIATE) FlowType.IMMEDIATE else FlowType.FLEXIBLE
     }
 
     override suspend fun completeUpdate(): Boolean = runCatching {
@@ -132,15 +158,21 @@ class PlayAppUpdater(
 
         /** Play's failed update preconditions (AppUpdateInfo.getFailedUpdatePreconditions) to blockers. */
         fun preconditionBlocker(code: Int): Blocker = when (code) {
-            2 -> Blocker.NEEDS_STORE // NEED_STORE_TO_PROCEED
-            3 -> Blocker.LOW_STORAGE // INSUFFICIENT_STORAGE
-            4 -> Blocker.LOW_BATTERY // DEVICE_STATUS
+            UpdatePrecondition.NEED_STORE_TO_PROCEED -> Blocker.NEEDS_STORE
+            UpdatePrecondition.INSUFFICIENT_STORAGE -> Blocker.LOW_STORAGE
+            UpdatePrecondition.DEVICE_STATUS -> Blocker.LOW_BATTERY
             else -> Blocker.NOT_NOW // CANNOT_DISPLAY, APP_VERSION_FRESH and anything new
         }
 
-        /** What an install error code means for the snapshot: -10 hides everything; others block a forced update. */
+        /**
+         * What an install error code means for the snapshot: -10 hides everything; -8 means an install is already
+         * running (not a reason to let the user go); -7 means the download is gone (the controller checks again);
+         * others block a forced update.
+         */
         fun withError(s: UpdateSnapshot, code: Int): UpdateSnapshot = when (code) {
             InstallErrorCode.NO_ERROR -> s
+            InstallErrorCode.ERROR_INSTALL_IN_PROGRESS -> s.copy(install = InstallState.INSTALLING, installError = code)
+            InstallErrorCode.ERROR_DOWNLOAD_NOT_PRESENT -> s.copy(install = InstallState.NONE, bytesDownloaded = 0, installError = code)
             InstallErrorCode.ERROR_APP_NOT_OWNED -> s.copy(notOwned = true, availability = Availability.NOT_AVAILABLE, installError = code)
             InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND, InstallErrorCode.ERROR_API_NOT_AVAILABLE ->
                 s.copy(blockers = s.blockers + Blocker.PLAY_UNREACHABLE, installError = code)

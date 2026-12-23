@@ -21,7 +21,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -123,7 +122,6 @@ class PlayAppUpdaterBreakTest {
      * DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS, so the app shows the forced "Update now" screen (day 4 of 14) instead
      * of the "Restart to finish" row, even though Settings already says Restart.
      */
-    @Ignore("BUG: a finished flexible download shows the forced Update-now screen after a cold start, not the Restart row")
     @Test fun aFinishedDownloadSurvivesProcessDeathAsTheRestartRow() {
         controller()
         available(staleness = 4)
@@ -145,7 +143,6 @@ class PlayAppUpdaterBreakTest {
      * restarts. Play (FakeAppUpdateManager) then reports DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS, which the policy
      * reads as an immediate flow and answers with the full-screen forced update, 10 days early.
      */
-    @Ignore("BUG: a flexible download in progress at the next check shows the forced screen (dev-triggered read as immediate)")
     @Test fun aDownloadUnderWaySurvivesProcessDeath() {
         controller()
         available(staleness = 4)
@@ -160,7 +157,6 @@ class PlayAppUpdaterBreakTest {
     }
 
     /** The same in one process: Home or a resume checks while the background download runs. */
-    @Ignore("BUG: a resume check during a soft-phase flexible download turns the card into the forced screen")
     @Test fun aResumeCheckDuringAFlexibleDownloadKeepsTheCard() {
         controller()
         available(staleness = 4)
@@ -223,7 +219,6 @@ class PlayAppUpdaterBreakTest {
      * again to resume it. Over FakeAppUpdateManager, "Update now" on the forced screen can't (start() is false), so
      * the user sits on the forced screen with a button that does nothing. Needs a real-phone check too.
      */
-    @Ignore("BUG: Update now can't resume an immediate update already in progress (start() returns false); verify on a phone")
     @Test fun updateNowResumesAnImmediateUpdateInProgress() {
         controller()
         available(staleness = 20)
@@ -291,7 +286,6 @@ class PlayAppUpdaterBreakTest {
      * After a failed download at 42%, a retried download reports 0 bytes; the listener drops 0 as "unknown" and
      * keeps the old 420, so the bar starts the retry at 42%.
      */
-    @Ignore("BUG: a retried download shows the previous attempt's progress; the listener ignores Play's 0 bytes")
     @Test fun aRetriedDownloadStartsItsBarAtZero() {
         controller()
         available(staleness = 4)
@@ -360,7 +354,10 @@ class PlayAppUpdaterBreakTest {
         check(CheckReason.MANUAL)
         assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay, "a failed check isn't a 'no update'")
         hang = false
-        // Pinned: the streak counts answers, so no-update, failure, no-update clears it.
+        // The streak counts answers on different days, so no-update, failure, no-update the next day clears it.
+        check(CheckReason.MANUAL)
+        assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay, "two answers the same day count once")
+        day += 1
         check(CheckReason.MANUAL)
         assertNull(runBlocking { store.now() }.firstSeen.epochDay)
     }

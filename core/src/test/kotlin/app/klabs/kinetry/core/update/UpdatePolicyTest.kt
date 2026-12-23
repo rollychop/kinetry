@@ -193,4 +193,26 @@ class UpdatePolicyTest {
         assertEquals(Forced(ForcedMode.READY), decide(input(0, priority = 5)))
         assertEquals(UpdateDecision.None, decide(input(0, priority = 5).copy(sessionActive = true)))
     }
+
+    // ---- Fix round 1 ------------------------------------------------------------------------------------------
+
+    @Test fun closedOrFailedPlayScreensLetTheUserGoAfterTwoTries() {
+        assertEquals(Forced(ForcedMode.READY), decide(input(20).copy(failedAttempts = 1)))
+        assertEquals(ForcedUnavailable(Blocker.NOT_NOW), decide(input(20).copy(failedAttempts = UpdatePolicy.MAX_FAILED_ATTEMPTS)))
+        // ...an immediate flow left open too, and a download that stalled offline.
+        assertEquals(ForcedUnavailable(Blocker.NOT_NOW), decide(input(2).copy(availability = Availability.IMMEDIATE_IN_PROGRESS, failedAttempts = 2)))
+        // A finished download still only needs the restart.
+        assertEquals(Forced(ForcedMode.RESTART), decide(input(20).copy(install = InstallState.DOWNLOADED, failedAttempts = 5)))
+        // Never before day N.
+        assertTrue(decide(input(5).copy(failedAttempts = 5)) !is ForcedUnavailable)
+    }
+
+    @Test fun aFinishedDownloadBeatsAnImmediateFlowLeftOpen() {
+        assertEquals(Forced(ForcedMode.RESTART), decide(input(1).copy(availability = Availability.IMMEDIATE_IN_PROGRESS, install = InstallState.DOWNLOADED)))
+    }
+
+    @Test fun playUnreachableIsNotCalledOffline() {
+        assertEquals(ForcedUnavailable(Blocker.PLAY_UNREACHABLE), decide(input(20).copy(checkFailed = true, blockers = setOf(Blocker.PLAY_UNREACHABLE, Blocker.OFFLINE))))
+        assertEquals(ForcedUnavailable(Blocker.OFFLINE), decide(input(20).copy(checkFailed = true)))
+    }
 }

@@ -71,7 +71,8 @@ class UpdateA11yTest {
 
     @Test fun continueForNowOnlyWhenItTrulyCantUpdate() {
         val a = Counting()
-        for (d in listOf(UpdateDecision.Forced(ForcedMode.READY), UpdateDecision.Forced(ForcedMode.OPEN_PLAY), UpdateDecision.Forced(ForcedMode.RESTART), UpdateDecision.Forced(ForcedMode.DOWNLOADING))) {
+        // (A forced download offers it only once it stops moving: aStalledForcedDownloadLetsTheUserGo.)
+        for (d in listOf(UpdateDecision.Forced(ForcedMode.READY), UpdateDecision.Forced(ForcedMode.OPEN_PLAY), UpdateDecision.Forced(ForcedMode.RESTART))) {
             rule.activity.setContentForTest { KinetryTheme(darkTheme = false) { ForcedUpdateScreen(state(d, a)) } }
             rule.waitForIdle()
             assertTrue("$d", rule.onAllNodes(hasTextExactly(str(R.string.forced_continue))).fetchSemanticsNodes().isEmpty())
@@ -117,7 +118,21 @@ class UpdateA11yTest {
         rule.setContent { KinetryTheme(darkTheme = false) { UpdateHomeCard(state(UpdateDecision.Restart)) } }
         rule.mainClock.advanceTimeBy(60_000)
         rule.onNodeWithText(str(R.string.update_restart)).assertIsDisplayed()
-        rule.onNodeWithText(str(R.string.update_downloaded)).assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.update_restart_row)).assertIsDisplayed()
+    }
+
+    /** Offline mid-download: the bar stops; after STALL_MS without progress the forced screen lets the user go. */
+    @Test fun aStalledForcedDownloadLetsTheUserGo() {
+        rule.mainClock.autoAdvance = false
+        val a = Counting()
+        rule.setContent { KinetryTheme(darkTheme = false) { ForcedUpdateScreen(state(UpdateDecision.Forced(ForcedMode.DOWNLOADING), a, progress = 0.42f)) } }
+        rule.mainClock.advanceTimeBy(5_000)
+        assertTrue(rule.onAllNodes(hasTextExactly(str(R.string.forced_continue))).fetchSemanticsNodes().isEmpty())
+        rule.mainClock.advanceTimeBy(STALL_MS)
+        rule.onNode(hasTextExactly(str(R.string.forced_continue))).assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.forced_stalled)).assertIsDisplayed()
+        // "Back up my data" is there in every mode.
+        rule.onNodeWithText(str(R.string.forced_backup)).assertIsDisplayed()
     }
 
     private fun hasTextExactly(t: String) = SemanticsMatcher("text is $t") { n ->

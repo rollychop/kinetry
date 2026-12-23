@@ -267,6 +267,102 @@ class PlayAppUpdaterTest {
         val notOwned = PlayAppUpdater.withError(s, InstallErrorCode.ERROR_APP_NOT_OWNED)
         assertTrue(notOwned.notOwned)
         assertEquals(s, PlayAppUpdater.withError(s, InstallErrorCode.NO_ERROR))
+        // An install already running is no reason to let the user go; a download that is gone starts over.
+        val running = PlayAppUpdater.withError(s, InstallErrorCode.ERROR_INSTALL_IN_PROGRESS)
+        assertEquals(InstallState.INSTALLING, running.install)
+        assertTrue(running.blockers.isEmpty())
+        val gone = PlayAppUpdater.withError(s.copy(install = InstallState.DOWNLOADED), InstallErrorCode.ERROR_DOWNLOAD_NOT_PRESENT)
+        assertEquals(InstallState.NONE, gone.install)
+        assertTrue(gone.blockers.isEmpty())
+    }
+
+    // ---- Fix round 1 ------------------------------------------------------------------------------------------
+
+    @Test fun twoClosedPlayScreensOnTheForcedDayLetTheUserGo() {
+        controller()
+        available(staleness = 20)
+        check()
+        awaitUi("forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        repeat(2) {
+            assertTrue(runBlocking { c.update(launcher, forced = true) })
+            fake.userRejectsUpdate()
+            c.onFlowResult(Activity.RESULT_CANCELED, forced = true)
+            check(CheckReason.RESUME)
+        }
+        awaitUi("can't happen now") { it.decision == UpdateDecision.ForcedUnavailable(Blocker.NOT_NOW) }
+        c.continueForNow()
+        awaitUi("continued") { it.decision == UpdateDecision.SettingsDot }
+        // A resume check doesn't bring it straight back; only the next real check does.
+        check(CheckReason.RESUME)
+        assertEquals(UpdateDecision.SettingsDot, c.ui.value.decision)
+    }
+
+    @Test fun aFailedPlayScreenCountsToo() {
+        controller()
+        available(staleness = 20)
+        check()
+        awaitUi("forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        repeat(2) {
+            assertTrue(runBlocking { c.update(launcher, forced = true) })
+            c.onFlowResult(com.google.android.play.core.install.model.ActivityResult.RESULT_IN_APP_UPDATE_FAILED, forced = true)
+            idle()
+        }
+        awaitUi("can't happen now") { it.decision == UpdateDecision.ForcedUnavailable(Blocker.NOT_NOW) }
+    }
+
+    @Test fun noSilentInstallWhileAnotherAppsScreenIsOpen() {
+        var away = true
+        store = UpdateStore.forFile(tmp.newFile("away.preferences_pb").also { it.delete() }, scope)
+        updater.register()
+        c = UpdateController(scope, updater, store, Distribution.PLAY, installed, sessionActive = session, awayInAnotherApp = { away }, today = { day }, nowMs = { now })
+        available(staleness = 4)
+        check()
+        awaitUi("soft") { it.decision is UpdateDecision.SoftCard }
+        runBlocking { c.update(launcher, forced = false) }
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        fake.downloadCompletes()
+        awaitUi("restart") { it.decision == UpdateDecision.Restart }
+        // The export picker (or the Chrome sheet) is open: the app is stopped but the user is still in Kinetry's flow.
+        runBlocking { c.onBackground().join() }
+        idle()
+        assertFalse(fake.isInstallSplashScreenVisible, "no install under the file picker")
+        away = false
+        runBlocking { c.onBackground().join() }
+        idle()
+        assertTrue(fake.isInstallSplashScreenVisible)
+    }
+
+    @Test fun anImmediateFlowLeftOpenIsReopenedOnceByItself() {
+        controller()
+        available(staleness = 20)
+        check()
+        awaitUi("forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        assertTrue(runBlocking { c.update(launcher, forced = true) })
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        idle()
+        check(CheckReason.RESUME)
+        if (updater.state.value.availability == Availability.IMMEDIATE_IN_PROGRESS) {
+            assertTrue(c.resumeImmediate.value, "reopened on resume")
+            c.resumeTaken()
+            check(CheckReason.RESUME)
+            assertFalse(c.resumeImmediate.value, "only once per run: never a loop the user can't leave")
+        }
+    }
+
+    @Test fun aSoftCardDownloadIsNeverReadAsAnImmediateFlow() {
+        controller()
+        available(staleness = 4)
+        check()
+        awaitUi("soft") { it.decision is UpdateDecision.SoftCard }
+        runBlocking { c.update(launcher, forced = false) }
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        check(CheckReason.RESUME)
+        awaitUi("still the card") { it.decision == UpdateDecision.Downloading }
+        assertFalse(c.resumeImmediate.value)
+        assertEquals(null, runBlocking { store.now() }.immediateFor)
     }
 
     @Test fun notOwnedHidesEverything() {

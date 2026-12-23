@@ -1,7 +1,6 @@
 package app.klabs.kinetry.net
 
 import kotlinx.coroutines.runBlocking
-import org.junit.Ignore
 import okhttp3.mockwebserver.MockResponse
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -210,7 +209,6 @@ class GitHubVersionCheckBreakTest {
      * The timeout can't stop the body read: it is a blocking loop with no suspension point, so a server that
      * trickles bytes keeps "Checking…" on screen for the whole body (up to OkHttp's 30 s per read), not 20 s.
      */
-    @Ignore("BUG: the GitHub check's timeout doesn't cover reading the body; a trickling server holds it far past the timeout")
     @Test fun theTimeoutCoversTheBodyRead(): Unit = TestServer().use { t ->
         t.server.enqueue(MockResponse().setBody(padded(1500)).throttleBody(100, 1, TimeUnit.SECONDS))
         val start = System.nanoTime()

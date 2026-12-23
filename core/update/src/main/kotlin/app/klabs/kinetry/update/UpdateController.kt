@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import app.klabs.kinetry.core.update.Availability
+import app.klabs.kinetry.core.update.Blocker
 import app.klabs.kinetry.core.update.InstallState
 import app.klabs.kinetry.core.update.UpdateDecision
 import app.klabs.kinetry.core.update.UpdateInput
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -52,6 +54,8 @@ data class UpdateUi(
     val totalBytes: Long = 0,
     val availableVersionCode: Long? = null,
     val settingsRow: SettingsRow = SettingsRow.NONE,
+    /** Why the last download or check didn't work, when known (the failed card's second line). */
+    val hint: Blocker? = null,
 ) {
     /** The dot on Settings: any update this install hasn't got yet. */
     val dot: Boolean get() = decision != UpdateDecision.None
@@ -75,6 +79,12 @@ class UpdateController(
     private val sessionActive: Flow<Boolean>,
     /** Read when about to restart: a rest or timer notification is up. */
     private val restBusy: () -> Boolean = { false },
+    /**
+     * True while Kinetry has opened another app's screen for the user (a file picker, a share sheet, the Chrome
+     * sheet, Play's own screen) and the user hasn't come back yet: no silent install then, even though the app is
+     * in the background.
+     */
+    private val awayInAnotherApp: () -> Boolean = { false },
     private val today: () -> Long,
     private val nowMs: () -> Long = System::currentTimeMillis,
 ) {
@@ -83,6 +93,10 @@ class UpdateController(
         val continued: Boolean = false,
         val firstLaunchAfterOnboarding: Boolean = false,
         val session: Boolean = false,
+        /** Play's update screen for the forced update was closed or failed this many times in this run. */
+        val failedAttempts: Int = 0,
+        /** An immediate flow left open was resumed by itself once in this run (never again: no loop). */
+        val autoResumed: Boolean = false,
         /** Bumped by every check, so the decision is worked out again with today's date (the day may have turned). */
         val checks: Int = 0,
     )
@@ -108,9 +122,16 @@ class UpdateController(
     val ui: StateFlow<UpdateUi> = inputs.map { uiOf(it) }
         .stateIn(scope, SharingStarted.Eagerly, UpdateUi(distribution = distribution))
 
+    /**
+     * Play answers DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS for a flexible download too (seen with
+     * FakeAppUpdateManager): only an immediate flow this app started (remembered in the store) counts as one.
+     */
+    private fun availabilityOf(snap: UpdateSnapshot, saved: UpdateStore.Saved): Availability =
+        if (snap.availability == Availability.IMMEDIATE_IN_PROGRESS && saved.immediateFor == null) Availability.AVAILABLE else snap.availability
+
     private fun inputOf(i: Inputs) = UpdateInput(
         today = today(),
-        availability = i.snap.availability,
+        availability = availabilityOf(i.snap, i.saved),
         install = i.snap.install,
         priority = i.snap.priority,
         stalenessDays = i.snap.stalenessDays,
@@ -123,6 +144,7 @@ class UpdateController(
         snoozedUntil = i.saved.snoozedUntil,
         dismissedOn = i.saved.dismissedOn,
         continuedForNow = i.local.continued,
+        failedAttempts = i.local.failedAttempts,
         firstLaunchAfterOnboarding = i.local.firstLaunchAfterOnboarding,
     )
 
@@ -141,7 +163,33 @@ class UpdateController(
             else -> SettingsRow.NONE
         }
         val progress = if (s.totalBytes > 0) (s.bytesDownloaded.toFloat() / s.totalBytes).coerceIn(0f, 1f) else null
-        return UpdateUi(decision, i.dist, progress, s.totalBytes, s.availableVersionCode, row)
+        val hint = when {
+            s.checkFailed -> if (Blocker.PLAY_UNREACHABLE in s.blockers) Blocker.PLAY_UNREACHABLE else Blocker.OFFLINE
+            else -> listOf(Blocker.LOW_STORAGE, Blocker.LOW_BATTERY).firstOrNull { it in s.blockers }
+        }
+        return UpdateUi(decision, i.dist, progress, s.totalBytes, s.availableVersionCode, row, hint)
+    }
+
+    private val resume = MutableStateFlow(false)
+
+    /**
+     * True once when a check finds an immediate flow this app started still open in Play (the user left Play's
+     * screen, or the process died): the app opens Play's screen again by itself, once per run (Play's guide).
+     * The host calls [update] with forced = true and then [resumeTaken].
+     */
+    val resumeImmediate: StateFlow<Boolean> = resume
+
+    fun resumeTaken() {
+        resume.value = false
+    }
+
+    init {
+        // Play says the finished download is gone (-7): ask again for fresh information.
+        scope.launch {
+            updaterFlow.flatMapLatest { it.state }.map { it.installError }.distinctUntilChanged().collect { code ->
+                if (code == ERROR_DOWNLOAD_NOT_PRESENT) check(CheckReason.MANUAL)
+            }
+        }
     }
 
     /** Swaps the updater (the debug simulator); [distribution] goes with it. */
@@ -181,26 +229,48 @@ class UpdateController(
         if (!due) return false
         val s = u.check()
         val day = today()
+        var saved: UpdateStore.Saved? = null
         store.edit { old ->
             var fs = old.firstSeen.onInstalled(installedVersionCode)
+            var immediateFor = old.immediateFor
             if (!s.checkFailed && !s.notOwned) {
                 fs = when (s.availability) {
                     Availability.AVAILABLE, Availability.IMMEDIATE_IN_PROGRESS -> fs.onAvailable(s.availableVersionCode ?: (installedVersionCode + 1), day)
-                    Availability.NOT_AVAILABLE -> fs.onNotAvailable()
+                    Availability.NOT_AVAILABLE -> fs.onNotAvailable(day)
                     Availability.UNKNOWN -> fs
                 }
+                // No flow can be open any more once Play has nothing in progress.
+                if (s.availability != Availability.IMMEDIATE_IN_PROGRESS) immediateFor = null
             }
-            old.copy(firstSeen = fs, lastCheckMs = nowMs())
+            old.copy(firstSeen = fs, lastCheckMs = nowMs(), immediateFor = immediateFor).also { saved = it }
         }
-        // A new check brings the forced screen back after "Continue for now", and re-reads today's date.
-        local.update { it.copy(continued = false, checks = it.checks + 1) }
+        // A new check brings the forced screen back after "Continue for now" (not a resume check, which only
+        // follows a download or a flow under way), and re-reads today's date.
+        local.update { it.copy(continued = it.continued && reason == CheckReason.RESUME, checks = it.checks + 1) }
+        val l = local.value
+        saved?.let { sv ->
+            val open = !s.checkFailed && availabilityOf(s, sv) == Availability.IMMEDIATE_IN_PROGRESS
+            if (open && !l.autoResumed && l.failedAttempts == 0 && (reason == CheckReason.RESUME || reason == CheckReason.COLD_START) &&
+                !sessionActiveNow() && s.install != InstallState.DOWNLOADED
+            ) {
+                local.update { it.copy(autoResumed = true) }
+                resume.value = true
+            }
+        }
         return true
     }
 
-    /** Update (the card's button or the forced screen's). */
+    /** The type of the flow [update] last opened, for [onFlowResult]. */
+    @Volatile private var lastFlow: FlowType? = null
+
+    /** Update (the card's button or the forced screen's); false when no Play screen opened. */
     suspend fun update(launcher: ActivityResultLauncher<IntentSenderRequest>, forced: Boolean): Boolean {
-        if (ui.value.decision == UpdateDecision.None) return false
-        return updater.start(if (forced) FlowType.IMMEDIATE else FlowType.FLEXIBLE, launcher)
+        if (ui.value.decision == UpdateDecision.None || sessionActiveNow()) return false
+        val snap = updater.state.value
+        val t = updater.start(if (forced) FlowType.IMMEDIATE else FlowType.FLEXIBLE, launcher) ?: return false
+        lastFlow = t
+        store.edit { it.copy(immediateFor = if (t == FlowType.IMMEDIATE) (snap.availableVersionCode ?: (installedVersionCode + 1)) else null) }
+        return true
     }
 
     /** "Later" on the soft card: hidden for a few days, never past the countdown start. */
@@ -223,15 +293,29 @@ class UpdateController(
     /** "Continue for now" on the forced screen when the update truly can't happen: back at the next check. */
     fun continueForNow() = local.update { it.copy(continued = true) }
 
-    /** Play's result for a flow started by [update]. */
+    /**
+     * Play's result for a flow started by [update]. A declined flexible flow puts the card away for today. On the
+     * forced screen, each closed or failed Play screen counts: after [UpdatePolicy.MAX_FAILED_ATTEMPTS] the screen
+     * says the update can't happen now and offers "Continue for now" (Play may answer from its cache while
+     * offline, so its screen can't download).
+     */
     fun onFlowResult(resultCode: Int, forced: Boolean) {
+        val immediate = lastFlow == FlowType.IMMEDIATE
         when (resultCode) {
             Activity.RESULT_OK -> Unit
-            // A declined flexible flow puts the card away for today; the forced screen stays (it can't be skipped).
-            Activity.RESULT_CANCELED -> if (!forced) dismissForToday()
-            ActivityResult.RESULT_IN_APP_UPDATE_FAILED -> requestCheck(CheckReason.MANUAL)
+            Activity.RESULT_CANCELED -> {
+                if (immediate) scope.launch { store.edit { it.copy(immediateFor = null) } }
+                if (forced) local.update { it.copy(failedAttempts = it.failedAttempts + 1) } else dismissForToday()
+            }
+            ActivityResult.RESULT_IN_APP_UPDATE_FAILED -> {
+                if (forced) local.update { it.copy(failedAttempts = it.failedAttempts + 1) }
+                requestCheck(CheckReason.MANUAL)
+            }
         }
     }
+
+    /** True when "Restart" can't run because a rest or timer notification is up (the UI says so). */
+    fun restBlocked(): Boolean = restBusy()
 
     /** True when installing now can't interrupt anything. */
     suspend fun safeToRestart(): Boolean = !sessionActiveNow() && !restBusy()
@@ -244,9 +328,13 @@ class UpdateController(
         return updater.completeUpdate()
     }
 
-    /** The app went to the background: a finished download installs silently, when nothing would be interrupted. */
+    /**
+     * The whole app went to the background (ProcessLifecycleOwner's ON_STOP, not an activity's: a rotation, a file
+     * picker or the Chrome sheet is not the background): a finished download installs silently, when nothing would
+     * be interrupted.
+     */
     fun onBackground() = scope.launch {
-        if (updater.state.value.install == InstallState.DOWNLOADED && safeToRestart()) updater.completeUpdate()
+        if (updater.state.value.install == InstallState.DOWNLOADED && !awayInAnotherApp() && safeToRestart()) updater.completeUpdate()
     }
 
     /** The What's-new sheet: true once after the app was updated (not on a fresh install). */
@@ -261,6 +349,9 @@ class UpdateController(
 
     companion object {
         const val THROTTLE_MS = 6 * 60 * 60 * 1000L
+
+        /** Play's InstallErrorCode.ERROR_DOWNLOAD_NOT_PRESENT. */
+        private const val ERROR_DOWNLOAD_NOT_PRESENT = -7
         private val UNDER_WAY = setOf(InstallState.PENDING, InstallState.DOWNLOADING, InstallState.DOWNLOADED, InstallState.INSTALLING)
     }
 }

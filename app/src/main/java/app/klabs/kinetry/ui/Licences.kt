@@ -39,6 +39,7 @@ object Licences {
     const val APACHE = "licenses/Apache-2.0.txt"
     const val PROTOBUF = "licenses/BSD-3-Clause-protobuf.txt"
     const val PLAY_CORE_TERMS = "licenses/Google-Play-Core-terms.txt"
+    const val ANDROID_SDK_TERMS = "licenses/Android-SDK-License.txt"
     private const val AOSP = "Copyright The Android Open Source Project"
 
     /** Fonts, with their licence text bundled in assets/licenses. */
@@ -69,7 +70,7 @@ object Licences {
         Component("WorkManager", "2.10.1", Kind.APACHE_2, "developer.android.com/jetpack/androidx", notice = AOSP),
         // Play installs only: asks the Play Store app for updates over IPC (docs/release-checklist.md "In-app updates").
         Component("Google Play In-App Updates", "2.1.0", Kind.PLAY_CORE, "developer.android.com/guide/playcore", PLAY_CORE_TERMS, notice = "Copyright Google LLC"),
-        Component("Google Play services Basement and Tasks", null, Kind.ANDROID_SDK, "developer.android.com/studio/terms", PLAY_CORE_TERMS, notice = "Copyright Google LLC"),
+        Component("Google Play services Basement and Tasks", null, Kind.ANDROID_SDK, "developer.android.com/studio/terms", ANDROID_SDK_TERMS, notice = "Copyright Google LLC"),
     )
 
     /**

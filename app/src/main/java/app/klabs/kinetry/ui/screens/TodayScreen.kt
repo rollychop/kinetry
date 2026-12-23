@@ -140,8 +140,9 @@ fun TodayScreen(
                         stringResource(if (dot) R.string.update_a11y_settings_dot else R.string.settings_title),
                         onSettings,
                     )
-                    // A small accent dot from day 0 of an update: the quietest surface there is.
-                    if (dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Kt.colors.accent))
+                    // A small ink dot from day 0 of an update: the quietest surface there is (not the accent: a
+                    // red-looking badge is the most naggy idiom). It leads to the row at the top of Settings.
+                    if (dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Kt.colors.ink))
                 }
             }
         },
@@ -155,9 +156,6 @@ fun TodayScreen(
                 Column(Modifier.padding(top = 4.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Headline(if (state is TodayState.PlanRest) stringResource(R.string.today_rest_headline) else sessionHeadline(info))
                 }
-            }
-            update?.takeIf { app.klabs.kinetry.update.homeCardShown(it.ui) }?.let { u ->
-                item { app.klabs.kinetry.update.UpdateHomeCard(u) }
             }
             log.draft?.let { d -> item { ResumeCard(d, log, onResume = log.onResume, onDiscard = log.onDiscardDraft) } }
             if (state is TodayState.PlanRest) {
@@ -173,6 +171,10 @@ fun TodayScreen(
                         added = nextSession.count { a -> info.lines.none { it.exercise.id == a.id } },
                     )
                 }
+            }
+            // The update card sits under the day's session: training stays the first thing on Home.
+            update?.takeIf { app.klabs.kinetry.update.homeCardShown(it.ui) }?.let { u ->
+                item { app.klabs.kinetry.update.UpdateHomeCard(u) }
             }
             // Moves added from the Library join the next workout started. With a session card here they are
             // counted on it ("6 + 2 exercises") and listed in its overview; on a rest day they keep a card.

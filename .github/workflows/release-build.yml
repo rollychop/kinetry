@@ -19,21 +19,24 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: write
+# Least privilege: nothing by default; each job asks for what it needs.
+permissions: {}
 
+# Queued, never cancelled: a cancel between "gh release create --draft" and publishing would leave an orphan draft.
+# Never rename this file: run_number (the release number N, versionCode 1000 + N) restarts for a renamed workflow.
 concurrency:
   group: release-build
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     outputs:
       tag: ${{ steps.publish.outputs.tag }}
       priority: ${{ steps.policy.outputs.priority }}
-      has_play: ${{ steps.play.outputs.has_play }}
     env:
       KT_UPLOAD_KEYSTORE: ${{ github.workspace }}/app/upload-test.jks
       KT_KEYSTORE_PASSWORD: kinetry-test
@@ -46,15 +49,30 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
 
-      # versionCode keeps going up: 1000 + this workflow's run number (release-N is 1000 + N). The Gradle build
-      # fails a CI release build that would carry versionCode 1.
-      - name: Version code and build day
+      # versionCode keeps going up: 1000 + this workflow's run number N (release-N), versionName <versionBase>.N
+      # (release/version.properties). The Gradle build fails a release build that would carry versionCode 1, and
+      # this step fails one that isn't above the latest release's code (a renamed workflow restarts run_number).
+      - name: Version code, name and build day
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "KT_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          BASE=$(sed -n 's/^versionBase=\([0-9]*\.[0-9]*\)$/\1/p' release/version.properties)
+          [ -n "$BASE" ] || { echo "release/version.properties: no versionBase"; exit 1; }
+          CODE=$((1000 + GITHUB_RUN_NUMBER))
+          mkdir -p /tmp/prev
+          PREV=0
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern version.json --dir /tmp/prev 2>/dev/null; then
+            PREV=$(python3 -I -c 'import json,sys; print(int(json.load(open(sys.argv[1]))["versionCode"]))' /tmp/prev/version.json)
+          fi
+          [ "$CODE" -gt "$PREV" ] || { echo "versionCode $CODE is not above the latest release's $PREV"; exit 1; }
+          echo "KT_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "KT_VERSION_NAME=${BASE}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           echo "KT_BUILD_EPOCH_DAY=$(( $(date -u +%s) / 86400 ))" >> "$GITHUB_ENV"
 
       # Play's in-app update priority for this release (tools/release/update_priority.py): the policy file or the
       # dispatch input, carried forward from any release in the last 14 days, 0 for internal test builds.
+      # The history is read page by page (newest first) until a page reaches past the 14-day window or the list
+      # ends; the script fails closed when the window isn't covered (debug and data prereleases share the list).
       - name: In-app update priority
         id: policy
         env:
@@ -62,16 +80,20 @@ jobs:
           OVERRIDE: ${{ inputs.force_after_days }}
           TEST_ONLY: ${{ inputs.test_only || 'false' }}
         run: |
-          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=50" > /tmp/releases.json
+          set -o pipefail
+          : > /tmp/releases.ndjson
+          COMPLETE=false
+          CUTOFF=$(date -u -d '15 days ago' +%F)
+          for PAGE in $(seq 1 30); do
+            gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100&page=${PAGE}" > /tmp/page.json
+            jq -c '.[]' /tmp/page.json >> /tmp/releases.ndjson
+            [ "$(jq length /tmp/page.json)" -lt 100 ] && { COMPLETE=true; break; }
+            OLDEST=$(jq -r '[.[] | (.created_at // "9999")[:10]] | min' /tmp/page.json)
+            [[ "$OLDEST" < "$CUTOFF" ]] && break
+          done
           python3 -I tools/release/update_priority.py --policy release/update-policy.properties \
             --override "$OVERRIDE" --test-only "$TEST_ONLY" \
-            --history /tmp/releases.json --today "$(date -u +%F)" | tee -a "$GITHUB_OUTPUT"
-
-      - name: Is Play upload set up
-        id: play
-        env:
-          HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
-        run: echo "has_play=$HAS_PLAY" >> "$GITHUB_OUTPUT"
+            --history /tmp/releases.ndjson --history-complete "$COMPLETE" --today "$(date -u +%F)" | tee -a "$GITHUB_OUTPUT"
 
       - name: Signed release APK and AAB
         run: |
@@ -82,7 +104,7 @@ jobs:
       # release link from the tag itself and never opens a URL from this file.
       - name: version.json
         run: |
-          VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          VERSION="$KT_VERSION_NAME"
           CERT=$(keytool -list -v -keystore "$KT_UPLOAD_KEYSTORE" -alias "$KT_KEY_ALIAS" -storepass "$KT_KEYSTORE_PASSWORD" \
             | grep -m1 'SHA256:' | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')
           [ ${#CERT} -eq 64 ] || { echo "no certificate hash"; exit 1; }
@@ -100,7 +122,7 @@ jobs:
           PRIORITY: ${{ steps.policy.outputs.priority }}
           FORCE_AFTER: ${{ steps.policy.outputs.force_after_days }}
         run: |
-          VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          VERSION="$KT_VERSION_NAME"
           TAG="release-${GITHUB_RUN_NUMBER}"
           APK="kinetry-${VERSION}-release-${GITHUB_RUN_NUMBER}.apk"
           AAB="kinetry-${VERSION}-release-${GITHUB_RUN_NUMBER}.aab"
@@ -109,7 +131,7 @@ jobs:
           {
             echo "Signed with the test key in the repo, not for Play. From ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)"
             echo
-            echo "Version code: ${KT_VERSION_CODE}"
+            echo "Version: ${KT_VERSION_NAME} (code ${KT_VERSION_CODE})"
             echo "In-app update priority: ${PRIORITY} (compulsory after ${FORCE_AFTER} days on Play)"
           } > notes.md
           gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Release build ${GITHUB_RUN_NUMBER} (test key)" --notes-file notes.md
@@ -128,22 +150,28 @@ jobs:
           gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.assets[].name' | grep -qx version.json
 
   # Uploads the AAB to Play's INTERNAL track with this release's in-app update priority. Off unless the owner adds
-  # the PLAY_SERVICE_ACCOUNT_JSON secret (docs/release-checklist.md): the job is skipped otherwise. Promotion to
-  # production stays the owner's step in Play Console. Play refuses an AAB not signed with the app's upload key, so
-  # this only works once the real key replaces the test key.
+  # the PLAY_SERVICE_ACCOUNT_JSON secret (docs/release-checklist.md): its steps are skipped otherwise. The secret is
+  # read only in this job, which can only read the repository. The third-party action is pinned to a full commit
+  # (a tag can be moved). Promotion to production stays the owner's step in Play Console. Play refuses an AAB not
+  # signed with the app's upload key, so this only works once the real key replaces the test key.
   play-upload:
     needs: release
-    if: needs.release.outputs.has_play == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - name: Download the AAB
+        if: env.HAS_PLAY == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.aab' --dir .
       - name: Upload to the internal track
-        uses: r0adkll/upload-google-play@v1
+        if: env.HAS_PLAY == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5 (the v1 tag on 2026-12-23)
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: in.klabs.kinetry

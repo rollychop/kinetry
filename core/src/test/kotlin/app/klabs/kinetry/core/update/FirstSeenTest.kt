@@ -21,21 +21,33 @@ class FirstSeenTest {
 
     @Test fun clearedAfterTwoNotAvailableInARowButNotOne() {
         val a = FirstSeen().onAvailable(1010, 100)
-        val once = a.onNotAvailable()
+        val once = a.onNotAvailable(101)
         assertEquals(100L, once.epochDay)
-        assertEquals(FirstSeen(), once.onNotAvailable())
+        assertEquals(FirstSeen(), once.onNotAvailable(102))
         // An available answer in between starts the count again.
-        assertEquals(100L, once.onAvailable(1010, 101).onNotAvailable().epochDay)
+        assertEquals(100L, once.onAvailable(1010, 102).onNotAvailable(103).epochDay)
+    }
+
+    @Test fun twoNotAvailableTheSameDayCountOnce() {
+        // A cold-start check and a Home check seconds apart: one blip, not two.
+        val a = FirstSeen().onAvailable(1010, 100).onNotAvailable(101).onNotAvailable(101)
+        assertEquals(100L, a.epochDay)
+        assertEquals(1, a.notAvailableStreak)
+        assertEquals(FirstSeen(), a.onNotAvailable(102))
+    }
+
+    @Test fun aFutureFirstSeenIsPulledBackToToday() {
+        assertEquals(100L, FirstSeen().onAvailable(1010, 400).onAvailable(1010, 100).epochDay)
     }
 
     @Test fun nothingStoredStaysEmpty() {
-        assertEquals(FirstSeen(), FirstSeen().onNotAvailable())
+        assertEquals(FirstSeen(), FirstSeen().onNotAvailable(100))
         assertEquals(FirstSeen(), FirstSeen().onInstalled(5))
     }
 
     @Test fun aPulledReleaseDoesNotForceTheNextOne() {
         // Seen on day 100, the rollout halted (two "no update" checks), the next release appears on day 130.
-        val s = FirstSeen().onAvailable(1010, 100).onNotAvailable().onNotAvailable().onAvailable(1011, 130)
+        val s = FirstSeen().onAvailable(1010, 100).onNotAvailable(110).onNotAvailable(111).onAvailable(1011, 130)
         assertEquals(0, UpdatePolicy.effectiveDays(null, s.epochDay, 130))
     }
 }
