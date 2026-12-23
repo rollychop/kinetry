@@ -84,7 +84,12 @@ abstract class BodyShots(private val look: Look, private val suffix: String = lo
     private fun Body(ui: app.klabs.kinetry.diet.ui.DietUi, sheet: app.klabs.kinetry.diet.ui.MethodSheet? = null, range: app.klabs.kinetry.diet.ui.TrendRange = app.klabs.kinetry.diet.ui.TrendRange.W4) =
         AppFrame(DietRoutes.FOOD) { FoodScreen(ui, none, initialTab = FoodTab.BODY, bodySheet = sheet, trendRange = range) }
 
-    private fun scrollToText(t: String): () -> Unit = { rule.onNode(hasScrollAction()).performScrollToNode(hasText(t, substring = true)) }
+    private fun scrollToText(t: String): () -> Unit = {
+        // A plain scrolling column only moves on a frame: let the clock run for the scroll, then hold it again.
+        rule.mainClock.autoAdvance = true
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText(t, substring = true))
+        rule.mainClock.autoAdvance = false
+    }
 
     /** The Body tab's list, by item key (a node already on screen wouldn't scroll by text). */
     private fun toKey(k: String): () -> Unit = { rule.onNode(hasScrollAction()).performScrollToKey(k) }
