@@ -219,7 +219,8 @@ fun ProfileScreen(
                             (base ?: p).copy(
                                 birthYear = p.birthYear, birthdayPassed = p.birthdayPassed, birthdayAnsweredYear = p.birthdayAnsweredYear,
                                 sexForEstimate = p.sexForEstimate,
-                                heightCm = p.heightCm, activity = p.activity, goal = p.goal, ratePctPerWeek = p.ratePctPerWeek,
+                                // The ruler's default isn't a height the user gave (N3).
+                                heightCm = if (d.heightSet) p.heightCm else base?.heightCm, activity = p.activity, goal = p.goal, ratePctPerWeek = p.ratePctPerWeek,
                                 dietPref = p.dietPref, bmiCutoffs = p.bmiCutoffs,
                             ),
                             if (d.skipWeight || d.weightKg == ui.weightKg) null else d.weightKg,

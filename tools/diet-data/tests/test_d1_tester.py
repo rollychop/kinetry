@@ -450,15 +450,25 @@ def search_words(typed):
     return [w for i, w in enumerate(words) if i == 0 or len(w) > 1]
 
 
+def prefix_key(word, key):
+    """Python copy of HindiFold.prefixKey (Kotlin): a half-typed last word ending in a single a/e/o drops it."""
+    if key == word or len(word) < 3:
+        return key
+    last = word[-1]
+    if last not in "aeo" or word[-2] == last:
+        return key
+    shorter = hinglish(word[:-1])
+    return shorter if len(shorter) >= 2 else key
+
+
 def search_query(typed):
-    """Python copy of HindiFold.query (Kotlin): (match, whole, text, first) or None."""
+    """Python copy of HindiFold.query (Kotlin): (match, whole, keys, text, first) or None."""
     words = search_words(typed)
     if not words:
         return None
-
-    def terms(star):
-        return " ".join(f"{w}{star} OR {hinglish(w)}{star}" if hinglish(w) != w else f"{w}{star}" for w in words)
-    return terms("*"), terms(""), " ".join(words), words[0]
+    keys = [hinglish(w) for w in words]
+    prefix = keys[:-1] + [prefix_key(words[-1], keys[-1])]
+    return " ".join(k + "*" for k in prefix), " ".join(words), " ".join(keys), " ".join(words), words[0]
 
 
 def fts_query(typed):
@@ -468,17 +478,25 @@ def fts_query(typed):
 
 
 # The exact SQL of FoodPackDao.search (feature/diet, FoodPackDatabase.kt): keep the two equal.
-SEARCH_SQL = """SELECT food.id FROM food JOIN food_fts ON food.rowid = food_fts.rowid
-           WHERE food_fts MATCH :match
-           ORDER BY (food.source = 'kinetry') DESC,
-             CASE
-               WHEN food.nameEn LIKE :text OR food.nameEn LIKE :text || ' (%' OR food.nameEn LIKE :text || ',%'
-                 OR food.nameEn LIKE :text || ' /%' OR food.nameEn LIKE '% / ' || :text
-                 OR food.nameHiFold = :text OR food.nameHiFold LIKE :text || ' (%' OR food.nameHiLatn LIKE :text THEN 0
-               WHEN food.rowid IN (SELECT rowid FROM food_fts WHERE food_fts MATCH :whole) THEN 1
-               WHEN food.nameEn LIKE :first || '%' OR food.nameHiFold LIKE :first || '%' OR food.nameHiLatn LIKE :first || '%' THEN 2
-               ELSE 3
-             END,
+SEARCH_SQL = """SELECT food.id FROM food JOIN (
+             SELECT f.rowid AS hit, CASE
+               WHEN f.nameEn LIKE :text OR f.nameEn LIKE :text || ' (%' OR f.nameEn LIKE :text || ',%'
+                 OR f.nameEn LIKE :text || ' /%' OR f.nameEn LIKE '% / ' || :text
+                 OR f.nameEn LIKE :text || 's' OR f.nameEn LIKE :text || 's,%' OR f.nameEn LIKE :text || 's (%'
+                 OR f.nameHiFold = :text OR f.nameHiFold LIKE :text || ' (%' OR f.nameHiLatn LIKE :text THEN 0
+               WHEN instr(f.nameEn, '(') > 0 AND substr(f.nameEn, instr(f.nameEn, '(')) LIKE '%' || :first || '%'
+                 AND ' ' || replace(replace(replace(substr(f.nameEn, 1, instr(f.nameEn, '(') - 1), ',', ' '), '/', ' '), '-', ' ') NOT LIKE '% ' || :first || '%'
+                 AND ' ' || replace(f.aliases, lower(f.nameEn), ' ') NOT LIKE '% ' || :first || '%'
+                 AND ' ' || coalesce(f.nameHiFold, '') || ' ' || coalesce(f.nameHiLatn, '') NOT LIKE '% ' || :first || '%' THEN 5
+               WHEN f.rowid IN (SELECT rowid FROM food_fts WHERE food_fts MATCH :whole) THEN 1
+               WHEN f.nameEn LIKE :first || '%' OR f.nameHiFold LIKE :first || '%' OR f.nameHiLatn LIKE :first || '%' THEN 2
+               WHEN f.rowid IN (SELECT rowid FROM food_fts WHERE food_fts MATCH :keys) THEN 3
+               ELSE 4
+             END AS tier
+             FROM food AS f JOIN food_fts ON f.rowid = food_fts.rowid
+             WHERE food_fts MATCH :match
+           ) AS t ON food.rowid = t.hit
+           ORDER BY CASE WHEN t.tier <= 1 THEN food.source = 'kinetry' ELSE 0 END DESC, t.tier,
              food.popularity DESC, food.quality DESC, length(food.nameEn)
            LIMIT :limit"""
 
@@ -510,11 +528,14 @@ class RealPackSearchTest(unittest.TestCase):
         q = search_query(typed)
         if q is None:
             return []
-        match, whole, text, first = q
-        return [r[0] for r in self.c.execute(SEARCH_SQL, {"match": match, "whole": whole, "text": text, "first": first, "limit": limit})]
+        match, whole, keys, text, first = q
+        return [r[0] for r in self.c.execute(SEARCH_SQL, {"match": match, "whole": whole, "keys": keys, "text": text, "first": first, "limit": limit})]
 
     def test_the_python_query_matches_the_kotlin_vectors(self):
         self.assertEqual("दाल* तडका*", fts_query("दाल तड़का"))
+        self.assertEqual("dal* tadka*", fts_query("Daal tadka"))
+        self.assertEqual("cof*", fts_query("coffe"))
+        self.assertEqual("cofi*", fts_query("coffee"))
         self.assertEqual("rice* white*", fts_query("  Rice, white "))
         self.assertIsNone(fts_query(" \"*( "))
 
@@ -547,7 +568,9 @@ class RealPackSearchTest(unittest.TestCase):
     def test_whole_word_matches_rank_above_prefix_only_matches(self):
         for typed in ("मूंग", "moong"):
             got = self.ids(typed, 10)
-            self.assertLess(got.index("kin:moong-dal-chilla"), got.index("kin:roasted-peanuts"), f"{typed}: {got}")
+            self.assertIn("kin:moong-dal-chilla", got, f"{typed}: {got}")
+            if "kin:roasted-peanuts" in got:  # a prefix-only match may also fall out of the top 10
+                self.assertLess(got.index("kin:moong-dal-chilla"), got.index("kin:roasted-peanuts"), f"{typed}: {got}")
 
     def test_milk_shows_milk_first(self):
         self.assertEqual("kin:milk-toned", self.ids("milk", 3)[0])
@@ -561,6 +584,26 @@ class RealPackSearchTest(unittest.TestCase):
         # "dal chawal" finds the plate; words of two different foods find nothing (search offers Quick add).
         self.assertEqual("kin:dal-chawal", self.ids("dal chawal")[0])
         self.assertEqual([], self.ids("roti dal"))
+
+    def test_sugar_puts_a_sugars_row_in_the_top_3(self):
+        # D1 R1: match quality beats the Kinetry boost; "(no sugar)" / "with sugar" qualifiers rank last.
+        got = self.ids("sugar", 3)
+        names = [self.c.execute("SELECT nameEn FROM food WHERE id = ?", (i,)).fetchone()[0] for i in got]
+        self.assertTrue(any(n.lower().startswith("sugars") for n in names), names)
+        self.assertNotIn("kin:black-coffee", self.ids("sugar", 10))
+
+    def test_multi_word_hinglish_is_and(self):
+        # D1 R3: "daal tadka" finds only tadka dishes, in any query syntax (no OR in the expression).
+        got = self.ids("daal tadka")
+        self.assertTrue(got)
+        self.assertEqual("kin:dal-tadka", got[0])
+        for i in got:
+            self.assertIn("tad", self.c.execute("SELECT aliases || ' ' || lower(nameEn) FROM food WHERE id = ?", (i,)).fetchone()[0], got)
+
+    def test_a_half_typed_word_keeps_its_matches(self):
+        # "coffe" (key "cofe") still finds coffee, whose key is "cofi".
+        self.assertTrue(any("coffee" in i or i.startswith(("usda", "cofid")) for i in self.ids("coffe", 5)))
+        self.assertLessEqual(set(self.ids("coffee", 200)) & {"kin:black-coffee"}, set(self.ids("coffe", 200)))
 
     def test_every_kinetry_dish_is_found_by_its_hindi_name_and_its_english_name(self):
         rows = self.c.execute("SELECT id, nameEn, nameHi FROM food WHERE id LIKE 'kin:%'").fetchall()

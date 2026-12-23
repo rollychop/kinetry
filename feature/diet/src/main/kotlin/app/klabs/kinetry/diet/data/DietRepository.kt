@@ -124,9 +124,10 @@ class DietRepository(
                 val id = ref.removePrefix("base:")
                 // A pack removed or swapped mid-read falls back to the log's copy instead of failing.
                 val fromPack = runCatching {
-                    val pack = packs?.foodDb()?.foods()
-                    val food = pack?.food(id)
-                    if (pack != null && food != null) FoodChoice.fromPack(food, pack.portions(listOf(id)), packVersion()) else null
+                    packs?.withFoodDb { db ->
+                        val pack = db.foods()
+                        pack.food(id)?.let { food -> FoodChoice.fromPack(food, pack.portions(listOf(id)), packVersion()) }
+                    }
                 }.getOrNull()
                 if (fromPack != null) return fromPack
             }
@@ -135,6 +136,37 @@ class DietRepository(
             }
         }
         return dao.latestOf(ref)?.let { FoodChoice.fromEntry(it) }
+    }
+
+    /**
+     * [choice] for many refs at once (Recent, Favourites): the pack's foods and portions come from one
+     * `IN (…)` query each instead of two per row (D2 N2). Refs that can't be resolved are left out; order is
+     * the caller's.
+     */
+    suspend fun choices(refs: List<String>): Map<String, FoodChoice> {
+        val out = HashMap<String, FoodChoice>(refs.size)
+        val baseIds = refs.filter { it.startsWith("base:") }.map { it.removePrefix("base:") }.distinct()
+        if (baseIds.isNotEmpty()) {
+            try {
+                packs?.withFoodDb { db ->
+                    val dao = db.foods()
+                    val foods = dao.foods(baseIds)
+                    val portions = if (foods.isEmpty()) emptyMap() else dao.portions(foods.map { it.id }).groupBy { it.foodId }
+                    val version = packVersion()
+                    for (f in foods) out["base:" + f.id] = FoodChoice.fromPack(f, portions[f.id].orEmpty(), version)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A pack removed or damaged mid-read: the log's copies below.
+            }
+        }
+        for (ref in refs.distinct()) {
+            if (ref in out) continue
+            val c = if (ref.startsWith("custom:")) ref.removePrefix("custom:").toLongOrNull()?.let { dao.customFood(it) }?.let { FoodChoice.fromCustom(it) } else null
+            (c ?: dao.latestOf(ref)?.let { FoodChoice.fromEntry(it) })?.let { out[ref] = it }
+        }
+        return out
     }
 
     private fun packVersion(): Int? = packs?.installed?.entry(PackKind.FOOD_BASE.id)?.version
@@ -168,8 +200,13 @@ class DietRepository(
      */
     suspend fun deleteAll() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         db.clearAllTables()
-        db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
-        Unit
+        // The checkpoint answers busy (column 0 = 1) without throwing when a reader still holds a snapshot, for
+        // example a Flow re-querying right after clearAllTables: try again a few times after a short wait (N6).
+        repeat(3) {
+            val busy = db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { c -> c.moveToFirst() && c.getInt(0) == 1 }
+            if (!busy) return@withContext
+            kotlinx.coroutines.delay(100)
+        }
     }
 
     companion object {

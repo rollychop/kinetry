@@ -77,6 +77,11 @@ data class AppSettings(
      * Off by default; writing also needs the permission on this phone (see HealthConnectSync).
      */
     val healthConnect: Boolean = false,
+    /**
+     * A copy of the diet module's Show Food tab (its own settings are the truth), so the bottom bar's first
+     * frame already has the right number of tabs: the diet settings are read only after these (D2 N1).
+     */
+    val foodTabShown: Boolean = true,
 )
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
@@ -148,6 +153,7 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
         val notifAsked = booleanPreferencesKey("notifications_asked")
         val restOver = booleanPreferencesKey("rest_over_alert")
         val healthConnect = booleanPreferencesKey("health_connect")
+        val foodTab = booleanPreferencesKey("food_tab_shown")
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -186,6 +192,7 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             p[K.notifAsked] = s.notificationsAsked
             if (s.notificationsAsked != old.notificationsAsked) marks?.notificationsAsked = s.notificationsAsked
             p[K.healthConnect] = s.healthConnect
+            p[K.foodTab] = s.foodTabShown
             p[K.restOver] = s.restOverAlert
             val plan = s.activePlan
             if (plan == null) {
@@ -232,6 +239,7 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             nextSession = p[K.next].orEmpty().split(',').filter { it.isNotBlank() },
             notificationsAsked = (p[K.notifAsked] ?: d.notificationsAsked) && (marks?.notificationsAsked ?: true),
             healthConnect = p[K.healthConnect] ?: d.healthConnect,
+            foodTabShown = p[K.foodTab] ?: d.foodTabShown,
             restOverAlert = p[K.restOver] ?: d.restOverAlert,
         )
     }

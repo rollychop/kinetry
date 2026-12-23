@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -288,7 +289,7 @@ private fun PlateRow(plate: PlateWithItems, showKcal: Boolean, actions: SearchAc
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(plate.plate.name, style = Kt.type.titleS, color = c.ink)
             val parts = buildList {
-                add(stringResource(R.string.food_plate_items, plate.items.size))
+                add(pluralStringResource(R.plurals.food_plate_items, plate.items.size, plate.items.size))
                 if (showKcal) add(stringResource(R.string.food_kcal_approx, DietFormat.int(plate.items.sumOf { it.kcal })))
             }
             AnnotationText(parts.joinToString(ANNOTATION_SEP))

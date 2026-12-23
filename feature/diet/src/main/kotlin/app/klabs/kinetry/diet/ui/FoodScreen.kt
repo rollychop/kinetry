@@ -266,6 +266,7 @@ private fun SummaryCard(ui: DietUi) {
                     eaten = s.totals.kcal.toFloat(), target = kcalTarget.toFloat(),
                     value = eaten,
                     caption = stringResource(R.string.food_of_target, DietFormat.int(kcalTarget.toDouble())),
+                    shortCaption = stringResource(R.string.food_of_target_short, DietFormat.int(kcalTarget.toDouble())),
                     description = stringResource(R.string.food_energy_a11y, DietFormat.int(s.totals.kcal), DietFormat.int(kcalTarget.toDouble())),
                     diameter = 184.dp,
                 )
@@ -354,16 +355,22 @@ private fun PlateBalance(plate: Map<PlateGroup, Int>) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         AnnotationText(label)
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            groups.forEachIndexed { i, (g, res) ->
-                if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(c.hairline))
-                Column(
-                    Modifier.weight(1f).padding(horizontal = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text((plate[g] ?: 0).toString(), style = Kt.type.numeralM, color = c.ink, maxLines = 1)
-                    AnnotationText(stringResource(res), textAlign = TextAlign.Center, maxLines = 3)
+        // 1.0×: one row of four. 1.3× and up: a 2×2 grid, so each label has half the width and wraps only at
+        // spaces ("PULSES &" / "PROTEIN"), never inside a word or with "…" (D2 UI R2).
+        val rows = if (largeText()) groups.chunked(2) else listOf(groups)
+        rows.forEachIndexed { r, row ->
+            if (r > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.hairline))
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                row.forEachIndexed { i, (g, res) ->
+                    if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(c.hairline))
+                    Column(
+                        Modifier.weight(1f).padding(horizontal = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text((plate[g] ?: 0).toString(), style = Kt.type.numeralM, color = c.ink, maxLines = 1)
+                        AnnotationText(stringResource(res), textAlign = TextAlign.Center, maxLines = if (rows.size > 1) Int.MAX_VALUE else 3)
+                    }
                 }
             }
         }

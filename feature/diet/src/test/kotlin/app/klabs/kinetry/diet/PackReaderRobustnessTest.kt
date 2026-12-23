@@ -170,7 +170,7 @@ class PackReaderRobustnessTest {
         assertTrue(second.exists())
         val reopened = assertNotNull(packs.foodDb())
         assertTrue(first !== reopened, "the path changed, so a new database is opened")
-        assertEquals("kin:roasted-peanuts", reopened.foods().search("मूंगफली*", "मूंगफली", "मूंगफली", "मूंगफली", 5).single().id)
+        assertEquals("kin:roasted-peanuts", reopened.foods().search("मूंगफली*", "मूंगफली", "मूंगफली", "मूंगफली", "मूंगफली", 5).single().id)
     }
 
     @Test

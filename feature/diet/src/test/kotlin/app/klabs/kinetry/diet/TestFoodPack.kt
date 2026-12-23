@@ -41,6 +41,22 @@ object TestFoodPack {
         row("cofid:15-641", "Curry, chick pea dhal, homemade", null, null, "", 0, 2),
     )
 
+    /**
+     * [Row.aliases] plus the Hinglish key of every Latin word of the aliases and the names that differs from the
+     * word, as the pack builder adds them since data-v2 (tools/diet-data/pipeline/select_foods.py `aliases_for`):
+     * search matches on keys only, so a pack without them would miss "chawal" (key "chaval").
+     */
+    fun withKeys(r: Row): String {
+        val words = (r.aliases + " " + r.nameEn.lowercase()).split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
+        val tokens = r.aliases.split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }.toMutableSet()
+        val keys = mutableListOf<String>()
+        for (w in words) {
+            val k = app.klabs.kinetry.core.text.HindiFold.hinglish(w)
+            if (k != w && tokens.add(k)) keys += k
+        }
+        return (listOf(r.aliases) + keys).filter { it.isNotEmpty() }.joinToString(" ")
+    }
+
     /** A Room-made FoodPackDatabase file holding [rows]; returns its bytes. */
     fun build(context: Context, rows: List<Row> = REAL_ROWS): ByteArray {
         val f = File(context.cacheDir, "tester-pack-${System.nanoTime()}.db")
@@ -53,7 +69,7 @@ object TestFoodPack {
             w.insert("food", SQLiteDatabase.CONFLICT_ABORT, ContentValues().apply {
                 put("id", r.id); put("source", r.id.substringBefore(':').replace("kin", "kinetry")); put("sourceId", r.id.substringAfter(':'))
                 put("nameEn", r.nameEn); put("nameHi", r.nameHi); put("nameHiFold", r.nameHiFold); putNull("nameHiLatn")
-                put("aliases", r.aliases); put("foodGroup", "OTHER"); put("dietTag", "VEG"); put("isDish", 1); put("isLiquid", 0)
+                put("aliases", withKeys(r)); put("foodGroup", "OTHER"); put("dietTag", "VEG"); put("isDish", 1); put("isLiquid", 0)
                 putNull("densityGPerMl"); put("kcal", 100.0); put("proteinG", 5.0); put("carbsG", 15.0); put("fatG", 2.0); put("fibreG", 1.0)
                 putNull("sugarG"); putNull("sodiumMg"); putNull("satFatG"); putNull("kcalLow"); putNull("kcalHigh"); putNull("oilGPer100g")
                 put("quality", r.quality); put("popularity", r.popularity); put("defaultPortionId", i + 1)

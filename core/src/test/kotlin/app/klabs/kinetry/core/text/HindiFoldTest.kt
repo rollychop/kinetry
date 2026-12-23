@@ -49,14 +49,30 @@ class HindiFoldTest {
     }
 
     @Test
-    fun queryOrsEachWordWithItsHinglishKey() {
+    fun queryMatchesOnTheHinglishKeyOnly() {
         val q = HindiFold.query("Daal  tadka")!!
-        assertEquals("daal* OR dal* tadka*", q.match)
-        assertEquals("daal OR dal tadka", q.whole)
+        // No OR: the same in FTS4's standard and enhanced query syntax (D1 R3).
+        assertEquals("dal* tadka*", q.match)
+        assertEquals("daal tadka", q.whole)
+        assertEquals("dal tadka", q.keys)
         assertEquals("daal tadka", q.text)
         assertEquals("daal", q.first)
-        assertEquals("dhal* OR dal*", HindiFold.ftsQuery("dhal"))
+        assertEquals("dal*", HindiFold.ftsQuery("dhal"))
+        assertEquals("bir*", HindiFold.ftsQuery("beer"))
         assertEquals("दाल*", HindiFold.ftsQuery("दाल"))
+        assertTrue(listOf("dal*", "tadka*").none { "OR" in it })
+    }
+
+    @Test
+    fun aHalfTypedLastWordKeepsItsMatches() {
+        // "coffe" is on its way to "coffee" (key "cofi"): its own key "cofe" would match neither.
+        assertEquals("cof*", HindiFold.ftsQuery("coffe"))
+        assertEquals("cofi*", HindiFold.ftsQuery("coffee"))
+        assertEquals("mu*", HindiFold.ftsQuery("moo"))
+        // Only the last word is half typed; a word that is its own key is left alone.
+        assertEquals("cofi* dosa*", HindiFold.ftsQuery("coffee dosa"))
+        assertEquals("dal* tadka*", HindiFold.ftsQuery("dhal tadka"))
+        assertEquals("dok*", HindiFold.ftsQuery("dhoka"))
     }
 
     @Test

@@ -210,7 +210,12 @@ fun KinetryApp(
 
     // The diet module follows the app's day and weight unit.
     // Only the two settings the root needs, so the root doesn't recompose on every diary change.
-    val showFood = foodTabShown(diet)
+    // The diet setting is read after the app's, so until then the bar uses the app settings' copy of it (N1).
+    val dietShowFood = foodTabShown(diet)
+    val showFood = dietShowFood ?: settings.foodTabShown
+    LaunchedEffect(dietShowFood) {
+        if (dietShowFood != null && dietShowFood != settings.foodTabShown) onSettings { it.copy(foodTabShown = dietShowFood) }
+    }
     val foodCardShown = foodTodayCardShown(diet)
     LaunchedEffect(today) { diet.setDay(today) }
     LaunchedEffect(settings.unit) { diet.setPounds(settings.unit == WeightUnit.LB) }

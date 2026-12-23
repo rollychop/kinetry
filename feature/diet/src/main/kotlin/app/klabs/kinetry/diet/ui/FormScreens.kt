@@ -175,7 +175,12 @@ fun CustomFoodScreen(
                                     id = initial?.id ?: 0,
                                     name = name.trim(),
                                     nameHi = nameHi.trim().ifEmpty { null },
-                                    basis = if (perServing || !numbers) Portions.Basis.PER_SERVING.name else Portions.Basis.PER_100G.name,
+                                    // Without numbers an existing food keeps its basis, so its saved values keep their meaning (N5).
+                                    basis = when {
+                                        !numbers && initial != null -> initial.basis
+                                        perServing || !numbers -> Portions.Basis.PER_SERVING.name
+                                        else -> Portions.Basis.PER_100G.name
+                                    },
                                     kcal = when {
                                         !numbers -> initial?.kcal ?: 0.0
                                         keepSaved -> initial!!.kcal

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -149,10 +148,11 @@ fun AnnotationText(
         if (untracked.containsMatchIn(upper)) it.copy(fontFamily = Kt.type.label.fontFamily, fontFeatureSettings = "tnum") else it
     }
     val tokens = upper.split(ANNOTATION_SEP).filter { it.isNotEmpty() }
+    val face = Kt.type.label.fontFamily
     if (tokens.size <= 1) {
         // A lone annotation (a header, a label) may wrap between words; only numbers stay with their units.
         Text(
-            upper.replace(Regex("(\\d) "), "$1\u00A0"),
+            mathMinus(upper.replace(Regex("(\\d) "), "$1\u00A0"), face),
             modifier = modifier,
             style = st,
             color = color,
@@ -162,18 +162,92 @@ fun AnnotationText(
         )
         return
     }
-    FlowRow(
+    MetaLine(
+        tokens.size,
         // Read as one line, with ordinary spaces, whatever the visual tokens are.
         modifier.clearAndSetSemantics { this.text = androidx.compose.ui.text.AnnotatedString(upper) },
-        horizontalArrangement = if (textAlign == TextAlign.Center) Arrangement.Center else Arrangement.Start,
-    ) {
-        tokens.forEachIndexed { i, t ->
-            val last = i == tokens.lastIndex
-            // The dot sits a mono space from each neighbour; the trailing space is invisible at a line end.
-            val glued = glueToken(t) + if (last) "" else "\u00A0·\u00A0"
-            // FlowRow moves a token that doesn't fit to a fresh line first; it only wraps inside
-            // when it is wider than the whole row (big text), instead of being clipped.
-            Text(glued, style = st, color = color)
+        centred = textAlign == TextAlign.Center,
+        token = { i -> Text(mathMinus(glueToken(tokens[i]), face), style = st, color = color) },
+        separator = { Text("\u00A0·\u00A0", style = st, color = color) },
+    )
+}
+
+/**
+ * Monospace faces draw U+2212 (minus) at the width of a hyphen, so "≈−391 KCAL" reads as a hyphenated word.
+ * The sign is set in the text face [face] instead, where it is as wide as a plus (D2 UI R4).
+ */
+internal fun mathMinus(text: String, face: androidx.compose.ui.text.font.FontFamily?): androidx.compose.ui.text.AnnotatedString {
+    if ('\u2212' !in text || face == null) return androidx.compose.ui.text.AnnotatedString(text)
+    return androidx.compose.ui.text.buildAnnotatedString {
+        for (ch in text) {
+            if (ch == '\u2212') {
+                pushStyle(androidx.compose.ui.text.SpanStyle(fontFamily = face, letterSpacing = 0.sp))
+                append(ch)
+                pop()
+            } else {
+                append(ch)
+            }
+        }
+    }
+}
+
+/**
+ * The shared meta line (D2 UI R3): [count] tokens laid out in lines like a flow row, with a [separator] drawn
+ * only between two tokens on the same line, never at a line's end or start. A token wider than the row wraps
+ * inside itself rather than being clipped. Lines start at the start edge, or are centred when [centred].
+ */
+@Composable
+fun MetaLine(
+    count: Int,
+    modifier: Modifier = Modifier,
+    centred: Boolean = false,
+    token: @Composable (Int) -> Unit,
+    separator: @Composable () -> Unit,
+) {
+    androidx.compose.ui.layout.Layout(
+        content = {
+            for (i in 0 until count) token(i)
+            for (i in 1 until count) separator()
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val maxW = if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val toks = measurables.take(count).map { it.measure(loose) }
+        val seps = measurables.drop(count).map { it.measure(loose) }
+        // Each line: the indices of its tokens. A token joins the line if it and the separator before it fit.
+        val lines = mutableListOf<MutableList<Int>>()
+        var x = 0
+        for (i in 0 until count) {
+            val w = toks[i].width
+            val sep = if (i > 0) seps[i - 1].width else 0
+            if (lines.isEmpty() || x + sep + w > maxW) {
+                lines += mutableListOf(i)
+                x = w
+            } else {
+                lines.last() += i
+                x += sep + w
+            }
+        }
+        fun lineWidth(l: List<Int>) = l.sumOf { toks[it].width } + l.drop(1).sumOf { seps[it - 1].width }
+        fun lineHeight(l: List<Int>) = maxOf(l.maxOf { toks[it].height }, l.drop(1).maxOfOrNull { seps[it - 1].height } ?: 0)
+        val widest = lines.maxOfOrNull { lineWidth(it) } ?: 0
+        val width = widest.coerceIn(constraints.minWidth, maxOf(constraints.minWidth, minOf(maxW, widest)))
+        val height = lines.sumOf { lineHeight(it) }.coerceAtLeast(constraints.minHeight)
+        layout(width, height) {
+            var y = 0
+            for (l in lines) {
+                var px = if (centred) (width - lineWidth(l)) / 2 else 0
+                l.forEachIndexed { k, i ->
+                    if (k > 0) {
+                        seps[i - 1].placeRelative(px, y)
+                        px += seps[i - 1].width
+                    }
+                    toks[i].placeRelative(px, y)
+                    px += toks[i].width
+                }
+                y += lineHeight(l)
+            }
         }
     }
 }

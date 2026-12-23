@@ -20,7 +20,6 @@
     <string name="food_plate_name">प्लेट का नाम</string>
     <string name="food_plate_hint">रोज़ का लंच</string>
     <string name="food_plate_label">सेव की गई प्लेट</string>
-    <string name="food_plate_items">चीज़ें %1$d</string>
     <string name="food_plate_rename">नाम बदलें</string>
     <string name="food_plate_added">प्लेट जोड़ दी गई</string>
     <string name="food_nothing_logged">अभी कुछ नहीं लिखा</string>
@@ -32,6 +31,7 @@
     <string name="food_kcal_approx">≈%1$s कैलोरी</string>
     <string name="food_kcal_range">≈%1$s–%2$s कैलोरी</string>
     <string name="food_of_target">≈%1$s कैलोरी में से</string>
+    <string name="food_of_target_short">≈%1$s में से</string>
     <string name="food_energy_a11y">आज लगभग %2$s में से %1$s किलो कैलोरी</string>
     <string name="food_protein">प्रोटीन</string>
     <string name="food_fibre">फ़ाइबर</string>
@@ -311,6 +311,10 @@
     <string name="diet_pack_remove">हटाएँ</string>
     <string name="diet_pack_check">अपडेट देखें</string>
     <string name="diet_pack_up_to_date">आपके पास सबसे नया फ़ूड डेटा है।</string>
+    <plurals name="food_plate_items">
+        <item quantity="one">%1$d चीज़</item>
+        <item quantity="other">%1$d चीज़ें</item>
+    </plurals>
     <plurals name="food_meals_logged">
         <item quantity="one">आज %d भोजन लिखा गया</item>
         <item quantity="other">आज %d भोजन लिखे गए</item>

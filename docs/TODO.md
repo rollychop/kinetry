@@ -25,7 +25,7 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 - [ ] **Data card copy:** v1 has no remote manifest (pinned hashes), so the card says new food data comes with app updates instead of "checks GitHub once a day" (R7 copy). Restore that line if manifest signing comes back.
 - [ ] **Gentle flags** (§3.4) and "target edited below the floor twice" come with D3, with the weigh-in trend.
 - [ ] **Real phone:** setup, logging speed and the Food tab at 1.6× and in Hindi (labels fitted by measurement, §4.3).
-- [ ] **In-app updates (Play In-App Updates):** soft prompt, forced after N days (owner said 14, maybe 7) — research → critic → build.
+- [ ] **In-app updates (Play In-App Updates):** soft prompt, forced after N days (owner said 14, maybe 7) — research → critic → build. Research: [research-more/in-app-updates.md](research-more/in-app-updates.md); YouTube, sounds and spoken yoga timer: [research-more/media-sound-voice.md](research-more/media-sound-voice.md).
 
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:
@@ -61,6 +61,9 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 
 - [x] **Find all missing workouts.** Some exercises he expected aren't in the app. List what's missing from the library (151 exercises) and from the camera coach (squat, push-up, lunge/split squat, glute bridge, jumping jack, plank, 8 yoga poses), then add the most-wanted ones to `tools/build_content.py` content and, where a 2D side or front view can judge them, to the coach. (this branch, `wip/workouts`: 51 exercises and 6 plans added; gap list in [missing-workouts.md](missing-workouts.md))
 - [x] (this branch, `wip/new-coaches`: 12 rep moves and 3 yoga holds coached, 37 camera exercises; skipped ones with reasons in missing-workouts.md; needs real-phone checks 23–25) **Camera coach for the new moves.** Candidates a 2D view could judge are listed in [missing-workouts.md](missing-workouts.md#camera-candidates).
+
+## Ideas (owner to say go)
+- [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — owner to say go.
 
 ## Last (later, not now)
 - [x] **Optional session recording for tuning: motion replays.** (this branch, `wip/replay`: no video, only the calculated pose data. Settings → Camera coach → Save motion replays, off by default, with an explainer; every frame the coach judged is kept as 23 body points, the key angle, hold time and rep/cue events in a compact `.krec` file, under 0.2 MB a minute, in `no_backup/recordings/`, out of backup and the export. Watch it from the camera summary or the session's set as an animated skeleton with a scrubber, rep jumps and 0.5×/1×/2×; save tuning data as CSV or the raw file through the file picker; the core re-run harness replays `.krec` files through the coach. Design: [recording-design.md](reviews/recording-design.md), [critique](reviews/recording-design-critique.md).)

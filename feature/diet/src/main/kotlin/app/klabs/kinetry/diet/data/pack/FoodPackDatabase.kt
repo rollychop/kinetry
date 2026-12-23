@@ -94,33 +94,50 @@ data class FoodHit(val food: Food, val portions: List<Portion>)
 @Dao
 interface FoodPackDao {
     /**
-     * Food search (docs/diet-plan.md §6.2); the arguments are the parts of a `HindiFold.Query`. Order:
-     * 1. Kinetry's own dishes and staples before source foods (USDA/CoFID), as before;
-     * 2. how well the text matches: the name is exactly the typed text (the part before "(", "," or " /", or
-     *    after " / ") > every word matches a whole word > the name starts with the first typed word > other
-     *    prefix matches ("मूंग" puts moong dal chilla above मूंगफली, "milk" puts "Milk, toned" above chai);
-     * 3. popularity, source quality, shorter name.
+     * Food search (docs/diet-plan.md §6.2); the arguments are the parts of a `HindiFold.Query`. Every row that
+     * matches [match] (the Hinglish keys) gets a match tier:
+     * 0. the name is exactly the typed text or its plural (the part before "(", "," or " /", or after " / "):
+     *    "sugar" → "Sugars, granulated";
+     * 1. every typed word is a whole word of the row, as typed;
+     * 2. the name starts with the first typed word;
+     * 3. every key is a whole word of the row ("dhal" → dal tadka);
+     * 4. other prefix matches;
+     * 5. the first typed word is only in the name's qualifier, such as "Black coffee (no sugar)" for "sugar".
+     * Order: Kinetry's own dishes and staples in tiers 0–1 first; then every other row by tier, so a source food
+     * (USDA/CoFID) that matches better comes before a Kinetry row that matches worse ("sugar" puts "Sugars,
+     * granulated" above chai); then popularity, source quality and shorter name.
      * tools/diet-data/tests/test_d1_tester.py runs this exact SQL on built packs (SEARCH_SQL): keep them equal.
      */
     @Query(
-        """SELECT food.* FROM food JOIN food_fts ON food.rowid = food_fts.rowid
-           WHERE food_fts MATCH :match
-           ORDER BY (food.source = 'kinetry') DESC,
-             CASE
-               WHEN food.nameEn LIKE :text OR food.nameEn LIKE :text || ' (%' OR food.nameEn LIKE :text || ',%'
-                 OR food.nameEn LIKE :text || ' /%' OR food.nameEn LIKE '% / ' || :text
-                 OR food.nameHiFold = :text OR food.nameHiFold LIKE :text || ' (%' OR food.nameHiLatn LIKE :text THEN 0
-               WHEN food.rowid IN (SELECT rowid FROM food_fts WHERE food_fts MATCH :whole) THEN 1
-               WHEN food.nameEn LIKE :first || '%' OR food.nameHiFold LIKE :first || '%' OR food.nameHiLatn LIKE :first || '%' THEN 2
-               ELSE 3
-             END,
+        """SELECT food.* FROM food JOIN (
+             SELECT f.rowid AS hit, CASE
+               WHEN f.nameEn LIKE :text OR f.nameEn LIKE :text || ' (%' OR f.nameEn LIKE :text || ',%'
+                 OR f.nameEn LIKE :text || ' /%' OR f.nameEn LIKE '% / ' || :text
+                 OR f.nameEn LIKE :text || 's' OR f.nameEn LIKE :text || 's,%' OR f.nameEn LIKE :text || 's (%'
+                 OR f.nameHiFold = :text OR f.nameHiFold LIKE :text || ' (%' OR f.nameHiLatn LIKE :text THEN 0
+               WHEN instr(f.nameEn, '(') > 0 AND substr(f.nameEn, instr(f.nameEn, '(')) LIKE '%' || :first || '%'
+                 AND ' ' || replace(replace(replace(substr(f.nameEn, 1, instr(f.nameEn, '(') - 1), ',', ' '), '/', ' '), '-', ' ') NOT LIKE '% ' || :first || '%'
+                 AND ' ' || replace(f.aliases, lower(f.nameEn), ' ') NOT LIKE '% ' || :first || '%'
+                 AND ' ' || coalesce(f.nameHiFold, '') || ' ' || coalesce(f.nameHiLatn, '') NOT LIKE '% ' || :first || '%' THEN 5
+               WHEN f.rowid IN (SELECT rowid FROM food_fts WHERE food_fts MATCH :whole) THEN 1
+               WHEN f.nameEn LIKE :first || '%' OR f.nameHiFold LIKE :first || '%' OR f.nameHiLatn LIKE :first || '%' THEN 2
+               WHEN f.rowid IN (SELECT rowid FROM food_fts WHERE food_fts MATCH :keys) THEN 3
+               ELSE 4
+             END AS tier
+             FROM food AS f JOIN food_fts ON f.rowid = food_fts.rowid
+             WHERE food_fts MATCH :match
+           ) AS t ON food.rowid = t.hit
+           ORDER BY CASE WHEN t.tier <= 1 THEN food.source = 'kinetry' ELSE 0 END DESC, t.tier,
              food.popularity DESC, food.quality DESC, length(food.nameEn)
            LIMIT :limit"""
     )
-    suspend fun search(match: String, whole: String, text: String, first: String, limit: Int): List<Food>
+    suspend fun search(match: String, whole: String, keys: String, text: String, first: String, limit: Int): List<Food>
 
     @Query("SELECT * FROM food WHERE id = :id")
     suspend fun food(id: String): Food?
+
+    @Query("SELECT * FROM food WHERE id IN (:ids)")
+    suspend fun foods(ids: List<String>): List<Food>
 
     @Query("SELECT * FROM portion WHERE foodId IN (:ids) ORDER BY foodId, id")
     suspend fun portions(ids: List<String>): List<Portion>

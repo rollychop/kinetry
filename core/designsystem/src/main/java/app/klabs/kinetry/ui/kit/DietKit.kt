@@ -80,6 +80,8 @@ fun EnergyArc(
     modifier: Modifier = Modifier,
     diameter: Dp = 208.dp,
     compact: Boolean = false,
+    /** The caption at 1.3× text and up, on one line ("OF ≈2,150", without the unit): never cut with "…". */
+    shortCaption: String = caption,
 ) {
     val c = Kt.colors
     val animated by animateFloatAsState(dietScale(eaten, target), Kt.dataSpec(), label = "energy")
@@ -123,22 +125,45 @@ fun EnergyArc(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val base = if (compact) Kt.type.title else Kt.type.numeralM
+            val big = largeText()
             androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
                 // Big text in a small arc: shrink the number to fit rather than cut it ("≈1,0").
-                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-                val w = measurer.measure(value, base, softWrap = false, maxLines = 1).size.width
-                // The compact arc keeps the number inside its inner radius, clear of the target tick at big text.
-                val room = if (compact) (constraints.maxWidth * 0.78f).toInt() else constraints.maxWidth
-                val style = if (w > room && w > 0 && base.fontSize.isSp) {
-                    val f = room.toFloat() / w
-                    base.copy(fontSize = base.fontSize * f, lineHeight = if (base.lineHeight.isSp) base.lineHeight * f else base.lineHeight)
-                } else base
-                Text(value, style = style, color = c.ink, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+                // The compact arc, and the full arc at big text, keep the number inside the inner ticks (D2 UI R1).
+                val room = if (compact || big) (constraints.maxWidth * 0.78f).toInt() else constraints.maxWidth
+                Text(value, style = fitToWidth(value, base, room), color = c.ink, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
             }
             // The compact arc (Today card) has its words beside it; the caption would be cut inside a small arc.
-            if (!compact) AnnotationText(caption, textAlign = TextAlign.Center, maxLines = 2)
+            if (!compact && !big) AnnotationText(caption, textAlign = TextAlign.Center, maxLines = 2)
+            if (!compact && big) {
+                // One line, fitted to the arc's inner width: a value is never ellipsized.
+                androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
+                    val upper = shortCaption.uppercase(java.util.Locale.forLanguageTag(androidx.compose.ui.text.intl.Locale.current.toLanguageTag()))
+                    val st = annotationStyleFor(upper, Kt.type.annotation).let {
+                        // Devanagari in the text face, as AnnotationText sets it.
+                        if (upper.any { ch -> ch in '\u0900'..'\u097F' }) it.copy(fontFamily = Kt.type.label.fontFamily) else it
+                    }
+                    Text(
+                        upper.replace(' ', '\u00A0'), style = fitToWidth(upper, st, (constraints.maxWidth * 0.9f).toInt()), color = c.inkMuted,
+                        maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+                    )
+                }
+            }
         }
     }
+}
+
+/** [style] shrunk (never grown) so that [text] on one line is at most [room] pixels wide. */
+@Composable
+fun fitToWidth(text: String, style: androidx.compose.ui.text.TextStyle, room: Int): androidx.compose.ui.text.TextStyle {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val w = measurer.measure(text, style, softWrap = false, maxLines = 1).size.width
+    if (w <= room || w <= 0 || room <= 0 || !style.fontSize.isSp) return style
+    val f = room.toFloat() / w * 0.99f // a little under, so rounding never pushes it over
+    return style.copy(
+        fontSize = style.fontSize * f,
+        lineHeight = if (style.lineHeight.isSp) style.lineHeight * f else style.lineHeight,
+        letterSpacing = if (style.letterSpacing.isSp) style.letterSpacing * f else style.letterSpacing,
+    )
 }
 
 /** The fill pattern that tells nutrient bars apart without colour (§4.2). */

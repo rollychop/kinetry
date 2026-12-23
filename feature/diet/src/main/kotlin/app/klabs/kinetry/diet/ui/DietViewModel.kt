@@ -117,10 +117,15 @@ class DietViewModel(
     private val favouriteRefs = repo.favourites.map { list -> list.map { it.foodRef }.toSet() }
 
     private val recentRows = combine(repo.recent, favouriteRefs) { r, f -> r to f }.mapLatest { (recent, favs) ->
-        recent.mapNotNull { e -> e.foodRef?.let { ref -> repo.choice(ref)?.let { ChoiceRow(it, ref in favs) } } }
+        val refs = recent.mapNotNull { it.foodRef }
+        val choices = repo.choices(refs)
+        refs.mapNotNull { ref -> choices[ref]?.let { ChoiceRow(it, ref in favs) } }
     }
 
-    private val favouriteRows = repo.favourites.mapLatest { list -> list.mapNotNull { f -> repo.choice(f.foodRef)?.let { ChoiceRow(it, true) } } }
+    private val favouriteRows = repo.favourites.mapLatest { list ->
+        val choices = repo.choices(list.map { it.foodRef })
+        list.mapNotNull { f -> choices[f.foodRef]?.let { ChoiceRow(it, true) } }
+    }
 
     val search: StateFlow<SearchUi> = combine(query, tab, slot, results, recentRows) { q, t, s, r, recent ->
         SearchUi(query = q, tab = t, slot = s, results = r.orEmpty(), searched = r != null, recent = recent)

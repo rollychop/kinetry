@@ -39,7 +39,7 @@ object HindiFold {
      * "w" between vowels → "v"; long vowels "aa" → "a", "ee" → "i", "oo" → "u"; doubled letters → one.
      * daal, dhal, dhaal → dal; moong → mung; chapathi, chapatti → chapati; chawal → chaval; doodh → dud.
      * Words with anything but a–z and 0–9 (Devanagari, for example) are returned as they are. The food-pack
-     * builder adds these keys to each food's search words, and search looks for both the typed word and its key.
+     * builder adds these keys to each food's search words, and search matches on the key (see [query]).
      * Python port: tools/diet-data/pipeline/hindi_fold.py `hinglish`; shared vectors: hinglish_vectors.tsv.
      */
     fun hinglish(word: String): String {
@@ -67,23 +67,43 @@ object HindiFold {
 
     /**
      * What food search needs for one typed text (docs/diet-plan.md §6.2):
-     * - [match]: FTS4 prefix terms, each word OR its Hinglish key ("daal tad" → `daal* OR dal* tad*`; in FTS4
-     *   OR binds tighter than the implicit AND, in both query syntaxes, so no brackets are needed);
-     * - [whole]: the same words as whole-word terms, for ranking whole-word matches above prefix-only ones;
+     * - [match]: one FTS4 prefix term per word, the word's Hinglish key ("Daal tad" → `dal* tad*`). The pack
+     *   indexes every food's own words and the key of each of them, so the key alone finds every spelling. There
+     *   is no OR, so the expression means the same in FTS4's standard and enhanced query syntax (Android and
+     *   Python's sqlite3 parse `a OR b c` differently). The last word may still be half typed: when it ends in a
+     *   single a, e or o that could start a long vowel ("coffe" on the way to "coffee", key "cofi"), that vowel
+     *   is left out of its key (`cof*`), so typing never loses a match;
+     * - [whole]: the typed words as whole-word terms, for ranking rows that hold the words as typed above rows
+     *   found only through a key ("beer" ranks a beer above biryanis, which match only its key `bir`);
+     * - [keys]: the keys as whole-word terms, for ranking key-only whole-word matches ("dhal" → dal tadka) above
+     *   other prefix matches;
      * - [text]: the folded words joined by one space, for "the food's name is exactly this";
      * - [first]: the first word, for "the food's name starts with this".
      * All parts hold only letters, digits and spaces, so they are safe in LIKE patterns too.
      */
-    data class Query(val match: String, val whole: String, val text: String, val first: String)
+    data class Query(val match: String, val whole: String, val keys: String, val text: String, val first: String)
 
     fun query(typed: String): Query? {
         val words = searchWords(typed)
         if (words.isEmpty()) return null
-        fun terms(star: String) = words.joinToString(" ") { w ->
-            val key = hinglish(w)
-            if (key != w) "$w$star OR $key$star" else "$w$star"
-        }
-        return Query(terms("*"), terms(""), words.joinToString(" "), words.first())
+        val keys = words.map { hinglish(it) }
+        val prefixKeys = keys.mapIndexed { i, k -> if (i == words.lastIndex) prefixKey(words[i], k) else k }
+        return Query(
+            match = prefixKeys.joinToString(" ") { "$it*" },
+            whole = words.joinToString(" "),
+            keys = keys.joinToString(" "),
+            text = words.joinToString(" "),
+            first = words.first(),
+        )
+    }
+
+    /** The key for a word that may be half typed (see [Query.match]). */
+    internal fun prefixKey(word: String, key: String): String {
+        if (key == word || word.length < 3) return key
+        val last = word.last()
+        if (last !in "aeo" || word[word.length - 2] == last) return key
+        val shorter = hinglish(word.dropLast(1))
+        return if (shorter.length >= 2) shorter else key
     }
 
     /** [query]'s FTS4 MATCH expression, or null when nothing searchable was typed. */

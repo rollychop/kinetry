@@ -150,6 +150,38 @@ class FoodSearchRankingTest {
     }
 
     @Test
+    fun aTwoWordHinglishQueryFindsOnlyFoodsWithBothWords() {
+        // D1 R3: "daal tadka" means daal AND tadka in every FTS4 query syntax (the expression has no OR).
+        assertEquals(listOf("kin:dal-tadka"), ids("daal tadka"))
+        assertEquals(listOf("kin:dal-tadka"), ids("dhal tadka"))
+        assertEquals(listOf("kin:dal-chawal"), ids("daal chawal"))
+    }
+
+    @Test
+    fun aHalfTypedWordStillFindsTheFood() {
+        assertTrue("kin:masala-chai" in ids("cha"), "${ids("cha")}")
+        assertTrue("kin:roasted-peanuts" in ids("moongpha"), "${ids("moongpha")}")
+        assertEquals("kin:roti", ids("chapathi").first())
+    }
+
+    @Test
+    fun aTypedWordMatchOutranksAKeyOnlyMatchAndTheKinetryBoost() {
+        // D1 R1 + R2: "beer" reaches biryani only through its key "bir"; a source food named with the typed
+        // word comes first. "sugar" puts the Sugars row above Kinetry drinks that say "(no sugar)".
+        val rows = listOf(
+            TestFoodPack.Row("kin:chicken-biryani", "Chicken biryani", "चिकन बिरयानी", "चिकन बिरयानी", "chicken biryani biriyani murgh biryani", 900, 5),
+            TestFoodPack.Row("kin:black-coffee", "Black coffee (no sugar)", "ब्लैक कॉफ़ी", "ब्लैक कॉफी", "black coffee (no sugar) black coffee americano", 800, 5),
+            TestFoodPack.Row("kin:masala-chai", "Chai (milk tea with sugar)", "चाय", "चाय", "chai (milk tea with sugar) chai tea masala chai", 950, 5),
+            TestFoodPack.Row("usda:beer", "Alcoholic beverage, beer, regular, all", null, null, "", 0, 3),
+            TestFoodPack.Row("usda:169655", "Sugars, granulated", null, null, "", 100, 3),
+        )
+        installBytes(packs, TestFoodPack.build(context, rows), "food-base-beer.db")
+        assertEquals("usda:beer", ids("beer").first(), "${ids("beer")}")
+        assertEquals("usda:169655", ids("sugar").first(), "${ids("sugar")}")
+        assertEquals("kin:chicken-biryani", ids("biryani").first())
+    }
+
+    @Test
     fun limitIsRespected() = runBlocking {
         assertEquals(2, search.search("dal", limit = 2).size)
         assertTrue(search.search("dal", limit = 0).isEmpty())

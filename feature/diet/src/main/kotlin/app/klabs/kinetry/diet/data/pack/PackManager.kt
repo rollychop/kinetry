@@ -52,6 +52,8 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
     private val lock = Mutex()
     private var food: Pair<String, FoodPackDatabase>? = null
     private var barcode: Pair<String, BarcodePackDatabase>? = null
+    /** Databases whose file changed while readers held them; closed by [close] / [remove] under the write lock. */
+    private val retired = PackKind.entries.associateWith { mutableListOf<RoomDatabase>() }
     private val rw = PackKind.entries.associateWith { ReadWriteLock() }
     private val installLocks = PackKind.entries.associateWith { Mutex() }
     private val removalCounts = PackKind.entries.associateWith { AtomicInteger() }
@@ -91,16 +93,23 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
 
     private suspend fun foodDbLocked(): FoodPackDatabase? = withContext(Dispatchers.IO) {
         lock.withLock {
-            val f = usableFile(PackKind.FOOD_BASE) ?: run { food?.second?.close(); food = null; return@withLock null }
-            food?.let { (path, db) -> if (path == f.path) return@withLock db else db.close() }
+            // Under the read lock other queries may still be running on the open database, so a database whose
+            // file was swapped or removed is never closed here: it is retired, and close(kind) / remove(kind)
+            // close it under the write lock, once those queries have ended.
+            val f = usableFile(PackKind.FOOD_BASE)
+            food?.let { (path, db) -> if (path == f?.path) return@withLock db else retired.getValue(PackKind.FOOD_BASE).add(db) }
+            food = null
+            if (f == null) return@withLock null
             open(f, FoodPackDatabase::class.java).also { food = f.path to it }
         }
     }
 
     private suspend fun barcodeDbLocked(): BarcodePackDatabase? = withContext(Dispatchers.IO) {
         lock.withLock {
-            val f = usableFile(PackKind.BARCODE_IN) ?: run { barcode?.second?.close(); barcode = null; return@withLock null }
-            barcode?.let { (path, db) -> if (path == f.path) return@withLock db else db.close() }
+            val f = usableFile(PackKind.BARCODE_IN) // never closed under the read lock (see foodDbLocked)
+            barcode?.let { (path, db) -> if (path == f?.path) return@withLock db else retired.getValue(PackKind.BARCODE_IN).add(db) }
+            barcode = null
+            if (f == null) return@withLock null
             open(f, BarcodePackDatabase::class.java).also { barcode = f.path to it }
         }
     }
@@ -109,6 +118,7 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
     suspend fun close(kind: PackKind) = rw.getValue(kind).write { closeLocked(kind) }
 
     private suspend fun closeLocked(kind: PackKind) = lock.withLock {
+        retired.getValue(kind).apply { forEach { it.close() }; clear() }
         when (kind) {
             PackKind.FOOD_BASE -> { food?.second?.close(); food = null }
             PackKind.BARCODE_IN -> { barcode?.second?.close(); barcode = null }

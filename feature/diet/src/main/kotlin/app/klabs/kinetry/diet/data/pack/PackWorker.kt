@@ -67,7 +67,8 @@ class PackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         } catch (e: PackDownloader.Refused) {
             Result.failure(workDataOf(KEY_ERROR to "refused: ${e.message}"))
         } catch (e: PackDownloader.BadFile) {
-            // A bad file is deleted; one more try from scratch, then give up (the data card shows "paused").
+            // A bad file is deleted. On a first attempt, one more try from scratch; after network retries it
+            // fails at once (runAttemptCount counts every attempt), and the data card shows "paused".
             if (runAttemptCount < 1) Result.retry() else Result.failure(workDataOf(KEY_ERROR to "bad: ${e.message}"))
         } catch (e: IOException) {
             // Network trouble: the .part file stays and the next attempt resumes with Range, up to

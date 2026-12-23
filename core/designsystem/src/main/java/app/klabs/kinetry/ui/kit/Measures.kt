@@ -121,8 +121,11 @@ fun TickRuler(
                     val nth = majors.indexOf(i)
                     if (nth % every != 0) continue
                     val layout = tickLabel(v).let { t -> measurer.measure(t, labelStyle.forScript(t)) }
-                    // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced.
-                    drawText(layout, topLeft = Offset(x - layout.size.width / 2f, base + 6.dp.toPx()))
+                    // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced. A label
+                    // wider than twice that (big text) is kept inside the padding instead of overhanging the end.
+                    val pad = 24.dp.toPx()
+                    val left = (x - layout.size.width / 2f).coerceIn(-pad, maxOf(-pad, size.width + pad - layout.size.width))
+                    drawText(layout, topLeft = Offset(left, base + 6.dp.toPx()))
                 } else if (v != value) {
                     drawLine(c.hairline, Offset(x, base), Offset(x, base - 8.dp.toPx()), strokeWidth = 1.dp.toPx())
                 }

@@ -52,6 +52,8 @@ android {
                 // GC. More heap, and a fresh JVM every 12 classes, as :app does for its screenshot classes.
                 it.maxHeapSize = "3g"
                 it.forkEvery = 12
+                // A future leak fails fast as an OutOfMemoryError with a heap dump, instead of crawling in GC (N4).
+                it.jvmArgs("-XX:+UseParallelGC", "-XX:+HeapDumpOnOutOfMemoryError", "-XX:HeapDumpPath=${layout.buildDirectory.get().asFile}")
                 // A stuck test fails the task in 15 minutes instead of running into the job's limit.
                 it.timeout.set(Duration.ofMinutes(15))
             }

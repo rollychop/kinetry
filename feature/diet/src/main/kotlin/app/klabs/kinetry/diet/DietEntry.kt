@@ -345,12 +345,13 @@ fun FoodTodaySlot(vm: DietViewModel, onAdd: () -> Unit, onOpen: () -> Unit) {
 
 /**
  * Whether the Food tab shows in the bottom bar (Settings → Food and body → Show Food tab; Not for me). Reads only
- * that setting, so the app root doesn't recompose on diary changes; true (the default) until the setting is read.
+ * that setting, so the app root doesn't recompose on diary changes; null until the setting is read (the app root
+ * then uses its own copy of it, so a user who hid the tab never sees it flash in on a cold start).
  */
 @Composable
-fun foodTabShown(vm: DietViewModel): Boolean {
+fun foodTabShown(vm: DietViewModel): Boolean? {
     val shown by vm.showFoodTab.collectAsStateWithLifecycle()
-    return shown != false
+    return shown
 }
 
 /** Whether Today shows the Food today card (only this setting, for the same reason). */

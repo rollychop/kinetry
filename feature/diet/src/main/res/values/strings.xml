@@ -20,7 +20,6 @@
     <string name="food_plate_name">Plate name</string>
     <string name="food_plate_hint">Usual lunch</string>
     <string name="food_plate_label">Saved plate</string>
-    <string name="food_plate_items">Items %1$d</string>
     <string name="food_plate_rename">Rename</string>
     <string name="food_plate_added">Plate added</string>
     <string name="food_nothing_logged">Nothing logged</string>
@@ -32,6 +31,7 @@
     <string name="food_kcal_approx">≈%1$s kcal</string>
     <string name="food_kcal_range">≈%1$s–%2$s kcal</string>
     <string name="food_of_target">of ≈%1$s kcal</string>
+    <string name="food_of_target_short">of ≈%1$s</string>
     <string name="food_energy_a11y">About %1$s of %2$s kilocalories today</string>
     <string name="food_protein">Protein</string>
     <string name="food_fibre">Fibre</string>
@@ -311,6 +311,10 @@
     <string name="diet_pack_remove">Remove</string>
     <string name="diet_pack_check">Check for updates</string>
     <string name="diet_pack_up_to_date">You have the latest food data.</string>
+    <plurals name="food_plate_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
     <plurals name="food_meals_logged">
         <item quantity="one">%d meal logged today</item>
         <item quantity="other">%d meals logged today</item>
