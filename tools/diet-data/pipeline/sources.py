@@ -4,8 +4,9 @@ Each locked source has a URL and SHA-256; a changed upstream file fails the run 
 (deterministic builds). A source missing from the lock is discovered (download page links, else known file
 names), downloaded, and added to the lock, which the workflow commits for review.
 
-Open Food Facts is not locked: its export changes every night, so it is checked against OFF's own published
-gz-sha256sum instead, and its version is the export date (see barcode.py).
+Open Food Facts is not locked: its export changes every night and OFF publishes no checksum for the CSV, so
+it relies on HTTPS and the gzip CRC; its SHA-256 is recorded in the pack and LICENSE-ODbL.txt, and its version
+is the export date (see barcode.py).
 """
 import hashlib
 import json

@@ -39,3 +39,26 @@ def read_vectors(path):
             a, b = line.split("\t")
             rows.append((unescape(a), unescape(b)))
     return rows
+
+
+_LATIN_WORD = re.compile(r"^[a-z0-9]+$")
+_VOWELS = "aeiou"
+
+
+def hinglish(word):
+    """Port of HindiFold.hinglish (Kotlin): the Hinglish spelling key of one folded Latin word.
+
+    chh -> ch; ph -> f, dh -> d, th -> t; w between vowels -> v; aa -> a, ee -> i, oo -> u; doubled letters -> one.
+    Anything that isn't only a-z and 0-9 comes back unchanged. Shared vectors: hinglish_vectors.tsv.
+    """
+    if not word or not _LATIN_WORD.match(word):
+        return word
+    w = word.replace("chh", "ch").replace("ph", "f").replace("dh", "d").replace("th", "t")
+    w = "".join("v" if c == "w" and 0 < i < len(w) - 1 and w[i - 1] in _VOWELS and w[i + 1] in _VOWELS else c
+                for i, c in enumerate(w))
+    w = w.replace("aa", "a").replace("ee", "i").replace("oo", "u")
+    out = []
+    for c in w:
+        if not out or out[-1] != c or c.isdigit():
+            out.append(c)
+    return "".join(out)

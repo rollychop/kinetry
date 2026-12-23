@@ -8,10 +8,10 @@ import kotlin.test.assertTrue
 
 class HindiFoldTest {
     /** The vector file the Python builder's tests read too, found by walking up from the working directory. */
-    private fun vectors(): List<Pair<String, String>> {
+    private fun vectors(name: String = "hindi_fold_vectors.tsv"): List<Pair<String, String>> {
         var dir: File? = File("").absoluteFile
-        while (dir != null && !File(dir, "tools/diet-data/hindi_fold_vectors.tsv").exists()) dir = dir.parentFile
-        val f = File(dir ?: error("hindi_fold_vectors.tsv not found"), "tools/diet-data/hindi_fold_vectors.tsv")
+        while (dir != null && !File(dir, "tools/diet-data/$name").exists()) dir = dir.parentFile
+        val f = File(dir ?: error("$name not found"), "tools/diet-data/$name")
         return f.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
             val (a, b) = line.split('\t')
             unescape(a) to unescape(b)
@@ -39,5 +39,29 @@ class HindiFoldTest {
         assertEquals("dal*", HindiFold.ftsQuery("dal\"*"))
         assertNull(HindiFold.ftsQuery(" \"*( "))
         assertNull(HindiFold.ftsQuery(""))
+    }
+
+    @Test
+    fun hinglishSharedVectors() {
+        val v = vectors("hinglish_vectors.tsv")
+        assertTrue(v.size >= 20)
+        for ((input, expected) in v) assertEquals(expected, HindiFold.hinglish(input), "hinglish($input)")
+    }
+
+    @Test
+    fun queryOrsEachWordWithItsHinglishKey() {
+        val q = HindiFold.query("Daal  tadka")!!
+        assertEquals("daal* OR dal* tadka*", q.match)
+        assertEquals("daal OR dal tadka", q.whole)
+        assertEquals("daal tadka", q.text)
+        assertEquals("daal", q.first)
+        assertEquals("dhal* OR dal*", HindiFold.ftsQuery("dhal"))
+        assertEquals("दाल*", HindiFold.ftsQuery("दाल"))
+    }
+
+    @Test
+    fun oneLetterWordsAfterTheFirstAreDropped() {
+        assertEquals("haldiram*", HindiFold.ftsQuery("haldiram's"))
+        assertEquals("2* roti*", HindiFold.ftsQuery("2 roti"))
     }
 }

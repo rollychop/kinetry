@@ -25,7 +25,7 @@ import match  # noqa: E402
 import pack_sqlite  # noqa: E402
 import recipes as rec  # noqa: E402
 import select_foods as sel  # noqa: E402
-from hindi_fold import fold  # noqa: E402
+from hindi_fold import fold, hinglish, read_vectors  # noqa: E402
 
 SCHEMAS = os.path.join(ROOT, "feature", "diet", "schemas")
 FOOD_SCHEMA = os.path.join(SCHEMAS, "app.klabs.kinetry.diet.data.pack.FoodPackDatabase", "1.json")
@@ -228,12 +228,16 @@ class RealRecipesTest(unittest.TestCase):
         for w in ("chapati", "phulka", "fulka", "चपाती", "फुलका"):
             self.assertIn(w, words)
 
-    @unittest.skip("BUG: 'daal' spelling only works where a recipe lists it; moong/masoor/chana dal, khichdi have only 'dal' (no fold of daal->dal at build or search)")
     def test_every_dal_dish_is_found_by_the_daal_spelling(self):
+        # Fixed by Hinglish keys rather than by listing every spelling in every recipe: search ORs each typed
+        # word with its key (daal/dhal -> dal) and the pack's search words carry the keys of the names.
+        for typed in ("daal", "dhal", "dhaal", "dal"):
+            self.assertEqual("dal", hinglish(typed))
         for r in self.recipes:
             words = (r["name_en"] + " " + " ".join(r.get("aliases", []))).lower()
             if re.search(r"\bdal\b", words):
-                self.assertRegex(words, r"\bdaal\b", r["id"])
+                built = set(sel.aliases_for([r["name_en"]] + list(r.get("aliases", [])), names=[r["name_en"]]).split())
+                self.assertIn(hinglish("daal"), built, r["id"])
 
     def test_servings_have_household_grams(self):
         for r in self.recipes:
@@ -267,7 +271,6 @@ class MatchesAppliedTest(unittest.TestCase):
         m, _, _ = match.match_registry(reg, self.idx(), previous={"masoor": {"how": "exact", "id": "usda:11"}})
         self.assertEqual("usda:10", m["masoor"]["id"])
 
-    @unittest.skip("BUG: a manual decision whose id is not in the source files is silently replaced by the exact lookup (and rewritten as how=exact), losing the human fix without a problem line")
     def test_a_manual_id_that_no_longer_exists_is_reported(self):
         reg = {"masoor": {"source": "usda_sr", "fdc_query": "Lentils, pink or red, raw", "needs_match": True}}
         m, d, p = match.match_registry(reg, self.idx(), previous={"masoor": {"how": "manual", "id": "usda:999"}})
@@ -439,12 +442,58 @@ def _pack_path():
 _PUNCT = re.compile(r"[\s!-/:-@\[-`{-~।॥]+")  # Java's \p{Punct} is ASCII punctuation only, as in HindiFold.ftsQuery
 
 
-def fts_query(typed):
-    """Python copy of HindiFold.ftsQuery (Kotlin), to run the app's exact search on a built pack."""
+def search_words(typed):
+    """Python copy of HindiFold.searchWords (Kotlin)."""
     words = [w for w in _PUNCT.split(fold(typed)) if w]
     words = ["".join(ch for ch in w if ch.isalnum() or 0x0900 <= ord(ch) <= 0x097F) for w in words]
     words = [w for w in words if w]
-    return " ".join(w + "*" for w in words) if words else None
+    return [w for i, w in enumerate(words) if i == 0 or len(w) > 1]
+
+
+def search_query(typed):
+    """Python copy of HindiFold.query (Kotlin): (match, whole, text, first) or None."""
+    words = search_words(typed)
+    if not words:
+        return None
+
+    def terms(star):
+        return " ".join(f"{w}{star} OR {hinglish(w)}{star}" if hinglish(w) != w else f"{w}{star}" for w in words)
+    return terms("*"), terms(""), " ".join(words), words[0]
+
+
+def fts_query(typed):
+    """Python copy of HindiFold.ftsQuery (Kotlin), to run the app's exact search on a built pack."""
+    q = search_query(typed)
+    return q[0] if q else None
+
+
+# The exact SQL of FoodPackDao.search (feature/diet, FoodPackDatabase.kt): keep the two equal.
+SEARCH_SQL = """SELECT food.id FROM food JOIN food_fts ON food.rowid = food_fts.rowid
+           WHERE food_fts MATCH :match
+           ORDER BY (food.source = 'kinetry') DESC,
+             CASE
+               WHEN food.nameEn LIKE :text OR food.nameEn LIKE :text || ' (%' OR food.nameEn LIKE :text || ',%'
+                 OR food.nameEn LIKE :text || ' /%' OR food.nameEn LIKE '% / ' || :text
+                 OR food.nameHiFold = :text OR food.nameHiFold LIKE :text || ' (%' OR food.nameHiLatn LIKE :text THEN 0
+               WHEN food.rowid IN (SELECT rowid FROM food_fts WHERE food_fts MATCH :whole) THEN 1
+               WHEN food.nameEn LIKE :first || '%' OR food.nameHiFold LIKE :first || '%' OR food.nameHiLatn LIKE :first || '%' THEN 2
+               ELSE 3
+             END,
+             food.popularity DESC, food.quality DESC, length(food.nameEn)
+           LIMIT :limit"""
+
+
+class SearchSqlMatchesTheDaoTest(unittest.TestCase):
+    def test_the_python_sql_is_the_kotlin_sql(self):
+        kt = os.path.join(ROOT, "feature", "diet", "src", "main", "kotlin", "app", "klabs", "kinetry", "diet", "data", "pack", "FoodPackDatabase.kt")
+        with open(kt, encoding="utf-8") as f:
+            src = f.read()
+        body = SEARCH_SQL.replace("SELECT food.id FROM", "SELECT food.* FROM")
+        self.assertIn(body, src, "SEARCH_SQL differs from FoodPackDao.search")
+
+    def test_hinglish_matches_the_shared_vectors(self):
+        for a, b in read_vectors(os.path.join(DATA, "hinglish_vectors.tsv")):
+            self.assertEqual(b, hinglish(a), a)
 
 
 @unittest.skipUnless(_pack_path(), "set KINETRY_FOOD_PACK to an unpacked food-base pack (or build one into dist/)")
@@ -458,12 +507,11 @@ class RealPackSearchTest(unittest.TestCase):
         cls.c.close()
 
     def ids(self, typed, limit=50):
-        m = fts_query(typed)
-        if m is None:
+        q = search_query(typed)
+        if q is None:
             return []
-        return [r[0] for r in self.c.execute(
-            "SELECT food.id FROM food JOIN food_fts ON food.rowid = food_fts.rowid WHERE food_fts MATCH ? "
-            "ORDER BY food.popularity DESC, food.quality DESC, length(food.nameEn) LIMIT ?", (m, limit))]
+        match, whole, text, first = q
+        return [r[0] for r in self.c.execute(SEARCH_SQL, {"match": match, "whole": whole, "text": text, "first": first, "limit": limit})]
 
     def test_the_python_query_matches_the_kotlin_vectors(self):
         self.assertEqual("दाल* तडका*", fts_query("दाल तड़का"))
@@ -496,17 +544,14 @@ class RealPackSearchTest(unittest.TestCase):
         self.assertEqual("kin:roasted-peanuts", got[0])
         self.assertNotIn("kin:moong-dal", got)
 
-    @unittest.skip("BUG: prefix-only matches rank by popularity alone: 'मूंग'/'moong' put Roasted peanuts (alias मूंगफली/moongphali) 2nd/3rd, above moong chilla and sprouts")
     def test_whole_word_matches_rank_above_prefix_only_matches(self):
         for typed in ("मूंग", "moong"):
             got = self.ids(typed, 10)
             self.assertLess(got.index("kin:moong-dal-chilla"), got.index("kin:roasted-peanuts"), f"{typed}: {got}")
 
-    @unittest.skip("BUG: 'milk' shows Chai first (its name says 'milk tea', popularity 950 > toned milk 920); a food named by the query should come first")
     def test_milk_shows_milk_first(self):
         self.assertEqual("kin:milk-toned", self.ids("milk", 3)[0])
 
-    @unittest.skip("BUG: 'daal' misses Moong dal, Masoor dal, Chana dal (no daal alias, no daal->dal fold); 'dhal' finds no Kinetry dal at all")
     def test_daal_and_dhal_find_the_same_dals_as_dal(self):
         dal = {i for i in self.ids("dal") if i.startswith("kin:") and "dal" in i}
         self.assertLessEqual(dal, set(self.ids("daal")))

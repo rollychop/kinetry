@@ -10,7 +10,8 @@ AndroidManifest.xml under app/build/intermediates and fails (exit 1) unless:
 - the network security config trusts only the dead CA in its base config, lists exactly the hosts of
   core/net/allowed-hosts.txt (no subdomains) with system CAs, has no user CAs and no debug overrides;
 - the dead CA file matches tools/net/kt_dead_ca.sha256.
-Python standard library only.
+The network security config is read from app/src/main/res/xml (the source), not from the packaged APK; no
+other variant or flavour has its own copy today. Python standard library only.
 """
 import hashlib
 import os

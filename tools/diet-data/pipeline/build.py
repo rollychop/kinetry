@@ -41,6 +41,9 @@ SAMPLES = ["roti", "steamed-rice", "dal-tadka", "toor-dal-plain", "paneer", "boi
            "curd", "samosa", "gulab-jamun", "dal-chawal", "palak-paneer"]
 
 DIET = {"veg": "VEG", "egg": "EGG", "nonveg": "NONVEG"}
+# Owner decision §12 item 5 is open: our recipes and computed values stay all rights reserved until he chooses.
+RECIPES_LICENCE_INFO = "CC0 1.0 (USDA) + OGL v3 (CoFID) + (c) Kitewise, all rights reserved (Kinetry recipes)"
+BASE_LICENCE = "CC0 1.0 + OGL-UK-3.0 + Kinetry recipes (c) Kitewise (see ATTRIBUTION.txt)"
 
 
 def r1(v, n=2):
@@ -65,7 +68,7 @@ def kin_rows(recipes, values, popularity):
         foods.append({
             "id": fid, "source": "kinetry", "sourceId": r["id"], "nameEn": r["name_en"], "nameHi": r["name_hi"],
             "nameHiFold": fold(r["name_hi"]), "nameHiLatn": None,
-            "aliases": sel.aliases_for(words + [a for a in r.get("aliases", []) if has_devanagari(a)]),
+            "aliases": sel.aliases_for(words + [a for a in r.get("aliases", []) if has_devanagari(a)], names=[r["name_en"]]),
             "foodGroup": r["food_group"], "dietTag": DIET[r["diet"]], "isDish": 0 if r["kind"] == "staple" else 1,
             "isLiquid": 1 if r["category"] == "drink" else 0, "densityGPerMl": 1.0 if r["category"] == "drink" else None,
             "kcal": r1(v["kcal"], 1), "proteinG": r1(v["protein"]), "carbsG": r1(v["carbs"]), "fatG": r1(v["fat"]),
@@ -95,7 +98,7 @@ def source_rows(chosen, display, used_ids, start_pid):
         foods.append({
             "id": f["id"], "source": {"Foundation": "usda", "SR Legacy": "usda", "FNDDS": "usda", "CoFID": "cofid"}[f["source"]],
             "sourceId": f["sourceId"], "nameEn": name, "nameHi": None, "nameHiFold": None, "nameHiLatn": None,
-            "aliases": sel.aliases_for([f["description"]] if name != f["description"] else []),
+            "aliases": sel.aliases_for([f["description"]] if name != f["description"] else [], names=[name]),
             "foodGroup": sel.food_group(f), "dietTag": "UNKNOWN", "isDish": 1 if f["source"] == "FNDDS" else 0,
             "isLiquid": 1 if sel.is_liquid(f) else 0, "densityGPerMl": None,
             "kcal": r1(f["kcal"], 1), "proteinG": r1(f["protein"]) or 0.0, "carbsG": r1(f["carbs"]) or 0.0,
@@ -129,6 +132,13 @@ def entry(pack_id, version, gz, db, identity, schema_version, licence, rows, rel
             "urls": [f"https://github.com/{REPO}/releases/download/{release}/{name}"]}
 
 
+def built_at():
+    """Build time for manifest.json only: SOURCE_DATE_EPOCH when set (reproducible builds), else now."""
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    t = datetime.datetime.fromtimestamp(int(epoch), datetime.timezone.utc) if epoch else datetime.datetime.now(datetime.timezone.utc)
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def write_text(path, text):
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
@@ -144,8 +154,8 @@ Contains public sector information licensed under the Open Government Licence v3
 England 2021): www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
 
 Indian dish values are Kinetry estimates computed from the sources above with our own recipes
-(tools/diet-data/recipes in github.com/rollychop/kinetry, CC BY 4.0, credit "Kinetry Indian food pack
-recipes"). No values come from IFCT 2017 or the Indian Nutrient Databank. All values are estimates; nothing
+(tools/diet-data/recipes in github.com/rollychop/kinetry). Recipes and computed dish values:
+(c) Kitewise, all rights reserved; published for use in the Kinetry app. No values come from IFCT 2017 or the Indian Nutrient Databank. All values are estimates; nothing
 here is medical advice.
 """
 
@@ -252,7 +262,8 @@ def main():
     log(f"ingredients: {n_matched} matched, {len(unmatched)} unmatched, of {len(registry)}")
     for u in unmatched:
         log("  UNMATCHED " + u)
-    if unmatched and not a.allow_unmatched:
+    stale = [u for u in unmatched if "not in the source files" in u]
+    if (unmatched and not a.allow_unmatched) or stale:  # a lost human decision always stops the build
         write_report(a.out, report)
         return 2
 
@@ -283,13 +294,15 @@ def main():
     release = f"data-v{a.data_version}"
     versions = ", ".join(f"{k} {v.get('version', '')}" for k, v in sorted(lock["sources"].items()) if k.startswith("fdc"))
     info = [{"key": "packId", "value": "food-base"}, {"key": "version", "value": str(a.data_version)},
-            {"key": "builtAt", "value": datetime.date.today().isoformat()}, {"key": "sources", "value": versions + ", CoFID 2021"},
-            {"key": "licence", "value": "CC0 1.0 (USDA) + OGL v3 (CoFID) + CC BY 4.0 (Kinetry recipes)"}]
+            # No build date inside the pack: the same sources and recipes give the same bytes on any day (the
+            # date is in manifest.json only), so a pack's hash changes only when its content does.
+            {"key": "sources", "value": versions + ", CoFID 2021"},
+            {"key": "licence", "value": RECIPES_LICENCE_INFO}]
     db = os.path.join(a.out, f"food-base-v{a.data_version}-s1.db")
     identity, sv = pack_sqlite.build(db, FOOD_SCHEMA, [("food", foods), ("portion", kportions + sportions), ("pack_info", info)], fts="food_fts")
     pack_sqlite.gzip_file(db, db + ".gz")
     packs = [entry("food-base", a.data_version, db + ".gz", db, identity, sv,
-                   "CC0 1.0 + OGL-UK-3.0 + CC BY 4.0 (see ATTRIBUTION.txt)", len(foods), release)]
+                   BASE_LICENCE, len(foods), release)]
     write_text(os.path.join(a.out, "ATTRIBUTION.txt"), ATTRIBUTION.format(year=datetime.date.today().year, versions=versions))
 
     off_meta = {"date": "", "sha256": ""}
@@ -307,7 +320,7 @@ def main():
     write_text(os.path.join(a.out, "BUILD.md"), BUILD_MD.format(commit=a.commit, version=a.data_version, off_date=off_meta.get("date")))
 
     manifest = {"schema": 1, "dataVersion": a.data_version, "compat": COMPAT,
-                "builtAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "builtAt": built_at(),
                 "release": release, "packs": packs}
     with open(os.path.join(a.out, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=1, ensure_ascii=False)
