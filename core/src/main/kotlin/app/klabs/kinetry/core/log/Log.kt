@@ -1,8 +1,13 @@
 package app.klabs.kinetry.core.log
 
 import app.klabs.kinetry.core.training.SetRecord
-import kotlinx.serialization.SerialName
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -12,11 +17,31 @@ import java.time.ZoneId
  * Progress screen reads. Times are epoch milliseconds; weights are kg.
  */
 
-/** Where a set's numbers came from. */
-@Serializable
-enum class SetSource {
-    @SerialName("manual") MANUAL,
-    @SerialName("camera") CAMERA,
+/**
+ * Where a set's numbers came from. [GUIDED]: logged hands-free (a double tap on the hands-free screen, an
+ * earphone button) with the planned numbers, nobody counted it; the finish sheet lists these before Save
+ * (guided-mode critique R4). Decode-safe: a value this build doesn't know reads as [MANUAL].
+ */
+@Serializable(with = SetSourceSerializer::class)
+enum class SetSource(val wire: String) {
+    MANUAL("manual"),
+    CAMERA("camera"),
+    GUIDED("guided"),
+    ;
+
+    companion object {
+        /** [wire] back to a source; anything unknown (or null) is [MANUAL] rather than a failed read. */
+        fun of(wire: String?): SetSource = entries.firstOrNull { it.wire == wire } ?: MANUAL
+    }
+}
+
+/** Writes [SetSource.wire]; reads unknown values as manual, so a draft never fails on a new source (an import refuses them: Importer). */
+object SetSourceSerializer : KSerializer<SetSource> {
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("app.klabs.kinetry.SetSource", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: SetSource) = encoder.encodeString(value.wire)
+
+    override fun deserialize(decoder: Decoder): SetSource = SetSource.of(decoder.decodeString())
 }
 
 /**

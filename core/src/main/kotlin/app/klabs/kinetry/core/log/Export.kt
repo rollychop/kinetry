@@ -218,12 +218,28 @@ object Importer {
         val schema = (obj["schema"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()
             ?: return ImportResult.Failed(ImportError.NOT_KINETRY)
         if (schema > ExportFile.SCHEMA) return ImportResult.Failed(ImportError.NEWER_SCHEMA)
+        // Drafts read an unknown set source as manual; a backup file with one is broken, so it is refused.
+        unknownSource(obj)?.let { return ImportResult.Failed(ImportError.BAD_VALUES, "set source $it") }
         val file = runCatching { Exporter.json.decodeFromJsonElement(ExportFile.serializer(), root) }.getOrElse {
             return ImportResult.Failed(ImportError.BAD_VALUES, it.message.orEmpty().take(200))
         }
         problem(file, now)?.let { return ImportResult.Failed(ImportError.BAD_VALUES, it) }
         val starts = file.sessions.map { it.startedAt }
         return ImportResult.Ok(file, file.sessions.sumOf { it.sets.size }, starts.minOrNull(), starts.maxOrNull())
+    }
+
+    /** The first set `source` in [root] that is not a known [SetSource] wire value, or null. */
+    private fun unknownSource(root: kotlinx.serialization.json.JsonObject): String? {
+        val known = SetSource.entries.map { it.wire }.toSet()
+        val sessions = root["sessions"] as? kotlinx.serialization.json.JsonArray ?: return null
+        for (s in sessions) {
+            val sets = (s as? kotlinx.serialization.json.JsonObject)?.get("sets") as? kotlinx.serialization.json.JsonArray ?: continue
+            for (set in sets) {
+                val src = (set as? kotlinx.serialization.json.JsonObject)?.get("source") as? kotlinx.serialization.json.JsonPrimitive ?: continue
+                if (!src.isString || src.content !in known) return src.content.take(20)
+            }
+        }
+        return null
     }
 
     private fun problem(f: ExportFile, now: Long): String? {

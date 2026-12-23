@@ -100,10 +100,10 @@ data class SessionWithSets(
 
 /** Column types Room can't store by itself. */
 class Converters {
-    /** `manual` / `camera`; anything else reads as manual rather than failing the whole query. */
+    /** `manual` / `camera` / `guided`; anything else reads as manual rather than failing the whole query. */
     @TypeConverter
-    fun sourceToText(s: SetSource): String = if (s == SetSource.CAMERA) "camera" else "manual"
+    fun sourceToText(s: SetSource): String = s.wire
 
     @TypeConverter
-    fun textToSource(t: String?): SetSource = if (t == "camera") SetSource.CAMERA else SetSource.MANUAL
+    fun textToSource(t: String?): SetSource = SetSource.of(t)
 }
