@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.foundation.layout.padding
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.content.ContentFilter
 import app.klabs.kinetry.core.content.Discipline
@@ -239,11 +240,17 @@ abstract class ScreenshotsBase(private val look: Look) {
         SettingsScreen(TestData.fresh.copy(cueSounds = false, voiceCues = false, voiceDetail = app.klabs.kinetry.core.cue.VoiceDetail.GUIDED), "0.1.0-debug", {}, {}, {}, {})
     }
     // The Voice detail control on screen (big text: all three labels at one size).
-    @Test fun settingsVoiceDetail() = shot(
-        "29j-settings-voice-detail",
-        before = { rule.onNode(hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("More sound options")) },
-    ) {
-        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
+    @Test fun settingsVoiceDetail() = shot("29j-settings-voice-detail-control") {
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(androidx.compose.ui.unit.Dp(24f))) {
+            app.klabs.kinetry.ui.kit.KtSegmented(
+                listOf(
+                    app.klabs.kinetry.core.cue.VoiceDetail.MINIMAL to androidx.compose.ui.res.stringResource(R.string.voice_detail_minimal),
+                    app.klabs.kinetry.core.cue.VoiceDetail.STANDARD to androidx.compose.ui.res.stringResource(R.string.voice_detail_standard),
+                    app.klabs.kinetry.core.cue.VoiceDetail.GUIDED to androidx.compose.ui.res.stringResource(R.string.voice_detail_guided),
+                ),
+                app.klabs.kinetry.core.cue.VoiceDetail.STANDARD, {},
+            )
+        }
     }
     @Test fun settingsCueVolume() = shot("29h-settings-cue-volume-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.VOLUME)
