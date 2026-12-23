@@ -614,7 +614,7 @@ Acceptance:
 Tests: `BodyCompTest` (BN §6 Navy/RFM/Deurenberg vectors, BMI classes both sets, WHtR bands, combine rule, insight truth table incl. Hide body fat, low-BF thresholds), `TrendTest` (time-aware α, gaps), `AdaptiveTdeeTest` (blend, clamps, ±150 per recompute, first-7-days exclusion via `goalStartedEpochDay`, partial days excluded, floors re-applied), `FlagsTest`, `HideWeightScreenshotTextTest`, export round-trip test, screenshot tests.
 
 ### D4: Barcode and photo suggestions (beta)
-Build: barcode screen + ZXing analyzer + OFF India pack (ODbL files, attribution on results) + not-found → custom food with barcode; `food-vision.yml` (CPU torch wheels, current `ai-edge-torch`/`litert-torch` name, MediaPipe parity gate, matching metadata) publishing `vision-v1`; `vision-index` job and the index in the next data release; photo screen (Beta, **off by default**, top-5, S/M/L, search fallback, non-food line); `diet_vision.db` memories + Forget; Settings eval line; LAION training-data note on the Licences screen; remaining recipes to 150; real-phone check 26 plus the new D4 checks (numbered from 36; 27–35 are the sound checks).
+Build: barcode screen + ZXing analyzer + OFF India pack (ODbL files, attribution on results) + not-found → custom food with barcode; `food-vision.yml` (CPU torch wheels, current `ai-edge-torch`/`litert-torch` name, MediaPipe parity gate, matching metadata) publishing `vision-v1`; `vision-index` job and the index in the next data release; photo screen (Beta, **off by default**, top-5, S/M/L, search fallback, non-food line); `diet_vision.db` memories + Forget; Settings eval line; LAION training-data note on the Licences screen; remaining recipes to 150; real-phone check 26 plus the new D4 checks 49–51 (27–35 are the sound checks, 36–39 in-app updates, 40–48 the spoken yoga timer and form video checks of M-V and M-Y).
 
 Acceptance:
 1. A printed EAN-13 from the pack is read in ≤ 2 s on the low-end phone; unknown code → custom food → next scan finds it.
@@ -625,8 +625,8 @@ Acceptance:
 
 Tests: `BarcodeDecodeTest` (ZXing writers in test scope encode EAN-13/UPC-A, decoded through `BarcodeAnalyzer`'s luminance path, rotated too), `GtinTest`, `BarcodeLookupTest` (fixture barcode pack), `VisionScoringTest` (top-k, temperature, kNN blend, model-version filter, non-food rejection), `PhotoMemoryTest` (cap, forget), `VisionModelFileTest` and `VisionIndexFileTest` (parse, parts join, hash, model-version match), CI parity gate.
 
-### New real-phone checks (add to real-phone-tests.md; 27–35 are taken by the sound checks, so new diet checks start at 36)
-26 No traffic but downloads (§7e): zero connections before the first Download tap, then only allow-listed hosts during downloads; no repeating MediaPipe upload exceptions in logcat; 10-minute battery use within 2% of release-6. 27 Pack download on a slow / flaky connection, Wi-Fi only on mobile data (waits; Use mobile data this time works), resume after reboot. 28 Barcode on 10 Indian packs in normal light and dim light. 29 Photo suggestions on 20 home meals: note how often the right dish is in the top 5 (feeds the Beta decision; not a substitute for the CI gate); embedding time on the low-end phone for **int8 and fp16** builds of the model (target < 400 ms; XNNPACK's dynamic-range int8 path varies by TFLite version, so ship whichever is faster at equal parity).
+### New real-phone checks (add to real-phone-tests.md as 49–51; 27–35 are the sound checks, 36–39 in-app updates and 40–48 the voice and video checks)
+26 No traffic but downloads (§7e): zero connections before the first Download tap, then only allow-listed hosts during downloads; no repeating MediaPipe upload exceptions in logcat; 10-minute battery use within 2% of release-6. 36 Pack download on a slow / flaky connection, Wi-Fi only on mobile data (waits; Use mobile data this time works), resume after reboot. 37 Barcode on 10 Indian packs in normal light and dim light. 38 Photo suggestions on 20 home meals: note how often the right dish is in the top 5 (feeds the Beta decision; not a substitute for the CI gate); embedding time on the low-end phone for **int8 and fp16** builds of the model (target < 400 ms; XNNPACK's dynamic-range int8 path varies by TFLite version, so ship whichever is faster at equal parity).
 
 ---
 
@@ -645,7 +645,7 @@ Defaults are what the implementers build. Each is marked **owner can change**; a
 
 Owner actions (not decisions, nothing blocks D0):
 - Set the Actions secret `DIET_MANIFEST_SIGNING_KEY` with `tools/diet/make_signing_key.sh` if the implementer's token can't (D1).
-- Real-phone check 26 and the D4 checks (from 36). The privacy policy's "Kinetry blocks these connections" and Data safety's "No data collected" are written only after check 26 passes and is logged.
+- Real-phone check 26 and the D4 checks (49–51). The privacy policy's "Kinetry blocks these connections" and Data safety's "No data collected" are written only after check 26 passes and is logged.
 - Optional: write to ICMR-NIN for permission to use IFCT 2017 (would improve Indian accuracy). Nothing is sent without his yes.
 - Optional: photos of his own meals for the vision eval set (he owns those rights).
 - Hindi read-through of the diet strings and Hindi food names.
@@ -689,7 +689,7 @@ Owner actions (not decisions, nothing blocks D0):
 | S10 saved plates in D2 | §2.5, §6.1, §11 D2 |
 | S11 Hide body fat drops the insight's body-fat clause | §2.8 |
 | S12 check 26 additions | §7e, §11 |
-| S13 `ai-edge-torch`/`litert-torch` name, int8 vs fp16 | §9.2, §11 (a D4 check from 36) |
+| S13 `ai-edge-torch`/`litert-torch` name, int8 vs fp16 | §9.2, §11 (D4 check 51) |
 | S14 size baseline + pinned bundletool | §1, §11 D0 |
 | S15 CNF dropped | §0, §8 |
 | **S1 declined**: nested module paths kept. Gradle supports them, `:core`'s sources are `core/src/**` only, and the required changes (R2, R3) and the owner brief use these names; renaming adds churn without a fix. | §1 |

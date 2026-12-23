@@ -1,0 +1,29 @@
+1000 haptic CONFIRM
+1000 focus request
+1000 sound go
+1420 speak वृक्षासन। 1 मिनट इसी स्थिति में रहें।
+6000 speak साँस लें।
+10000 speak साँस छोड़ें।
+16000 speak साँस लें।
+20000 speak साँस छोड़ें।
+26000 speak साँस लें।
+31000 speak आधा समय पूरा।
+34870 focus abandon
+36000 sound inhale
+40000 sound exhale
+46000 sound inhale
+51000 focus request
+51000 speak बस 10 सेकंड और।
+54920 focus abandon
+56000 sound inhale
+58000 haptic TICK
+58000 focus request
+58000 sound tick
+59000 haptic TICK
+59000 sound tick
+60000 haptic TICK
+60000 sound tick
+61000 haptic CONFIRM
+61000 sound finish
+61000 flush
+63300 speak धीरे-धीरे वापस आएँ। बहुत बढ़िया। आज का अभ्यास पूरा हुआ।

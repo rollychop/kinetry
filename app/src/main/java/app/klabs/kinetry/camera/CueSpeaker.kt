@@ -9,6 +9,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.coach.CuePriority
+import app.klabs.kinetry.core.cue.VoiceMode
 import java.util.Locale
 
 /** A text-to-speech engine as the [CueSpeaker] uses it (Android's TextToSpeech in the app, a fake in tests). */
@@ -251,7 +252,25 @@ class AndroidSpeech(
      * focus policy owns it (the camera coach in the app), so music ducks once per line or burst.
      */
     private val manageFocus: Boolean = true,
+    /** Speech rate: 1.05 for the camera coach's counts; the spoken yoga timer passes its calmer rate (R17). */
+    rate: Float = SPEECH_RATE,
+    /**
+     * Warm the engine up once it is ready (a silent utterance), so the first real line doesn't carry the
+     * cold-start delay on a low-end phone (R13, code review L5).
+     */
+    private val warmUp: Boolean = false,
 ) : SpeechEngine {
+    /** The speech rate; a change applies from the next line (never mid-line). */
+    @Volatile var rate: Float = rate
+
+    /**
+     * The rate for the language actually spoken, when it depends on it (the yoga rate is calmer in Hindi
+     * than in English): applied once the voice is chosen, so an English fallback speaks at the English
+     * rate (code review L1).
+     */
+    @Volatile var rateFor: ((language: String) -> Float)? = null
+
+    @Volatile private var appliedRate = -1f
     private val appContext = context.applicationContext
 
     @Volatile override var volume: Float = 1f
@@ -282,6 +301,26 @@ class AndroidSpeech(
     @Volatile var usesEnglish: Boolean = false
         private set
 
+    /** Which step of the fallback chain this engine is on (R20); TONES also when it [failed]. */
+    @Volatile var mode: VoiceMode = VoiceMode.TONES
+        private set
+
+    /** "engine|voice" of the voice in use, for measured line lengths ("" until ready). */
+    @Volatile var voiceKey: String = ""
+        private set
+
+    /** The engine package in use (null until ready): the line measurer starts the same one. */
+    @Volatile var engineName: String? = null
+        private set
+
+    /** The voice in use, if one was set: the line measurer sets the same one. */
+    @Volatile var voice: android.speech.tts.Voice? = null
+        private set
+
+    /** The language spoken (the app's, or English after a fallback). */
+    @Volatile var spokenLocale: Locale = locale
+        private set
+
     private var tts: TextToSpeech? = null
 
     /** Google's engine, tried only when the default engine has no voice for the language. */
@@ -307,7 +346,7 @@ class AndroidSpeech(
         val default = if (ok) runCatching { t!!.defaultEngine }.getOrNull() else null
         val hasVoice = ok && (VoicePicker.pick(voices, locale) != null || languageReady(t!!))
         if (!EngineChoice.tryGoogle(ok, default, hasVoice, installed)) {
-            if (ok) configure(t!!, voices) else failed = true
+            if (ok) configure(t!!, voices, default) else fail()
             return
         }
         googleAnswered = false
@@ -330,11 +369,11 @@ class AndroidSpeech(
             val old = tts
             tts = g
             old?.let { runCatching { it.shutdown() } }
-            configure(g!!, gVoices)
+            configure(g!!, gVoices, VoicePicker.GOOGLE_ENGINE)
         } else {
             g?.let { runCatching { it.shutdown() } }
             val d = tts
-            if (defaultOk && d != null) configure(d, defaultVoices) else failed = true
+            if (defaultOk && d != null) configure(d, defaultVoices, runCatching { d.defaultEngine }.getOrNull()) else fail()
         }
     }
 
@@ -344,21 +383,45 @@ class AndroidSpeech(
         return r >= TextToSpeech.LANG_AVAILABLE
     }
 
-    /** Sets up a started engine: the best offline voice for the language, else English. */
-    private fun configure(t: TextToSpeech, voices: Set<android.speech.tts.Voice>?) {
+    private fun fail() {
+        mode = VoiceMode.TONES
+        failed = true
+    }
+
+    /**
+     * Sets up a started engine along the fallback chain (R20): the best offline voice for the language,
+     * else English (the caller then says the English words), else no voice at all (tones and haptics).
+     */
+    private fun configure(t: TextToSpeech, voices: Set<android.speech.tts.Voice>?, engine: String?) {
         t.setAudioAttributes(attributes)
         var voice = VoicePicker.pick(voices, locale)
         val r = t.setLanguage(locale)
-        if (voice == null && (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED)) {
-            usesEnglish = locale.language != Locale.ENGLISH.language
-            t.setLanguage(Locale.ENGLISH)
+        val own = voice != null || (r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED)
+        val appEnglish = locale.language == Locale.ENGLISH.language
+        var english = appEnglish && own
+        if (!own && !appEnglish) {
+            val rEn = t.setLanguage(Locale.ENGLISH)
             voice = VoicePicker.pick(voices, Locale.ENGLISH, locale.country.ifEmpty { Locale.getDefault().country })
+            english = voice != null || (rEn != TextToSpeech.LANG_MISSING_DATA && rEn != TextToSpeech.LANG_NOT_SUPPORTED)
         }
+        val chosen = VoiceMode.choose(engineOk = true, own = own, english = english, appEnglish = appEnglish)
+        mode = chosen
+        if (chosen == VoiceMode.TONES) {
+            fail()
+            return
+        }
+        usesEnglish = chosen == VoiceMode.ENGLISH
+        spokenLocale = if (usesEnglish) Locale.ENGLISH else locale
         // The best installed offline voice; if setting it fails, the language's default voice stays.
-        if (voice != null) runCatching { t.setVoice(voice) }
-        // Natural delivery: normal pitch, a touch quicker than default so counts keep up with reps.
+        val best = voice
+        if (best != null && runCatching { t.setVoice(best) }.getOrDefault(TextToSpeech.ERROR) == TextToSpeech.SUCCESS) this.voice = best
+        engineName = engine
+        voiceKey = "${engine.orEmpty()}|${this.voice?.name ?: spokenLocale.toLanguageTag()}"
+        // Natural delivery: normal pitch; the rate is the session's (counts a touch quicker, yoga calmer).
+        rateFor?.let { rate = it(spokenLocale.language) }
         t.setPitch(1.0f)
-        t.setSpeechRate(SPEECH_RATE)
+        t.setSpeechRate(rate)
+        appliedRate = rate
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 if (utteranceId != null && utteranceId == latest) listener?.started(utteranceId)
@@ -370,10 +433,13 @@ class AndroidSpeech(
             override fun onError(utteranceId: String?, errorCode: Int) = ended(utteranceId)
             override fun onStop(utteranceId: String?, interrupted: Boolean) = ended(utteranceId)
         })
+        // Not "latest": its end gives back no focus and reports nothing to the scheduler.
+        if (warmUp) runCatching { t.playSilentUtterance(1, TextToSpeech.QUEUE_ADD, "warm-up") }
         ready = true
     }
 
-    private companion object {
+    companion object {
+        /** The camera coach's rate: counts keep up with reps. */
         const val SPEECH_RATE = 1.05f
     }
 
@@ -391,6 +457,11 @@ class AndroidSpeech(
 
     override fun speakNow(text: String) {
         val t = tts ?: return
+        val r = rate
+        if (r != appliedRate) {
+            t.setSpeechRate(r)
+            appliedRate = r
+        }
         if (manageFocus) {
             // Never into a phone call, and not over an app that refused to share the speaker.
             if (runCatching { audio.mode != AudioManager.MODE_NORMAL }.getOrDefault(false)) return

@@ -179,8 +179,10 @@ fun PlayerRoute(
     DisposableEffect(haptics) {
         onDispose { if (cues.haptics === haptics) cues.haptics = null }
     }
+    // The spoken yoga timer (M-V): its own voice while the session has holds and the voice is on.
+    val voice = rememberPlayerVoice(s.entries, s.cursor, content, settings, cues)
     val latest by rememberUpdatedState(s)
-    LaunchedEffect(s, settings.voiceDetail) { cues.player(owner, s) }
+    LaunchedEffect(s, settings.voiceDetail, settings.voiceDetailPicked, voice.holdVoice) { cues.player(owner, s) }
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             cues.player(owner, latest)
@@ -221,7 +223,7 @@ fun PlayerRoute(
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     }
     val env = remember(content, settings) { PlayerEnv(content, settings, liveClock = vm::now, previous = vm::previous) }
-    CompositionLocalProvider(LocalCueEvents provides cueEvents) {
+    CompositionLocalProvider(LocalCueEvents provides cueEvents, LocalVoiceUi provides voice.ui) {
     PlayerScreen(
         state = s,
         toast = toast,

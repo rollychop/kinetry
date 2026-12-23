@@ -78,6 +78,14 @@ jobs:
           mkdir -p /tmp/unit-xml
           find . -path '*/build/test-results/*' -name '*.xml' -exec cp {} /tmp/unit-xml/ \; || true
 
+      # The screenshot step runs :app:testDebugUnitTest again and overwrites the app's test XMLs, so the
+      # full unit-test results are kept now (ci-output: unit-tests/).
+      - name: Keep the unit test results
+        if: always()
+        run: |
+          mkdir -p /tmp/ci-output/unit-tests
+          find . -path '*/build/test-results/*' -name '*.xml' -exec cp {} /tmp/ci-output/unit-tests/ \; || true
+
       # The R8-shrunk release APK, signed with the debug key, so a shrinking break fails here and not first on Play.
       - name: Shrunk release APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -PktDebugSignedRelease=true 2>&1 | tee -a build.log

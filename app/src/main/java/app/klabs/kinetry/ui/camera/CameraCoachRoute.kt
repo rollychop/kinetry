@@ -61,6 +61,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.klabs.kinetry.R
 import app.klabs.kinetry.camera.AndroidSpeech
+import app.klabs.kinetry.core.cue.VoiceRules
 import app.klabs.kinetry.camera.CoachEvent
 import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.CoachPipeline
@@ -839,7 +840,19 @@ private fun CoachContent(
     // and this screen's late teardown (a navigation transition) leaves the player's plan alone.
     val cueOwner = remember(cues) { CueOwnership(cues, cues.newOwnerClock()) }.owner
     SideEffect { cues.apply(settings) }
-    val speech = remember(locale, settings.voiceCues) { if (settings.voiceCues) AndroidSpeech(context, locale, manageFocus = false) else null }
+    // Counts at 1.05× (they keep up with reps); a coached hold speaks at the calm yoga rate of the language
+    // actually spoken (R17, code review M3, L1). Both times the user's Voice speed (Settings → Sound & voice → More).
+    val userRate = settings.voiceRate
+    val coachRateFor: (String) -> Float = { lang -> VoiceRules.coachRate(isHold, lang, userRate) }
+    val speech = remember(locale, settings.voiceCues) {
+        if (settings.voiceCues) AndroidSpeech(context, locale, manageFocus = false, rate = coachRateFor(locale.language)) else null
+    }
+    SideEffect {
+        speech?.let {
+            it.rateFor = coachRateFor
+            it.rate = coachRateFor(it.spokenLocale.language)
+        }
+    }
     val speaker = remember(speech) { speech?.let { CueSpeaker(it, true) } }
     DisposableEffect(speaker) {
         cues.speaker = speaker

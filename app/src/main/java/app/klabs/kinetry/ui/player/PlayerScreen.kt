@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -191,6 +192,9 @@ fun PlayerScreen(
             stickyBar = {
                 Column(Modifier.fillMaxWidth().background(c.bg)) {
                     if (askNotifications && state.phase is Phase.Resting) NotificationAsk(onNotifications)
+                    // Design rule 11 (what is heard is shown): a line said while no hold is on screen (the release
+                    // and next move before a strength or interval move) shows here; a hold shows it under its timer.
+                    if (entry?.kind != WorkKind.HOLD || finished) CaptionStrip(now)
                     Hairline()
                     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 10.dp)) {
                         BottomPanel(state, now, env, actions, onSummary = { summaryHidden = false; actions.finish() })
@@ -248,6 +252,7 @@ fun PlayerScreen(
     if (finished && summary != null && !summaryHidden) {
         FinishSheet(
             state, summary, env,
+            now = now,
             onSave = onSave,
             onBack = { summaryHidden = true; actions.resume() },
             onDiscard = onDiscard,
@@ -533,6 +538,7 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: P
     val target = if (timing != null) Player.timerTarget(state) else (e.holdSec ?: 30) * 1000L
     val side = timing?.side ?: if (state.firstSideSec != null) 1 else 0
     val running = timing?.startedAt != null
+    val voice = LocalVoiceUi.current
     Box(Modifier.fillMaxWidth().aspectRatio(if (largeText()) 16f / 10f else 2f)) {
         PoseGlyph(
             anim, Modifier.fillMaxSize(), discipline = ex.discipline,
@@ -548,15 +554,110 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: P
         AnnotationText(label, color = c.ink)
         // During the side switch the rest card counts down; the figure keeps the next side's full time.
         if (state.phase is Phase.Resting) TimerNumeral(target, null, running) else HoldNumeral(state, target, now, running)
-        AnnotationText(stringResource(R.string.player_of_time, clock(target)))
+        // The line under the timer: what the voice is saying while it says it (R16), else the hold's length.
+        HoldCaption(stringResource(R.string.player_of_time, clock(target)), voice.caption, now)
+        // With TalkBack on and our voice not speaking, TalkBack hears halfway and 10 s left (R19, UI critique #26).
+        if (running && voice.liveTimer && state.phase is Phase.Timing) HoldMilestone(state, target, now)
     }
-    // The breath dot runs on the hold's own timer (R14): it stops when the timer pauses, in step with the breath tones.
-    BreathBlock(env.liveClock?.let { clock -> { Player.timerElapsed(state, clock()) } })
+    // The voice can't speak the app's language here (R20): shown before the hold starts, under the hold's
+    // own figures (so its time stays in view at big text), until the user puts it away for this session.
+    if (voice.notice != null && state.phase is Phase.Ready) VoiceNotice(voice.notice, voice.onDismissNotice)
+    // The breath dot runs on the hold's own timer (R14): it stops when the timer pauses, in step with the
+    // breath tones and words (which start after the opening line when the voice is on).
+    BreathBlock(env.liveClock?.let { clock -> { Player.timerElapsed(state, clock()) } }, spoken = voice.spoken)
     val next = state.entries.drop(state.cursor + 1).firstOrNull { state.isOpen(it) }
     if (next != null) {
         val nx = env.exercise(next)
         if (nx != null) NextPose(nx, stringResource(R.string.player_next_pose))
     }
+}
+
+/**
+ * The hold's annotation line: the spoken line in the accent ink while it is said and a moment after
+ * (design rule 11: what is heard is what is shown), else [idle]. Reads the clock in its own scope. Not
+ * announced: the voice has said it, and TalkBack would say it twice.
+ */
+@Composable
+private fun HoldCaption(idle: String, caption: app.klabs.kinetry.audio.Caption?, now: () -> Long) {
+    val showing = caption?.takeIf { now() < it.untilMs }?.text
+    if (showing != null) SpokenLine(showing) else AnnotationText(idle)
+}
+
+/**
+ * A spoken line, word for word: sentence case in the accent ink (a sentence, not a label), wrapped in
+ * full at any text size (UI critique #2, #3). Not announced: the voice has said it.
+ */
+@Composable
+internal fun SpokenLine(text: String, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Center) {
+    Text(
+        text, modifier.fillMaxWidth().clearAndSetSemantics { },
+        style = Kt.type.bodyS, color = Kt.colors.accentInk, textAlign = align,
+    )
+}
+
+/** The line being said while no hold is on screen (a strength or interval move, the rest before it, Done). */
+@Composable
+private fun CaptionStrip(now: () -> Long) {
+    val caption = LocalVoiceUi.current.caption
+    val showing = caption?.takeIf { now() < it.untilMs }?.text ?: return
+    Column(Modifier.fillMaxWidth()) {
+        Hairline()
+        SpokenLine(showing, Modifier.padding(horizontal = screenMargin(), vertical = 8.dp))
+    }
+}
+
+/** A polite live region that says "Halfway" and "10 seconds left" once each, as the voice would have. */
+@Composable
+private fun HoldMilestone(state: PlayerState, target: Long, now: () -> Long) {
+    val elapsed = Player.timerElapsed(state, now())
+    val left = target - elapsed
+    val text = when {
+        target >= app.klabs.kinetry.core.cue.PlayerCuePlan.TEN_LEFT_MIN_MS && left <= 10_000 -> stringResource(R.string.voice_yoga_ten_left)
+        target >= app.klabs.kinetry.core.cue.PlayerCuePlan.HALFWAY_MIN_MS && elapsed >= target / 2 -> stringResource(R.string.voice_yoga_halfway)
+        else -> null
+    }
+    Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; if (text != null) contentDescription = text })
+}
+
+/** The voice fell back: English words for this language, or none at all; a way to the phone's voices. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VoiceNotice(mode: app.klabs.kinetry.core.cue.VoiceMode, onDismiss: (() -> Unit)?) {
+    val c = Kt.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val english = mode == app.klabs.kinetry.core.cue.VoiceMode.ENGLISH
+    // Compact: the words take the full width; the way to the phone's voices and OK (hides it for this
+    // session; Settings → Sound & voice → More keeps the status) sit under them as links.
+    Row(
+        Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        // A voice that speaks English still speaks; no voice at all shows the voice crossed out.
+        Icon(if (english) KtIcons.Voice else KtIcons.VoiceOff, null, Modifier.padding(top = 2.dp).size(18.dp), tint = c.inkMuted)
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(if (english) R.string.coach_voice_english else R.string.player_voice_none),
+                style = Kt.type.bodyS, color = c.ink,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                NoticeLink(stringResource(R.string.player_voice_settings) + "\u00A0\u2192") { app.klabs.kinetry.ui.screens.openTtsSettings(context) }
+                if (onDismiss != null) NoticeLink(stringResource(R.string.player_voice_notice_ok), onDismiss)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoticeLink(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        Modifier
+            .clip(KtShape.control)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .wrapContentHeight(Alignment.CenterVertically),
+        style = Kt.type.label, color = Kt.colors.ink,
+    )
 }
 
 /** The hold's time left; its own scope, so only the figure redraws as the clock ticks. */
@@ -568,14 +669,14 @@ private fun HoldNumeral(state: PlayerState, target: Long, now: () -> Long, runni
 
 /** The breathing guide with its mono rhythm and the word for now (not announced: it would never stop). */
 @Composable
-private fun BreathBlock(timerMs: (() -> Long)? = null) {
+private fun BreathBlock(timerMs: (() -> Long)? = null, spoken: Boolean = false) {
     val c = Kt.colors
     Column(
         Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         AnnotationText(stringResource(R.string.player_breath))
-        BreathGuide(Modifier.clearAndSetSemantics { }, timerMs = timerMs)
+        BreathGuide(Modifier.clearAndSetSemantics { }, timerMs = timerMs, spoken = spoken)
     }
 }
 
@@ -722,11 +823,22 @@ private fun BottomPanel(state: PlayerState, now: () -> Long, env: PlayerEnv, act
             Modifier.fillMaxWidth().heightIn(min = 64.dp), tall = true,
         )
         phase is Phase.Timing -> TimerActions(e, running = phase.startedAt != null, actions)
-        else -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            KtButton(stringResource(R.string.player_skip_move), { actions.skipExercise() }, style = KtButtonStyle.Ghost)
-            val label = if (e.kind == WorkKind.HOLD) stringResource(R.string.player_start_hold, clock((e.holdSec ?: 30) * 1000L))
+        else -> {
+            val label = if (e.kind == WorkKind.HOLD) stringResource(R.string.player_start_hold, clock((e.holdSec ?: Player.DEFAULT_HOLD_SEC) * 1000L))
             else stringResource(R.string.player_start_round)
-            KtButton(label, { actions.startTimer() }, Modifier.weight(1f).heightIn(min = 64.dp), icon = KtIcons.Play, tall = true)
+            if (largeText()) {
+                // Big text: Start takes the full width (its label never breaks inside "Start · 0:30") and
+                // Skip sits under it as a text button (UI critique #6).
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    KtButton(label, { actions.startTimer() }, Modifier.fillMaxWidth().heightIn(min = 64.dp), icon = KtIcons.Play, tall = true)
+                    KtButton(stringResource(R.string.player_skip_move), { actions.skipExercise() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    KtButton(stringResource(R.string.player_skip_move), { actions.skipExercise() }, style = KtButtonStyle.Ghost)
+                    KtButton(label, { actions.startTimer() }, Modifier.weight(1f).heightIn(min = 64.dp), icon = KtIcons.Play, tall = true)
+                }
+            }
         }
     }
 }
@@ -821,6 +933,7 @@ private fun RestCard(state: PlayerState, now: () -> Long, env: PlayerEnv, action
 @Composable
 private fun RestDial(state: PlayerState, rest: Phase.Resting, now: () -> Long) {
     val c = Kt.colors
+    val live = LocalVoiceUi.current.liveTimer
     val left = Player.restRemaining(state, now())
     val total = (rest.endsAt - rest.startedAt).coerceAtLeast(1)
     val sec = ((left + 999) / 1000).toInt()
@@ -844,7 +957,9 @@ private fun RestDial(state: PlayerState, rest: Phase.Resting, now: () -> Long) {
                         rest.switchSide -> stringResource(R.string.player_switch_sides)
                         else -> stringResource(R.string.player_rest)
                     },
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announce },
+                    // With TalkBack and our voice both on, the voice is the announcer (R19): no live region.
+                    if (live) Modifier.semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announce }
+                    else Modifier.semantics { contentDescription = announce },
                     color = if (paused) c.ink else c.inkMuted,
                 )
                 TimerNumeral(left, null, !paused)

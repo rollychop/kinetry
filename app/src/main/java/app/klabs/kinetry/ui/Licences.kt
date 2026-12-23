@@ -68,6 +68,7 @@ object Licences {
         Component("Google Data Transport", null, Kind.APACHE_2, "github.com/firebase/firebase-android-sdk", notice = "Copyright Google LLC"),
         Component("OkHttp and Okio", "4.12.0 · 3.6.0", Kind.APACHE_2, "github.com/square/okhttp", notice = "Copyright Square, Inc."),
         Component("WorkManager", "2.10.1", Kind.APACHE_2, "developer.android.com/jetpack/androidx", notice = AOSP),
+        Component("AndroidX Browser (Custom Tabs)", "1.9.0", Kind.APACHE_2, "developer.android.com/jetpack/androidx", notice = AOSP),
         // Play installs only: asks the Play Store app for updates over IPC (docs/release-checklist.md "In-app updates").
         Component("Google Play In-App Updates", "2.1.0", Kind.PLAY_CORE, "developer.android.com/guide/playcore", PLAY_CORE_TERMS, notice = "Copyright Google LLC"),
         Component("Google Play services Basement and Tasks", null, Kind.ANDROID_SDK, "developer.android.com/studio/terms", ANDROID_SDK_TERMS, notice = "Copyright Google LLC"),

@@ -251,6 +251,8 @@ fun BreathGuide(
     color: Color = Kt.colors.ink,
     /** The hold timer's elapsed ms: the dot then follows the timer (and the breath tones), stopping when it pauses. */
     timerMs: (() -> Long)? = null,
+    /** The voice is on: the cycle starts after the opening line, as the breath cues do. */
+    spoken: Boolean = false,
 ) {
     val c = Kt.colors
     val still = Kt.reduceMotion || LocalFreezeGlyphs.current
@@ -260,7 +262,7 @@ fun BreathGuide(
             // Redrawn every frame, read from the timer (not from when the guide was first drawn).
             val frame by produceState(0L) { while (true) withFrameMillis { value = it } }
             // The cycle starts once go has rung (the first breath heard is an inhale), as the tones do.
-            frame.let { app.klabs.kinetry.core.cue.PlayerCuePlan.breathPhaseMs(timerMs()).toFloat() }
+            frame.let { app.klabs.kinetry.core.cue.PlayerCuePlan.breathPhaseMs(timerMs(), spoken).toFloat() }
         }
         else -> {
             val inf = rememberInfiniteTransition(label = "breath")
