@@ -54,7 +54,8 @@ class TesterSchemaTest {
                     val name = f["columnName"]!!.jsonPrimitive.content
                     val col = live.getValue(name)
                     assertEquals(f["affinity"]!!.jsonPrimitive.content, col.type, "$table.$name type")
-                    assertEquals(f["notNull"]!!.jsonPrimitive.boolean, col.notNull, "$table.$name NOT NULL")
+                    // Room leaves "notNull" out when it is false.
+                    assertEquals(f["notNull"]?.jsonPrimitive?.boolean ?: false, col.notNull, "$table.$name NOT NULL")
                 }
                 val pk = e["primaryKey"]!!.jsonObject["columnNames"]!!.jsonArray.map { it.jsonPrimitive.content }
                 assertEquals(pk, live.values.filter { it.pk > 0 }.sortedBy { it.pk }.map { it.name }, "$table primary key")
@@ -62,7 +63,7 @@ class TesterSchemaTest {
                 val liveIndices = sdb.query("PRAGMA index_list(`$table`)").use { c ->
                     buildList { while (c.moveToNext()) add(c.getString(1) to (c.getInt(2) == 1)) }
                 }.filter { !it.first.startsWith("sqlite_autoindex") }.toMap()
-                assertEquals(indices.associate { it["name"]!!.jsonPrimitive.content to it["unique"]!!.jsonPrimitive.boolean }, liveIndices, "$table indices")
+                assertEquals(indices.associate { it["name"]!!.jsonPrimitive.content to (it["unique"]?.jsonPrimitive?.boolean ?: false) }, liveIndices, "$table indices")
                 val fks = e["foreignKeys"]?.jsonArray?.size ?: 0
                 val liveFks = sdb.query("PRAGMA foreign_key_list(`$table`)").use { c -> c.count }
                 assertEquals(fks, liveFks, "$table foreign keys")

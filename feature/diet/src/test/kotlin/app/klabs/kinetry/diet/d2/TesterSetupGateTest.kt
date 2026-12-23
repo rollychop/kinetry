@@ -114,7 +114,8 @@ class TesterSetupGateTest {
     @Test fun birthdayQuestionOnlyAtExactlyEighteen() {
         setup()
         typeYear("2008")
-        rule.onNodeWithText(s(R.string.diet_birthday_q)).assertExists()
+        // The chips' label is an annotation (shown in capitals).
+        rule.onNodeWithText(s(R.string.diet_birthday_q), ignoreCase = true).assertExists()
         rule.onNodeWithText(s(R.string.diet_setup_next)).assertIsNotEnabled()
         rule.onNodeWithText(s(R.string.diet_no)).performScrollTo().performClick()
         rule.waitForIdle()
@@ -147,7 +148,7 @@ class TesterSetupGateTest {
     @Test fun nineteenByYearIsNotAsked() {
         setup()
         typeYear("2007")
-        assertTrue(rule.onAllNodesWithText(s(R.string.diet_birthday_q)).fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText(s(R.string.diet_birthday_q), ignoreCase = true).fetchSemanticsNodes().isEmpty())
         rule.onNodeWithText(s(R.string.diet_setup_next)).assertIsEnabled()
     }
 

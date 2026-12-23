@@ -22,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -62,12 +63,13 @@ abstract class TesterKtTabsBase(private val labels: List<String>) {
             val results = mutableListOf<TextLayoutResult>()
             node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
             val layout = results.single()
-            assertTrue(layout.lineCount <= 2, "'$label' takes ${layout.lineCount} lines at $fontScale×")
-            assertFalse(layout.hasVisualOverflow, "'$label' is cut off at $fontScale×")
+            val info = "lines ${layout.lineCount}, widest ${(0 until layout.lineCount).maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }} px in ${layout.size.width}×${layout.size.height} px, font ${layout.layoutInput.style.fontSize}"
+            assertTrue(layout.lineCount <= 2, "'$label' takes ${layout.lineCount} lines at $fontScale×: $info")
+            assertFalse(layout.hasVisualOverflow, "'$label' is cut off at $fontScale×: $info")
             for (line in 0 until layout.lineCount - 1) {
                 val end = layout.getLineEnd(line)
                 val splitInWord = end in 1 until label.length && !label[end - 1].isWhitespace() && !label[end].isWhitespace()
-                assertFalse(splitInWord, "'$label' breaks inside a word at $fontScale×: '${label.substring(0, end)}|${label.substring(end)}'")
+                assertFalse(splitInWord, "'$label' breaks inside a word at $fontScale×: '${label.substring(0, end)}|${label.substring(end)}' ($info)")
             }
         }
         rule.onNodeWithText(labels[2]).performClick()
@@ -82,13 +84,16 @@ abstract class TesterKtTabsBase(private val labels: List<String>) {
 }
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi")
 class TesterKtTabsTest : TesterKtTabsBase(listOf("Strength", "Mobility", "Favourites"))
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi")
 class TesterKtTabsTwoWordTest : TesterKtTabsBase(listOf("This week", "Last month", "All workouts"))
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "hi-w360dp-h800dp-xxhdpi")
 class TesterKtTabsHindiTest : TesterKtTabsBase(listOf("ताकत", "मोबिलिटी", "पसंदीदा व्यायाम"))
