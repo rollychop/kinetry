@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterDietCopyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:49:08.703Z" hostname="ip-10-0-143-170" time="0.105">
+  <properties/>
+  <testcase name="english" classname="app.klabs.kinetry.diet.d2.TesterDietCopyTest" time="0.057"/>
+  <testcase name="noRedAlarmWordsInTheOverTargetCopy" classname="app.klabs.kinetry.diet.d2.TesterDietCopyTest" time="0.006"/>
+  <testcase name="everyModuleStringHasAHindiOneAndTheSamePlaceholders" classname="app.klabs.kinetry.diet.d2.TesterDietCopyTest" time="0.004"/>
+  <testcase name="hindi" classname="app.klabs.kinetry.diet.d2.TesterDietCopyTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

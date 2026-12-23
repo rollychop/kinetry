@@ -1,0 +1,523 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon JVM discovery is an incubating feature.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :core:net:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:net:processResources NO-SOURCE
+> Task :core:net:processTestResources NO-SOURCE
+> Task :core:designsystem:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preDebugBuild UP-TO-DATE
+> Task :core:designsystem:generateDebugResValues
+> Task :core:designsystem:generateDebugResources
+> Task :core:designsystem:packageDebugResources
+> Task :core:designsystem:processDebugNavigationResources
+> Task :core:designsystem:javaPreCompileDebug
+> Task :feature:diet:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:diet:preBuild UP-TO-DATE
+> Task :feature:diet:preDebugBuild UP-TO-DATE
+> Task :feature:diet:generateDebugBuildConfig
+> Task :feature:diet:generateDebugResValues
+> Task :feature:diet:generateDebugResources
+> Task :core:designsystem:parseDebugLocalResources
+> Task :feature:diet:packageDebugResources
+> Task :feature:diet:processDebugNavigationResources
+> Task :feature:diet:parseDebugLocalResources
+> Task :core:designsystem:generateDebugRFile
+> Task :feature:diet:generateDebugRFile
+> Task :feature:diet:javaPreCompileDebug
+> Task :core:designsystem:writeDebugAarMetadata
+> Task :feature:diet:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:diet:writeDebugAarMetadata
+> Task :core:designsystem:compileDebugLibraryResources
+> Task :feature:diet:compileDebugLibraryResources
+> Task :feature:diet:generateDebugUnitTestResValues
+> Task :feature:diet:checkDebugUnitTestAarMetadata
+> Task :feature:diet:mapDebugUnitTestSourceSetPaths
+> Task :feature:diet:generateDebugUnitTestResources
+> Task :core:designsystem:extractDeepLinksDebug
+> Task :core:designsystem:processDebugManifest
+> Task :feature:diet:extractDeepLinksDebug
+> Task :feature:diet:processDebugManifest
+> Task :feature:diet:mergeDebugUnitTestResources
+> Task :feature:diet:processDebugUnitTestManifest
+> Task :feature:diet:javaPreCompileDebugUnitTest
+> Task :core:designsystem:mergeDebugShaders
+> Task :core:designsystem:compileDebugShaders NO-SOURCE
+> Task :core:designsystem:generateDebugAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugAssets
+> Task :feature:diet:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:diet:mergeDebugShaders
+> Task :feature:diet:compileDebugShaders NO-SOURCE
+> Task :feature:diet:generateDebugAssets UP-TO-DATE
+> Task :feature:diet:mergeDebugAssets
+> Task :feature:diet:mergeDebugUnitTestAssets
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :feature:diet:processDebugUnitTestResources
+> Task :app:checkDebugAarMetadata
+> Task :feature:diet:packageDebugUnitTestForUnitTest
+> Task :feature:diet:generateDebugUnitTestConfig
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:compileDebugNavigationResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebug
+> Task :core:net:compileKotlin
+> Task :core:net:compileJava NO-SOURCE
+> Task :core:net:classes UP-TO-DATE
+> Task :core:net:jar
+> Task :app:processDebugResources
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:processDebugUnitTestManifest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :core:designsystem:mergeDebugJniLibFolders
+> Task :core:designsystem:mergeDebugNativeLibs NO-SOURCE
+> Task :core:designsystem:copyDebugJniLibsProjectOnly
+> Task :feature:diet:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+
+> Task :core:net:compileTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:22:48 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:24:40 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:25:40 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+
+> Task :core:compileKotlin
+> Task :app:mergeExtDexDebug
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:net:compileTestJava NO-SOURCE
+> Task :core:net:testClasses UP-TO-DATE
+> Task :core:net:netGuardTest
+> Task :core:net:test
+> Task :feature:diet:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:diet:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:mergeDebugNativeLibs
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:preReleaseBuild UP-TO-DATE
+> Task :core:designsystem:mergeReleaseShaders
+> Task :core:designsystem:compileReleaseShaders NO-SOURCE
+> Task :core:designsystem:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseAssets
+> Task :feature:diet:preReleaseBuild UP-TO-DATE
+> Task :feature:diet:mergeReleaseShaders
+> Task :feature:diet:compileReleaseShaders NO-SOURCE
+> Task :feature:diet:generateReleaseAssets UP-TO-DATE
+> Task :feature:diet:mergeReleaseAssets
+> Task :app:mergeReleaseAssets
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libmediapipe_tasks_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :core:designsystem:generateReleaseResValues
+> Task :core:designsystem:generateReleaseResources
+> Task :core:designsystem:packageReleaseResources
+> Task :core:designsystem:processReleaseNavigationResources
+> Task :core:designsystem:javaPreCompileRelease
+> Task :feature:diet:generateReleaseBuildConfig
+> Task :feature:diet:generateReleaseResValues
+> Task :feature:diet:generateReleaseResources
+> Task :core:designsystem:parseReleaseLocalResources
+> Task :feature:diet:packageReleaseResources
+> Task :feature:diet:processReleaseNavigationResources
+> Task :core:designsystem:generateReleaseRFile
+> Task :feature:diet:parseReleaseLocalResources
+> Task :feature:diet:generateReleaseRFile
+> Task :feature:diet:javaPreCompileRelease
+> Task :app:buildKotlinToolingMetadata
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseBuildConfig
+> Task :core:designsystem:writeReleaseAarMetadata
+> Task :feature:diet:writeReleaseAarMetadata
+> Task :app:checkReleaseAarMetadata
+> Task :app:processReleaseNavigationResources
+> Task :app:compileReleaseNavigationResources
+> Task :app:generateReleaseResValues
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:mergeReleaseResources
+> Task :core:compileTestKotlin
+> Task :app:packageReleaseResources
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :core:designsystem:compileDebugKotlin
+> Task :core:designsystem:compileReleaseKotlin
+> Task :core:test
+> Task :core:designsystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:designsystem:processDebugJavaRes
+> Task :core:designsystem:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibRuntimeToJarDebug
+> Task :core:designsystem:bundleLibCompileToJarDebug
+> Task :core:designsystem:bundleLibCompileToJarRelease
+> Task :core:designsystem:bundleLibRuntimeToDirDebug
+> Task :core:designsystem:mergeReleaseGeneratedProguardFiles
+> Task :core:designsystem:exportReleaseConsumerProguardFiles
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :core:designsystem:extractDeepLinksRelease
+> Task :app:parseReleaseLocalResources
+> Task :feature:diet:extractDeepLinksRelease
+> Task :core:designsystem:processReleaseManifest
+> Task :app:javaPreCompileRelease
+> Task :feature:diet:processReleaseManifest
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :core:designsystem:prepareReleaseArtProfile
+> Task :app:processReleaseManifestForPackage
+> Task :feature:diet:prepareReleaseArtProfile
+> Task :app:mergeReleaseArtProfile
+> Task :core:designsystem:bundleLibRuntimeToJarRelease
+> Task :app:extractProguardFiles
+> Task :core:designsystem:processReleaseJavaRes
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseJniLibFolders
+> Task :core:designsystem:mergeReleaseJniLibFolders
+> Task :core:designsystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectOnly
+> Task :feature:diet:mergeReleaseJniLibFolders
+> Task :feature:diet:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:diet:copyReleaseJniLibsProjectOnly
+> Task :app:mergeReleaseNativeLibs
+> Task :app:processReleaseResources
+> Task :app:writeReleaseAppMetadata
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libmediapipe_tasks_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :app:collectReleaseDependencies
+> Task :app:configureReleaseDependencies
+> Task :core:designsystem:createFullJarRelease
+> Task :core:designsystem:extractProguardFiles
+> Task :app:extractReleaseNativeSymbolTables
+> Task :core:designsystem:generateReleaseLintModel
+> Task :core:designsystem:prepareLintJarForPublish
+> Task :feature:diet:extractProguardFiles
+> Task :feature:diet:prepareLintJarForPublish
+> Task :feature:diet:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:diet:checkReleaseAarMetadata
+> Task :feature:diet:extractDeepLinksForAarRelease
+> Task :feature:diet:copyReleaseJniLibsProjectAndLocalJars
+> Task :core:designsystem:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:designsystem:checkReleaseAarMetadata
+> Task :core:designsystem:copyReleaseJniLibsProjectAndLocalJars
+> Task :core:designsystem:extractDeepLinksForAarRelease
+> Task :core:designsystem:extractReleaseAnnotations
+> Task :core:designsystem:mergeReleaseConsumerProguardFiles
+> Task :core:designsystem:mergeReleaseJavaResource
+> Task :core:designsystem:syncReleaseLibJars
+> Task :core:designsystem:bundleReleaseLocalLintAar
+> Task :core:designsystem:writeReleaseLintModelMetadata
+> Task :feature:diet:writeReleaseLintModelMetadata
+> Task :core:designsystem:generateReleaseLintVitalModel
+> Task :app:parseReleaseIntegrityConfig
+> Task :feature:diet:kspDebugKotlin
+> Task :feature:diet:kspReleaseKotlin
+> Task :feature:diet:compileDebugKotlin
+> Task :feature:diet:compileReleaseKotlin
+> Task :core:designsystem:lintVitalAnalyzeRelease
+> Task :feature:diet:compileDebugJavaWithJavac
+> Task :feature:diet:bundleLibRuntimeToJarDebug
+> Task :feature:diet:bundleLibCompileToJarDebug
+> Task :feature:diet:processDebugJavaRes
+> Task :feature:diet:bundleLibRuntimeToDirDebug
+> Task :feature:diet:kspDebugUnitTestKotlin
+
+> Task :feature:diet:compileDebugUnitTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/feature/diet/src/test/kotlin/app/klabs/kinetry/diet/d2/DietDbSchemaTest.kt:21:71 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/kinetry/kinetry/feature/diet/src/test/kotlin/app/klabs/kinetry/diet/d2/TesterSchemaTest.kt:29:71 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+
+> Task :feature:diet:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:diet:processDebugUnitTestJavaRes
+> Task :app:kspDebugKotlin
+> Task :feature:diet:testDebugUnitTest
+> Task :app:mergeLibDexDebug
+> Task :feature:diet:compileReleaseJavaWithJavac
+> Task :feature:diet:mergeReleaseGeneratedProguardFiles
+> Task :feature:diet:exportReleaseConsumerProguardFiles
+> Task :feature:diet:processReleaseJavaRes
+> Task :feature:diet:bundleLibCompileToJarRelease
+> Task :feature:diet:bundleLibRuntimeToJarRelease
+> Task :feature:diet:generateReleaseLintModel
+> Task :feature:diet:createFullJarRelease
+> Task :feature:diet:extractReleaseAnnotations
+> Task :feature:diet:mergeReleaseConsumerProguardFiles
+> Task :feature:diet:mergeReleaseJavaResource
+> Task :feature:diet:syncReleaseLibJars
+> Task :feature:diet:bundleReleaseLocalLintAar
+> Task :feature:diet:generateReleaseLintVitalModel
+> Task :app:kspReleaseKotlin
+> Task :feature:diet:lintVitalAnalyzeRelease
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/camera/CueSpeaker.kt:309:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/camera/VoicePicker.kt:36:54 'static field KEY_FEATURE_NETWORK_SYNTHESIS: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:189:42 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:308:39 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:392:43 Condition is always 'true'.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/camera/CueSpeaker.kt:309:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/camera/VoicePicker.kt:36:54 'static field KEY_FEATURE_NETWORK_SYNTHESIS: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:189:42 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:308:39 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:392:43 Condition is always 'true'.
+
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeProjectDexDebug
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:mergeDebugJavaResource
+> Task :app:mergeReleaseJavaResource
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:kspDebugUnitTestKotlin
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CameraVoiceHapticsTest.kt:83:34 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CameraVoiceHapticsTest.kt:93:52 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CameraVoiceHapticsTest.kt:94:34 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CoachPipelineRobustnessTest.kt:259:36 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Runnable?'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CueTextHindiTest.kt:32:55 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CueTextHindiTest.kt:141:39 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/ProcessorSwitchRc2Test.kt:165:50 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Runnable?'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoiceEngineRc2Test.kt:21:22 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoiceEngineRc2Test.kt:37:79 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoiceEngineRc2Test.kt:66:74 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:26:24 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:27:24 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:28:24 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:46:109 'static field KEY_FEATURE_NETWORK_SYNTHESIS: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:61:40 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:61:76 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/CueTextTest.kt:40:42 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTest.kt:100:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestCamera.kt:55:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestDiet.kt:91:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestHindi.kt:43:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:testDebugUnitTest
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:buildReleasePreBundle
+> Task :app:compileReleaseArtProfile
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+> Task :app:bundleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797986739118.json
+
+BUILD SUCCESSFUL in 8m 4s
+244 actionable tasks: 244 executed
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon JVM discovery is an incubating feature.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileKotlin UP-TO-DATE
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :core:net:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:net:compileKotlin UP-TO-DATE
+> Task :core:net:compileJava NO-SOURCE
+> Task :core:net:processResources NO-SOURCE
+> Task :core:net:classes UP-TO-DATE
+> Task :core:net:jar UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preReleaseBuild UP-TO-DATE
+> Task :core:designsystem:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:designsystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :feature:diet:preBuild UP-TO-DATE
+> Task :feature:diet:preReleaseBuild UP-TO-DATE
+> Task :feature:diet:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :feature:diet:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:diet:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs UP-TO-DATE
+> Task :app:stripReleaseDebugSymbols UP-TO-DATE
+> Task :app:extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :core:designsystem:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:designsystem:generateReleaseResValues UP-TO-DATE
+> Task :core:designsystem:generateReleaseResources UP-TO-DATE
+> Task :core:designsystem:packageReleaseResources UP-TO-DATE
+> Task :core:designsystem:processReleaseNavigationResources UP-TO-DATE
+> Task :core:designsystem:parseReleaseLocalResources UP-TO-DATE
+> Task :core:designsystem:generateReleaseRFile UP-TO-DATE
+> Task :core:designsystem:compileReleaseKotlin UP-TO-DATE
+> Task :core:designsystem:javaPreCompileRelease UP-TO-DATE
+> Task :core:designsystem:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :feature:diet:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:diet:generateReleaseBuildConfig UP-TO-DATE
+> Task :feature:diet:generateReleaseResValues UP-TO-DATE
+> Task :feature:diet:generateReleaseResources UP-TO-DATE
+> Task :feature:diet:packageReleaseResources UP-TO-DATE
+> Task :feature:diet:processReleaseNavigationResources UP-TO-DATE
+> Task :feature:diet:parseReleaseLocalResources UP-TO-DATE
+> Task :feature:diet:generateReleaseRFile UP-TO-DATE
+> Task :feature:diet:kspReleaseKotlin UP-TO-DATE
+> Task :feature:diet:compileReleaseKotlin UP-TO-DATE
+> Task :feature:diet:javaPreCompileRelease UP-TO-DATE
+> Task :feature:diet:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :feature:diet:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :feature:diet:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:designsystem:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:designsystem:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :app:buildKotlinToolingMetadata UP-TO-DATE
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :core:designsystem:writeReleaseAarMetadata UP-TO-DATE
+> Task :feature:diet:writeReleaseAarMetadata UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:processReleaseNavigationResources UP-TO-DATE
+> Task :app:compileReleaseNavigationResources UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksRelease UP-TO-DATE
+> Task :core:designsystem:processReleaseManifest UP-TO-DATE
+> Task :feature:diet:extractDeepLinksRelease UP-TO-DATE
+> Task :feature:diet:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :feature:diet:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :core:designsystem:prepareReleaseArtProfile UP-TO-DATE
+> Task :feature:diet:prepareReleaseArtProfile UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :core:designsystem:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :feature:diet:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :core:designsystem:processReleaseJavaRes UP-TO-DATE
+> Task :feature:diet:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:mergeReleaseShaders UP-TO-DATE
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseShaders UP-TO-DATE
+> Task :core:designsystem:compileReleaseShaders NO-SOURCE
+> Task :core:designsystem:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseAssets UP-TO-DATE
+> Task :feature:diet:mergeReleaseShaders UP-TO-DATE
+> Task :feature:diet:compileReleaseShaders NO-SOURCE
+> Task :feature:diet:generateReleaseAssets UP-TO-DATE
+> Task :feature:diet:mergeReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :core:designsystem:createFullJarRelease UP-TO-DATE
+> Task :core:designsystem:extractProguardFiles UP-TO-DATE
+> Task :app:compressReleaseAssets
+> Task :core:designsystem:generateReleaseLintModel UP-TO-DATE
+> Task :core:designsystem:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:diet:createFullJarRelease UP-TO-DATE
+> Task :feature:diet:extractProguardFiles UP-TO-DATE
+> Task :feature:diet:generateReleaseLintModel UP-TO-DATE
+> Task :feature:diet:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:diet:checkReleaseAarMetadata UP-TO-DATE
+> Task :feature:diet:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:diet:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:diet:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :feature:diet:extractReleaseAnnotations UP-TO-DATE
+> Task :feature:diet:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :feature:diet:mergeReleaseJavaResource UP-TO-DATE
+> Task :feature:diet:syncReleaseLibJars UP-TO-DATE
+> Task :feature:diet:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :core:designsystem:checkReleaseAarMetadata UP-TO-DATE
+> Task :core:designsystem:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :core:designsystem:extractReleaseAnnotations UP-TO-DATE
+> Task :core:designsystem:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:designsystem:mergeReleaseJavaResource UP-TO-DATE
+> Task :core:designsystem:syncReleaseLibJars UP-TO-DATE
+> Task :core:designsystem:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :core:designsystem:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :core:designsystem:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :feature:diet:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :feature:diet:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :core:designsystem:generateReleaseLintVitalModel UP-TO-DATE
+> Task :feature:diet:generateReleaseLintVitalModel UP-TO-DATE
+> Task :app:collectReleaseDependencies UP-TO-DATE
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:processReleaseResources
+> Task :app:kspReleaseKotlin UP-TO-DATE
+> Task :app:compileReleaseKotlin UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:expandReleaseArtProfileWildcards UP-TO-DATE
+> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel UP-TO-DATE
+> Task :app:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :app:lintVitalReportRelease UP-TO-DATE
+> Task :app:lintVitalRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:compileReleaseArtProfile UP-TO-DATE
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797987222016.json
+
+BUILD SUCCESSFUL in 2m 8s
+131 actionable tasks: 13 executed, 118 up-to-date

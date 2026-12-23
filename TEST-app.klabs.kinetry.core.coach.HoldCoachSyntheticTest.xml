@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:47:37.724Z" hostname="ip-10-0-143-170" time="0.111">
+  <properties/>
+  <testcase name="sideViewYogaUsesNearSide" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.01"/>
+  <testcase name="plankPikeIsCuedAndNotCounted" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.002"/>
+  <testcase name="warriorTwoHoldsBothSides" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.015"/>
+  <testcase name="everyYogaGlyphHoldsItsOwnCameraTargets" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.035"/>
+  <testcase name="treePoseMirrorsForTheOtherLeg" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.013"/>
+  <testcase name="plankLostTrackingDoesNotCount" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.005"/>
+  <testcase name="swapSidesLeavesRightAnglesAlone" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.001"/>
+  <testcase name="treePoseAccruesWithinTolerance" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.005"/>
+  <testcase name="highPlankNeedsStraightArms" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.008"/>
+  <testcase name="plankHoldAccruesOnlyWhileStraight" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.012"/>
+  <testcase name="treePoseOutOfToleranceCuesJoint" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.004"/>
+  <testcase name="mirroredCueTextSwapsSides" classname="app.klabs.kinetry.core.coach.HoldCoachSyntheticTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
