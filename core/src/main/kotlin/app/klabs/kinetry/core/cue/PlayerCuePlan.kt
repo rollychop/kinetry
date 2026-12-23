@@ -31,8 +31,33 @@ object PlayerCuePlan {
      */
     val BREATH_START_MS: Long = CueSound.GO.durationMs + BREATH_CLEAR_MS
 
+    /**
+     * With the voice on (M-V), the breath cycle starts later: the pose's name and length are said first,
+     * and the first breath is still an inhale. Dot and tones use the same start ([breathStartMs]).
+     */
+    const val VOICE_BREATH_START_MS = 5_000L
+
+    /** When a hold's opening line (the pose's name and length) is said: once go has rung. */
+    val OPEN_AT_MS: Long = CueSound.GO.durationMs + 80
+
+    /** Breath words are said for this many cycles of a hold, then tones only. */
+    const val BREATH_WORD_CYCLES = 3
+
+    /** Holds at least this long get "10 seconds left" (not in Minimal). */
+    const val TEN_LEFT_MIN_MS = 20_000L
+
+    /** Holds at least this long get breath words (Guided only). */
+    const val BREATH_WORDS_MIN_MS = 30_000L
+
+    /** The session's closing line waits for the finish chord and a PR sound after it. */
+    const val DONE_LINE_AFTER_MS = 2_300L
+
+    /** When the breath cycle starts, [spoken]: the hold is voiced (the voice on). */
+    fun breathStartMs(spoken: Boolean): Long = if (spoken) VOICE_BREATH_START_MS else BREATH_START_MS
+
     /** Where the breath guide is in its 4 s in, 6 s out cycle, [timerMs] into the hold (0 until it starts). */
-    fun breathPhaseMs(timerMs: Long): Long = (timerMs - BREATH_START_MS).coerceAtLeast(0) % BREATH_CYCLE_MS
+    fun breathPhaseMs(timerMs: Long, spoken: Boolean = false): Long =
+        (timerMs - breathStartMs(spoken)).coerceAtLeast(0) % BREATH_CYCLE_MS
 
     /** A re-plan keeps cues this far in the past, so one due right now isn't lost. */
     private const val KEEP_PAST_MS = CueScheduler.LATE_P0_MS
@@ -61,10 +86,21 @@ object PlayerCuePlan {
      * one due right now isn't lost; 0 after a pause, resume or +15 s, whose past belongs to before the change
      * (a tick from before a pause is never replayed on resume).
      */
-    fun plan(s: PlayerState, now: Long, detail: VoiceDetail, keepPastMs: Long = KEEP_PAST_MS): List<PlannedCue> {
+    fun plan(
+        s: PlayerState,
+        now: Long,
+        detail: VoiceDetail,
+        keepPastMs: Long = KEEP_PAST_MS,
+        voice: HoldVoice? = null,
+    ): List<PlannedCue> {
         val out = ArrayList<PlannedCue>()
         when (val p = s.phase) {
-            is Phase.Resting -> if (p.pausedLeftMs == null) countdown(s, p.startedAt, p.endsAt, out)
+            is Phase.Resting -> if (p.pausedLeftMs == null) {
+                countdown(s, p.startedAt, p.endsAt, out)
+                if (voice != null) restLines(s, p, detail, voice, out)
+            }
+            Phase.Ready -> if (voice != null) afterHold(s, s.sets.maxByOrNull { it.completedAt }?.completedAt, null, voice, out)
+            Phase.Done -> if (voice != null) doneLine(s, voice, out)
             is Phase.Timing -> {
                 val start = p.startedAt
                 val e = s.current
@@ -74,14 +110,19 @@ object PlayerCuePlan {
                     val zero = start - p.bankedMs
                     val doneAt = zero + target
                     countdown(s, zero, doneAt, out)
+                    val spoken = voice != null && e.kind == WorkKind.HOLD
                     if (e.kind == WorkKind.HOLD && detail != VoiceDetail.MINIMAL && target >= HALFWAY_MIN_MS) {
                         // One halfway per hold: the id has no target, so +15 s after it rang never rings it again.
-                        out += PlannedCue("half:${changeId(s)}", zero + target / 2, sound = CueSound.HALFWAY)
+                        val id = "half:${changeId(s)}"
+                        out += if (spoken) line(id, zero + target / 2, voice!!.lines.halfway, CueLevel.P3, voice, CueSound.HALFWAY)
+                        else PlannedCue(id, zero + target / 2, sound = CueSound.HALFWAY)
                     }
-                    if (e.kind == WorkKind.HOLD && detail == VoiceDetail.GUIDED) breath(s, zero, doneAt, out)
+                    if (spoken) holdLines(s, p, e.holdSec ?: (target / 1000).toInt(), zero, target, detail, voice!!, out)
+                    if (e.kind == WorkKind.HOLD && detail == VoiceDetail.GUIDED) {
+                        breath(s, zero, doneAt, out, spoken, if (spoken && target >= BREATH_WORDS_MIN_MS) voice else null)
+                    }
                 }
             }
-            else -> Unit
         }
         return out.filter { it.atMs >= now - keepPastMs }.sortedBy { it.atMs }
     }
@@ -127,23 +168,120 @@ object PlayerCuePlan {
     }
 
     /**
-     * Breath tones on the hold's own clock (inhale at [BREATH_START_MS], then every 10 s; exhale 4 s after
-     * each), kept clear of other cues.
+     * Breath tones on the hold's own clock (inhale at [breathStartMs] of [spoken], then every 10 s; exhale
+     * 4 s after each), kept clear of other cues. With [words] (Guided, voice on, a hold of 30 s or more) the first
+     * [BREATH_WORD_CYCLES] cycles say "Breathe in" / "Breathe out" (their tone if the words can't be said).
      */
-    private fun breath(s: PlayerState, zero: Long, doneAt: Long, out: MutableList<PlannedCue>) {
+    private fun breath(s: PlayerState, zero: Long, doneAt: Long, out: MutableList<PlannedCue>, spoken: Boolean, words: HoldVoice?) {
         val others = out.toList()
-        var t = BREATH_START_MS
+        val start = breathStartMs(spoken)
+        var t = start
+        var cycle = 0
         while (zero + t < doneAt) {
             for ((offset, sound) in listOf(0L to CueSound.INHALE, INHALE_MS to CueSound.EXHALE)) {
                 val at = zero + t + offset
+                // A spoken line next to a breath tone needs room for the tone's whole length, not just its start.
                 val clear = at + sound.durationMs <= doneAt - COUNTDOWN * 1000L &&
-                    at >= zero + BREATH_START_MS &&
-                    others.none { o -> at < o.endMs + BREATH_CLEAR_MS && at + BREATH_CLEAR_MS > o.atMs }
-                if (clear) out += PlannedCue("breath:${changeId(s)}:${t + offset}", at, sound = sound)
+                    at >= zero + start &&
+                    others.none { o ->
+                        // After a spoken line the scheduler's own gap is enough; before one, the tone must have ended.
+                        val after = if (o.text != null) CueScheduler.GAP_MS else BREATH_CLEAR_MS
+                        val reach = if (o.text != null) sound.durationMs else 0L
+                        at < o.endMs + after && at + reach + BREATH_CLEAR_MS > o.atMs
+                    }
+                if (!clear) continue
+                val id = "breath:${changeId(s)}:${t + offset}"
+                out += if (words != null && cycle < BREATH_WORD_CYCLES) {
+                    val text = if (sound == CueSound.INHALE) words.lines.breatheIn else words.lines.breatheOut
+                    line(id, at, text, CueLevel.P3, words, sound)
+                } else {
+                    PlannedCue(id, at, sound = sound)
+                }
             }
             t += BREATH_CYCLE_MS
+            cycle++
         }
     }
+
+    // ---------------------------------------------------------------- the spoken yoga timer (M-V)
+
+    /** A spoken line at [at] (its length from the voice, so other cues keep clear of it). */
+    private fun line(id: String, at: Long, text: String, level: CueLevel, voice: HoldVoice, fallback: CueSound? = null) =
+        PlannedCue(id, at, level, text = text, fallback = fallback, spanMs = voice.lengthMs(text))
+
+    /** The first of [texts] said from [at] that ends [CueScheduler.GAP_MS] before [by]; else the last (shortest). */
+    private fun fitting(texts: List<String>, at: Long, by: Long, voice: HoldVoice): String =
+        texts.firstOrNull { at + voice.lengthMs(it) + CueScheduler.GAP_MS <= by } ?: texts.last()
+
+    /**
+     * A running hold: its opening (name, then its length unless Minimal; side 1 only), and "10 seconds left"
+     * on holds of 20 s or more. The opening ends before the first breath (Guided), the halfway and the 3-2-1.
+     */
+    private fun holdLines(
+        s: PlayerState, p: Phase.Timing, sec: Int, zero: Long, target: Long, detail: VoiceDetail, voice: HoldVoice,
+        out: MutableList<PlannedCue>,
+    ) {
+        val e = s.current ?: return
+        val doneAt = zero + target
+        val burst = doneAt - COUNTDOWN * 1000L
+        if (p.side == 0) {
+            val name = voice.name(e.exerciseId)?.takeIf { it.isNotBlank() }
+            if (name != null) {
+                val at = zero + OPEN_AT_MS
+                var by = minOf(burst, out.filter { it.atMs > at }.minOfOrNull { it.atMs } ?: Long.MAX_VALUE)
+                if (detail == VoiceDetail.GUIDED) by = minOf(by, zero + VOICE_BREATH_START_MS)
+                val short = voice.lines.pose(name)
+                val texts = if (detail == VoiceDetail.MINIMAL) listOf(short) else listOf(short + " " + voice.lines.holdFor(sec), short)
+                out += line("v:open:${changeId(s)}", at, fitting(texts, at, by, voice), CueLevel.P1, voice)
+            }
+        }
+        if (detail != VoiceDetail.MINIMAL && target >= TEN_LEFT_MIN_MS) {
+            out += line("v:ten:${changeId(s)}", doneAt - 10_000, voice.lines.tenLeft, CueLevel.P2, voice)
+        }
+    }
+
+    /** A rest: "switch sides" between the sides of a hold, else what follows a finished hold. */
+    private fun restLines(s: PlayerState, p: Phase.Resting, detail: VoiceDetail, voice: HoldVoice, out: MutableList<PlannedCue>) {
+        val burst = out.mapNotNull { it.burstStartMs }.minOrNull() ?: p.endsAt
+        if (p.switchSide) {
+            if (s.current?.kind != WorkKind.HOLD) return
+            val at = p.startedAt + CueSound.SIDE_SWITCH.durationMs + LINE_AFTER_SOUND_MS
+            val text = fitting(listOf(voice.lines.switchSides, voice.lines.switchShort), at, burst, voice)
+            out += line("v:switch:${changeId(s)}", at, text, CueLevel.P1, voice)
+            return
+        }
+        afterHold(s, p.startedAt, burst, voice, out)
+    }
+
+    /**
+     * Right after a hold's last side is logged (a rest, or Ready when the move has no rest): "And release",
+     * and the next move's name when it is another move. [anchor] is when the set was logged; nothing when
+     * the last set wasn't a hold or wasn't logged then.
+     */
+    private fun afterHold(s: PlayerState, anchor: Long?, by: Long?, voice: HoldVoice, out: MutableList<PlannedCue>) {
+        anchor ?: return
+        val last = s.sets.lastOrNull { it.completedAt == anchor } ?: return
+        val held = s.entries.firstOrNull { it.key == last.entryKey } ?: return
+        if (held.kind != WorkKind.HOLD) return
+        val at = anchor + CueSound.SET_DONE.durationMs + LINE_AFTER_SOUND_MS
+        val next = s.current?.takeIf { it.exerciseId != last.exerciseId }?.let { voice.name(it.exerciseId) }?.takeIf { it.isNotBlank() }
+        val release = voice.lines.release
+        val texts = if (next != null) listOf(release + " " + voice.lines.nextUp(next), release) else listOf(release)
+        out += line("v:release:${last.id}", at, fitting(texts, at, by ?: Long.MAX_VALUE, voice), CueLevel.P1, voice)
+    }
+
+    /** The session ended by finishing a hold: "And release. Well done…" once the finish chord has rung. */
+    private fun doneLine(s: PlayerState, voice: HoldVoice, out: MutableList<PlannedCue>) {
+        val end = s.endedAt ?: return
+        val last = s.sets.maxByOrNull { it.completedAt } ?: return
+        if (last.completedAt != end) return
+        if (s.entries.firstOrNull { it.key == last.entryKey }?.kind != WorkKind.HOLD) return
+        val text = voice.lines.release + " " + voice.lines.done
+        out += line("v:done:${s.startedAt}", end + DONE_LINE_AFTER_MS, text, CueLevel.P1, voice)
+    }
+
+    /** A line after a sound starts this long after the sound ends. */
+    private const val LINE_AFTER_SOUND_MS = 100L
 }
 
 /**
@@ -155,7 +293,8 @@ class PlayerCues(private val scheduler: CueScheduler) {
     private var last: PlayerState? = null
     private var key: String? = null
 
-    fun update(state: PlayerState, now: Long, detail: VoiceDetail) {
+    /** [voice]: the spoken yoga timer's words and lengths while the voice is on; null for tones only. */
+    fun update(state: PlayerState, now: Long, detail: VoiceDetail, voice: HoldVoice? = null) {
         val old = last
         last = state
         // Another workout (or the same one started again): its states are not a change from this one's.
@@ -170,7 +309,7 @@ class PlayerCues(private val scheduler: CueScheduler) {
         // Same phase, new timing (pause, resume, +15 s): nothing from before the change is replayed.
         val retimed = sameSession && key != null && k != key && old!!.phase::class == state.phase::class &&
             old.cursor == state.cursor && old.nextId == state.nextId
-        val plan = PlayerCuePlan.plan(state, now, detail, keepPastMs = if (retimed) 0 else CueScheduler.LATE_P0_MS)
+        val plan = PlayerCuePlan.plan(state, now, detail, keepPastMs = if (retimed) 0 else CueScheduler.LATE_P0_MS, voice = voice)
         scheduler.replan(plan, now, flush = key != null && k != key)
         key = k
     }

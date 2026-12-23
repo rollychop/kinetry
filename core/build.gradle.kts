@@ -28,4 +28,6 @@ tasks.test {
     // The cue sounds (res/raw) and the golden cue timelines, for the cue tests.
     systemProperty("kinetry.raw", rootProject.file("app/src/main/res/raw").absolutePath)
     systemProperty("kinetry.cueGolden", rootProject.file("core/src/test/resources/cue-golden").absolutePath)
+    // The app's strings, for the spoken yoga timer's EN/HI parity test.
+    systemProperty("kinetry.res", rootProject.file("app/src/main/res").absolutePath)
 }
