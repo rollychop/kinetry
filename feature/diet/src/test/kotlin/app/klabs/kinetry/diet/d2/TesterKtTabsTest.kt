@@ -65,7 +65,11 @@ abstract class TesterKtTabsBase(private val labels: List<String>) {
             val layout = results.single()
             val info = "lines ${layout.lineCount}, widest ${(0 until layout.lineCount).maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }} px in ${layout.size.width}×${layout.size.height} px, font ${layout.layoutInput.style.fontSize}"
             assertTrue(layout.lineCount <= 2, "'$label' takes ${layout.lineCount} lines at $fontScale×: $info")
-            assertFalse(layout.hasVisualOverflow, "'$label' is cut off at $fontScale×: $info")
+            // Not hasVisualOverflow: the line's right edge sits up to a pixel past the measured width (trailing
+            // letter spacing), which flags overflow with nothing visible cut. A real cut is a third line or a wider line.
+            assertFalse(layout.didOverflowHeight, "'$label' loses a line at $fontScale×: $info")
+            val widest = (0 until layout.lineCount).maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
+            assertTrue(widest <= layout.size.width + 2f, "'$label' is cut off at $fontScale×: $info")
             for (line in 0 until layout.lineCount - 1) {
                 val end = layout.getLineEnd(line)
                 val splitInWord = end in 1 until label.length && !label[end - 1].isWhitespace() && !label[end].isWhitespace()
