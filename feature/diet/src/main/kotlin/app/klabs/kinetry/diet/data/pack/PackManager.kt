@@ -75,14 +75,18 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
         return File(packsDir, e.file)
     }
 
-    /** Runs [block] with the food database, or returns null when no usable pack is installed. */
-    suspend fun <R> withFoodDb(block: suspend (FoodPackDatabase) -> R): R? = rw.getValue(PackKind.FOOD_BASE).read {
-        foodDbLocked()?.let { block(it) }
+    /**
+     * Runs [block] with the food database, or returns null when no usable pack is installed. The read lock is
+     * taken, held and released on [Dispatchers.IO]: a caller on Main never holds it while waiting to be resumed
+     * on Main, so a close() that blocks Main (a test's runBlocking) can't wait forever for its release.
+     */
+    suspend fun <R> withFoodDb(block: suspend (FoodPackDatabase) -> R): R? = withContext(Dispatchers.IO) {
+        rw.getValue(PackKind.FOOD_BASE).read { foodDbLocked()?.let { block(it) } }
     }
 
-    /** Runs [block] with the barcode database, or returns null when no usable pack is installed. */
-    suspend fun <R> withBarcodeDb(block: suspend (BarcodePackDatabase) -> R): R? = rw.getValue(PackKind.BARCODE_IN).read {
-        barcodeDbLocked()?.let { block(it) }
+    /** Runs [block] with the barcode database, or returns null when no usable pack is installed (see [withFoodDb]). */
+    suspend fun <R> withBarcodeDb(block: suspend (BarcodePackDatabase) -> R): R? = withContext(Dispatchers.IO) {
+        rw.getValue(PackKind.BARCODE_IN).read { barcodeDbLocked()?.let { block(it) } }
     }
 
     /** The open food database (tests). Production code uses [withFoodDb], so a swap can't close it under a query. */
@@ -115,7 +119,7 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
     }
 
     /** Closes [kind]'s database once no query is using it, so the next call opens the newly installed file. */
-    suspend fun close(kind: PackKind) = rw.getValue(kind).write { closeLocked(kind) }
+    suspend fun close(kind: PackKind) = withContext(Dispatchers.IO) { rw.getValue(kind).write { closeLocked(kind) } }
 
     private suspend fun closeLocked(kind: PackKind) = lock.withLock {
         retired.getValue(kind).apply { forEach { it.close() }; clear() }
@@ -137,7 +141,7 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
      * Callers cancel the download first ([DietPacks.remove]); waiting for [installLock] means a worker that
      * is finishing either completes before this (and is removed here) or sees [removals] changed and stops.
      */
-    suspend fun remove(kind: PackKind) {
+    suspend fun remove(kind: PackKind) = withContext(Dispatchers.IO) {
         removalCounts.getValue(kind).incrementAndGet()
         installLock(kind).withLock {
             rw.getValue(kind).write {
