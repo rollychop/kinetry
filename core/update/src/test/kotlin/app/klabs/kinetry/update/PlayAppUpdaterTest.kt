@@ -22,9 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -86,12 +84,18 @@ class PlayAppUpdaterTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun awaitUi(what: String, ok: (UpdateUi) -> Boolean): UpdateUi = runBlocking {
-        idle()
-        try {
-            withTimeout(5_000) { c.ui.first(ok) }
-        } catch (e: Exception) {
-            throw AssertionError("$what: last ${c.ui.value}", e)
+    /**
+     * Waits for the UI state to satisfy [ok], running the main looper between looks: the fake manager posts its
+     * listener calls there, so blocking the main thread on the flow alone could miss them.
+     */
+    private fun awaitUi(what: String, ok: (UpdateUi) -> Boolean): UpdateUi {
+        val until = System.currentTimeMillis() + 5_000
+        while (true) {
+            idle()
+            val v = c.ui.value
+            if (ok(v)) return v
+            if (System.currentTimeMillis() > until) throw AssertionError("$what: last $v")
+            Thread.sleep(10)
         }
     }
 
