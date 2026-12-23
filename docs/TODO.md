@@ -69,3 +69,16 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [x] **Optional session recording for tuning: motion replays.** (this branch, `wip/replay`: no video, only the calculated pose data. Settings → Camera coach → Save motion replays, off by default, with an explainer; every frame the coach judged is kept as 23 body points, the key angle, hold time and rep/cue events in a compact `.krec` file, under 0.2 MB a minute, in `no_backup/recordings/`, out of backup and the export. Watch it from the camera summary or the session's set as an animated skeleton with a scrubber, rep jumps and 0.5×/1×/2×; save tuning data as CSV or the raw file through the file picker; the core re-run harness replays `.krec` files through the coach. Design: [recording-design.md](reviews/recording-design.md), [critique](reviews/recording-design-critique.md).)
 - [ ] **Motion replays, later:** an entry on the exercise page's History tab; Share (FileProvider) besides Save; measure real KB per minute and MediaPipe jitter on a phone ([real-phone-tests.md](real-phone-tests.md)); drop real-phone `.krec` files with an `.expected.json` into `core/src/test/resources/recordings/` as the tuning corpus.
 - [ ] RDL camera coach (minor, from [new-coaches-recheck.md](reviews/new-coaches-recheck.md)): if the far hip is hidden too, a two-footed bend could count; one frame with the ankle visible switches the rep to the foot-lift rule.
+
+## Cue sounds (M-S), later
+- [ ] **Listening test** (critique M-S §D): real phone speaker and earbuds at 30/60/100 % media volume, with and without music; blind A/B of tick, go and set_done against Kenney's CC0 Interface Sounds. Real-phone tests 27–35.
+- [ ] **Voice rate and engine status under Sound & voice → More** (R11): deferred to M-V, which fixes rates per session type (R17).
+- [ ] **Halfway in Guided holds** (critique M-S #15): the halfway bell takes that cycle's inhale slot (about 9 s with only an exhale); consider putting it on the exhale slot, or skipping it in Guided.
+- [x] (done in the M-S merge commit on main: both parameters kept, real-phone sound checks renumbered 27–35, d2's check 26 kept) **Merge with `wip/d2`** (review M-S): keep both `SettingsScreen` parameters, re-check every settings screenshot's scroll index after d2's "Food and body" row, renumber the real-phone tests block that both add from 26.
+
+## Review nits after the d2 + sounds merge (none blocks)
+- [ ] Q1 (d2 review): `PackManager.foodDbLocked` keeps a retired read-only DB open until the process ends if a file goes unusable without `close`/`remove`. Negligible.
+- [ ] Q2 (d2 review): `DietContainer` test base still creates the unused process-wide `diet_settings` DataStore; test DataStore scopes are never cancelled. Test-only.
+- [ ] Q3 (d2 review): add one Robolectric test on `KinetryApp`'s bar for the `foodTabShown` mirror (first frame with the Food tab hidden).
+- [ ] Q4 (d2 review): `FoodPackDao.search` tier 5 checks only the first typed word; revisit if multi-word qualifiers matter.
+- [ ] S4 (M-S review): after a non-call transient focus loss (an assistant), consider no focused cue for about 2 s.

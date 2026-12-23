@@ -486,6 +486,14 @@ fun KinetryApp(
                             }
                         }
                     }
+                    val cueSampler = remember {
+                        val cues = app.klabs.kinetry.data.AppContainer.get(context).cues
+                        object : app.klabs.kinetry.ui.screens.CueSampler {
+                            override fun hold() = cues.acquireSounds()
+                            override fun release() = cues.releaseSounds()
+                            override fun play(percent: Int) = cues.sample(percent / 100f)
+                        }
+                    }
                     SettingsScreen(
                         settings, BuildConfig.VERSION_NAME, onSettings,
                         onBack = { nav.popBackStack() },
@@ -493,6 +501,7 @@ fun KinetryApp(
                         onMoreApps = { nav.navigate(Routes.MORE_APPS) },
                         data = data,
                         onDiet = { nav.navigate(DietRoutes.SETTINGS) },
+                        cueSampler = cueSampler,
                     )
                 }
                 composable(Routes.LICENCES) {

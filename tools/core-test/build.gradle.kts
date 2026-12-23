@@ -21,5 +21,7 @@ dependencies {
 
 tasks.test {
     systemProperty("kinetry.content", file("../../app/src/main/assets/content").absolutePath)
+    systemProperty("kinetry.raw", file("../../app/src/main/res/raw").absolutePath)
+    systemProperty("kinetry.cueGolden", file("../../core/src/test/resources/cue-golden").absolutePath)
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

@@ -27,6 +27,30 @@ interface SpeechEngine {
 
     /** Frees the engine. */
     fun shutdown()
+
+    /** 0 to 1: how loud each line is said (Settings → Cue volume), within the media volume. */
+    var volume: Float
+        get() = 1f
+        set(value) {}
+
+    /** Told when the latest line really starts and ends (from the engine's thread); null for none. */
+    var listener: SpeechListener?
+        get() = null
+        set(value) {}
+
+    /** The id of the line said last ("" once stopped), to tell a late start or end of an older line apart. */
+    val latestUtterance: String get() = ""
+}
+
+/**
+ * When the latest line starts being heard and when it ends (done, stopped or failed), with that line's
+ * utterance id. Any thread: a callback can reach the main thread after a newer line was said, so the
+ * receiver compares [utteranceId] with [SpeechEngine.latestUtterance] there.
+ */
+interface SpeechListener {
+    fun started(utteranceId: String)
+
+    fun ended(utteranceId: String)
 }
 
 /**
@@ -41,6 +65,9 @@ class CueSpeaker(private val engine: SpeechEngine, enabled: Boolean) {
             field = v
             if (!v) engine.stop()
         }
+
+    /** True when a line said now would be spoken (voice on, engine ready). */
+    val ready: Boolean get() = enabled && engine.ready
 
     /** Words spoken last (for tests and the debug overlay). */
     var lastSpoken: String? = null
@@ -57,6 +84,23 @@ class CueSpeaker(private val engine: SpeechEngine, enabled: Boolean) {
     fun stop() = engine.stop()
 
     fun shutdown() = engine.shutdown()
+
+    /** The cue volume the voice is said at (0 to 1). */
+    var volume: Float
+        get() = engine.volume
+        set(v) {
+            engine.volume = v
+        }
+
+    /** Hears when each latest line starts and ends (the cue scheduler's speech timing). */
+    var listener: SpeechListener?
+        get() = engine.listener
+        set(v) {
+            engine.listener = v
+        }
+
+    /** The utterance id of the line said last ("" once stopped). */
+    val latestUtterance: String get() = engine.latestUtterance
 }
 
 /**
@@ -196,10 +240,23 @@ object EngineChoice {
  * Android's offline TextToSpeech, on the user's default engine (see [EngineChoice]). The voice is set to [locale]'s language; when the phone has no voice
  * for it, English is used and [usesEnglish] turns true, so the caller can speak the English words of the
  * cue (a Hindi sentence read by an English voice would be unintelligible). Each utterance ducks other
- * audio (music keeps playing, quieter) and gives the audio focus back when done.
+ * audio (music keeps playing, quieter) and gives the audio focus back when done. Nothing is spoken
+ * during a call or when the focus is refused (critique R9).
  */
-class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine {
+class AndroidSpeech(
+    context: Context,
+    private val locale: Locale,
+    /**
+     * True: each utterance takes and gives back the audio focus itself. False when the cue scheduler's
+     * focus policy owns it (the camera coach in the app), so music ducks once per line or burst.
+     */
+    private val manageFocus: Boolean = true,
+) : SpeechEngine {
     private val appContext = context.applicationContext
+
+    @Volatile override var volume: Float = 1f
+
+    @Volatile override var listener: SpeechListener? = null
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
@@ -219,6 +276,7 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
     /** Each utterance's id; focus is given back only when the latest one ends (a flushed one ends late). */
     private val nextId = java.util.concurrent.atomic.AtomicLong()
     @Volatile private var latest = ""
+    override val latestUtterance: String get() = latest
 
     /** True when the phone has no voice for the app's language and English is spoken instead. */
     @Volatile var usesEnglish: Boolean = false
@@ -302,7 +360,9 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
         t.setPitch(1.0f)
         t.setSpeechRate(SPEECH_RATE)
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) = Unit
+            override fun onStart(utteranceId: String?) {
+                if (utteranceId != null && utteranceId == latest) listener?.started(utteranceId)
+            }
             override fun onDone(utteranceId: String?) = ended(utteranceId)
 
             @Deprecated("Deprecated in Java")
@@ -319,20 +379,28 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
 
     /** An utterance ended; a cue cut off by the next one ends after that one started, so it keeps the focus. */
     private fun ended(id: String?) {
-        if (id == latest) release()
+        if (id != null && id == latest) {
+            listener?.ended(id)
+            release()
+        }
     }
 
     private fun release() {
-        audio.abandonAudioFocusRequest(focus)
+        if (manageFocus) audio.abandonAudioFocusRequest(focus)
     }
 
     override fun speakNow(text: String) {
         val t = tts ?: return
+        if (manageFocus) {
+            // Never into a phone call, and not over an app that refused to share the speaker.
+            if (runCatching { audio.mode != AudioManager.MODE_NORMAL }.getOrDefault(false)) return
+            if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        }
         val id = "cue-${nextId.incrementAndGet()}"
         latest = id
-        // Spoken even if focus is refused (a call, say): the cue is short, and ducking is a courtesy.
-        audio.requestAudioFocus(focus)
-        if (t.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) != TextToSpeech.SUCCESS) release()
+        // Said at the cue volume (Settings → Cue volume), like the tones.
+        val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        if (t.speak(text, TextToSpeech.QUEUE_FLUSH, params, id) != TextToSpeech.SUCCESS) ended(id)
     }
 
     override fun stop() {
