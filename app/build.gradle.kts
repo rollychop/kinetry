@@ -1,6 +1,7 @@
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -16,7 +17,7 @@ plugins {
 // release's N. Local builds get versionCode 1 and "<versionBase>.0-local"; a local release build (a Play AAB) must
 // pass KT_VERSION_CODE too, or -PktLocalVersion=true for a throwaway one (preReleaseBuild below).
 val ktVersionCode = System.getenv("KT_VERSION_CODE")?.toIntOrNull() ?: 1
-val ktVersionBase = java.util.Properties().apply { rootProject.file("release/version.properties").inputStream().use { load(it) } }
+val ktVersionBase = Properties().apply { rootProject.file("release/version.properties").inputStream().use { load(it) } }
     .getProperty("versionBase")?.trim()?.takeIf { it.matches(Regex("^[0-9]+\\.[0-9]+$")) }
     ?: throw GradleException("release/version.properties: versionBase must be major.minor, like 0.1")
 val ktVersionName = System.getenv("KT_VERSION_NAME")?.trim()?.takeIf { it.isNotEmpty() } ?: "$ktVersionBase.0-local"
