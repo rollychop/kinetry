@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.update.FirstSeenBreakTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:39:25.239Z" hostname="ip-10-0-129-34" time="0.002">
+  <properties/>
+  <testcase name="aFirstSeenDayInTheFutureIsPulledBackToToday" classname="app.klabs.kinetry.core.update.FirstSeenBreakTest" time="0.001"/>
+  <testcase name="installedRules" classname="app.klabs.kinetry.core.update.FirstSeenBreakTest" time="0.0"/>
+  <testcase name="keptAcrossNewerAndOlderReportedVersions" classname="app.klabs.kinetry.core.update.FirstSeenBreakTest" time="0.0"/>
+  <testcase name="afterClearingTheNextUpdateStartsAFreshCount" classname="app.klabs.kinetry.core.update.FirstSeenBreakTest" time="0.0"/>
+  <testcase name="anIntermediateInstallRestartsTheCount" classname="app.klabs.kinetry.core.update.FirstSeenBreakTest" time="0.0"/>
+  <testcase name="noUpdateAnswersWithNothingStoredChangeNothing" classname="app.klabs.kinetry.core.update.FirstSeenBreakTest" time="0.0"/>
+  <testcase name="clockMovedForwardAtFirstSightForcesOnlyUntilItIsBack" classname="app.klabs.kinetry.core.update.FirstSeenBreakTest" time="0.0"/>
+  <testcase name="aNoUpdateBetweenTwoUpdatesResetsTheStreak" classname="app.klabs.kinetry.core.update.FirstSeenBreakTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

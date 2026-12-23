@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.AllowedHostsAttackTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:38:47.828Z" hostname="ip-10-0-129-34" time="0.274">
+  <properties/>
+  <testcase name="theTestFactoryIsNotTheProductionList" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.178"/>
+  <testcase name="queriesAndFragmentsFollowTheHopRules" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.003"/>
+  <testcase name="ipLiteralsAreRefused" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.011"/>
+  <testcase name="lookAlikeAndSuffixHostsAreRefused" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.057"/>
+  <testcase name="otherPortsAreRefused" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.007"/>
+  <testcase name="cleartextIsRefusedForEveryAllowedHost" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.004"/>
+  <testcase name="userinfoIsRefusedWhicheverSideTheAllowedHostIsOn" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.0"/>
+  <testcase name="trailingDotFormIsRefusedOrIdentical" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.0"/>
+  <testcase name="otherSchemesNeverParseAsHttpUrls" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.0"/>
+  <testcase name="fullwidthLettersFoldToTheRealHost" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.0"/>
+  <testcase name="theThreeHostsOverHttpsOnTheDefaultPortPass" classname="app.klabs.kinetry.net.AllowedHostsAttackTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

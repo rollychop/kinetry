@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.VoiceVideoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:43:07.712Z" hostname="ip-10-0-129-34" time="1.409">
+  <properties/>
+  <testcase name="withTalkBackAndOurVoiceTheRestTimerHasNoLiveRegion" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="1.114"/>
+  <testcase name="noVoiceAtAllIsTonesOnly" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.034"/>
+  <testcase name="theRateChangesFromTheNextLine" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.026"/>
+  <testcase name="withoutACustomTabsBrowserOnlyTheLinkIsTried" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.026"/>
+  <testcase name="noHindiVoiceFallsToEnglish" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.021"/>
+  <testcase name="theSheetIsTriedFirst" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.028"/>
+  <testcase name="hindiVoiceSpeaksHindi" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.021"/>
+  <testcase name="partialTabCarriesHeightReferrerAndPackage" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.023"/>
+  <testcase name="restTimerAnnouncesItselfWithoutOurVoice" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.087"/>
+  <testcase name="aSheetThatWontStartFallsToAFullTabThenToTheLink" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

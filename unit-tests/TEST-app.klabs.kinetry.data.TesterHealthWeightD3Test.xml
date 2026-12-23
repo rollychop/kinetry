@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.TesterHealthWeightD3Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:42:58.897Z" hostname="ip-10-0-129-34" time="0.086">
+  <properties/>
+  <testcase name="nothingIsWrittenOrAskedUnlessBothSettingsAreOn" classname="app.klabs.kinetry.data.TesterHealthWeightD3Test" time="0.016"/>
+  <testcase name="onAndGrantedWritesOneRecordPerDayThatARewriteReplaces" classname="app.klabs.kinetry.data.TesterHealthWeightD3Test" time="0.033"/>
+  <testcase name="withoutTheWeightPermissionNothingIsWritten" classname="app.klabs.kinetry.data.TesterHealthWeightD3Test" time="0.012"/>
+  <testcase name="thisBuildWritesNoWeightEvenWithBothSettingsOn" classname="app.klabs.kinetry.data.TesterHealthWeightD3Test" time="0.013"/>
+  <testcase name="aClientThatThrowsIsSwallowed" classname="app.klabs.kinetry.data.TesterHealthWeightD3Test" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

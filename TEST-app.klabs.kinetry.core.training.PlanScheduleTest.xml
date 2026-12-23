@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.training.PlanScheduleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:39:25.038Z" hostname="ip-10-0-129-34" time="0.002">
+  <properties/>
+  <testcase name="phasedPlanUsesTheDayForTheWeek" classname="app.klabs.kinetry.core.training.PlanScheduleTest" time="0.0"/>
+  <testcase name="nextSession" classname="app.klabs.kinetry.core.training.PlanScheduleTest" time="0.0"/>
+  <testcase name="alternatesDaysAcrossWeeks" classname="app.klabs.kinetry.core.training.PlanScheduleTest" time="0.001"/>
+  <testcase name="trainingDaysMask" classname="app.klabs.kinetry.core.training.PlanScheduleTest" time="0.0"/>
+  <testcase name="startMidWeekAndCountsCorrectlyLater" classname="app.klabs.kinetry.core.training.PlanScheduleTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

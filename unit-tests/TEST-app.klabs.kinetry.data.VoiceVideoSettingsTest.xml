@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.VoiceVideoSettingsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:42:59.733Z" hostname="ip-10-0-129-34" time="0.041">
+  <properties/>
+  <testcase name="unrelatedSettingChangesKeepTheVideosAndTheAskChoice" classname="app.klabs.kinetry.data.VoiceVideoSettingsTest" time="0.009"/>
+  <testcase name="voiceSpeedIsKeptWithinTheSheetsRange" classname="app.klabs.kinetry.data.VoiceVideoSettingsTest" time="0.011"/>
+  <testcase name="defaults" classname="app.klabs.kinetry.data.VoiceVideoSettingsTest" time="0.001"/>
+  <testcase name="badIdsNeverGetStoredOrReadBack" classname="app.klabs.kinetry.data.VoiceVideoSettingsTest" time="0.005"/>
+  <testcase name="removingTheLastVideoRemovesTheKey" classname="app.klabs.kinetry.data.VoiceVideoSettingsTest" time="0.005"/>
+  <testcase name="dontAskAgainSurvivesARestart" classname="app.klabs.kinetry.data.VoiceVideoSettingsTest" time="0.006"/>
+  <testcase name="theSettingsFileGoesToBackupAndTransferLikeThePolicySays" classname="app.klabs.kinetry.data.VoiceVideoSettingsTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

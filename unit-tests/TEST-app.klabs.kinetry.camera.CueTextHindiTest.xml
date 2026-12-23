@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CueTextHindiTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:42:51.843Z" hostname="ip-10-0-129-34" time="0.188">
+  <properties/>
+  <testcase name="everyCameraScreenStringHasAHindiText" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.033"/>
+  <testcase name="everyYogaCueOnBothSidesIsHindi" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.026"/>
+  <testcase name="cameraChecksReadInHindi" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.03"/>
+  <testcase name="everyFixedCueIsHindi" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.017"/>
+  <testcase name="everyFramingLineIsHindi" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.016"/>
+  <testcase name="anotherLanguageWithoutACueFileKeepsYogaCuesInEnglish" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.014"/>
+  <testcase name="everyYogaCueIsShownShortInHindiOnBothSides" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.019"/>
+  <testcase name="spokenWordsAreTheHindiOnScreenWordsWhenAHindiVoiceExists" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.015"/>
+  <testcase name="mirroredYogaCuesSaySidesTheOtherWayRoundInHindiToo" classname="app.klabs.kinetry.camera.CueTextHindiTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

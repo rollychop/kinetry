@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.DietDataTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:40:54.263Z" hostname="ip-10-0-129-34" time="0.905">
+  <properties/>
+  <testcase name="anEditThatKeepsTheServingKeepsTheTotals" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.126"/>
+  <testcase name="repeatFromYesterdayCopiesThatSlot" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.074"/>
+  <testcase name="customFoodsPer100gAndPerServing" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.091"/>
+  <testcase name="plateSavesTheSlotAndLogsEveryItem" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.177"/>
+  <testcase name="deleteAllEmptiesTheDiary" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.082"/>
+  <testcase name="dietPreferenceRanksFirstAndHidesNothing" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.099"/>
+  <testcase name="recentLeavesOutQuickAddsAndKeepsTheLatestPerFood" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.077"/>
+  <testcase name="removingThePackLeavesHistoryAndOilEditsStillRecompute" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.093"/>
+  <testcase name="dalAndHindiDalBothFindDalTadka" classname="app.klabs.kinetry.diet.d2.DietDataTest" time="0.086"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

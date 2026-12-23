@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:39:15.148Z" hostname="ip-10-0-129-34" time="0.01">
+  <properties/>
+  <testcase name="sessionLinesPutTheComingHoldFirstAndMatchWhatIsSaid" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.002"/>
+  <testcase name="holdLengthsAreSaidNaturally" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.0"/>
+  <testcase name="anErrorOrASilentEngineNeverStallsTheQueue" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.002"/>
+  <testcase name="aFiveMinuteHoldOpensInMinutes" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.0"/>
+  <testcase name="aBatchIsReportedEveryFewLinesAndWhenTheQueueRunsDry" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.001"/>
+  <testcase name="measureQueueWaitsForQuietAndGoesOneAtATime" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.0"/>
+  <testcase name="schedulerIsQuietOnlyWithNoLineSaidOrDue" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.0"/>
+  <testcase name="hindiSaysAsanaOnlyForAYogaPose" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.0"/>
+  <testcase name="coachedHoldsUseTheYogaRateAndCountsKeepUp" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.0"/>
+  <testcase name="measureQueueReplacesWaitingLinesAndKeepsTheCurrentOne" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.0"/>
+  <testcase name="lengthsAreKeyedOnTheRenderedVoiceAndRateAndTheCacheIsBounded" classname="app.klabs.kinetry.core.cue.VoiceFixRoundOneTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

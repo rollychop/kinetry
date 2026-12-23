@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.PlayerNitsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:43:10.850Z" hostname="ip-10-0-129-34" time="0.075">
+  <properties/>
+  <testcase name="aClockChangePostsTheRestNotificationAgain" classname="app.klabs.kinetry.ui.player.PlayerNitsTest" time="0.022"/>
+  <testcase name="turningRestOverOffMidRestCancelsTheAlarmAlreadySet" classname="app.klabs.kinetry.ui.player.PlayerNitsTest" time="0.024"/>
+  <testcase name="aSavedWorkoutIsHandedOnOnce" classname="app.klabs.kinetry.ui.player.PlayerNitsTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
