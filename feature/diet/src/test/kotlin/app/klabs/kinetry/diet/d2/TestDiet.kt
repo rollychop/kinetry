@@ -14,6 +14,11 @@ import app.klabs.kinetry.diet.data.pack.PackProgress
 import app.klabs.kinetry.diet.data.user.DietDatabase
 import app.klabs.kinetry.diet.data.user.DietProfile
 import app.klabs.kinetry.diet.settings.SetupState
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import app.klabs.kinetry.diet.settings.DietSettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -27,10 +32,8 @@ class TestDietContainer(context: Context, packs: PackManager?) :
      * an edit on it then never finished (CI stalled 15 minutes in a setUp's reset()).
      */
     val settingsFile = java.io.File(context.cacheDir, "datastore-test/diet_settings_${System.nanoTime()}.preferences_pb")
-    override val settings = app.klabs.kinetry.diet.settings.DietSettingsStore(
-        androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
-            scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()),
-        ) { settingsFile },
+    override val settings: DietSettingsStore = DietSettingsStore(
+        PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + SupervisorJob())) { settingsFile },
     )
     var downloads = 0
     override fun progress(): Flow<PackProgress> = flowOf(PackProgress(PackProgress.State.IDLE))
