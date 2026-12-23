@@ -1,0 +1,300 @@
+Compared 494 screenshots (515 base, 562 new): 299 differences
+  missing  29f-settings-sound-voice-big-text.png
+  missing  29f-settings-sound-voice-dark.png
+  missing  29f-settings-sound-voice-hindi.png
+  missing  29f-settings-sound-voice-light.png
+  missing  29g-settings-sound-off-guided-big-text.png
+  missing  29g-settings-sound-off-guided-dark.png
+  missing  29g-settings-sound-off-guided-light.png
+  missing  29h-settings-cue-volume-sheet-big-text.png
+  missing  29h-settings-cue-volume-sheet-dark.png
+  missing  29h-settings-cue-volume-sheet-hindi.png
+  missing  29h-settings-cue-volume-sheet-light.png
+  missing  29i-settings-sound-more-sheet-big-text.png
+  missing  29i-settings-sound-more-sheet-dark.png
+  missing  29i-settings-sound-more-sheet-hindi.png
+  missing  29i-settings-sound-more-sheet-light.png
+  missing  29j-settings-voice-detail-control-big-text.png
+  missing  29j-settings-voice-detail-control-dark.png
+  missing  29j-settings-voice-detail-control-light.png
+  missing  30b-settings-food-and-body-big-text.png
+  missing  30b-settings-food-and-body-dark.png
+  missing  30b-settings-food-and-body-light.png
+  added    64l-food-log-flag-big-text.png
+  added    64l-food-log-flag-dark.png
+  added    64l-food-log-flag-light.png
+  added    65-food-body-hindi.png
+  added    65c-food-body-insight-big-text.png
+  added    65c-food-body-insight-dark.png
+  added    65c-food-body-insight-hindi.png
+  added    65c-food-body-insight-light.png
+  added    65d-food-body-trend-big-text.png
+  added    65d-food-body-trend-dark.png
+  added    65d-food-body-trend-light.png
+  added    65e-food-body-trend-3m-big-text.png
+  added    65e-food-body-trend-3m-dark.png
+  added    65e-food-body-trend-3m-light.png
+  added    65f-food-body-measurements-big-text.png
+  added    65f-food-body-measurements-dark.png
+  added    65f-food-body-measurements-light.png
+  added    65g-food-body-empty-big-text.png
+  added    65g-food-body-empty-dark.png
+  added    65g-food-body-empty-light.png
+  added    65h-food-body-empty-trend-big-text.png
+  added    65h-food-body-empty-trend-dark.png
+  added    65h-food-body-empty-trend-light.png
+  added    65i-food-body-hide-weight-big-text.png
+  added    65i-food-body-hide-weight-dark.png
+  added    65i-food-body-hide-weight-light.png
+  added    65j-food-body-hide-weight-trend-big-text.png
+  added    65j-food-body-hide-weight-trend-dark.png
+  added    65j-food-body-hide-weight-trend-light.png
+  added    65k-food-body-flags-big-text.png
+  added    65k-food-body-flags-dark.png
+  added    65k-food-body-flags-light.png
+  added    65l-food-body-method-sheet-big-text.png
+  added    65l-food-body-method-sheet-dark.png
+  added    65l-food-body-method-sheet-light.png
+  added    71d-diet-targets-adaptive-big-text.png
+  added    71d-diet-targets-adaptive-dark.png
+  added    71d-diet-targets-adaptive-light.png
+  added    71e-diet-targets-learning-big-text.png
+  added    71e-diet-targets-learning-dark.png
+  added    71e-diet-targets-learning-hindi.png
+  added    71e-diet-targets-learning-light.png
+  added    71f-diet-targets-hide-weight-big-text.png
+  added    71f-diet-targets-hide-weight-dark.png
+  added    71f-diet-targets-hide-weight-light.png
+  added    77-body-weigh-in-big-text.png
+  added    77-body-weigh-in-dark.png
+  added    77-body-weigh-in-hindi.png
+  added    77-body-weigh-in-light.png
+  added    77b-body-weigh-in-hidden-big-text.png
+  added    77b-body-weigh-in-hidden-dark.png
+  added    77b-body-weigh-in-hidden-light.png
+  added    77c-body-weigh-in-saved-big-text.png
+  added    77c-body-weigh-in-saved-dark.png
+  added    77c-body-weigh-in-saved-light.png
+  added    78-body-measure-big-text.png
+  added    78-body-measure-dark.png
+  added    78-body-measure-hindi.png
+  added    78-body-measure-light.png
+  added    78b-body-measure-neck-big-text.png
+  added    78b-body-measure-neck-dark.png
+  added    78b-body-measure-neck-light.png
+  added    78c-body-measure-hip-big-text.png
+  added    78c-body-measure-hip-dark.png
+  added    78c-body-measure-hip-light.png
+  added    79-body-weights-table-big-text.png
+  added    79-body-weights-table-dark.png
+  added    79-body-weights-table-light.png
+  changed  03-first-run-basics-big-text.png: 2403 pixels changed, box x466-1019 y403-2038
+  changed  03-first-run-basics-dark.png: 2046 pixels changed, box x643-1019 y389-1456
+  changed  03-first-run-basics-light.png: 2046 pixels changed, box x643-1019 y389-1456
+  changed  05-today-big-text.png: 8928 pixels changed, box x542-1014 y1910-1953
+  changed  05-today-dark.png: 5157 pixels changed, box x447-1014 y1371-1398
+  changed  05-today-hindi.png: 3340 pixels changed, box x376-1020 y1381-1410
+  changed  05-today-light.png: 5169 pixels changed, box x447-1014 y1371-1398
+  changed  06-today-rest-day-big-text.png: 8928 pixels changed, box x542-1014 y1881-1924
+  changed  06-today-rest-day-dark.png: 5157 pixels changed, box x447-1014 y1275-1302
+  changed  06-today-rest-day-hindi.png: 3340 pixels changed, box x376-1020 y1279-1308
+  changed  06-today-rest-day-light.png: 5169 pixels changed, box x447-1014 y1275-1302
+  changed  07-today-no-plan-big-text.png: 1212 pixels changed, box x616-1019 y1946-1948
+  changed  07-today-no-plan-dark.png: 1566 pixels changed, box x498-1019 y1385-1387
+  changed  07-today-no-plan-light.png: 1566 pixels changed, box x498-1019 y1385-1387
+  changed  08-today-lower-big-text.png: 987 pixels changed, box x691-1019 y220-222
+  changed  08-today-lower-dark.png: 1422 pixels changed, box x546-1019 y604-606
+  changed  08-today-lower-light.png: 1422 pixels changed, box x546-1019 y604-606
+  changed  08b-today-next-session-big-text.png: 8928 pixels changed, box x542-1014 y1910-1953
+  changed  08b-today-next-session-dark.png: 5157 pixels changed, box x447-1014 y1371-1398
+  changed  08b-today-next-session-light.png: 5169 pixels changed, box x447-1014 y1371-1398
+  changed  09-camera-permission-big-text.png: 426 pixels changed, box x878-1019 y1450-1452
+  changed  09-camera-permission-dark.png: 1059 pixels changed, box x667-1019 y1252-1254
+  changed  09-camera-permission-hindi.png: 2253 pixels changed, box x526-1019 y1097-1708
+  changed  09-camera-permission-light.png: 1059 pixels changed, box x667-1019 y1252-1254
+  changed  09c-camera-permission-tree-dark.png: 1320 pixels changed, box x667-1019 y1252-1911
+  changed  09c-camera-permission-tree-hindi.png: 2118 pixels changed, box x526-1019 y1097-1708
+  changed  10-session-big-text.png: 762 pixels changed, box x766-1019 y974-976
+  changed  10-session-dark.png: 1278 pixels changed, box x594-1019 y757-759
+  changed  10-session-light.png: 1278 pixels changed, box x594-1019 y757-759
+  changed  10b-session-upper-big-text.png: 762 pixels changed, box x766-1019 y974-976
+  changed  10b-session-upper-dark.png: 1278 pixels changed, box x594-1019 y757-759
+  changed  10b-session-upper-light.png: 1278 pixels changed, box x594-1019 y757-759
+  changed  10c-session-added-by-you-big-text.png: 876 pixels changed, box x728-1019 y1287-1289
+  changed  10c-session-added-by-you-dark.png: 1350 pixels changed, box x570-1019 y1557-1559
+  changed  10c-session-added-by-you-light.png: 1350 pixels changed, box x570-1019 y1557-1559
+  changed  11-library-big-text.png: 2440 pixels changed, box x818-1014 y547-589
+  changed  11-library-dark.png: 1806 pixels changed, box x626-1015 y555-581
+  changed  11-library-hindi.png: 2244 pixels changed, box x480-1015 y566-592
+  changed  11-library-light.png: 1806 pixels changed, box x626-1015 y555-581
+  changed  12-library-yoga-big-text.png: 2987 pixels changed, box x781-1014 y547-590
+  changed  12-library-yoga-dark.png: 2081 pixels changed, box x602-1014 y555-582
+  changed  12-library-yoga-light.png: 2083 pixels changed, box x602-1014 y555-582
+  changed  13-library-filters-big-text.png: 2199 pixels changed, box x616-1019 y283-1477
+  changed  13-library-filters-dark.png: 4845 pixels changed, box x401-1019 y252-1766
+  changed  13-library-filters-light.png: 4845 pixels changed, box x401-1019 y252-1766
+  changed  14-library-filtered-big-text.png: 2660 pixels changed, box x826-1016 y703-1961
+  changed  14-library-filtered-dark.png: 1422 pixels changed, box x631-1015 y711-737
+  changed  14-library-filtered-light.png: 1422 pixels changed, box x631-1015 y711-737
+  changed  17-detail-squat-how-dark.png: 2553 pixels changed, box x546-1019 y1414-1983
+  changed  17-detail-squat-how-light.png: 2553 pixels changed, box x546-1019 y1414-1983
+  changed  17b-detail-scrolled-bar-dark.png: 2916 pixels changed, box x425-1019 y1414-1781
+  changed  17b-detail-scrolled-bar-light.png: 2916 pixels changed, box x425-1019 y1414-1781
+  changed  18-detail-squat-cues-dark.png: 624 pixels changed, box x812-1019 y1172-1174
+  changed  18-detail-squat-cues-light.png: 624 pixels changed, box x812-1019 y1172-1174
+  changed  20-detail-tree-how-big-text.png: 1548 pixels changed, box x504-1019 y1970-1972
+  changed  20-detail-tree-how-dark.png: 2916 pixels changed, box x425-1019 y1270-1637
+  changed  20-detail-tree-how-light.png: 2916 pixels changed, box x425-1019 y1270-1637
+  changed  21-detail-tree-cues-dark.png: 624 pixels changed, box x812-1019 y1080-1082
+  changed  21-detail-tree-cues-light.png: 624 pixels changed, box x812-1019 y1080-1082
+  changed  23-plans-big-text.png: 2313 pixels changed, box x616-1019 y395-998
+  changed  23-plans-dark.png: bytes differ (not decoded)
+  changed  23-plans-hindi.png: bytes differ (not decoded)
+  changed  23-plans-light.png: bytes differ (not decoded)
+  changed  24-plans-active-big-text.png: bytes differ (not decoded)
+  changed  24-plans-active-dark.png: bytes differ (not decoded)
+  changed  24-plans-active-light.png: bytes differ (not decoded)
+  changed  25-plan-detail-big-text.png: bytes differ (not decoded)
+  changed  25-plan-detail-dark.png: bytes differ (not decoded)
+  changed  25-plan-detail-light.png: bytes differ (not decoded)
+  changed  26-plan-detail-weeks-hindi.png: bytes differ (not decoded)
+  changed  27-start-plan-sheet-big-text.png: bytes differ (not decoded)
+  changed  27-start-plan-sheet-dark.png: bytes differ (not decoded)
+  changed  27-start-plan-sheet-light.png: bytes differ (not decoded)
+  changed  29-settings-big-text.png: bytes differ (not decoded)
+  changed  29-settings-dark.png: bytes differ (not decoded)
+  changed  29-settings-hindi.png: bytes differ (not decoded)
+  changed  29-settings-light.png: bytes differ (not decoded)
+  changed  29b-settings-camera-appearance-big-text.png: bytes differ (not decoded)
+  changed  29b-settings-camera-appearance-dark.png: bytes differ (not decoded)
+  changed  29b-settings-camera-appearance-light.png: bytes differ (not decoded)
+  changed  29c-settings-motion-data-big-text.png: bytes differ (not decoded)
+  changed  29c-settings-motion-data-dark.png: bytes differ (not decoded)
+  changed  29c-settings-motion-data-light.png: bytes differ (not decoded)
+  changed  29d-settings-motion-replays-big-text.png: bytes differ (not decoded)
+  changed  29d-settings-motion-replays-dark.png: bytes differ (not decoded)
+  changed  29d-settings-motion-replays-light.png: bytes differ (not decoded)
+  changed  29e-settings-motion-replay-explainer-big-text.png: bytes differ (not decoded)
+  changed  29e-settings-motion-replay-explainer-dark.png: bytes differ (not decoded)
+  changed  29e-settings-motion-replay-explainer-hindi.png: bytes differ (not decoded)
+  changed  29e-settings-motion-replay-explainer-light.png: bytes differ (not decoded)
+  changed  30-settings-about-big-text.png: bytes differ (not decoded)
+  changed  30-settings-about-dark.png: bytes differ (not decoded)
+  changed  30-settings-about-light.png: bytes differ (not decoded)
+  changed  31-settings-rest-sheet-big-text.png: bytes differ (not decoded)
+  changed  31-settings-rest-sheet-dark.png: bytes differ (not decoded)
+  changed  31-settings-rest-sheet-light.png: bytes differ (not decoded)
+  changed  32-licences-big-text.png: bytes differ (not decoded)
+  changed  32-licences-dark.png: bytes differ (not decoded)
+  changed  32-licences-light.png: bytes differ (not decoded)
+  changed  38-finish-summary-pr-big-text.png: bytes differ (not decoded)
+  changed  38-finish-summary-pr-dark.png: bytes differ (not decoded)
+  changed  38-finish-summary-pr-hindi.png: bytes differ (not decoded)
+  changed  38-finish-summary-pr-light.png: bytes differ (not decoded)
+  changed  38c-finish-saving-big-text.png: bytes differ (not decoded)
+  changed  38c-finish-saving-dark.png: bytes differ (not decoded)
+  changed  38c-finish-saving-light.png: bytes differ (not decoded)
+  changed  38d-finish-save-failed-big-text.png: bytes differ (not decoded)
+  changed  38d-finish-save-failed-dark.png: bytes differ (not decoded)
+  changed  38d-finish-save-failed-light.png: bytes differ (not decoded)
+  changed  39-progress-big-text.png: bytes differ (not decoded)
+  changed  39-progress-dark.png: bytes differ (not decoded)
+  changed  39-progress-hindi.png: bytes differ (not decoded)
+  changed  39-progress-light.png: bytes differ (not decoded)
+  changed  40-progress-e1rm-big-text.png: bytes differ (not decoded)
+  changed  40-progress-e1rm-dark.png: bytes differ (not decoded)
+  changed  40-progress-e1rm-light.png: bytes differ (not decoded)
+  changed  41-progress-volume-minutes-big-text.png: bytes differ (not decoded)
+  changed  41-progress-volume-minutes-dark.png: bytes differ (not decoded)
+  changed  41-progress-volume-minutes-hindi.png: bytes differ (not decoded)
+  changed  41-progress-volume-minutes-light.png: bytes differ (not decoded)
+  changed  42-progress-tables-big-text.png: bytes differ (not decoded)
+  changed  42-progress-tables-dark.png: bytes differ (not decoded)
+  changed  42-progress-tables-light.png: bytes differ (not decoded)
+  changed  42b-progress-minutes-table-big-text.png: bytes differ (not decoded)
+  changed  42b-progress-minutes-table-dark.png: bytes differ (not decoded)
+  changed  42b-progress-minutes-table-hindi.png: bytes differ (not decoded)
+  changed  42b-progress-minutes-table-light.png: bytes differ (not decoded)
+  changed  42c-progress-camera-form-big-text.png: bytes differ (not decoded)
+  changed  42c-progress-camera-form-dark.png: bytes differ (not decoded)
+  changed  42c-progress-camera-form-hindi.png: bytes differ (not decoded)
+  changed  42c-progress-camera-form-light.png: bytes differ (not decoded)
+  changed  42d-progress-camera-form-table-big-text.png: bytes differ (not decoded)
+  changed  42d-progress-camera-form-table-dark.png: bytes differ (not decoded)
+  changed  42d-progress-camera-form-table-light.png: bytes differ (not decoded)
+  changed  43-progress-records-sessions-big-text.png: bytes differ (not decoded)
+  changed  43-progress-records-sessions-dark.png: bytes differ (not decoded)
+  changed  43-progress-records-sessions-light.png: bytes differ (not decoded)
+  changed  43b-progress-year-yoga-big-text.png: bytes differ (not decoded)
+  changed  43b-progress-year-yoga-dark.png: bytes differ (not decoded)
+  changed  43b-progress-year-yoga-light.png: bytes differ (not decoded)
+  changed  43c-progress-year-volume-big-text.png: bytes differ (not decoded)
+  changed  43c-progress-year-volume-dark.png: bytes differ (not decoded)
+  changed  43c-progress-year-volume-light.png: bytes differ (not decoded)
+  changed  44-session-detail-big-text.png: bytes differ (not decoded)
+  changed  44-session-detail-dark.png: bytes differ (not decoded)
+  changed  44-session-detail-light.png: bytes differ (not decoded)
+  changed  44c-session-detail-replays-big-text.png: bytes differ (not decoded)
+  changed  44c-session-detail-replays-dark.png: bytes differ (not decoded)
+  changed  44c-session-detail-replays-light.png: bytes differ (not decoded)
+  changed  45-plan-builder-big-text.png: bytes differ (not decoded)
+  changed  45-plan-builder-dark.png: bytes differ (not decoded)
+  changed  45-plan-builder-hindi.png: bytes differ (not decoded)
+  changed  45-plan-builder-light.png: bytes differ (not decoded)
+  changed  46-plans-custom-big-text.png: bytes differ (not decoded)
+  changed  46-plans-custom-dark.png: bytes differ (not decoded)
+  changed  46-plans-custom-hindi.png: bytes differ (not decoded)
+  changed  46-plans-custom-light.png: bytes differ (not decoded)
+  changed  47-settings-data-big-text.png: bytes differ (not decoded)
+  changed  47-settings-data-dark.png: bytes differ (not decoded)
+  changed  47-settings-data-light.png: bytes differ (not decoded)
+  changed  47b-settings-import-sheet-big-text.png: bytes differ (not decoded)
+  changed  47b-settings-import-sheet-dark.png: bytes differ (not decoded)
+  changed  47b-settings-import-sheet-light.png: bytes differ (not decoded)
+  changed  47c-settings-delete-sheet-big-text.png: bytes differ (not decoded)
+  changed  47c-settings-delete-sheet-dark.png: bytes differ (not decoded)
+  changed  47c-settings-delete-sheet-light.png: bytes differ (not decoded)
+  changed  47d-settings-health-connect-off-dark.png: bytes differ (not decoded)
+  changed  47d-settings-health-connect-off-light.png: bytes differ (not decoded)
+  changed  47e-settings-health-connect-on-dark.png: bytes differ (not decoded)
+  changed  47e-settings-health-connect-on-hindi.png: bytes differ (not decoded)
+  changed  47e-settings-health-connect-on-light.png: bytes differ (not decoded)
+  changed  47f-settings-health-connect-install-dark.png: bytes differ (not decoded)
+  changed  47f-settings-health-connect-install-light.png: bytes differ (not decoded)
+  changed  47g-settings-data-replays-dark.png: bytes differ (not decoded)
+  changed  47g-settings-data-replays-light.png: bytes differ (not decoded)
+  changed  47h-settings-delete-replays-sheet-big-text.png: bytes differ (not decoded)
+  changed  47h-settings-delete-replays-sheet-dark.png: bytes differ (not decoded)
+  changed  47h-settings-delete-replays-sheet-light.png: bytes differ (not decoded)
+  changed  48-today-history-big-text.png: bytes differ (not decoded)
+  changed  48-today-history-dark.png: bytes differ (not decoded)
+  changed  48-today-history-light.png: bytes differ (not decoded)
+  changed  48b-today-history-week-big-text.png: bytes differ (not decoded)
+  changed  48b-today-history-week-dark.png: bytes differ (not decoded)
+  changed  48b-today-history-week-light.png: bytes differ (not decoded)
+  changed  65-food-body-big-text.png: bytes differ (not decoded)
+  changed  65-food-body-dark.png: bytes differ (not decoded)
+  changed  65-food-body-light.png: bytes differ (not decoded)
+  changed  65b-food-body-no-targets-big-text.png: bytes differ (not decoded)
+  changed  65b-food-body-no-targets-dark.png: bytes differ (not decoded)
+  changed  65b-food-body-no-targets-light.png: bytes differ (not decoded)
+  changed  71-diet-targets-dark.png: bytes differ (not decoded)
+  changed  71-diet-targets-hindi.png: bytes differ (not decoded)
+  changed  71-diet-targets-light.png: bytes differ (not decoded)
+  changed  74-diet-settings-big-text.png: bytes differ (not decoded)
+  changed  74-diet-settings-dark.png: bytes differ (not decoded)
+  changed  74-diet-settings-hindi.png: bytes differ (not decoded)
+  changed  74-diet-settings-light.png: bytes differ (not decoded)
+  changed  74b-diet-settings-lower-big-text.png: bytes differ (not decoded)
+  changed  74b-diet-settings-lower-dark.png: bytes differ (not decoded)
+  changed  74b-diet-settings-lower-light.png: bytes differ (not decoded)
+  changed  74c-diet-settings-delete-big-text.png: bytes differ (not decoded)
+  changed  74c-diet-settings-delete-dark.png: bytes differ (not decoded)
+  changed  74c-diet-settings-delete-light.png: bytes differ (not decoded)
+  changed  76-today-food-card-big-text.png: bytes differ (not decoded)
+  changed  76-today-food-card-dark.png: bytes differ (not decoded)
+  changed  76-today-food-card-hindi.png: bytes differ (not decoded)
+  changed  76-today-food-card-light.png: bytes differ (not decoded)
+  changed  76b-today-food-card-diary-big-text.png: bytes differ (not decoded)
+  changed  76b-today-food-card-diary-dark.png: bytes differ (not decoded)
+  changed  76b-today-food-card-diary-light.png: bytes differ (not decoded)

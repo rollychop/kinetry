@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.PackReaderRobustnessTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-23T10:02:35.688Z" hostname="runnervmee2he" time="0.862">
+  <properties/>
+  <testcase name="removeWhileOpenClosesTheDatabaseAndSearchGoesEmpty" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.073"/>
+  <testcase name="wrongUserVersionIsRefused" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.054"/>
+  <testcase name="aCorruptHeaderIsRefused" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.053"/>
+  <testcase name="aPackCorruptedAfterInstallDoesNotCrashSearch" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.065"/>
+  <testcase name="anEmptyDatabaseADirectoryAndAMissingFileAreRefused" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.05"/>
+  <testcase name="theBarcodePackIsNotAFoodPackAndViceVersa" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.055"/>
+  <testcase name="validateLeavesTheFileUnchanged" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.05"/>
+  <testcase name="aNewFileIsOpenedAfterReinstall" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.079"/>
+  <testcase name="wrongOrMissingIdentityIsRefused" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.06"/>
+  <testcase name="theFixtureIsGood" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.09"/>
+  <testcase name="aCorruptedPageIsEitherRefusedOrHarmless" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.145"/>
+  <testcase name="truncatedFilesAreRefusedWithoutThrowing" classname="app.klabs.kinetry.diet.PackReaderRobustnessTest" time="0.082"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

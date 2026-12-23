@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.log.M2FixesTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-23T10:01:20.012Z" hostname="runnervmee2he" time="0.039">
+  <properties/>
+  <testcase name="importRefusesStartsInTheFutureAndLongNotes" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.006"/>
+  <testcase name="aClockSetBackCannotStretchARest" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.0"/>
+  <testcase name="csvDefusesSpacedAndTabbedFormulas" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.0"/>
+  <testcase name="customPlanDaysAreLabelledByPosition" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.001"/>
+  <testcase name="recordsInOnePassMatchTheSessionBySessionCheck" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.008"/>
+  <testcase name="mergeKeepsTheFirstOfRepeatedPlanNamesAndMapsLinks" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.0"/>
+  <testcase name="logSetWithADebounceDropsASecondTapAfterARestZeroSet" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.0"/>
+  <testcase name="aClockSetBackDuringAHoldDoesNotCountNegativeTime" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.0"/>
+  <testcase name="importRefusesBadPlanItemsAndRepeatedPlanIds" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.001"/>
+  <testcase name="recordsOverYearsOfDailyTrainingStayFast" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.02"/>
+  <testcase name="sparklineKeepsOneUnit" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.002"/>
+  <testcase name="cameraResultsRoundTripAndMustPointAtASet" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.0"/>
+  <testcase name="aWorkoutLeftOpenCountsTheGapAsALongRest" classname="app.klabs.kinetry.core.log.M2FixesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

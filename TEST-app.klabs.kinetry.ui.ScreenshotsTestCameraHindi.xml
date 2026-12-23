@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T10:09:48.513Z" hostname="runnervmee2he" time="11.497">
+  <properties/>
+  <testcase name="replayPausedNoRep" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="8.01"/>
+  <testcase name="setupNotFramed" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.4"/>
+  <testcase name="permissionYoga" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.413"/>
+  <testcase name="summaryReps" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.476"/>
+  <testcase name="setupCountdown" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.207"/>
+  <testcase name="permission" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.227"/>
+  <testcase name="replayPlaying" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.239"/>
+  <testcase name="tree" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.25"/>
+  <testcase name="replayPausedNoRepBig" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.259"/>
+  <testcase name="summaryReplay" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.741"/>
+  <testcase name="liveFault" classname="app.klabs.kinetry.ui.ScreenshotsTestCameraHindi" time="0.273"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
