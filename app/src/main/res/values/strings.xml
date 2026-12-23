@@ -481,7 +481,7 @@
     <string name="player_hold">Hold</string>
     <string name="player_side_of">Side %1$d of %2$d</string>
     <string name="player_switch_sides">Switch sides</string>
-    <string name="player_breath">Inhale 4 · exhale 6</string>
+    <string name="player_breath">Inhale %1$s · exhale %2$s</string>
     <string name="player_next_pose">Next pose</string>
     <string name="player_start_hold">Start · %s</string>
     <string name="player_start_round">Start</string>

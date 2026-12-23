@@ -54,6 +54,7 @@
     <string name="hf_floor_sub">सेट पूरा होने पर कहीं भी दो बार टैप करें। रोकने के लिए 1 सेकंड दबाए रखें।</string>
     <string name="hf_pocket_sub">छूने से कुछ नहीं होता। खोलने के लिए दो उँगलियों से ऊपर स्वाइप करें।</string>
     <string name="hf_double_tap">हो जाने पर दो बार टैप करें</string>
+    <string name="hf_double_tap_start">शुरू करने के लिए दो बार टैप करें</string>
     <string name="hf_hold_pause">रोकने के लिए दबाए रखें</string>
     <string name="hf_paused">रुका है · फिर शुरू करने के लिए दबाए रखें</string>
     <string name="hf_locked">लॉक है · दो उँगलियों से ऊपर स्वाइप करें</string>

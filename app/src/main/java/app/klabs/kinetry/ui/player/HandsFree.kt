@@ -234,10 +234,13 @@ private fun status(state: PlayerState, now: Long, pocket: Boolean, nameOf: (Stri
     val e = state.current ?: return listOf(stringResource(R.string.player_finish))
     val name = nameOf(e.exerciseId).takeIf { it.isNotBlank() }
     val held = state.guide?.held == true
+    // What a double tap or a hold does now: Done only where it does something (a rep set, a hold waiting to start).
     val third = when {
         held -> stringResource(R.string.hf_paused)
         pocket -> null
-        else -> stringResource(R.string.hf_double_tap)
+        state.phase == Phase.Ready && e.kind == WorkKind.STRENGTH -> stringResource(R.string.hf_double_tap)
+        state.phase == Phase.Ready && state.readyAt == null -> stringResource(R.string.hf_double_tap_start)
+        else -> stringResource(R.string.hf_hold_pause)
     }
     val figure = when (val p = state.phase) {
         is Phase.Timing -> clock((Player.timerTarget(state) - Player.timerElapsed(state, now)).coerceAtLeast(0))

@@ -54,6 +54,7 @@
     <string name="hf_floor_sub">Double-tap anywhere when a set is done. Hold 1 second to pause.</string>
     <string name="hf_pocket_sub">Touches are ignored. To unlock, swipe up with two fingers.</string>
     <string name="hf_double_tap">Double-tap when done</string>
+    <string name="hf_double_tap_start">Double-tap to start</string>
     <string name="hf_hold_pause">Hold to pause</string>
     <string name="hf_paused">Paused · hold to resume</string>
     <string name="hf_locked">Locked · swipe up with two fingers</string>

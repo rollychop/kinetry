@@ -761,7 +761,9 @@ private fun BreathBlock(
         Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        AnnotationText(stringResource(R.string.player_breath))
+        // The pace in use (one source with the dot and the breath sound: R12), "4 · 6" as whole or half seconds.
+        val secs = pace.label().split(" · ")
+        AnnotationText(stringResource(R.string.player_breath, secs.getOrElse(0) { "4" }, secs.getOrElse(1) { "6" }))
         BreathGuide(Modifier.clearAndSetSemantics { }, timerMs = timerMs, spoken = spoken, pace = pace)
     }
 }
