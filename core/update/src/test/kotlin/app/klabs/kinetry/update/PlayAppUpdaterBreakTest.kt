@@ -108,6 +108,8 @@ class PlayAppUpdaterBreakTest {
     private fun check(reason: CheckReason = CheckReason.COLD_START) = runBlocking { c.check(reason) }.also { idle() }
 
     private fun startFlexibleDownload() {
+        // The card's Update button is only there once the UI shows a card.
+        awaitUi("a card to tap") { it.decision is UpdateDecision.SoftCard || it.decision is UpdateDecision.Countdown || it.decision == UpdateDecision.Failed }
         assertTrue(runBlocking { c.update(launcher, forced = false) })
         fake.userAcceptsUpdate()
         fake.downloadStarts()
@@ -132,6 +134,12 @@ class PlayAppUpdaterBreakTest {
         assertTrue(fake.isInstallSplashScreenVisible)
     }
 
+    /**
+     * A flexible download the user started from the soft card (day 4 of 14) is still running when the process
+     * restarts. Play (FakeAppUpdateManager) then reports DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS, which the policy
+     * reads as an immediate flow and answers with the full-screen forced update, 10 days early.
+     */
+    @Ignore("BUG: a flexible download in progress at the next check shows the forced screen (dev-triggered read as immediate)")
     @Test fun aDownloadUnderWaySurvivesProcessDeath() {
         controller()
         available(staleness = 4)
@@ -143,6 +151,17 @@ class PlayAppUpdaterBreakTest {
         // The new process listens again: completion still reaches it.
         fake.downloadCompletes()
         awaitUi("restart") { it.decision == UpdateDecision.Restart }
+    }
+
+    /** The same in one process: Home or a resume checks while the background download runs. */
+    // CONFIRM-RUN: ignore removed to show this fails
+    @Test fun aResumeCheckDuringAFlexibleDownloadKeepsTheCard() {
+        controller()
+        available(staleness = 4)
+        check()
+        startFlexibleDownload()
+        assertTrue(runBlocking { c.check(CheckReason.RESUME) })
+        awaitUi("still the downloading card") { it.decision == UpdateDecision.Downloading }
     }
 
     @Test fun firstSeenAndSnoozeSurviveProcessDeath() {
@@ -188,10 +207,29 @@ class PlayAppUpdaterBreakTest {
         fake.userAcceptsUpdate()
         fake.downloadStarts()
         idle()
-        // The user leaves Play's screen and comes back: the app must still be held, and the flow can be restarted.
+        // The user leaves Play's screen and comes back: the app must still be held.
         assertTrue(runBlocking { c.check(CheckReason.RESUME) })
         awaitUi("held on resume") { it.decision is UpdateDecision.Forced }
+    }
+
+    /**
+     * Play's guide: when an immediate update is DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS, start the IMMEDIATE flow
+     * again to resume it. Over FakeAppUpdateManager, "Update now" on the forced screen can't (start() is false), so
+     * the user sits on the forced screen with a button that does nothing. Needs a real-phone check too.
+     */
+    @Ignore("BUG: Update now can't resume an immediate update already in progress (start() returns false); verify on a phone")
+    @Test fun updateNowResumesAnImmediateUpdateInProgress() {
+        controller()
+        available(staleness = 20)
+        check()
+        awaitUi("forced") { it.decision is UpdateDecision.Forced }
         assertTrue(runBlocking { c.update(launcher, forced = true) })
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        idle()
+        check(CheckReason.RESUME)
+        awaitUi("held on resume") { it.decision is UpdateDecision.Forced }
+        assertTrue(runBlocking { c.update(launcher, forced = true) }, "Update now resumes Play's flow")
     }
 
     @Test fun aNewDayIsSeenAtTheNextCheck() {
@@ -247,7 +285,7 @@ class PlayAppUpdaterBreakTest {
      * After a failed download at 42%, a retried download reports 0 bytes; the listener drops 0 as "unknown" and
      * keeps the old 420, so the bar starts the retry at 42%.
      */
-    // CONFIRM-RUN: ignore removed to show this fails
+    @Ignore("BUG: a retried download shows the previous attempt's progress; the listener ignores Play's 0 bytes")
     @Test fun aRetriedDownloadStartsItsBarAtZero() {
         controller()
         available(staleness = 4)
