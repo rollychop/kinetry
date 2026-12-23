@@ -222,14 +222,27 @@ abstract class ScreenshotsBase(private val look: Look) {
     }
 
     @Test fun settings() = shot("29-settings") { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }
-    @Test fun settingsCamera() = shot("29b-settings-camera-appearance", before = { rule.onNode(hasScrollAction()).performScrollToIndex(5) }) {
+    @Test fun settingsCamera() = shot("29b-settings-camera-appearance", before = { rule.onNode(hasScrollAction()).performScrollToIndex(7) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
-    @Test fun settingsMotion() = shot("29c-settings-motion-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(8) }) {
+    @Test fun settingsMotion() = shot("29c-settings-motion-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
-    @Test fun settingsLower() = shot("30-settings-about", before = { rule.onNode(hasScrollAction()).performScrollToIndex(13) }) {
+    @Test fun settingsLower() = shot("30-settings-about", before = { rule.onNode(hasScrollAction()).performScrollToIndex(15) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
+    }
+    // Sound & voice (M-S): the section, the cue volume sheet and More, with sounds off and Guided.
+    @Test fun settingsSound() = shot("29f-settings-sound-voice", before = { rule.onNode(hasScrollAction()).performScrollToIndex(3) }) {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
+    }
+    @Test fun settingsSoundOff() = shot("29g-settings-sound-off-guided", before = { rule.onNode(hasScrollAction()).performScrollToIndex(3) }) {
+        SettingsScreen(TestData.fresh.copy(cueSounds = false, voiceCues = false, voiceDetail = app.klabs.kinetry.core.cue.VoiceDetail.GUIDED), "0.1.0-debug", {}, {}, {}, {})
+    }
+    @Test fun settingsCueVolume() = shot("29h-settings-cue-volume-sheet") {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.VOLUME)
+    }
+    @Test fun settingsSoundMore() = shot("29i-settings-sound-more-sheet") {
+        SettingsScreen(TestData.fresh.copy(quietOnSilent = true), "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.MORE)
     }
     @Test fun settingsRest() = shot("31-settings-rest-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, restSheetOpen = true)
@@ -380,11 +393,11 @@ abstract class ScreenshotsBase(private val look: Look) {
         Frame(Routes.PLANS) { PlansScreen(repo, TestData.plan, TestData.wednesday, custom = listOf(prog), doneInPlan = 6) {} }
     }
 
-    @Test fun settingsData() = shot("47-settings-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(9) }) {
+    @Test fun settingsData() = shot("47-settings-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(11) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
     private fun healthConnect(name: String, settings: AppSettings, state: app.klabs.kinetry.ui.health.HealthConnectState) =
-        shot(name, before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
+        shot(name, before = { rule.onNode(hasScrollAction()).performScrollToIndex(12) }) {
             androidx.compose.runtime.CompositionLocalProvider(app.klabs.kinetry.ui.health.LocalHealthConnectState provides state) {
                 SettingsScreen(settings, "0.1.0-debug", {}, {}, {}, {})
             }
@@ -409,7 +422,7 @@ abstract class ScreenshotsBase(private val look: Look) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, initialDataSheet = app.klabs.kinetry.ui.screens.DataSheet.Import(ok))
     }
     // Motion replays: the Camera coach switch on, its explainer, and the storage row in Data.
-    @Test fun settingsReplays() = shot("29d-settings-motion-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(5) }) {
+    @Test fun settingsReplays() = shot("29d-settings-motion-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(7) }) {
         SettingsScreen(TestData.fresh.copy(cameraReplays = true, cameraReplaysExplained = true), "0.1.0-debug", {}, {}, {}, {})
     }
     @Test fun settingsReplayExplainer() = shot("29e-settings-motion-replay-explainer") {
@@ -418,7 +431,7 @@ abstract class ScreenshotsBase(private val look: Look) {
     private val replayData = object : app.klabs.kinetry.ui.screens.DataActions by app.klabs.kinetry.ui.screens.DataActions.None {
         override suspend fun replayUsage() = app.klabs.kinetry.data.ReplayUsage(14, 1_258_291)
     }
-    @Test fun settingsDataReplays() = shot("47g-settings-data-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
+    @Test fun settingsDataReplays() = shot("47g-settings-data-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(12) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, data = replayData)
     }
     @Test fun settingsReplayDelete() = shot("47h-settings-delete-replays-sheet") {

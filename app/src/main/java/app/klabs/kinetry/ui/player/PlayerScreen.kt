@@ -120,7 +120,6 @@ import app.klabs.kinetry.ui.kit.focusRing
 import app.klabs.kinetry.ui.kit.largeText
 import app.klabs.kinetry.ui.kit.rememberToast
 import app.klabs.kinetry.ui.kit.screenMargin
-import app.klabs.kinetry.ui.rememberHaptics
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtMotion
 import app.klabs.kinetry.ui.theme.KtShape
@@ -134,6 +133,8 @@ class PlayerEnv(
     val settings: AppSettings,
     /** The previous session's sets of a move, for PREV. */
     val previous: (String) -> List<LogSet> = { emptyList() },
+    /** The player's live clock, read every frame by the breath guide; null in previews and screenshots. */
+    val liveClock: (() -> Long)? = null,
 )
 
 private fun PlayerEnv.exercise(e: PlayerEntry): Exercise? = content.exercise(e.exerciseId)
@@ -167,7 +168,6 @@ fun PlayerScreen(
 ) {
     val c = Kt.colors
     val margin = screenMargin()
-    val haptics = rememberHaptics(env.settings.haptics)
     val entry = state.current
     var queue by rememberSaveable { mutableStateOf(queueOpen) }
     var editing by rememberSaveable { mutableStateOf(editSetId) }
@@ -180,13 +180,7 @@ fun PlayerScreen(
     // B8: keep the screen on while the player is open (counted, so the camera coach can hand back).
     app.klabs.kinetry.ui.kit.KeepScreenOn()
 
-    // Haptics (B7): confirm on each logged set and when a rest ends, ticks at 3, 2, 1.
-    var lastSets by remember { mutableIntStateOf(state.sets.size) }
-    LaunchedEffect(state.sets.size) {
-        if (state.sets.size > lastSets) haptics.confirm()
-        lastSets = state.sets.size
-    }
-    RestHaptics(state, now, haptics)
+    // Sounds and haptics (B7, M-S) come from the cue scheduler in PlayerRoute: one owner, on one timeline.
 
     Box(Modifier.fillMaxSize()) {
         KtScreen(
@@ -295,19 +289,6 @@ private fun ElapsedClock(startedAt: Long, now: () -> Long) {
     ) {
         Icon(KtIcons.Timer, null, tint = Kt.colors.inkMuted, modifier = Modifier.size(16.dp))
         AnnotationText(elapsed, color = Kt.colors.ink)
-    }
-}
-
-/** Haptics (B7) for the rest: ticks at 3, 2, 1 and a confirm when it ends. Draws nothing. */
-@Composable
-private fun RestHaptics(state: PlayerState, now: () -> Long, haptics: app.klabs.kinetry.ui.Haptics) {
-    val resting = state.phase is Phase.Resting
-    val restSec = if (resting) ((Player.restRemaining(state, now()) + 999) / 1000).toInt() else 0
-    var wasResting by remember { mutableStateOf(resting) }
-    LaunchedEffect(restSec, resting) {
-        if (resting && restSec in 1..3 && (state.phase as? Phase.Resting)?.pausedLeftMs == null) haptics.tick()
-        if (wasResting && !resting) haptics.confirm()
-        wasResting = resting
     }
 }
 
@@ -568,7 +549,8 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: P
         if (state.phase is Phase.Resting) TimerNumeral(target, null, running) else HoldNumeral(state, target, now, running)
         AnnotationText(stringResource(R.string.player_of_time, clock(target)))
     }
-    BreathBlock()
+    // The breath dot runs on the hold's own timer (R14): it stops when the timer pauses, in step with the breath tones.
+    BreathBlock(env.liveClock?.let { clock -> { Player.timerElapsed(state, clock()) } })
     val next = state.entries.drop(state.cursor + 1).firstOrNull { state.isOpen(it) }
     if (next != null) {
         val nx = env.exercise(next)
@@ -585,14 +567,14 @@ private fun HoldNumeral(state: PlayerState, target: Long, now: () -> Long, runni
 
 /** The breathing guide with its mono rhythm and the word for now (not announced: it would never stop). */
 @Composable
-private fun BreathBlock() {
+private fun BreathBlock(timerMs: (() -> Long)? = null) {
     val c = Kt.colors
     Column(
         Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         AnnotationText(stringResource(R.string.player_breath))
-        BreathGuide(Modifier.clearAndSetSemantics { })
+        BreathGuide(Modifier.clearAndSetSemantics { }, timerMs = timerMs)
     }
 }
 

@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -244,13 +246,26 @@ fun breathAt(ms: Float): Float {
  * rising for 4 s and falling for 6 s. With reduced motion the wave stands still with the dot at the top.
  */
 @Composable
-fun BreathGuide(modifier: Modifier = Modifier, color: Color = Kt.colors.ink) {
+fun BreathGuide(
+    modifier: Modifier = Modifier,
+    color: Color = Kt.colors.ink,
+    /** The hold timer's elapsed ms: the dot then follows the timer (and the breath tones), stopping when it pauses. */
+    timerMs: (() -> Long)? = null,
+) {
     val c = Kt.colors
     val still = Kt.reduceMotion || LocalFreezeGlyphs.current
-    val t = if (still) 4_000f else {
-        val inf = rememberInfiniteTransition(label = "breath")
-        val v by inf.animateFloat(0f, 10_000f, infiniteRepeatable(tween(10_000, easing = LinearEasing), RepeatMode.Restart), label = "breath-t")
-        v
+    val t = when {
+        still -> 4_000f
+        timerMs != null -> {
+            // Redrawn every frame, read from the timer (not from when the guide was first drawn).
+            val frame by produceState(0L) { while (true) withFrameMillis { value = it } }
+            frame.let { (timerMs() % 10_000L).toFloat() }
+        }
+        else -> {
+            val inf = rememberInfiniteTransition(label = "breath")
+            val v by inf.animateFloat(0f, 10_000f, infiniteRepeatable(tween(10_000, easing = LinearEasing), RepeatMode.Restart), label = "breath-t")
+            v
+        }
     }
     Canvas(modifier.fillMaxWidth().height(48.dp)) {
         val pxPerSec = 22.dp.toPx()

@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.klabs.kinetry.R
+import app.klabs.kinetry.core.cue.VoiceDetail
 import app.klabs.kinetry.core.training.WeightUnit
 import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.data.HapticsLevel
@@ -124,9 +125,12 @@ fun SettingsScreen(
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
     /** Tests: open with the motion replay explainer showing. */
     replayExplainerOpen: Boolean = false,
+    /** Tests: open with a Sound & voice sheet showing. */
+    soundSheetOpen: SoundSheet? = null,
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
+    var soundSheet by rememberSaveable { mutableStateOf(soundSheetOpen) }
     var replayExplainer by rememberSaveable { mutableStateOf(replayExplainerOpen) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val toast = app.klabs.kinetry.ui.kit.rememberToast()
@@ -160,6 +164,8 @@ fun SettingsScreen(
                     )
                 }
             }
+            item { Header(R.string.settings_sound) }
+            item { SoundGroup(settings, onChange, onSheet = { soundSheet = it }) }
             item { Header(R.string.settings_feedback) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
@@ -172,11 +178,6 @@ fun SettingsScreen(
                         ),
                         settings.haptics,
                     ) { v -> onChange { it.copy(haptics = v) } }
-                    RowDivider()
-                    KtRow(
-                        stringResource(R.string.settings_voice), subtitle = stringResource(R.string.settings_voice_sub),
-                        checked = settings.voiceCues, onCheckedChange = { v -> onChange { it.copy(voiceCues = v) } },
-                    )
                     RowDivider()
                     KtRow(
                         stringResource(R.string.settings_rest_over), subtitle = stringResource(R.string.settings_rest_over_sub),
@@ -296,6 +297,11 @@ fun SettingsScreen(
     app.klabs.kinetry.ui.kit.KtToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
     }
     if (restSheet) RestSheet(settings.defaultRestSec, { v -> onChange { it.copy(defaultRestSec = v) } }, { restSheet = false })
+    when (soundSheet) {
+        SoundSheet.VOLUME -> CueVolumeSheet(settings.cueVolume, { v -> onChange { it.copy(cueVolume = v) } }, { soundSheet = null })
+        SoundSheet.MORE -> SoundMoreSheet(settings, onChange, { soundSheet = null })
+        null -> Unit
+    }
     if (replayExplainer) {
         app.klabs.kinetry.ui.replay.ReplayExplainerSheet(
             onTurnOn = {
@@ -320,6 +326,104 @@ private fun Note(title: Int, body: Int) {
     Column(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 14.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(title), style = Kt.type.titleS, color = Kt.colors.ink)
         Text(stringResource(body), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+    }
+}
+
+/** The sheets of Settings → Sound & voice. */
+enum class SoundSheet { VOLUME, MORE }
+
+/**
+ * Settings → Sound & voice (critique R11): Sounds, Voice, Voice detail and Cue volume, with the rarer
+ * options (silent mode, the phone's voice) under More. Haptics stay in Feedback.
+ */
+@Composable
+private fun SoundGroup(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit, onSheet: (SoundSheet) -> Unit) {
+    RowGroup(Modifier.padding(horizontal = screenMargin())) {
+        KtRow(
+            stringResource(R.string.settings_sounds), subtitle = stringResource(R.string.settings_sounds_sub),
+            checked = settings.cueSounds, onCheckedChange = { v -> onChange { it.copy(cueSounds = v) } },
+        )
+        RowDivider()
+        KtRow(
+            stringResource(R.string.settings_voice), subtitle = stringResource(R.string.settings_voice_sub),
+            checked = settings.voiceCues, onCheckedChange = { v -> onChange { it.copy(voiceCues = v) } },
+        )
+        RowDivider()
+        ChoiceRow(
+            stringResource(R.string.settings_voice_detail), stringResource(R.string.settings_voice_detail_sub),
+            listOf(
+                VoiceDetail.MINIMAL to stringResource(R.string.voice_detail_minimal),
+                VoiceDetail.STANDARD to stringResource(R.string.voice_detail_standard),
+                VoiceDetail.GUIDED to stringResource(R.string.voice_detail_guided),
+            ),
+            settings.voiceDetail,
+        ) { v -> onChange { it.copy(voiceDetail = v) } }
+        RowDivider()
+        KtRow(
+            stringResource(R.string.settings_cue_volume), subtitle = stringResource(R.string.settings_cue_volume_sub),
+            value = percentLabel(settings.cueVolume), chevron = true,
+            enabled = settings.cueSounds || settings.voiceCues,
+            onClick = { onSheet(SoundSheet.VOLUME) },
+        )
+        RowDivider()
+        KtRow(
+            stringResource(R.string.settings_sound_more), subtitle = stringResource(R.string.settings_sound_more_sub),
+            chevron = true, onClick = { onSheet(SoundSheet.MORE) },
+        )
+    }
+}
+
+/** `80%`, in the app's language (Hindi keeps Western digits, as the rest of the app does). */
+fun percentLabel(v: Int): String = "%d%%".format(Locale.ROOT, v)
+
+@Composable
+private fun CueVolumeSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () -> Unit) {
+    var v by remember { mutableIntStateOf(value) }
+    KtSheet(onDismiss) {
+        SheetTitle(stringResource(R.string.settings_cue_volume), stringResource(R.string.settings_cue_volume_sheet_sub))
+        TickRuler(
+            value = v, range = 0..100, step = 10, isMajor = { it % 50 == 0 },
+            onValueChange = { v = it },
+            readout = percentLabel(v),
+            description = stringResource(R.string.settings_cue_volume),
+            tickLabel = { percentLabel(it) },
+            stepUnit = "%",
+        )
+        Spacer(Modifier.height(16.dp))
+        KtButton(stringResource(R.string.common_done), { onChange(v); onDismiss() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
+    }
+}
+
+@Composable
+private fun SoundMoreSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit, onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    KtSheet(onDismiss) {
+        SheetTitle(stringResource(R.string.settings_sound_more), null)
+        KtRow(
+            stringResource(R.string.settings_quiet_silent), subtitle = stringResource(R.string.settings_quiet_silent_sub),
+            checked = settings.quietOnSilent, onCheckedChange = { v -> onChange { it.copy(quietOnSilent = v) } },
+            horizontalPadding = 0.dp,
+        )
+        Hairline()
+        KtRow(
+            stringResource(R.string.settings_tts), subtitle = stringResource(R.string.settings_tts_sub),
+            chevron = true, horizontalPadding = 0.dp,
+            onClick = { openTtsSettings(context) },
+        )
+        Spacer(Modifier.height(16.dp))
+        KtButton(stringResource(R.string.common_done), onDismiss, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
+    }
+}
+
+/** The phone's text-to-speech settings (to install a Hindi voice, say); its voice-data screen when that is missing. */
+private fun openTtsSettings(context: android.content.Context) {
+    val intents = listOf(
+        android.content.Intent("com.android.settings.TTS_SETTINGS"),
+        android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+    )
+    for (i in intents) {
+        i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(i) }.isSuccess) return
     }
 }
 

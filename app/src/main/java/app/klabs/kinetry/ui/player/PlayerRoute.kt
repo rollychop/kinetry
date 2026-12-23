@@ -13,6 +13,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.res.stringResource
+import app.klabs.kinetry.audio.CueEvents
+import app.klabs.kinetry.audio.LocalCueEvents
+import app.klabs.kinetry.core.cue.CueFocus
+import app.klabs.kinetry.core.cue.CueSound
+import app.klabs.kinetry.core.cue.PlannedCue
+import app.klabs.kinetry.ui.kit.rememberToast
+import app.klabs.kinetry.ui.rememberHaptics
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -147,6 +158,47 @@ fun PlayerRoute(
     }
     BackHandler(enabled = s.phase !is Phase.Done) { vm.finish() }
 
+    // Cues (M-S): every sound and haptic of the player comes from the one cue scheduler, on the player's
+    // clock, and only while the screen is shown; in the background the rest notification takes over.
+    val cues = remember { AppContainer.get(context).cues }
+    val haptics = rememberHaptics(settings.haptics)
+    SideEffect {
+        cues.haptics = haptics
+        cues.apply(settings)
+    }
+    DisposableEffect(cues) {
+        cues.prepare()
+        onDispose {
+            cues.stop(vm.now())
+            cues.haptics = null
+        }
+    }
+    val latest by rememberUpdatedState(s)
+    LaunchedEffect(s, settings.voiceDetail) { cues.player(s, vm.now()) }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            cues.player(latest, vm.now())
+            try {
+                cues.drive(vm::now)
+            } finally {
+                cues.stop(vm.now())
+            }
+        }
+    }
+    // R8: with the media volume all the way down, say once per workout that cues are felt and seen only.
+    val toast = rememberToast()
+    val mutedText = stringResource(R.string.player_media_muted)
+    var mutedWarnedFor by rememberSaveable { mutableLongStateOf(0L) }
+    LaunchedEffect(s.startedAt) {
+        if (mutedWarnedFor != s.startedAt && (settings.cueSounds || settings.voiceCues) && cues.mediaMuted()) {
+            mutedWarnedFor = s.startedAt
+            toast.show(mutedText)
+        }
+    }
+    val cueEvents = remember(cues, s.startedAt) {
+        CueEvents { cues.event(PlannedCue("pr:${s.startedAt}", 0, sound = CueSound.PR, focus = CueFocus.BURST), vm.now()) }
+    }
+
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         change { it.copy(notificationsAsked = true) }
         if (granted) vm.refreshRestAlert()
@@ -155,9 +207,11 @@ fun PlayerRoute(
         Build.VERSION.SDK_INT >= 33 && !settings.notificationsAsked &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     }
-    val env = remember(content, settings) { PlayerEnv(content, settings, vm::previous) }
+    val env = remember(content, settings) { PlayerEnv(content, settings, vm::previous, liveClock = vm::now) }
+    CompositionLocalProvider(LocalCueEvents provides cueEvents) {
     PlayerScreen(
         state = s,
+        toast = toast,
         now = { now },
         env = env,
         actions = vm,
@@ -183,5 +237,6 @@ fun PlayerRoute(
             else change { it.copy(notificationsAsked = true) }
         },
     )
+    }
     unfinished?.let { other -> UnfinishedPrompt(other, onResume = vm::resumeUnfinished, onDiscard = vm::discardUnfinished) }
 }

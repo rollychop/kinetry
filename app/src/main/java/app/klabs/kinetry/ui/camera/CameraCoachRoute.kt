@@ -31,6 +31,7 @@ import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -63,6 +64,9 @@ import app.klabs.kinetry.camera.CoachEvent
 import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.CoachPipeline
 import app.klabs.kinetry.camera.CueSpeaker
+import app.klabs.kinetry.core.cue.CueLevel
+import app.klabs.kinetry.core.cue.CueSound
+import app.klabs.kinetry.core.cue.VoiceDetail
 import app.klabs.kinetry.camera.DelegateChooser
 import app.klabs.kinetry.camera.FileGpuMarks
 import app.klabs.kinetry.camera.GpuCrashGuard
@@ -825,9 +829,23 @@ private fun CoachContent(
     val scope = rememberCoroutineScope()
     val locale = LocalConfiguration.current.locales[0]
     // The voice engine only exists while voice cues are on.
-    val speech = remember(locale, settings.voiceCues) { if (settings.voiceCues) AndroidSpeech(context, locale) else null }
+    // Speech goes through the app's one cue scheduler (M-S), which owns the audio focus and never talks
+    // into a call; the coach's countdown becomes ticks when there's no voice to say it.
+    val cues = remember { AppContainer.get(context).cues }
+    SideEffect { cues.apply(settings) }
+    val speech = remember(locale, settings.voiceCues) { if (settings.voiceCues) AndroidSpeech(context, locale, manageFocus = false) else null }
     val speaker = remember(speech) { speech?.let { CueSpeaker(it, true) } }
-    DisposableEffect(speaker) { onDispose { speaker?.shutdown() } }
+    DisposableEffect(speaker) {
+        cues.prepare()
+        cues.speaker = speaker
+        onDispose {
+            cues.stop()
+            if (cues.speaker === speaker) cues.speaker = null
+            speaker?.shutdown()
+        }
+    }
+    // The scheduler's clock runs while the coach is open, so the audio focus is given back after each line.
+    LaunchedEffect(cues) { cues.drive() }
     // The engine starts in the background; follow it until it is ready or has failed.
     var voice by remember(speech) { mutableStateOf(VoiceState()) }
     LaunchedEffect(speech) {
@@ -850,7 +868,7 @@ private fun CoachContent(
     val voiceOn by rememberUpdatedState(voiceWorks)
     val words by rememberUpdatedState(cueText)
     val english by rememberUpdatedState(voice.english)
-    val talker by rememberUpdatedState(speaker)
+    val minimal by rememberUpdatedState(settings.voiceDetail == VoiceDetail.MINIMAL)
     val localizedRepTalk = remember(context, locale) { RepTalk.load(context) }
     val repTalk by rememberUpdatedState(if (voice.english) RepTalk.English else localizedRepTalk)
     val spokenRepTarget by rememberUpdatedState(if (isHold) null else target ?: DEFAULT_REPS)
@@ -862,16 +880,18 @@ private fun CoachContent(
             when (e) {
                 is CoachEvent.Countdown -> {
                     haptics.tick()
-                    talker?.say(e.n.toString())
+                    cues.say(e.n.toString(), CueLevel.P1, fallback = CueSound.TICK)
                 }
                 CoachEvent.Started -> {
                     vm.started()
                     haptics.confirm()
-                    talker?.say(repTalk.go)
+                    cues.say(repTalk.go, CueLevel.P1, fallback = CueSound.GO)
                 }
                 is CoachEvent.Rep -> {
                     haptics.confirm()
-                    if (talker?.say(cadence.line(repTalk, e.reps, spokenRepTarget)) == true) {
+                    // Minimal: the count alone, no praise.
+                    val line = if (minimal) e.reps.toString() else cadence.line(repTalk, e.reps, spokenRepTarget)
+                    if (cues.say(line, CueLevel.P1)) {
                         lastRepSpokenAt = SystemClock.elapsedRealtime()
                     }
                 }
@@ -890,8 +910,10 @@ private fun CoachContent(
                     if (!voiceOn && cue != null && cue.priority != CuePriority.INFO) haptics.tick()
                 }
                 is CoachEvent.Speak -> {
-                    if (RepTalk.shouldSpeakCue(e.cue.priority, SystemClock.elapsedRealtime(), lastRepSpokenAt)) {
-                        talker?.say(spokenWords(e.cue, words, english, switchWords))
+                    val info = e.cue.priority == CuePriority.INFO
+                    // Faults are P2 (they cut info, never a count); "Looks good" and the like are P3, and not in Minimal.
+                    if (!(info && minimal) && RepTalk.shouldSpeakCue(e.cue.priority, SystemClock.elapsedRealtime(), lastRepSpokenAt)) {
+                        cues.say(spokenWords(e.cue, words, english, switchWords), if (info) CueLevel.P3 else CueLevel.P2)
                     }
                 }
                 CoachEvent.SwitchSides -> haptics.confirm()

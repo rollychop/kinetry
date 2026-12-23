@@ -1,0 +1,12 @@
+1000 haptic CONFIRM
+1000 sound set_done
+18000 haptic TICK
+18000 sound tick
+19000 haptic TICK
+19000 sound tick
+20000 haptic TICK
+20000 sound tick
+21000 haptic CONFIRM
+21000 sound rest_end
+25000 haptic CONFIRM
+25000 sound finish

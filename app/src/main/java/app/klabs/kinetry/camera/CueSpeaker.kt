@@ -42,6 +42,9 @@ class CueSpeaker(private val engine: SpeechEngine, enabled: Boolean) {
             if (!v) engine.stop()
         }
 
+    /** True when a line said now would be spoken (voice on, engine ready). */
+    val ready: Boolean get() = enabled && engine.ready
+
     /** Words spoken last (for tests and the debug overlay). */
     var lastSpoken: String? = null
         private set
@@ -196,9 +199,18 @@ object EngineChoice {
  * Android's offline TextToSpeech, on the user's default engine (see [EngineChoice]). The voice is set to [locale]'s language; when the phone has no voice
  * for it, English is used and [usesEnglish] turns true, so the caller can speak the English words of the
  * cue (a Hindi sentence read by an English voice would be unintelligible). Each utterance ducks other
- * audio (music keeps playing, quieter) and gives the audio focus back when done.
+ * audio (music keeps playing, quieter) and gives the audio focus back when done. Nothing is spoken
+ * during a call or when the focus is refused (critique R9).
  */
-class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine {
+class AndroidSpeech(
+    context: Context,
+    private val locale: Locale,
+    /**
+     * True: each utterance takes and gives back the audio focus itself. False when the cue scheduler's
+     * focus policy owns it (the camera coach in the app), so music ducks once per line or burst.
+     */
+    private val manageFocus: Boolean = true,
+) : SpeechEngine {
     private val appContext = context.applicationContext
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val attributes = AudioAttributes.Builder()
@@ -323,15 +335,18 @@ class AndroidSpeech(context: Context, private val locale: Locale) : SpeechEngine
     }
 
     private fun release() {
-        audio.abandonAudioFocusRequest(focus)
+        if (manageFocus) audio.abandonAudioFocusRequest(focus)
     }
 
     override fun speakNow(text: String) {
         val t = tts ?: return
+        if (manageFocus) {
+            // Never into a phone call, and not over an app that refused to share the speaker.
+            if (runCatching { audio.mode != AudioManager.MODE_NORMAL }.getOrDefault(false)) return
+            if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        }
         val id = "cue-${nextId.incrementAndGet()}"
         latest = id
-        // Spoken even if focus is refused (a call, say): the cue is short, and ducking is a courtesy.
-        audio.requestAudioFocus(focus)
         if (t.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) != TextToSpeech.SUCCESS) release()
     }
 

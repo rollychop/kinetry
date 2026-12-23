@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""Kinetry's cue sounds, made from nothing but maths (Python standard library only).
+
+Every cue is in one key, A major pentatonic (A, C#, E, F#), voiced with modal/additive synthesis:
+inharmonic partials with their own decays, a 2-5 ms soft mallet transient, a slight pitch fall after the
+strike and a short synthetic room tail. Each sound is normalised to a loudness target (BS.1770 K-weighted,
+momentary maximum over 400 ms) with the true peak kept at or under -1 dBTP. No "healing frequencies":
+every pitch is a plain equal-tempered note of the key.
+
+    python3 -I tools/sounds/gen_sounds.py            # write the WAVs, the OGGs and the hash list
+    python3 -I tools/sounds/gen_sounds.py --check    # CI: the WAVs still hash as committed
+
+The WAVs are bit-exact (seeded noise, no wall clock), so CI checks their SHA-256 against
+tools/sounds/wav-sha256.txt. The OGG Vorbis files in app/src/main/res/raw are committed as made, because
+Vorbis output differs between encoder versions; encoding needs ffmpeg with libvorbis, checking does not.
+The sounds are ours (made by this script) and carry no third-party licence.
+"""
+
+import hashlib
+import math
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import wave
+
+RATE = 48_000
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+RAW = os.path.join(ROOT, "app", "src", "main", "res", "raw")
+HASHES = os.path.join(ROOT, "tools", "sounds", "wav-sha256.txt")
+
+# The key: equal-tempered A major pentatonic.
+A3, E4, A4, CS5, E5, FS5, A5, CS6, E6 = 220.0, 329.628, 440.0, 554.365, 659.255, 739.989, 880.0, 1108.731, 1318.510
+
+# Timbres: (frequency ratio, amplitude, decay time constant in s).
+WOOD = [(1.0, 1.0, 0.022), (2.32, 0.42, 0.011), (4.25, 0.18, 0.006)]
+MARIMBA = [(1.0, 1.0, 0.16), (3.93, 0.32, 0.045), (9.61, 0.10, 0.012)]
+BELL = [(1.0, 1.0, 0.42), (2.0, 0.38, 0.30), (2.76, 0.46, 0.22), (5.40, 0.20, 0.09), (8.93, 0.07, 0.05)]
+SOFT_BELL = [(1.0, 1.0, 0.30), (2.0, 0.22, 0.20), (2.76, 0.26, 0.14), (5.40, 0.08, 0.06)]
+BOWL = [(1.0, 0.55, 1.6), (2.71, 1.0, 1.1), (5.15, 0.55, 0.7), (8.43, 0.22, 0.45)]
+
+
+class Rng:
+    """A tiny seeded generator (xorshift32), so the noise is the same on every machine."""
+
+    def __init__(self, seed):
+        self.s = seed & 0xFFFFFFFF or 1
+
+    def next(self):
+        s = self.s
+        s ^= (s << 13) & 0xFFFFFFFF
+        s ^= s >> 17
+        s ^= (s << 5) & 0xFFFFFFFF
+        self.s = s
+        return s / 0xFFFFFFFF * 2.0 - 1.0
+
+
+def silence(seconds):
+    return [0.0] * int(round(seconds * RATE))
+
+
+def mix_into(buf, sig, at_s, gain=1.0):
+    start = int(round(at_s * RATE))
+    need = start + len(sig)
+    if need > len(buf):
+        buf.extend([0.0] * (need - len(buf)))
+    for i, v in enumerate(sig):
+        buf[start + i] += v * gain
+
+
+def strike(freq, partials, dur, seed, attack_ms=3.0, fall_cents=-14.0, fall_s=0.06, click=0.10, beat_hz=0.0, glide_cents=0.0):
+    """One struck note: partials with their own decays, a raised-cosine attack, a pitch fall after the
+    strike (or a slow glide), and a few ms of soft noise as the mallet's contact."""
+    n = int(round(dur * RATE))
+    out = [0.0] * n
+    atk = max(1, int(attack_ms / 1000 * RATE))
+    for k, (ratio, amp, tau) in enumerate(partials):
+        phase = 0.0
+        phase2 = 0.37 * k
+        f0 = freq * ratio
+        for i in range(n):
+            t = i / RATE
+            cents = fall_cents * math.exp(-t / fall_s) + glide_cents * min(1.0, t / max(dur, 1e-6))
+            f = f0 * 2.0 ** (cents / 1200.0)
+            phase += 2 * math.pi * f / RATE
+            v = math.sin(phase)
+            if beat_hz:
+                # A second, slightly detuned partial: the slow "wah" of a bowl.
+                phase2 += 2 * math.pi * (f + beat_hz * (1 + 0.3 * k)) / RATE
+                v = 0.5 * (v + math.sin(phase2))
+            env = math.exp(-t / tau)
+            if i < atk:
+                env *= 0.5 - 0.5 * math.cos(math.pi * i / atk)
+            out[i] += amp * env * v
+    if click:
+        rng = Rng(seed)
+        clen = int(0.004 * RATE)
+        lp = 0.0
+        for i in range(min(clen, n)):
+            # One-pole low-passed noise under a raised-cosine window: a soft contact, not a hiss.
+            lp += 0.35 * (rng.next() - lp)
+            w = 0.5 - 0.5 * math.cos(2 * math.pi * i / clen)
+            out[i] += click * w * lp
+    return out
+
+
+def room(sig, wet=0.14, decay=0.28, seed=7):
+    """A short synthetic room: four damped combs into two allpasses (Schroeder), mixed under the dry note."""
+    tail = int(decay * RATE * 1.2)
+    x = sig + [0.0] * tail
+    n = len(x)
+    wet_buf = [0.0] * n
+    for d_ms in (29.7, 37.1, 41.1, 43.7):
+        d = int(d_ms / 1000 * RATE)
+        g = 10 ** (-3 * d / (decay * RATE))
+        buf = [0.0] * d
+        lp = 0.0
+        idx = 0
+        for i in range(n):
+            y = buf[idx]
+            lp = 0.6 * y + 0.4 * lp
+            buf[idx] = x[i] + g * lp
+            idx = (idx + 1) % d
+            wet_buf[i] += y * 0.25
+    for d_ms, g in ((5.0, 0.7), (1.7, 0.7)):
+        d = int(d_ms / 1000 * RATE)
+        buf = [0.0] * d
+        idx = 0
+        for i in range(n):
+            b = buf[idx]
+            y = -g * wet_buf[i] + b
+            buf[idx] = wet_buf[i] + g * y
+            idx = (idx + 1) % d
+            wet_buf[i] = y
+    return [x[i] + wet * wet_buf[i] for i in range(n)]
+
+
+def fit(sig, dur, fade_s=0.03):
+    """Exactly [dur] seconds, with a raised-cosine fade at the end so nothing clicks."""
+    n = int(round(dur * RATE))
+    out = (sig + [0.0] * n)[:n]
+    f = min(int(fade_s * RATE), n)
+    for i in range(f):
+        out[n - f + i] *= 0.5 + 0.5 * math.cos(math.pi * i / f)
+    # A 1 ms fade-in too, against a DC step at the very start.
+    for i in range(min(48, n)):
+        out[i] *= i / 48
+    return out
+
+
+# ---------------------------------------------------------------- the cues
+
+def tick():
+    s = strike(E6, WOOD, 0.09, seed=11, attack_ms=2.0, fall_cents=-25.0, fall_s=0.02, click=0.16)
+    return fit(room(s, wet=0.08, decay=0.12), 0.09, fade_s=0.02)
+
+
+def go():
+    b = silence(0.0)
+    mix_into(b, strike(A5, MARIMBA, 0.20, seed=21), 0.0, 0.8)
+    mix_into(b, strike(E6, MARIMBA, 0.22, seed=22), 0.07, 1.0)
+    return fit(room(b), 0.26)
+
+
+def rest_end():
+    b = silence(0.0)
+    for k, (f, at) in enumerate(((A4, 0.0), (CS5, 0.1), (E5, 0.2))):
+        mix_into(b, strike(f, MARIMBA, 0.18, seed=31 + k), at, 0.8 + 0.1 * k)
+    return fit(room(b), 0.38)
+
+
+def set_done():
+    b = silence(0.0)
+    mix_into(b, strike(A5, BELL, 0.5, seed=41, attack_ms=3.0, click=0.06), 0.0, 1.0)
+    mix_into(b, strike(CS6, BELL, 0.48, seed=42, attack_ms=3.0, click=0.0), 0.012, 0.6)
+    return fit(room(b, wet=0.16), 0.52, fade_s=0.06)
+
+
+def side_switch():
+    b = silence(0.0)
+    mix_into(b, strike(FS5, WOOD + [(6.1, 0.05, 0.004)], 0.11, seed=51, attack_ms=2.0, click=0.12), 0.0, 1.0)
+    mix_into(b, strike(FS5, WOOD + [(6.1, 0.05, 0.004)], 0.11, seed=52, attack_ms=2.0, click=0.12), 0.12, 1.0)
+    return fit(room(b, wet=0.1, decay=0.15), 0.26, fade_s=0.02)
+
+
+def pr():
+    b = silence(0.0)
+    for k, (f, at) in enumerate(((A4, 0.0), (CS5, 0.09), (E5, 0.18), (A5, 0.27))):
+        mix_into(b, strike(f, MARIMBA if k < 3 else BELL, 0.42 if k == 3 else 0.2, seed=61 + k), at, 0.75 + 0.08 * k)
+    return fit(room(b, wet=0.16), 0.72, fade_s=0.08)
+
+
+def finish():
+    b = silence(0.0)
+    for k, f in enumerate((A4, CS5, E5, A5)):
+        mix_into(b, strike(f, BELL, 1.1, seed=71 + k, attack_ms=4.0, click=0.05 if k == 0 else 0.0), 0.025 * k, 0.8)
+    return fit(room(b, wet=0.2, decay=0.4), 1.2, fade_s=0.15)
+
+
+def halfway():
+    s = strike(E5, SOFT_BELL, 0.40, seed=81, attack_ms=5.0, click=0.04)
+    return fit(room(s, wet=0.16), 0.42, fade_s=0.06)
+
+
+def inhale():
+    s = strike(E4, BOWL, 1.5, seed=91, attack_ms=60.0, fall_cents=0.0, click=0.0, beat_hz=1.3, glide_cents=12.0)
+    return fit(room(s, wet=0.2, decay=0.45), 1.5, fade_s=0.3)
+
+
+def exhale():
+    s = strike(A3, BOWL, 1.5, seed=101, attack_ms=60.0, fall_cents=0.0, click=0.0, beat_hz=1.1, glide_cents=-12.0)
+    return fit(room(s, wet=0.2, decay=0.45), 1.5, fade_s=0.3)
+
+
+# name -> (maker, length in ms, loudness target in LUFS, momentary maximum). Keep the lengths in step with
+# CueSound in core/src/main/kotlin/app/klabs/kinetry/core/cue/CueSound.kt (a test compares them).
+CUES = {
+    "tick": (tick, 90, -20.0),
+    "go": (go, 260, -14.0),
+    "rest_end": (rest_end, 380, -15.0),
+    "set_done": (set_done, 520, -15.0),
+    "side_switch": (side_switch, 260, -16.0),
+    "pr": (pr, 720, -15.0),
+    "finish": (finish, 1200, -16.0),
+    "halfway": (halfway, 420, -20.0),
+    "inhale": (inhale, 1500, -21.0),
+    "exhale": (exhale, 1500, -22.0),
+}
+
+
+# ---------------------------------------------------------------- loudness
+
+def biquad(x, b, a):
+    y = [0.0] * len(x)
+    x1 = x2 = y1 = y2 = 0.0
+    for i, v in enumerate(x):
+        o = b[0] * v + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2
+        x2, x1, y2, y1 = x1, v, y1, o
+        y[i] = o
+    return y
+
+
+def momentary_max(sig):
+    """BS.1770 K-weighted loudness, the loudest 400 ms window (100 ms hop); a short cue is measured in a
+    400 ms window, as a meter would read it."""
+    k = biquad(sig, (1.53512485958697, -2.69169618940638, 1.19839281085285), (1.0, -1.69065929318241, 0.73248077421585))
+    k = biquad(k, (1.0, -2.0, 1.0), (1.0, -1.99004745483398, 0.99007225036621))
+    win, hop = int(0.4 * RATE), int(0.1 * RATE)
+    k = k + [0.0] * max(0, win - len(k))
+    sq = [v * v for v in k]
+    best = 1e-12
+    for start in range(0, len(sq) - win + 1, hop):
+        best = max(best, sum(sq[start:start + win]) / win)
+    return -0.691 + 10 * math.log10(best)
+
+
+SINC_TAPS = 12
+
+
+def true_peak(sig):
+    """The peak between samples too: 4x oversampling with a Hann-windowed sinc."""
+    peak = max(abs(v) for v in sig)
+    n = len(sig)
+    for phase in (0.25, 0.5, 0.75):
+        taps = []
+        for j in range(-SINC_TAPS + 1, SINC_TAPS + 1):
+            x = j - phase
+            w = 0.5 + 0.5 * math.cos(math.pi * x / SINC_TAPS)
+            taps.append((j, w * (math.sin(math.pi * x) / (math.pi * x))))
+        for i in range(n):
+            acc = 0.0
+            for j, c in taps:
+                m = i + j
+                if 0 <= m < n:
+                    acc += sig[m] * c
+            if abs(acc) > peak:
+                peak = abs(acc)
+    return peak
+
+
+def normalise(sig, target_lufs):
+    gain = 10 ** ((target_lufs - momentary_max(sig)) / 20)
+    sig = [v * gain for v in sig]
+    tp = true_peak(sig)
+    ceiling = 10 ** (-1.0 / 20)
+    if tp > ceiling:
+        sig = [v * ceiling / tp for v in sig]
+    return sig
+
+
+def to_pcm(sig):
+    return b"".join(struct.pack("<h", max(-32768, min(32767, int(round(v * 32767))))) for v in sig)
+
+
+def write_wav(path, pcm):
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(pcm)
+
+
+def build(out_dir, report=False):
+    """Writes every cue's WAV into [out_dir]; returns {name: sha256}."""
+    hashes = {}
+    for name, (make, ms, lufs) in CUES.items():
+        sig = make()
+        assert len(sig) == ms * RATE // 1000, (name, len(sig))
+        sig = normalise(sig, lufs)
+        pcm = to_pcm(sig)
+        path = os.path.join(out_dir, name + ".wav")
+        write_wav(path, pcm)
+        hashes[name] = hashlib.sha256(pcm).hexdigest()
+        if report:
+            back = [struct.unpack("<h", pcm[i:i + 2])[0] / 32767 for i in range(0, len(pcm), 2)]
+            print(f"{name:12s} {ms:5d} ms  {momentary_max(back):6.1f} LUFS(M max)  {20 * math.log10(true_peak(back)):5.1f} dBTP")
+    return hashes
+
+
+def encode(wav_dir):
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        print("ffmpeg not found: WAVs written, OGGs left as they are", file=sys.stderr)
+        return
+    os.makedirs(RAW, exist_ok=True)
+    total = 0
+    for name in CUES:
+        out = os.path.join(RAW, "cue_" + name + ".ogg")
+        subprocess.run(
+            [ffmpeg, "-v", "error", "-y", "-i", os.path.join(wav_dir, name + ".wav"), "-map_metadata", "-1",
+             "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "3", "-ar", str(RATE), "-ac", "1", out],
+            check=True,
+        )
+        total += os.path.getsize(out)
+    print(f"OGG total: {total} bytes ({total / 1024:.1f} KB)")
+
+
+def main():
+    check = "--check" in sys.argv
+    with tempfile.TemporaryDirectory() as tmp:
+        hashes = build(tmp, report=not check)
+        lines = "".join(f"{h}  {n}.wav\n" for n, h in hashes.items())
+        if check:
+            want = open(HASHES, encoding="utf-8").read()
+            missing = [n for n in CUES if not os.path.exists(os.path.join(RAW, "cue_" + n + ".ogg"))]
+            if want != lines or missing:
+                print("Cue sounds differ from tools/sounds/wav-sha256.txt (run gen_sounds.py and commit):", file=sys.stderr)
+                print(lines, file=sys.stderr)
+                if missing:
+                    print("Missing OGGs: " + ", ".join(missing), file=sys.stderr)
+                sys.exit(1)
+            print("Cue sounds match")
+            return
+        with open(HASHES, "w", encoding="utf-8") as f:
+            f.write(lines)
+        encode(tmp)
+        if "--keep-wav" in sys.argv:
+            keep = os.path.join(ROOT, "tools", "sounds", "build")
+            os.makedirs(keep, exist_ok=True)
+            for n in CUES:
+                shutil.copy(os.path.join(tmp, n + ".wav"), keep)
+
+
+if __name__ == "__main__":
+    main()
