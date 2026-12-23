@@ -1,0 +1,661 @@
+# Ingredient -> source food decisions, written by the food-data pipeline (tools/diet-data/pipeline/match.py).
+# Review these. To fix one, set how = "manual" and the right id (usda:<fdcId> or cofid:<code>); the next
+# build keeps it. how: exact (description matched), verified (id in ingredients.toml), reviewed/manual
+# (kept as written here), none (water), unmatched (stops the build).
+
+[almond]
+how = "exact"
+id = "usda:170567"
+source = "SR Legacy"
+description = "Nuts, almonds"
+
+[apple]
+how = "exact"
+id = "usda:171688"
+source = "SR Legacy"
+description = "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)"
+
+[atta]
+how = "manual"
+id = "usda:168944"
+source = "SR Legacy"
+description = "Wheat flour, whole-grain, soft wheat"
+
+[baingan]
+how = "exact"
+id = "usda:169228"
+source = "SR Legacy"
+description = "Eggplant, raw"
+
+[bajra_flour]
+how = "exact"
+id = "usda:172023"
+source = "SR Legacy"
+description = "Millet flour"
+
+[banana]
+how = "exact"
+id = "usda:173944"
+source = "SR Legacy"
+description = "Bananas, raw"
+
+[besan]
+how = "exact"
+id = "usda:174288"
+source = "SR Legacy"
+description = "Chickpea flour (besan)"
+
+[bhindi]
+how = "exact"
+id = "usda:169260"
+source = "SR Legacy"
+description = "Okra, raw"
+
+[bread_white]
+how = "exact"
+id = "usda:174924"
+source = "SR Legacy"
+description = "Bread, white, commercially prepared (includes soft bread crumbs)"
+
+[butter]
+how = "exact"
+id = "usda:173410"
+source = "SR Legacy"
+description = "Butter, salted"
+
+[cabbage]
+how = "exact"
+id = "usda:169975"
+source = "SR Legacy"
+description = "Cabbage, raw"
+
+[capsicum]
+how = "exact"
+id = "usda:170427"
+source = "SR Legacy"
+description = "Peppers, sweet, green, raw"
+
+[carrot]
+how = "exact"
+id = "usda:170393"
+source = "SR Legacy"
+description = "Carrots, raw"
+
+[carrot_gajar]
+how = "exact"
+id = "usda:170393"
+source = "SR Legacy"
+description = "Carrots, raw"
+
+[cashew]
+how = "exact"
+id = "usda:170162"
+source = "SR Legacy"
+description = "Nuts, cashew nuts, raw"
+
+[cauliflower]
+how = "exact"
+id = "usda:169986"
+source = "SR Legacy"
+description = "Cauliflower, raw"
+
+[chana_dal]
+how = "exact"
+id = "usda:173756"
+source = "SR Legacy"
+description = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"
+
+[cheese]
+how = "exact"
+id = "usda:170853"
+source = "SR Legacy"
+description = "Cheese, pasteurized process, American, fortified with vitamin D"
+
+[chhena]
+how = "manual"
+id = "cofid:12-495"
+source = "CoFID"
+description = "Cheese, Paneer"
+
+[chicken_breast]
+how = "exact"
+id = "usda:171077"
+source = "SR Legacy"
+description = "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw"
+
+[chicken_curry_cut]
+how = "exact"
+id = "usda:171052"
+source = "SR Legacy"
+description = "Chicken, broilers or fryers, meat only, raw"
+
+[chicken_thigh]
+how = "exact"
+id = "usda:171067"
+source = "SR Legacy"
+description = "Chicken, broilers or fryers, dark meat, meat only, raw"
+
+[coconut_fresh]
+how = "exact"
+id = "usda:170169"
+source = "SR Legacy"
+description = "Nuts, coconut meat, raw"
+
+[coconut_milk]
+how = "exact"
+id = "usda:170172"
+source = "SR Legacy"
+description = "Nuts, coconut milk, raw (liquid expressed from grated meat and water)"
+
+[coconut_oil]
+how = "exact"
+id = "usda:171412"
+source = "SR Legacy"
+description = "Oil, coconut"
+
+[coconut_water]
+how = "exact"
+id = "usda:170174"
+source = "SR Legacy"
+description = "Nuts, coconut water (liquid from coconuts)"
+
+[coffee_brew]
+how = "exact"
+id = "usda:171890"
+source = "SR Legacy"
+description = "Beverages, coffee, brewed, prepared with tap water"
+
+[condensed_milk]
+how = "exact"
+id = "usda:171275"
+source = "SR Legacy"
+description = "Milk, canned, condensed, sweetened"
+
+[coriander_leaves]
+how = "exact"
+id = "usda:169997"
+source = "SR Legacy"
+description = "Coriander (cilantro) leaves, raw"
+
+[cornflour]
+how = "exact"
+id = "usda:169698"
+source = "SR Legacy"
+description = "Cornstarch"
+
+[cream]
+how = "exact"
+id = "usda:170859"
+source = "SR Legacy"
+description = "Cream, fluid, heavy whipping"
+
+[cucumber]
+how = "exact"
+id = "usda:168409"
+source = "SR Legacy"
+description = "Cucumber, with peel, raw"
+
+[cumin]
+how = "exact"
+id = "usda:170923"
+source = "SR Legacy"
+description = "Spices, cumin seed"
+
+[curd]
+how = "exact"
+id = "usda:171284"
+source = "SR Legacy"
+description = "Yogurt, plain, whole milk"
+
+[dates_chutney]
+how = "exact"
+id = "usda:171726"
+source = "SR Legacy"
+description = "Dates, deglet noor"
+
+[egg]
+how = "exact"
+id = "usda:171287"
+source = "SR Legacy"
+description = "Egg, whole, raw, fresh"
+
+[egg_white]
+how = "exact"
+id = "usda:172183"
+source = "SR Legacy"
+description = "Egg, white, raw, fresh"
+
+[fish_rohu]
+how = "exact"
+id = "usda:171952"
+source = "SR Legacy"
+description = "Fish, carp, raw"
+
+[french_beans]
+how = "exact"
+id = "usda:169961"
+source = "SR Legacy"
+description = "Beans, snap, green, raw"
+
+[garlic]
+how = "exact"
+id = "usda:169230"
+source = "SR Legacy"
+description = "Garlic, raw"
+
+[ghee]
+how = "exact"
+id = "usda:173412"
+source = "SR Legacy"
+description = "Butter oil, anhydrous"
+
+[ginger]
+how = "exact"
+id = "usda:169231"
+source = "SR Legacy"
+description = "Ginger root, raw"
+
+[green_chilli]
+how = "exact"
+id = "usda:170497"
+source = "SR Legacy"
+description = "Peppers, hot chili, green, raw"
+
+[guava]
+how = "exact"
+id = "usda:173044"
+source = "SR Legacy"
+description = "Guavas, common, raw"
+
+[instant_noodles]
+how = "exact"
+id = "usda:171177"
+source = "SR Legacy"
+description = "Soup, ramen noodle, any flavor, dry"
+
+[jaggery]
+how = "exact"
+id = "usda:168833"
+source = "SR Legacy"
+description = "Sugars, brown"
+
+[jowar_flour]
+how = "exact"
+id = "usda:168943"
+source = "SR Legacy"
+description = "Sorghum flour, whole-grain"
+
+[kabuli_chana]
+how = "exact"
+id = "usda:173756"
+source = "SR Legacy"
+description = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"
+
+[kala_chana]
+how = "exact"
+id = "usda:173756"
+source = "SR Legacy"
+description = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"
+
+[khoya]
+how = "exact"
+id = "usda:173454"
+source = "SR Legacy"
+description = "Milk, dry, whole, without added vitamin D"
+
+[lauki]
+how = "exact"
+id = "usda:169232"
+source = "SR Legacy"
+description = "Gourd, white-flowered (calabash), raw"
+
+[lemon_juice]
+how = "exact"
+id = "usda:167747"
+source = "SR Legacy"
+description = "Lemon juice, raw"
+
+[lobia]
+how = "exact"
+id = "usda:173758"
+source = "SR Legacy"
+description = "Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw"
+
+[maida]
+how = "exact"
+id = "usda:169761"
+source = "SR Legacy"
+description = "Wheat flour, white, all-purpose, unenriched"
+
+[makhana]
+how = "manual"
+id = "usda:170149"
+source = "SR Legacy"
+description = "Seeds, lotus seeds, dried"
+
+[makki_atta]
+how = "exact"
+id = "usda:169697"
+source = "SR Legacy"
+description = "Cornmeal, whole-grain, yellow"
+
+[mango]
+how = "exact"
+id = "usda:169910"
+source = "SR Legacy"
+description = "Mangos, raw"
+
+[masoor_dal]
+how = "exact"
+id = "usda:174284"
+source = "SR Legacy"
+description = "Lentils, pink or red, raw"
+
+[matki]
+how = "manual"
+id = "usda:172425"
+source = "SR Legacy"
+description = "Mothbeans, mature seeds, raw"
+
+[methi_leaves]
+how = "exact"
+id = "cofid:13-243"
+source = "CoFID"
+description = "Fenugreek leaves, raw"
+
+[milk_full]
+how = "exact"
+id = "usda:171265"
+source = "SR Legacy"
+description = "Milk, whole, 3.25% milkfat, with added vitamin D"
+
+[milk_toned]
+how = "exact"
+id = "usda:171265"
+source = "SR Legacy"
+description = "Milk, whole, 3.25% milkfat, with added vitamin D"
+
+[mint]
+how = "exact"
+id = "usda:173475"
+source = "SR Legacy"
+description = "Spearmint, fresh"
+
+[moong_dal]
+how = "exact"
+id = "usda:174256"
+source = "SR Legacy"
+description = "Mung beans, mature seeds, raw"
+
+[mustard_greens]
+how = "exact"
+id = "usda:169256"
+source = "SR Legacy"
+description = "Mustard greens, raw"
+
+[mustard_oil]
+how = "exact"
+id = "usda:172337"
+source = "SR Legacy"
+description = "Oil, mustard"
+
+[mustard_seed]
+how = "exact"
+id = "usda:170929"
+source = "SR Legacy"
+description = "Spices, mustard seed, ground"
+
+[mutton]
+how = "exact"
+id = "usda:175303"
+source = "SR Legacy"
+description = "Game meat, goat, raw"
+
+[mutton_mince]
+how = "exact"
+id = "usda:175303"
+source = "SR Legacy"
+description = "Game meat, goat, raw"
+
+[oil]
+how = "exact"
+id = "usda:171411"
+source = "SR Legacy"
+description = "Oil, soybean, salad or cooking"
+
+[onion]
+how = "exact"
+id = "usda:170000"
+source = "SR Legacy"
+description = "Onions, raw"
+
+[orange]
+how = "exact"
+id = "usda:169097"
+source = "SR Legacy"
+description = "Oranges, raw, all commercial varieties"
+
+[paneer]
+how = "manual"
+id = "cofid:12-495"
+source = "CoFID"
+description = "Cheese, Paneer"
+
+[papaya]
+how = "exact"
+id = "usda:169926"
+source = "SR Legacy"
+description = "Papayas, raw"
+
+[pav]
+how = "exact"
+id = "usda:172793"
+source = "SR Legacy"
+description = "Rolls, dinner, plain, commercially prepared (includes brown-and-serve)"
+
+[peanuts]
+how = "exact"
+id = "usda:172430"
+source = "SR Legacy"
+description = "Peanuts, all types, raw"
+
+[peanuts_roasted]
+how = "exact"
+id = "usda:173806"
+source = "SR Legacy"
+description = "Peanuts, all types, dry-roasted, without salt"
+
+[peas]
+how = "exact"
+id = "usda:170419"
+source = "SR Legacy"
+description = "Peas, green, raw"
+
+[poha]
+how = "exact"
+id = "usda:169756"
+source = "SR Legacy"
+description = "Rice, white, long-grain, regular, raw, unenriched"
+
+[poppy_seed]
+how = "exact"
+id = "usda:171330"
+source = "SR Legacy"
+description = "Spices, poppy seed"
+
+[potato]
+how = "exact"
+id = "usda:170026"
+source = "SR Legacy"
+description = "Potatoes, flesh and skin, raw"
+
+[prawns]
+how = "exact"
+id = "usda:175179"
+source = "SR Legacy"
+description = "Crustaceans, shrimp, raw"
+
+[puffed_rice]
+how = "exact"
+id = "usda:173912"
+source = "SR Legacy"
+description = "Cereals ready-to-eat, rice, puffed, fortified"
+
+[pumpkin]
+how = "exact"
+id = "usda:168448"
+source = "SR Legacy"
+description = "Pumpkin, raw"
+
+[ragi_flour]
+how = "exact"
+id = "usda:172023"
+source = "SR Legacy"
+description = "Millet flour"
+
+[raisins]
+how = "manual"
+id = "usda:2758980"
+source = "Foundation"
+description = "Raisins, dark, seedless"
+
+[rajma]
+how = "exact"
+id = "usda:173744"
+source = "SR Legacy"
+description = "Beans, kidney, red, mature seeds, raw"
+
+[raw_banana]
+how = "exact"
+id = "usda:168215"
+source = "SR Legacy"
+description = "Plantains, green, raw"
+
+[rice_brown]
+how = "manual"
+id = "usda:2512380"
+source = "Foundation"
+description = "Rice, brown, long grain, unenriched, raw"
+
+[rice_flour]
+how = "manual"
+id = "usda:169714"
+source = "SR Legacy"
+description = "Rice flour, white, unenriched"
+
+[rice_white]
+how = "exact"
+id = "usda:169756"
+source = "SR Legacy"
+description = "Rice, white, long-grain, regular, raw, unenriched"
+
+[roasted_chana]
+how = "exact"
+id = "usda:173756"
+source = "SR Legacy"
+description = "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"
+
+[sabudana]
+how = "exact"
+id = "usda:169717"
+source = "SR Legacy"
+description = "Tapioca, pearl, dry"
+
+[salt]
+how = "exact"
+id = "usda:173468"
+source = "SR Legacy"
+description = "Salt, table"
+
+[sattu]
+how = "exact"
+id = "usda:174288"
+source = "SR Legacy"
+description = "Chickpea flour (besan)"
+
+[soy_sauce]
+how = "exact"
+id = "usda:174277"
+source = "SR Legacy"
+description = "Soy sauce made from soy and wheat (shoyu)"
+
+[soya_chunks]
+how = "exact"
+id = "usda:174275"
+source = "SR Legacy"
+description = "Soy flour, defatted"
+
+[spice_mix]
+how = "exact"
+id = "usda:170924"
+source = "SR Legacy"
+description = "Spices, curry powder"
+
+[spinach]
+how = "exact"
+id = "usda:168462"
+source = "SR Legacy"
+description = "Spinach, raw"
+
+[sugar]
+how = "exact"
+id = "usda:169655"
+source = "SR Legacy"
+description = "Sugars, granulated"
+
+[sugarcane_juice]
+how = "manual"
+id = "usda:2710606"
+source = "FNDDS"
+description = "Sugar cane beverage"
+
+[suji]
+how = "exact"
+id = "usda:168933"
+source = "SR Legacy"
+description = "Semolina, unenriched"
+
+[tamarind]
+how = "exact"
+id = "usda:167763"
+source = "SR Legacy"
+description = "Tamarinds, raw"
+
+[tea_leaves_brew]
+how = "exact"
+id = "usda:173227"
+source = "SR Legacy"
+description = "Beverages, tea, black, brewed, prepared with tap water"
+
+[tomato]
+how = "exact"
+id = "usda:170457"
+source = "SR Legacy"
+description = "Tomatoes, red, ripe, raw, year round average"
+
+[tomato_ketchup]
+how = "exact"
+id = "usda:168556"
+source = "SR Legacy"
+description = "Catsup"
+
+[toor_dal]
+how = "exact"
+id = "usda:172436"
+source = "SR Legacy"
+description = "Pigeon peas (red gram), mature seeds, raw"
+
+[urad_dal]
+how = "exact"
+id = "usda:174259"
+source = "SR Legacy"
+description = "Mungo beans, mature seeds, raw"
+
+[vermicelli]
+how = "exact"
+id = "usda:168927"
+source = "SR Legacy"
+description = "Pasta, dry, unenriched"
+
+[water]
+how = "none"
