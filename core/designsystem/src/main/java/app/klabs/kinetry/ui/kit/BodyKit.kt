@@ -128,6 +128,11 @@ fun TrendChart(
         val l = measurer.measure(valueLabel(end.trend), strong)
         val lx = (p.x - l.size.width / 2f).coerceIn(0f, size.width - l.size.width)
         val ly = (p.y - l.size.height - 8.dp.toPx()).coerceAtLeast(0f)
+        // A small surface plate behind the value, so a raw dot under it never reads as part of the digits.
+        drawRoundRect(
+            c.surface, topLeft = Offset(lx - 3.dp.toPx(), ly), size = androidx.compose.ui.geometry.Size(l.size.width + 6.dp.toPx(), l.size.height.toFloat()),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
+        )
         drawText(l, topLeft = Offset(lx, ly))
     }
 }

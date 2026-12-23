@@ -338,7 +338,7 @@ private fun TrendCard(ui: DietUi, actions: FoodActions, initialRange: TrendRange
                 } else {
                     val unit = ui.pounds
                     fun conv(kg: Double) = if (unit) kg / 0.45359237 else kg
-                    val sentence = trendSentence(summary, ui)
+                    val sentence = trendSentence(Trend.summary(trend, today, range.days), ui)
                     val label: (Float) -> String = { v -> oneDecimal(v.toDouble()) }
                     TrendChart(
                         dots = shown.map { TrendDot(it.day, conv(it.raw).toFloat(), conv(it.trend).toFloat(), it.gapBefore) },
@@ -350,6 +350,7 @@ private fun TrendCard(ui: DietUi, actions: FoodActions, initialRange: TrendRange
                         xLast = shortDate(today),
                         carriedIn = carried?.let { conv(it).toFloat() },
                     )
+                    if (shown.any { it.gapBefore }) AnnotationText(stringResource(R.string.body_trend_gap))
                     Spacer(Modifier.height(8.dp))
                     Text(sentence, style = Kt.type.body, color = c.ink)
                 }
@@ -433,14 +434,13 @@ fun FlagCard(kind: FlagKind, ui: DietUi, actions: FoodActions) {
         FlagKind.GOAL_SWITCHED -> R.string.body_flag_switched_title to R.string.body_flag_switched_body
     }
     KtCard {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Outlined.Info, null, tint = c.inkMuted, modifier = Modifier.padding(top = 2.dp).size(20.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(title), style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { heading() })
-                Text(stringResource(body), style = Kt.type.body, color = c.ink)
-            }
+        // Title row with the dismiss button; the message below takes the card's full width.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Outlined.Info, null, tint = c.inkMuted, modifier = Modifier.size(20.dp))
+            Text(stringResource(title), style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f).semantics { heading() })
             KtIconButton(Icons.Filled.Close, stringResource(R.string.body_flag_dismiss), { actions.dismissFlag(kind) }, tint = c.inkMuted)
         }
+        Text(stringResource(body), style = Kt.type.body, color = c.ink, modifier = Modifier.padding(start = 32.dp))
         val gentle = kind == FlagKind.FAST_LOSS && ui.goal == Goal.LOSE && (ui.profile?.ratePctPerWeek ?: 0.0) > 0.25
         val support = kind == FlagKind.FAST_LOSS || kind == FlagKind.LOW_INTAKE || kind == FlagKind.BELOW_FLOOR_EDITS
         if (gentle || support) {

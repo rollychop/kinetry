@@ -235,6 +235,8 @@ fun WeightRuler(
     modifier: Modifier = Modifier,
     max: Double = 500.0,
     stepLabel: String,
+    /** A labelled tick every this many units (the body weight ruler: every 1 kg); null picks a round one. */
+    majorEvery: Double? = null,
 ) {
     val c = Kt.colors
     val inc = if (increment > 0) increment else 2.5
@@ -244,7 +246,7 @@ fun WeightRuler(
     val change by rememberUpdatedState(onChange)
     var drag by remember { mutableFloatStateOf(0f) }
     val spacing = 12.dp
-    val major = niceMajors.firstOrNull { m -> abs(m / inc - (m / inc).roundToInt()) < 1e-6 && (m / inc).roundToInt() >= 4 }
+    val major = majorEvery?.let { (it / inc).roundToInt().coerceAtLeast(1) } ?: niceMajors.firstOrNull { m -> abs(m / inc - (m / inc).roundToInt()) < 1e-6 && (m / inc).roundToInt() >= 4 }
         ?.let { (it / inc).roundToInt() } ?: 4
     val measurer = rememberTextMeasurer()
     val labelStyle = Kt.type.annotation.copy(color = c.inkMuted)

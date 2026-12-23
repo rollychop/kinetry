@@ -578,4 +578,5 @@
     <string name="body_table_delete_title">Delete this weigh-in?</string>
     <string name="body_table_delete_body">The weigh-in of %1$s goes, and the trend is worked out again without it.</string>
     <string name="body_delete">Delete</string>
+    <string name="body_trend_gap">Dashed: no weigh-ins for a while</string>
 </resources>

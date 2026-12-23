@@ -108,7 +108,7 @@ abstract class BodyShots(private val look: Look, private val suffix: String = lo
         Body(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true, hideBodyFat = true, akaShown = true)))
     }
     @Test fun bodyFlags() = shot("65k-food-body-flags") {
-        Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true), flags = listOf(app.klabs.kinetry.core.diet.FlagKind.GOAL_SWITCHED, app.klabs.kinetry.core.diet.FlagKind.FAST_LOSS)))
+        Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true), flags = listOf(app.klabs.kinetry.core.diet.FlagKind.FAST_LOSS)))
     }
     @Test fun bodySheet() = shot("65l-food-body-method-sheet") { Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true)), sheet = app.klabs.kinetry.diet.ui.MethodSheet.BODY_FAT) }
     @Test fun logFlag() = shot("64l-food-log-flag") { Food(f.ui(flags = listOf(app.klabs.kinetry.core.diet.FlagKind.LOW_INTAKE))) }

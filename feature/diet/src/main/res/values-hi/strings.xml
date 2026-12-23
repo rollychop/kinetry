@@ -578,4 +578,5 @@
     <string name="body_table_delete_title">यह वज़न हटाएँ?</string>
     <string name="body_table_delete_body">%1$s का वज़न हट जाएगा, और रुझान इसके बिना फिर से निकाला जाएगा।</string>
     <string name="body_delete">हटाएँ</string>
+    <string name="body_trend_gap">टूटी रेखा: कुछ समय तक वज़न नहीं लिया गया</string>
 </resources>

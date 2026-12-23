@@ -206,6 +206,7 @@ fun WeighInScreen(ui: DietUi, onSave: (Double) -> Unit, onBack: () -> Unit, init
                     description = stringResource(R.string.body_weigh_title),
                     max = if (lb) 770.0 else 350.0,
                     stepLabel = stringResource(if (lb) R.string.body_step_lb else R.string.body_step_kg),
+                    majorEvery = if (lb) 2.0 else 1.0,
                 )
                 ui.weighIns.lastOrNull()?.let { last ->
                     AnnotationText(stringResource(R.string.body_trend_last, weightText(last.kg, lb), shortDate(last.epochDay)), Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
