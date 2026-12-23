@@ -101,7 +101,11 @@ class PlayAppUpdater(
             set(snapshot.value.copy(checkFailed = true))
             return null
         }
-        set(snapshotOf(info, snapshot.value))
+        val last = snapshot.value
+        // A new flexible attempt (from the card, or Try again after a failed or cancelled one) starts its bar at
+        // 0, not at the last attempt's percentage, in the same update as the fresh information.
+        val retry = type == FlowType.FLEXIBLE && last.install in setOf(InstallState.NONE, InstallState.FAILED, InstallState.CANCELED)
+        set(snapshotOf(info, last).let { if (retry) it.copy(bytesDownloaded = 0) else it })
         val inProgress = info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
         val t = when {
             // Play's guide: an immediate update left in progress is resumed by starting the immediate flow again.
@@ -125,8 +129,7 @@ class PlayAppUpdater(
             false
         }
         if (!started) return null
-        // A new attempt starts its progress at 0, not at the last attempt's percentage.
-        if (t == AppUpdateType.FLEXIBLE && !inProgress) snapshot.update { it.copy(bytesDownloaded = 0, installError = 0) }
+        if (retry) snapshot.update { it.copy(bytesDownloaded = 0, installError = 0) }
         return if (t == AppUpdateType.IMMEDIATE) FlowType.IMMEDIATE else FlowType.FLEXIBLE
     }
 
