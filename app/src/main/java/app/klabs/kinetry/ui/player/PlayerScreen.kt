@@ -131,10 +131,10 @@ import app.klabs.kinetry.ui.weightText
 class PlayerEnv(
     val content: ContentRepository,
     val settings: AppSettings,
-    /** The previous session's sets of a move, for PREV. */
-    val previous: (String) -> List<LogSet> = { emptyList() },
     /** The player's live clock, read every frame by the breath guide; null in previews and screenshots. */
     val liveClock: (() -> Long)? = null,
+    /** The previous session's sets of a move, for PREV. */
+    val previous: (String) -> List<LogSet> = { emptyList() },
 )
 
 private fun PlayerEnv.exercise(e: PlayerEntry): Exercise? = content.exercise(e.exerciseId)

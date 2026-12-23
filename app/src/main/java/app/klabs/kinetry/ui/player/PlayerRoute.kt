@@ -207,7 +207,7 @@ fun PlayerRoute(
         Build.VERSION.SDK_INT >= 33 && !settings.notificationsAsked &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     }
-    val env = remember(content, settings) { PlayerEnv(content, settings, vm::previous, liveClock = vm::now) }
+    val env = remember(content, settings) { PlayerEnv(content, settings, liveClock = vm::now, previous = vm::previous) }
     CompositionLocalProvider(LocalCueEvents provides cueEvents) {
     PlayerScreen(
         state = s,

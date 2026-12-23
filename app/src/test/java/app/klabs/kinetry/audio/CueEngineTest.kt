@@ -35,7 +35,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowTextToSpeech
 import java.time.Duration
 import java.util.Locale
@@ -167,11 +166,11 @@ class CueEngineTest {
         val v = CountingView(context)
         Haptics(v, HapticsLevel.LIGHT).play(CueHaptic.SIDE_SWITCH)
         assertEquals(listOf(HapticFeedbackConstants.CLOCK_TICK), v.fired)
-        ShadowLooper.idleMainLooper(Duration.ofMillis(Haptics.SIDE_SWITCH_GAP_MS))
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(Haptics.SIDE_SWITCH_GAP_MS))
         assertEquals(2, v.fired.size)
         val off = CountingView(context)
         Haptics(off, HapticsLevel.OFF).play(CueHaptic.SIDE_SWITCH)
-        ShadowLooper.idleMainLooper(Duration.ofMillis(500))
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
         assertTrue(off.fired.isEmpty())
     }
 
