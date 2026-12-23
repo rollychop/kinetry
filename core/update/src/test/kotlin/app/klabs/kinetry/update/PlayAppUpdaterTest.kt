@@ -314,6 +314,7 @@ class PlayAppUpdaterTest {
 
     @Test fun firstSeenIsClearedOnceTheUpdateIsInstalled() {
         controller()
+        assertFalse(runBlocking { c.takeWhatsNew() }, "the first run of an install")
         available()
         check()
         assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay)

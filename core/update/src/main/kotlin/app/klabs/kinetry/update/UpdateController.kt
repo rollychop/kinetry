@@ -83,6 +83,8 @@ class UpdateController(
         val continued: Boolean = false,
         val firstLaunchAfterOnboarding: Boolean = false,
         val session: Boolean = false,
+        /** Bumped by every check, so the decision is worked out again with today's date (the day may have turned). */
+        val checks: Int = 0,
     )
 
     private val updaterFlow = MutableStateFlow(updater)
@@ -190,8 +192,8 @@ class UpdateController(
             }
             old.copy(firstSeen = fs, lastCheckMs = nowMs())
         }
-        // A new check brings the forced screen back after "Continue for now".
-        local.update { it.copy(continued = false) }
+        // A new check brings the forced screen back after "Continue for now", and re-reads today's date.
+        local.update { it.copy(continued = false, checks = it.checks + 1) }
         return true
     }
 
