@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.PackDownloaderTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:30:46.442Z" hostname="runnervmee2he" time="0.915">
+  <properties/>
+  <testcase name="badHashDeletesTheFile" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.08"/>
+  <testcase name="abortsWhenMoreBytesThanTheManifestSays" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.073"/>
+  <testcase name="refusesWithoutTheGuard" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.016"/>
+  <testcase name="downloadsVerifiesAndInstallsAtomically" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.118"/>
+  <testcase name="failedValidationDeletesTheFile" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.109"/>
+  <testcase name="restartsOn200" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.109"/>
+  <testcase name="resumesWith206" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.107"/>
+  <testcase name="httpErrorKeepsThePartForResume" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.066"/>
+  <testcase name="aNewVersionReplacesTheOldFileAfterReopen" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.116"/>
+  <testcase name="refusesWithoutFreeSpace" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.014"/>
+  <testcase name="wrongContentLengthIsRefused" classname="app.klabs.kinetry.net.PackDownloaderTest" time="0.107"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
