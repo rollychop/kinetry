@@ -506,11 +506,8 @@ fun KinetryApp(
                         onMoreApps = { nav.navigate(Routes.MORE_APPS) },
                         data = data,
                         onDiet = { nav.navigate(DietRoutes.SETTINGS) },
-<<<<<<< HEAD
                         onUpdateSimulator = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DEV_UPDATES) }) else null,
-=======
                         cueSampler = cueSampler,
->>>>>>> origin/main
                     )
                 }
                 if (BuildConfig.DEBUG) {

@@ -139,15 +139,12 @@ fun SettingsScreen(
     replayExplainerOpen: Boolean = false,
     /** Settings → Food and body (the diet module's settings); null hides the row. */
     onDiet: (() -> Unit)? = null,
-<<<<<<< HEAD
     /** Debug builds: Settings → Developer → Update simulator; null hides the section. */
     onUpdateSimulator: (() -> Unit)? = null,
-=======
     /** Tests: open with a Sound & voice sheet showing. */
     soundSheetOpen: SoundSheet? = null,
     /** Plays the cue volume sheet's sample; null in previews and screenshots. */
     cueSampler: CueSampler? = null,
->>>>>>> origin/main
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
