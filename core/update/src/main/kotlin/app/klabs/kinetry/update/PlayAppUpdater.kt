@@ -55,7 +55,11 @@ class PlayAppUpdater(
                 install = install,
                 bytesDownloaded = when (install) {
                     InstallState.PENDING -> 0
-                    InstallState.DOWNLOADING -> st.bytesDownloaded().coerceAtLeast(0)
+                    InstallState.DOWNLOADING -> {
+                        // Play (and its fake) can repeat the failed attempt's count until new bytes arrive.
+                        val b = st.bytesDownloaded().coerceAtLeast(0)
+                        if (staleBytes != null && b == staleBytes) 0 else b.also { staleBytes = null }
+                    }
                     else -> st.bytesDownloaded().takeIf { b -> b > 0 } ?: it.bytesDownloaded
                 },
                 totalBytes = st.totalBytesToDownload().takeIf { b -> b > 0 } ?: it.totalBytes,
@@ -66,6 +70,9 @@ class PlayAppUpdater(
     }
 
     @Volatile private var registered = false
+
+    /** The last attempt's byte count while a retry hasn't moved past it yet (shown as 0). */
+    @Volatile private var staleBytes: Long? = null
 
     override fun register() {
         if (registered) return
@@ -129,7 +136,10 @@ class PlayAppUpdater(
             false
         }
         if (!started) return null
-        if (retry) snapshot.update { it.copy(bytesDownloaded = 0, installError = 0) }
+        if (retry) {
+            staleBytes = maxOf(last.bytesDownloaded, info.bytesDownloaded()).takeIf { it > 0 }
+            snapshot.update { it.copy(bytesDownloaded = 0, installError = 0) }
+        }
         return if (t == AppUpdateType.IMMEDIATE) FlowType.IMMEDIATE else FlowType.FLEXIBLE
     }
 
