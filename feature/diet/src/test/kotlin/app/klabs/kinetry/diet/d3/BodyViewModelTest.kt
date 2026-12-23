@@ -56,10 +56,17 @@ class BodyViewModelTest {
         Unit
     }
 
-    private fun profile(goal: String = "MAINTAIN") = runBlocking {
-        c.repo.saveProfile(DietProfile(birthYear = 1990, sexForEstimate = "M", heightCm = 175.0, activity = "MODERATE", goal = goal, goalStartedEpochDay = day - 60))
-        c.safety.save(NoTargetsReason.NONE)
+    private fun profile(goal: String = "MAINTAIN", weigh: Boolean = true) {
+        runBlocking {
+            c.repo.saveProfile(DietProfile(birthYear = 1990, sexForEstimate = "M", heightCm = 175.0, activity = "MODERATE", goal = goal, goalStartedEpochDay = day - 60))
+            c.safety.save(NoTargetsReason.NONE)
+            if (weigh) c.repo.addWeighIn(day - 1, 70.0)
+        }
+        awaitTrue { vm.ui.value.profile?.goal == goal && (!weigh || vm.ui.value.weighIns.isNotEmpty()) }
     }
+
+    /** The data just written has reached the screen state (onFoodOpen reads it from there). */
+    private fun settled(weighIns: Int) = awaitTrue { vm.ui.value.weighIns.size == weighIns && vm.ui.value.profile != null }
 
     @Test fun loseGoalSwitchesToMaintainUnderBmi185() {
         profile("LOSE")
@@ -79,7 +86,7 @@ class BodyViewModelTest {
             override suspend fun deleted(epochDay: Long) { written += epochDay to -1.0 }
         }
         try {
-            profile()
+            profile(weigh = false)
             vm.saveWeighIn(70.3)
             awaitTrue { vm.ui.value.weighIns.size == 1 }
             assertEquals(day, vm.ui.value.weighIns.single().epochDay)
@@ -108,6 +115,8 @@ class BodyViewModelTest {
         profile()
         logDays(10, 2200.0)
         weighEvery(2, { 70.0 })
+        settled(runBlocking { c.repo.weighInsNow().size })
+        awaitTrue { vm.ui.value.targets != null }
         vm.onFoodOpen()
         awaitTrue { vm.ui.value.adaptive != null }
         assertEquals(10, vm.ui.value.adaptive!!.completeDays)
@@ -122,6 +131,7 @@ class BodyViewModelTest {
         weighEvery(2, { 70.0 })
         val before = run { awaitTrue { vm.ui.value.targets != null }; vm.ui.value.targets!!.kcal!! }
         logDays(21, 1900.0)
+        settled(runBlocking { c.repo.weighInsNow().size })
         vm.onFoodOpen()
         awaitTrue { runBlocking { c.repo.latestSnapshotNow() } != null }
         val snap = runBlocking { c.repo.latestSnapshotNow() }!!
@@ -143,6 +153,7 @@ class BodyViewModelTest {
         profile("LOSE")
         // About 1.8% a week for 8 weeks, weighed every other day up to today.
         weighEvery(2, { i -> 80.0 * (1 - 0.018 * i / 7.0) }, span = 56)
+        settled(runBlocking { c.repo.weighInsNow().size })
         vm.onFoodOpen()
         awaitTrue { FlagKind.FAST_LOSS in vm.ui.value.flags }
         vm.dismissFlag(FlagKind.FAST_LOSS)

@@ -440,8 +440,10 @@ class DietViewModel(
         val today = epochDay
         val now = clock.now()
         val records = repo.flagRecords()
+        // The trend from the database, not the screen state: a weigh-in saved a moment ago counts.
+        val trend = app.klabs.kinetry.core.diet.Trend.ema(repo.weighInsNow().map { app.klabs.kinetry.core.diet.WeightPoint(it.epochDay, it.kg) })
         val held = buildList {
-            if (GentleFlags.fastLoss(u.trend, today)) add(FlagKind.FAST_LOSS)
+            if (GentleFlags.fastLoss(trend, today)) add(FlagKind.FAST_LOSS)
             val floor = u.input?.let { app.klabs.kinetry.core.diet.TargetMath.compute(it).floorKcal }
             if (floor != null && GentleFlags.lowIntake(repo.intakes(today - GentleFlags.LOW_INTAKE_LOOKBACK, today - 1), floor, today)) add(FlagKind.LOW_INTAKE)
             val since = records[FlagKind.BELOW_FLOOR_EDITS]?.dismissedAt ?: 0L

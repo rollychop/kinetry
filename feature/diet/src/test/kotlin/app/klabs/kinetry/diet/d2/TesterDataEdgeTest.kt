@@ -278,6 +278,7 @@ class TesterDataEdgeTest {
         dao.saveFlag(FlagShown("LOW_INTAKE", 1L))
         val raw = c.db.openHelper.writableDatabase
         raw.execSQL("INSERT INTO measurement (epochDay, waistCm, createdAt) VALUES (1, 80.0, 1)")
+        raw.execSQL("INSERT INTO target_edit (at, typedKcal, floorKcal) VALUES (1, 900, 1500)")
         raw.execSQL("INSERT INTO target_snapshot (weekStartEpochDay, tdeePrior, confidence, tdeeUsed, kcalTarget, proteinG, fibreG, waterMl, floorApplied, reason) VALUES (1, 2000.0, 0.0, 2000.0, 1800, 90, 25, 2500, 0, 'prior')")
         c.safety.save(NoTargetsReason.HEALTH_CONDITION)
         c.settings.update { it.copy(hideCalories = true, hideWeight = true, justTrack = true, showEarlyTea = true, akaShown = true, lastManifestCheck = 42L) }
@@ -289,7 +290,7 @@ class TesterDataEdgeTest {
                 .associateWith { t -> sdb.query("SELECT COUNT(*) FROM `$t`").use { it.moveToFirst(); it.getInt(0) } }
         }
         val before = counts()
-        assertEquals(12, before.size, "diet.db v1 has 12 tables: $before")
+        assertEquals(13, before.size, "diet.db v2 has 13 tables: $before")
         assertTrue(before.values.all { it > 0 }, "every table has a row before the delete (fill any new table here): $before")
 
         DietViewModel.deleteDietData(c)
@@ -299,7 +300,8 @@ class TesterDataEdgeTest {
         assertNull(c.safety.reason.value)
         assertFalse(File(context.noBackupFilesDir, SafetyStore.PATH).exists(), "the safety answer file is gone")
         val s = c.settings.settings.first()
-        assertEquals(DietSettings(showFoodTab = true), s, "settings back to a fresh Food tab")
+        // "Often called 'skinny fat'" stays shown-once across Delete diet data (D3 acceptance 1).
+        assertEquals(DietSettings(showFoodTab = true, akaShown = true), s, "settings back to a fresh Food tab")
         assertEquals(SetupState.NONE, s.setupState)
         assertTrue(packs.isInstalled(PackKind.FOOD_BASE), "packs stay")
         c.db.close()
@@ -307,7 +309,7 @@ class TesterDataEdgeTest {
 
     @Test fun theTableListMatchesWhatTheDeleteTestFills() {
         assertEquals(
-            setOf("diet_profile", "weigh_in", "measurement", "food_log", "day_status", "water", "favourite", "custom_food", "plate", "plate_item", "target_snapshot", "flag_shown"),
+            setOf("diet_profile", "weigh_in", "measurement", "food_log", "day_status", "water", "favourite", "custom_food", "plate", "plate_item", "target_snapshot", "flag_shown", "target_edit"),
             tables().toSet(),
         )
     }
