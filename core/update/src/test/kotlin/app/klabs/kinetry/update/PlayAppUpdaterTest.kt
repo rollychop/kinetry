@@ -404,10 +404,13 @@ class PlayAppUpdaterTest {
         fake.setUpdateAvailable(1013)
         check(CheckReason.MANUAL)
         assertEquals(day - 5, runBlocking { store.now() }.firstSeen.epochDay)
-        // One "no update" keeps it, two clear it.
+        // One "no update" keeps it (two the same day count once), two on different days clear it.
         fake.setUpdateNotAvailable()
         check(CheckReason.MANUAL)
         assertEquals(day - 5, runBlocking { store.now() }.firstSeen.epochDay)
+        check(CheckReason.MANUAL)
+        assertEquals(day - 5, runBlocking { store.now() }.firstSeen.epochDay)
+        day += 1
         check(CheckReason.MANUAL)
         assertNull(runBlocking { store.now() }.firstSeen.epochDay)
     }

@@ -52,9 +52,24 @@ class PlayAppUpdaterBreakTest {
     private val installed = 1010L
     private var hang = false
 
+    /**
+     * Real Play reopens an immediate update left in progress when the IMMEDIATE flow is started again (Play's guide);
+     * FakeAppUpdateManager refuses that. With this on, the proxy answers as Play does and records the type.
+     */
+    private var playResumesImmediate = false
+    private val resumedTypes = mutableListOf<Int>()
+
     private val manager = Proxy.newProxyInstance(AppUpdateManager::class.java.classLoader, arrayOf(AppUpdateManager::class.java)) { _, m, args ->
-        if (hang && m.name == "getAppUpdateInfo") TaskCompletionSource<AppUpdateInfo>().task
-        else m.invoke(fake, *(args ?: emptyArray()))
+        val info = args?.firstOrNull() as? AppUpdateInfo
+        when {
+            hang && m.name == "getAppUpdateInfo" -> TaskCompletionSource<AppUpdateInfo>().task
+            playResumesImmediate && m.name == "startUpdateFlowForResult" && args?.size == 3 && info != null &&
+                info.updateAvailability() == com.google.android.play.core.install.model.UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> {
+                resumedTypes += (args[2] as com.google.android.play.core.appupdate.AppUpdateOptions).appUpdateType()
+                true
+            }
+            else -> m.invoke(fake, *(args ?: emptyArray()))
+        }
     } as AppUpdateManager
 
     private var updater = PlayAppUpdater(manager, timeoutMs = 300)
@@ -230,7 +245,10 @@ class PlayAppUpdaterBreakTest {
         idle()
         check(CheckReason.RESUME)
         awaitUi("held on resume") { it.decision is UpdateDecision.Forced }
+        // Over the fake, start the immediate flow again as Play's guide says (the fake itself refuses it).
+        playResumesImmediate = true
         assertTrue(runBlocking { c.update(launcher, forced = true) }, "Update now resumes Play's flow")
+        assertEquals(listOf(com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE), resumedTypes)
     }
 
     @Test fun aNewDayIsSeenAtTheNextCheck() {

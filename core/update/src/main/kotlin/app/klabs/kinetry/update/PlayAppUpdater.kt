@@ -47,13 +47,17 @@ class PlayAppUpdater(
     private val listener = InstallStateUpdatedListener { st ->
         val code = st.installErrorCode()
         val install = installState(st.installStatus())
-        // While a download is pending or running, Play's numbers are the truth, 0 included (a retried download
-        // starts its bar again at 0). Other states (installing, failed) often report 0: keep the last numbers then.
-        val live = install == InstallState.PENDING || install == InstallState.DOWNLOADING
+        // A pending download hasn't started: its bar is at 0 (a retry doesn't show the last attempt's percentage).
+        // While it runs, Play's numbers are the truth, 0 included. Other states (installing, failed) often report
+        // 0: keep the last numbers then.
         snapshot.update {
             val next = it.copy(
                 install = install,
-                bytesDownloaded = if (live) st.bytesDownloaded().coerceAtLeast(0) else st.bytesDownloaded().takeIf { b -> b > 0 } ?: it.bytesDownloaded,
+                bytesDownloaded = when (install) {
+                    InstallState.PENDING -> 0
+                    InstallState.DOWNLOADING -> st.bytesDownloaded().coerceAtLeast(0)
+                    else -> st.bytesDownloaded().takeIf { b -> b > 0 } ?: it.bytesDownloaded
+                },
                 totalBytes = st.totalBytesToDownload().takeIf { b -> b > 0 } ?: it.totalBytes,
                 installError = code,
             )
