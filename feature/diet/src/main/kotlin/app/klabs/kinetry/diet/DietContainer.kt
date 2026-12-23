@@ -66,6 +66,30 @@ open class DietContainer(context: Context, val db: DietDatabase, val packs: Pack
     /** The newest base pack version the bundled manifest knows (an app update brings newer data). */
     open fun latestVersion(): Int? = packs?.entry(PackKind.FOOD_BASE)?.version
 
+    // The India barcode pack (D4): the same rules as the base pack. Nothing here starts a download but [downloadBarcode].
+
+    open fun barcodeDownloadBytes(): Long? = packs?.entry(PackKind.BARCODE_IN)?.size
+
+    open fun barcodeInstalled(): Boolean = packs?.isInstalled(PackKind.BARCODE_IN) == true
+
+    open fun barcodeProgress(): Flow<PackProgress> =
+        runCatching { DietPacks.progress(app, PackKind.BARCODE_IN) }.getOrElse { flowOf(PackProgress(PackProgress.State.IDLE)) }
+            .catch { emit(PackProgress(PackProgress.State.IDLE)) }
+
+    /** Starts the barcode pack download. Only ever called from a tap on a button that shows the size. */
+    open fun downloadBarcode(wifiOnly: Boolean, mobileDataOnce: Boolean) =
+        DietPacks.download(app, PackKind.BARCODE_IN, wifiOnly, mobileDataOnce)
+
+    open fun cancelBarcode() = DietPacks.cancel(app, PackKind.BARCODE_IN)
+
+    open suspend fun removeBarcode() = DietPacks.remove(app, PackKind.BARCODE_IN)
+
+    open fun barcodeInstalledBytes(): Long? = packs?.installed?.entry(PackKind.BARCODE_IN.id)?.size
+
+    open fun barcodeVersion(): Int? = packs?.installed?.entry(PackKind.BARCODE_IN.id)?.version
+
+    open fun barcodeLatestVersion(): Int? = packs?.entry(PackKind.BARCODE_IN)?.version
+
     companion object {
         @Volatile private var instance: DietContainer? = null
 

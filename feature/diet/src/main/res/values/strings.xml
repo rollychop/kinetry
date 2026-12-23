@@ -596,4 +596,38 @@
     <string name="body_table_delete_body">The weigh-in of %1$s goes, and the trend is worked out again without it.</string>
     <string name="body_delete">Delete</string>
     <string name="body_trend_gap">Dashed: no weigh-ins for a while</string>
+
+    <!-- Barcode scan (D4) -->
+    <string name="food_barcode">Scan a barcode</string>
+    <string name="barcode_on_phone">Looked up on this phone</string>
+    <string name="barcode_hint">Hold the barcode inside the box</string>
+    <string name="barcode_torch_on">Turn torch on</string>
+    <string name="barcode_torch_off">Turn torch off</string>
+    <string name="barcode_type">Type the number</string>
+    <string name="barcode_type_title">Barcode number</string>
+    <string name="barcode_type_hint">The 8, 12 or 13 digits under the bars</string>
+    <string name="barcode_look_up">Look up</string>
+    <string name="barcode_err_digits">Use digits only.</string>
+    <string name="barcode_err_length">A barcode number has 8, 12 or 13 digits.</string>
+    <string name="barcode_err_check">Check the number: the last digit doesn’t match the others.</string>
+    <string name="barcode_not_found">This barcode isn’t in the offline data yet.</string>
+    <string name="barcode_not_found_nopack">None of your own foods has this barcode, and barcode data isn’t on this phone yet.</string>
+    <string name="barcode_add_mine">Add as my food</string>
+    <string name="barcode_add_mine_sub">Saved with this barcode, so the next scan finds it.</string>
+    <string name="barcode_scan_again">Scan again</string>
+    <string name="barcode_code">Barcode %1$s</string>
+    <string name="barcode_data_title">Download barcode data (India)</string>
+    <string name="barcode_data_body">Packaged foods from Open Food Facts, looked up offline. Without it, only barcodes saved on your own foods are found.</string>
+    <string name="barcode_perm_title">Scan packaged food</string>
+    <string name="barcode_perm_body">Kinetry reads the barcode with the camera. Each frame is read on this phone and dropped at once: no photo is saved or sent.</string>
+    <string name="barcode_perm_allow">Allow camera</string>
+    <string name="barcode_perm_denied">Camera access is off. You can still type the number.</string>
+    <string name="barcode_perm_settings">Open settings</string>
+    <string name="barcode_no_camera">The camera couldn’t start. You can type the number instead.</string>
+    <string name="barcode_found">Found on this phone</string>
+    <string name="food_off_attribution">Data from Open Food Facts, ODbL</string>
+    <string name="food_field_barcode">Barcode (optional)</string>
+    <string name="food_barcode_bad">Not a valid barcode number</string>
+    <string name="diet_pack_barcode">Barcode data (India)</string>
+    <string name="diet_pack_barcode_sources">Open Food Facts India, under the Open Database License (ODbL 1.0). Kinetry checks each product’s numbers before adding it.</string>
 </resources>

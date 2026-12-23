@@ -2,7 +2,7 @@ import java.time.Duration
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // The diet module (docs/diet-plan.md): food packs (read-only Room databases downloaded on first use), their
-// download worker, food search, the food diary (diet.db) and the Food tab's screens (D2).
+// download worker, food search, the food diary (diet.db), the Food tab's screens (D2) and the barcode scan (D4).
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
@@ -91,6 +91,13 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.activity.compose)
+    // Barcode scan (D4): the camera libraries the app already ships for the coach, and ZXing's 1D readers.
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)

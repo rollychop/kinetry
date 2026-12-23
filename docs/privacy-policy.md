@@ -46,6 +46,10 @@ The Food tab keeps a food diary and, for adults who want them, estimated targets
 - **Deleting:** Settings → Food and body → Delete diet data removes the profile, food log, water, weigh-ins, measurements (waist, neck, hip and scale or scan values), custom foods, favourites and plates (downloaded food data stays until you remove it in Downloads). Settings → Data → Delete all data deletes them too.
 - These are general estimates for healthy adults, not medical advice.
 
+## Barcode scan
+
+Food → Add food → the barcode button reads a pack's barcode with the camera. Each camera frame is read on your phone and dropped at once; no picture is saved or sent. The number is looked up only on your phone: in your own foods and, if you downloaded it, in the India barcode data from Open Food Facts. A food you add with "Add as my food" keeps the barcode, on your phone only. You can type the number instead of using the camera.
+
 ## What stays on your phone
 
 - **Training log:** your sessions, sets, notes, camera coach summaries and the plans you build.
@@ -78,7 +82,7 @@ Settings → Data → Delete all data removes every session, set and plan you bu
 
 | Permission | Why |
 |---|---|
-| Camera | Only for the camera form coach, and only when you open it. You can use every other part of the app without it. |
+| Camera | Only for the camera form coach and the barcode scan, and only when you open one of them. You can use every other part of the app without it (a barcode can be typed). |
 | Notifications | Shows the rest countdown while the app is in the background, and the "rest over" alert. |
 | Health Connect: write exercise | Only if you turn on Settings → Health Connect: writes each finished workout as an exercise session. No read permission is asked for. |
 | Internet | Only to download food data from GitHub after you tap Download. Nothing is uploaded. |

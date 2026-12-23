@@ -1,0 +1,88 @@
+package app.klabs.kinetry.core.diet
+
+/**
+ * Retail barcode numbers (GTIN-8, UPC-A / GTIN-12, EAN-13 / GTIN-13, GTIN-14) for the barcode scan and the
+ * "Type the number" fallback (docs/diet-plan.md §2.6, §9.5). Pure: no camera, no database.
+ *
+ * Open Food Facts stores a product under the number as printed, so one product can be filed as `012345678905`
+ * (UPC-A) or `0012345678905` (EAN-13 of the same item). [candidates] lists every spelling of one number, and a
+ * lookup asks for all of them at once.
+ */
+object Gtin {
+    /** The lengths a retail barcode number can have. */
+    val LENGTHS = setOf(8, 12, 13, 14)
+
+    /** Digits only: spaces and dashes typed or printed between groups are dropped; anything else is kept (and fails [isValid]). */
+    fun clean(typed: String): String = typed.filterNot { it == ' ' || it == '-' || it == '\u00A0' }
+
+    /** True when [code] is 8, 12, 13 or 14 digits and its last digit is the GS1 check digit of the others. */
+    fun isValid(code: String): Boolean {
+        if (code.length !in LENGTHS || !code.all { it in '0'..'9' }) return false
+        return checkDigit(code.dropLast(1)) == code.last() - '0'
+    }
+
+    /** Why a typed number can't be looked up, or null when it can. */
+    fun problem(typed: String): Problem? {
+        val code = clean(typed)
+        return when {
+            code.isEmpty() -> Problem.EMPTY
+            !code.all { it in '0'..'9' } -> Problem.NOT_DIGITS
+            code.length !in LENGTHS -> Problem.LENGTH
+            !isValid(code) -> Problem.CHECK_DIGIT
+            else -> null
+        }
+    }
+
+    enum class Problem { EMPTY, NOT_DIGITS, LENGTH, CHECK_DIGIT }
+
+    /**
+     * The GS1 check digit for [body] (the number without its last digit): weights 3, 1, 3, … from the right,
+     * then the amount that brings the sum up to a multiple of 10.
+     */
+    fun checkDigit(body: String): Int {
+        require(body.all { it in '0'..'9' }) { "digits only" }
+        var sum = 0
+        for ((i, ch) in body.reversed().withIndex()) sum += (ch - '0') * if (i % 2 == 0) 3 else 1
+        return (10 - sum % 10) % 10
+    }
+
+    /** [code] left-padded with zeros to 14 digits (the GTIN-14 form every length maps to). */
+    fun gtin14(code: String): String = code.padStart(14, '0')
+
+    /**
+     * Every way [code] can be written: the same number padded or unpadded to 8, 12, 13 and 14 digits, where the
+     * dropped digits are zeros. `012345678905` gives `012345678905`, `0012345678905` and `00012345678905`.
+     * Empty for an invalid number.
+     */
+    fun candidates(code: String): List<String> {
+        val c = clean(code)
+        if (!isValid(c)) return emptyList()
+        val full = gtin14(c)
+        val out = LinkedHashSet<String>()
+        out += c
+        for (len in listOf(13, 12, 14, 8)) {
+            val drop = 14 - len
+            if (full.take(drop).all { it == '0' }) out += full.takeLast(len)
+        }
+        return out.toList()
+    }
+
+    /**
+     * The UPC-A number for a UPC-E (zero-suppressed) code of 8 digits: number system, six digits, check digit.
+     * Null when [upcE] isn't a UPC-E code (number system other than 0 or 1, or not 8 digits).
+     */
+    fun upcEToUpcA(upcE: String): String? {
+        if (upcE.length != 8 || !upcE.all { it in '0'..'9' }) return null
+        val ns = upcE[0]
+        if (ns != '0' && ns != '1') return null
+        val d = upcE.substring(1, 7)
+        val check = upcE[7]
+        val body = when (d[5]) {
+            '0', '1', '2' -> "${d[0]}${d[1]}${d[5]}0000${d[2]}${d[3]}${d[4]}"
+            '3' -> "${d[0]}${d[1]}${d[2]}00000${d[3]}${d[4]}"
+            '4' -> "${d[0]}${d[1]}${d[2]}${d[3]}00000${d[4]}"
+            else -> "${d[0]}${d[1]}${d[2]}${d[3]}${d[4]}0000${d[5]}"
+        }
+        return "$ns$body$check"
+    }
+}

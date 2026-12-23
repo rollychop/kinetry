@@ -420,6 +420,21 @@ abstract class DietDao {
     @Upsert
     abstract suspend fun saveCustom(f: CustomFood): Long
 
+    /** The custom food saved with any of [codes] (one barcode number's spellings). */
+    @Query("SELECT * FROM custom_food WHERE barcode IN (:codes) ORDER BY updatedAt DESC LIMIT 1")
+    abstract suspend fun customByBarcode(codes: List<String>): CustomFood?
+
+    /** Takes the barcode spellings [codes] off every custom food but [keepId] (a barcode belongs to one food). */
+    @Query("UPDATE custom_food SET barcode = NULL WHERE barcode IN (:codes) AND id != :keepId")
+    abstract suspend fun releaseBarcode(codes: List<String>, keepId: Long)
+
+    /** Saves [f]; its barcode, if any, moves to it from any other custom food (the newest save wins). */
+    @Transaction
+    open suspend fun saveCustomMovingBarcode(f: CustomFood, codes: List<String>): Long {
+        if (codes.isNotEmpty()) releaseBarcode(codes, f.id)
+        return saveCustom(f)
+    }
+
     @Query("DELETE FROM custom_food WHERE id = :id")
     abstract suspend fun deleteCustom(id: Long)
 

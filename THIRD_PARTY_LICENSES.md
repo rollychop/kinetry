@@ -88,6 +88,9 @@ This app includes the following third-party components.
     Its dependencies play-services-basement and play-services-tasks (com.google.android.gms) are under the Android
     Software Development Kit License (https://developer.android.com/studio/terms), also not open source.
 
+14. ZXing core (com.google.zxing:core 3.5.3), used only in :feature:diet for the barcode scan (EAN/UPC readers;
+    R8 removes the rest). Copyright ZXing authors - Apache License 2.0 - https://github.com/zxing/zxing/blob/master/LICENSE
+
 Full text of the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0.txt
 Full text of the SIL Open Font License 1.1: https://openfontlicense.org
 ```

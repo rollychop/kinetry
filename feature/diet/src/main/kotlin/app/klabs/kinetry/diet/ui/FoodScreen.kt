@@ -492,17 +492,30 @@ private fun DayStatusCard(ui: DietUi, actions: FoodActions) {
 
 /** Until the base pack is installed (§2.2 item 5): size from the bundled manifest, Wi-Fi only, Download. */
 @Composable
-fun DataCard(pack: PackUi, wifiOnly: Boolean, actions: FoodActions, wifiNote: Boolean = true) {
+fun DataCard(
+    pack: PackUi,
+    wifiOnly: Boolean,
+    actions: FoodActions,
+    wifiNote: Boolean = true,
+    /** Another pack's title (the barcode data); null: the base food data. */
+    title: String? = null,
+    /** A line about what the pack is for, above "Nothing is uploaded". */
+    about: String? = null,
+) {
     val c = Kt.colors
     val mb = pack.downloadBytes?.let { DietFormat.mb(it) }
     KtCard {
         Text(
-            stringResource(if (mb != null) R.string.food_data_title else R.string.food_data_title_nosize),
+            title?.takeIf { mb != null } ?: stringResource(if (mb != null) R.string.food_data_title else R.string.food_data_title_nosize),
             style = Kt.type.title, color = c.ink,
         )
         if (mb != null) {
             Spacer(Modifier.height(4.dp))
             AnnotationText(stringResource(R.string.food_data_size, mb))
+        }
+        if (about != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(about, style = Kt.type.bodyS, color = c.ink)
         }
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.food_data_body), style = Kt.type.bodyS, color = c.inkMuted)

@@ -10,7 +10,7 @@ import androidx.room.RoomDatabase
 /**
  * The India barcode pack (`food-barcode-in-vN-sS.db`): products from the Open Food Facts export under the
  * ODbL, in its own file so the licence stays with it (docs/diet-plan.md §6.2, §8.2). Never merged with the
- * base pack and never encrypted. Read-only, suspend-only like [FoodPackDatabase]. Used from D4.
+ * base pack and never encrypted. Read-only, suspend-only like [FoodPackDatabase]. Read by the barcode scan (D4).
  */
 @Database(entities = [Product::class, PackInfo::class], version = 1, exportSchema = true)
 abstract class BarcodePackDatabase : RoomDatabase() {
@@ -40,6 +40,10 @@ data class Product(
 interface BarcodeDao {
     @Query("SELECT * FROM product WHERE code = :code")
     suspend fun product(code: String): Product?
+
+    /** The first product filed under any of [codes] (the spellings of one number, [app.klabs.kinetry.core.diet.Gtin.candidates]). */
+    @Query("SELECT * FROM product WHERE code IN (:codes) ORDER BY quality DESC, length(code) DESC LIMIT 1")
+    suspend fun productAny(codes: List<String>): Product?
 
     @Query("SELECT COUNT(*) FROM product")
     suspend fun count(): Int

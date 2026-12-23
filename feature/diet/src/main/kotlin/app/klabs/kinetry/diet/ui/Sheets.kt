@@ -98,6 +98,10 @@ fun ServingContent(
         val annotation = listOfNotNull(sourceLabel(choice.source), if (choice.isEstimate) stringResource(R.string.food_estimate) else null)
             .joinToString(ANNOTATION_SEP).ifEmpty { null }
         SheetTitle(displayName(choice.name, choice.nameHi), secondName(choice.name, choice.nameHi), annotation)
+        // The ODbL asks for attribution wherever its data is shown (§8.2).
+        if (choice.source == "off") {
+            Text(stringResource(R.string.food_off_attribution), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(bottom = 12.dp))
+        }
 
         // Units
         if (choice.units.size > 1) {
@@ -105,7 +109,7 @@ fun ServingContent(
             Spacer(Modifier.height(6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 choice.units.forEach { u ->
-                    val label = if (u.unit == "serving") u.labelEn else unitName(u.unit)
+                    val label = if (u.unit == "serving" && u.labelEn.isNotBlank()) u.labelEn else unitName(u.unit)
                     KtChip(
                         label,
                         {
@@ -154,9 +158,9 @@ fun ServingContent(
                 onChange = { serving = serving.copy(count = it / 2.0) },
                 range = 1..20,
                 spoken = unitAmount(serving.unit, halves / 2.0),
-                name = if (serving.unit == "serving") (unit?.labelEn ?: "") else unitName(serving.unit),
+                name = if (serving.unit == "serving" && unit?.labelEn?.isNotBlank() == true) unit.labelEn else unitName(serving.unit),
                 shown = DietFormat.count(halves / 2.0),
-                caption = if (serving.unit == "serving") unit?.labelEn else unitName(serving.unit),
+                caption = if (serving.unit == "serving" && unit?.labelEn?.isNotBlank() == true) unit.labelEn else unitName(serving.unit),
             )
             if (unit?.hasSizes == true) {
                 Spacer(Modifier.height(12.dp))

@@ -144,6 +144,8 @@ fun CustomFoodScreen(
     showKcal: Boolean = true,
     /** The diary without numbers: name and serving only (saved per serving with 0 kcal). */
     numbers: Boolean = true,
+    /** A scanned number that wasn't found (Add as my food): saved with the food, so the next scan finds it. */
+    initialBarcode: String = "",
 ) {
     app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DIET_EDIT)
     val margin = screenMargin()
@@ -158,10 +160,12 @@ fun CustomFoodScreen(
     var fibre by rememberSaveable { mutableStateOf(if (numbers) fmt(initial?.fibreG?.takeIf { it > 0 }) else "") }
     var servingLabel by rememberSaveable { mutableStateOf(initial?.servingLabel ?: "") }
     var servingG by rememberSaveable { mutableStateOf(fmt(initial?.servingG)) }
+    var barcode by rememberSaveable { mutableStateOf(initial?.barcode ?: initialBarcode) }
+    val barcodeOk = barcode.isBlank() || app.klabs.kinetry.core.diet.Gtin.isValid(app.klabs.kinetry.core.diet.Gtin.clean(barcode))
     val kcalValue = parseNumber(kcal)
     val defaultLabel = stringResource(R.string.food_custom_default_serving)
     val keepSaved = initial != null && !echoKcal && kcal.isBlank()
-    val ok = name.isNotBlank() && (!numbers || keepSaved || (kcalValue != null && kcalValue in 0.0..9999.0))
+    val ok = name.isNotBlank() && barcodeOk && (!numbers || keepSaved || (kcalValue != null && kcalValue in 0.0..9999.0))
     KtScreen(
         topBar = { KtTopBar(onBack = onBack) },
         stickyBar = {
@@ -194,7 +198,7 @@ fun CustomFoodScreen(
                                     fibreG = if (numbers) parseNumber(fibre) ?: 0.0 else initial?.fibreG ?: 0.0,
                                     servingLabel = servingLabel.trim().ifEmpty { defaultLabel },
                                     servingG = parseNumber(servingG)?.takeIf { it > 0 },
-                                    barcode = initial?.barcode,
+                                    barcode = barcode.trim().ifEmpty { null },
                                     createdAt = initial?.createdAt ?: now,
                                     updatedAt = now,
                                 ),
@@ -239,6 +243,10 @@ fun CustomFoodScreen(
                     note = if (perServing) stringResource(R.string.food_serving_g_note) else null,
                 )
             }
+            DietField(
+                stringResource(R.string.food_field_barcode), barcode, { barcode = it }, number = true, maxDigits = 14,
+                note = if (!barcodeOk) stringResource(R.string.food_barcode_bad) else null,
+            )
             Spacer(Modifier.height(8.dp))
         }
     }

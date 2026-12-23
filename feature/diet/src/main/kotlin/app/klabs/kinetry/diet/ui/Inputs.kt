@@ -42,6 +42,8 @@ fun DietField(
     number: Boolean = false,
     decimal: Boolean = false,
     note: String? = null,
+    /** Digits a whole-number field keeps (a barcode needs 14). */
+    maxDigits: Int = 5,
 ) {
     val c = Kt.colors
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -51,7 +53,7 @@ fun DietField(
             onValueChange = { v ->
                 val clean = when {
                     decimal -> cleanDecimal(v)
-                    number -> cleanWhole(v)
+                    number -> cleanWhole(v, maxDigits)
                     else -> v.take(80)
                 }
                 onChange(clean)
@@ -116,8 +118,8 @@ private fun asciiDigits(s: String): String = buildString(s.length) {
 internal fun cleanDecimal(v: String): String = asciiDigits(v).map { if (it == ',' || it == '٫') '.' else it }
     .filter { it.isDigit() || it == '.' }.joinToString("").take(7)
 
-/** A whole-number field's text: digits only (any script, shown as ASCII), up to 5. */
-internal fun cleanWhole(v: String): String = asciiDigits(v).filter { it in '0'..'9' }.take(5)
+/** A whole-number field's text: digits only (any script, shown as ASCII), up to [max] (5 by default). */
+internal fun cleanWhole(v: String, max: Int = 5): String = asciiDigits(v).filter { it in '0'..'9' }.take(max)
 
 /** Parses a typed decimal ("62.5", "62,5", "६२.५"), or null when it isn't one number ("1.2.3"). */
 fun parseNumber(s: String): Double? {

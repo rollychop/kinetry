@@ -40,6 +40,10 @@ class TestDietContainer(context: Context, packs: PackManager?) :
     override fun metered(): Boolean = false
     override fun download(wifiOnly: Boolean, mobileDataOnce: Boolean) { downloads++ }
     override fun cancelDownload() {}
+    var barcodeDownloads = 0
+    override fun barcodeProgress(): Flow<PackProgress> = flowOf(PackProgress(PackProgress.State.IDLE))
+    override fun downloadBarcode(wifiOnly: Boolean, mobileDataOnce: Boolean) { barcodeDownloads++ }
+    override fun cancelBarcode() {}
 
     /** Fresh settings (DataStore outlives a Robolectric test), setup finished unless [state] says otherwise. */
     fun reset(state: SetupState = SetupState.DONE) = runBlocking {

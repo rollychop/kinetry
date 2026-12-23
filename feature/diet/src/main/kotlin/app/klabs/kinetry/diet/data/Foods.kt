@@ -10,6 +10,7 @@ import app.klabs.kinetry.core.diet.Portions
 import app.klabs.kinetry.core.diet.SizeTag
 import app.klabs.kinetry.diet.data.pack.Food
 import app.klabs.kinetry.diet.data.pack.Portion
+import app.klabs.kinetry.diet.data.pack.Product
 import app.klabs.kinetry.diet.data.user.CustomFood
 import app.klabs.kinetry.diet.data.user.FoodLogEntry
 import app.klabs.kinetry.diet.data.user.PlateItem
@@ -47,7 +48,7 @@ data class FoodChoice(
     val ref: String?,
     val name: String,
     val nameHi: String?,
-    /** kin | usda | cofid | fndds | custom | log. */
+    /** kin | usda | cofid | fndds | off | custom | log. */
     val source: String,
     val dietTag: String?,
     val group: FoodGroup,
@@ -58,6 +59,8 @@ data class FoodChoice(
     val isDish: Boolean = false,
     val isEstimate: Boolean = true,
     val packVersion: Int? = null,
+    /** The barcode it was found by (a scanned product or a custom food saved with one); copied into the log entry. */
+    val barcode: String? = null,
 ) {
     val unitDefault: UnitChoice? get() = units.getOrNull(defaultUnit) ?: units.firstOrNull()
     val hasOil: Boolean get() = per100?.oilG != null
@@ -119,6 +122,7 @@ data class FoodChoice(
             kcalHigh = r.kcalHigh,
             foodGroup = group.name,
             isEstimate = isEstimate,
+            barcode = barcode,
             kcalLow100 = per100?.kcalLow,
             kcalHigh100 = per100?.kcalHigh,
         )
@@ -180,6 +184,30 @@ data class FoodChoice(
                 perServing = if (per100 == null) values else null,
                 units = if (per100 != null) listOf(serving, gramsUnit()) else listOf(serving),
                 isEstimate = false,
+                barcode = f.barcode,
+            )
+        }
+
+        /**
+         * From a product of the India barcode pack (Open Food Facts, ODbL): label values per 100 g, its serving
+         * when the label gives one (else grams), the brand after the name. Ref `off:<code>`.
+         */
+        fun fromProduct(p: Product, packVersion: Int? = null): FoodChoice {
+            val name = p.brand?.takeIf { b -> b.isNotBlank() && !p.name.contains(b, ignoreCase = true) }?.let { "${p.name}, $it" } ?: p.name
+            // A blank label: the serving sheet names it "serving" in the app's language.
+            val serving = p.servingG?.takeIf { it > 0 }?.let { g -> UnitChoice("serving", "", "", g) }
+            return FoodChoice(
+                ref = "off:${p.code}",
+                name = name,
+                nameHi = null,
+                source = "off",
+                dietTag = p.dietTag.takeIf { it == "VEG" || it == "EGG" || it == "NONVEG" },
+                group = FoodGroup.OTHER,
+                per100 = Per100(Nutrients(p.kcal, p.proteinG, p.carbsG, p.fatG, p.fibreG ?: 0.0)),
+                units = listOfNotNull(serving, gramsUnit()),
+                isEstimate = false,
+                packVersion = packVersion,
+                barcode = p.code,
             )
         }
 
@@ -211,7 +239,8 @@ data class FoodChoice(
                 ref = e.foodRef,
                 name = e.name,
                 nameHi = e.nameHi,
-                source = "log",
+                // A scanned product keeps its Open Food Facts attribution after the pack is gone.
+                source = if (e.foodRef?.startsWith("off:") == true) "off" else "log",
                 dietTag = null,
                 group = FoodGroup.of(e.foodGroup),
                 per100 = per100,
@@ -219,6 +248,7 @@ data class FoodChoice(
                 units = units.ifEmpty { listOf(UnitChoice("serving", "serving", "सर्विंग", 1.0)) },
                 isEstimate = e.isEstimate,
                 packVersion = e.packVersion,
+                barcode = e.barcode,
             )
         }
 
