@@ -107,6 +107,9 @@ android {
                 if (screens) {
                     it.setForkEvery(1)
                     it.maxParallelForks = 2
+                    // Each picture's name in the log, and a stuck one fails the step instead of the job's time limit.
+                    it.testLogging { events("started", "failed") }
+                    it.timeout.set(java.time.Duration.ofMinutes(20))
                 }
                 it.systemProperty("roborazzi.test.record", "true")
             }
