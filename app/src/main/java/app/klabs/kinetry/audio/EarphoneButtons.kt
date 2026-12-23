@@ -21,15 +21,18 @@ class EarphoneButtons(context: Context) {
 
     val active: Boolean get() = session?.isActive == true
 
+    /** What each button does (internal for tests: Robolectric's session doesn't dispatch transport controls). */
+    internal val callback = object : MediaSession.Callback() {
+        override fun onSkipToNext() = onDone()
+        override fun onPlay() = onToggle()
+        override fun onPause() = onToggle()
+        override fun onSkipToPrevious() = onRepeat()
+    }
+
     fun start(title: String) {
         if (session != null) return
         val s = runCatching { MediaSession(app, "kinetry-guide") }.getOrNull() ?: return
-        s.setCallback(object : MediaSession.Callback() {
-            override fun onSkipToNext() = onDone()
-            override fun onPlay() = onToggle()
-            override fun onPause() = onToggle()
-            override fun onSkipToPrevious() = onRepeat()
-        })
+        s.setCallback(callback)
         s.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(

@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.doubleClick
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -70,10 +69,10 @@ class HandsFreeTest {
         rule.waitForIdle()
         assertEquals(1, a.done)
         // A short press is not a pause; one held for a second is.
-        rule.onNodeWithTag(HandsFreeTags.SCREEN).performTouchInput { longClick(center, durationMillis = 400) }
+        rule.onNodeWithTag(HandsFreeTags.SCREEN).performTouchInput { down(center); advanceEventTime(400); up() }
         rule.waitForIdle()
         assertEquals(0, a.toggles)
-        rule.onNodeWithTag(HandsFreeTags.SCREEN).performTouchInput { longClick(center, durationMillis = 1_300) }
+        rule.onNodeWithTag(HandsFreeTags.SCREEN).performTouchInput { down(center); advanceEventTime(1_300); up() }
         rule.waitForIdle()
         assertEquals(1, a.toggles)
         rule.onNodeWithTag(HandsFreeTags.EXIT).performClick()
@@ -97,7 +96,9 @@ class HandsFreeTest {
         var exits = 0
         show(HANDS_FREE_POCKET, a) { exits++ }
         val node = rule.onNodeWithTag(HandsFreeTags.UNLOCK)
-        node.performTouchInput { doubleClick(center); longClick(center, durationMillis = 1_500); swipeUp() }
+        node.performTouchInput { doubleClick(center) }
+        node.performTouchInput { down(center); advanceEventTime(1_500); up() }
+        node.performTouchInput { swipeUp() }
         rule.waitForIdle()
         assertEquals(0, a.done)
         assertEquals(0, a.toggles)
