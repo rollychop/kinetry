@@ -681,6 +681,12 @@
         <item quantity="one">Imported %d session</item>
         <item quantity="other">Imported %d sessions</item>
     </plurals>
+    <string name="data_imported_diet">Diet: %1$d food entries, %2$d weigh-ins, %3$d measurements added.</string>
+    <plurals name="data_imported_diet_skipped">
+        <item quantity="one">%d item was left out because a value couldn\'t be right.</item>
+        <item quantity="other">%d items were left out because a value couldn\'t be right.</item>
+    </plurals>
+    <string name="data_imported_diet_failed">The diet data couldn\'t be imported. Your diet data is unchanged.</string>
     <string name="data_delete_title">Delete all training data?</string>
     <string name="data_delete_body">Every session, set and plan you built, on this phone. Settings stay. This can\'t be undone, so export first if you may want them.</string>
     <string name="data_delete_confirm">Delete all training data</string>

@@ -666,6 +666,12 @@
         <item quantity="one">%d सेशन आयात हुआ</item>
         <item quantity="other">%d सेशन आयात हुए</item>
     </plurals>
+    <string name="data_imported_diet">डाइट: %1$d खाने की एंट्री, %2$d वज़न, %3$d नाप जोड़े गए।</string>
+    <plurals name="data_imported_diet_skipped">
+        <item quantity="one">%d चीज़ छोड़ दी गई क्योंकि उसका मान सही नहीं हो सकता।</item>
+        <item quantity="other">%d चीज़ें छोड़ दी गईं क्योंकि उनका मान सही नहीं हो सकता।</item>
+    </plurals>
+    <string name="data_imported_diet_failed">डाइट डेटा इंपोर्ट नहीं हो सका। आपका डाइट डेटा पहले जैसा है।</string>
     <string name="data_delete_title">ट्रेनिंग का सारा डेटा मिटाएँ?</string>
     <string name="data_delete_body">इस फ़ोन पर हर सेशन, सेट और आपके बनाए प्लान। सेटिंग्स बनी रहेंगी। यह वापस नहीं होगा, इसलिए चाहिए तो पहले निर्यात कर लें।</string>
     <string name="data_delete_confirm">ट्रेनिंग का सारा डेटा मिटाएँ</string>

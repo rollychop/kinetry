@@ -31,7 +31,17 @@ enum class ImportMode { MERGE, REPLACE }
  * What an import added. [activePlan] is the file's active plan with its id as it is here now (a custom
  * plan may get a new id), or null when the file has none or its custom plan didn't come with it.
  */
-data class ImportOutcome(val sessions: Int, val skipped: Int, val plans: Int, val activePlan: ActivePlanData? = null)
+data class ImportOutcome(
+    val sessions: Int,
+    val skipped: Int,
+    val plans: Int,
+    val activePlan: ActivePlanData? = null,
+    /** The file's diet section: what it added, or that it failed (diet data unchanged); null when the file had none. */
+    val diet: DietImported? = null,
+)
+
+/** What a file's diet section did. [ok] false: it couldn't be read or the import failed, and nothing was changed. */
+data class DietImported(val ok: Boolean, val entries: Int = 0, val weighIns: Int = 0, val measurements: Int = 0, val skipped: Int = 0)
 
 /**
  * The training log: sessions and their sets, custom plans and the draft of a workout in progress.

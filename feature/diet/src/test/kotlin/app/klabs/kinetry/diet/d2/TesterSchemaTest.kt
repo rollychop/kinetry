@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
 class TesterSchemaTest {
     private fun schema(): JsonObject {
         val root = System.getProperty("kinetry.root")?.let(::File) ?: File("").absoluteFile.parentFile.parentFile
-        val f = File(root, "feature/diet/schemas/app.klabs.kinetry.diet.data.user.DietDatabase/1.json")
+        val f = File(root, "feature/diet/schemas/app.klabs.kinetry.diet.data.user.DietDatabase/${DietDatabase.VERSION}.json")
         return Json.parseToJsonElement(f.readText()).jsonObject["database"]!!.jsonObject
     }
 
@@ -35,7 +35,7 @@ class TesterSchemaTest {
 
     @Test fun committedSchemaMatchesTheCreatedDatabase() {
         val json = schema()
-        assertEquals(1, json["version"]!!.jsonPrimitive.int)
+        assertEquals(DietDatabase.VERSION, json["version"]!!.jsonPrimitive.int)
         val db = DietDatabase.inMemory(RuntimeEnvironment.getApplication())
         val sdb = db.openHelper.writableDatabase
         try {

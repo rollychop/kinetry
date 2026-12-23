@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -175,6 +176,17 @@ fun KinetryApp(
     val log = training
     // Once per process: replay files left by a set the app was killed in, or no longer referred to.
     LaunchedEffect(replays) { replays?.let { store -> sweepReplaysOnce(store, log) } }
+    // Weigh-ins would also go to Health Connect when both settings are on (D3); built but off until the owner
+    // approves (HealthConnectMapping.WEIGHT_WRITES), so no sink is set. The sink reads the latest settings.
+    val settingsForSink by rememberUpdatedState(settings)
+    if (app.klabs.kinetry.data.HealthConnectMapping.WEIGHT_WRITES) DisposableEffect(context) {
+        val hc = app.klabs.kinetry.data.HealthConnectSync(context)
+        app.klabs.kinetry.diet.DietContainer.weightSink = object : app.klabs.kinetry.diet.WeightSink {
+            override suspend fun written(epochDay: Long, kg: Double) { runCatching { hc.writeWeightIfOn(epochDay, kg, settingsForSink) } }
+            override suspend fun deleted(epochDay: Long) { runCatching { hc.deleteWeightIfOn(epochDay, settingsForSink) } }
+        }
+        onDispose { app.klabs.kinetry.diet.DietContainer.weightSink = null }
+    }
     // Today and the time zone move on at midnight, on a date or time change and on travel.
     val day by remember(context) { DateTicker.today(context) }.collectAsStateWithLifecycle(Today.now())
     val today = day.date
@@ -299,6 +311,9 @@ fun KinetryApp(
                         toast.show(tabHidden)
                     },
                     onLicences = { nav.navigate(Routes.LICENCES) },
+                    onPlans = { goTop(Routes.PLANS) },
+                    // No "Save weigh-ins to Health Connect" row: writing weight is off (HealthConnectMapping.WEIGHT_WRITES).
+                    healthRow = null,
                 )
                 composable(Routes.LIBRARY) {
                     LibraryScreen(repo, library, onLibrary, onOpen = { nav.navigate(Routes.exercise(it.id)) })
@@ -453,7 +468,17 @@ fun KinetryApp(
                 }
                 composable(Routes.SETTINGS) {
                     val settingsNow by rememberUpdatedState(settings)
-                    val transfer = remember(log, repo) { LogTransfer(log, onSettingsNow, isBuiltIn = { repo.program(it) != null }) }
+                    val transfer = remember(log, repo) {
+                        LogTransfer(
+                            log, onSettingsNow, isBuiltIn = { repo.program(it) != null },
+                            dietExport = { app.klabs.kinetry.diet.exportDietData(context) },
+                            dietImport = { section, replace ->
+                                app.klabs.kinetry.diet.importDietData(context, section, replace)?.let {
+                                    app.klabs.kinetry.data.DietImported(true, it.entries, it.weighIns, it.measurements, it.skipped + if (it.profileSkipped) 1 else 0)
+                                } ?: app.klabs.kinetry.data.DietImported(ok = false)
+                            },
+                        )
+                    }
                     val data = remember(transfer, history.size) {
                         object : DataActions {
                             override suspend fun exportJson(out: java.io.OutputStream) =

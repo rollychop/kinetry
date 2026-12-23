@@ -15,6 +15,15 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import java.io.File
 
+/** Another store on the phone that weigh-ins are copied to (Health Connect), provided by the app. */
+interface WeightSink {
+    /** The weigh-in of [epochDay] is now [kg]. Must not throw. */
+    suspend fun written(epochDay: Long, kg: Double)
+
+    /** The weigh-in of [epochDay] was deleted in Kinetry. Must not throw. */
+    suspend fun deleted(epochDay: Long)
+}
+
 /**
  * The diet module's singletons. Nothing here touches the network: packs are read from disk and the manifest is
  * the one bundled in the APK (docs/diet-plan.md §7). Downloads start only from [download], called from a tap.
@@ -59,6 +68,12 @@ open class DietContainer(context: Context, val db: DietDatabase, val packs: Pack
 
     companion object {
         @Volatile private var instance: DietContainer? = null
+
+        /**
+         * Where weigh-ins are also written, set by the app: Health Connect, only when the user turned it on there and
+         * chose "Save weigh-ins to Health Connect" (off by default). Null writes nowhere. Kinetry never reads it.
+         */
+        @Volatile var weightSink: WeightSink? = null
 
         /** The container for this process (rebuilt if the application changed, as between Robolectric tests). */
         fun get(context: Context): DietContainer {

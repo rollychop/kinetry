@@ -222,7 +222,7 @@ private val niceMajors = listOf(5.0, 10.0, 20.0, 25.0, 50.0, 100.0)
 
 /**
  * A weight ruler that scrolls under a fixed centre mark (B4): minor ticks every [increment], major
- * labelled ticks on round numbers, the chosen value a 3×28dp accent tick in the middle. Drag to move by
+ * labelled ticks on round numbers, the chosen value a 3×28dp ink tick in the middle (as TickRuler; B2). Drag to move by
  * whole increments; − and + step once. Values are in the user's unit.
  */
 @Composable
@@ -235,6 +235,8 @@ fun WeightRuler(
     modifier: Modifier = Modifier,
     max: Double = 500.0,
     stepLabel: String,
+    /** A labelled tick every this many units (the body weight ruler: every 1 kg); null picks a round one. */
+    majorEvery: Double? = null,
 ) {
     val c = Kt.colors
     val inc = if (increment > 0) increment else 2.5
@@ -244,7 +246,7 @@ fun WeightRuler(
     val change by rememberUpdatedState(onChange)
     var drag by remember { mutableFloatStateOf(0f) }
     val spacing = 12.dp
-    val major = niceMajors.firstOrNull { m -> abs(m / inc - (m / inc).roundToInt()) < 1e-6 && (m / inc).roundToInt() >= 4 }
+    val major = majorEvery?.let { (it / inc).roundToInt().coerceAtLeast(1) } ?: niceMajors.firstOrNull { m -> abs(m / inc - (m / inc).roundToInt()) < 1e-6 && (m / inc).roundToInt() >= 4 }
         ?.let { (it / inc).roundToInt() } ?: 4
     val measurer = rememberTextMeasurer()
     val labelStyle = Kt.type.annotation.copy(color = c.inkMuted)

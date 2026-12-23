@@ -34,12 +34,20 @@ class LogTransfer(
     private val training: TrainingRepository,
     private val updateSettings: suspend ((AppSettings) -> AppSettings) -> Unit,
     private val isBuiltIn: (String) -> Boolean,
+    /** The diet module's `diet` section for the export (null: no diet data). Never holds the safety answer. */
+    private val dietExport: suspend () -> kotlinx.serialization.json.JsonObject? = { null },
+    /**
+     * Imports a file's `diet` section; the Boolean is Replace. A file without one leaves the diet data alone. It
+     * may throw: the diet import is one transaction, so a failure changes nothing, and the outcome says so.
+     */
+    private val dietImport: suspend (kotlinx.serialization.json.JsonObject, Boolean) -> DietImported = { _, _ -> DietImported(ok = false) },
 ) {
     /** Writes the whole log as Kinetry's JSON to [out], streamed. */
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun writeJson(out: OutputStream, activePlan: ActivePlan?, now: Long) {
+        val diet = runCatching { dietExport() }.getOrNull()
         val file = withContext(Dispatchers.Default) {
-            training.exportFile(activePlan?.let { ActivePlanData(it.programId, it.start.toEpochDay(), it.daysMask) }, now)
+            training.exportFile(activePlan?.let { ActivePlanData(it.programId, it.start.toEpochDay(), it.daysMask) }, now).copy(diet = diet)
         }
         withContext(Dispatchers.IO) {
             val buffered = BufferedOutputStream(out, 64 * 1024)
@@ -66,10 +74,13 @@ class LogTransfer(
     suspend fun import(file: ExportFile, mode: ImportMode, now: Long = System.currentTimeMillis()): ImportOutcome =
         AppScope.async {
             val out = training.import(file, mode, now)
+            val diet = file.diet?.let { section ->
+                runCatching { dietImport(section, mode == ImportMode.REPLACE) }.getOrElse { DietImported(ok = false) }
+            }
             val customs = training.customProgramIds()
             fun exists(id: String) = isBuiltIn(id) || id in customs
             updateSettings { s -> s.copy(activePlan = activePlanAfterImport(s.activePlan, out.activePlan, mode, ::exists)) }
-            out
+            out.copy(diet = diet)
         }.await()
 
     /** Deletes the whole log; a custom active plan goes with it. */

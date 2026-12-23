@@ -32,12 +32,12 @@ The food and body features (in development) use food data that Kinetry downloads
 
 ## Food and body (the Food tab)
 
-The Food tab keeps a food diary and, for adults who want them, estimated targets for energy, protein, fibre and water. Everything you enter stays on your phone: your birth year, the sex used for the estimate, height, weight, activity, goal, the foods you log, water, custom foods, favourites and saved plates.
+The Food tab keeps a food diary and, for adults who want them, estimated targets for energy, protein, fibre and water. Everything you enter stays on your phone: your birth year, the sex used for the estimate, height, weight and weigh-ins, waist, neck and hip measurements, body fat values you type from a scale or scan, activity, goal, the foods you log, water, custom foods, favourites and saved plates. Weigh-ins are not written to Health Connect.
 
 - **Not in Google cloud backup.** Food, weight and body data are left out of Android's cloud backup. Android's phone-to-phone transfer can copy them to your new phone when you set it up.
 - **The optional health question** ("Do any of these apply?") is kept only as whether targets are on, never which box you ticked, in a file that is never backed up or transferred. On a new phone the app asks again.
 - **Under 18:** the app asks for a birth year before showing any number and keeps a food diary without numbers for under-18s.
-- **Deleting:** Settings → Food and body → Delete diet data removes the profile, food log, water, weigh-ins, custom foods, favourites and plates (downloaded food data stays until you remove it in Downloads). Settings → Data → Delete all data deletes them too.
+- **Deleting:** Settings → Food and body → Delete diet data removes the profile, food log, water, weigh-ins, measurements (waist, neck, hip and scale or scan values), custom foods, favourites and plates (downloaded food data stays until you remove it in Downloads). Settings → Data → Delete all data deletes them too.
 - These are general estimates for healthy adults, not medical advice.
 
 ## What stays on your phone
@@ -62,7 +62,7 @@ If backup is turned on for your phone, Android may copy your training log and se
 
 ## Export and import
 
-When you export your log (JSON or CSV), the file is made on your phone and saved where you choose. Where it goes after that is up to you. Import only reads a file you pick.
+When you export your log (JSON or CSV), the file is made on your phone and saved where you choose. Where it goes after that is up to you. The JSON file also holds your food and body data: profile, food log, water, weigh-ins, measurements, custom foods, favourites and plates (never the optional health answer). It holds your weight even with Hide weight on, since Hide weight only changes what the screens show. Import only reads a file you pick.
 
 ## Deleting your data
 

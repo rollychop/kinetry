@@ -109,6 +109,17 @@ interface FoodActions {
     fun openSettings() {}
     fun openSupport() {}
     fun answerSafety() {}
+    // Body (D3)
+    fun openWeighIn() {}
+    fun openMeasure() {}
+    fun openWeightTable() {}
+    /** Plans tab (the insight's "See a strength plan"). */
+    fun openPlans() {}
+    fun useMaintain() {}
+    fun useGentlePace() {}
+    fun dismissFlag(kind: app.klabs.kinetry.core.diet.FlagKind) {}
+    /** The one-time "often called 'skinny fat'" line has been on screen. */
+    fun markAkaShown() {}
 }
 
 /**
@@ -124,6 +135,10 @@ fun FoodScreen(
     listState: LazyListState = rememberLazyListState(),
     /** Tests: open with the Save as plate sheet showing for this slot. */
     plateSheetFor: MealSlot? = null,
+    /** Tests: open the Body tab with a method sheet showing. */
+    bodySheet: MethodSheet? = null,
+    /** Tests: the Body tab's trend range. */
+    trendRange: TrendRange = TrendRange.W4,
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     var plateSlot by remember { mutableStateOf(plateSheetFor) }
@@ -150,7 +165,7 @@ fun FoodScreen(
         ) {
             when (shownTab) {
                 FoodTab.LOG -> LogTab(ui, actions, listState, onSavePlate = { plateSlot = it })
-                FoodTab.BODY -> BodyTab(ui, actions)
+                FoodTab.BODY -> BodyTab(ui, actions, bodySheet, trendRange)
             }
         }
         KtToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
@@ -201,6 +216,8 @@ private fun LogTab(ui: DietUi, actions: FoodActions, listState: LazyListState, o
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (ui.birthdayAnswerDue) item { BirthdayCard(actions::answerBirthday) }
+        // Gentle flags (§3.4): non-blocking, dismissible, at most once per 14 days.
+        ui.flags.forEach { k -> item(key = "flag-$k") { FlagCard(k, ui, actions) } }
         if (ui.needsSafetyAnswer) item { SafetyAgainCard(actions::answerSafety) }
         item { SummaryCard(ui) }
         ui.slots.forEachIndexed { i, slot ->
@@ -551,27 +568,6 @@ private fun RulerProgress(fraction: Float) {
     }
 }
 
-/** Body (§2.8) in D2: the targets card, Profile and Support (measurements, composition and the trend join in D3). */
-@Composable
-private fun BodyTab(ui: DietUi, actions: FoodActions) {
-    val margin = screenMargin()
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        // Room under the last card for the navigation bar and big text.
-        contentPadding = PaddingValues(start = margin, end = margin, top = 12.dp, bottom = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item { TargetsCard(ui, actions::openTargets) }
-        item {
-            RowGroup {
-                KtRow(stringResource(R.string.diet_profile_title), subtitle = stringResource(R.string.diet_profile_sub), chevron = true, onClick = actions::openProfile, horizontalPadding = 16.dp)
-                RowDivider()
-                KtRow(stringResource(R.string.diet_support_title), subtitle = stringResource(R.string.diet_support_sub), chevron = true, onClick = actions::openSupport, horizontalPadding = 16.dp)
-            }
-        }
-    }
-}
-
 /** `≈2,100 KCAL · PROTEIN 95 G · FIBRE 25 G · WATER 10 GLASSES` and How this was worked out (§2.8 item 4). */
 @Composable
 fun TargetsCard(ui: DietUi, onOpen: () -> Unit) {
@@ -593,6 +589,10 @@ fun TargetsCard(ui: DietUi, onOpen: () -> Unit) {
             AnnotationText(parts.joinToString(ANNOTATION_SEP), color = c.ink)
             Spacer(Modifier.height(4.dp))
             AnnotationText(stringResource(R.string.food_estimate))
+            adaptiveLine(ui)?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(it, style = Kt.type.bodyS, color = c.inkMuted)
+            }
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -601,6 +601,15 @@ fun TargetsCard(ui: DietUi, onOpen: () -> Unit) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted)
         }
     }
+}
+
+/** "Learning from your logs · 9 of 14 complete days", or "Adjusted from your logs" once a snapshot is in use. */
+@Composable
+fun adaptiveLine(ui: DietUi): String? {
+    if (ui.targets == null) return null
+    if (ui.snapshot != null && ui.adaptiveFactor != 1.0) return stringResource(R.string.body_adaptive_on)
+    val a = ui.adaptive ?: return null
+    return stringResource(R.string.body_adaptive_learning, minOf(a.completeDays, app.klabs.kinetry.core.diet.AdaptiveTdee.MIN_DAYS), app.klabs.kinetry.core.diet.AdaptiveTdee.MIN_DAYS)
 }
 
 /** Why there are no targets, in the copy of BN §4.5 (or the reason the mode is Just track). */
