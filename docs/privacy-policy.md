@@ -28,7 +28,7 @@ If you turn on Settings → Camera coach → Save motion replays, Kinetry keeps,
 
 ## Spoken cues
 
-Spoken cues (the camera coach's counts and the spoken yoga timer) use your phone's own offline text-to-speech voice; Kinetry never picks a voice that needs the internet. To time its spoken lines, Kinetry asks that voice to say each fixed line once into a temporary file in its own cache, reads how long it is and deletes the file at once; the lengths (not the sound) are kept in the cache. Nothing is recorded from the microphone and nothing is sent.
+Spoken cues (the camera coach's counts and the spoken yoga timer) use your phone's own offline text-to-speech voice; Kinetry never picks a voice that needs the internet. To time its spoken lines, Kinetry asks that voice to say each fixed line once into a temporary file in its own cache, reads how long it is and deletes the file at once; the lengths (not the sound) are kept in the cache. Nothing is recorded from the microphone and nothing is sent. The breath sound is made on the phone from a formula while a hold runs; with Earphone buttons on, the phone passes only your earphone button presses to Kinetry during a workout.
 
 ## YouTube videos (off unless you turn them on)
 

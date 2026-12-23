@@ -108,6 +108,27 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
   - [ ] **N1 Screenshot 36c fixture** (UI nice): shows Warrior I at 0:30 but the caption says "Warrior two. Hold for 1 minute 30 seconds." Give it a 90 s Warrior II hold, or caption "Warrior one. Hold for 30 seconds." plus a separate long-hold shot.
   - [ ] **N2 Screenshot 36e staging** (UI nice): Back squat set 3 of 3 with "Next up: Back squat". Stage at the squat's first set, right after a hold.
 
+## Guided mode G-A (branch `wip/guided`, [critique](reviews/guided-mode-critique.md) R1–R17)
+Built: Auto/Ask/Manual with a saved lead-in time (`Guide.startAt`, held after process death or Home), hands-free Done with sets marked `guided` and listed on the finish sheet, the Air breath sound (`BreathSynth`, one streaming track at the phone's rate, mixed, ducked 8 dB under speech, silence kept open for Bluetooth), Breath guide + Pace, Full's session lines EN/HI, the hands-free screen (Floor/Pocket), earphone buttons (opt-in), the one-time "Try hands-free?" chip. Real-phone checks 57–64 (53–56 kept for the D4b photo Beta).
+
+**Owner decisions** (built with the critic's leanings; say if you want another):
+- [ ] **D1 default guide for new users:** built as Standard + Manual with a one-time "Try hands-free?" chip (turns on Full + Auto). Alternative: Full + Auto from the first workout.
+- [ ] **D2 bodyweight reps without the camera in Auto:** built as (b): they wait for Done like weighted sets (the app doesn't write reps it didn't see); the tempo count is only a guide. Alternative (a): log the target when the count ends, marked for review.
+- [ ] **D3 earphone buttons:** built **off** (opt-in, with the music-conflict line) until check 60 shows how Bluetooth routes on your phones.
+- [ ] **D4 G-B screen-off guiding:** not built (needs a `mediaPlayback` foreground service, a Play declaration with your video, a lock-screen card). Critic: wait until G-A is used on real phones.
+- [ ] **D5 G-C "Say done":** not built (microphone permission, mic dot, Android 12+ with an installed offline language).
+- [ ] **D6 hands-free screen after 20 s:** built **off** by default (Settings → Sound & voice → More).
+
+**Deferred / later:**
+- [ ] **G-B screen-off guiding** (only on D4 = go; gate and build list in the critique: session controller out of the ViewModel, `GuideService` mediaPlayback, speech through our own track, MediaStyle notification, manifest gate update, R18 amended).
+- [ ] **G-C "Say done"** (only on D5 = go; on-device recognizer only, never `triggerModelDownload`, privacy line from the critique).
+- [ ] **Camera sets hand back at the target by themselves** (critique R3); today the coach is unchanged.
+- [ ] **Camera dropout → tempo** (research §2.2) needs R3 first.
+- [ ] **Measure the guide's lines** like the yoga lines (R13): today they use the estimate; add `GuidePlan.sessionLines` to the measurer queue.
+- [ ] **Breath haptic tick** (R11, View `CLOCK_TICK`, screen-on only) and **"Breath cue in long rests"** (research §1.3): options not built.
+- [ ] **Hindi read-through** of `voice_guide_*` and the hands-free strings, with the pending one (check 63).
+- [ ] **TalkBack note** "Kinetry will speak the workout; TalkBack still reads buttons" (research §2.5): Full with TalkBack is honoured only when picked (R21); the one-time note isn't shown yet.
+
 ## Review nits after the d2 + sounds merge (none blocks)
 - [ ] Q1 (d2 review): `PackManager.foodDbLocked` keeps a retired read-only DB open until the process ends if a file goes unusable without `close`/`remove`. Negligible.
 - [ ] Q2 (d2 review): `DietContainer` test base still creates the unused process-wide `diet_settings` DataStore; test DataStore scopes are never cancelled. Test-only.
