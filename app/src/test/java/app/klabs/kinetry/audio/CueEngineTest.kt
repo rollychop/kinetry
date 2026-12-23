@@ -28,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -60,7 +61,11 @@ class CueEngineTest {
         override val ready = true
         override var volume = 1f
         override var listener: SpeechListener? = null
-        override fun speakNow(text: String) { said += text }
+        override var latestUtterance = ""
+        override fun speakNow(text: String) {
+            said += text
+            latestUtterance = "u${said.size}"
+        }
         override fun stop() { stops++ }
         override fun shutdown() = Unit
     }
@@ -280,12 +285,28 @@ class CueEngineTest {
         assertTrue(e.say("Twelve, nice", CueLevel.P1))
         val l = v.listener
         assertNotNull(l)
-        l!!.started()
+        l!!.started(v.latestUtterance)
         shadowOf(android.os.Looper.getMainLooper()).idle()
         assertFalse("a fault never cuts the count", e.say("Chest up", CueLevel.P2))
-        l.ended()
+        l.ended(v.latestUtterance)
         shadowOf(android.os.Looper.getMainLooper()).idle()
         assertTrue("said once the count has really ended", e.say("Chest up", CueLevel.P2))
         assertSame(l, v.listener)
+    }
+
+    @Test fun anOlderLinesLateEndDoesNotClearTheNewLine() {
+        val (e, v) = engine()
+        assertTrue(e.say("Twelve", CueLevel.P1))
+        val first = v.latestUtterance
+        assertTrue(e.say("Thirteen", CueLevel.P1))
+        assertNotEquals(first, v.latestUtterance)
+        // The first line's end was read on the engine's thread before "Thirteen" was said, and lands now.
+        v.listener!!.ended(first)
+        v.listener!!.started(first)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertFalse("the new count stays protected", e.say("Chest up", CueLevel.P2))
+        v.listener!!.ended(v.latestUtterance)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertTrue(e.say("Chest up", CueLevel.P2))
     }
 }

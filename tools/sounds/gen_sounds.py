@@ -4,12 +4,13 @@
 Every cue is in one key, A major pentatonic (A, B, C#, E, F#; B is heard only as the bowl's in-key overtone), voiced with modal/additive synthesis:
 inharmonic partials with their own decays, a 2-5 ms soft mallet transient, a slight pitch fall after the
 strike and a short synthetic room tail. Each sound is normalised to a loudness target (BS.1770 K-weighted,
-momentary maximum over 400 ms) with the true peak kept at or under -1.6 dBTP in the WAV, so the OGG still
+momentary maximum over 400 ms) with the true peak kept at or under -1.7 dBTP in the WAV, so the OGG still
 decodes at or under -1 dBTP after Vorbis (encode() checks this). No "healing frequencies": every pitch is
 a plain equal-tempered note of the key, and every strong overtone is one too.
 
     python3 -I tools/sounds/gen_sounds.py            # write the WAVs, the OGGs and the hash list
-    python3 -I tools/sounds/gen_sounds.py --check    # CI: the WAVs still hash as committed
+    python3 -I tools/sounds/gen_sounds.py --check    # CI: the WAVs still hash as committed, no cue clicks,
+                                                     # and (with ffmpeg) the OGGs decode under the ceiling
 
 The WAVs are bit-exact (seeded noise, no wall clock) on Linux/CI, so CI checks their SHA-256 against
 tools/sounds/wav-sha256.txt. The OGG Vorbis files in app/src/main/res/raw are committed as made, because
@@ -67,8 +68,13 @@ def silence(seconds):
     return [0.0] * int(round(seconds * RATE))
 
 
+# The notes (start, end in samples) of the cue being made, for the click check: mix_into() records each one.
+NOTES = []
+
+
 def mix_into(buf, sig, at_s, gain=1.0):
     start = int(round(at_s * RATE))
+    NOTES.append((start, start + len(sig)))
     need = start + len(sig)
     if need > len(buf):
         buf.extend([0.0] * (need - len(buf)))
@@ -76,9 +82,11 @@ def mix_into(buf, sig, at_s, gain=1.0):
         buf[start + i] += v * gain
 
 
-def strike(freq, partials, dur, seed, attack_ms=3.0, fall_cents=-14.0, fall_s=0.06, click=0.10, beat_hz=0.0, glide_cents=0.0):
+def strike(freq, partials, dur, seed, attack_ms=3.0, fall_cents=-14.0, fall_s=0.06, click=0.10, beat_hz=0.0, glide_cents=0.0, release_ms=20.0):
     """One struck note: partials with their own decays, a raised-cosine attack, a pitch fall after the
-    strike (or a slow glide), and a few ms of soft noise as the mallet's contact."""
+    strike (or a slow glide), and a few ms of soft noise as the mallet's contact. The last [release_ms]
+    fall away on a raised cosine (a damped bar, not a cut), so a note that still rings when it ends inside
+    a longer cue doesn't click."""
     n = int(round(dur * RATE))
     out = [0.0] * n
     atk = max(1, int(attack_ms / 1000 * RATE))
@@ -109,6 +117,9 @@ def strike(freq, partials, dur, seed, attack_ms=3.0, fall_cents=-14.0, fall_s=0.
             lp += 0.35 * (rng.next() - lp)
             w = 0.5 - 0.5 * math.cos(2 * math.pi * i / clen)
             out[i] += click * w * lp
+    rel = min(n, int(release_ms / 1000 * RATE))
+    for i in range(rel):
+        out[n - rel + i] *= 0.5 + 0.5 * math.cos(math.pi * (i + 1) / rel)
     return out
 
 
@@ -275,7 +286,7 @@ def momentary_max(sig, window_s=0.4):
 SINC_TAPS = 12
 
 # The WAV's true-peak ceiling; Vorbis adds up to about 0.5 dB, and the decoded OGG must stay <= -1 dBTP.
-WAV_CEILING_DBTP = -1.6
+WAV_CEILING_DBTP = -1.7
 OGG_CEILING_DBTP = -1.0
 
 # Structural cues that must sound above the tick right before them, on both the 100 ms and 400 ms metric.
@@ -301,6 +312,68 @@ def true_peak(sig):
             if abs(acc) > peak:
                 peak = abs(acc)
     return peak
+
+
+# ---------------------------------------------------------------- clicks
+
+LPC_ORDER = 16
+LPC_HISTORY = 480   # 10 ms of past samples to fit the predictor on
+LPC_BLOCK = 48      # refit every 1 ms
+ONSET_GUARD = int(0.006 * RATE)  # the mallet's own noise in the first 6 ms after a strike is meant to be there
+END_WINDOW = int(0.004 * RATE)   # a note's end is checked from 4 ms before to 4 ms after it
+STEP_LIMIT_END_DB = -45.0        # no step louder than this at a note's end, re the cue's peak
+STEP_LIMIT_DB = -35.0            # nor anywhere else outside a strike (the room's echoes of a mallet sit near -40)
+
+
+def _lpc(x, order):
+    """Autocorrelation-method linear prediction (Levinson-Durbin) on a Hann-windowed frame."""
+    n = len(x)
+    w = [x[i] * (0.5 - 0.5 * math.cos(2 * math.pi * (i + 0.5) / n)) for i in range(n)]
+    r = [sum(w[i] * w[i + k] for i in range(n - k)) for k in range(order + 1)]
+    if r[0] <= 1e-20:
+        return None
+    r[0] *= 1.0 + 1e-9
+    a = [0.0] * (order + 1)
+    err = r[0]
+    for m in range(1, order + 1):
+        acc = r[m] - sum(a[j] * r[m - j] for j in range(1, m))
+        k = acc / err
+        nxt = a[:]
+        nxt[m] = k
+        for j in range(1, m):
+            nxt[j] = a[j] - k * a[m - j]
+        a = nxt
+        err *= 1.0 - k * k
+        if err <= 1e-20:
+            break
+    return a
+
+
+def steps(sig, notes):
+    """Steps a smooth signal would not make: the residual of a short-term linear predictor fitted on the
+    10 ms before each 1 ms block, in dB re the cue's peak. A note cut dead while it still rings shows up as a
+    broadband spike. Returns (worst at a note's end, where; worst elsewhere, where), dB and seconds; the
+    first 6 ms after each strike onset (and the file's start) are skipped, since a strike is a step on purpose."""
+    peak = max(abs(v) for v in sig) or 1.0
+    guard, ends = set(), set()
+    for start, end in list(notes) + [(0, 0)]:
+        guard.update(range(start, start + ONSET_GUARD))
+        if 0 < end < len(sig):
+            ends.update(range(end - END_WINDOW, end + END_WINDOW))
+    worst = [0.0, 0.0, 0.0, 0.0]
+    for b in range(LPC_HISTORY, len(sig), LPC_BLOCK):
+        a = _lpc(sig[b - LPC_HISTORY:b], LPC_ORDER)
+        if a is None:
+            continue
+        for n in range(b, min(b + LPC_BLOCK, len(sig))):
+            if n in guard:
+                continue
+            e = abs(sig[n] - sum(a[k] * sig[n - k] for k in range(1, LPC_ORDER + 1)))
+            j = 0 if n in ends else 2
+            if e > worst[j]:
+                worst[j], worst[j + 1] = e, n / RATE
+    db = lambda e: 20 * math.log10(max(e, 1e-12) / peak)
+    return db(worst[0]), worst[1], db(worst[2]), worst[3]
 
 
 def normalise(sig, target_lufs):
@@ -330,9 +403,16 @@ def build(out_dir, report=False):
     hashes = {}
     loud = {}
     for name, (make, ms, lufs) in CUES.items():
+        NOTES.clear()
         sig = make()
         assert len(sig) == ms * RATE // 1000, (name, len(sig))
         sig = normalise(sig, lufs)
+        at_end, at_end_s, other, other_s = steps(sig, NOTES)
+        if report:
+            end_txt = f"{at_end:6.1f} dB at {at_end_s:.3f} s" if at_end > -200 else "  (no inner note end)"
+            print(f"{name:12s} steps: note ends {end_txt}, elsewhere {other:6.1f} dB at {other_s:.3f} s")
+        assert at_end <= STEP_LIMIT_END_DB, f"{name}: a note's end clicks ({at_end:.1f} dB re peak at {at_end_s:.3f} s)"
+        assert other <= STEP_LIMIT_DB, f"{name}: a click ({other:.1f} dB re peak at {other_s:.3f} s)"
         pcm = to_pcm(sig)
         path = os.path.join(out_dir, name + ".wav")
         write_wav(path, pcm)
@@ -347,6 +427,25 @@ def build(out_dir, report=False):
         for k, metric in enumerate(("100 ms", "400 ms")):
             assert loud[name][k] >= loud["tick"][k] + lu, f"{name} must be {lu} LU above tick ({metric})"
     return hashes
+
+
+def decoded_true_peak(ffmpeg, ogg):
+    decoded = subprocess.run([ffmpeg, "-v", "error", "-i", ogg, "-f", "s16le", "-ac", "1", "-"], check=True, capture_output=True).stdout
+    back = [v / 32767 for v in struct.unpack(f"<{len(decoded) // 2}h", decoded)]
+    return 20 * math.log10(true_peak(back))
+
+
+def check_oggs():
+    """With ffmpeg on the machine (CI has it), the committed OGGs must decode at or under the ceiling too."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        print("ffmpeg not found: decoded OGG peaks not checked", file=sys.stderr)
+        return
+    for name in CUES:
+        tp = decoded_true_peak(ffmpeg, os.path.join(RAW, "cue_" + name + ".ogg"))
+        if tp > OGG_CEILING_DBTP:
+            sys.exit(f"cue_{name}.ogg decodes at {tp:.2f} dBTP, over {OGG_CEILING_DBTP}")
+    print("Decoded OGG peaks are within the ceiling")
 
 
 def encode(wav_dir):
@@ -364,9 +463,7 @@ def encode(wav_dir):
             check=True,
         )
         total += os.path.getsize(out)
-        decoded = subprocess.run([ffmpeg, "-v", "error", "-i", out, "-f", "s16le", "-ac", "1", "-"], check=True, capture_output=True).stdout
-        back = [v / 32767 for v in struct.unpack(f"<{len(decoded) // 2}h", decoded)]
-        tp = 20 * math.log10(true_peak(back))
+        tp = decoded_true_peak(ffmpeg, out)
         print(f"  cue_{name}.ogg {os.path.getsize(out):6d} B  decoded {tp:5.1f} dBTP")
         if tp > OGG_CEILING_DBTP:
             sys.exit(f"cue_{name}.ogg decodes at {tp:.2f} dBTP, over {OGG_CEILING_DBTP}: lower WAV_CEILING_DBTP")
@@ -388,6 +485,7 @@ def main():
                     print("Missing OGGs: " + ", ".join(missing), file=sys.stderr)
                 sys.exit(1)
             print("Cue sounds match")
+            check_oggs()
             return
         with open(HASHES, "w", encoding="utf-8") as f:
             f.write(lines)

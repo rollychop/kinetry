@@ -464,7 +464,11 @@ private fun CueVolumeSheet(value: Int, sampler: CueSampler?, onChange: (Int) -> 
         )
         Spacer(Modifier.height(12.dp))
         // Set it by ear: the go sound at this level, through the media volume (nothing during a call).
-        KtButton(stringResource(R.string.settings_cue_sample), { sampler?.play(v) }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, enabled = v > 0)
+        // A quiet text button with a speaker, so Done below reads as the way out (sound critique M1).
+        KtButton(
+            stringResource(R.string.settings_cue_sample), { sampler?.play(v) }, Modifier.fillMaxWidth(),
+            style = KtButtonStyle.Ghost, icon = KtIcons.Voice, enabled = v > 0,
+        )
         Spacer(Modifier.height(8.dp))
         KtButton(stringResource(R.string.common_done), { onChange(v); onDismiss() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
     }

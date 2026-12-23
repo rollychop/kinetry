@@ -55,7 +55,7 @@ class CueEngine(context: Context) : CueSink {
     private val focusRequest: AudioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(attributes)
         .setWillPauseWhenDucked(false)
-        .setOnAudioFocusChangeListener { change -> focusChanged(change) }
+        .setOnAudioFocusChangeListener({ change -> focusChanged(change) }, main)
         .build()
 
     /** Settings → Sound & voice → More → Quiet when the phone is on silent (off by default). */
@@ -96,13 +96,15 @@ class CueEngine(context: Context) : CueSink {
             field = v
             v?.volume = volume
             v?.listener = object : SpeechListener {
-                // The engine calls back on its own thread; the scheduler is main-thread only.
-                override fun started() {
-                    main.post { if (speaker === v) scheduler.speechStarted(now()) }
+                // The engine calls back on its own thread; the scheduler is main-thread only. By the time a
+                // callback runs here a newer line may have been said: an older line's start or end is
+                // dropped, so it can't clear the newer line's protection (code review S1).
+                override fun started(utteranceId: String) {
+                    main.post { if (speaker === v && v.latestUtterance == utteranceId) scheduler.speechStarted(now()) }
                 }
 
-                override fun ended() {
-                    main.post { if (speaker === v) scheduler.speechEnded() }
+                override fun ended(utteranceId: String) {
+                    main.post { if (speaker === v && v.latestUtterance == utteranceId) scheduler.speechEnded() }
                 }
             }
         }
@@ -203,7 +205,8 @@ class CueEngine(context: Context) : CueSink {
         if (pool != null) return
         val p = SoundPool.Builder().setMaxStreams(MAX_STREAMS).setAudioAttributes(attributes).build()
         p.setOnLoadCompleteListener { pl, id, status ->
-            if (status != 0) return@setOnLoadCompleteListener
+            // A late callback from a pool already released must not mark an id of the new pool as loaded.
+            if (pl !== pool || status != 0) return@setOnLoadCompleteListener
             loaded += id
             val v = pendingSample
             if (v != null && id == ids[SAMPLE]) {
@@ -213,8 +216,8 @@ class CueEngine(context: Context) : CueSink {
         }
         ids.clear()
         loaded.clear()
-        for (s in CueSound.entries) ids[s] = p.load(app, rawOf(s), 1)
         pool = p
+        for (s in CueSound.entries) ids[s] = p.load(app, rawOf(s), 1)
     }
 
     /** Lets go of [acquireSounds]; the last one frees the decoded sounds (a failed load is retried next time). */

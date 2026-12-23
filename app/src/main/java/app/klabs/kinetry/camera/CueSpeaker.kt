@@ -37,13 +37,20 @@ interface SpeechEngine {
     var listener: SpeechListener?
         get() = null
         set(value) {}
+
+    /** The id of the line said last ("" once stopped), to tell a late start or end of an older line apart. */
+    val latestUtterance: String get() = ""
 }
 
-/** When the latest line starts being heard and when it ends (done, stopped or failed). Any thread. */
+/**
+ * When the latest line starts being heard and when it ends (done, stopped or failed), with that line's
+ * utterance id. Any thread: a callback can reach the main thread after a newer line was said, so the
+ * receiver compares [utteranceId] with [SpeechEngine.latestUtterance] there.
+ */
 interface SpeechListener {
-    fun started()
+    fun started(utteranceId: String)
 
-    fun ended()
+    fun ended(utteranceId: String)
 }
 
 /**
@@ -91,6 +98,9 @@ class CueSpeaker(private val engine: SpeechEngine, enabled: Boolean) {
         set(v) {
             engine.listener = v
         }
+
+    /** The utterance id of the line said last ("" once stopped). */
+    val latestUtterance: String get() = engine.latestUtterance
 }
 
 /**
@@ -266,6 +276,7 @@ class AndroidSpeech(
     /** Each utterance's id; focus is given back only when the latest one ends (a flushed one ends late). */
     private val nextId = java.util.concurrent.atomic.AtomicLong()
     @Volatile private var latest = ""
+    override val latestUtterance: String get() = latest
 
     /** True when the phone has no voice for the app's language and English is spoken instead. */
     @Volatile var usesEnglish: Boolean = false
@@ -350,7 +361,7 @@ class AndroidSpeech(
         t.setSpeechRate(SPEECH_RATE)
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
-                if (utteranceId == latest) listener?.started()
+                if (utteranceId != null && utteranceId == latest) listener?.started(utteranceId)
             }
             override fun onDone(utteranceId: String?) = ended(utteranceId)
 
@@ -368,8 +379,8 @@ class AndroidSpeech(
 
     /** An utterance ended; a cue cut off by the next one ends after that one started, so it keeps the focus. */
     private fun ended(id: String?) {
-        if (id == latest) {
-            listener?.ended()
+        if (id != null && id == latest) {
+            listener?.ended(id)
             release()
         }
     }
