@@ -104,9 +104,9 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
                     Fact(stringResource(R.string.diet_how_tdee), stringResource(R.string.food_kcal_approx, DietFormat.int(t.tdee)), null)
                     if (t.adjustment > 0) {
                         RowDivider()
-                        // A real minus sign, the unit and ≈ like every other computed number.
-                        val sign = if (input.goal == Goal.GAIN) "+" else "\u2212"
-                        Fact(stringResource(R.string.diet_how_goal), stringResource(R.string.food_kcal_approx, sign + DietFormat.int(t.adjustment)), goalLine(input.goal, input.ratePctPerWeek))
+                        // In words, not a sign: the mono face draws a minus like a hyphen (D2 UI R4).
+                        val words = if (input.goal == Goal.GAIN) R.string.food_kcal_more else R.string.food_kcal_less
+                        Fact(stringResource(R.string.diet_how_goal), stringResource(words, DietFormat.int(t.adjustment)), goalLine(input.goal, input.ratePctPerWeek))
                     }
                     if (t.floorApplied || t.customClamped) {
                         // The step that changed the sum: the floor, so the rows add up (TDEE − adjustment < floor).

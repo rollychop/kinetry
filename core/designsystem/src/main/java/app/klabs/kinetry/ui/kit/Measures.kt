@@ -111,7 +111,10 @@ fun TickRuler(
             val majors = (0 until count).filter { isMajor(range.first + it * step) }
             val gap = if (majors.size >= 2) kotlin.math.abs(xOf(majors[1]) - xOf(majors[0])) else size.width
             val widest = majors.maxOfOrNull { i -> tickLabel(range.first + i * step).let { t -> measurer.measure(t, labelStyle.forScript(t)).size.width } } ?: 0
-            val need = widest + 8.dp.toPx()
+            // A label wider than twice the side padding is kept 8dp inside it at the ends; count that shift too,
+            // so a shifted end label still keeps its gap.
+            val endPad = 16.dp.toPx()
+            val need = widest + 8.dp.toPx() + maxOf(0f, widest / 2f - endPad)
             val every = generateSequence(1) { it + 1 }.first { k -> k * gap >= need || k >= majors.size.coerceAtLeast(1) }
             for (i in 0 until count) {
                 val v = range.first + i * step
@@ -123,8 +126,7 @@ fun TickRuler(
                     val layout = tickLabel(v).let { t -> measurer.measure(t, labelStyle.forScript(t)) }
                     // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced. A label
                     // wider than that (big text) is kept 8dp inside the padding instead of reaching or passing its edge.
-                    val pad = 16.dp.toPx()
-                    val left = (x - layout.size.width / 2f).coerceIn(-pad, maxOf(-pad, size.width + pad - layout.size.width))
+                    val left = (x - layout.size.width / 2f).coerceIn(-endPad, maxOf(-endPad, size.width + endPad - layout.size.width))
                     drawText(layout, topLeft = Offset(left, base + 6.dp.toPx()))
                 } else if (v != value) {
                     drawLine(c.hairline, Offset(x, base), Offset(x, base - 8.dp.toPx()), strokeWidth = 1.dp.toPx())

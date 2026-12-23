@@ -148,11 +148,10 @@ fun AnnotationText(
         if (untracked.containsMatchIn(upper)) it.copy(fontFamily = Kt.type.label.fontFamily, fontFeatureSettings = "tnum") else it
     }
     val tokens = upper.split(ANNOTATION_SEP).filter { it.isNotEmpty() }
-    val face = Kt.type.label.fontFamily
     if (tokens.size <= 1) {
         // A lone annotation (a header, a label) may wrap between words; only numbers stay with their units.
         Text(
-            mathMinus(upper.replace(Regex("(\\d) "), "$1\u00A0"), face),
+            upper.replace(Regex("(\\d) "), "$1\u00A0"),
             modifier = modifier,
             style = st,
             color = color,
@@ -167,28 +166,9 @@ fun AnnotationText(
         // Read as one line, with ordinary spaces, whatever the visual tokens are.
         modifier.clearAndSetSemantics { this.text = androidx.compose.ui.text.AnnotatedString(upper) },
         centred = textAlign == TextAlign.Center,
-        token = { i -> Text(mathMinus(glueToken(tokens[i]), face), style = st, color = color) },
+        token = { i -> Text(glueToken(tokens[i]), style = st, color = color) },
         separator = { Text("\u00A0·\u00A0", style = st, color = color) },
     )
-}
-
-/**
- * Monospace faces draw U+2212 (minus) at the width of a hyphen, so "≈−391 KCAL" reads as a hyphenated word.
- * The sign is set in the text face [face] instead, where it is as wide as a plus (D2 UI R4).
- */
-internal fun mathMinus(text: String, face: androidx.compose.ui.text.font.FontFamily?): androidx.compose.ui.text.AnnotatedString {
-    if ('\u2212' !in text || face == null) return androidx.compose.ui.text.AnnotatedString(text)
-    return androidx.compose.ui.text.buildAnnotatedString {
-        for (ch in text) {
-            if (ch == '\u2212') {
-                pushStyle(androidx.compose.ui.text.SpanStyle(fontFamily = face, letterSpacing = 0.sp))
-                append(ch)
-                pop()
-            } else {
-                append(ch)
-            }
-        }
-    }
 }
 
 /**

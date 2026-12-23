@@ -30,6 +30,8 @@
     <string name="food_kcal_total">≈%1$s kcal</string>
     <string name="food_kcal_approx">≈%1$s kcal</string>
     <string name="food_kcal_range">≈%1$s–%2$s kcal</string>
+    <string name="food_kcal_less">≈%1$s kcal less</string>
+    <string name="food_kcal_more">≈%1$s kcal more</string>
     <string name="food_of_target">of ≈%1$s kcal</string>
     <string name="food_of_target_short">of ≈%1$s</string>
     <string name="food_energy_a11y">About %1$s of %2$s kilocalories today</string>
