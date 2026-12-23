@@ -101,8 +101,8 @@ object AppUpdates {
         return runCatching { context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == true }.getOrDefault(false)
     }
 
-    /** Days since this build was made. */
-    fun buildAgeDays(today: Long = LocalDate.now().toEpochDay()): Int = (today - BuildConfig.BUILD_EPOCH_DAY).coerceAtLeast(0).toInt()
+    /** Days since this build was made (both days in UTC: BUILD_EPOCH_DAY is the UTC day of the build). */
+    fun buildAgeDays(today: Long = LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay()): Int = (today - BuildConfig.BUILD_EPOCH_DAY).coerceAtLeast(0).toInt()
 
     /** SHA-256 of this app's signing certificate, lower-case hex (compared with version.json's certSha256). */
     fun certSha256(context: Context): String? = runCatching {
