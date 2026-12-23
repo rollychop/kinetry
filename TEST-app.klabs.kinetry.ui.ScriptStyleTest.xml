@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScriptStyleTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:29:27.844Z" hostname="runnervmee2he" time="0.175">
+  <properties/>
+  <testcase name="latinAnnotationsAndLargerStylesAreUnchanged" classname="app.klabs.kinetry.ui.ScriptStyleTest" time="0.145"/>
+  <testcase name="devanagariAnnotationsGrowTo13sp" classname="app.klabs.kinetry.ui.ScriptStyleTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

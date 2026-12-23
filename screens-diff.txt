@@ -1,0 +1,119 @@
+Compared 515 screenshots (515 base, 615 new): 118 differences
+  added    90-update-card-dark.png
+  added    90-update-card-hindi.png
+  added    90-update-card-light.png
+  added    90-update-card-text-200.png
+  added    90b-update-card-wifi-dark.png
+  added    90b-update-card-wifi-hindi.png
+  added    90b-update-card-wifi-light.png
+  added    90c-update-downloading-dark.png
+  added    90c-update-downloading-hindi.png
+  added    90c-update-downloading-light.png
+  added    90c-update-downloading-text-200.png
+  added    90d-update-failed-dark.png
+  added    90d-update-failed-hindi.png
+  added    90d-update-failed-light.png
+  added    90e-update-restart-row-dark.png
+  added    90e-update-restart-row-hindi.png
+  added    90e-update-restart-row-light.png
+  added    90e-update-restart-row-text-200.png
+  added    90f-update-countdown-3-dark.png
+  added    90f-update-countdown-3-hindi.png
+  added    90f-update-countdown-3-light.png
+  added    90f-update-countdown-3-text-200.png
+  added    90g-update-countdown-1-dark.png
+  added    90g-update-countdown-1-hindi.png
+  added    90g-update-countdown-1-light.png
+  added    90h-update-dot-only-dark.png
+  added    90h-update-dot-only-hindi.png
+  added    90h-update-dot-only-light.png
+  added    90i-update-failed-reason-dark.png
+  added    90i-update-failed-reason-hindi.png
+  added    90i-update-failed-reason-light.png
+  added    90j-update-restart-row-rest-timer-dark.png
+  added    90j-update-restart-row-rest-timer-hindi.png
+  added    90j-update-restart-row-rest-timer-light.png
+  added    90k-update-settings-top-dark.png
+  added    90k-update-settings-top-hindi.png
+  added    90k-update-settings-top-light.png
+  added    91-update-forced-dark.png
+  added    91-update-forced-hindi.png
+  added    91-update-forced-light.png
+  added    91-update-forced-text-200.png
+  added    91b-update-forced-downloading-dark.png
+  added    91b-update-forced-downloading-hindi.png
+  added    91b-update-forced-downloading-light.png
+  added    91c-update-forced-restart-dark.png
+  added    91c-update-forced-restart-hindi.png
+  added    91c-update-forced-restart-light.png
+  added    91d-update-forced-offline-dark.png
+  added    91d-update-forced-offline-hindi.png
+  added    91d-update-forced-offline-light.png
+  added    91d-update-forced-offline-text-200.png
+  added    91e-update-forced-play-unreachable-dark.png
+  added    91e-update-forced-play-unreachable-hindi.png
+  added    91e-update-forced-play-unreachable-light.png
+  added    91f-update-forced-low-storage-dark.png
+  added    91f-update-forced-low-storage-hindi.png
+  added    91f-update-forced-low-storage-light.png
+  added    91g-update-forced-low-battery-dark.png
+  added    91g-update-forced-low-battery-hindi.png
+  added    91g-update-forced-low-battery-light.png
+  added    91h-update-forced-open-play-dark.png
+  added    91h-update-forced-open-play-hindi.png
+  added    91h-update-forced-open-play-light.png
+  added    91i-update-forced-not-now-dark.png
+  added    91i-update-forced-not-now-hindi.png
+  added    91i-update-forced-not-now-light.png
+  added    91j-update-forced-restart-rest-timer-dark.png
+  added    91j-update-forced-restart-rest-timer-hindi.png
+  added    91j-update-forced-restart-rest-timer-light.png
+  added    91k-update-forced-download-stalled-dark.png
+  added    91k-update-forced-download-stalled-hindi.png
+  added    91k-update-forced-download-stalled-light.png
+  added    91l-update-forced-play-not-opened-dark.png
+  added    91l-update-forced-play-not-opened-hindi.png
+  added    91l-update-forced-play-not-opened-light.png
+  added    92-update-whats-new-dark.png
+  added    92-update-whats-new-hindi.png
+  added    92-update-whats-new-light.png
+  added    93-update-about-play-dark.png
+  added    93-update-about-play-hindi.png
+  added    93-update-about-play-light.png
+  added    93b-update-about-play-latest-dark.png
+  added    93b-update-about-play-latest-hindi.png
+  added    93b-update-about-play-latest-light.png
+  added    93c-update-about-github-dark.png
+  added    93c-update-about-github-hindi.png
+  added    93c-update-about-github-light.png
+  added    93d-update-about-github-found-dark.png
+  added    93d-update-about-github-found-hindi.png
+  added    93d-update-about-github-found-light.png
+  added    93e-update-about-github-latest-dark.png
+  added    93e-update-about-github-latest-hindi.png
+  added    93e-update-about-github-latest-light.png
+  added    93f-update-about-github-build-age-dark.png
+  added    93f-update-about-github-build-age-hindi.png
+  added    93f-update-about-github-build-age-light.png
+  added    93g-update-about-github-reinstall-dark.png
+  added    93g-update-about-github-reinstall-hindi.png
+  added    93g-update-about-github-reinstall-light.png
+  added    93g-update-about-github-reinstall-text-200.png
+  changed  30-settings-about-big-text.png: 140612 pixels changed, box x120-1019 y1575-2399
+  changed  30-settings-about-dark.png: 425833 pixels changed, box x60-1019 y168-1389
+  changed  30-settings-about-light.png: 426308 pixels changed, box x60-1019 y168-1389
+  changed  30b-settings-food-and-body-big-text.png: 25273 pixels changed, box x121-955 y2205-2367
+  changed  30b-settings-food-and-body-dark.png: 208521 pixels changed, box x60-1019 y840-2399
+  changed  30b-settings-food-and-body-light.png: 209131 pixels changed, box x60-1019 y840-2399
+  changed  47-settings-data-dark.png: 375 pixels changed, box x550-859 y2392-2399
+  changed  47-settings-data-light.png: 375 pixels changed, box x550-859 y2392-2399
+  changed  47d-settings-health-connect-off-dark.png: 18361 pixels changed, box x120-921 y2260-2399
+  changed  47d-settings-health-connect-off-light.png: 18471 pixels changed, box x120-921 y2260-2399
+  changed  47e-settings-health-connect-on-dark.png: 10854 pixels changed, box x122-921 y2320-2399
+  changed  47e-settings-health-connect-on-hindi.png: 22857 pixels changed, box x120-1019 y2223-2372
+  changed  47e-settings-health-connect-on-light.png: 10908 pixels changed, box x122-921 y2320-2399
+  changed  47f-settings-health-connect-install-dark.png: 24499 pixels changed, box x120-1019 y2200-2399
+  changed  47f-settings-health-connect-install-light.png: 24642 pixels changed, box x120-1019 y2200-2399
+  changed  47g-health-connect-privacy-dark.png: 29632 pixels changed, box x60-982 y1891-2152
+  changed  47g-health-connect-privacy-hindi.png: 25317 pixels changed, box x60-1016 y1780-1957
+  changed  47g-health-connect-privacy-light.png: 29630 pixels changed, box x60-982 y1891-2152

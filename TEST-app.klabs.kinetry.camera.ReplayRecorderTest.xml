@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.ReplayRecorderTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:28:59.926Z" hostname="runnervmee2he" time="0.115">
+  <properties/>
+  <testcase name="abortAndDiscardDeleteTheFile" classname="app.klabs.kinetry.camera.ReplayRecorderTest" time="0.021"/>
+  <testcase name="aStuckDiskNeverHoldsTheCoachAndCutsTheReplayShort" classname="app.klabs.kinetry.camera.ReplayRecorderTest" time="0.049"/>
+  <testcase name="lowStorageRecordsNothing" classname="app.klabs.kinetry.camera.ReplayRecorderTest" time="0.01"/>
+  <testcase name="thePipelineFeedsTheRecorderOnlyWhileLive" classname="app.klabs.kinetry.camera.ReplayRecorderTest" time="0.009"/>
+  <testcase name="saveRenamesOnlyAfterTheLastWrite" classname="app.klabs.kinetry.camera.ReplayRecorderTest" time="0.016"/>
+  <testcase name="aKilledAppLeavesAReadablePrefix" classname="app.klabs.kinetry.camera.ReplayRecorderTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

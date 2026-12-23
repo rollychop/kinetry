@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.VoiceEngineRc2Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:29:00.066Z" hostname="runnervmee2he" time="0.379">
+  <properties/>
+  <testcase name="aDefaultEngineWithOnlyEnglishTriesGoogleForHindi" classname="app.klabs.kinetry.camera.VoiceEngineRc2Test" time="0.025"/>
+  <testcase name="theOrderDoesNotDecideBetweenEqualVoices" classname="app.klabs.kinetry.camera.VoiceEngineRc2Test" time="0.077"/>
+  <testcase name="anUnknownDefaultEngineOrNoEngineList" classname="app.klabs.kinetry.camera.VoiceEngineRc2Test" time="0.066"/>
+  <testcase name="aDefaultEngineWithAHindiVoiceSpeaksHindiItself" classname="app.klabs.kinetry.camera.VoiceEngineRc2Test" time="0.061"/>
+  <testcase name="aNetworkOrUndownloadedHindiVoiceIsNoVoice" classname="app.klabs.kinetry.camera.VoiceEngineRc2Test" time="0.077"/>
+  <testcase name="aHindiVoiceWithNoRegionStillCounts" classname="app.klabs.kinetry.camera.VoiceEngineRc2Test" time="0.071"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.ViewMapperEdgeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:29:00.042Z" hostname="runnervmee2he" time="0.012">
+  <properties/>
+  <testcase name="croppedAwayLandmarksAreNotInView" classname="app.klabs.kinetry.camera.ViewMapperEdgeTest" time="0.001"/>
+  <testcase name="oddRotationValuesAreSnappedOrRefused" classname="app.klabs.kinetry.camera.ViewMapperEdgeTest" time="0.001"/>
+  <testcase name="rotationsComposeLikeQuarterTurns" classname="app.klabs.kinetry.camera.ViewMapperEdgeTest" time="0.0"/>
+  <testcase name="anatomicalLeftStaysOnTheRightOfAMirroredFrontPreview" classname="app.klabs.kinetry.camera.ViewMapperEdgeTest" time="0.0"/>
+  <testcase name="centreAlwaysLandsInTheCentreOfTheView" classname="app.klabs.kinetry.camera.ViewMapperEdgeTest" time="0.006"/>
+  <testcase name="theImageAlwaysCoversTheViewAndIsCroppedEvenly" classname="app.klabs.kinetry.camera.ViewMapperEdgeTest" time="0.001"/>
+  <testcase name="mirroringFlipsOnlyAcrossTheVerticalCentreLineForEveryRotation" classname="app.klabs.kinetry.camera.ViewMapperEdgeTest" time="0.002"/>
+  <testcase name="uprightSizeSwapsOnlyForQuarterTurns" classname="app.klabs.kinetry.camera.ViewMapperEdgeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

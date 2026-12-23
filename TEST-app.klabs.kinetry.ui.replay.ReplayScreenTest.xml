@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.replay.ReplayScreenTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:29:37.131Z" hostname="runnervmee2he" time="2.974">
+  <properties/>
+  <testcase name="summaryScrubberAndRepJumps" classname="app.klabs.kinetry.ui.replay.ReplayScreenTest" time="2.772"/>
+  <testcase name="aPartialReplaySaysWhatIsMissingAndTalkBackHearsIt" classname="app.klabs.kinetry.ui.replay.ReplayScreenTest" time="0.202"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

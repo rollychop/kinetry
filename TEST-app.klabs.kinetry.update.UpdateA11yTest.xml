@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.UpdateA11yTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T12:29:42.463Z" hostname="runnervmee2he" time="1.281">
+  <properties/>
+  <testcase name="theRestartRowStays" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.148"/>
+  <testcase name="aStalledForcedDownloadLetsTheUserGo" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.195"/>
+  <testcase name="everyTargetIsAtLeast48dp" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.115"/>
+  <testcase name="forcedScreenHasAHeadingAndAPaneTitle" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.177"/>
+  <testcase name="progressIsAnnouncedOnlyAtEachQuarter" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.253"/>
+  <testcase name="continueForNowOnlyWhenItTrulyCantUpdate" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.235"/>
+  <testcase name="backSendsTheTaskToTheBack" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.153"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
