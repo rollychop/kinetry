@@ -846,16 +846,21 @@
     <string name="a11y_chart_form">%1$s कैमरा फ़ॉर्म, %2$d सेशन, %3$s%% से %4$s%% रेप गिने गए।</string>
     <!-- M-V: बोला जाने वाला योग टाइमर (critique §21 के हिंदी सुधार)। -->
     <string name="voice_yoga_pose">%1$s।</string>
-    <string name="voice_yoga_hold_for">%1$d सेकंड इसी स्थिति में रहें।</string>
+    <string name="voice_yoga_hold_for">%1$s इसी स्थिति में रहें।</string>
     <string name="voice_yoga_halfway">आधा समय पूरा।</string>
     <string name="voice_yoga_ten_left">बस 10 सेकंड और।</string>
     <string name="voice_yoga_switch_sides">अब दूसरी तरफ़ से करें।</string>
     <string name="voice_yoga_switch_short">दूसरी तरफ़।</string>
     <string name="voice_yoga_release">धीरे-धीरे वापस आएँ।</string>
-    <string name="voice_yoga_next_up">अगला आसन: %1$s।</string>
+    <string name="voice_yoga_next_up">अगला: %1$s।</string>
     <string name="voice_yoga_breathe_in">साँस लें।</string>
     <string name="voice_yoga_breathe_out">साँस छोड़ें।</string>
     <string name="voice_yoga_done">बहुत बढ़िया। आज का अभ्यास पूरा हुआ।</string>
+    <string name="voice_yoga_next_up_pose">अगला आसन: %1$s।</string>
+    <string name="voice_yoga_seconds">%1$d सेकंड</string>
+    <string name="voice_yoga_one_second">1 सेकंड</string>
+    <string name="voice_yoga_minutes">%1$d मिनट</string>
+    <string name="voice_yoga_one_minute">1 मिनट</string>
     <string name="player_voice_none">इस फ़ोन में संकेत बोलने वाली कोई आवाज़ नहीं है, इसलिए आपको टोन सुनाई देंगी।</string>
     <string name="player_voice_settings">आवाज़ की सेटिंग</string>
     <string name="settings_voice_speed">आवाज़ की रफ़्तार</string>

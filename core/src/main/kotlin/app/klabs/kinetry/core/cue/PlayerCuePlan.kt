@@ -117,7 +117,7 @@ object PlayerCuePlan {
                         out += if (spoken) line(id, zero + target / 2, voice!!.lines.halfway, CueLevel.P3, voice, CueSound.HALFWAY)
                         else PlannedCue(id, zero + target / 2, sound = CueSound.HALFWAY)
                     }
-                    if (spoken) holdLines(s, p, e.holdSec ?: (target / 1000).toInt(), zero, target, detail, voice!!, out)
+                    if (spoken) holdLines(s, p, spokenHoldSec(e), zero, target, detail, voice!!, out)
                     if (e.kind == WorkKind.HOLD && detail == VoiceDetail.GUIDED) {
                         breath(s, zero, doneAt, out, spoken, if (spoken && target >= BREATH_WORDS_MIN_MS) voice else null)
                     }
@@ -126,6 +126,9 @@ object PlayerCuePlan {
         }
         return out.filter { it.atMs >= now - keepPastMs }.sortedBy { it.atMs }
     }
+
+    /** The length a hold's opening line says: the planned length (a +15 s is not re-announced). */
+    fun spokenHoldSec(e: app.klabs.kinetry.core.log.PlayerEntry): Int = e.holdSec ?: Player.DEFAULT_HOLD_SEC
 
     /** A stable name for the change that will end [s]'s current phase. */
     fun changeId(s: PlayerState): String {
@@ -264,9 +267,10 @@ object PlayerCuePlan {
         val held = s.entries.firstOrNull { it.key == last.entryKey } ?: return
         if (held.kind != WorkKind.HOLD) return
         val at = anchor + CueSound.SET_DONE.durationMs + LINE_AFTER_SOUND_MS
-        val next = s.current?.takeIf { it.exerciseId != last.exerciseId }?.let { voice.name(it.exerciseId) }?.takeIf { it.isNotBlank() }
+        val nextId = s.current?.takeIf { it.exerciseId != last.exerciseId }?.exerciseId
+        val next = nextId?.let { voice.name(it) }?.takeIf { it.isNotBlank() }
         val release = voice.lines.release
-        val texts = if (next != null) listOf(release + " " + voice.lines.nextUp(next), release) else listOf(release)
+        val texts = if (next != null) listOf(release + " " + voice.lines.nextUp(next, voice.isPose(nextId)), release) else listOf(release)
         out += line("v:release:${last.id}", at, fitting(texts, at, by ?: Long.MAX_VALUE, voice), CueLevel.P1, voice)
     }
 

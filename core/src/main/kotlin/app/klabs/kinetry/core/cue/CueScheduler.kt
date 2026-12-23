@@ -110,6 +110,15 @@ class CueScheduler(
         focus.tick(now, nextFocusedAt())
     }
 
+    /**
+     * True when nothing is being said and no line is due within [windowMs] of [now]: the line measurer
+     * renders only then, so it never holds up a line on the engine's one synthesis thread (code review M1).
+     */
+    fun speechQuiet(now: Long, windowMs: Long): Boolean {
+        if (speakingLevel != null && now < speakingUntil) return false
+        return plan.none { it.text != null && it.id !in fired && it.atMs >= now - LATE_SPEECH_MS && it.atMs <= now + windowMs }
+    }
+
     /** When the next cue is due, or null. */
     fun nextDueAt(): Long? = plan.firstOrNull { it.id !in fired }?.atMs
 

@@ -28,6 +28,9 @@ class YouTubeLinkTest {
             "https://m.youtube.com/shorts/$id/",
             "  https://youtu.be/$id  ",
             "https://www.youtube.com/watch?v=a-b_c-d_e-f",
+            "https://www.youtube.com/live/$id?si=abc",
+            "https://youtube.com/live/$id/",
+            "https://www.youtube.com/embed/$id",
         )
         for (link in ok) {
             val got = YouTubeLink.parse(link)
@@ -58,8 +61,9 @@ class YouTubeLinkTest {
             "https://www.youtube.com/watch?v=dQw4w9WgX.Q",
             "https://www.youtube.com/watch?vv=$id",
             "https://www.youtube.com/watch/$id",
-            "https://www.youtube.com/embed/$id",
-            "https://www.youtube.com/live/$id",
+            "https://www.youtube.com/embed/$id/extra",
+            "https://www.youtube.com/live/dQw4w9WgXc",
+            "https://www.youtube.com/live/",
             "https://www.youtube-nocookie.com/embed/$id",
             "https://music.youtube.com/watch?v=$id",
             "https://www.youtube.com/playlist?list=PL123",

@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import kotlin.random.Random
@@ -67,7 +66,6 @@ class SpeechLengthsBreakTest {
         for ((i, f) in bad.withIndex()) assertNull("case $i", ms(f))
     }
 
-    @Ignore("BUG: a chunk size near 2^31 (e.g. LIST 0x7FFFFFFF) overflows the Int offset in WavLength.ms and throws StringIndexOutOfBounds instead of returning null")
     @Test fun aHugeChunkSizeIsNullNotACrash() {
         val f = Wav().riff().fmt().ascii("LIST").le(0x7FFFFFFFL, 4).bytes(64).data(100, 100).build()
         assertNull(ms(f))

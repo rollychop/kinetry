@@ -4,7 +4,6 @@ import app.klabs.kinetry.core.testing.TestContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 /**
@@ -145,7 +144,6 @@ class YouTubeLinkHostileTest {
         }
     }
 
-    @Ignore("BUG: youtube.com/live/<id> is refused (R5 lists /live/ and /embed/; past live yoga classes are shared as /live/ links)")
     @Test fun liveLinksAreAccepted() {
         assertEquals(id, YouTubeLink.parse("https://www.youtube.com/live/$id?si=abc"))
         assertEquals(id, YouTubeLink.parse("https://www.youtube.com/embed/$id"))

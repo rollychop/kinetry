@@ -10,7 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 /**
@@ -30,16 +29,21 @@ class HoldVoiceBreakTest {
 
     private val hindi = HoldLines(
         pose = "%1\$s।",
-        holdFor = "%1\$d सेकंड इसी स्थिति में रहें।",
+        holdFor = "%1\$s इसी स्थिति में रहें।",
         halfway = "आधा समय पूरा।",
         tenLeft = "बस 10 सेकंड और।",
         switchSides = "अब दूसरी तरफ़ से करें।",
         switchShort = "दूसरी तरफ़।",
         release = "धीरे-धीरे वापस आएँ।",
-        nextUp = "अगला आसन: %1\$s।",
+        nextUp = "अगला: %1\$s।",
         breatheIn = "साँस लें।",
         breatheOut = "साँस छोड़ें।",
         done = "बहुत बढ़िया। आज का अभ्यास पूरा हुआ।",
+        nextUpPose = "अगला आसन: %1\$s।",
+        seconds = "%1\$d सेकंड",
+        oneSecond = "1 सेकंड",
+        minutes = "%1\$d मिनट",
+        oneMinute = "1 मिनट",
     )
 
     private fun en(rate: Float = 0.95f) = HoldVoice(HoldLines.English, { names[it] }, { SpeechEstimate.ms(it, rate) })
@@ -168,7 +172,6 @@ class HoldVoiceBreakTest {
         assertEquals(3, ticks(sim, 290.0, 302.0).size)
     }
 
-    @Ignore("BUG: a 5-minute hold is announced as 'Hold for 300 seconds.' (and caption); minutes are not used for long holds")
     @Test fun longHoldsAreAnnouncedInMinutes() {
         val tree = PlayerEntry(1, "tree_pose", WorkKind.HOLD, 1, holdSec = 300, restSec = 0)
         val s = Player.startTimer(Player.start(src, listOf(tree), t0), t0)

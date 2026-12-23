@@ -26,16 +26,21 @@ class HoldVoiceTest {
     /** The Hindi lines as in values-hi (the resource test checks the files hold the same words). */
     private val hindi = HoldLines(
         pose = "%1\$s।",
-        holdFor = "%1\$d सेकंड इसी स्थिति में रहें।",
+        holdFor = "%1\$s इसी स्थिति में रहें।",
         halfway = "आधा समय पूरा।",
         tenLeft = "बस 10 सेकंड और।",
         switchSides = "अब दूसरी तरफ़ से करें।",
         switchShort = "दूसरी तरफ़।",
         release = "धीरे-धीरे वापस आएँ।",
-        nextUp = "अगला आसन: %1\$s।",
+        nextUp = "अगला: %1\$s।",
         breatheIn = "साँस लें।",
         breatheOut = "साँस छोड़ें।",
         done = "बहुत बढ़िया। आज का अभ्यास पूरा हुआ।",
+        nextUpPose = "अगला आसन: %1\$s।",
+        seconds = "%1\$d सेकंड",
+        oneSecond = "1 सेकंड",
+        minutes = "%1\$d मिनट",
+        oneMinute = "1 मिनट",
     )
 
     private fun en(rate: Float = 0.95f) = HoldVoice(HoldLines.English, { names[it] }, { SpeechEstimate.ms(it, rate) })

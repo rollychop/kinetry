@@ -862,7 +862,7 @@
     <!-- M-V: the spoken yoga timer. Said aloud and shown as captions; words match the Hindi review in reviews/media-sound-voice-critique.md §21.
          %1$s is a spoken pose name (no brackets), %1$d whole seconds. HoldLines.English in :core must stay identical (a test checks). -->
     <string name="voice_yoga_pose">%1$s.</string>
-    <string name="voice_yoga_hold_for">Hold for %1$d seconds.</string>
+    <string name="voice_yoga_hold_for">Hold for %1$s.</string>
     <string name="voice_yoga_halfway">Halfway.</string>
     <string name="voice_yoga_ten_left">10 seconds left.</string>
     <string name="voice_yoga_switch_sides">Switch sides.</string>
@@ -872,6 +872,11 @@
     <string name="voice_yoga_breathe_in">Breathe in.</string>
     <string name="voice_yoga_breathe_out">Breathe out.</string>
     <string name="voice_yoga_done">Well done. Today\'s practice is complete.</string>
+    <string name="voice_yoga_next_up_pose">Next up: %1$s.</string>
+    <string name="voice_yoga_seconds">%1$d seconds</string>
+    <string name="voice_yoga_one_second">1 second</string>
+    <string name="voice_yoga_minutes">%1$d minutes</string>
+    <string name="voice_yoga_one_minute">1 minute</string>
     <string name="player_voice_none">No voice on this phone can speak the cues, so you\'ll hear tones.</string>
     <string name="player_voice_settings">Voice settings</string>
     <string name="settings_voice_speed">Voice speed</string>

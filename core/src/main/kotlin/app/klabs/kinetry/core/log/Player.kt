@@ -239,9 +239,12 @@ object Player {
     }
 
     /** The current hold or block's target in ms, including any +15 s added while it runs. */
+    /** A hold or block's length when its entry gives none. */
+    const val DEFAULT_HOLD_SEC = 30
+
     fun timerTarget(s: PlayerState): Long {
         val e = s.current ?: return 0
-        return (e.holdSec ?: 30) * 1000L + ((s.phase as? Phase.Timing)?.extraMs ?: 0)
+        return (e.holdSec ?: DEFAULT_HOLD_SEC) * 1000L + ((s.phase as? Phase.Timing)?.extraMs ?: 0)
     }
 
     /** Adds [deltaSec] to the running or paused hold/block (B9.9 "extended"); never below 5 s left. */

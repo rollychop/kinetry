@@ -3,9 +3,11 @@ package app.klabs.kinetry.core.video
 /**
  * The user's own YouTube form-video links (critique R5, owner's choice: opened in a Chrome sheet). Only the
  * 11-character video id is ever kept; the rest of a pasted link (share tags, start time, playlist) is
- * dropped. Accepted: `youtube.com/watch?v=ID`, `youtube.com/shorts/ID` (also on `www.` and `m.`) and
- * `youtu.be/ID`, over https or http, with or without the scheme. Everything else is refused, look-alike
- * hosts included (`youtube.com.evil.tld`, `notyoutube.com`).
+ * dropped. Accepted: `youtube.com/watch?v=ID`, `youtube.com/shorts/ID`, `youtube.com/live/ID` (a past live
+ * class) and `youtube.com/embed/ID` (also on `www.` and `m.`) and `youtu.be/ID`, over https or http, with or
+ * without the scheme. Everything else is refused, look-alike hosts included (`youtube.com.evil.tld`,
+ * `notyoutube.com`), and so are `youtube-nocookie.com` and `music.youtube.com` (stricter than R5: Kinetry
+ * opens only the plain watch page, built from the id).
  */
 object YouTubeLink {
     private val ID = Regex("[A-Za-z0-9_-]{11}")
@@ -39,6 +41,8 @@ object YouTubeLink {
                     if (kv.startsWith("v=")) kv.substring(2).takeIf { isId(it) } else null
                 }
                 path.startsWith("/shorts/") -> segmentId(path, prefix = "/shorts/")
+                path.startsWith("/live/") -> segmentId(path, prefix = "/live/")
+                path.startsWith("/embed/") -> segmentId(path, prefix = "/embed/")
                 else -> null
             }
             else -> null
