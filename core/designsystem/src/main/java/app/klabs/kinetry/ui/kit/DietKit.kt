@@ -152,18 +152,26 @@ fun EnergyArc(
     }
 }
 
-/** [style] shrunk (never grown) so that [text] on one line is at most [room] pixels wide. */
+/**
+ * [style] shrunk (never grown) so that [text] on one line is at most [room] pixels wide. Measured again after
+ * each step, because big font scales turn sp into pixels non-linearly (Android 14+), so one ratio isn't enough.
+ */
 @Composable
 fun fitToWidth(text: String, style: androidx.compose.ui.text.TextStyle, room: Int): androidx.compose.ui.text.TextStyle {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val w = measurer.measure(text, style, softWrap = false, maxLines = 1).size.width
-    if (w <= room || w <= 0 || room <= 0 || !style.fontSize.isSp) return style
-    val f = room.toFloat() / w * 0.99f // a little under, so rounding never pushes it over
-    return style.copy(
-        fontSize = style.fontSize * f,
-        lineHeight = if (style.lineHeight.isSp) style.lineHeight * f else style.lineHeight,
-        letterSpacing = if (style.letterSpacing.isSp) style.letterSpacing * f else style.letterSpacing,
-    )
+    if (room <= 0 || !style.fontSize.isSp) return style
+    var st = style
+    repeat(6) {
+        val w = measurer.measure(text, st, softWrap = false, maxLines = 1).size.width
+        if (w <= room || w <= 0) return st
+        val f = room.toFloat() / w * 0.98f
+        st = st.copy(
+            fontSize = st.fontSize * f,
+            lineHeight = if (st.lineHeight.isSp) st.lineHeight * f else st.lineHeight,
+            letterSpacing = if (st.letterSpacing.isSp) st.letterSpacing * f else st.letterSpacing,
+        )
+    }
+    return st
 }
 
 /** The fill pattern that tells nutrient bars apart without colour (§4.2). */
