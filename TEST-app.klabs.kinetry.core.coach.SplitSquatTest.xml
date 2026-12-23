@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.SplitSquatTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:51.677Z" hostname="runnervmee2he" time="0.093">
+  <properties/>
+  <testcase name="splitSquatSwitchingLegsMidSessionTalliesEachLeg" classname="app.klabs.kinetry.core.coach.SplitSquatTest" time="0.008"/>
+  <testcase name="splitSquatWithTheFarLegHiddenCountsOnTheNearFrontLeg" classname="app.klabs.kinetry.core.coach.SplitSquatTest" time="0.009"/>
+  <testcase name="splitSquatCountsEveryRepOnTheFrontLegWithTheFarLegDim" classname="app.klabs.kinetry.core.coach.SplitSquatTest" time="0.038"/>
+  <testcase name="marchingAndWalkingNeverCountAsLunges" classname="app.klabs.kinetry.core.coach.SplitSquatTest" time="0.018"/>
+  <testcase name="splitSquatTurnedRoundCountsTheOtherLeg" classname="app.klabs.kinetry.core.coach.SplitSquatTest" time="0.006"/>
+  <testcase name="oneNoisyFarKneeFrameIsNotBothKneesBent" classname="app.klabs.kinetry.core.coach.SplitSquatTest" time="0.005"/>
+  <testcase name="steppingDownFromABoxIsNotASquat" classname="app.klabs.kinetry.core.coach.SplitSquatTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

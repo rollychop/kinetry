@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.SafetyRestoreTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:31:24.441Z" hostname="runnervmee2he" time="0.063">
+  <properties/>
+  <testcase name="underEighteenNeverSeesNumbersWhateverTheAnswer" classname="app.klabs.kinetry.diet.d2.SafetyRestoreTest" time="0.019"/>
+  <testcase name="clearRemovesTheFile" classname="app.klabs.kinetry.diet.d2.SafetyRestoreTest" time="0.016"/>
+  <testcase name="answerIsKeptInNoBackupAsTheOutcomeOnly" classname="app.klabs.kinetry.diet.d2.SafetyRestoreTest" time="0.015"/>
+  <testcase name="afterARestoreTheQuestionIsAskedAgainBeforeTargets" classname="app.klabs.kinetry.diet.d2.SafetyRestoreTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:31:48.006Z" hostname="runnervmee2he" time="3.409">
+  <properties/>
+  <testcase name="theDayMovesOnAtMidnight" classname="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" time="0.421"/>
+  <testcase name="seniorsGetTargetsAndSetupDefaultsToMaintain" classname="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" time="0.36"/>
+  <testcase name="waterNeverGoesBelowZeroOrPastTheRow" classname="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" time="0.417"/>
+  <testcase name="aCustomTargetTypedInJustTrackIsStillClampedWhenTargetsShow" classname="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" time="0.481"/>
+  <testcase name="notForMeHidesTheTabAndTheTodayCardAndSettingsBringBackOnlyTheTab" classname="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" time="0.505"/>
+  <testcase name="theDayIsTheDevicesLocalDate" classname="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" time="0.519"/>
+  <testcase name="searchSlotSurvivesProcessDeath" classname="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" time="0.287"/>
+  <testcase name="theSafetyAnswerAskedAgainUnlocksTargets" classname="app.klabs.kinetry.diet.d2.TesterViewModelEdgeTest" time="0.417"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

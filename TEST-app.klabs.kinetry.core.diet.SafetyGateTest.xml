@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.SafetyGateTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T05:28:52.178Z" hostname="runnervmee2he" time="0.0">
+  <properties/>
+  <testcase name="underEighteenNeverGetsNumbers" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="flagsAtMostOncePerFortnight" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="noTargetsReasons" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="birthYearRange" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="ageFromBirthYear" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="trackWithoutWeightOrInJustTrack" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="noValidBirthYearIsNoAge" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="theBirthdayAnswerCountsOnlyForTheYearItWasGiven" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="birthdayQuestionOnlyAtEighteen" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <testcase name="onlyTheOutcomeIsKept" classname="app.klabs.kinetry.core.diet.SafetyGateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
