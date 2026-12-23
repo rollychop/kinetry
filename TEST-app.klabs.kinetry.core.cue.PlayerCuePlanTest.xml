@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.PlayerCuePlanTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T03:25:11.950Z" hostname="ip-10-0-133-33" time="0.02">
+  <properties/>
+  <testcase name="strengthRestTimeline" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.005"/>
+  <testcase name="skippingAMoveAndUndoingADeleteAreSilent" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.0"/>
+  <testcase name="breathTonesKeepClearOfEveryOtherCue" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.0"/>
+  <testcase name="aRestThatRanOutInTheBackgroundIsNotSoundedOnReturn" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.0"/>
+  <testcase name="pausedTimersPlanNothingAndResumeReplansFromTheClock" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.001"/>
+  <testcase name="minimalHasNoHalfwayBellAndShortHoldsHaveNone" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.0"/>
+  <testcase name="plusFifteenMovesTheCountdown" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.0"/>
+  <testcase name="sixtySecondUnilateralHoldTimeline" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.013"/>
+  <testcase name="pausedRestPlansNothingAndSkippingItPlaysTheRestEndAtOnce" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.0"/>
+  <testcase name="thirtySecondHoldTimeline" classname="app.klabs.kinetry.core.cue.PlayerCuePlanTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
