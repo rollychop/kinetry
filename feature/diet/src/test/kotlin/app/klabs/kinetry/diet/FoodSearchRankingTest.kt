@@ -8,7 +8,6 @@ import app.klabs.kinetry.net.PackDownloader
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -94,7 +93,6 @@ class FoodSearchRankingTest {
         assertTrue("kin:moong-sprouts-salad" in ids("मूंग"))
     }
 
-    @Ignore("BUG: prefix-only matches rank by popularity alone, so 'मूंग'/'moong' show Roasted peanuts (मूंगफली/moongphali) above Moong dal chilla and Moong sprouts")
     @Test
     fun wholeWordMatchesRankAbovePrefixOnlyMatches() {
         for (q in listOf("मूंग", "moong")) {
@@ -103,14 +101,12 @@ class FoodSearchRankingTest {
         }
     }
 
-    @Ignore("BUG: 'milk' shows Chai (milk tea, popularity 950) before Milk, toned (920); a food whose name starts with the query should come first")
     @Test
     fun milkShowsMilkFirst() {
         assertEquals("kin:milk-toned", ids("milk").first(), "${ids("milk")}")
         assertEquals("kin:milk-toned", ids("दूध").first(), "${ids("दूध")}")
     }
 
-    @Ignore("BUG: 'daal' misses Moong dal, Masoor dal, Chana dal (only recipes that list 'daal' match; no daal->dal folding); 'dhal' finds no Kinetry dal")
     @Test
     fun daalAndDhalFindEveryDal() {
         val dals = setOf("kin:moong-dal", "kin:masoor-dal", "kin:chana-dal", "kin:dal-tadka", "kin:toor-dal-plain")

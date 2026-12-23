@@ -9,7 +9,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.mockwebserver.MockResponse
 import okio.Buffer
-import org.junit.Ignore
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -317,7 +316,6 @@ class PackDownloaderEdgeTest {
         assertTrue(packs.listFiles().orEmpty().none { it.name.endsWith(".db") })
     }
 
-    @Ignore("BUG: an unpack failure (gzip bomb / unpacked-size cap) leaves the verified .part in tmp; every retry re-gunzips it and fails again")
     @Test
     fun aGzipBombLeavesNoFilesBehind() = runBlocking {
         val bomb = gzip(ByteArray(5_000_000))
@@ -325,7 +323,6 @@ class PackDownloaderEdgeTest {
         assertTrue(tmp.listFiles().orEmpty().isEmpty(), "tmp: ${tmp.list()?.toList()}")
     }
 
-    @Ignore("BUG: a corrupt .gz whose SHA-256 matches the pin throws ZipException (plain IOException, so PackWorker retries forever) and leaves .part and .tmp in tmp")
     @Test
     fun aCorruptGzipIsABadFileAndLeavesNoFilesBehind() = runBlocking {
         val corrupt = gz.copyOf().also { for (i in 20 until 60) it[i] = 0x55 }
@@ -508,7 +505,6 @@ class PackDownloaderEdgeTest {
 
     // ---- names from the manifest ----
 
-    @Ignore("BUG (low; the manifest is pinned): a pack file name with path separators writes outside tmp/ and packs/")
     @Test
     fun packFileNamesWithPathSeparatorsAreRefused() = runBlocking {
         val evil = entry(name = "../../escaped.db.gz")

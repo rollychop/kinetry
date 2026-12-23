@@ -23,7 +23,6 @@ import app.klabs.kinetry.net.PackEntry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -186,7 +185,6 @@ class PackWorkerEdgeTest {
         assertTrue(FoodSearch(DietPacks.manager(context)).search("dal").isNotEmpty())
     }
 
-    @Ignore("BUG: a corrupt .gz whose SHA-256 matches throws ZipException, an IOException, so PackWorker returns Retry on every attempt (no limit) and the .part stays")
     @Test
     fun aCorruptGzipStopsRetryingAfterAFewAttempts() {
         val corrupt = gz.copyOf().also { for (i in 20 until 60) it[i] = 0x55 }

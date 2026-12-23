@@ -93,12 +93,31 @@ data class FoodHit(val food: Food, val portions: List<Portion>)
 
 @Dao
 interface FoodPackDao {
-    /** [match] is an FTS4 expression from HindiFold.ftsQuery. */
+    /**
+     * Food search (docs/diet-plan.md §6.2); the arguments are the parts of a `HindiFold.Query`. Order:
+     * 1. Kinetry's own dishes and staples before source foods (USDA/CoFID), as before;
+     * 2. how well the text matches: the name is exactly the typed text (the part before "(", "," or " /", or
+     *    after " / ") > every word matches a whole word > the name starts with the first typed word > other
+     *    prefix matches ("मूंग" puts moong dal chilla above मूंगफली, "milk" puts "Milk, toned" above chai);
+     * 3. popularity, source quality, shorter name.
+     * tools/diet-data/tests/test_d1_tester.py runs this exact SQL on built packs (SEARCH_SQL): keep them equal.
+     */
     @Query(
         """SELECT food.* FROM food JOIN food_fts ON food.rowid = food_fts.rowid
-           WHERE food_fts MATCH :match ORDER BY food.popularity DESC, food.quality DESC, length(food.nameEn) LIMIT :limit"""
+           WHERE food_fts MATCH :match
+           ORDER BY (food.source = 'kinetry') DESC,
+             CASE
+               WHEN food.nameEn LIKE :text OR food.nameEn LIKE :text || ' (%' OR food.nameEn LIKE :text || ',%'
+                 OR food.nameEn LIKE :text || ' /%' OR food.nameEn LIKE '% / ' || :text
+                 OR food.nameHiFold = :text OR food.nameHiFold LIKE :text || ' (%' OR food.nameHiLatn LIKE :text THEN 0
+               WHEN food.rowid IN (SELECT rowid FROM food_fts WHERE food_fts MATCH :whole) THEN 1
+               WHEN food.nameEn LIKE :first || '%' OR food.nameHiFold LIKE :first || '%' OR food.nameHiLatn LIKE :first || '%' THEN 2
+               ELSE 3
+             END,
+             food.popularity DESC, food.quality DESC, length(food.nameEn)
+           LIMIT :limit"""
     )
-    suspend fun search(match: String, limit: Int): List<Food>
+    suspend fun search(match: String, whole: String, text: String, first: String, limit: Int): List<Food>
 
     @Query("SELECT * FROM food WHERE id = :id")
     suspend fun food(id: String): Food?

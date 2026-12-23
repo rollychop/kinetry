@@ -19,6 +19,7 @@ import app.klabs.kinetry.net.SafeHttp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -32,23 +33,32 @@ class PackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val packs = DietPacks.manager(applicationContext)
         val manifest = packs.manifest ?: return fail("no manifest")
         val entry = packs.entry(kind) ?: return fail("no entry for this app")
-        val downloader = PackDownloader(DietPacks.fetcher(applicationContext), packs.packsDir, packs.tmpDir, DietPacks.guardState)
+        val removalsAtStart = packs.removals(kind)
+        val downloader = PackDownloader(
+            DietPacks.fetcher(applicationContext), packs.packsDir, packs.tmpDir, DietPacks.guardState, installed = packs.installed,
+        )
         var lastReport = 0L
         return try {
-            downloader.install(
-                entry,
-                manifest.dataVersion,
-                validate = { packs.validate(kind, it) },
-                onProgress = { done, total ->
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastReport > 250 || done == total) {
-                        lastReport = now
-                        setProgressAsync(workDataOf(KEY_DONE to done, KEY_TOTAL to total))
-                    }
-                },
-                onInstalled = { packs.close(kind) },
-            )
-            Result.success()
+            packs.installLock(kind).withLock {
+                // A Remove since this work started wins: don't download or install anything.
+                if (packs.removals(kind) != removalsAtStart) return@withLock fail("removed")
+                packs.cleanStaleTemp()
+                downloader.install(
+                    entry,
+                    manifest.dataVersion,
+                    // A Remove tapped during the install waits for the install lock and then deletes the result.
+                    validate = { packs.validate(kind, it) },
+                    onProgress = { done, total ->
+                        val now = SystemClock.elapsedRealtime()
+                        if (now - lastReport > 250 || done == total) {
+                            lastReport = now
+                            setProgressAsync(workDataOf(KEY_DONE to done, KEY_TOTAL to total))
+                        }
+                    },
+                    onInstalled = { packs.close(kind) },
+                )
+                Result.success()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: app.klabs.kinetry.net.AllowedHosts.Refused) {
@@ -60,8 +70,15 @@ class PackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             // A bad file is deleted; one more try from scratch, then give up (the data card shows "paused").
             if (runAttemptCount < 1) Result.retry() else Result.failure(workDataOf(KEY_ERROR to "bad: ${e.message}"))
         } catch (e: IOException) {
-            // Network trouble: the .part file stays and the next attempt resumes with Range.
-            Result.retry()
+            // Network trouble: the .part file stays and the next attempt resumes with Range, up to
+            // MAX_ATTEMPTS; then the download pauses (failure) and its partial file is deleted, so a new tap
+            // starts from zero (this also ends a server that keeps answering a resume the wrong way).
+            if (runAttemptCount + 1 < MAX_ATTEMPTS) {
+                Result.retry()
+            } else {
+                packs.deleteTemp(kind)
+                Result.failure(workDataOf(KEY_ERROR to "paused: ${e.message}"))
+            }
         }
     }
 
@@ -72,6 +89,9 @@ class PackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         const val KEY_DONE = "done"
         const val KEY_TOTAL = "total"
         const val KEY_ERROR = "error"
+
+        /** Network attempts before a download pauses (WorkManager's backoff: 30 s doubling, so about 4 hours). */
+        const val MAX_ATTEMPTS = 10
     }
 }
 
@@ -120,7 +140,7 @@ object DietPacks {
         WorkManager.getInstance(context).enqueueUniqueWork(workName(kind), policy, request)
     }
 
-    /** Cancel: stops the worker; the partial file stays for a later resume. */
+    /** Cancel: stops the worker (its blocked read is closed at once); the partial file stays for a later resume. */
     fun cancel(context: Context, kind: PackKind) {
         WorkManager.getInstance(context).cancelUniqueWork(workName(kind))
     }
@@ -139,7 +159,10 @@ object DietPacks {
             }
         }
 
-    /** Settings → Downloads → Remove. */
+    /**
+     * Settings → Downloads → Remove: cancels the download, then waits for a running worker to let go of the
+     * pack (see [PackManager.remove]) and deletes the file and its temporary files.
+     */
     suspend fun remove(context: Context, kind: PackKind) {
         cancel(context, kind)
         manager(context).remove(kind)

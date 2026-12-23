@@ -1,6 +1,5 @@
 package app.klabs.kinetry.net
 
-import org.junit.Ignore
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.CyclicBarrier
@@ -44,7 +43,6 @@ class InstalledPacksConcurrencyTest {
         } finally { dir.deleteRecursively() }
     }
 
-    @Ignore("BUG: two InstalledPacks instances on the same folder (PackDownloader's and PackManager's, or two workers) lose updates and race on installed.json.tmp; @Synchronized is per instance")
     @Test
     fun twoInstancesWritingAtOnceKeepBothPacks() {
         var lost = 0
