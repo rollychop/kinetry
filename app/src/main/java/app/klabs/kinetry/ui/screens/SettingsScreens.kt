@@ -140,6 +140,8 @@ fun SettingsScreen(
     replayExplainerOpen: Boolean = false,
     /** Settings → Food and body (the diet module's settings); null hides the row. */
     onDiet: (() -> Unit)? = null,
+    /** Debug builds: Settings → Developer → Update simulator; null hides the section. */
+    onUpdateSimulator: (() -> Unit)? = null,
     /** Tests: open with a Sound & voice sheet showing. */
     soundSheetOpen: SoundSheet? = null,
     /** Plays the cue volume sheet's sample; null in previews and screenshots. */
@@ -157,7 +159,17 @@ fun SettingsScreen(
     Box(Modifier.fillMaxSize()) {
     KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
-            item { Headline(stringResource(R.string.settings_title), Modifier.padding(start = margin, end = margin, bottom = 8.dp)) }
+            item {
+                Column {
+                    Headline(stringResource(R.string.settings_title), Modifier.padding(start = margin, end = margin, bottom = 8.dp))
+                    // While an update waits, its row comes first: where the dot on Home's gear leads (it stays in About
+                    // too). Part of the first item, so the sections below keep their places.
+                    val update = app.klabs.kinetry.update.LocalUpdateState.current
+                    if (update != null && app.klabs.kinetry.update.settingsTopRowShown(update)) {
+                        RowGroup(Modifier.padding(horizontal = margin).padding(bottom = 8.dp)) { app.klabs.kinetry.update.UpdateSettingsTopRow(update) }
+                    }
+                }
+            }
             item { Header(R.string.settings_training) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
@@ -332,14 +344,25 @@ fun SettingsScreen(
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
                     KtRow(stringResource(R.string.settings_version), value = versionName.substringBefore('-'))
+                    app.klabs.kinetry.update.LocalUpdateState.current?.let { app.klabs.kinetry.update.UpdateAboutRows(it) }
                     RowDivider()
-                    Note(R.string.settings_privacy_title, R.string.privacy_line)
+                    // A Play copy never talks to GitHub: its privacy note leaves that clause out.
+                    val play = app.klabs.kinetry.update.LocalUpdateState.current?.ui?.distribution == app.klabs.kinetry.update.Distribution.PLAY
+                    Note(R.string.settings_privacy_title, if (play) R.string.privacy_line_play else R.string.privacy_line)
                     RowDivider()
                     Note(R.string.settings_safety_title, R.string.safety_note)
                     RowDivider()
                     KtRow(stringResource(R.string.licences_title), subtitle = stringResource(R.string.settings_licences_sub), chevron = true, onClick = onLicences)
                     RowDivider()
                     KtRow(stringResource(R.string.more_apps_title), subtitle = stringResource(R.string.settings_more_apps_sub), chevron = true, onClick = onMoreApps)
+                }
+            }
+            if (onUpdateSimulator != null) {
+                item { Header(R.string.settings_developer) }
+                item {
+                    RowGroup(Modifier.padding(horizontal = margin)) {
+                        KtRow(stringResource(R.string.settings_update_sim), subtitle = stringResource(R.string.settings_update_sim_sub), chevron = true, onClick = onUpdateSimulator)
+                    }
                 }
             }
         }

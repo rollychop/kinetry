@@ -18,7 +18,10 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
 /**
  * The user's diet data (`diet.db`, docs/diet-plan.md §6.1): profile, food log, water, weigh-ins, measurements,
@@ -30,9 +33,9 @@ import kotlinx.coroutines.flow.Flow
     entities = [
         DietProfile::class, WeighIn::class, Measurement::class, FoodLogEntry::class, DayStatus::class,
         Water::class, Favourite::class, CustomFood::class, Plate::class, PlateItem::class,
-        TargetSnapshot::class, FlagShown::class,
+        TargetSnapshot::class, FlagShown::class, TargetEdit::class,
     ],
-    version = 1,
+    version = DietDatabase.VERSION,
     exportSchema = true,
 )
 abstract class DietDatabase : RoomDatabase() {
@@ -41,8 +44,33 @@ abstract class DietDatabase : RoomDatabase() {
     companion object {
         const val NAME = "diet.db"
 
+        /**
+         * The schema version. Raising it needs a migration in [MIGRATIONS] from every older version and the new
+         * schema file in schemas/ (DietDbMigrationTest fails otherwise). There is no destructive fallback: an
+         * update (forced ones too, docs/release-checklist.md "In-app updates") must never lose the diary.
+         */
+        const val VERSION = 2
+
+        /**
+         * 1 → 2 (D3): where a weigh-in came from (`weigh_in.source`), whether the user chose to use their body fat
+         * estimate for energy use (`diet_profile.bfForBmr`, Katch–McArdle), and the typed custom targets that were
+         * under the floor (`target_edit`, for the "edited below the floor twice" flag). No data is changed.
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `weigh_in` ADD COLUMN `source` TEXT NOT NULL DEFAULT 'MANUAL'")
+                db.execSQL("ALTER TABLE `diet_profile` ADD COLUMN `bfForBmr` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `target_edit` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`at` INTEGER NOT NULL, `typedKcal` INTEGER NOT NULL, `floorKcal` INTEGER NOT NULL)",
+                )
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+
         fun build(context: Context): DietDatabase =
-            Room.databaseBuilder(context.applicationContext, DietDatabase::class.java, NAME).build()
+            Room.databaseBuilder(context.applicationContext, DietDatabase::class.java, NAME).addMigrations(*MIGRATIONS).build()
 
         fun inMemory(context: Context): DietDatabase =
             Room.inMemoryDatabaseBuilder(context.applicationContext, DietDatabase::class.java).allowMainThreadQueries().build()
@@ -50,6 +78,7 @@ abstract class DietDatabase : RoomDatabase() {
 }
 
 /** One row (id 1): the setup answers. Enums are stored by name. */
+@Serializable
 @Entity(tableName = "diet_profile")
 data class DietProfile(
     @PrimaryKey val id: Int = 1,
@@ -76,15 +105,33 @@ data class DietProfile(
     /** Set whenever the goal or pace changes (adaptive TDEE ignores the first week of a deficit, D3). */
     val goalStartedEpochDay: Long = 0,
     val customKcal: Int? = null,
+    /**
+     * The user chose to use their body fat estimate (a scale or scan value, or the tape methods; never BMI alone)
+     * for energy use: Katch–McArdle averaged with Mifflin–St Jeor (BN §1.1). Off by default.
+     */
+    @ColumnInfo(defaultValue = "0") val bfForBmr: Boolean = false,
     val disclaimerSeenAt: Long = 0,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
 )
 
 /** One weigh-in per day; the last entry of a day wins. */
+@Serializable
 @Entity(tableName = "weigh_in")
-data class WeighIn(@PrimaryKey val epochDay: Long, val kg: Double, val createdAt: Long)
+data class WeighIn(
+    @PrimaryKey val epochDay: Long,
+    val kg: Double,
+    val createdAt: Long,
+    /** MANUAL (typed in Kinetry) or IMPORT (from an export file). Health Connect is only ever written to. */
+    @ColumnInfo(defaultValue = "MANUAL") val source: String = SOURCE_MANUAL,
+) {
+    companion object {
+        const val SOURCE_MANUAL = "MANUAL"
+        const val SOURCE_IMPORT = "IMPORT"
+    }
+}
 
+@Serializable
 @Entity(tableName = "measurement", indices = [Index("epochDay")])
 data class Measurement(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -101,6 +148,7 @@ data class Measurement(
  * A logged food. Totals and the per-100 g values are a COPY made at log time, so pack updates and pack removal
  * never change history, and an edit recomputes from the copy (§6.1).
  */
+@Serializable
 @Entity(
     tableName = "food_log",
     indices = [Index(value = ["epochDay", "slot"]), Index(value = ["uid"], unique = true), Index(value = ["foodRef", "loggedAt"])],
@@ -152,16 +200,20 @@ data class FoodLogEntry(
 )
 
 /** "Is today's log complete?" (adaptive TDEE counts complete days only) and the Occasion day switch. */
+@Serializable
 @Entity(tableName = "day_status")
 data class DayStatus(@PrimaryKey val epochDay: Long, val complete: Boolean? = null, val occasion: Boolean = false)
 
+@Serializable
 @Entity(tableName = "water")
 data class Water(@PrimaryKey val epochDay: Long, val ml: Int)
 
+@Serializable
 @Entity(tableName = "favourite")
 data class Favourite(@PrimaryKey val foodRef: String, val name: String, val addedAt: Long)
 
 /** A food the user typed in, per 100 g or per serving (many Indian packs print per-pack values only). */
+@Serializable
 @Entity(tableName = "custom_food", indices = [Index(value = ["barcode"], unique = true)])
 data class CustomFood(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -183,6 +235,7 @@ data class CustomFood(
 )
 
 /** A saved plate ("Usual lunch: 2 roti + dal + sabzi + curd"). */
+@Serializable
 @Entity(tableName = "plate")
 data class Plate(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -191,6 +244,7 @@ data class Plate(
     val updatedAt: Long,
 )
 
+@Serializable
 @Entity(
     tableName = "plate_item",
     indices = [Index("plateId")],
@@ -251,6 +305,18 @@ data class TargetSnapshot(
 /** When each gentle flag kind was last shown (at most once per 14 days, §3.4). */
 @Entity(tableName = "flag_shown")
 data class FlagShown(@PrimaryKey val kind: String, val lastShownAt: Long, val dismissedAt: Long? = null)
+
+/** A typed custom target that was under the floor (the raw attempt, for "target edited below the floor twice"). */
+@Entity(tableName = "target_edit")
+data class TargetEdit(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val at: Long,
+    val typedKcal: Int,
+    val floorKcal: Int,
+)
+
+/** A day's logged energy (sum of its entries), for adaptive TDEE and the eating-enough flag. */
+data class DayKcal(val epochDay: Long, val kcal: Double)
 
 @Dao
 abstract class DietDao {
@@ -389,17 +455,135 @@ abstract class DietDao {
         return id
     }
 
-    // Weigh-ins (D2 keeps the setup weight; the trend comes in D3)
+    // Weigh-ins: one per day, the last entry of a day wins
     @Query("SELECT * FROM weigh_in ORDER BY epochDay DESC LIMIT 1")
     abstract fun latestWeighIn(): Flow<WeighIn?>
 
+    @Query("SELECT * FROM weigh_in ORDER BY epochDay")
+    abstract fun weighIns(): Flow<List<WeighIn>>
+
+    @Query("SELECT * FROM weigh_in ORDER BY epochDay")
+    abstract suspend fun weighInsNow(): List<WeighIn>
+
     @Upsert
     abstract suspend fun saveWeighIn(w: WeighIn)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertWeighInsIgnore(w: List<WeighIn>)
+
+    @Query("DELETE FROM weigh_in WHERE epochDay = :day")
+    abstract suspend fun deleteWeighIn(day: Long)
+
+    // Measurements
+    @Query("SELECT * FROM measurement ORDER BY epochDay, createdAt")
+    abstract fun measurements(): Flow<List<Measurement>>
+
+    @Query("SELECT * FROM measurement ORDER BY epochDay, createdAt")
+    abstract suspend fun measurementsNow(): List<Measurement>
+
+    @Insert
+    abstract suspend fun insertMeasurement(m: Measurement): Long
+
+    @Query("DELETE FROM measurement WHERE id = :id")
+    abstract suspend fun deleteMeasurement(id: Long)
+
+    // Energy per day and day status, for adaptive TDEE and the flags
+    @Query("SELECT epochDay, SUM(kcal) AS kcal FROM food_log WHERE epochDay BETWEEN :from AND :to GROUP BY epochDay")
+    abstract suspend fun kcalByDay(from: Long, to: Long): List<DayKcal>
+
+    @Query("SELECT * FROM day_status WHERE epochDay BETWEEN :from AND :to")
+    abstract suspend fun dayStatuses(from: Long, to: Long): List<DayStatus>
+
+    // Target history (adaptive TDEE)
+    @Query("SELECT * FROM target_snapshot ORDER BY weekStartEpochDay DESC LIMIT 1")
+    abstract fun latestSnapshot(): Flow<TargetSnapshot?>
+
+    @Query("SELECT * FROM target_snapshot ORDER BY weekStartEpochDay DESC LIMIT 1")
+    abstract suspend fun latestSnapshotNow(): TargetSnapshot?
+
+    @Upsert
+    abstract suspend fun saveSnapshot(s: TargetSnapshot)
+
+    @Query("DELETE FROM target_snapshot")
+    abstract suspend fun clearSnapshots()
+
+    /** The day energy use was last reset because the activity level changed (adaptive learns again from it). */
+    @Query("SELECT MAX(weekStartEpochDay) FROM target_snapshot WHERE reason = 'ACTIVITY_CHANGED'")
+    abstract suspend fun lastActivityChange(): Long?
 
     // Flags
     @Query("SELECT * FROM flag_shown WHERE kind = :kind")
     abstract suspend fun flag(kind: String): FlagShown?
 
+    @Query("SELECT * FROM flag_shown")
+    abstract suspend fun flagsNow(): List<FlagShown>
+
     @Upsert
     abstract suspend fun saveFlag(f: FlagShown)
+
+    @Insert
+    abstract suspend fun insertTargetEdit(e: TargetEdit)
+
+    @Query("SELECT COUNT(*) FROM target_edit WHERE at >= :since AND typedKcal < floorKcal")
+    abstract suspend fun belowFloorEditsSince(since: Long): Int
+
+    // Export and import (whole tables; the safety answer is never in this database)
+    @Query("SELECT * FROM food_log ORDER BY epochDay, loggedAt, id")
+    abstract suspend fun allEntries(): List<FoodLogEntry>
+
+    @Query("SELECT * FROM day_status ORDER BY epochDay")
+    abstract suspend fun allDayStatus(): List<DayStatus>
+
+    @Query("SELECT * FROM water ORDER BY epochDay")
+    abstract suspend fun allWater(): List<Water>
+
+    @Query("SELECT * FROM favourite ORDER BY addedAt")
+    abstract suspend fun allFavourites(): List<Favourite>
+
+    @Query("SELECT * FROM custom_food ORDER BY id")
+    abstract suspend fun allCustom(): List<CustomFood>
+
+    @Transaction
+    @Query("SELECT * FROM plate ORDER BY id")
+    abstract suspend fun allPlates(): List<PlateWithItems>
+
+    @Query("SELECT uid FROM food_log")
+    abstract suspend fun allUids(): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertEntriesIgnore(e: List<FoodLogEntry>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertDayStatusIgnore(s: List<DayStatus>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertWaterIgnore(w: List<Water>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertFavouritesIgnore(f: List<Favourite>)
+
+    @Insert
+    abstract suspend fun insertCustom(f: CustomFood): Long
+
+    @Insert
+    abstract suspend fun insertMeasurements(m: List<Measurement>)
+
+    // Replace import: the user's rows go inside the import's own transaction, so a failed import keeps them. The
+    // flag throttle (flag_shown, target_edit) stays, so a flag just dismissed doesn't come back (D3 review #13).
+    @Query("DELETE FROM diet_profile") abstract suspend fun clearProfile()
+    @Query("DELETE FROM weigh_in") abstract suspend fun clearWeighIns()
+    @Query("DELETE FROM measurement") abstract suspend fun clearMeasurements()
+    @Query("DELETE FROM food_log") abstract suspend fun clearFoodLog()
+    @Query("DELETE FROM day_status") abstract suspend fun clearDayStatus()
+    @Query("DELETE FROM water") abstract suspend fun clearWater()
+    @Query("DELETE FROM favourite") abstract suspend fun clearFavourites()
+    @Query("DELETE FROM plate_item") abstract suspend fun clearPlateItems()
+    @Query("DELETE FROM plate") abstract suspend fun clearPlates()
+    @Query("DELETE FROM custom_food") abstract suspend fun clearCustom()
+
+    /** Every table a Replace import replaces (call inside a transaction). */
+    open suspend fun clearForReplace() {
+        clearProfile(); clearWeighIns(); clearMeasurements(); clearFoodLog(); clearDayStatus(); clearWater()
+        clearFavourites(); clearPlateItems(); clearPlates(); clearCustom(); clearSnapshots()
+    }
 }

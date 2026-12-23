@@ -217,6 +217,17 @@ class RestNotifier(context: Context) : RestAlerts {
         const val ID = 4201
         const val OVER_ID = 4202
         const val TIMER_ID = 4203
+
+        /**
+         * True while a rest countdown or timer notification is up (the rest's end alarm is only ever pending
+         * while its notification shows): an update must not restart the app under it (docs/release-checklist.md
+         * "In-app updates"). Read from the system each time, so it holds after the process was killed and can
+         * never stick.
+         */
+        fun busy(context: Context): Boolean = runCatching {
+            context.applicationContext.getSystemService(android.app.NotificationManager::class.java)
+                ?.activeNotifications?.any { it.id == ID || it.id == TIMER_ID }
+        }.getOrNull() == true
         const val ACTION_OVER = "app.klabs.kinetry.REST_OVER"
         private const val EXTRA_NAME = "name"
         private const val EXTRA_SET = "set"

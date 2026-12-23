@@ -43,13 +43,40 @@ jobs:
       - name: Network code only in core/net
         run: python3 -I tools/net/check_net_usage.py
 
+      # The release workflow's in-app update priority (carry-forward over 14 days, 0 for test-only builds).
+      - name: Release scripts
+        run: python3 -I -m unittest discover -s tools/release -p 'test_*.py'
+
+      # The same version scheme as the release workflow, so codes compare: a debug build carries the latest
+      # release's number N (versionCode 1000 + N, versionName <versionBase>.N plus "-debug"), i.e. "built on
+      # release N". Its own package id (.debug) and key keep it apart from release installs.
+      - name: Version code, name and build day
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BASE=$(sed -n 's/^versionBase=\([0-9]*\.[0-9]*\)$/\1/p' release/version.properties)
+          [ -n "$BASE" ] || { echo "release/version.properties: no versionBase"; exit 1; }
+          LATEST=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.tag_name' 2>/dev/null || true)
+          N=${LATEST#release-}
+          [[ "$N" =~ ^[0-9]{1,9}$ ]] || N=0
+          echo "KT_VERSION_CODE=$((1000 + N))" >> "$GITHUB_ENV"
+          echo "KT_VERSION_NAME=${BASE}.${N}" >> "$GITHUB_ENV"
+          echo "KT_BUILD_EPOCH_DAY=$(( $(date -u +%s) / 86400 ))" >> "$GITHUB_ENV"
+
       # bundleRelease (unsigned here) checks that the shrunk release build still compiles.
       # :core:net:test also runs NetGuardOkHttpTest in its own JVM (the real URL guard).
       - name: Unit tests, debug APK and release check
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :core:test :core:net:test :feature:diet:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease 2>&1 | tee build.log
+          ./gradlew --no-daemon --stacktrace :core:test :core:net:test :core:update:testDebugUnitTest :feature:diet:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease 2>&1 | tee build.log
+
+      # The unit tests' results, kept before the screenshot step re-runs :app:testDebugUnitTest over them.
+      - name: Keep the unit test results
+        if: always()
+        run: |
+          mkdir -p /tmp/unit-xml
+          find . -path '*/build/test-results/*' -name '*.xml' -exec cp {} /tmp/unit-xml/ \; || true
 
       # The screenshot step runs :app:testDebugUnitTest again and overwrites the app's test XMLs, so the
       # full unit-test results are kept now (ci-output: unit-tests/).
@@ -64,9 +91,21 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -PktDebugSignedRelease=true 2>&1 | tee -a build.log
         shell: bash -o pipefail {0}
 
-      # D1 acceptance 6: the release APK and AAB grow at most 1.5 MB over release-6 (tools/size/baseline.json).
+      # The debug update simulator (and Play's FakeAppUpdateManager) must not be in the release APK: R8 drops it
+      # behind BuildConfig.DEBUG. Checked in R8's mapping and in the dex strings.
+      - name: No update simulator in the release APK
+        run: python3 -I tools/release/check_release_strip.py app/build/outputs/apk/release/app-release.apk app/build/outputs/mapping/release/mapping.txt
+
+      # Size gate (tools/size/baseline.json, changed in D3 fix round 1): the release APK and AAB grow at most 600 KB
+      # over the latest release-N on main (its asset sizes read here; the committed release-9 sizes if the API
+      # can't be read), and at most 3 MB over release-6 (before the diet module) as a hard cap.
       - name: Size gate
-        run: python3 -I tools/size/check_size.py app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[] | select(.tag_name | test("^release-[0-9]+$"))] | sort_by(.tag_name | ltrimstr("release-") | tonumber) | last | {baseline: .tag_name, apk_bytes: ([.assets[] | select(.name | endswith(".apk")) | .size][0]), aab_bytes: ([.assets[] | select(.name | endswith(".aab")) | .size][0])}' > latest-release.json || echo '{}' > latest-release.json
+          cat latest-release.json
+          python3 -I tools/size/check_size.py app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab latest-release.json
 
       # Download-only network (docs/diet-plan.md §7e): permissions, datatransport backend removed, network
       # security config with the dead CA and only the allow-listed hosts. Debug and release merged manifests.
@@ -117,7 +156,10 @@ jobs:
           [ -d app/schemas ] && cp -r app/schemas /tmp/ci-output/schemas || true
           [ -d feature/diet/schemas ] && cp -r feature/diet/schemas /tmp/ci-output/diet-schemas || true
           ls -l app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab > /tmp/ci-output/sizes.txt 2>/dev/null || true
-          find . -path '*/build/test-results/*' -name '*.xml' -exec cp {} /tmp/ci-output/ \; || true
+          # Unit test results as the unit-test step left them; the screenshot run's own results in screens-xml/.
+          cp /tmp/unit-xml/*.xml /tmp/ci-output/ 2>/dev/null || true
+          mkdir -p /tmp/ci-output/screens-xml
+          find app/build/test-results -name '*Screenshots*.xml' -exec cp {} /tmp/ci-output/screens-xml/ \; 2>/dev/null || true
           cd /tmp/ci-output
           git init -q -b ci-output
           git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
@@ -127,8 +169,7 @@ jobs:
       - name: Name the APK
         if: github.ref == 'refs/heads/main'
         run: |
-          VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
-          APK="kinetry-${VERSION}-debug-${GITHUB_RUN_NUMBER}.apk"
+          APK="kinetry-${KT_VERSION_NAME}-debug-${GITHUB_RUN_NUMBER}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
           echo "APK=$APK" >> "$GITHUB_ENV"
 

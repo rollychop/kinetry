@@ -123,6 +123,12 @@ data class ExportFile(
     val customPlans: List<CustomPlanData> = emptyList(),
     val activePlan: ActivePlanData? = null,
     val cameraResults: List<CameraResultData> = emptyList(),
+    /**
+     * The diet module's data (docs/diet-plan.md §6.1: profile, food log, weigh-ins, measurements, custom foods,
+     * favourites, plates; never the safety answer). Its shape belongs to `:feature:diet`, which reads and checks it;
+     * absent in files from before D3 and when there is no diet data.
+     */
+    val diet: kotlinx.serialization.json.JsonObject? = null,
 ) {
     companion object {
         const val APP = "kinetry"

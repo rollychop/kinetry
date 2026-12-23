@@ -167,6 +167,7 @@ fun PlayerScreen(
     saving: Boolean = false,
     saveFailed: Boolean = false,
 ) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.PLAYER)
     val c = Kt.colors
     val margin = screenMargin()
     val entry = state.current

@@ -1,5 +1,8 @@
 package app.klabs.kinetry.diet.data
 
+import app.klabs.kinetry.core.diet.DayIntake
+import app.klabs.kinetry.core.diet.FlagKind
+import app.klabs.kinetry.core.diet.FlagRecord
 import app.klabs.kinetry.core.diet.MealSlot
 import app.klabs.kinetry.core.diet.Nutrients
 import app.klabs.kinetry.core.text.HindiFold
@@ -12,8 +15,12 @@ import app.klabs.kinetry.diet.data.user.DayStatus
 import app.klabs.kinetry.diet.data.user.DietDatabase
 import app.klabs.kinetry.diet.data.user.DietProfile
 import app.klabs.kinetry.diet.data.user.Favourite
+import app.klabs.kinetry.diet.data.user.FlagShown
 import app.klabs.kinetry.diet.data.user.FoodLogEntry
+import app.klabs.kinetry.diet.data.user.Measurement
 import app.klabs.kinetry.diet.data.user.PlateWithItems
+import app.klabs.kinetry.diet.data.user.TargetEdit
+import app.klabs.kinetry.diet.data.user.TargetSnapshot
 import app.klabs.kinetry.diet.data.user.Water
 import app.klabs.kinetry.diet.data.user.WeighIn
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +50,9 @@ class DietRepository(
     val customFoods: Flow<List<CustomFood>> = dao.customFoods()
     val plates: Flow<List<PlateWithItems>> = dao.plates()
     val latestWeighIn: Flow<WeighIn?> = dao.latestWeighIn()
+    val weighIns: Flow<List<WeighIn>> = dao.weighIns()
+    val measurements: Flow<List<Measurement>> = dao.measurements()
+    val latestSnapshot: Flow<TargetSnapshot?> = dao.latestSnapshot()
 
     fun entries(day: Long): Flow<List<FoodLogEntry>> = dao.entries(day)
     fun waterMl(day: Long): Flow<Int> = dao.water(day).map { it?.ml ?: 0 }
@@ -52,6 +62,44 @@ class DietRepository(
     suspend fun profileNow(): DietProfile? = dao.profileNow()
 
     suspend fun addWeighIn(day: Long, kg: Double) = dao.saveWeighIn(WeighIn(day, kg, clock()))
+    suspend fun deleteWeighIn(day: Long) = dao.deleteWeighIn(day)
+    suspend fun weighInsNow(): List<WeighIn> = dao.weighInsNow()
+
+    /** A measurement for [day]: the averaged readings (null where a site wasn't measured). */
+    suspend fun addMeasurement(m: Measurement): Long = dao.insertMeasurement(m.copy(id = 0, createdAt = clock()))
+    suspend fun deleteMeasurement(id: Long) = dao.deleteMeasurement(id)
+
+    /**
+     * Each day's logged energy from [from] to [to] with whether it was marked complete. Days with nothing logged are
+     * left out: an unlogged day is never a zero (BN §1.5).
+     */
+    suspend fun intakes(from: Long, to: Long): List<DayIntake> {
+        val complete = dao.dayStatuses(from, to).filter { it.complete == true }.map { it.epochDay }.toSet()
+        return dao.kcalByDay(from, to).map { DayIntake(it.epochDay, it.kcal, it.epochDay in complete) }
+    }
+
+    suspend fun latestSnapshotNow(): TargetSnapshot? = dao.latestSnapshotNow()
+    suspend fun saveSnapshot(s: TargetSnapshot) = dao.saveSnapshot(s)
+    suspend fun lastActivityChange(): Long? = dao.lastActivityChange()
+
+    suspend fun flagRecords(): Map<FlagKind, FlagRecord> = dao.flagsNow().mapNotNull { f ->
+        FlagKind.entries.firstOrNull { it.name == f.kind }?.let { it to FlagRecord(f.lastShownAt, f.dismissedAt) }
+    }.toMap()
+
+    /** A new showing of [kind] starts now (not dismissed). */
+    suspend fun flagShown(kind: FlagKind) = dao.saveFlag(FlagShown(kind.name, clock(), null))
+
+    suspend fun dismissFlag(kind: FlagKind) {
+        val old = dao.flag(kind.name) ?: FlagShown(kind.name, clock(), null)
+        dao.saveFlag(old.copy(dismissedAt = clock()))
+    }
+
+    /** A typed custom target (kept only when under the floor: the raw attempt for the flag). */
+    suspend fun recordTargetEdit(typed: Int, floor: Int) {
+        if (typed < floor) dao.insertTargetEdit(TargetEdit(at = clock(), typedKcal = typed, floorKcal = floor))
+    }
+
+    suspend fun belowFloorEditsSince(since: Long): Int = dao.belowFloorEditsSince(since)
 
     suspend fun log(e: FoodLogEntry): Long = dao.insert(e)
     suspend fun logAll(e: List<FoodLogEntry>) = dao.insertAll(e)

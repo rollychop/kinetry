@@ -9,7 +9,12 @@ import app.klabs.kinetry.diet.data.Serving
 import app.klabs.kinetry.diet.data.pack.Food
 import app.klabs.kinetry.diet.data.pack.PackProgress
 import app.klabs.kinetry.diet.data.pack.Portion
+import app.klabs.kinetry.core.diet.FlagKind
 import app.klabs.kinetry.diet.data.user.CustomFood
+import app.klabs.kinetry.diet.data.user.Measurement
+import app.klabs.kinetry.diet.data.user.TargetSnapshot
+import app.klabs.kinetry.diet.data.user.WeighIn
+import app.klabs.kinetry.diet.ui.AdaptiveStatus
 import app.klabs.kinetry.diet.data.user.DietProfile
 import app.klabs.kinetry.diet.data.user.Plate
 import app.klabs.kinetry.diet.data.user.PlateWithItems
@@ -70,7 +75,37 @@ object DietFixtures {
         safety: NoTargetsReason? = NoTargetsReason.NONE,
         weight: Double? = 71.0,
         water: Int = 1250,
-    ) = DietUi(settings = settings, profile = profile, safety = safety, weightKg = weight, today = today, hour = 13, entries = entries, waterMl = water, pack = pack)
+        weighIns: List<WeighIn> = emptyList(),
+        measurements: List<Measurement> = emptyList(),
+        flags: List<FlagKind> = emptyList(),
+        snapshot: TargetSnapshot? = null,
+        adaptive: AdaptiveStatus? = null,
+    ) = DietUi(
+        settings = settings, profile = profile, safety = safety, weightKg = weighIns.lastOrNull()?.kg ?: weight, today = today, hour = 13, entries = entries,
+        waterMl = water, pack = pack, weighIns = weighIns, measurements = measurements, flags = flags, snapshot = snapshot, adaptive = adaptive,
+    )
+
+    /**
+     * About four months of weigh-ins, mostly twice a week, with a three-week break in the autumn (the chart's dashed
+     * gap) and a slow downward drift with day-to-day water swings.
+     */
+    val weighIns: List<WeighIn> = run {
+        val days = (0..120 step 3).map { 120 - it }.filter { it !in 58..80 } + listOf(1, 0)
+        days.distinct().sortedDescending().map { back ->
+            val i = 120 - back
+            val swing = listOf(0.35, -0.2, 0.1, -0.3, 0.25, -0.05)[i % 6]
+            WeighIn(day - back, 68.2 - i * 0.014 + swing, 0)
+        }
+    }
+
+    val measurements = listOf(
+        Measurement(1, day - 30, waistCm = 89.5, neckCm = 37.5, createdAt = 0),
+        Measurement(2, day - 3, waistCm = 88.0, createdAt = 0),
+    )
+
+    /** An adult with body data: waist, neck and weigh-ins (the insight shows). */
+    fun body(settings: DietSettings = DietSettings(setupState = SetupState.DONE, akaShown = false), flags: List<FlagKind> = emptyList()) =
+        ui(settings = settings, weighIns = weighIns, measurements = measurements, flags = flags)
 
     val plate = PlateWithItems(Plate(1, "Usual lunch", 0, 0), entries.filter { it.slot == "LUNCH" }.mapIndexed { i, en -> en.asPlateItem(i) })
 

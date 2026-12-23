@@ -29,5 +29,7 @@ include(":core")
 include(":core:designsystem")
 // The only network code (download-only, docs/diet-plan.md §7).
 include(":core:net")
+// In-app updates: Play In-App Updates for Play installs, the update policy's state and the session guard's user.
+include(":core:update")
 // The diet module: food packs, their downloader and food search (UI from D2).
 include(":feature:diet")

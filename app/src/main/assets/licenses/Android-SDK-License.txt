@@ -1,0 +1,8 @@
+Google Play services Basement and Tasks (com.google.android.gms:play-services-basement, play-services-tasks)
+
+These libraries are not open source. Google provides them under the Android Software Development Kit License
+Agreement, published at developer.android.com/studio/terms. The published agreement governs; this file only
+says where to read it.
+
+Kinetry includes them because Google Play In-App Updates needs them. They are used only in copies installed
+from Google Play. Copyright Google LLC.

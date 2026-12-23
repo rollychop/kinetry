@@ -37,6 +37,8 @@ data class DietSettings(
     val wifiOnly: Boolean = true,
     /** "This is often called 'skinny fat'" was shown once (D3). */
     val akaShown: Boolean = false,
+    /** With Hide weight: show nothing about the trend, not even its direction in words (§2.8 "user choice"). */
+    val hideTrendWords: Boolean = false,
     val lastManifestCheck: Long = 0,
 ) {
     /** The Today card shows only after setup finished or diary mode was chosen, and only with the tab on. */
@@ -64,6 +66,7 @@ class DietSettingsStore(private val store: DataStore<Preferences>) {
                 lengthUnit = if (p[LENGTH] == LengthUnit.IN.name) LengthUnit.IN else LengthUnit.CM,
                 wifiOnly = p[WIFI_ONLY] ?: true,
                 akaShown = p[AKA] ?: false,
+                hideTrendWords = p[TREND_WORDS_OFF] ?: false,
                 lastManifestCheck = p[LAST_CHECK] ?: 0L,
             )
         }
@@ -82,6 +85,7 @@ class DietSettingsStore(private val store: DataStore<Preferences>) {
                 lengthUnit = if (p[LENGTH] == LengthUnit.IN.name) LengthUnit.IN else LengthUnit.CM,
                 wifiOnly = p[WIFI_ONLY] ?: true,
                 akaShown = p[AKA] ?: false,
+                hideTrendWords = p[TREND_WORDS_OFF] ?: false,
                 lastManifestCheck = p[LAST_CHECK] ?: 0L,
             )
             val n = change(old)
@@ -96,16 +100,22 @@ class DietSettingsStore(private val store: DataStore<Preferences>) {
             p[LENGTH] = n.lengthUnit.name
             p[WIFI_ONLY] = n.wifiOnly
             p[AKA] = n.akaShown
+            p[TREND_WORDS_OFF] = n.hideTrendWords
             p[LAST_CHECK] = n.lastManifestCheck
         }
     }
 
-    /** Delete diet data: back to a fresh Food tab (the tab stays as it was). */
+    /**
+     * Delete diet data: back to a fresh Food tab (the tab stays as it was). "Often called 'skinny fat'" stays
+     * shown-once: it appears at most once in the app's lifetime (D3 acceptance 1).
+     */
     suspend fun reset() {
         store.edit { p ->
             val tab = p[SHOW_TAB] ?: true
+            val aka = p[AKA] ?: false
             p.clear()
             p[SHOW_TAB] = tab
+            if (aka) p[AKA] = true
         }
     }
 
@@ -123,6 +133,7 @@ class DietSettingsStore(private val store: DataStore<Preferences>) {
         private val LENGTH = stringPreferencesKey("length_unit")
         private val WIFI_ONLY = booleanPreferencesKey("wifi_only")
         private val AKA = booleanPreferencesKey("aka_shown")
+        private val TREND_WORDS_OFF = booleanPreferencesKey("hide_trend_words")
         private val LAST_CHECK = longPreferencesKey("last_manifest_check")
     }
 }

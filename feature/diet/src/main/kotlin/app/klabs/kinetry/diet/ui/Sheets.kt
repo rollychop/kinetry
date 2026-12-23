@@ -86,6 +86,7 @@ fun ServingContent(
     onDelete: (() -> Unit)? = null,
     showNutrients: Boolean = showKcal,
 ) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DIET_EDIT)
     val c = Kt.colors
     var serving by remember(choice, initial) { mutableStateOf(initial) }
     var target by remember(slot) { mutableStateOf(slot) }
@@ -242,6 +243,7 @@ fun ServingContent(
  */
 @Composable
 fun PlateNameSheet(onSave: (String) -> Unit, onDismiss: () -> Unit, items: List<String> = emptyList()) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DIET_EDIT)
     val suggested = stringResource(R.string.food_plate_hint)
     var name by rememberSaveable { mutableStateOf(suggested) }
     KtSheet(onDismiss) {

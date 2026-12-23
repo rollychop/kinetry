@@ -148,8 +148,13 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
     fun guarded(work: suspend () -> Unit) {
         if (busy.value) return
         busy.value = true
+        // Holds the update guard (no update restarts the app mid-write); released however the work ends.
+        app.klabs.kinetry.ui.session.ActiveSessionGuard.acquire(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DATA_TRANSFER)
         scope.launch {
-            try { work() } finally { busy.value = false }
+            try { work() } finally {
+                busy.value = false
+                app.klabs.kinetry.ui.session.ActiveSessionGuard.release(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DATA_TRANSFER)
+            }
         }
     }
 
@@ -184,7 +189,7 @@ fun rememberDataController(data: DataActions, toast: ToastState, initial: DataSh
             sheet.value = null
             guarded {
                 val out = runCatching { data.import(s.result.file, mode) }.getOrNull()
-                toast.show(if (out == null) failed else res.getQuantityString(R.plurals.data_imported, out.sessions, out.sessions))
+                toast.show(if (out == null) failed else importMessage(res, out))
             }
         },
         deleteAll = {
@@ -321,4 +326,19 @@ private fun ImportSheet(s: DataSheet.Import, here: Int, onMode: (ImportMode) -> 
             }
         }
     }
+}
+
+/**
+ * "Imported 3 sessions", and for a file with diet data what that added, or that it couldn't be imported (the
+ * diet import is one transaction, so a failure leaves the diet data as it was; D3 review #6).
+ */
+internal fun importMessage(res: android.content.res.Resources, out: ImportOutcome): String {
+    val sessions = res.getQuantityString(R.plurals.data_imported, out.sessions, out.sessions)
+    val d = out.diet ?: return sessions
+    val diet = if (!d.ok) res.getString(R.string.data_imported_diet_failed)
+    else listOfNotNull(
+        res.getString(R.string.data_imported_diet, d.entries, d.weighIns, d.measurements),
+        if (d.skipped > 0) res.getQuantityString(R.plurals.data_imported_diet_skipped, d.skipped, d.skipped) else null,
+    ).joinToString(" ")
+    return "$sessions. $diet"
 }

@@ -99,6 +99,11 @@ data class AppSettings(
      */
     val healthConnect: Boolean = false,
     /**
+     * Settings → Food and body → Save weigh-ins to Health Connect (D3): each weigh-in is also written there. Off by
+     * default, only offered with [healthConnect] on, and needs the write-weight permission. Never read back.
+     */
+    val healthConnectWeight: Boolean = false,
+    /**
      * A copy of the diet module's Show Food tab (its own settings are the truth), so the bottom bar's first
      * frame already has the right number of tabs: the diet settings are read only after these (D2 N1).
      */
@@ -183,6 +188,7 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
         val notifAsked = booleanPreferencesKey("notifications_asked")
         val restOver = booleanPreferencesKey("rest_over_alert")
         val healthConnect = booleanPreferencesKey("health_connect")
+        val healthConnectWeight = booleanPreferencesKey("health_connect_weight")
         val foodTab = booleanPreferencesKey("food_tab_shown")
     }
 
@@ -232,6 +238,7 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             p[K.notifAsked] = s.notificationsAsked
             if (s.notificationsAsked != old.notificationsAsked) marks?.notificationsAsked = s.notificationsAsked
             p[K.healthConnect] = s.healthConnect
+            p[K.healthConnectWeight] = s.healthConnectWeight
             p[K.foodTab] = s.foodTabShown
             p[K.restOver] = s.restOverAlert
             val plan = s.activePlan
@@ -291,6 +298,7 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             nextSession = p[K.next].orEmpty().split(',').filter { it.isNotBlank() },
             notificationsAsked = (p[K.notifAsked] ?: d.notificationsAsked) && (marks?.notificationsAsked ?: true),
             healthConnect = p[K.healthConnect] ?: d.healthConnect,
+            healthConnectWeight = p[K.healthConnectWeight] ?: d.healthConnectWeight,
             foodTabShown = p[K.foodTab] ?: d.foodTabShown,
             restOverAlert = p[K.restOver] ?: d.restOverAlert,
         )

@@ -8,7 +8,7 @@ Kinetry is made by Kitewise. This policy explains what the app does with your in
 
 ## In short
 
-Kinetry has no account, no ads and no analytics. It uses the internet for one thing only: downloading food data from GitHub when you tap a Download button. Nothing you log is uploaded: workouts, meals, photos and camera frames stay on your phone (see the MediaPipe note below).
+Kinetry has no account, no ads and no analytics. Kinetry itself uses the internet only when you tap: to download food data from GitHub, and, in copies installed from GitHub, to check GitHub for a newer version. Copies from Google Play ask the Play Store app about updates (see Updates below). Nothing you log is uploaded: workouts, meals, photos and camera frames stay on your phone (see the MediaPipe note below).
 
 ## What we collect
 
@@ -38,14 +38,20 @@ If you turn on Settings → Form videos, you can add a YouTube link of your own 
 
 The food and body features (in development) use food data that Kinetry downloads from GitHub (github.com and its download servers) only when you tap a Download button that shows the size. The request contains only the file's name and the normal details of any web request, such as your IP address, which Kinetry does not use or store; GitHub handles them under its own privacy policy. Nothing is uploaded. You can choose to download on Wi-Fi only. The data comes from USDA FoodData Central, UK CoFID, Open Food Facts and Kinetry's own recipes (Settings → About → Licences).
 
+## Updates
+
+If you installed Kinetry from Google Play, Kinetry asks the Play Store app on your phone whether a newer version exists. The Play Store app may send your app version and basic device info to Google to answer, under Google's privacy policy. Kinetry itself opens no internet connection for this. After some days an update becomes required; your data stays on your phone either way.
+
+If you installed Kinetry from GitHub, it never checks by itself. Settings → About → Check for updates on GitHub fetches one small file from github.com only when you tap it. GitHub sees your IP address and the app version (in the request's User-Agent, `Kinetry/<version>`), under GitHub's privacy policy. Kinetry never downloads or installs app updates itself; it can open the release page in your browser.
+
 ## Food and body (the Food tab)
 
-The Food tab keeps a food diary and, for adults who want them, estimated targets for energy, protein, fibre and water. Everything you enter stays on your phone: your birth year, the sex used for the estimate, height, weight, activity, goal, the foods you log, water, custom foods, favourites and saved plates.
+The Food tab keeps a food diary and, for adults who want them, estimated targets for energy, protein, fibre and water. Everything you enter stays on your phone: your birth year, the sex used for the estimate, height, weight and weigh-ins, waist, neck and hip measurements, body fat values you type from a scale or scan, activity, goal, the foods you log, water, custom foods, favourites and saved plates. Weigh-ins are not written to Health Connect.
 
 - **Not in Google cloud backup.** Food, weight and body data are left out of Android's cloud backup. Android's phone-to-phone transfer can copy them to your new phone when you set it up.
 - **The optional health question** ("Do any of these apply?") is kept only as whether targets are on, never which box you ticked, in a file that is never backed up or transferred. On a new phone the app asks again.
 - **Under 18:** the app asks for a birth year before showing any number and keeps a food diary without numbers for under-18s.
-- **Deleting:** Settings → Food and body → Delete diet data removes the profile, food log, water, weigh-ins, custom foods, favourites and plates (downloaded food data stays until you remove it in Downloads). Settings → Data → Delete all data deletes them too.
+- **Deleting:** Settings → Food and body → Delete diet data removes the profile, food log, water, weigh-ins, measurements (waist, neck, hip and scale or scan values), custom foods, favourites and plates (downloaded food data stays until you remove it in Downloads). Settings → Data → Delete all data deletes them too.
 - These are general estimates for healthy adults, not medical advice.
 
 ## What stays on your phone
@@ -70,7 +76,7 @@ If backup is turned on for your phone, Android may copy your training log and se
 
 ## Export and import
 
-When you export your log (JSON or CSV), the file is made on your phone and saved where you choose. Where it goes after that is up to you. Import only reads a file you pick.
+When you export your log (JSON or CSV), the file is made on your phone and saved where you choose. Where it goes after that is up to you. The JSON file also holds your food and body data: profile, food log, water, weigh-ins, measurements, custom foods, favourites and plates (never the optional health answer). It holds your weight even with Hide weight on, since Hide weight only changes what the screens show. Import only reads a file you pick.
 
 ## Deleting your data
 

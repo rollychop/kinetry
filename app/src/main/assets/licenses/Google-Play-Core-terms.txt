@@ -1,0 +1,17 @@
+Google Play In-App Updates (com.google.android.play:app-update, app-update-ktx, core-common)
+Google Play services Basement and Tasks (com.google.android.gms:play-services-basement, play-services-tasks)
+
+These libraries are not open source.
+
+The Play In-App Updates library is provided by Google under the Play Core Software Development Kit Terms of
+Service, published at developer.android.com/guide/playcore (section "Play Core Software Development Kit Terms of
+Service"). In summary (the published terms govern): Google grants a licence to use the SDK to build apps; its
+redistributable code may be copied and distributed only as part of an app that uses it; it may not be modified,
+reverse engineered or used to create derivative works; use is also subject to the Google APIs Terms of Service.
+
+Play services Basement and Tasks are provided under the Android Software Development Kit License Agreement,
+published at developer.android.com/studio/terms.
+
+Kinetry uses these libraries only in copies installed from Google Play, to ask the Play Store app on the phone
+whether a newer version of Kinetry exists and to install it when you agree. Kinetry itself opens no internet
+connection for this. Copyright Google LLC.

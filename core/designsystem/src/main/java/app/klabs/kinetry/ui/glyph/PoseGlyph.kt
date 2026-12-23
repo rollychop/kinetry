@@ -159,6 +159,8 @@ fun PoseGlyph(
     avoidBottomEnd: DpSize? = null,
     /** Room over the head when it differs from [padding]: a hero tile draws the figure larger with less. */
     topPadding: Dp? = null,
+    /** Drawn over a still figure with its fitted joints (the tape at a measuring site on the Body tab). */
+    overlay: (DrawScope.(FittedFigure) -> Unit)? = null,
 ) {
     val c = Kt.colors
     val reduce = Kt.reduceMotion
@@ -234,6 +236,7 @@ fun PoseGlyph(
                 props.filter { !it.front }.forEach { drawProp(fitted, it, ink, workColor, c.inkMuted, plate, strokePx) }
                 drawFigure(fitted, animation.archetype, ink, workColor, strokePx, plate)
                 props.filter { it.front }.forEach { drawProp(fitted, it, ink, workColor, c.inkMuted, plate, strokePx) }
+                if (!side) overlay?.invoke(this, fitted)
                 val annotate = showAngle && (!side || i == figures.size - 1)
                 if (annotate) drawAngle(fitted, animation.archetype.keyAngle, c.ink, c.inkMuted, stem, measurer, labelStyle, c.surfaceSunk, plate, dx, props, strokePx, avoidBoxes(avoidBottomEnd))
             }

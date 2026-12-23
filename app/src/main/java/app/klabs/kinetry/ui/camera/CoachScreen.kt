@@ -221,6 +221,7 @@ fun CoachScreen(
     overlay: (@Composable () -> Unit)? = null,
     frames: () -> CoachFeed? = { ui.feed },
 ) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.CAMERA_COACH)
     val feed = ui.feed
     val live = feed.phase == CoachPhase.LIVE || feed.phase == CoachPhase.ENDED
     val state = feed.state

@@ -130,8 +130,7 @@ abstract class DietShots(private val look: Look, private val suffix: String = lo
     @Test fun logRestored() = shot("64j-food-log-restored") { Food(f.ui(safety = null)) }
     @Test fun logPlateSheet() = shot("64k-food-save-plate") { Food(f.ui(), plate = MealSlot.LUNCH) }
 
-    // Body (§2.8, D2 part)
-    @Test fun body() = shot("65-food-body") { Food(f.ui(), FoodTab.BODY) }
+    // Body (§2.8): the D3 Body tab and its screens are in ScreenshotsTestBody (own JVM, so neither class fills the heap).
     @Test fun bodyNoTargets() = shot("65b-food-body-no-targets") { Food(f.ui(safety = NoTargetsReason.PREGNANCY_OR_BREASTFEEDING, profile = f.profile.copy(sexForEstimate = "F")), FoodTab.BODY) }
 
     // Search (§2.3, §2.11)
@@ -207,6 +206,6 @@ abstract class DietShots(private val look: Look, private val suffix: String = lo
             "60-food-setup-intro", "61-food-setup-about", "62-food-setup-body", "63-food-setup-goal", "64-food-log", "64b-food-log-slots",
             "64f-food-log-hide-calories", "66-food-search", "66b-food-search-recent", "67-food-serving-dal", "71-diet-targets",
             "73-diet-support", "74-diet-settings", "76-today-food-card",
-        )
+                    )
     }
 }
