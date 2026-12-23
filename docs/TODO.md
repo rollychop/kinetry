@@ -15,7 +15,8 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 ## Diet module, D1 (branch `wip/d1`, see [diet-plan.md](diet-plan.md) §7, §8.3)
 - [ ] **Real-phone check 26** (no traffic but downloads). Until it passes, the privacy policy and Data safety drafts keep the MediaPipe Diagnostics disclosure.
 - [ ] **Owner choice:** data updates ship with app updates (pinned hashes, no signing key). Add manifest signing later if packs should update without an app update.
-- [ ] **Size gate:** the bundletool base-download gate (≤ 1.5 MB over release-6) is not built yet; D1 checks APK/AAB sizes by hand from CI output.
+- [x] **Size gate:** (fix round 1, this branch: `tools/size/check_size.py` in the debug build fails when the release APK or AAB grows more than 1.5 MB over release-6, `tools/size/baseline.json`; an APK/AAB check, not bundletool's per-device size) the base-download gate (≤ 1.5 MB over release-6).
+- [ ] **Owner choice: recipe licence.** Recipes and computed dish values are "© Kitewise, all rights reserved" until you choose a licence (diet-plan.md §12 item 5). **data-v1 carried a CC BY 4.0 note for recipes — owner to decide whether to delete it** (its ATTRIBUTION.txt says CC BY 4.0, and copies already taken keep that licence; the app pins data-v2 since fix round 1, which says all rights reserved). Don't delete data-v1 without that decision.
 - [ ] **Food data review:** `tools/diet-data/matches.toml` (9 manual picks), proxies for khoya (whole milk powder, reads high) and jaggery (brown sugar), atta mapped to soft whole-grain wheat flour; USDA/CoFID foods have no Hindi names yet.
 
 ## Diet module, D2 (branch `wip/d2`, see [diet-plan.md](diet-plan.md) §2, §3, §11 D2)

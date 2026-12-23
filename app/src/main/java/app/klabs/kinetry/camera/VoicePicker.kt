@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * Picks the most natural installed offline voice for a language. Never a voice that needs the network
- * (the app has no internet) or whose data isn't downloaded. Locales are tried in order: the user's own
+ * (the app's network is download-only, for food data) or whose data isn't downloaded. Locales are tried in order: the user's own
  * region first (hi-IN for Hindi; en-IN, en-US, en-GB for English), then any region of the language.
  * Within a locale the highest quality wins, then the lowest latency.
  */

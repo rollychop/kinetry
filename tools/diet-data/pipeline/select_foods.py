@@ -7,7 +7,7 @@ display_names.toml; the source name stays searchable in the aliases.
 """
 import re
 
-from hindi_fold import fold, has_devanagari
+from hindi_fold import fold, has_devanagari, hinglish
 
 MAX_FOODS = 4000
 
@@ -125,12 +125,25 @@ def choose(source_foods, must_ids, cap):
     return chosen
 
 
-def aliases_for(words):
-    """Space-separated search words: lower case, Devanagari folded, de-duplicated in order."""
+def aliases_for(words, names=()):
+    """Space-separated search words: lower case, Devanagari folded, de-duplicated in order, then the Hinglish
+    spelling key (hindi_fold.hinglish: daal/dhal -> dal, moong -> mung) of every Latin word in `words` and
+    `names` (the food's own names, indexed in their own columns) that differs from the word itself, so a search
+    for either spelling finds the food (search ORs each typed word with its key)."""
     seen, out = set(), []
     for w in words:
         w = fold(w.strip())
         if w and w not in seen:
             seen.add(w)
             out.append(w)
-    return " ".join(out)
+    tokens = set()
+    for w in out:
+        tokens.update(re.findall(r"[a-z0-9]+", w))
+    keys = []
+    for text in list(out) + [fold(n or "") for n in names]:
+        for t in re.findall(r"[a-z0-9]+", text):
+            k = hinglish(t)
+            if k != t and k not in tokens:
+                tokens.add(k)
+                keys.append(k)
+    return " ".join(out + keys)

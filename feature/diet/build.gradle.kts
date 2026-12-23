@@ -23,6 +23,7 @@ android {
 
     defaultConfig {
         minSdk = 28
+        consumerProguardFiles("consumer-rules.pro")
         // Raised only when the meaning of pack data changes without a Room schema change (§8.3).
         buildConfigField("int", "DIET_DATA_COMPAT", "1")
         // The Room identity hash each pack database class was compiled with, read from its exported schema.

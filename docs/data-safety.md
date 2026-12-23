@@ -57,7 +57,7 @@ Adding ads, a billing server, cloud sync, crash reporting or anything else that 
 
 1. MediaPipe's metrics can then reach Google. The MediaPipe ToS make the developer responsible for users' informed consent: add a consent notice before the camera coach first runs, or build MediaPipe without the metrics transport.
 2. Redo this form: declare MediaPipe's app performance / diagnostics and app info data as collected (and whatever the new SDK collects), whether it's shared, encryption in transit, and deletion.
-3. Update [privacy-policy.md](privacy-policy.md), the in-app privacy line ("Kinetry has no internet permission", `privacy_line` and `camera_setup_privacy` in strings, English and Hindi), the store listing's "Private by design" section and the README.
+3. Update [privacy-policy.md](privacy-policy.md), the in-app privacy line (`privacy_line` and `camera_setup_privacy` in strings, English and Hindi), the store listing's "Private by design" section and the README.
 4. Remove the CI check only on purpose, and replace it with a check of what is allowed.
 
 Play Billing alone runs through the Play Store app over IPC and is expected not to need `INTERNET` (not verified, research-pose.md §2.3); check the merged manifest after adding it.

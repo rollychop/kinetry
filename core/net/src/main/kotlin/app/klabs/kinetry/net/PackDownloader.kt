@@ -1,7 +1,11 @@
 package app.klabs.kinetry.net
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -12,7 +16,6 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
-import kotlin.coroutines.coroutineContext
 
 /**
  * Downloads one pack file and installs it (docs/diet-plan.md §7 Downloader):
@@ -22,7 +25,9 @@ import kotlin.coroutines.coroutineContext
  * - checks the SHA-256 of the downloaded file, gunzips it, checks the SHA-256 of the result;
  * - runs [validate] (the diet module's SQLite `quick_check` and Room identity check);
  * - moves the file into `packs/` with an atomic rename and records it in [InstalledPacks].
- * Any failed check deletes the bad file. Cancelling the coroutine leaves the `.part` file for a later resume.
+ * Any failed check deletes the bad file, and a file that fails after it was fully downloaded (hash, gunzip,
+ * size cap, validation) leaves nothing in tmp. Cancelling the coroutine closes the response at once (a blocked
+ * read ends) and leaves the `.part` file for a later resume. Pack file names must be plain names.
  */
 class PackDownloader(
     private val fetcher: Fetcher,
@@ -30,11 +35,11 @@ class PackDownloader(
     private val tmpDir: File,
     private val guardState: () -> NetGuard.State,
     private val freeBytes: (File) -> Long = { it.usableSpace },
+    /** The pack manager's instance, so both share one view (all instances on a folder share a lock anyway). */
+    val installed: InstalledPacks = InstalledPacks(packsDir),
 ) {
     class Refused(message: String) : IOException(message)
     class BadFile(message: String) : IOException(message)
-
-    val installed = InstalledPacks(packsDir)
 
     /**
      * Downloads and installs [entry]; [onProgress] gets (bytes so far, total bytes). Returns the installed file.
@@ -48,6 +53,7 @@ class PackDownloader(
         onInstalled: suspend (File) -> Unit = {},
     ): File = withContext(Dispatchers.IO) {
         if (guardState() != NetGuard.State.INSTALLED) throw Refused("URL guard not installed: ${guardState()}")
+        if (!isPlainName(entry.file)) throw Refused("Bad pack file name")
         val url = entry.urls.firstOrNull() ?: throw Refused("No URL for ${entry.id}")
         if (entry.size !in 1..HARD_CAP || (entry.unpackedSize ?: 0) > HARD_CAP_UNPACKED) throw Refused("Pack too big")
         tmpDir.mkdirs(); packsDir.mkdirs()
@@ -56,25 +62,42 @@ class PackDownloader(
 
         val part = File(tmpDir, "${entry.file}.part")
         download(url, entry, part, onProgress)
-        if (part.length() != entry.size || !sha256(part).equals(entry.sha256, ignoreCase = true)) {
-            part.delete(); throw BadFile("Hash mismatch for ${entry.file}")
-        }
         val unpacked = File(tmpDir, entry.installedName + ".tmp")
-        if (entry.gzipped) {
-            gunzip(part, unpacked, entry.unpackedSize ?: HARD_CAP_UNPACKED)
-            part.delete()
-            val expected = entry.unpackedSha256 ?: run { unpacked.delete(); throw BadFile("No unpacked hash") }
-            if (!sha256(unpacked).equals(expected, ignoreCase = true)) { unpacked.delete(); throw BadFile("Unpacked hash mismatch") }
-        } else {
-            Files.move(part.toPath(), unpacked.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        // From here on the bytes are all downloaded: any failure is a bad file, and nothing stays in tmp (a
+        // retry downloads again rather than failing on the same bytes forever).
+        try {
+            if (part.length() != entry.size || !sha256(part).equals(entry.sha256, ignoreCase = true)) {
+                throw BadFile("Hash mismatch for ${entry.file}")
+            }
+            if (entry.gzipped) {
+                val expected = entry.unpackedSha256 ?: throw BadFile("No unpacked hash")
+                gunzip(part, unpacked, entry.unpackedSize ?: HARD_CAP_UNPACKED)
+                part.delete()
+                if (!sha256(unpacked).equals(expected, ignoreCase = true)) throw BadFile("Unpacked hash mismatch")
+            } else {
+                Files.move(part.toPath(), unpacked.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+            if (!runCatching { validate(unpacked) }.getOrDefault(false)) throw BadFile("Pack failed its checks")
+        } catch (e: Exception) {
+            deleteTemp(part, unpacked)
+            throw e
         }
-        if (!runCatching { validate(unpacked) }.getOrDefault(false)) { unpacked.delete(); throw BadFile("Pack failed its checks") }
+        // Last chance to stop before the pack is recorded: a cancel (Remove) wins over a finished download.
+        try {
+            currentCoroutineContext().ensureActive()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            deleteTemp(unpacked); throw e
+        }
 
         val previous = installed.entry(entry.id)
         // Never overwrite the file that is open now: a reinstall of the same version alternates names.
         val name = if (previous?.file == entry.installedName) "r-${entry.installedName}" else entry.installedName
         val target = File(packsDir, name)
-        Files.move(unpacked.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        try {
+            Files.move(unpacked.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        } catch (e: IOException) {
+            deleteTemp(unpacked); throw e
+        }
         val hash = entry.unpackedSha256 ?: entry.sha256
         installed.put(InstalledPacks.Entry(entry.id, entry.version, target.name, target.length(), hash, entry.roomIdentityHash), dataVersion)
         onInstalled(target)
@@ -104,8 +127,26 @@ class PackDownloader(
                 throw BadFile("Content-Length ${r.contentLength} != $expected")
             }
             FileOutputStream(part, append).use { out ->
-                copyCapped(r.body, out, from, entry.size, part, onProgress)
+                closingOnCancel(r) { copyCapped(r.body, out, from, entry.size, part, onProgress) }
             }
+        }
+    }
+
+    /**
+     * Runs [block] (blocking reads of [r]) so that cancelling the coroutine closes [r] at once: a read blocked
+     * on a slow network ends with an IOException, which is turned back into the cancellation.
+     */
+    private suspend fun closingOnCancel(r: FetchResult, block: suspend () -> Unit) = coroutineScope {
+        val watcher = launch(Dispatchers.IO) {
+            try { awaitCancellation() } finally { r.close() }
+        }
+        try {
+            block()
+        } catch (e: IOException) {
+            currentCoroutineContext().ensureActive()
+            throw e
+        } finally {
+            watcher.cancel()
         }
     }
 
@@ -114,7 +155,7 @@ class PackDownloader(
         var done = start
         onProgress(done, total)
         while (true) {
-            coroutineContext.ensureActive()
+            currentCoroutineContext().ensureActive()
             val n = input.read(buf)
             if (n < 0) break
             done += n
@@ -124,23 +165,42 @@ class PackDownloader(
         }
     }
 
+    /**
+     * Gunzips [src] into [dst]. A corrupt stream (ZipException, unexpected end) or more than [cap] bytes is a
+     * [BadFile]; an error while writing (disk full) stays a plain IOException.
+     */
     private fun gunzip(src: File, dst: File, cap: Long) {
-        GZIPInputStream(src.inputStream().buffered()).use { input ->
+        fun <T> reading(block: () -> T): T = try {
+            block()
+        } catch (e: IOException) {
+            throw BadFile("Pack is not a valid gzip file (${e.javaClass.simpleName})")
+        }
+        reading { GZIPInputStream(src.inputStream().buffered()) }.use { input ->
             FileOutputStream(dst).use { out ->
                 val buf = ByteArray(64 * 1024)
-                var n: Int
                 var total = 0L
-                while (input.read(buf).also { n = it } >= 0) {
+                while (true) {
+                    val n = reading { input.read(buf) }
+                    if (n < 0) break
                     total += n
-                    if (total > cap) { out.close(); dst.delete(); throw BadFile("Unpacked file too big") }
+                    if (total > cap) throw BadFile("Unpacked file too big")
                     out.write(buf, 0, n)
                 }
             }
         }
     }
 
+    private fun deleteTemp(vararg files: File) {
+        for (f in files) { f.delete(); File(f.path + "-journal").delete() }
+    }
+
     companion object {
         const val HARD_CAP = 64L * 1024 * 1024
+
+        private val PLAIN_NAME = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+
+        /** A file name with no folder part: no separators, no "..", not absolute. */
+        fun isPlainName(name: String): Boolean = PLAIN_NAME.matches(name) && ".." !in name
         const val HARD_CAP_UNPACKED = 256L * 1024 * 1024
 
         fun sha256(file: File): String {

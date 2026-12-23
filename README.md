@@ -1,6 +1,6 @@
 # Kinetry
 
-Strength, yoga, mobility and cardio in one offline Android app, with a camera form coach that runs fully on the phone. Built by Kitewise.
+Strength, yoga, mobility and cardio in one Android app that works offline, with a camera form coach that runs fully on the phone. Built by Kitewise.
 
 > Name is a suggestion (no existing app or brand found under it); check Play Console, domain and trademark before launch.
 
@@ -24,7 +24,7 @@ Debug APKs: see [Releases](../../releases) (prereleases named "Debug build N"). 
 - **Progress**: history calendar, estimated one-rep max per lift, weekly volume, minutes per discipline, camera form trend and PRs; every chart has a one-line summary and a table view.
 - **Camera form coach**: squat, lunge (also jump lunge), push-up, glute bridge, jumping jack and plank; single-leg RDL, crunch, reverse crunch, leg raise, V-up, donkey kick, front raise, sumo squat, side lunge and side-lying leg raise; plus 11 yoga poses (mountain, tree, warrior II, chair, triangle, goddess, downward dog, cobra, thunderbolt, reverse tabletop, raised leg). Live skeleton, rep count or hold timer, one plain cue at a time, framing meter, spoken cues and haptics. On-device MediaPipe Pose Landmarker lite.
 - **Settings and data**: units, timers, voice, haptics, theme, reduce motion, English or Hindi, export (JSON/CSV), import, delete all, licences, safety note, More apps.
-- **Private**: no account, no ads, no analytics, no internet permission.
+- **Private**: no account, no ads, no analytics. The only internet use is downloading free food data from GitHub when you tap Download; workouts and camera images stay on your phone.
 
 ## Screens
 
@@ -87,7 +87,7 @@ The full list is in [real-phone-tests.md](docs/real-phone-tests.md).
 
 ## Privacy
 
-No account, no internet permission. Camera frames are processed on the phone and never stored or sent. The training log stays on the phone; Android's own backup may copy it to your Google account if device backup is on. See the [privacy policy draft](docs/privacy-policy.md).
+No account, no ads, no analytics. The app works offline; the internet is used only to download free food data from GitHub when you tap Download, and nothing you log is uploaded. Camera frames are processed on the phone and never stored or sent by Kinetry. Until real-phone check 26 passes, the [privacy policy draft](docs/privacy-policy.md) treats MediaPipe's usage statistics (never camera images) as possibly sent to Google. The training log stays on the phone; Android's own backup may copy it to your Google account if device backup is on. See the [privacy policy draft](docs/privacy-policy.md).
 
 ## Safety
 

@@ -5,7 +5,7 @@ source, then in the other sources (SR Legacy, Foundation, FNDDS, CoFID). Entries
 (`needs_match = false` with `fdc_id` / `cofid_code`) use that id. The decisions are written to
 `matches.toml`, which is committed for review; a decision there (`id = "usda:…"`) wins over a new lookup, so
 a human can fix one by editing that file. An ingredient with no exact match gets close suggestions in the
-report and stops the build.
+report and stops the build, and so does a manual or reviewed id that is no longer in the source files.
 """
 import difflib
 import re
@@ -70,6 +70,13 @@ def match_registry(registry, index, previous):
         if prev.get("id") and prev.get("how") in ("reviewed", "manual"):
             food = index.by_id.get(prev["id"])
             how = prev["how"]
+            if food is None:
+                # A human decision whose food is gone (source update, typo): stop loudly and keep the entry as
+                # written, so the fix is never silently replaced by the exact lookup.
+                problems.append(f"{key}: {how} id {prev['id']} is not in the source files; fix it in matches.toml")
+                decisions[key] = {k: prev[k] for k in ("how", "id", "source", "description") if k in prev}
+                matches[key] = None
+                continue
         if food is None and not e.get("needs_match", True):
             fid = f"usda:{e['fdc_id']}" if e.get("fdc_id") else f"cofid:{e.get('cofid_code')}"
             food = index.by_id.get(fid)

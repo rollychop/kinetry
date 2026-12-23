@@ -28,7 +28,7 @@ import app.klabs.kinetry.ui.theme.Kt
 /**
  * What Kinetry does with Health Connect, opened from Health Connect's permission screen (Android 13 and
  * lower: ACTION_SHOW_PERMISSIONS_RATIONALE; Android 14+: VIEW_PERMISSION_USAGE through the alias in the
- * manifest). The app has no internet permission, so the policy is shown here rather than as a web page.
+ * manifest). The app's network is download-only (GitHub food data), so the policy is shown here rather than as a web page.
  */
 class HealthPrivacyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

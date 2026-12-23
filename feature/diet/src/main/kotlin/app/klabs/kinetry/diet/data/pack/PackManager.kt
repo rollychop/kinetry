@@ -6,13 +6,18 @@ import android.os.Build
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
 import app.klabs.kinetry.diet.BuildConfig
 import app.klabs.kinetry.net.DataManifest
 import app.klabs.kinetry.net.InstalledPacks
 import app.klabs.kinetry.net.PackEntry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The packs this app knows: id, Room class, the identity hash it was compiled with and its schema version. */
 enum class PackKind(val id: String, val identityHash: String, val schemaVersion: Int) {
@@ -29,9 +34,14 @@ enum class PackKind(val id: String, val identityHash: String, val schemaVersion:
  * (docs/diet-plan.md §6.2, §7):
  * - which packs are installed comes from [InstalledPacks] (files on disk), never from settings;
  * - the manifest is the one bundled in the APK, checked against [DataPins]; nothing is fetched to read it;
- * - a pack is opened in place with `journalMode(TRUNCATE)`, then `PRAGMA query_only = 1` (and
- *   `trusted_schema = OFF` on Android 11+), and only when its identity hash is the one compiled into this app;
- * - a new file is checked by [validate] (`quick_check`, user_version, identity hash) before it is swapped in.
+ * - a pack is opened in place with `NO_LOCALIZED_COLLATORS` (so Android never writes its locale into the file)
+ *   and `journalMode(TRUNCATE)`, then `PRAGMA query_only = 1` (and `trusted_schema = OFF` where SQLite has it),
+ *   and only when its identity hash is the one compiled into this app;
+ * - a new file is checked by [validate] (`quick_check`, user_version, identity hash) before it is swapped in;
+ * - queries run inside [withFoodDb] / [withBarcodeDb], which hold a read lock, and [close] / [remove] take the
+ *   write lock, so a database is never closed under a running query;
+ * - [installLock] is held by the download worker while it installs and by [remove], and [removals] tells a
+ *   worker that a Remove happened since it started, so a finished download never puts a removed pack back.
  */
 class PackManager(context: Context, private val manifestSource: () -> DataManifest? = { bundledManifest(context) }) {
     private val app = context.applicationContext
@@ -42,6 +52,9 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
     private val lock = Mutex()
     private var food: Pair<String, FoodPackDatabase>? = null
     private var barcode: Pair<String, BarcodePackDatabase>? = null
+    private val rw = PackKind.entries.associateWith { ReadWriteLock() }
+    private val installLocks = PackKind.entries.associateWith { Mutex() }
+    private val removalCounts = PackKind.entries.associateWith { AtomicInteger() }
 
     val manifest: DataManifest? by lazy { manifestSource() }
 
@@ -51,7 +64,7 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
         return manifest?.entryFor(kind.id, kind.identityHash, BuildConfig.DIET_DATA_COMPAT)
     }
 
-    /** True when [kind]'s file is installed and was built for this app's schema. */
+    /** True when [kind]'s file is installed and was built for this app's schema. Reads a small file: call off Main. */
     fun isInstalled(kind: PackKind): Boolean = usableFile(kind) != null
 
     private fun usableFile(kind: PackKind): File? {
@@ -60,35 +73,90 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
         return File(packsDir, e.file)
     }
 
-    suspend fun foodDb(): FoodPackDatabase? = lock.withLock {
-        val f = usableFile(PackKind.FOOD_BASE) ?: run { food?.second?.close(); food = null; return null }
-        food?.let { (path, db) -> if (path == f.path) return db else db.close() }
-        open(f, FoodPackDatabase::class.java).also { food = f.path to it }
+    /** Runs [block] with the food database, or returns null when no usable pack is installed. */
+    suspend fun <R> withFoodDb(block: suspend (FoodPackDatabase) -> R): R? = rw.getValue(PackKind.FOOD_BASE).read {
+        foodDbLocked()?.let { block(it) }
     }
 
-    suspend fun barcodeDb(): BarcodePackDatabase? = lock.withLock {
-        val f = usableFile(PackKind.BARCODE_IN) ?: run { barcode?.second?.close(); barcode = null; return null }
-        barcode?.let { (path, db) -> if (path == f.path) return db else db.close() }
-        open(f, BarcodePackDatabase::class.java).also { barcode = f.path to it }
+    /** Runs [block] with the barcode database, or returns null when no usable pack is installed. */
+    suspend fun <R> withBarcodeDb(block: suspend (BarcodePackDatabase) -> R): R? = rw.getValue(PackKind.BARCODE_IN).read {
+        barcodeDbLocked()?.let { block(it) }
     }
 
-    /** Closes [kind]'s database, so the next call opens the newly installed file. */
-    suspend fun close(kind: PackKind) = lock.withLock {
+    /** The open food database (tests). Production code uses [withFoodDb], so a swap can't close it under a query. */
+    suspend fun foodDb(): FoodPackDatabase? = foodDbLocked()
+
+    /** The open barcode database (tests). Production code uses [withBarcodeDb]. */
+    suspend fun barcodeDb(): BarcodePackDatabase? = barcodeDbLocked()
+
+    private suspend fun foodDbLocked(): FoodPackDatabase? = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val f = usableFile(PackKind.FOOD_BASE) ?: run { food?.second?.close(); food = null; return@withLock null }
+            food?.let { (path, db) -> if (path == f.path) return@withLock db else db.close() }
+            open(f, FoodPackDatabase::class.java).also { food = f.path to it }
+        }
+    }
+
+    private suspend fun barcodeDbLocked(): BarcodePackDatabase? = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val f = usableFile(PackKind.BARCODE_IN) ?: run { barcode?.second?.close(); barcode = null; return@withLock null }
+            barcode?.let { (path, db) -> if (path == f.path) return@withLock db else db.close() }
+            open(f, BarcodePackDatabase::class.java).also { barcode = f.path to it }
+        }
+    }
+
+    /** Closes [kind]'s database once no query is using it, so the next call opens the newly installed file. */
+    suspend fun close(kind: PackKind) = rw.getValue(kind).write { closeLocked(kind) }
+
+    private suspend fun closeLocked(kind: PackKind) = lock.withLock {
         when (kind) {
             PackKind.FOOD_BASE -> { food?.second?.close(); food = null }
             PackKind.BARCODE_IN -> { barcode?.second?.close(); barcode = null }
         }
     }
 
-    /** Settings → Downloads → Remove: closes the database and deletes the file. History keeps its copies. */
+    /** Held by the download worker while it installs [kind], and by [remove]. */
+    fun installLock(kind: PackKind): Mutex = installLocks.getValue(kind)
+
+    /** How many times [kind] was removed in this process; a worker compares it before and after its download. */
+    fun removals(kind: PackKind): Int = removalCounts.getValue(kind).get()
+
+    /**
+     * Settings → Downloads → Remove: closes the database (after running queries end), forgets the pack,
+     * deletes its file and every temporary file of it (`.part`, `.tmp`). History keeps its copies.
+     * Callers cancel the download first ([DietPacks.remove]); waiting for [installLock] means a worker that
+     * is finishing either completes before this (and is removed here) or sees [removals] changed and stops.
+     */
     suspend fun remove(kind: PackKind) {
-        close(kind)
-        installed.remove(kind.id)
+        removalCounts.getValue(kind).incrementAndGet()
+        installLock(kind).withLock {
+            rw.getValue(kind).write {
+                closeLocked(kind)
+                withContext(Dispatchers.IO) {
+                    installed.remove(kind.id)
+                    deleteTemp { it.startsWith(kind.id + "-v") }
+                }
+            }
+        }
+    }
+
+    /** Deletes temporary files no current manifest entry names (older versions' `.part` files, leftovers). */
+    fun cleanStaleTemp() {
+        val keep = manifest?.packs.orEmpty().flatMap { listOf(it.file + ".part", it.installedName + ".tmp") }.toSet()
+        deleteTemp { it !in keep }
+    }
+
+    /** Deletes [kind]'s temporary files (a download that gave up starts again from zero next time). */
+    fun deleteTemp(kind: PackKind) = deleteTemp { it.startsWith(kind.id + "-v") }
+
+    private fun deleteTemp(which: (String) -> Boolean) {
+        tmpDir.listFiles().orEmpty().filter { it.isFile && which(it.name) }.forEach { it.delete() }
     }
 
     private fun <T : RoomDatabase> open(file: File, klass: Class<T>): T =
         Room.databaseBuilder(app, klass, file.absolutePath)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
+            .openHelperFactory(PackOpenHelper.Factory)
             .addCallback(ReadOnlyCallback)
             .build()
 
@@ -119,13 +187,16 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
             }
         } catch (e: Exception) {
             "${e.javaClass.simpleName}: ${e.message}"
+        } finally {
+            File(file.path + "-journal").delete()
         }
     }
 
     private object ReadOnlyCallback : RoomDatabase.Callback() {
         override fun onOpen(db: SupportSQLiteDatabase) {
             db.query("PRAGMA query_only = 1").close()
-            if (Build.VERSION.SDK_INT >= 30) db.query("PRAGMA trusted_schema = OFF").close()
+            // trusted_schema needs SQLite 3.31; Android 11 (API 30) ships 3.28, where it would be a silent no-op.
+            if (Build.VERSION.SDK_INT >= 31) db.query("PRAGMA trusted_schema = OFF").close()
         }
     }
 
@@ -137,5 +208,94 @@ class PackManager(context: Context, private val manifestSource: () -> DataManife
             val bytes = context.assets.open(MANIFEST_ASSET).use { it.readBytes() }
             DataManifest.pinned(bytes, DataPins.MANIFEST_SHA256, DataPins.PACK_SHA256)
         }.getOrNull()
+    }
+}
+
+/**
+ * A small coroutine read-write lock: any number of readers, or one writer. A writer takes every permit, one
+ * at a time under [writers], so two writers can't each hold half of them.
+ */
+internal class ReadWriteLock(private val permits: Int = 64) {
+    private val sem = Semaphore(permits)
+    private val writers = Mutex()
+
+    suspend fun <R> read(block: suspend () -> R): R {
+        sem.acquire()
+        try { return block() } finally { sem.release() }
+    }
+
+    suspend fun <R> write(block: suspend () -> R): R = writers.withLock {
+        var held = 0
+        try {
+            repeat(permits) { sem.acquire(); held++ }
+            block()
+        } finally {
+            repeat(held) { sem.release() }
+        }
+    }
+}
+
+/**
+ * Opens a pack the way Room's default helper does, but with [SQLiteDatabase.NO_LOCALIZED_COLLATORS], so Android
+ * doesn't write the phone's locale into `android_metadata` (which would change the file away from its recorded
+ * SHA-256 on any phone not set to en_US). The pack's user_version must already be Room's version: nothing is
+ * created or migrated. If androidx.sqlite's wrapper class can't be reached, falls back to Room's own helper
+ * (which still works; only the locale row may then change).
+ */
+internal class PackOpenHelper(private val config: SupportSQLiteOpenHelper.Configuration) : SupportSQLiteOpenHelper {
+    private var db: SupportSQLiteDatabase? = null
+
+    override val databaseName: String? get() = config.name
+    override fun setWriteAheadLoggingEnabled(enabled: Boolean) = Unit
+    override val writableDatabase: SupportSQLiteDatabase get() = open()
+    override val readableDatabase: SupportSQLiteDatabase get() = open()
+
+    @Synchronized
+    private fun open(): SupportSQLiteDatabase {
+        db?.let { if (it.isOpen) return it }
+        val path = requireNotNull(config.name) { "a pack is opened from a file" }
+        val raw = SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS)
+        val wrapped = try {
+            wrap(raw)
+        } catch (e: Exception) {
+            raw.close()
+            throw e
+        }
+        try {
+            config.callback.onConfigure(wrapped)
+            check(raw.version == config.callback.version) { "pack user_version ${raw.version} != ${config.callback.version}" }
+            config.callback.onOpen(wrapped)
+        } catch (e: Exception) {
+            raw.close()
+            throw e
+        }
+        db = wrapped
+        return wrapped
+    }
+
+    @Synchronized
+    override fun close() {
+        db?.close()
+        db = null
+    }
+
+    object Factory : SupportSQLiteOpenHelper.Factory {
+        private val fallback = androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory()
+
+        override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper =
+            if (wrapper != null) PackOpenHelper(configuration) else fallback.create(configuration)
+    }
+
+    companion object {
+        /** androidx.sqlite's own SupportSQLiteDatabase over a framework database (an internal class; kept by R8). */
+        private val wrapper = runCatching {
+            Class.forName("androidx.sqlite.db.framework.FrameworkSQLiteDatabase")
+                .getDeclaredConstructor(SQLiteDatabase::class.java).apply { isAccessible = true }
+        }.getOrNull()
+
+        /** True when packs open without the locale write (the wrapper was found). Tests check it. */
+        val noLocaleWrites: Boolean get() = wrapper != null
+
+        private fun wrap(raw: SQLiteDatabase): SupportSQLiteDatabase = wrapper!!.newInstance(raw) as SupportSQLiteDatabase
     }
 }
