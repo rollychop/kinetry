@@ -25,7 +25,14 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 - [ ] **Data card copy:** v1 has no remote manifest (pinned hashes), so the card says new food data comes with app updates instead of "checks GitHub once a day" (R7 copy). Restore that line if manifest signing comes back.
 - [ ] **Gentle flags** (§3.4) and "target edited below the floor twice" come with D3, with the weigh-in trend.
 - [ ] **Real phone:** setup, logging speed and the Food tab at 1.6× and in Hindi (labels fitted by measurement, §4.3).
-- [ ] **In-app updates (Play In-App Updates):** soft prompt, forced after N days (owner said 14, maybe 7) — research → critic → build. Research: [research-more/in-app-updates.md](research-more/in-app-updates.md); YouTube, sounds and spoken yoga timer: [research-more/media-sound-voice.md](research-more/media-sound-voice.md).
+- [x] **In-app updates (Play In-App Updates):** soft prompt, forced after N days (owner said 14, maybe 7) — research → critic → build (branch `wip/updates`, docs/release-checklist.md §3b). Research: [research-more/in-app-updates.md](research-more/in-app-updates.md); YouTube, sounds and spoken yoga timer: [research-more/media-sound-voice.md](research-more/media-sound-voice.md).
+
+## In-app updates (branch `wip/updates`, see [release-checklist.md](release-checklist.md) §3b)
+- [ ] **Real phone:** checks 27–30 in [real-phone-tests.md](real-phone-tests.md) (internal app sharing, internal track priority and staleness, no sockets, GitHub check).
+- [ ] **Owner choice:** Data safety answer for Play's update check ([data-safety.md](data-safety.md) "In-app updates", To confirm).
+- [ ] **Optional:** `PLAY_SERVICE_ACCOUNT_JSON` secret for the internal-track upload with priority; pin `r0adkll/upload-google-play` to a commit first.
+- [ ] **Hindi read-through** of the update strings (`update_*`, `forced_*`, `github_*`, `whats_new_*`).
+- [ ] **Food photo camera (D3):** hold `ActiveSessionGuard.Holder.DIET_CAMERA` on its screen when it lands.
 
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:

@@ -131,7 +131,16 @@ fun TodayScreen(
         navBarInset = false,
         topBar = {
             KtTopBar(annotation = annotation) {
-                KtIconButton(KtIcons.Gear, stringResource(R.string.settings_title), onSettings)
+                val dot = app.klabs.kinetry.update.LocalUpdateState.current?.ui?.dot == true
+                Box {
+                    KtIconButton(
+                        KtIcons.Gear,
+                        stringResource(if (dot) R.string.update_a11y_settings_dot else R.string.settings_title),
+                        onSettings,
+                    )
+                    // A small accent dot from day 0 of an update: the quietest surface there is.
+                    if (dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Kt.colors.accent))
+                }
             }
         },
     ) {
@@ -144,6 +153,9 @@ fun TodayScreen(
                 Column(Modifier.padding(top = 4.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Headline(if (state is TodayState.PlanRest) stringResource(R.string.today_rest_headline) else sessionHeadline(info))
                 }
+            }
+            app.klabs.kinetry.update.LocalUpdateState.current?.takeIf { app.klabs.kinetry.update.homeCardShown(it.ui) }?.let { u ->
+                item { app.klabs.kinetry.update.UpdateHomeCard(u) }
             }
             log.draft?.let { d -> item { ResumeCard(d, log, onResume = log.onResume, onDiscard = log.onDiscardDraft) } }
             if (state is TodayState.PlanRest) {

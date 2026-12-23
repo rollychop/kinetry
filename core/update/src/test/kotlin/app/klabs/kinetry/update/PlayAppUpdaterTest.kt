@@ -1,0 +1,366 @@
+package app.klabs.kinetry.update
+
+import android.app.Activity
+import android.os.Looper
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityOptionsCompat
+import app.klabs.kinetry.core.update.Availability
+import app.klabs.kinetry.core.update.Blocker
+import app.klabs.kinetry.core.update.ForcedMode
+import app.klabs.kinetry.core.update.InstallState
+import app.klabs.kinetry.core.update.UpdateDecision
+import com.google.android.gms.tasks.TaskCompletionSource
+import com.google.android.play.core.appupdate.AppUpdateInfo
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.testing.FakeAppUpdateManager
+import com.google.android.play.core.install.model.InstallErrorCode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.lang.reflect.Proxy
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** The Play flows end to end over Play's own FakeAppUpdateManager (critique "PlayAppUpdaterTest"). */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class PlayAppUpdaterTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val fake = FakeAppUpdateManager(RuntimeEnvironment.getApplication())
+    private val session = MutableStateFlow(false)
+    private var day = 20_000L
+    private var now = 1_000_000_000L
+    private val installed = 1010L
+
+    /** getAppUpdateInfo answers from the fake, or never while [hang] is on (a ROM that never calls back). */
+    private var hang = false
+    private val manager = Proxy.newProxyInstance(AppUpdateManager::class.java.classLoader, arrayOf(AppUpdateManager::class.java)) { _, m, args ->
+        if (hang && m.name == "getAppUpdateInfo") TaskCompletionSource<AppUpdateInfo>().task
+        else m.invoke(fake, *(args ?: emptyArray()))
+    } as AppUpdateManager
+
+    private val updater = PlayAppUpdater(manager, timeoutMs = 300)
+    private lateinit var store: UpdateStore
+    private lateinit var c: UpdateController
+
+    private fun controller(): UpdateController {
+        store = UpdateStore.forFile(tmp.newFile("u${System.nanoTime()}.preferences_pb").also { it.delete() }, scope)
+        updater.register()
+        return UpdateController(
+            scope, updater, store, Distribution.PLAY, installed,
+            sessionActive = session, today = { day }, nowMs = { now },
+        ).also { c = it }
+    }
+
+    @After fun tearDown() {
+        updater.unregister()
+        scope.cancel()
+    }
+
+    private val launcher = object : ActivityResultLauncher<IntentSenderRequest>() {
+        override fun launch(input: IntentSenderRequest, options: ActivityOptionsCompat?) = Unit
+        override fun unregister() = Unit
+        override val contract: ActivityResultContract<IntentSenderRequest, *> get() = ActivityResultContracts.StartIntentSenderForResult()
+    }
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    private fun awaitUi(what: String, ok: (UpdateUi) -> Boolean): UpdateUi = runBlocking {
+        idle()
+        try {
+            withTimeout(5_000) { c.ui.first(ok) }
+        } catch (e: Exception) {
+            throw AssertionError("$what: last ${c.ui.value}", e)
+        }
+    }
+
+    private fun available(staleness: Int? = null, priority: Int = 0) {
+        fake.setUpdateAvailable(1012)
+        fake.setClientVersionStalenessDays(staleness)
+        fake.setUpdatePriority(priority)
+    }
+
+    private fun check(reason: CheckReason = CheckReason.COLD_START) = runBlocking { c.check(reason) }.also { idle() }
+
+    @Test fun flexibleHappyPath() {
+        controller()
+        available(staleness = 5)
+        check()
+        awaitUi("soft card") { it.decision == UpdateDecision.SoftCard(9) }
+        assertTrue(runBlocking { c.update(launcher, forced = false) })
+        assertTrue(fake.isConfirmationDialogVisible)
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        fake.setTotalBytesToDownload(1000)
+        fake.setBytesDownloaded(420)
+        val d = awaitUi("downloading") { it.decision == UpdateDecision.Downloading && it.progress != null }
+        assertEquals(0.42f, d.progress!!, 0.001f)
+        fake.downloadCompletes()
+        awaitUi("restart row") { it.decision == UpdateDecision.Restart && it.settingsRow == SettingsRow.RESTART }
+        assertTrue(runBlocking { c.restart() })
+        idle()
+        assertTrue(fake.isInstallSplashScreenVisible)
+        fake.installCompletes()
+        idle()
+        assertEquals(InstallState.INSTALLED, updater.state.value.install)
+    }
+
+    @Test fun userRejectsTheFlexibleFlowPutsTheCardAwayForToday() {
+        controller()
+        available(staleness = 5)
+        check()
+        awaitUi("soft") { it.decision is UpdateDecision.SoftCard }
+        runBlocking { c.update(launcher, forced = false) }
+        fake.userRejectsUpdate()
+        c.onFlowResult(Activity.RESULT_CANCELED, forced = false)
+        awaitUi("dot") { it.decision == UpdateDecision.SettingsDot }
+        day += 1
+        check(CheckReason.MANUAL)
+        awaitUi("back tomorrow") { it.decision is UpdateDecision.SoftCard }
+    }
+
+    private fun failDownload(fail: (FakeAppUpdateManager) -> Unit) {
+        controller()
+        available(staleness = 4)
+        check()
+        runBlocking { c.update(launcher, forced = false) }
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        awaitUi("downloading") { it.decision == UpdateDecision.Downloading }
+        fail(fake)
+        awaitUi("try again") { it.decision == UpdateDecision.Failed }
+        // Try again starts a fresh flow.
+        assertTrue(runBlocking { c.update(launcher, forced = false) })
+    }
+
+    @Test fun downloadFailsGivesTryAgain() = failDownload { it.downloadFails() }
+
+    @Test fun userCancelsDownloadGivesTryAgain() = failDownload { it.userCancelsDownload() }
+
+    @Test fun installFailsGoesBackToTryAgain() {
+        controller()
+        available(staleness = 4)
+        check()
+        runBlocking { c.update(launcher, forced = false) }
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        fake.downloadCompletes()
+        awaitUi("restart") { it.decision == UpdateDecision.Restart }
+        assertTrue(runBlocking { c.restart() })
+        fake.installFails()
+        awaitUi("failed") { it.decision == UpdateDecision.Failed }
+    }
+
+    @Test fun immediateFlowAndRejectBringsTheForcedScreenBack() {
+        controller()
+        available(staleness = 14)
+        check()
+        awaitUi("forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        assertTrue(runBlocking { c.update(launcher, forced = true) })
+        assertTrue(fake.isImmediateFlowVisible)
+        fake.userRejectsUpdate()
+        c.onFlowResult(Activity.RESULT_CANCELED, forced = true)
+        check(CheckReason.RESUME)
+        awaitUi("still forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        // Each retry fetches fresh info, so a second flow can start.
+        assertTrue(runBlocking { c.update(launcher, forced = true) })
+        assertTrue(fake.isImmediateFlowVisible)
+    }
+
+    @Test fun stalenessAndPriorityAreReadFromPlay() {
+        controller()
+        available(staleness = 3, priority = 4)
+        check()
+        awaitUi("priority 4 forces at day 3") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        assertEquals(4, updater.state.value.priority)
+        assertEquals(3, updater.state.value.stalenessDays)
+        available(staleness = 1, priority = 3)
+        check(CheckReason.MANUAL)
+        awaitUi("priority 3 at day 1: dot") { it.decision == UpdateDecision.SettingsDot }
+        available(staleness = 0, priority = 5)
+        check(CheckReason.MANUAL)
+        awaitUi("priority 5: now") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+    }
+
+    @Test fun aTimeoutGivesTheOfflineMode() {
+        controller()
+        available(staleness = 20)
+        check()
+        awaitUi("forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        hang = true
+        check(CheckReason.MANUAL)
+        assertTrue(updater.state.value.checkFailed)
+        awaitUi("offline") { it.decision == UpdateDecision.ForcedUnavailable(Blocker.OFFLINE) }
+        c.continueForNow()
+        awaitUi("continued") { it.decision == UpdateDecision.SettingsDot }
+        hang = false
+        check(CheckReason.MANUAL)
+        awaitUi("back at the next check") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+    }
+
+    @Test fun theGuardBlocksCompleteUpdate() {
+        controller()
+        available(staleness = 4)
+        check()
+        runBlocking { c.update(launcher, forced = false) }
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        fake.downloadCompletes()
+        awaitUi("restart") { it.decision == UpdateDecision.Restart }
+        session.value = true
+        awaitUi("hidden mid-session") { it.decision == UpdateDecision.None }
+        assertFalse(runBlocking { c.restart() })
+        runBlocking { c.onBackground().join() }
+        idle()
+        assertFalse(fake.isInstallSplashScreenVisible)
+        session.value = false
+        awaitUi("back") { it.decision == UpdateDecision.Restart }
+        // In the background with nothing on, it installs silently.
+        runBlocking { c.onBackground().join() }
+        idle()
+        assertTrue(fake.isInstallSplashScreenVisible)
+    }
+
+    @Test fun aRestNotificationBlocksTheRestartToo() {
+        store = UpdateStore.forFile(tmp.newFile("r.preferences_pb").also { it.delete() }, scope)
+        updater.register()
+        c = UpdateController(scope, updater, store, Distribution.PLAY, installed, sessionActive = session, restBusy = { true }, today = { day }, nowMs = { now })
+        available(staleness = 4)
+        check()
+        runBlocking { c.update(launcher, forced = false) }
+        fake.userAcceptsUpdate()
+        fake.downloadStarts()
+        fake.downloadCompletes()
+        awaitUi("restart") { it.decision == UpdateDecision.Restart }
+        assertFalse(runBlocking { c.restart() })
+    }
+
+    @Test fun installErrorCodes() {
+        val s = UpdateSnapshot(availability = Availability.AVAILABLE)
+        assertTrue(Blocker.NOT_NOW in PlayAppUpdater.withError(s, InstallErrorCode.ERROR_INSTALL_NOT_ALLOWED).blockers)
+        assertTrue(Blocker.PLAY_UNREACHABLE in PlayAppUpdater.withError(s, InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND).blockers)
+        val notOwned = PlayAppUpdater.withError(s, InstallErrorCode.ERROR_APP_NOT_OWNED)
+        assertTrue(notOwned.notOwned)
+        assertEquals(s, PlayAppUpdater.withError(s, InstallErrorCode.NO_ERROR))
+    }
+
+    @Test fun notOwnedHidesEverything() {
+        controller()
+        available(staleness = 30)
+        fake.setInstallErrorCode(InstallErrorCode.ERROR_APP_NOT_OWNED)
+        check()
+        runBlocking { c.update(launcher, forced = true) }
+        fake.userAcceptsUpdate()
+        idle()
+        // Whichever way the fake reports it (the check or the flow), -10 ends with nothing shown once it arrives.
+        if (updater.state.value.notOwned) awaitUi("hidden") { it.decision == UpdateDecision.None && it.settingsRow == SettingsRow.NONE }
+        val hidden = UpdateUi(distribution = Distribution.PLAY)
+        assertEquals(UpdateDecision.None, hidden.decision)
+    }
+
+    @Test fun homeChecksAreThrottledToSixHours() {
+        controller()
+        available(staleness = 1)
+        assertTrue(runBlocking { c.check(CheckReason.COLD_START) })
+        assertFalse(runBlocking { c.check(CheckReason.HOME) })
+        assertFalse(runBlocking { c.check(CheckReason.RESUME) })
+        now += UpdateController.THROTTLE_MS
+        assertTrue(runBlocking { c.check(CheckReason.HOME) })
+        // A clock moved back doesn't stop checks for good.
+        now -= 3 * UpdateController.THROTTLE_MS
+        assertTrue(runBlocking { c.check(CheckReason.HOME) })
+    }
+
+    @Test fun firstSeenIsStoredAndClearedByTheRules() {
+        controller()
+        available()
+        check()
+        val first = runBlocking { store.now() }.firstSeen
+        assertEquals(day, first.epochDay)
+        assertEquals(1012L, first.versionCode)
+        // Kept across a newer release.
+        day += 5
+        fake.setUpdateAvailable(1013)
+        check(CheckReason.MANUAL)
+        assertEquals(day - 5, runBlocking { store.now() }.firstSeen.epochDay)
+        // One "no update" keeps it, two clear it.
+        fake.setUpdateNotAvailable()
+        check(CheckReason.MANUAL)
+        assertEquals(day - 5, runBlocking { store.now() }.firstSeen.epochDay)
+        check(CheckReason.MANUAL)
+        assertNull(runBlocking { store.now() }.firstSeen.epochDay)
+    }
+
+    @Test fun firstSeenIsClearedOnceTheUpdateIsInstalled() {
+        controller()
+        available()
+        check()
+        assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay)
+        // The app now runs as the update.
+        c = UpdateController(scope, updater, store, Distribution.PLAY, 1012, sessionActive = session, today = { day }, nowMs = { now })
+        assertTrue(runBlocking { c.takeWhatsNew() })
+        assertNull(runBlocking { store.now() }.firstSeen.epochDay)
+        assertFalse(runBlocking { c.takeWhatsNew() }, "once only")
+    }
+
+    @Test fun aFreshInstallGetsNoWhatsNew() {
+        controller()
+        assertFalse(runBlocking { c.takeWhatsNew() })
+    }
+
+    @Test fun laterSnoozesButNeverPastTheCountdown() {
+        controller()
+        available(staleness = 10)
+        check()
+        awaitUi("soft") { it.decision == UpdateDecision.SoftCard(4) }
+        runBlocking { c.later().join() }
+        awaitUi("snoozed") { it.decision == UpdateDecision.SettingsDot }
+        assertEquals(day + 1, runBlocking { store.now() }.snoozedUntil)
+        day += 1
+        fake.setClientVersionStalenessDays(11)
+        check(CheckReason.MANUAL)
+        awaitUi("countdown") { it.decision == UpdateDecision.Countdown(3) }
+    }
+
+    @Test fun overlayAndFirstLaunchAfterOnboardingHoldTheForcedScreen() {
+        controller()
+        available(staleness = 20)
+        c.markFirstLaunchAfterOnboarding()
+        check()
+        awaitUi("dot only") { it.decision == UpdateDecision.SettingsDot }
+        controller()
+        c.setOverlay(true)
+        check()
+        awaitUi("not over a dialog") { it.decision == UpdateDecision.SettingsDot }
+        c.setOverlay(false)
+        awaitUi("forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+    }
+
+    @Test fun noOpNeverChecks() {
+        store = UpdateStore.forFile(tmp.newFile("n.preferences_pb").also { it.delete() }, scope)
+        c = UpdateController(scope, NoOpAppUpdater, store, Distribution.GITHUB, installed, sessionActive = session, today = { day }, nowMs = { now })
+        assertFalse(runBlocking { c.check(CheckReason.COLD_START) })
+        assertEquals(UpdateDecision.None, c.ui.value.decision)
+    }
+}

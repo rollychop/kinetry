@@ -199,6 +199,7 @@ fun ProfileScreen(
     onHealthQuestion: () -> Unit,
     onBack: () -> Unit,
 ) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DIET_EDIT)
     val margin = screenMargin()
     val base = ui.profile
     // Keyed on the row's id, not the whole row, so a re-emitted profile doesn't wipe the edits; saveable so

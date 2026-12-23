@@ -8,6 +8,15 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// versionCode keeps going up: CI passes KT_VERSION_CODE (1000 + the release workflow's run number, so release-N is
+// 1000 + N); local builds stay at 1. A release build on CI with versionCode 1 fails (preReleaseBuild below).
+val ktVersionCode = System.getenv("KT_VERSION_CODE")?.toIntOrNull() ?: 1
+// The day this build was made (UTC epoch day), for the GitHub build-age reminder in Settings → About.
+val ktBuildEpochDay = System.getenv("KT_BUILD_EPOCH_DAY")?.toLongOrNull()
+    ?: java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay()
+// N, the days before a Play update becomes compulsory when the release asked for nothing stricter.
+val ktForceAfterDays = (findProperty("kinetry.update.forceAfterDays") as String?)?.toIntOrNull() ?: 14
+
 android {
     // Code namespace avoids "in", which is a reserved word in Kotlin.
     namespace = "app.klabs.kinetry"
@@ -19,8 +28,10 @@ android {
         // MediaPipe Tasks needs API 28.
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
+        versionCode = ktVersionCode
         versionName = "0.1.0"
+        buildConfigField("long", "BUILD_EPOCH_DAY", "${ktBuildEpochDay}L")
+        buildConfigField("int", "UPDATE_FORCE_AFTER_DAYS", "$ktForceAfterDays")
     }
 
     signingConfigs {
@@ -101,6 +112,17 @@ android {
     }
 }
 
+// A release build on CI must carry a real versionCode (Play and the GitHub version.json compare it).
+tasks.configureEach {
+    if (name == "preReleaseBuild") {
+        doFirst {
+            if (System.getenv("CI") == "true" && ktVersionCode <= 1) {
+                throw GradleException("versionCode is $ktVersionCode on CI: set KT_VERSION_CODE (1000 + the release run number)")
+            }
+        }
+    }
+}
+
 // Room writes each database version's schema here, for checking migrations. Keep these files in git.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
@@ -116,6 +138,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:net"))
+    implementation(project(":core:update"))
     implementation(project(":feature:diet"))
 
     implementation(libs.androidx.core.ktx)

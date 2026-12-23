@@ -126,6 +126,8 @@ fun SettingsScreen(
     replayExplainerOpen: Boolean = false,
     /** Settings → Food and body (the diet module's settings); null hides the row. */
     onDiet: (() -> Unit)? = null,
+    /** Debug builds: Settings → Developer → Update simulator; null hides the section. */
+    onUpdateSimulator: (() -> Unit)? = null,
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
@@ -291,6 +293,7 @@ fun SettingsScreen(
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
                     KtRow(stringResource(R.string.settings_version), value = versionName.substringBefore('-'))
+                    app.klabs.kinetry.update.LocalUpdateState.current?.let { app.klabs.kinetry.update.UpdateAboutRows(it) }
                     RowDivider()
                     Note(R.string.settings_privacy_title, R.string.privacy_line)
                     RowDivider()
@@ -299,6 +302,14 @@ fun SettingsScreen(
                     KtRow(stringResource(R.string.licences_title), subtitle = stringResource(R.string.settings_licences_sub), chevron = true, onClick = onLicences)
                     RowDivider()
                     KtRow(stringResource(R.string.more_apps_title), subtitle = stringResource(R.string.settings_more_apps_sub), chevron = true, onClick = onMoreApps)
+                }
+            }
+            if (onUpdateSimulator != null) {
+                item { Header(R.string.settings_developer) }
+                item {
+                    RowGroup(Modifier.padding(horizontal = margin)) {
+                        KtRow(stringResource(R.string.settings_update_sim), subtitle = stringResource(R.string.settings_update_sim_sub), chevron = true, onClick = onUpdateSimulator)
+                    }
                 }
             }
         }

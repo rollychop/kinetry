@@ -8,7 +8,7 @@ Kinetry is made by Kitewise. This policy explains what the app does with your in
 
 ## In short
 
-Kinetry has no account, no ads and no analytics. It uses the internet for one thing only: downloading food data from GitHub when you tap a Download button. Nothing you log is uploaded: workouts, meals, photos and camera frames stay on your phone (see the MediaPipe note below).
+Kinetry has no account, no ads and no analytics. Kinetry itself uses the internet only when you tap: to download food data from GitHub, and, in copies installed from GitHub, to check GitHub for a newer version. Copies from Google Play ask the Play Store app about updates (see Updates below). Nothing you log is uploaded: workouts, meals, photos and camera frames stay on your phone (see the MediaPipe note below).
 
 ## What we collect
 
@@ -29,6 +29,12 @@ If you turn on Settings → Camera coach → Save motion replays, Kinetry keeps,
 ## Downloads (food data)
 
 The food and body features (in development) use food data that Kinetry downloads from GitHub (github.com and its download servers) only when you tap a Download button that shows the size. The request contains only the file's name and the normal details of any web request, such as your IP address, which Kinetry does not use or store; GitHub handles them under its own privacy policy. Nothing is uploaded. You can choose to download on Wi-Fi only. The data comes from USDA FoodData Central, UK CoFID, Open Food Facts and Kinetry's own recipes (Settings → About → Licences).
+
+## Updates
+
+If you installed Kinetry from Google Play, Kinetry asks the Play Store app on your phone whether a newer version exists. The Play Store app may send your app version and basic device info to Google to answer, under Google's privacy policy. Kinetry itself opens no internet connection for this. After some days an update becomes required; your data stays on your phone either way.
+
+If you installed Kinetry from GitHub, it never checks by itself. Settings → About → Check for updates on GitHub fetches one small file from github.com only when you tap it. GitHub sees your IP address and the app version (in the request's User-Agent, `Kinetry/<version>`), under GitHub's privacy policy. Kinetry never downloads or installs app updates itself; it can open the release page in your browser.
 
 ## Food and body (the Food tab)
 

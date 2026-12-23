@@ -1,12 +1,23 @@
 name: Release build
 
-# Signed release APK and AAB on every code push to main, put on a GitHub release.
-# Signed with the TEST key in app/upload-test.jks. Replace it with a real upload key before Play (docs/TODO.md).
+# Signed release APK and AAB on every code push to main, put on a GitHub release with a small version.json (the
+# GitHub builds' manual update check reads it from releases/latest). Signed with the TEST key in
+# app/upload-test.jks. Replace it with a real upload key before Play (docs/TODO.md, docs/release-checklist.md).
 on:
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
+    inputs:
+      force_after_days:
+        description: 'Compulsory in-app update after (empty = release/update-policy.properties)'
+        type: choice
+        options: ['', '14', '7', '3', 'now']
+        default: ''
+      test_only:
+        description: 'Internal test build only (in-app update priority 0)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,6 +30,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+      priority: ${{ steps.policy.outputs.priority }}
+      has_play: ${{ steps.play.outputs.has_play }}
     env:
       KT_UPLOAD_KEYSTORE: ${{ github.workspace }}/app/upload-test.jks
       KT_KEYSTORE_PASSWORD: kinetry-test
@@ -30,21 +45,109 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+
+      # versionCode keeps going up: 1000 + this workflow's run number (release-N is 1000 + N). The Gradle build
+      # fails a CI release build that would carry versionCode 1.
+      - name: Version code and build day
+        run: |
+          echo "KT_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "KT_BUILD_EPOCH_DAY=$(( $(date -u +%s) / 86400 ))" >> "$GITHUB_ENV"
+
+      # Play's in-app update priority for this release (tools/release/update_priority.py): the policy file or the
+      # dispatch input, carried forward from any release in the last 14 days, 0 for internal test builds.
+      - name: In-app update priority
+        id: policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OVERRIDE: ${{ inputs.force_after_days }}
+          TEST_ONLY: ${{ inputs.test_only || 'false' }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=50" > /tmp/releases.json
+          python3 -I tools/release/update_priority.py --policy release/update-policy.properties \
+            --override "$OVERRIDE" --test-only "$TEST_ONLY" \
+            --history /tmp/releases.json --today "$(date -u +%F)" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Is Play upload set up
+        id: play
+        env:
+          HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        run: echo "has_play=$HAS_PLAY" >> "$GITHUB_OUTPUT"
+
       - name: Signed release APK and AAB
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:assembleRelease :app:bundleRelease
-      # Never delete data-* or vision-* releases: the app downloads its food packs from them.
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
+
+      # version.json for GitHub builds: {schema, versionCode, versionName, tag, certSha256}. The app builds the
+      # release link from the tag itself and never opens a URL from this file.
+      - name: version.json
         run: |
           VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          CERT=$(keytool -list -v -keystore "$KT_UPLOAD_KEYSTORE" -alias "$KT_KEY_ALIAS" -storepass "$KT_KEYSTORE_PASSWORD" \
+            | grep -m1 'SHA256:' | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')
+          [ ${#CERT} -eq 64 ] || { echo "no certificate hash"; exit 1; }
+          printf '{"schema":1,"versionCode":%d,"versionName":"%s","tag":"release-%d","certSha256":"%s"}\n' \
+            "$KT_VERSION_CODE" "$VERSION" "$GITHUB_RUN_NUMBER" "$CERT" > version.json
+          cat version.json
+          [ "$(wc -c < version.json)" -le 4096 ]
+
+      # Never delete data-* or vision-* releases: the app downloads its food packs from them.
+      # Draft first, then publish as latest, so releases/latest never exists without its version.json.
+      - name: Publish release
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIORITY: ${{ steps.policy.outputs.priority }}
+          FORCE_AFTER: ${{ steps.policy.outputs.force_after_days }}
+        run: |
+          VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          TAG="release-${GITHUB_RUN_NUMBER}"
           APK="kinetry-${VERSION}-release-${GITHUB_RUN_NUMBER}.apk"
           AAB="kinetry-${VERSION}-release-${GITHUB_RUN_NUMBER}.aab"
           cp app/build/outputs/apk/release/app-release.apk "$APK"
           cp app/build/outputs/bundle/release/app-release.aab "$AAB"
-          gh release create "release-${GITHUB_RUN_NUMBER}" "$APK" "$AAB" \
-            --target "$GITHUB_SHA" \
-            --title "Release build ${GITHUB_RUN_NUMBER} (test key)" \
-            --notes "Signed with the test key in the repo, not for Play. From ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)"
+          {
+            echo "Signed with the test key in the repo, not for Play. From ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)"
+            echo
+            echo "Version code: ${KT_VERSION_CODE}"
+            echo "In-app update priority: ${PRIORITY} (compulsory after ${FORCE_AFTER} days on Play)"
+          } > notes.md
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Release build ${GITHUB_RUN_NUMBER} (test key)" --notes-file notes.md
+          gh release upload "$TAG" "$APK" "$AAB" version.json
+          gh release edit "$TAG" --draft=false --latest
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      # The GitHub builds' update check reads releases/latest/download/version.json: it must be there.
+      - name: The latest release has version.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.publish.outputs.tag }}
+        run: |
+          LATEST=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.tag_name')
+          [ "$LATEST" = "$TAG" ] || { echo "latest is $LATEST, expected $TAG"; exit 1; }
+          gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.assets[].name' | grep -qx version.json
+
+  # Uploads the AAB to Play's INTERNAL track with this release's in-app update priority. Off unless the owner adds
+  # the PLAY_SERVICE_ACCOUNT_JSON secret (docs/release-checklist.md): the job is skipped otherwise. Promotion to
+  # production stays the owner's step in Play Console. Play refuses an AAB not signed with the app's upload key, so
+  # this only works once the real key replaces the test key.
+  play-upload:
+    needs: release
+    if: needs.release.outputs.has_play == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download the AAB
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.aab' --dir .
+      - name: Upload to the internal track
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: in.klabs.kinetry
+          releaseFiles: '*.aab'
+          track: internal
+          status: completed
+          inAppUpdatePriority: ${{ needs.release.outputs.priority }}

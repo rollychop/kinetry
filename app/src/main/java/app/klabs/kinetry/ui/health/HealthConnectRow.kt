@@ -64,7 +64,11 @@ fun HealthConnectRow(enabled: Boolean, onEnabled: (Boolean) -> Unit) {
     LaunchedEffect(lifecycle, fixed) {
         if (fixed != null) state = fixed else lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { read() }
     }
+    // True while Health Connect's permission screen is up: no update restarts the app under it.
+    var asking by remember { mutableStateOf(false) }
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.HEALTH_CONNECT, asking)
     val launcher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        asking = false
         val ok = granted.containsAll(HealthConnectMapping.PERMISSIONS)
         onEnabled(ok)
         scope.launch { read() }
@@ -83,7 +87,7 @@ fun HealthConnectRow(enabled: Boolean, onEnabled: (Boolean) -> Unit) {
             title,
             subtitle = stringResource(R.string.health_connect_permission_missing),
             checked = false,
-            onCheckedChange = { on -> if (on) launcher.launch(HealthConnectMapping.PERMISSIONS) else onEnabled(false) },
+            onCheckedChange = { on -> if (on) { asking = true; runCatching { launcher.launch(HealthConnectMapping.PERMISSIONS) }.onFailure { asking = false } } else onEnabled(false) },
         )
         HealthConnectRowState.ON, HealthConnectRowState.OFF -> {
             val on = enabled && state.granted
@@ -95,7 +99,7 @@ fun HealthConnectRow(enabled: Boolean, onEnabled: (Boolean) -> Unit) {
                     when {
                         !v -> onEnabled(false)
                         state.granted -> onEnabled(true)
-                        else -> runCatching { launcher.launch(HealthConnectMapping.PERMISSIONS) }
+                        else -> { asking = true; runCatching { launcher.launch(HealthConnectMapping.PERMISSIONS) }.onFailure { asking = false } }
                     }
                 },
             )

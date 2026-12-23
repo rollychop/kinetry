@@ -41,6 +41,8 @@ android {
         buildConfig = true
         compose = true
     }
+    // Room's schema files, so DietDbMigrationTest can build each old diet.db version under Robolectric. Debug only.
+    sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

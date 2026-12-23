@@ -116,6 +116,8 @@ object Routes {
     const val LOGGED = "logged/{id}"
     const val BUILDER = "builder/{id}"
     const val REPLAY = "replay/{id}"
+    /** Debug builds only: Settings → Developer → Update simulator. */
+    const val DEV_UPDATES = "dev_updates"
 
     val TOP = listOf(TODAY, DietRoutes.FOOD, LIBRARY, PROGRESS, PLANS)
 
@@ -219,6 +221,9 @@ fun KinetryApp(
     val foodCardShown = foodTodayCardShown(diet)
     LaunchedEffect(today) { diet.setDay(today) }
     LaunchedEffect(settings.unit) { diet.setPounds(settings.unit == WeightUnit.LB) }
+    // Back on Home with nothing in progress: a (throttled) update check (docs/release-checklist.md "In-app updates").
+    val updates = app.klabs.kinetry.update.LocalUpdateState.current?.actions
+    LaunchedEffect(route, updates) { if (route == Routes.TODAY) updates?.onHome() }
     val toast = rememberToast()
     val tabHidden = stringResource(R.string.food_tab_hidden)
     val items = listOfNotNull(
@@ -493,7 +498,11 @@ fun KinetryApp(
                         onMoreApps = { nav.navigate(Routes.MORE_APPS) },
                         data = data,
                         onDiet = { nav.navigate(DietRoutes.SETTINGS) },
+                        onUpdateSimulator = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DEV_UPDATES) }) else null,
                     )
+                }
+                if (BuildConfig.DEBUG) {
+                    composable(Routes.DEV_UPDATES) { app.klabs.kinetry.update.UpdateSimulatorScreen(onBack = { nav.popBackStack() }) }
                 }
                 composable(Routes.LICENCES) {
                     LicencesScreen(onBack = { nav.popBackStack() }, onRead = { nav.navigate(Routes.licence(it)) })

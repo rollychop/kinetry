@@ -47,10 +47,23 @@ class MainActivity : ComponentActivity() {
             }
             KinetryTheme(darkTheme = dark, reduceMotion = s?.reduceMotion ?: ReduceMotionChoice.SYSTEM) {
                 val r = repo
-                when {
-                    s == null || r == null -> Box(Modifier.fillMaxSize().background(Kt.colors.bg))
-                    !s.onboarded -> FirstRunScreen(s, onFinish = { done -> vm.updateSettings { done } })
-                    else -> KinetryApp(r, s, library, vm::setLibrary, vm::updateSettings, training = vm.training, onSettingsNow = vm::updateSettingsNow, replays = vm.replays)
+                val updates = androidx.compose.runtime.remember { app.klabs.kinetry.update.AppUpdates.get(this) }
+                // The forced screen's "Back up my data": the same JSON export as Settings → Data.
+                val backup: suspend (java.io.OutputStream) -> Unit = { out ->
+                    val log = vm.training
+                    app.klabs.kinetry.data.LogTransfer(log, vm::updateSettingsNow, isBuiltIn = { id -> vm.content.value?.program(id) != null })
+                        .writeJson(out, vm.settings.value?.activePlan, System.currentTimeMillis())
+                }
+                app.klabs.kinetry.update.UpdateRoot(updates, onboarded = s?.onboarded == true, backup = backup) {
+                    when {
+                        s == null || r == null -> Box(Modifier.fillMaxSize().background(Kt.colors.bg))
+                        !s.onboarded -> FirstRunScreen(s, onFinish = { done ->
+                            // The first launch after onboarding shows no update surface but the dot.
+                            updates.markFirstLaunchAfterOnboarding()
+                            vm.updateSettings { done }
+                        })
+                        else -> KinetryApp(r, s, library, vm::setLibrary, vm::updateSettings, training = vm.training, onSettingsNow = vm::updateSettingsNow, replays = vm.replays)
+                    }
                 }
             }
         }

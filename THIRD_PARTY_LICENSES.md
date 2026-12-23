@@ -73,6 +73,14 @@ This app includes the following third-party components.
     Copyright The Android Open Source Project - Apache License 2.0
     https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt
 
+13. Google Play In-App Updates (com.google.android.play:app-update 2.1.0, app-update-ktx 2.1.0, core-common), used only
+    in :core:update. NOT open source: Play Core Software Development Kit Terms of Service
+    (https://developer.android.com/guide/playcore#license). Free to use; may be copied and distributed only as part of
+    the app; may not be modified or reverse engineered. No restriction on commercial use. Kinetry has no LICENSE file,
+    so there is no copyleft conflict.
+    Its dependencies play-services-basement and play-services-tasks (com.google.android.gms) are under the Android
+    Software Development Kit License (https://developer.android.com/studio/terms), also not open source.
+
 Full text of the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0.txt
 Full text of the SIL Open Font License 1.1: https://openfontlicense.org
 ```

@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.Flow
         Water::class, Favourite::class, CustomFood::class, Plate::class, PlateItem::class,
         TargetSnapshot::class, FlagShown::class,
     ],
-    version = 1,
+    version = DietDatabase.VERSION,
     exportSchema = true,
 )
 abstract class DietDatabase : RoomDatabase() {
@@ -41,8 +41,18 @@ abstract class DietDatabase : RoomDatabase() {
     companion object {
         const val NAME = "diet.db"
 
+        /**
+         * The schema version. Raising it needs a migration in [MIGRATIONS] from every older version and the new
+         * schema file in schemas/ (DietDbMigrationTest fails otherwise). There is no destructive fallback: an
+         * update (forced ones too, docs/release-checklist.md "In-app updates") must never lose the diary.
+         */
+        const val VERSION = 1
+
+        /** Migrations between schema versions (none yet: version 1 is the first shipped). */
+        val MIGRATIONS: Array<androidx.room.migration.Migration> = arrayOf()
+
         fun build(context: Context): DietDatabase =
-            Room.databaseBuilder(context.applicationContext, DietDatabase::class.java, NAME).build()
+            Room.databaseBuilder(context.applicationContext, DietDatabase::class.java, NAME).addMigrations(*MIGRATIONS).build()
 
         fun inMemory(context: Context): DietDatabase =
             Room.inMemoryDatabaseBuilder(context.applicationContext, DietDatabase::class.java).allowMainThreadQueries().build()

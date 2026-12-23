@@ -55,6 +55,7 @@ fun QuickAddScreen(
     showKcal: Boolean = true,
     numbers: Boolean = true,
 ) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DIET_EDIT)
     val margin = screenMargin()
     val echoKcal = showKcal && numbers
     var name by rememberSaveable { mutableStateOf(editing?.name ?: "") }
@@ -144,6 +145,7 @@ fun CustomFoodScreen(
     /** The diary without numbers: name and serving only (saved per serving with 0 kcal). */
     numbers: Boolean = true,
 ) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DIET_EDIT)
     val margin = screenMargin()
     val echoKcal = showKcal && numbers
     var name by rememberSaveable { mutableStateOf(initial?.name ?: initialName) }

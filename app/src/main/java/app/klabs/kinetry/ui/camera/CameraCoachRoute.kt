@@ -689,6 +689,7 @@ fun CameraCoachRoute(
     /** Opens a motion replay (Watch replay on the summary). */
     onWatchReplay: (String) -> Unit = {},
 ) {
+    app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.CAMERA_COACH)
     val spec = exercise.camera ?: return
     val context = LocalContext.current
     fun has() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
