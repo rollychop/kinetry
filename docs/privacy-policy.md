@@ -8,7 +8,7 @@ Kinetry is made by Kitewise. This policy explains what the app does with your in
 
 ## In short
 
-Kinetry has no account, no ads and no analytics. It uses the internet for one thing only: downloading food data from GitHub when you tap a Download button. It never uploads anything: workouts, meals, photos and camera frames stay on your phone.
+Kinetry has no account, no ads and no analytics. It uses the internet for one thing only: downloading food data from GitHub when you tap a Download button. Nothing you log is uploaded: workouts, meals, photos and camera frames stay on your phone (see the MediaPipe note below).
 
 ## What we collect
 

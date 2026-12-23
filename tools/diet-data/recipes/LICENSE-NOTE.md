@@ -1,11 +1,10 @@
 # Licence note: Indian food pack recipes
 
 **The recipe files** in this folder (`*.toml`: dish list, ingredient amounts, yields, serving sizes,
-Hindi names, aliases and notes) are our own work for Kinetry. They are offered under
-**Creative Commons Attribution 4.0 International (CC BY 4.0)**,
-https://creativecommons.org/licenses/by/4.0/ . Credit: "Kinetry Indian food pack recipes".
-The project owner may choose a different licence before release (diet-plan.md, open item 3);
-until then, treat CC BY 4.0 as the intended licence.
+Hindi names, aliases and notes) are our own work for Kinetry.
+**© Kitewise. All rights reserved.** They are published for use in the Kinetry app; no licence
+for other uses has been granted. The owner will choose a licence later (docs/diet-plan.md §8.2
+and §12 item 5); until then, this note is the only grant: none.
 
 **Computed nutrition values** (per 100 g and per serving, built by the pipeline from these
 recipes) come from these sources, which must be credited wherever the values are shown:

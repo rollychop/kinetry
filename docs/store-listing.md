@@ -14,7 +14,7 @@ Strength, yoga, mobility and cardio, with a camera form coach. Offline, private.
 
 ## Full description
 
-Kinetry puts strength, yoga, mobility and cardio in one app, with a camera form coach that runs on your phone. No account, no ads, no internet needed.
+Kinetry puts strength, yoga, mobility and cardio in one app, with a camera form coach that runs on your phone. No account, no ads, and it works offline.
 
 EXERCISE LIBRARY
 • 202 exercises: 77 strength, 63 yoga, 38 mobility and 24 cardio, including sun salutations and breathing practices
@@ -48,13 +48,13 @@ PROGRESS
 • Every chart has a one-line summary and a table view
 
 MADE FOR EVERY PHONE
-• Works fully offline
+• Works offline; the internet is used only to download free food data when you tap Download
 • English and Hindi
 • Light and dark themes, large text and reduced motion
 • Export your log as JSON or CSV, and import it again
 
 PRIVATE BY DESIGN
-No account, no ads and no analytics. Kinetry has no internet permission, so your workouts and camera images stay on your phone.
+No account, no ads and no analytics. The only internet use is downloading free food data from GitHub when you tap Download; your workouts and camera images stay on your phone.
 
 SAFETY
 Kinetry gives general exercise guidance, not medical advice. Check with a doctor or physio before starting if you have an injury or health condition. Stop if you feel pain, dizziness or shortness of breath.

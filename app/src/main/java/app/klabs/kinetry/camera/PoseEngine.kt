@@ -23,7 +23,8 @@ import java.nio.ByteBuffer
  * job. Results go to [pipeline] (from MediaPipe's own thread); landmarks keep the image's anatomical
  * sides (the bitmap is never mirrored).
  *
- * The app has no internet permission, so MediaPipe's usage metrics can't leave the phone.
+ * MediaPipe's usage metrics are blocked by the download-only network layers (docs/diet-plan.md §7); until
+ * real-phone check 26 confirms it, the privacy drafts treat them as possibly sent.
  */
 class MediaPipeLandmarker private constructor(private val landmarker: PoseLandmarker) : Landmarker<Bitmap> {
     override fun detectAsync(input: Bitmap, timestampMs: Long) {
