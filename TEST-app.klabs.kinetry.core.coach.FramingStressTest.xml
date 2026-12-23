@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.FramingStressTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T09:38:56.476Z" hostname="runnervmee2he" time="0.021">
+  <properties/>
+  <testcase name="corruptCoordinatesAreOutOfFrameNotACrash" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.003"/>
+  <testcase name="eachStatusInBothViews" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.001"/>
+  <testcase name="framingChangeNeedsTheDebounceAndIsSpokenOnce" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.006"/>
+  <testcase name="faultPersistenceRestartsAfterAFramingInterruption" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.004"/>
+  <testcase name="framingProblemFromTheFirstFrameIsSpoken" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.002"/>
+  <testcase name="precedenceIsPersonThenCutOffThenLightThenView" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.001"/>
+  <testcase name="sideViewNeedsOnlyTheNearLegFrontViewNeedsBoth" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.0"/>
+  <testcase name="walkingInFromTheEdgeIsStepBackUntilTheWholeBodyIsIn" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.0"/>
+  <testcase name="framingThatFlickersFasterThanTheDebounceNeverChanges" classname="app.klabs.kinetry.core.coach.FramingStressTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

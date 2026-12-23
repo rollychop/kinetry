@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.FailedNetGuardOkHttpTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-23T09:38:43.290Z" hostname="runnervmee2he" time="0.238">
+  <properties/>
+  <testcase name="anotherFactoryFirstMeansFailedAndTheDownloaderRefuses" classname="app.klabs.kinetry.net.FailedNetGuardOkHttpTest" time="0.238"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

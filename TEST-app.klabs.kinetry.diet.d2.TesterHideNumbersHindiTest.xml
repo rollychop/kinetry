@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-23T09:41:13.848Z" hostname="runnervmee2he" time="1.204">
+  <properties/>
+  <testcase name="hiddenPlateSheetAndPlateResult" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.111"/>
+  <testcase name="minorLog" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.08"/>
+  <testcase name="hiddenSearchResultWithPlate" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.063"/>
+  <testcase name="hideWeightNeverShowsTheWeight" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.123"/>
+  <testcase name="hiddenTargetsHasNoKcalFigures" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.051"/>
+  <testcase name="hiddenBodyHasNoKcalFigures" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.05"/>
+  <testcase name="hiddenTodayHasNoKcalFigures" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.047"/>
+  <testcase name="hiddenRecentAndMyFoodsTabs" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.097"/>
+  <testcase name="minorServingSheet" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.059"/>
+  <testcase name="hiddenLogHasNoKcalFigures" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.065"/>
+  <testcase name="minorPlate" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.102"/>
+  <testcase name="minorToday" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.061"/>
+  <testcase name="justTrackTargets" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.062"/>
+  <testcase name="justTrackToday" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.068"/>
+  <testcase name="minorSearchRows" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.053"/>
+  <testcase name="justTrackLog" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.058"/>
+  <testcase name="justTrackBody" classname="app.klabs.kinetry.diet.d2.TesterHideNumbersHindiTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.GitHubVersionCheckTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T09:39:12.207Z" hostname="runnervmee2he" time="6.689">
+  <properties/>
+  <testcase name="theProductionUrlIsOnTheAllowList" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.0"/>
+  <testcase name="aRedirectOffTheAllowListIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.096"/>
+  <testcase name="noRequestWithoutATap" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.055"/>
+  <testcase name="newerSameAndOlder" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.227"/>
+  <testcase name="aCertMismatchNeedsAReinstall" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.227"/>
+  <testcase name="theLinkIsBuiltOnlyFromTheTag" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.0"/>
+  <testcase name="aBodyOver4KbIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.146"/>
+  <testcase name="notFoundAndTimeoutAreCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="5.16"/>
+  <testcase name="badJsonAndBadTagAreRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.777"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

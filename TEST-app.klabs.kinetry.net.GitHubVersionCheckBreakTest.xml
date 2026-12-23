@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" tests="20" skipped="1" failures="0" errors="0" timestamp="2026-12-23T09:39:09.135Z" hostname="runnervmee2he" time="3.07">
+  <properties/>
+  <testcase name="versionsCompareByCodeOnly" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.022"/>
+  <testcase name="quotedNumbersAreReadAsNumbers" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.0"/>
+  <testcase name="aRedirectWithoutLocationIsCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.381"/>
+  <testcase name="malformedFilesAreCouldNotCheckNeverUpToDate" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.008"/>
+  <testcase name="exactly4KbIsReadAndOneByteMoreIsNot" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.001"/>
+  <testcase name="aRedirectOnTheAllowedHostIsFollowed" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.192"/>
+  <testcase name="aRedirectLoopEnds" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.145"/>
+  <testcase name="aLyingContentLengthStillStopsAt4Kb" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.003"/>
+  <testcase name="aPrereleaseFlagInTheFileIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.001"/>
+  <testcase name="invalidUtf8IsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.0"/>
+  <testcase name="fetcherErrorsAreCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.001"/>
+  <testcase name="theTimeoutCoversTheBodyRead" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="onlyTheLatestUrlIsFetchedOnceWithoutRange" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.0"/>
+  <testcase name="aLocalBuildWithVersionCode1SeesEveryRelease" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.0"/>
+  <testcase name="aRedirectToPlainHttpIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.057"/>
+  <testcase name="aSlowTrickleEndsAsCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="2.058"/>
+  <testcase name="aDeclaredHugeLengthIsRefusedWithoutReading" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.0"/>
+  <testcase name="aNullCertIsTheSameAsNoCert" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.001"/>
+  <testcase name="aRedirectWithCredentialsOrAnotherPortHostIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.189"/>
+  <testcase name="aFirstUrlWithAQueryIsRefusedBeforeAnyRequest" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

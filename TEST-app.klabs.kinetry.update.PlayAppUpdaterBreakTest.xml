@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" tests="18" skipped="5" failures="0" errors="0" timestamp="2026-12-23T09:39:38.426Z" hostname="runnervmee2he" time="3.922">
+  <properties/>
+  <testcase name="aFinishedDownloadSurvivesProcessDeathAsTheRestartRow" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="aResumeCheckDuringAFlexibleDownloadKeepsTheCard" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="aDownloadUnderWaySurvivesProcessDeath" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="aRetriedDownloadStartsItsBarAtZero" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="updateNowResumesAnImmediateUpdateInProgress" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="aFailedDownloadOnTheForcedDayKeepsTheForcedScreen" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="2.852"/>
+  <testcase name="clockMovedBackAfterFirstSeenDoesNotForce" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.037"/>
+  <testcase name="theGuardHidesEachStepAndNothingIsLostWhenItEnds" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.085"/>
+  <testcase name="firstSeenAndSnoozeSurviveProcessDeath" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.041"/>
+  <testcase name="theForcedScreenBypassesTheHomeThrottle" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.024"/>
+  <testcase name="clockMovedForwardThenBackStillChecksAtHome" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.022"/>
+  <testcase name="aCancelledDownloadInTheCountdownGoesBackToTheCountdown" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.04"/>
+  <testcase name="aFailedFlowResultTriggersAFreshCheck" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.044"/>
+  <testcase name="aGitHubOrDebugCopyShowsNothing" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.03"/>
+  <testcase name="aNewDayIsSeenAtTheNextCheck" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.028"/>
+  <testcase name="anImmediateUpdateInProgressComesBackOnResume" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.024"/>
+  <testcase name="aFailedCheckNeitherSetsNorClearsFirstSeen" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.634"/>
+  <testcase name="resumeChecksOnlyWhileSomethingIsUnderWay" classname="app.klabs.kinetry.update.PlayAppUpdaterBreakTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

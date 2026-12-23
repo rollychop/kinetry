@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.PlayAppUpdaterTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-23T09:39:42.360Z" hostname="runnervmee2he" time="0.893">
+  <properties/>
+  <testcase name="homeChecksAreThrottledToSixHours" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.025"/>
+  <testcase name="flexibleHappyPath" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.05"/>
+  <testcase name="noOpNeverChecks" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.02"/>
+  <testcase name="firstSeenIsClearedOnceTheUpdateIsInstalled" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.024"/>
+  <testcase name="userRejectsTheFlexibleFlowPutsTheCardAwayForToday" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.036"/>
+  <testcase name="aRestNotificationBlocksTheRestartToo" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.025"/>
+  <testcase name="notOwnedHidesEverything" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.024"/>
+  <testcase name="downloadFailsGivesTryAgain" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.046"/>
+  <testcase name="installErrorCodes" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.02"/>
+  <testcase name="aFreshInstallGetsNoWhatsNew" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.031"/>
+  <testcase name="aTimeoutGivesTheOfflineMode" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.339"/>
+  <testcase name="installFailsGoesBackToTryAgain" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.031"/>
+  <testcase name="overlayAndFirstLaunchAfterOnboardingHoldTheForcedScreen" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.042"/>
+  <testcase name="immediateFlowAndRejectBringsTheForcedScreenBack" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.02"/>
+  <testcase name="laterSnoozesButNeverPastTheCountdown" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.032"/>
+  <testcase name="firstSeenIsStoredAndClearedByTheRules" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.026"/>
+  <testcase name="userCancelsDownloadGivesTryAgain" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.039"/>
+  <testcase name="stalenessAndPriorityAreReadFromPlay" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.017"/>
+  <testcase name="theGuardBlocksCompleteUpdate" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
