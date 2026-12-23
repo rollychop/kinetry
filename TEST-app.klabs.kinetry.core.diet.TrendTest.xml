@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.TrendTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:14:58.877Z" hostname="runnervmee2he" time="0.006">
+  <properties/>
+  <testcase name="carriedBetweenWeighIns" classname="app.klabs.kinetry.core.diet.TrendTest" time="0.0"/>
+  <testcase name="oneWeighInPerDayLastWinsAndOrderDoesNotMatter" classname="app.klabs.kinetry.core.diet.TrendTest" time="0.0"/>
+  <testcase name="summaryNeedsRecentDataAndAWeek" classname="app.klabs.kinetry.core.diet.TrendTest" time="0.0"/>
+  <testcase name="longGapsAreMarkedAndNearlyReset" classname="app.klabs.kinetry.core.diet.TrendTest" time="0.0"/>
+  <testcase name="alphaIsTwoOverNPlusOne" classname="app.klabs.kinetry.core.diet.TrendTest" time="0.0"/>
+  <testcase name="aTenDayGapMovesByAlphaEff" classname="app.klabs.kinetry.core.diet.TrendTest" time="0.001"/>
+  <testcase name="dailyAndTwiceWeeklyAgree" classname="app.klabs.kinetry.core.diet.TrendTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

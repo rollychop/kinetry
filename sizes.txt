@@ -1,0 +1,2 @@
+-rw-r--r-- 1 runner runner 90849445 Dec 23 11:26 app/build/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 48686297 Dec 23 11:23 app/build/outputs/bundle/release/app-release.aab

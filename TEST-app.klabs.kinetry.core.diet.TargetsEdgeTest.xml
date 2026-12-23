@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.TargetsEdgeTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:14:56.661Z" hostname="runnervmee2he" time="1.441">
+  <properties/>
+  <testcase name="floorVectorThroughCompute" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="unitConversions" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.004"/>
+  <testcase name="customTargetEdges" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="bmiBoundaryAroundEighteenFive" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="loseNeverAboveMaintainAndGainNeverBelow" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.167"/>
+  <testcase name="gainPercentOptions" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.001"/>
+  <testcase name="roundingHalvesGoUpAndFloorsAlwaysUp" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="proteinFibreAndWaterAreSane" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.305"/>
+  <testcase name="seniorAndYoungAdultUseTheSameFormula" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="smallestInactivePersonGetsTheFloorWhateverTheGoal" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="deficitAndSurplusStayInsideTheirCaps" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.128"/>
+  <testcase name="proteinRulesPerActivityAndGoal" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.001"/>
+  <testcase name="paceOfPicksTheNearestOffered" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="loseAllowedAtExactlyTheMinimumGoalWeight" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="unflooredTargetsSitWithin25OfTheExactValue" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.085"/>
+  <testcase name="eachDeficitCapCanBeTheBindingOne" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="waterGlassesRoundUp" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <testcase name="everyTargetIsOnA50AtOrAboveTheFloorAndBmr" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.493"/>
+  <testcase name="roundingDownNeverCrossesBmr" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.256"/>
+  <testcase name="largestMostActivePersonHitsThe750And500Caps" classname="app.klabs.kinetry.core.diet.TargetsEdgeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

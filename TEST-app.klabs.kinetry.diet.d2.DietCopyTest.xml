@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.DietCopyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:16:32.975Z" hostname="runnervmee2he" time="0.211">
+  <properties/>
+  <testcase name="hindiStrings" classname="app.klabs.kinetry.diet.d2.DietCopyTest" time="0.157"/>
+  <testcase name="everyEnglishStringHasAHindiOne" classname="app.klabs.kinetry.diet.d2.DietCopyTest" time="0.009"/>
+  <testcase name="englishStrings" classname="app.klabs.kinetry.diet.d2.DietCopyTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

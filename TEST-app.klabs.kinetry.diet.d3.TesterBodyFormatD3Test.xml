@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.TesterBodyFormatD3Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:17:39.823Z" hostname="runnervmee2he" time="0.052">
+  <properties/>
+  <testcase name="theShownWaistToHeightAndItsWordsAgree" classname="app.klabs.kinetry.diet.d3.TesterBodyFormatD3Test" time="0.005"/>
+  <testcase name="theShownBmiAndItsRangeWordsAgree" classname="app.klabs.kinetry.diet.d3.TesterBodyFormatD3Test" time="0.041"/>
+  <testcase name="hindiFormatsWithAsciiDigitsAndADot" classname="app.klabs.kinetry.diet.d3.TesterBodyFormatD3Test" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
