@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:51:40.799Z" hostname="runnervmee2he" time="0.042">
+  <properties/>
+  <testcase name="repCountIsExactAtARepsEndAndNoRepsAreCountedApart" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.002"/>
+  <testcase name="csvColumnsAreExactAndEveryRowHasThemAll" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.013"/>
+  <testcase name="anAttemptThatStartsAtZeroCanBeJumpedBackTo" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.002"/>
+  <testcase name="seekingLandsOnTheFrameAtOrBeforeEverywhere" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.003"/>
+  <testcase name="cueAtFollowsShownCuesNotSpokenOnesAndAnEmptyCueHidesTheCard" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.002"/>
+  <testcase name="aReplayOfOneFrameOrWithNobodyInItStillPlays" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.001"/>
+  <testcase name="aLongCueKeyIsCutTo255BytesNotLost" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.001"/>
+  <testcase name="csvEscapesACueKeyWithACommaQuoteOrNewline" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.003"/>
+  <testcase name="gapsAreCappedAndNotInterpolatedAcross" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.001"/>
+  <testcase name="csvPutsTwoEventsOnOneFrameInOneCell" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.002"/>
+  <testcase name="csvOfAHoldHasHoldSecondsAndAPlankHasNoRepEvents" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.006"/>
+  <testcase name="nextRepNeverSkipsAnAttemptThatHasNotStarted" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.001"/>
+  <testcase name="speedsAdvanceThePlayheadAndClampAtBothEnds" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.001"/>
+  <testcase name="csvNumbersUseAPointWhateverTheLocale" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.003"/>
+  <testcase name="repJumpsAtTheEnds" classname="app.klabs.kinetry.core.replay.ReplayTimelineEdgeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.TargetsTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:51:30.489Z" hostname="runnervmee2he" time="0.001">
+  <properties/>
+  <testcase name="loseSteadyForTheReferenceMan" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="justTrackHasNoEnergyTarget" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="maintainIsTdeeRounded" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="sexFloors" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="protein" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="water" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="floorVectorRoundsUp" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="customTargetClampedAtTheFloor" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="paceOptions" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="surplusCaps" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="deficitVector" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="roundingToFifty" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="noLoseAtBmi184" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="deficitCaps" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <testcase name="neverBelowBmrOrFloor" classname="app.klabs.kinetry.core.diet.TargetsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

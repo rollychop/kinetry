@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterInputValidationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:53:56.643Z" hostname="runnervmee2he" time="1.444">
+  <properties/>
+  <testcase name="editingKeepsTheIdAndCreatedTime" classname="app.klabs.kinetry.diet.d2.TesterInputValidationTest" time="0.271"/>
+  <testcase name="quickAddMacrosKeepDecimalsAndDropMinus" classname="app.klabs.kinetry.diet.d2.TesterInputValidationTest" time="0.189"/>
+  <testcase name="perServingWithoutGramsIsServingsOnly" classname="app.klabs.kinetry.diet.d2.TesterInputValidationTest" time="0.243"/>
+  <testcase name="aDecimalCommaIsNotTenTimesTheValue" classname="app.klabs.kinetry.diet.d2.TesterInputValidationTest" time="0.158"/>
+  <testcase name="devanagariDigitsAreReadOrRefused" classname="app.klabs.kinetry.diet.d2.TesterInputValidationTest" time="0.141"/>
+  <testcase name="quickAddEnergyLimits" classname="app.klabs.kinetry.diet.d2.TesterInputValidationTest" time="0.24"/>
+  <testcase name="customFoodNeedsANameAndAllowsZeroEnergy" classname="app.klabs.kinetry.diet.d2.TesterInputValidationTest" time="0.202"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

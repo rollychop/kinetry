@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.replay.ReplayRerunTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:51:40.726Z" hostname="runnervmee2he" time="0.071">
+  <properties/>
+  <testcase name="sideLungeBothLegs" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.011"/>
+  <testcase name="crunch" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.007"/>
+  <testcase name="pushUp" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.006"/>
+  <testcase name="splitSquat" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.008"/>
+  <testcase name="squat" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.009"/>
+  <testcase name="donkeyKick" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.007"/>
+  <testcase name="jumpingJack" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.005"/>
+  <testcase name="aRerunWithOtherThresholdsChangesTheOutcome" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.004"/>
+  <testcase name="singleLegRdl" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.01"/>
+  <testcase name="plankHold" classname="app.klabs.kinetry.core.replay.ReplayRerunTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

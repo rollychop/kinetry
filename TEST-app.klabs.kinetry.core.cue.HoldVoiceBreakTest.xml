@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" tests="23" skipped="1" failures="0" errors="0" timestamp="2026-12-23T11:51:29.521Z" hostname="runnervmee2he" time="0.17">
+  <properties/>
+  <testcase name="aCallMidHoldSilencesEverythingAndTheHoldCarriesOnAfter" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.005"/>
+  <testcase name="longHoldsAreAnnouncedInMinutes" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="hindiLinesStartOnEstimatesAndFollowMeasurementsThatArriveMidSession" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.009"/>
+  <testcase name="slowestAndFastestVoiceNeverOverlapAToneInAnySession" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.096"/>
+  <testcase name="fallbackChainEveryCombination" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.003"/>
+  <testcase name="aCallThatStartsMidLineCutsNothingElseAndAddsNoToneBurst" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="pauseInTheMiddleOfTheOpeningLineCutsItAndShiftsTheRestOfTheHold" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="plusFifteenSecondsAfterHalfwayMovesTenLeftAndNeverRingsHalfwayAgain" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="veryShortHoldsFiveToTenSecondsNeverTalkOverTheCountdown" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.012"/>
+  <testcase name="pauseInsideTheCountdownNeverReplaysTicksAlreadyHeard" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="aHoldFollowedByAStrengthMoveSaysReleaseAndTheNextName" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.0"/>
+  <testcase name="skippingTheSideSwitchRestCutsTheSwitchLineAndStartsSideTwoClean" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="aFiveMinuteGuidedHoldKeepsItsShape" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.012"/>
+  <testcase name="theSlowestHindiVoiceStillNamesALongPose" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.002"/>
+  <testcase name="oneSidedHoldsSayTheSwitchInsideTheFiveSecondRestAndNoSecondOpening" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.011"/>
+  <testcase name="pauseWhileHalfwayIsSaidNeverRepeatsIt" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.002"/>
+  <testcase name="atTheSlowestSpeedTheOpeningFallsBackToTheNameBeforeTheFirstBreath" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="ratesStayInsideTheEnginesSaneRangeForAnyStoredValue" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.002"/>
+  <testcase name="everyCaptionIsTheExactLineSaid" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.002"/>
+  <testcase name="skippingAMoveMidLineCutsItAndSaysNothingMoreAboutIt" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="voiceLostMidHoldFallsBackToTonesWithoutGaps" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="estimatesForDevanagariAreNotWildlyShort" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.001"/>
+  <testcase name="aFiveSecondHoldGetsAllThreeTicksAndAtMostTheName" classname="app.klabs.kinetry.core.cue.HoldVoiceBreakTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

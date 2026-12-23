@@ -1,0 +1,50 @@
+Compared 515 screenshots (515 base, 546 new): 49 differences
+  added    16c-detail-video-add-big-text.png
+  added    16c-detail-video-add-dark.png
+  added    16c-detail-video-add-light.png
+  added    16d-detail-video-set-big-text.png
+  added    16d-detail-video-set-dark.png
+  added    16d-detail-video-set-hindi.png
+  added    16d-detail-video-set-light.png
+  added    16e-detail-video-link-error-big-text.png
+  added    16e-detail-video-link-error-dark.png
+  added    16e-detail-video-link-error-hindi.png
+  added    16e-detail-video-link-error-light.png
+  added    16f-detail-video-consent-big-text.png
+  added    16f-detail-video-consent-dark.png
+  added    16f-detail-video-consent-hindi.png
+  added    16f-detail-video-consent-light.png
+  added    29k-settings-voice-speed-sheet-big-text.png
+  added    29k-settings-voice-speed-sheet-dark.png
+  added    29k-settings-voice-speed-sheet-hindi.png
+  added    29k-settings-voice-speed-sheet-light.png
+  added    29l-settings-form-videos-big-text.png
+  added    29l-settings-form-videos-dark.png
+  added    29l-settings-form-videos-hindi.png
+  added    29l-settings-form-videos-light.png
+  added    36c-player-hold-caption-big-text.png
+  added    36c-player-hold-caption-dark.png
+  added    36c-player-hold-caption-hindi.png
+  added    36c-player-hold-caption-light.png
+  added    36d-player-voice-english-hindi.png
+  added    36d-player-voice-missing-big-text.png
+  added    36d-player-voice-missing-dark.png
+  added    36d-player-voice-missing-light.png
+  changed  29-settings-dark.png: 3099 pixels changed, box x435-934 y2383-2399
+  changed  29-settings-hindi.png: 10790 pixels changed, box x183-953 y2339-2399
+  changed  29-settings-light.png: 3106 pixels changed, box x435-934 y2383-2399
+  changed  29b-settings-camera-appearance-dark.png: 26330 pixels changed, box x61-959 y2161-2399
+  changed  29b-settings-camera-appearance-light.png: 26374 pixels changed, box x61-959 y2161-2399
+  changed  29d-settings-motion-replays-dark.png: 26330 pixels changed, box x61-959 y2161-2399
+  changed  29d-settings-motion-replays-light.png: 26374 pixels changed, box x61-959 y2161-2399
+  changed  29f-settings-sound-voice-big-text.png: 64989 pixels changed, box x121-958 y1890-2399
+  changed  29f-settings-sound-voice-dark.png: 402012 pixels changed, box x60-1019 y1149-2399
+  changed  29f-settings-sound-voice-hindi.png: 308613 pixels changed, box x60-1019 y1058-2399
+  changed  29f-settings-sound-voice-light.png: 402524 pixels changed, box x60-1019 y1149-2399
+  changed  29g-settings-sound-off-guided-big-text.png: 8971 pixels changed, box x478-803 y2205-2367
+  changed  29g-settings-sound-off-guided-dark.png: 348635 pixels changed, box x60-1019 y1329-2399
+  changed  29g-settings-sound-off-guided-light.png: 349063 pixels changed, box x60-1019 y1329-2399
+  changed  29i-settings-sound-more-sheet-big-text.png: 835455 pixels changed, box x0-1079 y210-2133
+  changed  29i-settings-sound-more-sheet-dark.png: 470074 pixels changed, box x0-1079 y1091-2134
+  changed  29i-settings-sound-more-sheet-hindi.png: 544481 pixels changed, box x0-1079 y1035-2130
+  changed  29i-settings-sound-more-sheet-light.png: 470539 pixels changed, box x0-1079 y1091-2134

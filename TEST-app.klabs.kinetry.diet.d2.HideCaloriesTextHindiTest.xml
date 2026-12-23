@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:53:40.682Z" hostname="runnervmee2he" time="0.954">
+  <properties/>
+  <testcase name="targets" classname="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" time="0.149"/>
+  <testcase name="search" classname="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" time="0.174"/>
+  <testcase name="log" classname="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" time="0.163"/>
+  <testcase name="body" classname="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" time="0.09"/>
+  <testcase name="sheet" classname="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" time="0.102"/>
+  <testcase name="today" classname="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" time="0.065"/>
+  <testcase name="shownWhenNotHidden" classname="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" time="0.121"/>
+  <testcase name="settings" classname="app.klabs.kinetry.diet.d2.HideCaloriesTextHindiTest" time="0.09"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

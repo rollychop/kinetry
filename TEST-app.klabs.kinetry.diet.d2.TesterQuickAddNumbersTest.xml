@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterQuickAddNumbersTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:54:02.389Z" hostname="runnervmee2he" time="3.325">
+  <properties/>
+  <testcase name="underEighteenQuickAddAsksForNoKcal" classname="app.klabs.kinetry.diet.d2.TesterQuickAddNumbersTest" time="2.584"/>
+  <testcase name="hideCaloriesNewQuickAddIsReachable" classname="app.klabs.kinetry.diet.d2.TesterQuickAddNumbersTest" time="0.369"/>
+  <testcase name="hideCaloriesQuickAddEditShowsNoKcal" classname="app.klabs.kinetry.diet.d2.TesterQuickAddNumbersTest" time="0.372"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
