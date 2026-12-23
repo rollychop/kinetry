@@ -133,11 +133,11 @@ abstract class TesterHideNumbersBase {
     @Test fun minorPlate() = assertNoNumbers("Plate sheet") { PlateSheet(plate, MealSlot.LUNCH, minor.showKcal, {}, {}, {}, {}) }
 
     /** Search rows always print the per-portion protein ("P 9 G"); only kcal follows showKcal. */
-    @Ignore("BUG: under-18 search rows show nutrient amounts (P 8 G) in the per-portion line")
+    // @Ignore("BUG: under-18 search rows show nutrient amounts (P 8 G) in the per-portion line")
     @Test fun minorSearchRows() = assertNoNumbers("Search") { SearchScreen(search, true, 400_000, minor.showKcal, object : SearchActions {}) }
 
     /** The serving sheet's preview always shows P · C · F · fibre grams; only kcal follows showKcal. */
-    @Ignore("BUG: under-18 serving sheet shows P · C · F · fibre grams in the preview")
+    // @Ignore("BUG: under-18 serving sheet shows P · C · F · fibre grams in the preview")
     @Test fun minorServingSheet() = assertNoNumbers("Serving sheet") {
         ServingContent(DietSamples.dal, DietSamples.dal.defaultServing(), MealSlot.LUNCH, minor.slots, minor.showKcal, { _, _ -> })
     }
@@ -277,7 +277,7 @@ class TesterQuickAddNumbersTest {
         rule.waitForIdle()
     }
 
-    @Ignore("BUG: editing a quick add with Hide calories on shows its kcal in the field (QuickAddScreen has no showKcal)")
+    // @Ignore("BUG: editing a quick add with Hide calories on shows its kcal in the field (QuickAddScreen has no showKcal)")
     @Test fun hideCaloriesQuickAddEditShowsNoKcal() {
         c.reset()
         c.adult(today)
@@ -289,7 +289,7 @@ class TesterQuickAddNumbersTest {
         assertTrue(found.isEmpty(), "the saved kcal shows with Hide calories on: $found")
     }
 
-    @Ignore("BUG: quick add asks an under-18 for kcal (\"Energy (kcal)\" is required) in the diary without numbers")
+    // @Ignore("BUG: quick add asks an under-18 for kcal (\"Energy (kcal)\" is required) in the diary without numbers")
     @Test fun underEighteenQuickAddAsksForNoKcal() {
         c.reset(SetupState.DIARY)
         runBlocking {

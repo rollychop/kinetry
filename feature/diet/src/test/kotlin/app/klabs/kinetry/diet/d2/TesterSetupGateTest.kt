@@ -73,7 +73,7 @@ class TesterSetupGateTest {
      * diary has no numbers", but the profile is saved with birth year 0, DietUi works out age 2026 (a senior), and
      * the Log shows kcal totals: no age was ever given.
      */
-    @Ignore("BUG: Skip on step 1 without a birth year saves birthYear 0 → age 2026 → kcal shown (no numbers before an age, §3.1)")
+    // @Ignore("BUG: Skip on step 1 without a birth year saves birthYear 0 → age 2026 → kcal shown (no numbers before an age, §3.1)")
     @Test fun skipBeforeABirthYearShowsNoNumbers() {
         setup()
         rule.onNodeWithText(s(R.string.diet_setup_skip)).performClick()
@@ -90,7 +90,7 @@ class TesterSetupGateTest {
      * process death) on the under-18 message brings the message back with an empty draft, and "Start my food
      * diary" then saves birth year 0, which unlocks numbers for the teenager (see the Skip bug).
      */
-    @Ignore("BUG: setup answers aren't saveable; after rotation on the under-18 step the result has birthYear 0 (adult numbers)")
+    // @Ignore("BUG: setup answers aren't saveable; after rotation on the under-18 step the result has birthYear 0 (adult numbers)")
     @Test fun setupAnswersSurviveRecreation() {
         val tester = StateRestorationTester(rule)
         tester.setContent {
@@ -184,7 +184,7 @@ class TesterSetupGateTest {
      * asks "Have you had your birthday this year?" whenever the year alone gives 18; with no stored answer DietUi
      * counts 18 and shows adult targets to someone who may still be 17.
      */
-    @Ignore("BUG: at exactly 18 by year with no stored birthday answer (year rolled over) DietUi counts 18 and shows targets")
+    // @Ignore("BUG: at exactly 18 by year with no stored birthday answer (year rolled over) DietUi counts 18 and shows targets")
     @Test fun eighteenByYearWithoutAnAnswerShowsNoTargets() {
         val ui = DietUi(
             settings = DietSettings(setupState = SetupState.DONE),
@@ -199,7 +199,7 @@ class TesterSetupGateTest {
      * Profile with Hide weight on: the weight is a plain number field (§2.8). It takes any number, so "0" saves a
      * 0 kg weigh-in, which then drives the targets (protein 0 g, BMI 0). The ruler it replaces allows 30–200 kg.
      */
-    @Ignore("BUG: the Hide weight number field saves any value, e.g. 0 kg, as a weigh-in (the ruler allows 30–200)")
+    // @Ignore("BUG: the Hide weight number field saves any value, e.g. 0 kg, as a weigh-in (the ruler allows 30–200)")
     @Test fun hideWeightFieldRejectsAnImpossibleWeight() {
         var saved: Double? = null
         var called = false
