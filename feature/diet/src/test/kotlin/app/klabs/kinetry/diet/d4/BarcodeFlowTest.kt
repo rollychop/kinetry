@@ -1,5 +1,6 @@
 package app.klabs.kinetry.diet.d4
 
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -186,7 +187,22 @@ class BarcodeFlowTest {
         rule.onNode(hasSetTextAction()).performTextInput("8901058000290")
         rule.onNodeWithText("Look up").performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Fixture biscuits")).fetchSemanticsNodes().isNotEmpty() }
-        assertFalse(rule.allText().any { it.contains("kcal", ignoreCase = true) }, rule.allText().toString())
+        // The sheet is its own window: every root's text.
+        val text = textOfAllRoots()
+        assertTrue(text.any { it.contains("Fixture biscuits") })
+        assertFalse(text.any { it.contains("kcal", ignoreCase = true) || it.contains("किलो कैलोरी") }, text.toString())
+    }
+
+    private fun textOfAllRoots(): List<String> {
+        val out = mutableListOf<String>()
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.forEach { out += it.text }
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.let { out += it }
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.StateDescription)?.let { out += it }
+            n.children.forEach(::walk)
+        }
+        rule.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::walk)
+        return out
     }
 
     private fun entries(cont: TestDietContainer) = runBlocking { cont.db.diet().slotEntries(today.toEpochDay(), MealSlot.SNACKS.name) }

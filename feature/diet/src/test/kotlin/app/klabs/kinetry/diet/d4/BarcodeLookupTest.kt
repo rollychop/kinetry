@@ -57,7 +57,7 @@ class BarcodeLookupTest {
         Unit
     }
 
-    @Test fun productFoundUnderEverySpelling() = runBlocking {
+    @Test fun productFoundUnderEverySpelling() = runBlocking<Unit> {
         val repo = container(withPack = true).repo
         for (code in listOf("8901058000290", "08901058000290")) {
             val r = assertIs<BarcodeLookup.Found>(repo.lookupBarcode(code), code)
@@ -71,19 +71,20 @@ class BarcodeLookupTest {
         }
     }
 
-    @Test fun notFoundWithThePack() = runBlocking {
+    @Test fun notFoundWithThePack() = runBlocking<Unit> {
         val with = container(withPack = true).repo
         assertEquals(BarcodeLookup.NotFound("012345678905", packInstalled = true), with.lookupBarcode("012345678905"))
     }
 
-    @Test fun notFoundWithoutThePack() = runBlocking {
+    @Test fun notFoundWithoutThePack() = runBlocking<Unit> {
         val without = container(withPack = false).repo
         assertEquals(BarcodeLookup.NotFound("8901058000290", packInstalled = false), without.lookupBarcode("8901058000290"))
         assertIs<BarcodeLookup.Invalid>(without.lookupBarcode("8901058000291"))
         assertIs<BarcodeLookup.Invalid>(without.lookupBarcode("123"))
+        Unit
     }
 
-    @Test fun addAsMyFoodIsFoundByTheNextScanAndWinsOverThePack() = runBlocking {
+    @Test fun addAsMyFoodIsFoundByTheNextScanAndWinsOverThePack() = runBlocking<Unit> {
         val repo = container(withPack = true).repo
         // Not in the pack: saved with the number, found next time, also as its EAN-13 spelling.
         repo.saveCustom(food("Masala peanuts", "012345678905"))
@@ -95,7 +96,7 @@ class BarcodeLookupTest {
         assertEquals("My biscuits", assertIs<BarcodeLookup.Found>(repo.lookupBarcode("8901058000290")).choice.name)
     }
 
-    @Test fun aBarcodeMovesToTheNewestFood() = runBlocking {
+    @Test fun aBarcodeMovesToTheNewestFood() = runBlocking<Unit> {
         val repo = container(withPack = false).repo
         val first = repo.saveCustom(food("Old", "012345678905"))
         val second = repo.saveCustom(food("New", "0012345678905"))
@@ -104,9 +105,10 @@ class BarcodeLookupTest {
         assertEquals("0012345678905", repo.customFood(second)?.barcode)
         // Both foods are still there.
         assertNotNull(repo.customFood(first))
+        Unit
     }
 
-    @Test fun anInvalidBarcodeIsNotSaved() = runBlocking {
+    @Test fun anInvalidBarcodeIsNotSaved() = runBlocking<Unit> {
         val repo = container(withPack = false).repo
         val id = repo.saveCustom(food("Typo", "8901058000291"))
         assertNull(repo.customFood(id)?.barcode)
@@ -152,7 +154,7 @@ class BarcodeLookupTest {
         assertEquals(0, cont.downloads, "the base pack isn't touched")
     }
 
-    @Test fun removeBarcodePackLeavesTheBasePack() = runBlocking {
+    @Test fun removeBarcodePackLeavesTheBasePack() = runBlocking<Unit> {
         val packs: PackManager = Fixtures.managerWithoutManifest(context)
         Fixtures.install(packs, PackKind.FOOD_BASE, "fixture-base.db")
         Fixtures.install(packs, PackKind.BARCODE_IN, "fixture-barcode.db")
