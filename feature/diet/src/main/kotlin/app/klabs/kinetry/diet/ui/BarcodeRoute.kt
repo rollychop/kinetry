@@ -4,10 +4,13 @@ import android.Manifest
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Process
 import android.provider.Settings
+import android.util.Log
 import android.util.Size
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
@@ -72,16 +75,21 @@ fun BarcodeRoute(
     val ui by vm.ui.collectAsStateWithLifecycle()
     fun has() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var granted by remember { mutableStateOf(has()) }
-    var asked by rememberSaveable { mutableStateOf(false) }
-    var settingsOnly by rememberSaveable { mutableStateOf(false) }
+    // Denied for good on an earlier visit (asked before, and the phone won't show the reason again): Open settings
+    // from the start, instead of an Allow that returns at once with no dialog.
+    val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    fun deniedForGood(): Boolean {
+        val activity = context.findActivity() ?: return false
+        return prefs.getBoolean(ASKED, false) && !activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+    }
+    var asked by rememberSaveable { mutableStateOf(!granted && prefs.getBoolean(ASKED, false)) }
+    var settingsOnly by rememberSaveable { mutableStateOf(!granted && deniedForGood()) }
     var typingOnly by rememberSaveable { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         granted = ok
         asked = true
-        if (!ok) {
-            val activity = context.findActivity()
-            settingsOnly = activity != null && !activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
-        }
+        prefs.edit().putBoolean(ASKED, true).apply()
+        if (!ok) settingsOnly = deniedForGood()
     }
     // Back from the phone's settings with the camera allowed.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { granted = has() }
@@ -94,6 +102,8 @@ fun BarcodeRoute(
     val toast = rememberToast()
     val added = remember { mutableStateOf<FoodLogEntry?>(null) }
     val analyzer = remember { mutableStateOf<BarcodeAnalyzer?>(null) }
+    var typingOpen by remember { mutableStateOf(false) }
+    var guide by remember { mutableStateOf<BarcodeAnalyzer.Guide?>(null) }
     val resume: () -> Unit = { analyzer.value?.paused = false }
 
     val onResult: (BarcodeLookup) -> Unit = { r ->
@@ -103,6 +113,12 @@ fun BarcodeRoute(
             // A typed number is checked before lookup; a scan is checked by the reader. Nothing to show.
             is BarcodeLookup.Invalid -> resume()
         }
+    }
+    // Not found because the barcode data wasn't there: once it arrives, the same number is looked up again.
+    val packIn = ui.barcodePack.installed
+    androidx.compose.runtime.LaunchedEffect(packIn) {
+        val nf = notFound
+        if (packIn && nf != null && !nf.packInstalled) vm.lookupBarcode(nf.code, onResult)
     }
     val onCode: (String) -> Unit = { code ->
         view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
@@ -132,6 +148,16 @@ fun BarcodeRoute(
         override fun addAsMine(code: String) { notFound = null; onAddAsMine(code) }
         override fun download(mobileDataOnce: Boolean) = vm.downloadBarcode(mobileDataOnce)
         override fun cancelDownload() = vm.cancelBarcode()
+        override fun typing(open: Boolean) {
+            typingOpen = open
+            // Nothing is read while the number is typed; closing the sheet resumes only if no result is up.
+            if (open) analyzer.value?.paused = true else if (found == null && notFound == null) resume()
+        }
+        override fun guide(box: app.klabs.kinetry.diet.barcode.BarcodeReader.Box, viewW: Float, viewH: Float) {
+            val g = BarcodeAnalyzer.Guide(box, viewW, viewH)
+            guide = g
+            analyzer.value?.guide = g
+        }
     }
 
     val screenUi = BarcodeUi(
@@ -141,15 +167,21 @@ fun BarcodeRoute(
     )
     when {
         granted || typingOnly -> {
-            val dark = if (Kt.reduceMotion) ReduceMotionChoice.ON else ReduceMotionChoice.OFF
-            KinetryTheme(darkTheme = true, reduceMotion = dark) {
+            val reduceMotion = if (Kt.reduceMotion) ReduceMotionChoice.ON else ReduceMotionChoice.OFF
+            KinetryTheme(darkTheme = true, reduceMotion = reduceMotion) {
                 BarcodeScreen(
                     screenUi, actions,
                     preview = {
                         if (granted && !typingOnly) {
                             CameraFeed(
                                 onCode = onCode,
-                                onBound = { cam, a -> camera = cam; analyzer.value = a; if (torchOn) cam.cameraControl.enableTorch(true) },
+                                onBound = { cam, a ->
+                                    camera = cam
+                                    a.guide = guide
+                                    a.paused = typingOpen || found != null || notFound != null
+                                    analyzer.value = a
+                                    if (torchOn) cam.cameraControl.enableTorch(true)
+                                },
                                 onFailed = { cameraFailed = true },
                             )
                         }
@@ -207,9 +239,29 @@ private fun CameraFeed(onCode: (String) -> Unit, onBound: (Camera, BarcodeAnalyz
     val bound by rememberUpdatedState(onBound)
     val failed by rememberUpdatedState(onFailed)
     DisposableEffect(lifecycleOwner) {
-        val executor = Executors.newSingleThreadExecutor()
+        // One background-priority thread, so reading never competes with the screen.
+        val executor = Executors.newSingleThreadExecutor { r ->
+            Thread({ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "kinetry-barcode")
+        }
         val main = ContextCompat.getMainExecutor(context)
-        val analyzer = BarcodeAnalyzer(onCode = { c -> main.execute { code(c) } })
+        // Debug builds log the mean read time every 60 frames (real-phone check 49).
+        val debuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        var frameNs = 0L
+        var frameCount = 0
+        val timing: ((Long) -> Unit)? = if (!debuggable) null else { ns ->
+            frameNs += ns
+            if (++frameCount == 60) {
+                Log.d("KinetryBarcode", "read time %.1f ms per frame".format(frameNs / 60 / 1e6))
+                frameNs = 0
+                frameCount = 0
+            }
+        }
+        lateinit var analyzer: BarcodeAnalyzer
+        analyzer = BarcodeAnalyzer(
+            // A read that finishes as the screen closes is dropped, not handed to a screen that is gone.
+            onCode = { c -> main.execute { if (!analyzer.closed) code(c) } },
+            onFrameNanos = timing,
+        )
         val future = ProcessCameraProvider.getInstance(context)
         var provider: ProcessCameraProvider? = null
         var analysis: ImageAnalysis? = null
@@ -246,6 +298,7 @@ private fun CameraFeed(onCode: (String) -> Unit, onBound: (Camera, BarcodeAnalyz
         }, main)
         onDispose {
             disposed = true
+            analyzer.close()
             analysis?.clearAnalyzer()
             runCatching { provider?.unbindAll() }
             executor.shutdown()
@@ -253,6 +306,9 @@ private fun CameraFeed(onCode: (String) -> Unit, onBound: (Camera, BarcodeAnalyz
     }
     AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
 }
+
+private const val PREFS = "diet_barcode"
+private const val ASKED = "camera_asked"
 
 private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
     is ComponentActivity -> this

@@ -1,6 +1,5 @@
 package app.klabs.kinetry.core.diet
 
-import org.junit.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -102,7 +101,6 @@ class TesterGtinEdgeTest {
         assertNull(Gtin.upcEToUpcA("0425261a"))
     }
 
-    @Ignore("BUG: a UPC-E number typed as printed (8 digits, UPC-E check digit) is refused as a wrong check digit")
     @Test fun typedUpcEIsAccepted() {
         // 0 425261 4 is printed under a UPC-E bar code; its check digit is the UPC-A's (042100005264), not EAN-8's.
         assertNull(Gtin.problem("04252614"), "a real UPC-E number must not say the last digit is wrong")

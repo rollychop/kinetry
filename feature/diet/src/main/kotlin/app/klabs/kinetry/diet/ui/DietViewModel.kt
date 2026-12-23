@@ -560,6 +560,9 @@ class DietViewModel(
         onResult(repo.lookupBarcode(code))
     }
 
+    /** The name of another of the user's foods already saved with [code] (the custom food form's note). */
+    suspend fun barcodeOwner(code: String, exceptId: Long): String? = repo.barcodeOwner(code, exceptId)
+
     /** Settings → Diet → Delete diet data (and Settings → Data → Delete all data). Packs stay. */
     fun deleteAll(onDone: () -> Unit = {}) = viewModelScope.launch {
         deleteDietData(c)

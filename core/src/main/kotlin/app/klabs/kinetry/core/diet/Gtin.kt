@@ -21,6 +21,16 @@ object Gtin {
         return checkDigit(code.dropLast(1)) == code.last() - '0'
     }
 
+    /**
+     * True when [code] is a UPC-E number as printed under a zero-suppressed bar code: 8 digits, number system 0 or
+     * 1, and a check digit that is its UPC-A's. An 8-digit number that is also a valid GTIN-8 is taken as the
+     * GTIN-8 (its own check digit says so), so one number never stands for two products.
+     */
+    fun isUpcE(code: String): Boolean = !isValid(code) && upcEToUpcA(code)?.let { isValid(it) } == true
+
+    /** A number that can be looked up and saved: a valid GTIN ([isValid]) or a UPC-E as printed ([isUpcE]). */
+    fun accepts(code: String): Boolean = isValid(code) || isUpcE(code)
+
     /** Why a typed number can't be looked up, or null when it can. */
     fun problem(typed: String): Problem? {
         val code = clean(typed)
@@ -28,7 +38,7 @@ object Gtin {
             code.isEmpty() -> Problem.EMPTY
             !code.all { it in '0'..'9' } -> Problem.NOT_DIGITS
             code.length !in LENGTHS -> Problem.LENGTH
-            !isValid(code) -> Problem.CHECK_DIGIT
+            !accepts(code) -> Problem.CHECK_DIGIT
             else -> null
         }
     }
@@ -52,11 +62,27 @@ object Gtin {
     /**
      * Every way [code] can be written: the same number padded or unpadded to 8, 12, 13 and 14 digits, where the
      * dropped digits are zeros. `012345678905` gives `012345678905`, `0012345678905` and `00012345678905`.
-     * Empty for an invalid number.
+     * A UPC-E as printed (`04252614`) also gives its UPC-A's spellings, and a UPC-A that can be zero-suppressed
+     * also gives its UPC-E. Empty for a number that can't be looked up.
      */
     fun candidates(code: String): List<String> {
         val c = clean(code)
-        if (!isValid(c)) return emptyList()
+        val out = LinkedHashSet<String>()
+        if (isValid(c)) out += spellings(c)
+        // A UPC-E as printed is looked up as its UPC-A too; a UPC-A that can be zero-suppressed, as its UPC-E too
+        // (Open Food Facts and the user's own foods may hold either text).
+        if (isUpcE(c)) {
+            out += c
+            out += spellings(upcEToUpcA(c)!!)
+        }
+        for (s in out.toList()) {
+            if (s.length >= 12) upcAToUpcE(s.takeLast(12).takeIf { s.dropLast(12).all { it == '0' } } ?: continue)?.takeIf { isUpcE(it) }?.let { out += it }
+        }
+        return out.toList()
+    }
+
+    /** [c] (a valid GTIN) padded or unpadded to 8, 12, 13 and 14 digits, where the dropped digits are zeros. */
+    private fun spellings(c: String): List<String> {
         val full = gtin14(c)
         val out = LinkedHashSet<String>()
         out += c
@@ -65,6 +91,25 @@ object Gtin {
             if (full.take(drop).all { it == '0' }) out += full.takeLast(len)
         }
         return out.toList()
+    }
+
+    /**
+     * The UPC-E (zero-suppressed, 8 digits) form of the UPC-A number [upcA], or null when it can't be suppressed
+     * (number system other than 0 or 1, or not enough zeros in the right places). The inverse of [upcEToUpcA].
+     */
+    fun upcAToUpcE(upcA: String): String? {
+        if (upcA.length != 12 || !upcA.all { it in '0'..'9' }) return null
+        val ns = upcA[0]
+        if (ns != '0' && ns != '1') return null
+        val m = upcA.substring(1, 6)
+        val p = upcA.substring(6, 11)
+        val tries = listOf(
+            "${m[0]}${m[1]}${p[2]}${p[3]}${p[4]}${m[2]}",
+            "${m[0]}${m[1]}${m[2]}${p[3]}${p[4]}3",
+            "${m[0]}${m[1]}${m[2]}${m[3]}${p[4]}4",
+            "${m[0]}${m[1]}${m[2]}${m[3]}${m[4]}${p[4]}",
+        )
+        return tries.map { "$ns$it${upcA[11]}" }.firstOrNull { upcEToUpcA(it) == upcA }
     }
 
     /**

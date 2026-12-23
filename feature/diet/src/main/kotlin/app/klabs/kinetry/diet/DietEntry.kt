@@ -179,6 +179,7 @@ fun NavGraphBuilder.dietGraph(
                 onDelete = initial?.let { f -> { vm.deleteCustom(f.id); nav.popBackStack(); Unit } },
                 showKcal = ui.showKcal,
                 numbers = ui.showNutrients,
+                barcodeOwner = { code -> vm.barcodeOwner(code, id) },
             )
         }
     }

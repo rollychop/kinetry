@@ -83,7 +83,7 @@
     <string name="food_per_unit">Per %1$s</string>
     <string name="food_source_usda">USDA</string>
     <string name="food_source_cofid">UK CoFID</string>
-    <string name="food_source_off">Community · OFF</string>
+    <string name="food_source_off">Community data</string>
     <string name="food_source_mine">My food</string>
     <string name="food_tag_veg">Veg</string>
     <string name="food_tag_egg">Egg</string>
@@ -611,7 +611,7 @@
     <string name="barcode_err_length">A barcode number has 8, 12 or 13 digits.</string>
     <string name="barcode_err_check">Check the number: the last digit doesn’t match the others.</string>
     <string name="barcode_not_found">This barcode isn’t in the offline data yet.</string>
-    <string name="barcode_not_found_nopack">None of your own foods has this barcode, and barcode data isn’t on this phone yet.</string>
+    <string name="barcode_not_found_nopack">Not in your foods, and barcode data isn’t downloaded yet.</string>
     <string name="barcode_add_mine">Add as my food</string>
     <string name="barcode_add_mine_sub">Saved with this barcode, so the next scan finds it.</string>
     <string name="barcode_scan_again">Scan again</string>
@@ -625,10 +625,13 @@
     <string name="barcode_perm_denied">Camera access is off. You can still type the number.</string>
     <string name="barcode_perm_settings">Open settings</string>
     <string name="barcode_no_camera">The camera couldn’t start. You can type the number instead.</string>
-    <string name="barcode_found">Found on this phone</string>
     <string name="food_off_attribution">Data from Open Food Facts, ODbL</string>
     <string name="food_field_barcode">Barcode (optional)</string>
     <string name="food_barcode_bad">Not a valid barcode number</string>
+    <string name="food_barcode_from_scan">From your scan. The next scan finds this food.</string>
+    <string name="food_barcode_moves">Now on “%1$s”. Saving moves it here.</string>
+    <string name="barcode_type_sheet">Type the barcode number</string>
+    <string name="barcode_data_private">Nothing is uploaded.</string>
     <string name="diet_pack_barcode">Barcode data (India)</string>
     <string name="diet_pack_barcode_sources">Open Food Facts India, under the Open Database License (ODbL 1.0). Kinetry checks each product’s numbers before adding it.</string>
 </resources>

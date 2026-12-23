@@ -11,7 +11,6 @@ import app.klabs.kinetry.diet.settings.SetupState
 import app.klabs.kinetry.diet.ui.DietClock
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -168,7 +167,6 @@ class TesterBarcodeLookupTest {
         assertEquals(0, cont.barcodeDownloads, "removing doesn't start a download")
     }
 
-    @Ignore("BUG: an own food saved with a typed UPC-E number (as printed, 04252614) silently loses its barcode, so no scan finds it")
     @Test fun ownFoodWithATypedUpcEIsFoundByTheScan() = runBlocking<Unit> {
         val repo = container(withPack = false).repo
         val id = repo.saveCustom(food("Imported gum", "04252614"))

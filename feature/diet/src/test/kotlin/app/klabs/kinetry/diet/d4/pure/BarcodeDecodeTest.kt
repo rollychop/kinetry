@@ -94,10 +94,10 @@ class BarcodeDecodeTest {
         assertEquals(EAN13, c.offer(EAN13, 200))
         // Accepted once; the next read starts over.
         assertNull(c.offer(EAN13, 300))
-        // A different code in between starts over.
+        // A misread of another number in between doesn't start over (A, B, A counts).
         assertNull(c.offer(UPCA, 400))
-        assertNull(c.offer(EAN13, 500))
-        assertEquals(EAN13, c.offer(EAN13, 600))
+        assertEquals(EAN13, c.offer(EAN13, 500))
+        assertNull(c.offer(EAN13, 600))
         // Too far apart.
         assertNull(c.offer(EAN8, 1_000))
         assertNull(c.offer(EAN8, 3_000))

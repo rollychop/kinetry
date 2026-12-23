@@ -554,24 +554,6 @@ fun PacksScreen(
                     Spacer(Modifier.height(12.dp))
                     KtButton(stringResource(R.string.diet_pack_remove), onRemove, style = KtButtonStyle.Outlined)
                 }
-                // Nothing is checked automatically; the row checks on a tap and says what it found. New food data
-                // comes with app updates, so the check compares with the manifest bundled in this app.
-                val newer = pack.latestVersion != null && pack.version != null && pack.latestVersion > pack.version
-                RowGroup {
-                    KtRow(
-                        stringResource(R.string.diet_pack_check),
-                        subtitle = stringResource(
-                            when {
-                                !checked -> R.string.diet_pack_check_sub
-                                newer -> R.string.diet_pack_newer
-                                else -> R.string.diet_pack_up_to_date
-                            },
-                        ),
-                        onClick = { checked = true },
-                        horizontalPadding = 16.dp,
-                    )
-                }
-                if (checked && newer) KtButton(stringResource(R.string.food_data_download), { actions.download(false) })
             }
             // The India barcode pack (D4): its own download, its own licence (ODbL).
             val b = ui.barcodePack
@@ -600,6 +582,27 @@ fun PacksScreen(
                     }
                     KtButton(stringResource(R.string.diet_pack_remove), onRemoveBarcode, style = KtButtonStyle.Outlined)
                 }
+            }
+            // Nothing is checked automatically; the row checks on a tap and says what it found. It sits under both
+            // packs because it checks both. New data comes with app updates, so it compares with the bundled manifest.
+            if (pack.installed || b.installed) {
+                val baseNewer = pack.installed && pack.latestVersion != null && pack.version != null && pack.latestVersion > pack.version
+                val barcodeNewer = b.installed && b.latestVersion != null && b.version != null && b.latestVersion > b.version
+                RowGroup {
+                    KtRow(
+                        stringResource(R.string.diet_pack_check),
+                        subtitle = stringResource(
+                            when {
+                                !checked -> R.string.diet_pack_check_sub
+                                baseNewer || barcodeNewer -> R.string.diet_pack_newer
+                                else -> R.string.diet_pack_up_to_date
+                            },
+                        ),
+                        onClick = { checked = true },
+                        horizontalPadding = 16.dp,
+                    )
+                }
+                if (checked && baseNewer) KtButton(stringResource(R.string.food_data_download), { actions.download(false) })
             }
             RowGroup {
                 KtRow(stringResource(R.string.diet_wifi_only), subtitle = stringResource(R.string.diet_wifi_only_sub), checked = wifiOnly, onCheckedChange = onWifi, horizontalPadding = 16.dp)

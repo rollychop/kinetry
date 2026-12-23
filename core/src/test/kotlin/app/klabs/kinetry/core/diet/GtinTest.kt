@@ -49,4 +49,31 @@ class GtinTest {
         // The UPC-A from a real UPC-E keeps a valid check digit.
         assertTrue(Gtin.isValid(Gtin.upcEToUpcA("04252614")!!))
     }
+
+    @Test fun upcEAsTypedIsAcceptedAndSpelledBothWays() {
+        // Code review D4a #7: the number printed under a UPC-E bar code fails the GTIN-8 check but is a real code.
+        assertTrue(Gtin.isUpcE("04252614"))
+        assertTrue(Gtin.accepts("04252614"))
+        assertNull(Gtin.problem("04252614"))
+        val c = Gtin.candidates("04252614")
+        assertTrue("04252614" in c && "042100005264" in c && "0042100005264" in c, "$c")
+        // A scanned UPC-A that can be zero-suppressed is also looked up under its UPC-E text.
+        assertTrue("04252614" in Gtin.candidates("042100005264"))
+        assertTrue("04252614" in Gtin.candidates("0042100005264"))
+        // A wrong digit is still caught, and number systems other than 0 and 1 have no UPC-E.
+        assertEquals(Gtin.Problem.CHECK_DIGIT, Gtin.problem("04252615"))
+        assertFalse(Gtin.isUpcE("24252614"))
+    }
+
+    @Test fun upcAToUpcEIsTheInverseForEveryLastDigit() {
+        for (e in listOf("01234505", "01234515", "01234525", "01234535", "01234545", "01234565", "04252614", "11234505")) {
+            val body = e.dropLast(1)
+            val probe = Gtin.upcEToUpcA(body + "0")!!
+            val upcE = body + Gtin.checkDigit(probe.dropLast(1))
+            val upcA = Gtin.upcEToUpcA(upcE)!!
+            assertEquals(upcE, Gtin.upcAToUpcE(upcA), "UPC-A $upcA")
+        }
+        assertNull(Gtin.upcAToUpcE("012345678905"), "too few zeros")
+        assertNull(Gtin.upcAToUpcE("212000003455"), "number system 2")
+    }
 }

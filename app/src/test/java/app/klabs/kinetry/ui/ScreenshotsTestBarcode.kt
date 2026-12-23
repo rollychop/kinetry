@@ -107,14 +107,14 @@ abstract class BarcodeShots(private val look: Look, private val suffix: String =
     @Test fun scan() = shot("80-food-barcode-scan") { Scan(BarcodeUi(pack = packIn, hasTorch = true)) }
     @Test fun scanNoPack() = shot("80b-food-barcode-no-data") { Scan(BarcodeUi(pack = packOut, hasTorch = true)) }
     @Test fun scanDownloading() = shot("80c-food-barcode-downloading") {
-        Scan(BarcodeUi(pack = packOut.copy(progress = PackProgress(PackProgress.State.RUNNING, 210_000, 519_342))))
+        Scan(BarcodeUi(pack = packOut.copy(progress = PackProgress(PackProgress.State.RUNNING, 210_000, 519_342)), hasTorch = true))
     }
-    @Test fun notFound() = shot("80d-food-barcode-not-found") { Scan(BarcodeUi(pack = packIn, notFound = BarcodeLookup.NotFound("8901234567890", true))) }
+    @Test fun notFound() = shot("80d-food-barcode-not-found") { Scan(BarcodeUi(pack = packIn, hasTorch = true, notFound = BarcodeLookup.NotFound("8901234567890", true))) }
     @Test fun notFoundNoPack() = shot("80e-food-barcode-not-found-no-data") {
-        Scan(BarcodeUi(pack = packOut, notFound = BarcodeLookup.NotFound("8901234567890", false)))
+        Scan(BarcodeUi(pack = packOut, hasTorch = true, notFound = BarcodeLookup.NotFound("8901234567890", false)))
     }
-    @Test fun typing() = shot("80f-food-barcode-type") { Scan(BarcodeUi(pack = packIn), typing = true) }
-    @Test fun typingError() = shot("80g-food-barcode-type-error") { Scan(BarcodeUi(pack = packIn), typing = true, typed = "8901058000291") }
+    @Test fun typing() = shot("80f-food-barcode-type") { Scan(BarcodeUi(pack = packIn, hasTorch = true), typing = true) }
+    @Test fun typingError() = shot("80g-food-barcode-type-error") { Scan(BarcodeUi(pack = packIn, hasTorch = true), typing = true, typed = "8901058000291") }
     @Test fun noCamera() = shot("80h-food-barcode-camera-failed") { Scan(BarcodeUi(pack = packIn, cameraFailed = true)) }
     @Test fun permission() = shot("80i-food-barcode-permission") { BarcodePermissionScreen(denied = false, settingsOnly = false, {}, {}, {}) }
     @Test fun permissionDenied() = shot("80j-food-barcode-permission-denied") { BarcodePermissionScreen(denied = true, settingsOnly = true, {}, {}, {}) }
@@ -131,6 +131,12 @@ abstract class BarcodeShots(private val look: Look, private val suffix: String =
         }
     }
     @Test fun customWithBarcode() = shot("80m-food-custom-barcode") { CustomFoodScreen(null, "", {}, {}, initialBarcode = "8901234567890") }
+    @Test fun customBarcodeOnAnotherFood() = shot("80q-food-custom-barcode-moves") {
+        CustomFoodScreen(null, "", {}, {}, initialBarcode = "8901234567890", barcodeOwner = { "Glucose biscuits" })
+    }
+    @Test fun notFoundWaitingForWifi() = shot("80r-food-barcode-not-found-waiting") {
+        Scan(BarcodeUi(pack = packOut.copy(metered = true, progress = PackProgress(PackProgress.State.WAITING, 0, 519_342)), hasTorch = true, notFound = BarcodeLookup.NotFound("8901234567890", false)))
+    }
     @Test fun searchBar() = shot("80n-food-search-barcode-icon") { SearchScreen(SearchUi(slot = MealSlot.SNACKS), true, 406_317, true, object : SearchActions {}) }
     @Test fun downloads() = shot("80o-diet-downloads-barcode") {
         PacksScreen(f.ui().copy(barcodePack = packIn), true, {}, object : FoodActions {}, {}, {})

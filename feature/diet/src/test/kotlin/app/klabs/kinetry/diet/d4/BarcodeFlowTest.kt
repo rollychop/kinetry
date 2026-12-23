@@ -106,7 +106,7 @@ class BarcodeFlowTest {
         assertTrue(rule.allText().any { it.contains("012345678905") }, "the number is shown")
         rule.onNodeWithText("Add as my food").performClick()
         assertEquals(listOf("012345678905"), r.mine)
-        rule.onNodeWithText("Scan again").performScrollTo().performClick()
+        rule.onNodeWithText("Scan again").performClick()
         assertEquals(1, r.again)
     }
 
@@ -115,7 +115,7 @@ class BarcodeFlowTest {
         rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = PackUi(installed = false, downloadBytes = 519_342)), r, preview = {}) } }
         rule.onNodeWithText("Download barcode data (India)").assertExists()
         assertTrue(r.downloads.isEmpty())
-        rule.onNodeWithText("Download").performScrollTo().performClick()
+        rule.onNodeWithText("Download").performClick()
         assertEquals(listOf(false), r.downloads)
     }
 
@@ -126,7 +126,7 @@ class BarcodeFlowTest {
         }
         // The full data card steps aside for the Not found card's own line.
         rule.onNodeWithText("Download barcode data (India)").assertDoesNotExist()
-        rule.onNodeWithText("Download barcode data · 0.5 MB").performScrollTo().performClick()
+        rule.onNodeWithText("Download barcode data · 0.5 MB").performClick()
         assertEquals(listOf(false), r.downloads)
     }
 
@@ -173,7 +173,7 @@ class BarcodeFlowTest {
         rule.onNode(hasSetTextAction()).performTextInput("012345678905")
         rule.onNodeWithText("Look up").performClick()
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Add as my food")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("None of your own foods has this barcode, and barcode data isn’t on this phone yet.").assertExists()
+        rule.onNodeWithText("Not in your foods, and barcode data isn’t downloaded yet.").assertExists()
         rule.onNodeWithText("Add as my food").performClick()
         rule.waitForIdle()
         assertTrue(nav!!.currentDestination?.route?.startsWith("food/custom") == true)

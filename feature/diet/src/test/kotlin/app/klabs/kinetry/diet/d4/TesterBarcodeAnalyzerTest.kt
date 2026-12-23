@@ -9,7 +9,6 @@ import app.klabs.kinetry.diet.d4.BarcodeDecodeTest.Companion.EAN13
 import app.klabs.kinetry.diet.d4.BarcodeDecodeTest.Companion.UPCA
 import app.klabs.kinetry.diet.d4.BarcodeDecodeTest.Companion.frame
 import com.google.zxing.BarcodeFormat
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -31,7 +30,8 @@ class TesterBarcodeAnalyzerTest {
     private var closed = 0
     private var made = 0
     private val codes = mutableListOf<String>()
-    private val analyzer = BarcodeAnalyzer(onCode = { codes += it }, clock = { now })
+    private var onClock: () -> Unit = {}
+    private val analyzer = BarcodeAnalyzer(onCode = { codes += it }, clock = { onClock(); now })
 
     private val blank = Luma(ByteArray(1280 * 720) { 0xE6.toByte() }, 1280, 720)
     private val packA = frame(EAN13, BarcodeFormat.EAN_13)
@@ -94,7 +94,6 @@ class TesterBarcodeAnalyzerTest {
         assertEquals(made, closed, "every frame is closed, paused or not")
     }
 
-    @Ignore("BUG: after Add or Dismiss (resume), the same pack still in view is confirmed again about 100 ms later and its sheet reopens")
     @Test fun theSamePackStillInViewAfterResumeDoesNotReopen() {
         hold(packA, 100)
         assertEquals(1, codes.size)
@@ -154,5 +153,46 @@ class TesterBarcodeAnalyzerTest {
         hold(packA, 500)
         assertTrue(codes.isEmpty())
         assertEquals(made, closed)
+    }
+
+    // ---- Fixer's checks (code review #5, #6; real-phone check 49's frame time) ----
+
+    @Test fun aPauseWhileTheConfirmingFrameIsReadHandsNothingOver() {
+        // A typed look-up pauses reading while a frame is in flight: the read must not open a second lookup.
+        analyzer.analyze(image(packA))
+        now += 50
+        onClock = { analyzer.paused = true }
+        analyzer.analyze(image(packA))
+        assertTrue(codes.isEmpty(), "paused between the read and the hand-over: $codes")
+        assertEquals(made, closed)
+    }
+
+    @Test fun afterCloseNoFrameIsReadAndNothingIsHandedOver() {
+        analyzer.analyze(image(packA))
+        now += 50
+        analyzer.close()
+        assertTrue(analyzer.closed)
+        hold(packA, 300)
+        assertTrue(codes.isEmpty())
+        assertEquals(made, closed, "frames are still closed after the screen goes")
+    }
+
+    @Test fun theGuideBoxLimitsWhatIsRead() {
+        // A 1280×720 view showing the frame 1:1, the box over the top quarter: the pack in the middle isn't read.
+        analyzer.guide = BarcodeAnalyzer.Guide(app.klabs.kinetry.diet.barcode.BarcodeReader.Box(64f, 20f, 1216f, 160f), 1280f, 720f)
+        hold(packA, 300)
+        assertTrue(codes.isEmpty(), "outside the box: $codes")
+        analyzer.guide = BarcodeAnalyzer.Guide(app.klabs.kinetry.diet.barcode.BarcodeReader.Box(64f, 280f, 1216f, 440f), 1280f, 720f)
+        hold(packA, 100)
+        assertEquals(listOf(EAN13), codes)
+    }
+
+    @Test fun eachFrameReportsItsReadTime() {
+        val times = mutableListOf<Long>()
+        val timed = BarcodeAnalyzer(onCode = {}, clock = { now }, onFrameNanos = { times += it })
+        timed.analyze(image(blank))
+        timed.analyze(image(packA))
+        assertEquals(2, times.size)
+        assertTrue(times.all { it > 0 })
     }
 }

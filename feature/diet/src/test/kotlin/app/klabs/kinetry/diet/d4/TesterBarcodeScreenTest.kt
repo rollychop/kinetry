@@ -1,6 +1,8 @@
 package app.klabs.kinetry.diet.d4
 
 import android.Manifest
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -44,7 +46,6 @@ import app.klabs.kinetry.diet.ui.DietClock
 import app.klabs.kinetry.diet.ui.PackUi
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,6 +57,7 @@ import java.io.File
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -216,7 +218,6 @@ class TesterBarcodeScreenTest {
         assertEquals(listOf("12345670", "08901058000290"), r.looked)
     }
 
-    @Ignore("BUG: a UPC-E number typed as printed (8 digits, 04252614) is refused with 'the last digit doesn't match'")
     @Test fun typedUpcEIsLookedUp() {
         val r = Recorder()
         rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn), r, preview = {}) } }
@@ -228,7 +229,6 @@ class TesterBarcodeScreenTest {
         assertEquals(1, r.looked.size, "the number printed under a UPC-E code is looked up")
     }
 
-    @Ignore("BUG: the keyboard's action key on the barcode number does not look it up (imeAction is Next, nothing to go to)")
     @Test fun keyboardActionLooksUp() {
         val r = Recorder()
         rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn), r, preview = {}) } }
@@ -240,7 +240,6 @@ class TesterBarcodeScreenTest {
         assertEquals(listOf("8901058000290"), r.looked)
     }
 
-    @Ignore("BUG: a wrong typed number is shown as plain muted text, with no error semantics for TalkBack (design.md: errors carry an icon and words)")
     @Test fun aWrongNumberIsAnnouncedAsAnError() {
         val r = Recorder()
         rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn), r, preview = {}) } }
@@ -256,13 +255,12 @@ class TesterBarcodeScreenTest {
 
     // ---- Not found ----
 
-    @Ignore("BUG: after the barcode data finishes downloading from Not found, the card still says the data isn't on this phone (the number isn't looked up again)")
     @Test fun notFoundDoesNotSayTheDataIsMissingOnceItIsThere() {
         val r = Recorder()
         rule.setContent {
             Themed { BarcodeScreen(BarcodeUi(pack = packIn, notFound = BarcodeLookup.NotFound("8901058000290", packInstalled = false)), r, preview = {}) }
         }
-        rule.onNodeWithText("None of your own foods has this barcode, and barcode data isn’t on this phone yet.").assertDoesNotExist()
+        rule.onNodeWithText("Not in your foods, and barcode data isn’t downloaded yet.").assertDoesNotExist()
     }
 
     @Test fun notFoundWhileDownloadingShowsProgressNotASecondButton() {
@@ -278,7 +276,7 @@ class TesterBarcodeScreenTest {
         val r = Recorder()
         rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn, typingOnly = true, notFound = BarcodeLookup.NotFound("012345678905", true)), r, preview = {}) } }
         rule.onNodeWithText("Scan again").assertDoesNotExist()
-        rule.onNodeWithText("Type the number").performScrollTo().performClick()
+        rule.onNodeWithText("Type the number").performClick()
         rule.waitForIdle()
         assertEquals(1, r.again)
         rule.onNode(hasSetTextAction()).assertExists()
@@ -318,7 +316,7 @@ class TesterBarcodeScreenTest {
         awaitTrue { !h.vm.ui.value.barcodePack.installed }
         typeAndLookUp("8901058000290")
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Add as my food")).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("None of your own foods has this barcode, and barcode data isn’t on this phone yet.").assertExists()
+        rule.onNodeWithText("Not in your foods, and barcode data isn’t downloaded yet.").assertExists()
         assertEquals(0, cont.barcodeDownloads, "offered, not started")
     }
 
@@ -338,5 +336,91 @@ class TesterBarcodeScreenTest {
         assertTrue(text.none { NumberText.kcal.containsMatchIn(it) }, "kcal shown to an under-18: $text")
         assertTrue(text.none { it.contains("FIBRE", ignoreCase = true) || Regex("""\bP \d""").containsMatchIn(it) }, "macros shown to an under-18: $text")
         assertTrue(text.any { it.contains("Open Food Facts") }, "the attribution still shows")
+    }
+
+    // ---- Fixer's checks (D4a fix round 1) ----
+
+    @Test fun notFoundIsLookedUpAgainOnceTheDataArrives() {
+        val cont = container(withPack = false)
+        val (h, _) = openBarcode(cont)
+        typeAndLookUp("8901058000290")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Not in your foods, and barcode data isn’t downloaded yet.")).fetchSemanticsNodes().isNotEmpty() }
+        // The download finishes while Not found is up: the same number is looked up again and the product opens.
+        Fixtures.install(cont.packs, PackKind.BARCODE_IN, "fixture-barcode.db")
+        h.vm.refreshPacks()
+        rule.waitUntil(5_000) { rule.allTextEveryRoot().any { it.contains("Fixture biscuits") } }
+        assertEquals(0, cont.barcodeDownloads, "no download from the refresh")
+    }
+
+    private class Typing : BarcodeActions {
+        val events = mutableListOf<Boolean>()
+        val looked = mutableListOf<String>()
+        override fun typing(open: Boolean) { events += open }
+        override fun lookUp(code: String) { looked += code }
+    }
+
+    @Test fun readingPausesWhileTheNumberSheetIsOpen() {
+        // Code review #4: the screen says when the sheet opens and closes, and the route pauses the analyzer.
+        val r = Typing()
+        rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn), r, preview = {}) } }
+        rule.onNodeWithText("Type the number").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(true), r.events)
+        rule.onNode(hasSetTextAction()).performTextInput("8901058000290")
+        rule.onNodeWithText("Look up").performClick()
+        rule.waitForIdle()
+        // A look-up keeps reading paused (the result is about to show): no "closed" event that would resume it.
+        assertEquals(listOf(true), r.events)
+        assertEquals(listOf("8901058000290"), r.looked)
+    }
+
+    @Test fun theGuideBoxIsReportedInsideTheScreen() {
+        var got: Triple<app.klabs.kinetry.diet.barcode.BarcodeReader.Box, Float, Float>? = null
+        val r = object : BarcodeActions {
+            override fun guide(box: app.klabs.kinetry.diet.barcode.BarcodeReader.Box, viewW: Float, viewH: Float) { got = Triple(box, viewW, viewH) }
+        }
+        rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn), r, preview = {}) } }
+        rule.waitForIdle()
+        val (box, w, h) = assertNotNull(got)
+        assertTrue(box.left > 0f && box.right < w && box.top > 0f && box.bottom < h / 2, "$box in $w × $h: in the upper half")
+        assertEquals(0.46f, (box.bottom - box.top) / (box.right - box.left), 0.01f)
+    }
+
+    @Test fun theGuideBoxDoesNotMoveBetweenStates() {
+        val boxes = mutableListOf<app.klabs.kinetry.diet.barcode.BarcodeReader.Box>()
+        val r = object : BarcodeActions {
+            override fun guide(box: app.klabs.kinetry.diet.barcode.BarcodeReader.Box, viewW: Float, viewH: Float) { boxes += box }
+        }
+        var ui by androidx.compose.runtime.mutableStateOf(BarcodeUi(pack = packIn))
+        rule.setContent { Themed { BarcodeScreen(ui, r, preview = {}) } }
+        rule.waitForIdle()
+        ui = BarcodeUi(pack = PackUi(installed = false, downloadBytes = 519_342))
+        rule.waitForIdle()
+        ui = BarcodeUi(pack = packIn, notFound = BarcodeLookup.NotFound("012345678905", true))
+        rule.waitForIdle()
+        assertTrue(boxes.isNotEmpty())
+        assertEquals(1, boxes.distinct().size, "the box stays put: $boxes")
+    }
+
+    @Test fun customFoodSaysWhenTheBarcodeIsOnAnotherFood() {
+        rule.setContent {
+            Themed {
+                app.klabs.kinetry.diet.ui.CustomFoodScreen(null, "", {}, {}, initialBarcode = "8901058000290", barcodeOwner = { "Glucose biscuits" })
+            }
+        }
+        rule.waitUntil(3_000) { rule.allText().any { it.contains("Now on “Glucose biscuits”. Saving moves it here.") } }
+    }
+
+    @Test fun customFoodFromAScanSaysWhyTheNumberIsThere() {
+        rule.setContent { Themed { app.klabs.kinetry.diet.ui.CustomFoodScreen(null, "", {}, {}, initialBarcode = "8901058000290") } }
+        rule.waitForIdle()
+        assertTrue(rule.allText().any { it.contains("From your scan. The next scan finds this food.") })
+    }
+
+    @Test fun customFoodWithAWrongBarcodeShowsAnError() {
+        rule.setContent { Themed { app.klabs.kinetry.diet.ui.CustomFoodScreen(null, "", {}, {}, initialBarcode = "8901058000291") } }
+        rule.waitForIdle()
+        val error = SemanticsMatcher.keyIsDefined(SemanticsProperties.Error)
+        assertTrue(rule.onAllNodes(error, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
 }

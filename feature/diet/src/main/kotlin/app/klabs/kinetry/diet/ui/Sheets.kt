@@ -201,7 +201,8 @@ fun ServingContent(
         // Slot
         Spacer(Modifier.height(16.dp))
         ChoiceChips(slots.map { it to slotLabel(it) }, target, { target = it }, label = stringResource(R.string.food_sheet_slot))
-        Spacer(Modifier.height(12.dp))
+        // Room before the pinned hairline, so the last chip row never touches it (big text).
+        Spacer(Modifier.height(20.dp))
     }
 
     // Pinned: a hairline, the live preview (one step under the grams readout), then the action.

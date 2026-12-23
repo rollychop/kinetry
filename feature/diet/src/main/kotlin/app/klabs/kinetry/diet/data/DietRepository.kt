@@ -151,12 +151,12 @@ class DietRepository(
     }
 
     /**
-     * Saves a custom food. A barcode is stored as typed or scanned when it is a valid GTIN (else dropped), and it
+     * Saves a custom food. A barcode is stored as typed or scanned when it is a valid GTIN or a UPC-E as printed (else dropped), and it
      * moves to this food from any other custom food with the same number, so one scan always finds one food.
      */
     suspend fun saveCustom(f: CustomFood): Long {
         val now = clock()
-        val code = f.barcode?.let { Gtin.clean(it) }?.takeIf { Gtin.isValid(it) }
+        val code = f.barcode?.let { Gtin.clean(it) }?.takeIf { Gtin.accepts(it) }
         val row = f.copy(updatedAt = now, createdAt = if (f.id == 0L) now else f.createdAt, barcode = code)
         val id = dao.saveCustomMovingBarcode(row, code?.let { Gtin.candidates(it) }.orEmpty())
         return if (f.id != 0L) f.id else id
@@ -172,9 +172,28 @@ class DietRepository(
         if (codes.isEmpty()) return BarcodeLookup.Invalid(code)
         dao.customByBarcode(codes)?.let { return BarcodeLookup.Found(FoodChoice.fromCustom(it)) }
         val pack = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { barcodePackInstalled() }
-        val product = if (!pack) null else runCatching { packs?.withBarcodeDb { it.products().productAny(codes) } }.getOrNull()
+        val product = if (!pack) null else orNull { packs?.withBarcodeDb { it.products().productAny(codes) } }
         if (product != null) return BarcodeLookup.Found(FoodChoice.fromProduct(product, barcodePackVersion()))
         return BarcodeLookup.NotFound(Gtin.clean(code), packInstalled = pack)
+    }
+
+    /**
+     * The name of another of the user's foods already saved with [code] (any spelling), other than [exceptId]:
+     * saving moves the number to the food being edited, and the form says so first.
+     */
+    suspend fun barcodeOwner(code: String, exceptId: Long): String? {
+        val codes = Gtin.candidates(code)
+        if (codes.isEmpty()) return null
+        return dao.customByBarcodeExcept(codes, exceptId)?.name
+    }
+
+    /** [block]'s result, or null when the pack can't be read; a cancelled lookup stays cancelled. */
+    private suspend fun <T> orNull(block: suspend () -> T?): T? = try {
+        block()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     private fun barcodePackVersion(): Int? = packs?.installed?.entry(PackKind.BARCODE_IN.id)?.version
@@ -221,7 +240,7 @@ class DietRepository(
             }
             ref.startsWith("off:") -> {
                 val code = ref.removePrefix("off:")
-                val p = runCatching { packs?.withBarcodeDb { it.products().product(code) } }.getOrNull()
+                val p = orNull { packs?.withBarcodeDb { it.products().product(code) } }
                 if (p != null) return FoodChoice.fromProduct(p, barcodePackVersion())
             }
         }

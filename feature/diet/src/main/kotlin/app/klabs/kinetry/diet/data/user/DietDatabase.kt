@@ -424,6 +424,10 @@ abstract class DietDao {
     @Query("SELECT * FROM custom_food WHERE barcode IN (:codes) ORDER BY updatedAt DESC LIMIT 1")
     abstract suspend fun customByBarcode(codes: List<String>): CustomFood?
 
+    /** Another custom food than [exceptId] saved with any of [codes]. */
+    @Query("SELECT * FROM custom_food WHERE barcode IN (:codes) AND id != :exceptId ORDER BY updatedAt DESC LIMIT 1")
+    abstract suspend fun customByBarcodeExcept(codes: List<String>, exceptId: Long): CustomFood?
+
     /** Takes the barcode spellings [codes] off every custom food but [keepId] (a barcode belongs to one food). */
     @Query("UPDATE custom_food SET barcode = NULL WHERE barcode IN (:codes) AND id != :keepId")
     abstract suspend fun releaseBarcode(codes: List<String>, keepId: Long)

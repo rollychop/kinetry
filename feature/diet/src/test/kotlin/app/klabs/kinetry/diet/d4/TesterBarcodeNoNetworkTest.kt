@@ -103,7 +103,7 @@ class TesterBarcodeNoNetworkTest {
         assertEquals(0, requests)
         assertEquals(0, c.downloads + c.barcodeDownloads, "offered, not started")
         // The one button that shows the size starts exactly one download: the barcode data, not the food data.
-        rule.onNode(hasText("Download barcode data ·", substring = true)).performScrollTo().performClick()
+        rule.onNode(hasText("Download barcode data ·", substring = true)).performClick()
         rule.waitForIdle()
         assertEquals(1, c.barcodeDownloads)
         assertEquals(0, c.downloads)
