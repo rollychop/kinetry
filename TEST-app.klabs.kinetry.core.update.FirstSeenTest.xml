@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.update.FirstSeenTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:36:27.233Z" hostname="runnervmee2he" time="0.0">
+  <properties/>
+  <testcase name="setOnTheFirstAvailableAndKeptAcrossNewerReleases" classname="app.klabs.kinetry.core.update.FirstSeenTest" time="0.0"/>
+  <testcase name="aPulledReleaseDoesNotForceTheNextOne" classname="app.klabs.kinetry.core.update.FirstSeenTest" time="0.0"/>
+  <testcase name="aFutureFirstSeenIsPulledBackToToday" classname="app.klabs.kinetry.core.update.FirstSeenTest" time="0.0"/>
+  <testcase name="clearedAfterTheUpdate" classname="app.klabs.kinetry.core.update.FirstSeenTest" time="0.0"/>
+  <testcase name="nothingStoredStaysEmpty" classname="app.klabs.kinetry.core.update.FirstSeenTest" time="0.0"/>
+  <testcase name="clearedAfterTwoNotAvailableInARowButNotOne" classname="app.klabs.kinetry.core.update.FirstSeenTest" time="0.0"/>
+  <testcase name="twoNotAvailableTheSameDayCountOnce" classname="app.klabs.kinetry.core.update.FirstSeenTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

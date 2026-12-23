@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.BodyScreensTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:38:46.357Z" hostname="runnervmee2he" time="0.551">
+  <properties/>
+  <testcase name="hideWeightBodyTab" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.067"/>
+  <testcase name="insightWithoutAkaOnceShown" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.06"/>
+  <testcase name="hideWeightAndTrendWordsShowsNothingAboutTheTrend" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.054"/>
+  <testcase name="hiddenWeighInFieldNeverShowsAValue" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.073"/>
+  <testcase name="noInsightWithoutAWaist" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.051"/>
+  <testcase name="insightShowsAkaOnlyTheFirstTime" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.06"/>
+  <testcase name="hideBodyFatKeepsTheWaistWording" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.062"/>
+  <testcase name="hideWeightTodayAndTargets" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.058"/>
+  <testcase name="trendNeedsTwoWeighIns" classname="app.klabs.kinetry.diet.d3.BodyScreensTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

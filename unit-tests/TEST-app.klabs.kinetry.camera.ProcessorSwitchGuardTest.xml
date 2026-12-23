@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:40:00.806Z" hostname="runnervmee2he" time="0.012">
+  <properties/>
+  <testcase name="aGpuPickedByHandThatCrashedGoesBackToTheCpuButCanBePickedAgain" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.001"/>
+  <testcase name="aGpuTimedAndClosedForTheCpuClearsItsMarkAndAClosedSwitchToo" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.003"/>
+  <testcase name="noMarkChangesNothing" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.0"/>
+  <testcase name="retryAfterGivingUpBuildsTheChoiceSoFar" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.0"/>
+  <testcase name="aGpuThatBreaksAfterWorkingFallsBackToTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.001"/>
+  <testcase name="aResultFoundMidSetIsRememberedForTheNextSet" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.001"/>
+  <testcase name="aGpuThatCannotStartClearsItsMark" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.0"/>
+  <testcase name="fileMarksLiveOnDisk" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.003"/>
+  <testcase name="anAnswerFromAReplacedDetectorIsIgnored" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.001"/>
+  <testcase name="theGpuMarkIsSetBeforeTheGpuAndClearedOnceItIsChosenAndSaved" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.0"/>
+  <testcase name="retryAfterAStallMovesAGpuToTheCpuAndRebuildsACpu" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.001"/>
+  <testcase name="automaticNeverSwapsDetectorsOnceCounting" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.0"/>
+  <testcase name="aGpuFailingMidSetStillFallsBack" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.001"/>
+  <testcase name="aLeftoverMarkMeansTheCpuForAutomaticFromThenOn" classname="app.klabs.kinetry.camera.ProcessorSwitchGuardTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

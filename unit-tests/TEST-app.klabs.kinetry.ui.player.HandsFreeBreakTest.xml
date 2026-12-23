@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.HandsFreeBreakTest" tests="14" skipped="1" failures="0" errors="0" timestamp="2026-12-23T20:40:18.870Z" hostname="runnervmee2he" time="0.927">
+  <properties/>
+  <testcase name="floorASlidingPalmIsNotAPause" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="thePickerAsksFirstAndRemembersTheAnswer" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.13"/>
+  <testcase name="pocketHasNoExitButtonAndNoDoubleTapHint" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.05"/>
+  <testcase name="thePickerWithNoAnswerYetHasNoGestureLayer" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.05"/>
+  <testcase name="pocketTalkBackHasOneUnlockAction" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.042"/>
+  <testcase name="floorAskHoldWaitingSaysDoubleTapToStart" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.049"/>
+  <testcase name="floorTwoTapsFarApartAreNotADoubleTap" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.059"/>
+  <testcase name="pocketShortOrDownwardTwoFingerSwipesAndOneFingerSwipesDoNotUnlock" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.083"/>
+  <testcase name="floorTripleTapIsOneDone" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.067"/>
+  <testcase name="floorLeadInCountsDownAndSaysHoldToPause" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.091"/>
+  <testcase name="floorHeldSaysHowToResume" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.059"/>
+  <testcase name="floorStatusFollowsThePhase" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.053"/>
+  <testcase name="floorSingleTapDoesNothing" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.123"/>
+  <testcase name="floorTalkBackNodeReadsTheStatus" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.064"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

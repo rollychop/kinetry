@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.BreathSynthTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:36:15.837Z" hostname="runnervmee2he" time="0.965">
+  <properties/>
+  <testcase name="aFixedRenderIsAlwaysTheSame" classname="app.klabs.kinetry.core.cue.BreathSynthTest" time="0.202"/>
+  <testcase name="renderIsFastEnough" classname="app.klabs.kinetry.core.cue.BreathSynthTest" time="0.136"/>
+  <testcase name="quietBedAndPeakUnderMinusOneDb" classname="app.klabs.kinetry.core.cue.BreathSynthTest" time="0.076"/>
+  <testcase name="everyPaceInRangeRendersAndTheCycleIsCapped" classname="app.klabs.kinetry.core.cue.BreathSynthTest" time="0.252"/>
+  <testcase name="noClickAtTheTurnsOrTheLoopPoint" classname="app.klabs.kinetry.core.cue.BreathSynthTest" time="0.075"/>
+  <testcase name="theInhaleSwellsAndTheExhaleFades" classname="app.klabs.kinetry.core.cue.BreathSynthTest" time="0.029"/>
+  <testcase name="theBedFollowsTheHoldClockAndStopsBeforeTheCountdown" classname="app.klabs.kinetry.core.cue.BreathSynthTest" time="0.001"/>
+  <testcase name="lengthIsOneCycle" classname="app.klabs.kinetry.core.cue.BreathSynthTest" time="0.194"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

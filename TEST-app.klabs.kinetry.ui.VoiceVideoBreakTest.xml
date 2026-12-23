@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.VoiceVideoBreakTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:40:15.340Z" hostname="runnervmee2he" time="1.801">
+  <properties/>
+  <testcase name="withoutAskingTheVideoOpensStraightAway" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.083"/>
+  <testcase name="noBrowserAtAllMeansNoCustomTabsPackage" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.044"/>
+  <testcase name="securityExceptionsFallThroughEveryWay" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.056"/>
+  <testcase name="aBrowserWithoutCustomTabsIsNotUsedForTabs" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.051"/>
+  <testcase name="theDefaultCustomTabsBrowserIsChosen" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.047"/>
+  <testcase name="policyPagesOpenOnlyTheirFixedAddresses" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.055"/>
+  <testcase name="anUnexpectedSheetFailureStillFallsBack" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.07"/>
+  <testcase name="theNoticeIsNotShownOnceTheHoldRuns" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.07"/>
+  <testcase name="hostileLinksAreRefusedWithAnErrorAndNeverSaved" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.322"/>
+  <testcase name="aNonActivityContextGetsNewTaskOnEveryIntentItStarts" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.042"/>
+  <testcase name="anExistingLinkCanBeRemoved" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.105"/>
+  <testcase name="openingWithoutTickingKeepsAsking" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.114"/>
+  <testcase name="englishFallbackNoticeSaysEnglish" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.078"/>
+  <testcase name="nothingOpensWhenNoWayWorksAndOnlyTheWatchPageIsEverTried" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.041"/>
+  <testcase name="cancelOpensNothingAndSavesNothing" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.136"/>
+  <testcase name="aGoodLinkSavesOnlyTheIdAndEditingClearsTheError" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.132"/>
+  <testcase name="okHidesTheNoticeForTheSession" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.078"/>
+  <testcase name="noVoiceNoticeLeadsToThePhonesVoiceSettings" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.064"/>
+  <testcase name="aJunkIdNeverStartsAnything" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.039"/>
+  <testcase name="withTheVoiceWorkingThereIsNoNotice" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.054"/>
+  <testcase name="askBeforeOpeningShowsTheConsentAndDontAskIsSavedOnOpen" classname="app.klabs.kinetry.ui.VoiceVideoBreakTest" time="0.117"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

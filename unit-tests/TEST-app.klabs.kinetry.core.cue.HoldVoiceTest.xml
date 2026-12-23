@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.HoldVoiceTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:36:18.313Z" hostname="runnervmee2he" time="0.011">
+  <properties/>
+  <testcase name="theBreathDotAndTonesShareTheVoicedStart" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.001"/>
+  <testcase name="captionsGetEveryLineAsItIsSaid" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.001"/>
+  <testcase name="aLongLineFallsBackToTheShortOne" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.0"/>
+  <testcase name="sixtySecondGuidedHoldInHindiWithBreathWords" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.002"/>
+  <testcase name="thirtySecondTreePosePerSide" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.001"/>
+  <testcase name="measuredLengthsReplaceTheEstimateForThatVoiceAndRateOnly" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.002"/>
+  <testcase name="wavLengthFromTheHeader" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.0"/>
+  <testcase name="nothingIsSpokenDuringACall" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.001"/>
+  <testcase name="strengthSetsStaySilent" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.0"/>
+  <testcase name="linesFromResourcesKeepTheirOrder" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.001"/>
+  <testcase name="voiceFallbackChain" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.0"/>
+  <testcase name="pausingCutsTheLineAndResumingNeverRepeatsIt" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.0"/>
+  <testcase name="talkBackRulesAndRates" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.0"/>
+  <testcase name="twentySecondHoldGetsOnlyTenLeftAndMinimalOnlyTheName" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.001"/>
+  <testcase name="withoutAVoiceTheLinesBecomeTheirTones" classname="app.klabs.kinetry.core.cue.HoldVoiceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

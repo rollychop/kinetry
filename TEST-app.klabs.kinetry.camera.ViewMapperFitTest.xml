@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.ViewMapperFitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-23T20:40:01.575Z" hostname="runnervmee2he" time="0.001">
+  <properties/>
+  <testcase name="mirroringFlipsTheRegionToo" classname="app.klabs.kinetry.camera.ViewMapperFitTest" time="0.001"/>
+  <testcase name="withoutFitNothingChanges" classname="app.klabs.kinetry.camera.ViewMapperFitTest" time="0.0"/>
+  <testcase name="aTallRegionFillsTheHeightAndIsCentred" classname="app.klabs.kinetry.camera.ViewMapperFitTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
