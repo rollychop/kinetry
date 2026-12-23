@@ -405,25 +405,15 @@ private fun SoundMoreSheet(settings: AppSettings, onChange: ((AppSettings) -> Ap
             horizontalPadding = 0.dp,
         )
         Hairline()
+        var missing by rememberSaveable { mutableStateOf(false) }
         KtRow(
-            stringResource(R.string.settings_tts), subtitle = stringResource(R.string.settings_tts_sub),
-            chevron = true, horizontalPadding = 0.dp,
-            onClick = { openTtsSettings(context) },
+            stringResource(R.string.settings_tts_voice),
+            subtitle = stringResource(if (missing) R.string.settings_tts_voice_none else R.string.settings_tts_voice_sub),
+            chevron = !missing, horizontalPadding = 0.dp,
+            onClick = { if (!openTtsSettings(context)) missing = true },
         )
         Spacer(Modifier.height(16.dp))
         KtButton(stringResource(R.string.common_done), onDismiss, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
-    }
-}
-
-/** The phone's text-to-speech settings (to install a Hindi voice, say); its voice-data screen when that is missing. */
-private fun openTtsSettings(context: android.content.Context) {
-    val intents = listOf(
-        android.content.Intent("com.android.settings.TTS_SETTINGS"),
-        android.content.Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
-    )
-    for (i in intents) {
-        i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (runCatching { context.startActivity(i) }.isSuccess) return
     }
 }
 

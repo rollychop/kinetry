@@ -41,7 +41,7 @@ class CueEngine(context: Context) : CueSink {
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
-    private val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+    private val focusRequest: AudioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(attributes)
         .setWillPauseWhenDucked(false)
         .setOnAudioFocusChangeListener { change ->
@@ -56,7 +56,7 @@ class CueEngine(context: Context) : CueSink {
     /** Settings → Sound & voice → More → Quiet when the phone is on silent (off by default). */
     var quietOnSilent = false
 
-    private val port = object : AudioPort {
+    private val port: AudioPort = object : AudioPort {
         override val inCall: Boolean get() = runCatching { audio.mode != AudioManager.MODE_NORMAL }.getOrDefault(false)
         override val quietForRinger: Boolean
             get() = quietOnSilent && runCatching { audio.ringerMode != AudioManager.RINGER_MODE_NORMAL }.getOrDefault(false)
@@ -65,9 +65,9 @@ class CueEngine(context: Context) : CueSink {
             audio.abandonAudioFocusRequest(focusRequest)
         }
     }
-    private val policy = FocusPolicy(port)
-    val scheduler = CueScheduler(this, policy)
-    private val playerCues = PlayerCues(scheduler)
+    private val policy: FocusPolicy = FocusPolicy(port)
+    val scheduler: CueScheduler = CueScheduler(this, policy)
+    private val playerCues: PlayerCues = PlayerCues(scheduler)
 
     /** The coach's clock, for lines said outside the player (the player passes its own). */
     private val clock = MonotonicClock()

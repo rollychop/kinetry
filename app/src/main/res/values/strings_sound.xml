@@ -16,7 +16,5 @@
     <string name="settings_sound_more_sub">Silent mode, the phone\'s voice</string>
     <string name="settings_quiet_silent">Quiet when the phone is on silent</string>
     <string name="settings_quiet_silent_sub">No sounds or voice while the ringer is on silent or vibrate. Haptics and the screen still cue you.</string>
-    <string name="settings_tts">Phone voice settings</string>
-    <string name="settings_tts_sub">Install or change the voice that speaks cues, such as a Hindi voice.</string>
     <string name="player_media_muted">Media volume is off. Cues are haptic and on screen only.</string>
 </resources>

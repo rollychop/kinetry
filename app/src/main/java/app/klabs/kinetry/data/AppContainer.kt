@@ -1,5 +1,7 @@
 package app.klabs.kinetry.data
 
+import app.klabs.kinetry.audio.CueEngine
+
 import android.content.Context
 import app.klabs.kinetry.R
 import app.klabs.kinetry.core.content.ContentOverride
@@ -66,7 +68,7 @@ class AppContainer(context: Context) {
     val settings: SettingsStore = SettingsStore(app)
 
     /** The cue scheduler with its sounds, voice and haptics (one for the app, so cues never overlap). */
-    val cues: app.klabs.kinetry.audio.CueEngine by lazy { app.klabs.kinetry.audio.CueEngine(app) }
+    val cues: CueEngine by lazy { CueEngine(app) }
     val db: KinetryDatabase by lazy { KinetryDatabase.build(app) }
 
 

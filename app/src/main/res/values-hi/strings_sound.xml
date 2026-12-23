@@ -16,7 +16,5 @@
     <string name="settings_sound_more_sub">साइलेंट मोड, फ़ोन की आवाज़</string>
     <string name="settings_quiet_silent">फ़ोन साइलेंट पर हो तो शांत रहें</string>
     <string name="settings_quiet_silent_sub">रिंगर साइलेंट या वाइब्रेट पर हो तो कोई ध्वनि या आवाज़ नहीं। कंपन और स्क्रीन फिर भी संकेत देंगे।</string>
-    <string name="settings_tts">फ़ोन की आवाज़ की सेटिंग</string>
-    <string name="settings_tts_sub">संकेत बोलने वाली आवाज़ इंस्टॉल करें या बदलें, जैसे हिंदी आवाज़।</string>
     <string name="player_media_muted">मीडिया वॉल्यूम बंद है। संकेत सिर्फ़ कंपन और स्क्रीन पर मिलेंगे।</string>
 </resources>
