@@ -2,11 +2,7 @@ package app.klabs.kinetry.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.performScrollToNode
-import app.klabs.kinetry.R
 import app.klabs.kinetry.core.update.Blocker
 import app.klabs.kinetry.core.update.ForcedMode
 import app.klabs.kinetry.core.update.UpdateDecision
@@ -31,7 +27,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -70,8 +65,6 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
         assumeTrue(System.getProperty("kt.screens") == "true")
     }
 
-    private fun str(id: Int) = RuntimeEnvironment.getApplication().getString(id)
-
     private fun shot(name: String, before: () -> Any? = {}, content: @Composable () -> Unit) {
         assumeTrue(only == null || name in only)
         rule.mainClock.autoAdvance = false
@@ -108,11 +101,14 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
     @Composable
     private fun Forced(s: UpdateState) = CompositionLocalProvider(LocalUpdateState provides s) { ForcedUpdateScreen(s) }
 
-    /** Settings scrolled to About. */
-    private fun about(name: String, s: UpdateState) = shot(name, before = {
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText(str(R.string.settings_licences_sub)))
-    }) {
-        CompositionLocalProvider(LocalUpdateState provides s) { SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}) }
+    /**
+     * Settings opened at About (item 13: headline, then the Training, Feedback, Camera, Appearance and Data
+     * sections). An initial list position, not a scroll: a scroll waits on animations the paused clock never ends.
+     */
+    private fun about(name: String, s: UpdateState) = shot(name) {
+        CompositionLocalProvider(LocalUpdateState provides s) {
+            SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, listState = androidx.compose.foundation.lazy.rememberLazyListState(13))
+        }
     }
 
     // Home: the card in each state, and the restart row.
