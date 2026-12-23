@@ -95,7 +95,7 @@ class CueEngine(context: Context) : CueSink {
             field?.listener = null
             field = v
             v?.volume = volume
-            v?.listener = if (v == null) null else object : SpeechListener {
+            v?.listener = object : SpeechListener {
                 // The engine calls back on its own thread; the scheduler is main-thread only.
                 override fun started() {
                     main.post { if (speaker === v) scheduler.speechStarted(now()) }

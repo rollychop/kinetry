@@ -238,6 +238,13 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun settingsSoundOff() = shot("29g-settings-sound-off-guided", before = { rule.onNode(hasScrollAction()).performScrollToIndex(3) }) {
         SettingsScreen(TestData.fresh.copy(cueSounds = false, voiceCues = false, voiceDetail = app.klabs.kinetry.core.cue.VoiceDetail.GUIDED), "0.1.0-debug", {}, {}, {}, {})
     }
+    // The Voice detail control on screen (big text: all three labels at one size).
+    @Test fun settingsVoiceDetail() = shot(
+        "29j-settings-voice-detail",
+        before = { rule.onNode(hasScrollAction()).performScrollToNode(androidx.compose.ui.test.hasText("More sound options")) },
+    ) {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
+    }
     @Test fun settingsCueVolume() = shot("29h-settings-cue-volume-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.VOLUME)
     }
