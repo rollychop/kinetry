@@ -21,6 +21,17 @@ import kotlinx.coroutines.runBlocking
 /** A container over an in-memory diet.db that counts download taps instead of starting work. */
 class TestDietContainer(context: Context, packs: PackManager?) :
     DietContainer(context, DietDatabase.inMemory(context), packs) {
+    /**
+     * This container's own settings file and DataStore. The app's `preferencesDataStore` delegate is one per
+     * process and keeps the files folder of the first Robolectric application, which Robolectric later deletes;
+     * an edit on it then never finished (CI stalled 15 minutes in a setUp's reset()).
+     */
+    val settingsFile = java.io.File(context.cacheDir, "datastore-test/diet_settings_${System.nanoTime()}.preferences_pb")
+    override val settings = app.klabs.kinetry.diet.settings.DietSettingsStore(
+        androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
+            scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob()),
+        ) { settingsFile },
+    )
     var downloads = 0
     override fun progress(): Flow<PackProgress> = flowOf(PackProgress(PackProgress.State.IDLE))
     override fun metered(): Boolean = false

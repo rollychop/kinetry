@@ -45,8 +45,9 @@ data class DietSettings(
 
 private val Context.dietStore: DataStore<Preferences> by preferencesDataStore(name = DietSettingsStore.FILE)
 
-class DietSettingsStore(context: Context) {
-    private val store = context.applicationContext.dietStore
+class DietSettingsStore(private val store: DataStore<Preferences>) {
+    /** The app's store: the process-wide `diet_settings` DataStore. */
+    constructor(context: Context) : this(context.applicationContext.dietStore)
 
     val settings: Flow<DietSettings> = store.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }

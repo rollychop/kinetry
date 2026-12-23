@@ -19,7 +19,6 @@ import app.klabs.kinetry.diet.data.user.FlagShown
 import app.klabs.kinetry.diet.data.user.FoodLogEntry
 import app.klabs.kinetry.diet.data.user.SafetyStore
 import app.klabs.kinetry.diet.settings.DietSettings
-import app.klabs.kinetry.diet.settings.DietSettingsStore
 import app.klabs.kinetry.diet.settings.SetupState
 import app.klabs.kinetry.diet.ui.DietViewModel
 import kotlinx.coroutines.flow.first
@@ -338,28 +337,18 @@ class TesterDataEdgeTest {
     }
 
     @Test fun deleteLeavesNoSettingsInTheDataStoreFile(): Unit = runBlocking {
-        val store = DietSettingsStore(context)
+        // Its own DataStore (as TestDietContainer does): the process-wide one may point at a deleted folder.
+        val c = TestDietContainer(context, packs)
+        val store = c.settings
         store.update { it.copy(hideCalories = true, justTrack = true, showLateNight = true, lastManifestCheck = 123L) }
         store.reset()
-        val f = dataStoreFile()
+        val f = c.settingsFile
         val text = String(f.readBytes(), Charsets.ISO_8859_1)
         for (key in listOf("hide_calories", "just_track", "show_late_night", "last_manifest_check", "setup_state")) {
             assertFalse(text.contains(key), "$key still in the DataStore file after reset")
         }
         assertTrue(text.contains("show_food_tab"), "the tab setting is kept")
-    }
-
-    /**
-     * The DataStore file. The preferencesDataStore delegate is a process-wide singleton that keeps the file of the
-     * first Robolectric application that used it, so look there when this test's own files folder has none.
-     */
-    private fun dataStoreFile(): File {
-        val name = "${DietSettingsStore.FILE}.preferences_pb"
-        File(context.filesDir, "datastore/$name").takeIf { it.exists() }?.let { return it }
-        val tmp = File(System.getProperty("java.io.tmpdir")!!)
-        return (tmp.listFiles { f -> f.isDirectory && f.name.startsWith("robolectric") } ?: emptyArray())
-            .flatMap { dir -> dir.walk().maxDepth(6).filter { it.name == name }.toList() }
-            .maxByOrNull { it.lastModified() } ?: error("no $name found")
+        c.db.close()
     }
 
     // --- Safety answer file ---
@@ -388,7 +377,7 @@ class TesterDataEdgeTest {
         c.reset()
         c.safety.save(NoTargetsReason.HEALTH_CONDITION)
         c.settings.update { it.copy(hideCalories = true) }
-        val f = dataStoreFile()
+        val f = c.settingsFile
         assertFalse(String(f.readBytes(), Charsets.ISO_8859_1).contains("HEALTH"), "not in DataStore")
         val sdb = c.db.openHelper.readableDatabase
         val cols = sdb.query("PRAGMA table_info(diet_profile)").use { cur -> buildList { while (cur.moveToNext()) add(cur.getString(1)) } }

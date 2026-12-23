@@ -21,7 +21,8 @@ import java.io.File
  */
 open class DietContainer(context: Context, val db: DietDatabase, val packs: PackManager?) {
     internal val app: Context = context.applicationContext
-    val settings = DietSettingsStore(app)
+    /** Open so tests can give each container its own DataStore (the app's is one per process). */
+    open val settings: DietSettingsStore = DietSettingsStore(app)
     val safety = SafetyStore(File(app.noBackupFilesDir, SafetyStore.PATH))
     val repo = DietRepository(db, packs)
 
