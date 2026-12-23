@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "dataVersion": 3,
+ "compat": 1,
+ "builtAt": "2026-12-23T03:47:49Z",
+ "release": "data-v3",
+ "packs": [
+  {
+   "id": "food-base",
+   "version": 3,
+   "file": "food-base-v3-s1.db.gz",
+   "size": 429398,
+   "sha256": "a7ec9509e24c6a273b7d9287a8c95640c849a14f2ed07e846d24610d99912922",
+   "unpackedSize": 1687552,
+   "unpackedSha256": "471ed9b51dc9d7a9c854738dc950995cd2f7f6382b655f19bec8fc50b356cdcd",
+   "roomSchemaVersion": 1,
+   "roomIdentityHash": "4247380986c750d19646993383ca9181",
+   "licence": "CC0 1.0 + OGL-UK-3.0 + Kinetry recipes (c) Kitewise (see ATTRIBUTION.txt)",
+   "rows": 3999,
+   "urls": [
+    "https://github.com/rollychop/kinetry/releases/download/data-v3/food-base-v3-s1.db.gz"
+   ]
+  }
+ ]
+}
