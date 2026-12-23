@@ -224,7 +224,10 @@ fun PlayerRoute(
         }
     }
     DisposableEffect(lifecycle) {
-        val obs = LifecycleEventObserver { _, ev -> if (ev == Lifecycle.Event.ON_STOP) vm.background() }
+        // Not on a rotation or a language switch (the same workout goes on in the new activity).
+        val obs = LifecycleEventObserver { _, ev ->
+            if (ev == Lifecycle.Event.ON_STOP && !changingConfiguration(context)) vm.background()
+        }
         lifecycle.lifecycle.addObserver(obs)
         onDispose { lifecycle.lifecycle.removeObserver(obs) }
     }
@@ -342,3 +345,13 @@ internal fun nextRedrawMs(dueAt: Long?, now: Long): Long {
 
 /** The hands-free screen opens by itself after this long without a touch (when the setting is on). */
 private const val HANDS_FREE_AUTO_MS = 20_000L
+
+/** True while the activity behind [context] is being recreated for a configuration change. */
+private fun changingConfiguration(context: android.content.Context): Boolean {
+    var c: android.content.Context? = context
+    while (c is android.content.ContextWrapper) {
+        if (c is android.app.Activity) return c.isChangingConfigurations
+        c = c.baseContext
+    }
+    return false
+}
