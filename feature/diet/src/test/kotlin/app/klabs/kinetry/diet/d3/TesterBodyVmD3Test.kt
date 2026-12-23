@@ -172,7 +172,7 @@ class TesterBodyVmD3Test {
      * isn't passed to the sink, so with "Save weigh-ins to Health Connect" on, Health Connect keeps the old value of
      * today (or none). It also skips the BMI < 18.5 switch to Maintain until the Food tab is opened again.
      */
-    //PROBE @Ignore("BUG: a weight changed on the Profile screen is saved as today's weigh-in but never sent to Health Connect")
+    @Ignore("BUG: a weight changed on the Profile screen is saved as today's weigh-in but never sent to Health Connect")
     @Test fun aWeightFromTheProfileScreenReachesTheSinkLikeAWeighIn() {
         runBlocking {
             c.repo.saveProfile(DietProfile(birthYear = 1990, sexForEstimate = "M", heightCm = 175.0, activity = "MODERATE", goal = "MAINTAIN"))

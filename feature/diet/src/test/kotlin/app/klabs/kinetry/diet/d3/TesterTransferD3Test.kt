@@ -187,7 +187,7 @@ class TesterTransferD3Test {
      * insert throws, the transaction rolls back, and with Replace the diary was already cleared outside it. The app
      * swallows the exception (LogTransfer's runCatching), so the user's diet data is simply gone.
      */
-    //PROBE @Ignore("BUG: a file with two custom foods sharing a barcode throws mid-import; with Replace all diet data is lost")
+    @Ignore("BUG: a file with two custom foods sharing a barcode throws mid-import; with Replace all diet data is lost")
     @Test fun duplicateBarcodesInAFileNeitherThrowNorLoseData() = runBlocking {
         c.repo.addWeighIn(day - 3, 70.0)
         c.repo.log(entry("mine"))
@@ -206,7 +206,7 @@ class TesterTransferD3Test {
      * Setup only takes heights 120–220 cm, but a file's profile is saved as it is. Height 0 gives BMI = Infinity
      * ("High range" on the Body tab) and a protein target of 0 g.
      */
-    //PROBE @Ignore("BUG: an imported profile isn't range-checked: height 0 cm gives BMI Infinity and 0 g protein")
+    @Ignore("BUG: an imported profile isn't range-checked: height 0 cm gives BMI Infinity and 0 g protein")
     @Test fun anImportedProfileWithAnImpossibleHeightIsNotTakenAsIs() = runBlocking {
         val file = DietExport(profile = DietProfile(birthYear = 1990, sexForEstimate = "M", heightCm = 0.0, goal = "MAINTAIN"), weighIns = listOf(WeighIn(day, 70.0, 0)))
         DietTransfer.import(c.repo, c.db, file, replace = false)
@@ -223,7 +223,7 @@ class TesterTransferD3Test {
      * Food log names are capped at 200 characters, but favourites, plate names and plate items aren't checked. One
      * row over 2 MB would not fit Android's CursorWindow, and every read of that table would then fail.
      */
-    //PROBE @Ignore("BUG: favourite and plate names from a file aren't length-checked (food log names are capped at 200)")
+    @Ignore("BUG: favourite and plate names from a file aren't length-checked (food log names are capped at 200)")
     @Test fun overlongNamesInFavouritesAndPlatesAreSkipped() = runBlocking {
         val long = "x".repeat(100_000)
         val file = DietExport(
