@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.training.ProgressionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T14:29:55.549Z" hostname="runnervmee2he" time="0.0">
+  <properties/>
+  <testcase name="poundStep" classname="app.klabs.kinetry.core.training.ProgressionTest" time="0.0"/>
+  <testcase name="keepsWeightOtherwise" classname="app.klabs.kinetry.core.training.ProgressionTest" time="0.0"/>
+  <testcase name="addsWeightWhenAllSetsHitTheTop" classname="app.klabs.kinetry.core.training.ProgressionTest" time="0.0"/>
+  <testcase name="holds" classname="app.klabs.kinetry.core.training.ProgressionTest" time="0.0"/>
+  <testcase name="bodyweightAddsReps" classname="app.klabs.kinetry.core.training.ProgressionTest" time="0.0"/>
+  <testcase name="forPlanItems" classname="app.klabs.kinetry.core.training.ProgressionTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

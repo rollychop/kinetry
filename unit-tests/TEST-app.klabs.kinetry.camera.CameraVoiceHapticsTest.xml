@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CameraVoiceHapticsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T14:33:58.349Z" hostname="runnervmee2he" time="0.578">
+  <properties/>
+  <testcase name="hapticsFullAddsTicks" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.047"/>
+  <testcase name="hapticsOffNeverVibrates" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.042"/>
+  <testcase name="afterShutdownNothingIsSpokenAndNothingThrows" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.049"/>
+  <testcase name="everyCueFlushesAndDucksOtherAudio" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.083"/>
+  <testcase name="hapticsLightKeepsConfirmAndRejectButNotTicks" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.032"/>
+  <testcase name="aHindiVoiceIsUsedWhenThePhoneHasOne" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.056"/>
+  <testcase name="turningVoiceOffMidSetStopsAtOnceAndSilencesLaterCues" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.1"/>
+  <testcase name="notReadyUntilTheEngineHasStarted" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.035"/>
+  <testcase name="anEngineThatFailsToStartNeverSpeaks" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.024"/>
+  <testcase name="englishPhoneWithoutAnyVoiceDataIsNotMarkedAsFallback" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.037"/>
+  <testcase name="noHindiVoiceFallsBackToEnglishWords" classname="app.klabs.kinetry.camera.CameraVoiceHapticsTest" time="0.07"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

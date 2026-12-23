@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.CueSchedulerTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-23T14:29:44.030Z" hostname="runnervmee2he" time="0.016">
+  <properties/>
+  <testcase name="soundsOffKeepsHaptics" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.004"/>
+  <testcase name="replanningNeverPlaysACueTwice" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.001"/>
+  <testcase name="infoAndLowLinesThatDoNotFitAreDropped" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="aBlankLineIsNotSpokenAndBlocksNothing" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.001"/>
+  <testcase name="nothingIsSpokenDuringTheFinalThreeSeconds" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.003"/>
+  <testcase name="aStructuralLineThatDoesNotFitBecomesItsTone" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="aLineThatFitsIsSpoken" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="speechTakesFocusAndTheBurstKeepsIt" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="estimatesGrowWithTheLineAndDevanagariIsSlower" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.001"/>
+  <testcase name="aLateP0CueIsSkippedNotPlayedLate" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="aFaultCutsLowAndInfoLinesButNeverAStructuralOne" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="theStateChangeAfterAPlannedCueIsSilent" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="pauseFlushesAndNoStaleLineIsSaidAfterResume" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.001"/>
+  <testcase name="stopClearsEverything" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="voiceOffTurnsStructuralLinesIntoTones" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="aVoiceNotReadyYetIsTheSameAsNoVoice" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.003"/>
+  <testcase name="speechStartReAnchorsTheLineSoAFaultStillCannotCutACount" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <testcase name="p0CuesPlayOnTime" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.001"/>
+  <testcase name="duringACallHapticsStillFireButNothingIsHeard" classname="app.klabs.kinetry.core.cue.CueSchedulerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

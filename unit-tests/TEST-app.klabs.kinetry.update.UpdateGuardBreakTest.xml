@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.UpdateGuardBreakTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T14:34:30.323Z" hostname="runnervmee2he" time="0.856">
+  <properties/>
+  <testcase name="everySessionTypeHoldsTheForcedRestartAndLetsGo" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.332"/>
+  <testcase name="aPlayCopyNeverShowsTheBuildAgeOrGitHubRows" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.047"/>
+  <testcase name="aDebugCopyShowsNoUpdateRows" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.039"/>
+  <testcase name="holdingReleasesEvenWhenTheWorkThrows" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.028"/>
+  <testcase name="buildAgeRowGoesOnceTheUserHasChecked" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.044"/>
+  <testcase name="holdsSessionFollowsItsActiveFlag" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.033"/>
+  <testcase name="twoSessionsAtOnceHoldUntilBothEnd" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.171"/>
+  <testcase name="aNewProcessStartsWithNothingHeld" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.034"/>
+  <testcase name="buildAgeRowAt29Days" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.036"/>
+  <testcase name="buildAgeRowAt30Days" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.034"/>
+  <testcase name="buildAgeRowAt31Days" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+]]></system-err>
+</testsuite>

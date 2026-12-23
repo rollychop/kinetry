@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.BodyViewModelTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T14:32:48.168Z" hostname="runnervmee2he" time="8.864">
+  <properties/>
+  <testcase name="bodyFatForBmrOnlyWhenChosenAndFromTape" classname="app.klabs.kinetry.diet.d3.BodyViewModelTest" time="4.33"/>
+  <testcase name="adaptiveWaitsForEnoughData" classname="app.klabs.kinetry.diet.d3.BodyViewModelTest" time="0.559"/>
+  <testcase name="loseGoalSwitchesToMaintainUnderBmi185" classname="app.klabs.kinetry.diet.d3.BodyViewModelTest" time="0.549"/>
+  <testcase name="akaIsMarkedShownOnce" classname="app.klabs.kinetry.diet.d3.BodyViewModelTest" time="0.345"/>
+  <testcase name="adaptiveMovesAtMost150" classname="app.klabs.kinetry.diet.d3.BodyViewModelTest" time="0.832"/>
+  <testcase name="fastLossFlagThrottle" classname="app.klabs.kinetry.diet.d3.BodyViewModelTest" time="1.215"/>
+  <testcase name="belowFloorTwiceShowsSupportOnce" classname="app.klabs.kinetry.diet.d3.BodyViewModelTest" time="0.628"/>
+  <testcase name="weighInSavesForTodayAndReachesTheSink" classname="app.klabs.kinetry.diet.d3.BodyViewModelTest" time="0.405"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

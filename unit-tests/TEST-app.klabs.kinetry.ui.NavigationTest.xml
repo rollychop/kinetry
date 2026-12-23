@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.NavigationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T14:34:17.596Z" hostname="runnervmee2he" time="3.443">
+  <properties/>
+  <testcase name="startSessionOpensThePlayerAndBackAsksToFinish" classname="app.klabs.kinetry.ui.NavigationTest" time="1.251"/>
+  <testcase name="bottomBarSwitchesDestinations" classname="app.klabs.kinetry.ui.NavigationTest" time="0.483"/>
+  <testcase name="filtersSheetCountsAndApplies" classname="app.klabs.kinetry.ui.NavigationTest" time="0.243"/>
+  <testcase name="formCheckOpensTheCameraSetup" classname="app.klabs.kinetry.ui.NavigationTest" time="0.226"/>
+  <testcase name="quickStartFiltersLibrary" classname="app.klabs.kinetry.ui.NavigationTest" time="0.236"/>
+  <testcase name="addedMovesShowOnToday" classname="app.klabs.kinetry.ui.NavigationTest" time="0.433"/>
+  <testcase name="todayGearOpensSettings" classname="app.klabs.kinetry.ui.NavigationTest" time="0.212"/>
+  <testcase name="firstRunSkipsToFinish" classname="app.klabs.kinetry.ui.NavigationTest" time="0.103"/>
+  <testcase name="libraryOpensExerciseDetailAndBack" classname="app.klabs.kinetry.ui.NavigationTest" time="0.254"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

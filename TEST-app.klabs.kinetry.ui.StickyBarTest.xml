@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.StickyBarTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-23T14:34:21.125Z" hostname="runnervmee2he" time="0.422">
+  <properties/>
+  <testcase name="playerStrength" classname="app.klabs.kinetry.ui.StickyBarTest" time="0.099"/>
+  <testcase name="firstRunBasics" classname="app.klabs.kinetry.ui.StickyBarTest" time="0.083"/>
+  <testcase name="theKitHelperKeepsTheLastItemClear" classname="app.klabs.kinetry.ui.StickyBarTest" time="0.065"/>
+  <testcase name="planBuilder" classname="app.klabs.kinetry.ui.StickyBarTest" time="0.097"/>
+  <testcase name="playerHold" classname="app.klabs.kinetry.ui.StickyBarTest" time="0.077"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

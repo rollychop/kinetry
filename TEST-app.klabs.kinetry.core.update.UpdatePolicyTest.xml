@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.update.UpdatePolicyTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-23T14:29:55.835Z" hostname="runnervmee2he" time="0.003">
+  <properties/>
+  <testcase name="immediateInProgressResumes" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="everyNAtEachDay" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.001"/>
+  <testcase name="aFinishedDownloadBeatsAnImmediateFlowLeftOpen" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="countdownIsDismissibleForTheDayOnly" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="oneSurfacePerDay" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="continueForNowHidesTheScreenUntilTheNextCheck" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="stalenessAndLocalDateTakeTheLarger" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="clockMovedBackIsClampedAndForwardCounts" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="priorities0To2BehaveTheSame" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="phasesFromOneFormula" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="snoozeIsCappedAtTheCountdownStart" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="eachFailedPreconditionGivesForcedUnavailable" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="closedOrFailedPlayScreensLetTheUserGoAfterTwoTries" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.001"/>
+  <testcase name="downloadStates" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="neverOnTheFirstLaunchAfterOnboardingButForcedWinsNextLaunch" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="playUnreachableIsNotCalledOffline" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="openPlayStoreIsBoundedByTheSameTries" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="noUpdateShowsNothing" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="priorityTableOnlyGetsStricter" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="guardSuppressesEverySurface" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="criticalReleaseForcesAtTheNextSafeMoment" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="fourteenDayDefaultSpelledOut" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <testcase name="neverOverAnotherDialog" classname="app.klabs.kinetry.core.update.UpdatePolicyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

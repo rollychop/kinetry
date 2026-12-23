@@ -1,0 +1,87 @@
+Compared 729 screenshots (729 base, 771 new): 86 differences
+  added    16c-detail-video-add-big-text.png
+  added    16c-detail-video-add-dark.png
+  added    16c-detail-video-add-hindi.png
+  added    16c-detail-video-add-light.png
+  added    16d-detail-video-set-big-text.png
+  added    16d-detail-video-set-dark.png
+  added    16d-detail-video-set-hindi.png
+  added    16d-detail-video-set-light.png
+  added    16e-detail-video-link-error-big-text.png
+  added    16e-detail-video-link-error-dark.png
+  added    16e-detail-video-link-error-hindi.png
+  added    16e-detail-video-link-error-light.png
+  added    16f-detail-video-consent-big-text.png
+  added    16f-detail-video-consent-dark.png
+  added    16f-detail-video-consent-hindi.png
+  added    16f-detail-video-consent-light.png
+  added    16g-detail-video-edit-big-text.png
+  added    16g-detail-video-edit-dark.png
+  added    16g-detail-video-edit-light.png
+  added    29k-settings-voice-speed-sheet-big-text.png
+  added    29k-settings-voice-speed-sheet-dark.png
+  added    29k-settings-voice-speed-sheet-hindi.png
+  added    29k-settings-voice-speed-sheet-light.png
+  added    29l-settings-form-videos-big-text.png
+  added    29l-settings-form-videos-dark.png
+  added    29l-settings-form-videos-hindi.png
+  added    29l-settings-form-videos-light.png
+  added    36c-player-hold-caption-big-text.png
+  added    36c-player-hold-caption-dark.png
+  added    36c-player-hold-caption-hindi.png
+  added    36c-player-hold-caption-light.png
+  added    36d-player-voice-english-hindi.png
+  added    36d-player-voice-missing-big-text.png
+  added    36d-player-voice-missing-dark.png
+  added    36d-player-voice-missing-light.png
+  added    36e-player-release-caption-big-text.png
+  added    36e-player-release-caption-dark.png
+  added    36e-player-release-caption-hindi.png
+  added    36e-player-release-caption-light.png
+  added    36f-player-done-caption-big-text.png
+  added    36f-player-done-caption-dark.png
+  added    36f-player-done-caption-light.png
+  changed  29-settings-dark.png: 3099 pixels changed, box x435-934 y2383-2399
+  changed  29-settings-hindi.png: 16489 pixels changed, box x120-953 y2248-2399
+  changed  29-settings-light.png: 3106 pixels changed, box x435-934 y2383-2399
+  changed  29b-settings-camera-appearance-dark.png: 26258 pixels changed, box x61-959 y2161-2399
+  changed  29b-settings-camera-appearance-light.png: 26302 pixels changed, box x61-959 y2161-2399
+  changed  29d-settings-motion-replays-dark.png: 26258 pixels changed, box x61-959 y2161-2399
+  changed  29d-settings-motion-replays-light.png: 26302 pixels changed, box x61-959 y2161-2399
+  changed  29f-settings-sound-voice-big-text.png: 65117 pixels changed, box x121-958 y1890-2399
+  changed  29f-settings-sound-voice-dark.png: 533115 pixels changed, box x60-1019 y1149-2399
+  changed  29f-settings-sound-voice-hindi.png: 322110 pixels changed, box x60-1019 y967-2399
+  changed  29f-settings-sound-voice-light.png: 533641 pixels changed, box x60-1019 y1149-2399
+  changed  29g-settings-sound-off-guided-big-text.png: 90657 pixels changed, box x120-1019 y1739-2399
+  changed  29g-settings-sound-off-guided-dark.png: 434002 pixels changed, box x60-1019 y1329-2399
+  changed  29g-settings-sound-off-guided-light.png: 434509 pixels changed, box x60-1019 y1329-2399
+  changed  29i-settings-sound-more-sheet-big-text.png: 834722 pixels changed, box x0-1079 y210-2133
+  changed  29i-settings-sound-more-sheet-dark.png: 470104 pixels changed, box x0-1079 y1091-2134
+  changed  29i-settings-sound-more-sheet-hindi.png: 542116 pixels changed, box x0-1079 y1035-2130
+  changed  29i-settings-sound-more-sheet-light.png: 470579 pixels changed, box x0-1079 y1091-2134
+  changed  36-player-hold-big-text.png: 40012 pixels changed, box x60-1019 y1709-1974
+  changed  36-player-hold-dark.png: 88912 pixels changed, box x60-1019 y1363-1917
+  changed  36-player-hold-hindi.png: 99580 pixels changed, box x60-1019 y1389-1949
+  changed  36-player-hold-light.png: 88933 pixels changed, box x60-1019 y1363-1917
+  changed  93-update-about-play-dark.png: 743602 pixels changed, box x60-1019 y168-2399
+  changed  93-update-about-play-hindi.png: 749712 pixels changed, box x60-1019 y168-2399
+  changed  93-update-about-play-light.png: 744572 pixels changed, box x60-1019 y168-2399
+  changed  93b-update-about-play-latest-dark.png: 752887 pixels changed, box x60-1019 y168-2399
+  changed  93b-update-about-play-latest-hindi.png: 763246 pixels changed, box x60-1019 y168-2399
+  changed  93b-update-about-play-latest-light.png: 753833 pixels changed, box x60-1019 y168-2399
+  changed  93c-update-about-github-dark.png: 759362 pixels changed, box x60-1019 y168-2399
+  changed  93c-update-about-github-hindi.png: 810754 pixels changed, box x60-1019 y168-2399
+  changed  93c-update-about-github-light.png: 760549 pixels changed, box x60-1019 y168-2399
+  changed  93d-update-about-github-found-dark.png: 706820 pixels changed, box x60-1019 y168-2399
+  changed  93d-update-about-github-found-hindi.png: 771710 pixels changed, box x60-1019 y168-2399
+  changed  93d-update-about-github-found-light.png: 707871 pixels changed, box x60-1019 y168-2399
+  changed  93e-update-about-github-latest-dark.png: 791078 pixels changed, box x60-1019 y168-2399
+  changed  93e-update-about-github-latest-hindi.png: 799224 pixels changed, box x60-1019 y168-2399
+  changed  93e-update-about-github-latest-light.png: 792238 pixels changed, box x60-1019 y168-2399
+  changed  93f-update-about-github-build-age-dark.png: 794838 pixels changed, box x60-1019 y168-2399
+  changed  93f-update-about-github-build-age-hindi.png: 808586 pixels changed, box x60-1019 y168-2399
+  changed  93f-update-about-github-build-age-light.png: 795999 pixels changed, box x60-1019 y168-2399
+  changed  93g-update-about-github-reinstall-dark.png: 710269 pixels changed, box x60-1019 y168-2386
+  changed  93g-update-about-github-reinstall-hindi.png: 734522 pixels changed, box x60-1019 y168-2399
+  changed  93g-update-about-github-reinstall-light.png: 711482 pixels changed, box x60-1019 y168-2386
+  changed  93g-update-about-github-reinstall-text-200.png: 600022 pixels changed, box x60-1019 y168-2399
