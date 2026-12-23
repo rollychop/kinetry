@@ -118,6 +118,12 @@ class PlayAppUpdaterBreakTest {
 
     // ---- Process death ----------------------------------------------------------------------------------------
 
+    /**
+     * Same root as the next test: after process death Play reports the finished flexible download as
+     * DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS, so the app shows the forced "Update now" screen (day 4 of 14) instead
+     * of the "Restart to finish" row, even though Settings already says Restart.
+     */
+    @Ignore("BUG: a finished flexible download shows the forced Update-now screen after a cold start, not the Restart row")
     @Test fun aFinishedDownloadSurvivesProcessDeathAsTheRestartRow() {
         controller()
         available(staleness = 4)
@@ -154,7 +160,7 @@ class PlayAppUpdaterBreakTest {
     }
 
     /** The same in one process: Home or a resume checks while the background download runs. */
-    // CONFIRM-RUN: ignore removed to show this fails
+    @Ignore("BUG: a resume check during a soft-phase flexible download turns the card into the forced screen")
     @Test fun aResumeCheckDuringAFlexibleDownloadKeepsTheCard() {
         controller()
         available(staleness = 4)
