@@ -115,6 +115,8 @@ kotlin {
 dependencies {
     implementation(project(":core"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:net"))
+    implementation(project(":feature:diet"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

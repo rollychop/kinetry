@@ -68,7 +68,6 @@ fun TickRuler(
     fun snap(v: Float): Int = (range.first + (((v - range.first) / step).roundToInt() * step)).coerceIn(range.first, range.last)
     val measurer = rememberTextMeasurer()
     val labelStyle = Kt.type.annotation.copy(color = c.inkMuted)
-    val big = largeText()
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val less = stringResource(R.string.common_decrease)
@@ -106,20 +105,30 @@ fun TickRuler(
                 return if (rtl) size.width - x else x
             }
             drawLine(c.hairline, Offset(0f, base), Offset(size.width, base), strokeWidth = 1.dp.toPx())
-            var majorSeen = 0
+            // Labels: every k-th major tick, k chosen by measurement so labels keep at least 8dp between them at
+            // any text size. The set is counted from the start of the range, so it never shifts with the value,
+            // and the selected tick keeps its label (only its tick mark is replaced by the selection).
+            val majors = (0 until count).filter { isMajor(range.first + it * step) }
+            val gap = if (majors.size >= 2) kotlin.math.abs(xOf(majors[1]) - xOf(majors[0])) else size.width
+            val widest = majors.maxOfOrNull { i -> tickLabel(range.first + i * step).let { t -> measurer.measure(t, labelStyle.forScript(t)).size.width } } ?: 0
+            // A label wider than twice the side padding is kept 8dp inside it at the ends; count that shift too,
+            // so a shifted end label still keeps its gap.
+            val endPad = 16.dp.toPx()
+            val need = widest + 8.dp.toPx() + maxOf(0f, widest / 2f - endPad)
+            val every = generateSequence(1) { it + 1 }.first { k -> k * gap >= need || k >= majors.size.coerceAtLeast(1) }
             for (i in 0 until count) {
                 val v = range.first + i * step
                 val x = xOf(i)
-                if (v == value) continue
                 if (isMajor(v)) {
-                    drawLine(c.inkMuted, Offset(x, base), Offset(x, base - 16.dp.toPx()), strokeWidth = 1.5.dp.toPx())
-                    // At large text every second label, so they don't crowd the sheet's edges.
-                    majorSeen++
-                    if (big && majorSeen % 2 == 0) continue
+                    if (v != value) drawLine(c.inkMuted, Offset(x, base), Offset(x, base - 16.dp.toPx()), strokeWidth = 1.5.dp.toPx())
+                    val nth = majors.indexOf(i)
+                    if (nth % every != 0) continue
                     val layout = tickLabel(v).let { t -> measurer.measure(t, labelStyle.forScript(t)) }
-                    // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced.
-                    drawText(layout, topLeft = Offset(x - layout.size.width / 2f, base + 6.dp.toPx()))
-                } else {
+                    // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced. A label
+                    // wider than that (big text) is kept 8dp inside the padding instead of reaching or passing its edge.
+                    val left = (x - layout.size.width / 2f).coerceIn(-endPad, maxOf(-endPad, size.width + endPad - layout.size.width))
+                    drawText(layout, topLeft = Offset(left, base + 6.dp.toPx()))
+                } else if (v != value) {
                     drawLine(c.hairline, Offset(x, base), Offset(x, base - 8.dp.toPx()), strokeWidth = 1.dp.toPx())
                 }
             }

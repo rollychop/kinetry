@@ -103,20 +103,7 @@ abstract class ScreenshotsBase(private val look: Look) {
     private val repo get() = TestData.repo
 
     @Composable
-    private fun Frame(route: String, content: @Composable () -> Unit) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).fillMaxWidth()) { content() }
-            KtBottomBar(
-                listOf(
-                    BottomItem(Routes.TODAY, stringResource(R.string.nav_today), KtIcons.Today),
-                    BottomItem(Routes.LIBRARY, stringResource(R.string.nav_library), KtIcons.Library),
-                    BottomItem(Routes.PROGRESS, stringResource(R.string.nav_progress), KtIcons.Progress),
-                    BottomItem(Routes.PLANS, stringResource(R.string.nav_plans), KtIcons.Plans),
-                ),
-                route,
-            ) {}
-        }
-    }
+    private fun Frame(route: String, content: @Composable () -> Unit) = AppFrame(route, content)
 
     @Composable
     private fun Today(settings: AppSettings, date: java.time.LocalDate) = Frame(Routes.TODAY) {

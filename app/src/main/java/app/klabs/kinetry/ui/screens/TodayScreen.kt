@@ -114,6 +114,8 @@ fun TodayScreen(
     onOverview: (SessionInfo) -> Unit = onStartSession,
     onStartNext: () -> Unit = {},
     log: TodayLog = TodayLog(),
+    /** The diet module's Food today card (docs/diet-plan.md §2.9), shown before Quick start; null hides it. */
+    foodCard: (@Composable () -> Unit)? = null,
 ) {
     val margin = screenMargin()
     val info = state.session
@@ -175,6 +177,7 @@ fun TodayScreen(
                 item { PlanProgressCard(info, w, ws) { onOpenPlan(info.program.id) } }
             }
             item { LastSessionCard(log) }
+            if (foodCard != null) item { foodCard() }
             item { Spacer(Modifier.height(12.dp)) }
             item { SectionHeader(stringResource(R.string.today_quick_start)) }
             item { QuickStart(onQuickStart) }

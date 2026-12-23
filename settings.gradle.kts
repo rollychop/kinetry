@@ -27,3 +27,7 @@ include(":app")
 include(":core")
 // Theme, UI kit, pose glyph, fonts and their strings, shared by :app and later feature modules.
 include(":core:designsystem")
+// The only network code (download-only, docs/diet-plan.md §7).
+include(":core:net")
+// The diet module: food packs, their downloader and food search (UI from D2).
+include(":feature:diet")

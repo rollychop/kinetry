@@ -1,0 +1,188 @@
+name: Food data
+
+# Builds Kinetry's downloadable food packs (docs/diet-plan.md §8) from USDA FoodData Central (CC0), UK CoFID
+# (OGL v3), our Indian recipes and the Open Food Facts India export (ODbL, separate pack). A manual run with
+# publish=true (off by default, refused on main) publishes them as the GitHub release data-v<N> (prerelease,
+# never "latest") and commits the pins (manifest + SHA-256 constants) into the app on the same branch, which is
+# then reviewed and merged like any other change. Pushes only test and build.
+# Never delete data-* releases: app builds download the packs pinned in them.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish data-v<N> and commit the pins (not on main)
+        type: boolean
+        default: false
+      skip_barcode:
+        description: Skip the Open Food Facts barcode pack (faster)
+        type: boolean
+        default: false
+  push:
+    branches: [main, 'wip/**']
+    paths: ['tools/diet-data/**', 'feature/diet/schemas/**', '.github/workflows/diet-data.yml']
+
+# Least privilege: the build job downloads and parses third-party files with a read-only token and no stored
+# credentials; only the publish and report jobs can write, and they parse nothing from outside.
+permissions:
+  contents: read
+
+concurrency:
+  group: diet-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      next: ${{ steps.v.outputs.next }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pipeline tests
+        run: python3 -I -m unittest discover -s tools/diet-data/tests -v
+
+      - name: Dates and version
+        id: v
+        run: |
+          echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          CUR=$(grep -o 'DATA_VERSION = [0-9]*' feature/diet/src/main/kotlin/app/klabs/kinetry/diet/data/pack/DataPins.kt | grep -o '[0-9]*$')
+          echo "next=$((CUR + 1))" >> "$GITHUB_OUTPUT"
+
+      # Source downloads are cached by their lock; the Open Food Facts India subset by export day.
+      - uses: actions/cache@v4
+        with:
+          path: tools/diet-data/.cache
+          key: diet-src-${{ hashFiles('tools/diet-data/sources.lock.json') }}-${{ steps.v.outputs.today }}
+          restore-keys: |
+            diet-src-${{ hashFiles('tools/diet-data/sources.lock.json') }}-
+            diet-src-
+
+      # SOURCE_DATE_EPOCH = the commit's time, so a rerun of the same commit writes the same manifest.json
+      # (the packs themselves carry no date).
+      - name: Build packs
+        run: |
+          SKIP=""
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.skip_barcode }}" = "true" ]; then SKIP="--skip-barcode"; fi
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          python3 -I tools/diet-data/pipeline/build.py --data-version ${{ steps.v.outputs.next }} $SKIP
+          ls -l tools/diet-data/dist
+
+      - name: Search tests on the built pack
+        run: |
+          export KINETRY_FOOD_PACK=$(ls tools/diet-data/dist/food-base-v*-s1.db | head -1)
+          python3 -I -m unittest discover -s tools/diet-data/tests
+
+      - name: Size gate (base pack ≤ 8 MB)
+        run: |
+          S=$(stat -c %s tools/diet-data/dist/food-base-v*-s1.db.gz)
+          echo "food-base: $S bytes"
+          [ "$S" -le 8000000 ] || { echo "Base pack over 8 MB"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diet-dist
+          path: |
+            tools/diet-data/dist/
+            tools/diet-data/matches.toml
+            tools/diet-data/sources.lock.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ needs.build.outputs.next }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then
+            echo "Publish runs on a wip/ branch; its pin commit is reviewed and merged like any change."; exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: diet-dist
+          path: tools/diet-data
+
+      # Idempotent: a rerun finds data-v<N> already published and goes on to the pins only if its manifest is
+      # byte for byte the one built now; anything else stops without touching the release.
+      - name: Publish data-v${{ needs.build.outputs.next }}
+        run: |
+          set -e
+          cd tools/diet-data/dist
+          if gh release view "data-v$N" >/dev/null 2>&1; then
+            mkdir -p /tmp/published
+            gh release download "data-v$N" -p manifest.json -D /tmp/published --clobber
+            if cmp -s /tmp/published/manifest.json manifest.json; then
+              echo "data-v$N already published with this manifest; committing the pins only."
+              exit 0
+            fi
+            echo "data-v$N exists with a different manifest. Never delete or change a data-* release; bump DATA_VERSION instead."
+            exit 1
+          fi
+          { echo "Kinetry food data v$N (built from ${GITHUB_SHA::7})."; echo; sed -n '1,200p' report.md; } > notes.md
+          FILES="manifest.json ATTRIBUTION.txt BUILD.md $(ls *.db.gz)"
+          [ -f LICENSE-ODbL.txt ] && FILES="$FILES LICENSE-ODbL.txt"
+          gh release create "data-v$N" $FILES --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Food data v$N" --notes-file notes.md
+
+      # Downloads every published file the way the app does (github.com URL, redirects) and checks its hash.
+      - name: Verify the published files
+        run: python3 -I tools/diet-data/pipeline/verify_published.py tools/diet-data/dist/manifest.json
+
+      # The pin commit goes on top of the branch (rebased if it moved during the run); never to main.
+      - name: Commit the pins into the app
+        run: |
+          set -e
+          python3 -I tools/diet-data/pipeline/publish.py tools/diet-data/dist
+          python3 -I -m unittest discover -s tools/diet-data/tests
+          git add feature/diet/src/main/assets/diet/manifest.json feature/diet/src/main/kotlin/app/klabs/kinetry/diet/data/pack/DataPins.kt \
+                  tools/diet-data/sources.lock.json tools/diet-data/matches.toml
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -m "Food data v$N: pin manifest and pack hashes"
+          for i in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git -c user.name=Rohit -c user.email=rollychop@gmail.com rebase "origin/$GITHUB_REF_NAME"
+            if git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 5
+          done
+          echo "Could not push the pins; rerun this job (the release is reused)."; exit 1
+
+  # The report, matches and lock from every run, on a throwaway branch (ci-output-diet-data-<branch>).
+  report:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: diet-dist
+          path: /tmp/in
+      - name: Keep the report
+        run: |
+          mkdir -p /tmp/out
+          cp /tmp/in/dist/report.md /tmp/in/dist/manifest.json /tmp/out/ 2>/dev/null || true
+          cp /tmp/in/matches.toml /tmp/in/sources.lock.json /tmp/out/ 2>/dev/null || true
+          ls -l /tmp/in/dist > /tmp/out/dist.txt 2>/dev/null || echo "no build output" > /tmp/out/dist.txt
+          cd /tmp/out
+          git init -q -b out
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "Food data output for ${GITHUB_SHA::7}" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:ci-output-diet-data-${GITHUB_REF_NAME//\//-}"

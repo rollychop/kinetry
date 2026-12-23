@@ -2,12 +2,19 @@
 <!-- Android 12 and up: the training log (kinetry.db) and settings go to cloud backup and device transfer.
      The workout in progress lives in no_backup/, so it never moves to another phone. The privacy policy
      and Data safety form must say the log is backed up by Android.
-     Motion replays (no_backup/recordings/) are left out on purpose: they stay on this phone. -->
+     Motion replays (no_backup/recordings/) are left out on purpose: they stay on this phone.
+     Diet data (diet.db and the diet_settings DataStore file) is left out of cloud backup but kept in
+     phone-to-phone transfer (docs/diet-plan.md §6.4; owner can change). Food packs, photo memories and the
+     safety answer live in no_backup/ and never move. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="database" path="." />
         <include domain="sharedpref" path="." />
         <include domain="file" path="datastore/" />
+        <exclude domain="database" path="diet.db" />
+        <exclude domain="database" path="diet.db-wal" />
+        <exclude domain="database" path="diet.db-shm" />
+        <exclude domain="file" path="datastore/diet_settings.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />

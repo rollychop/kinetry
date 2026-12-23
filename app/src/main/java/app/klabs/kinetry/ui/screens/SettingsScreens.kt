@@ -124,6 +124,8 @@ fun SettingsScreen(
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
     /** Tests: open with the motion replay explainer showing. */
     replayExplainerOpen: Boolean = false,
+    /** Settings → Food and body (the diet module's settings); null hides the row. */
+    onDiet: (() -> Unit)? = null,
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
@@ -277,6 +279,14 @@ fun SettingsScreen(
                     app.klabs.kinetry.ui.health.HealthConnectRow(settings.healthConnect) { v -> onChange { it.copy(healthConnect = v) } }
                 }
             }
+            if (onDiet != null) {
+                item { Header(R.string.settings_diet) }
+                item {
+                    RowGroup(Modifier.padding(horizontal = margin)) {
+                        KtRow(stringResource(R.string.settings_diet_row), subtitle = stringResource(R.string.settings_diet_sub), chevron = true, onClick = onDiet)
+                    }
+                }
+            }
             item { Header(R.string.settings_about) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
@@ -374,6 +384,15 @@ fun LicencesScreen(onBack: () -> Unit, onRead: (Int) -> Unit) {
                     Licences.software.forEachIndexed { i, comp ->
                         if (i > 0) RowDivider()
                         LicenceRow(comp, onClick = { onRead(Licences.fonts.size + i) })
+                    }
+                }
+            }
+            item { Header(R.string.licences_data) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    Licences.data.forEachIndexed { i, comp ->
+                        if (i > 0) RowDivider()
+                        LicenceRow(comp, onClick = { onRead(Licences.fonts.size + Licences.software.size + i) })
                     }
                 }
             }

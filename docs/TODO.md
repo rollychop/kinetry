@@ -12,6 +12,21 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 - [ ] **Drafts to check:** [privacy-policy.md](privacy-policy.md), [store-listing.md](store-listing.md), [data-safety.md](data-safety.md). Confirm whether Android Auto Backup must be declared.
 - [ ] **Hindi content** (`app/src/main/assets/content/hi/`): needs a read by a native speaker.
 
+## Diet module, D1 (branch `wip/d1`, see [diet-plan.md](diet-plan.md) §7, §8.3)
+- [ ] **Real-phone check 26** (no traffic but downloads). Until it passes, the privacy policy and Data safety drafts keep the MediaPipe Diagnostics disclosure.
+- [ ] **Owner choice:** data updates ship with app updates (pinned hashes, no signing key). Add manifest signing later if packs should update without an app update.
+- [x] **Size gate:** (fix round 1, this branch: `tools/size/check_size.py` in the debug build fails when the release APK or AAB grows more than 1.5 MB over release-6, `tools/size/baseline.json`; an APK/AAB check, not bundletool's per-device size) the base-download gate (≤ 1.5 MB over release-6).
+- [ ] **Owner choice: recipe licence.** Recipes and computed dish values are "© Kitewise, all rights reserved" until you choose a licence (diet-plan.md §12 item 5). **data-v1 carried a CC BY 4.0 note for recipes — owner to decide whether to delete it** (its ATTRIBUTION.txt says CC BY 4.0, and copies already taken keep that licence; the app pins data-v2 since fix round 1, which says all rights reserved). Don't delete data-v1 without that decision.
+- [ ] **Food data review:** `tools/diet-data/matches.toml` (9 manual picks), proxies for khoya (whole milk powder, reads high) and jaggery (brown sugar), atta mapped to soft whole-grain wheat flour; USDA/CoFID foods have no Hindi names yet.
+
+## Diet module, D2 (branch `wip/d2`, see [diet-plan.md](diet-plan.md) §2, §3, §11 D2)
+- [ ] **Hindi read-through** of the diet strings (`feature/diet/src/main/res/values-hi/strings.xml`) and the unit words (कटोरी, बड़ा चम्मच…).
+- [ ] **Slot renames** (Settings → Diet → Meals): Early tea and Late night can be shown; renaming slots is not built yet.
+- [ ] **Data card copy:** v1 has no remote manifest (pinned hashes), so the card says new food data comes with app updates instead of "checks GitHub once a day" (R7 copy). Restore that line if manifest signing comes back.
+- [ ] **Gentle flags** (§3.4) and "target edited below the floor twice" come with D3, with the weigh-in trend.
+- [ ] **Real phone:** setup, logging speed and the Food tab at 1.6× and in Hindi (labels fitted by measurement, §4.3).
+- [ ] **In-app updates (Play In-App Updates):** soft prompt, forced after N days (owner said 14, maybe 7) — research → critic → build. Research: [research-more/in-app-updates.md](research-more/in-app-updates.md); YouTube, sounds and spoken yoga timer: [research-more/media-sound-voice.md](research-more/media-sound-voice.md).
+
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:
 - [x] **Squat (should fix):** (this branch: hip must return within 0.1 leg length at the end of a lifted-foot rep; both knees bent needs 3 frames in a row) stepping down from a box ~25 cm or higher could count as a rep; add an end-of-rep hip-return check. "Both knees bent" can be set by one noisy frame. See [squat-voice-review.md](reviews/squat-voice-review.md).
@@ -46,6 +61,9 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 
 - [x] **Find all missing workouts.** Some exercises he expected aren't in the app. List what's missing from the library (151 exercises) and from the camera coach (squat, push-up, lunge/split squat, glute bridge, jumping jack, plank, 8 yoga poses), then add the most-wanted ones to `tools/build_content.py` content and, where a 2D side or front view can judge them, to the coach. (this branch, `wip/workouts`: 51 exercises and 6 plans added; gap list in [missing-workouts.md](missing-workouts.md))
 - [x] (this branch, `wip/new-coaches`: 12 rep moves and 3 yoga holds coached, 37 camera exercises; skipped ones with reasons in missing-workouts.md; needs real-phone checks 23–25) **Camera coach for the new moves.** Candidates a 2D view could judge are listed in [missing-workouts.md](missing-workouts.md#camera-candidates).
+
+## Ideas (owner to say go)
+- [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — owner to say go.
 
 ## Last (later, not now)
 - [x] **Optional session recording for tuning: motion replays.** (this branch, `wip/replay`: no video, only the calculated pose data. Settings → Camera coach → Save motion replays, off by default, with an explainer; every frame the coach judged is kept as 23 body points, the key angle, hold time and rep/cue events in a compact `.krec` file, under 0.2 MB a minute, in `no_backup/recordings/`, out of backup and the export. Watch it from the camera summary or the session's set as an animated skeleton with a scrubber, rep jumps and 0.5×/1×/2×; save tuning data as CSV or the raw file through the file picker; the core re-run harness replays `.krec` files through the coach. Design: [recording-design.md](reviews/recording-design.md), [critique](reviews/recording-design-critique.md).)

@@ -1,0 +1,46 @@
+# Search ranking for Kinetry foods (docs/diet-plan.md §6.2): higher shows first. Foods not listed get the
+# defaults in pipeline/build.py (staple 600, dish 500, combo 450; source foods a recipe uses 100; others 0).
+[kin]
+roti = 1000
+steamed-rice = 1000
+dal-tadka = 960
+toor-dal-plain = 950
+masala-chai = 950
+boiled-egg = 940
+curd = 930
+milk-toned = 920
+paneer = 900
+chicken-curry = 900
+poha = 880
+idli = 880
+plain-dosa = 870
+aloo-sabzi = 860
+plain-paratha = 850
+aloo-paratha = 850
+moong-dal = 850
+rajma = 840
+chole = 840
+sambar = 840
+upma = 830
+khichdi = 830
+masala-omelette = 830
+banana = 820
+dal-chawal = 820
+rajma-chawal = 810
+egg-curry = 800
+chicken-biryani = 800
+veg-pulao = 780
+jeera-rice = 780
+brown-rice = 760
+mixed-veg-curry = 760
+palak-paneer = 760
+paneer-butter-masala = 750
+ghee = 750
+chaas = 740
+apple = 740
+mango = 740
+roasted-chana = 730
+roasted-peanuts = 730
+samosa = 720
+black-coffee = 720
+filter-coffee = 720

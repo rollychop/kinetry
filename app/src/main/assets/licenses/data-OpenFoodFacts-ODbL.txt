@@ -1,0 +1,12 @@
+Open Food Facts (India barcode pack)
+
+Barcode data from Open Food Facts (openfoodfacts.org), available under the Open Database License (ODbL 1.0);
+individual contents under the Database Contents License (DbCL 1.0).
+
+ODbL 1.0: opendatacommons.org/licenses/odbl/1-0/
+DbCL 1.0: opendatacommons.org/licenses/dbcl/1-0/
+
+The barcode pack is a separate database file, derived from the Open Food Facts export (products sold in
+India with complete nutrition values). The derived database is published under the ODbL with the
+LICENSE-ODbL.txt and BUILD.md files in the same GitHub release, and the script that builds it is public in
+the Kinetry repository (tools/diet-data). Values are community data and may contain mistakes.

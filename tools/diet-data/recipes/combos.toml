@@ -1,0 +1,153 @@
+# Common plates made of other recipes. Schema in SCHEMA.md: components are cooked grams of other recipes.
+
+[[recipe]]
+id = "chole-bhature"
+name_en = "Chole bhature (1 plate)"
+name_hi = "छोले भटूरे"
+aliases = ["chole bhature", "chhole bhature", "chole bhatura", "chana bhatura"]
+region = "north"
+category = "combo"
+diet = "veg"
+food_group = "MIXED"
+kind = "combo"
+method = "combo"
+components = [{ recipe = "chole", g = 200 }, { recipe = "bhatura", g = 190 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 390
+servings = [{ unit = "plate", label_en = "1 plate (2 bhature)", label_hi = "1 प्लेट (2 भटूरे)", g = 390, default = true }]
+fat_range_g = [0, 0]
+range_note = "Ranges come from the two parts; onion, pickle and lassi are extra."
+
+[[recipe]]
+id = "rajma-chawal"
+name_en = "Rajma chawal (1 plate)"
+name_hi = "राजमा चावल"
+aliases = ["rajma chawal", "rajma rice", "rajma chaawal"]
+region = "north"
+category = "combo"
+diet = "veg"
+food_group = "MIXED"
+kind = "combo"
+method = "combo"
+components = [{ recipe = "rajma", g = 200 }, { recipe = "steamed-rice", g = 250 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 450
+servings = [{ unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 450, default = true }]
+fat_range_g = [0, 0]
+range_note = "Ranges come from the parts; rice share varies most."
+
+[[recipe]]
+id = "dal-chawal"
+name_en = "Dal chawal (1 plate)"
+name_hi = "दाल चावल"
+aliases = ["dal chawal", "dal rice", "daal chawal", "dal bhaat", "varan bhaat", "pappu annam"]
+region = "pan_india"
+category = "combo"
+diet = "veg"
+food_group = "MIXED"
+kind = "combo"
+method = "combo"
+components = [{ recipe = "dal-tadka", g = 200 }, { recipe = "steamed-rice", g = 250 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 450
+servings = [{ unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 450, default = true }]
+fat_range_g = [0, 0]
+range_note = "Ghee on the rice is extra."
+
+[[recipe]]
+id = "puri-bhaji"
+name_en = "Puri bhaji (1 plate)"
+name_hi = "पूरी भाजी"
+aliases = ["puri bhaji", "poori bhaji", "puri sabzi", "poori masala", "aloo puri"]
+region = "west"
+category = "combo"
+diet = "veg"
+food_group = "MIXED"
+kind = "combo"
+method = "combo"
+components = [{ recipe = "puri", g = 100 }, { recipe = "aloo-sabzi", g = 150 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 250
+servings = [{ unit = "plate", label_en = "1 plate (4 puris)", label_hi = "1 प्लेट (4 पूरी)", g = 250, default = true }]
+fat_range_g = [0, 0]
+range_note = "Ranges come from the parts."
+
+[[recipe]]
+id = "pav-bhaji"
+name_en = "Pav bhaji (1 plate)"
+name_hi = "पाव भाजी"
+aliases = ["pav bhaji", "pao bhaji", "paav bhaji"]
+region = "west"
+category = "combo"
+diet = "veg"
+food_group = "MIXED"
+kind = "combo"
+method = "combo"
+components = [{ recipe = "pav-bhaji-bhaji", g = 200 }, { recipe = "pav", g = 80 }, { recipe = "butter", g = 10 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 290
+servings = [{ unit = "plate", label_en = "1 plate (2 pav)", label_hi = "1 प्लेट (2 पाव)", g = 290, default = true }]
+fat_range_g = [0, 0]
+range_note = "Street plates often use twice the butter."
+
+[[recipe]]
+id = "idli-sambar"
+name_en = "Idli sambar (1 plate)"
+name_hi = "इडली सांभर"
+aliases = ["idli sambar", "idly sambar", "idli chutney sambar", "idli vada"]
+region = "south"
+category = "combo"
+diet = "veg"
+food_group = "MIXED"
+kind = "combo"
+method = "combo"
+components = [{ recipe = "idli", g = 120 }, { recipe = "sambar", g = 150 }, { recipe = "coconut-chutney", g = 50 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 320
+servings = [{ unit = "plate", label_en = "1 plate (3 idli)", label_hi = "1 प्लेट (3 इडली)", g = 320, default = true }]
+fat_range_g = [0, 0]
+range_note = "Ranges come from the parts."
+
+[[recipe]]
+id = "misal-pav"
+name_en = "Misal pav (1 plate)"
+name_hi = "मिसल पाव"
+aliases = ["misal pav", "misal pao", "missal pav"]
+region = "west"
+category = "combo"
+diet = "veg"
+food_group = "MIXED"
+kind = "combo"
+method = "combo"
+components = [{ recipe = "misal", g = 250 }, { recipe = "pav", g = 80 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 330
+servings = [{ unit = "plate", label_en = "1 plate (2 pav)", label_hi = "1 प्लेट (2 पाव)", g = 330, default = true }]
+fat_range_g = [0, 0]
+range_note = "Extra tarri and farsan add a lot."
+
+[[recipe]]
+id = "litti-chokha"
+name_en = "Litti chokha (1 plate)"
+name_hi = "लिट्टी चोखा"
+aliases = ["litti chokha", "litti chokha plate", "baati chokha"]
+region = "east"
+category = "combo"
+diet = "veg"
+food_group = "MIXED"
+kind = "combo"
+method = "combo"
+components = [{ recipe = "litti", g = 120 }, { recipe = "chokha", g = 120 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 240
+servings = [{ unit = "plate", label_en = "1 plate (2 litti)", label_hi = "1 प्लेट (2 लिट्टी)", g = 240, default = true }]
+fat_range_g = [0, 0]
+range_note = "Ghee dipping of the litti is the main variable."

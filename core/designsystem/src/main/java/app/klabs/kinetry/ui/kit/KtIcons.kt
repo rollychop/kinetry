@@ -261,6 +261,17 @@ object KtIcons {
         }
     }
 
+    /** Food: a katori with a spoon resting in it. */
+    val Food: ImageVector by lazy {
+        outline("Food") {
+            line(3.5f, 11f, 20.5f, 11f)
+            moveTo(4.3f, 11f)
+            arcTo(7.7f, 7.7f, 0f, isMoreThanHalf = false, isPositiveArc = false, x1 = 19.7f, y1 = 11f)
+            line(9f, 19.4f, 15f, 19.4f)
+            line(13.5f, 11f, 18.5f, 3.5f)
+        }
+    }
+
     /** Library: four plates. */
     val Library: ImageVector by lazy {
         outline("Library") {

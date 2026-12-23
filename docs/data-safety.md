@@ -4,16 +4,34 @@
 
 ## 1. Data safety form
 
-### Why the answer is "no data collected or shared"
+### Status from diet milestone D1: INTERNET is back, download only
 
-Play counts data as **collected** when it is sent off the device by the app, and **shared** when it goes to a third party. Kinetry can't do either:
+Since D1 the app declares `INTERNET` (and `ACCESS_NETWORK_STATE` for WorkManager's Wi-Fi wait) to download food data packs from GitHub after the user taps Download ([diet-plan.md](diet-plan.md) §7). Downloads are plain HTTPS GETs with no identifiers; nothing is uploaded. Five layers keep everything else off the network: a network security config that trusts only a dead CA except for the GitHub download hosts, the datatransport upload backend removed from the manifest, one GET-only allow-listed client (`:core:net`), a process-wide `java.net.URL` guard (MediaPipe's own uploader goes through it), and CI checks of the merged manifest and of where network code appears (`tools/net/`).
 
-- The manifest removes `INTERNET` and `ACCESS_NETWORK_STATE` (`tools:node="remove"`), so no library can open a network connection. CI fails a build whose merged manifest contains `INTERNET` (`.github/workflows/debug-build.yml`).
+**Until real-phone check 26 has passed and is logged**, fill the form as if MediaPipe's statistics may leave the phone:
+
+| Question | Draft answer until check 26 |
+|---|---|
+| Does your app collect or share any of the required user data types? | **Yes** |
+| Data types | App info and performance → **Diagnostics** (collected by the MediaPipe SDK, Google; not shared by the developer; not linked to identity; not used for tracking) |
+| Purpose | Analytics (SDK performance), as MediaPipe's terms describe |
+| Encrypted in transit | Yes (the SDK uses HTTPS) |
+| Optional for users | No (until check 26 shows the block works) |
+| Deletion | Not applicable to developer-held data (the developer receives none) |
+
+MediaPipe's terms make the developer responsible for users' informed consent: keep the privacy policy's MediaPipe paragraph and add a consent line before the camera coach first runs if the block can't be confirmed. Once check 26 passes and is logged, the answer becomes **"No data collected or shared"** again and the reasons below apply. Data in transit for our own downloads: HTTPS only, downloads only.
+
+### Why the answer can be "no data collected or shared" (after check 26)
+
+Play counts data as **collected** when it is sent off the device by the app, and **shared** when it goes to a third party:
+
+- Kinetry's only traffic is downloading public food data files from GitHub; the requests carry no user data (Play doesn't treat an IP address as a data type unless the app uses it).
 - No account, no ads SDK, no analytics, no crash reporting, no billing.
-- MediaPipe's usage metrics (Google's Clearcut/datatransport, see [research-pose.md](research-pose.md) §2.3) can't be sent without `INTERNET`. Zero traffic still needs checking on a real phone: [real-phone-tests.md](real-phone-tests.md) check 12.
+- MediaPipe's usage metrics (Google's Clearcut/datatransport, see [research-pose.md](research-pose.md) §2.3) are refused by the URL guard, the removed datatransport backend and the network security config. Zero traffic apart from downloads must be checked on a real phone: [real-phone-tests.md](real-phone-tests.md) check 26.
 - Processing on the phone (camera frames, pose landmarks, the training log) is not collection under Play's definition, because it never leaves the device.
 - **Motion replays (optional, off by default):** with Settings → Camera coach → Save motion replays on, each camera set keeps its body points and angles (never a picture) in `no_backup/recordings/` on the phone. They are excluded from Auto Backup and device transfer and from the exported log. Saving one to a file (Save tuning data) goes through Android's file picker to where the user chooses: the user's own action, not developer collection. No change to the form answers.
 - **Health Connect (optional, off by default):** with Settings → Health Connect on, finished workouts are written to Health Connect as exercise sessions (`WRITE_EXERCISE` only; no read permission). Health Connect is an on-device store, so this is not "collection" by the developer: nothing reaches us. Other apps the user allows in Health Connect can read those sessions; that is the user's choice in Health Connect, not sharing by the app. **To confirm** against Play's current Data safety help on Health Connect writes.
+- **Food tab (diet D2):** the food diary, profile (birth year, sex for the estimate, height, activity, goal), weigh-ins, water, custom foods, favourites and saved plates sit in `diet.db` and the `diet_settings` DataStore file on the phone. Both are excluded from Google cloud backup (`<cloud-backup>` excludes and the legacy `backup_rules.xml`) and kept in phone-to-phone transfer; `BackupRulesTest` checks the rules. The optional health question is stored only as its outcome in `no_backup/diet/safety.json` (never backed up or transferred). Nothing is sent anywhere, so the form answers don't change. If Play asks about health or fitness data processed on device, the answer is that it never leaves the phone.
 - Export files are made on the phone and saved through Android's file picker where the user chooses; that is the user's own action, not the app sending data.
 - Android Auto Backup copies the log and settings to the user's own Google account backup when they have backup on (`backup_rules.xml`, `data_extraction_rules.xml`; the workout in progress in `no_backup/` is excluded). This is Android's service under the user's control, not data the developer receives. **To confirm:** Play's help on whether Auto Backup must be declared; the privacy policy discloses it either way.
 
@@ -29,17 +47,17 @@ Play counts data as **collected** when it is sent off the device by the app, and
 
 ### Security practices (for the policy and listing, not a form claim)
 
-- No network access at all, so nothing is in transit.
+- Network use is downloads only, over HTTPS to allow-listed GitHub hosts; nothing is uploaded.
 - Data sits in the app's private storage (Room database, DataStore), readable only by the app on a normal, non-rooted phone. The database is not separately encrypted; don't claim "encrypted at rest".
 - Exported files are plain JSON/CSV; anyone with the file can read it.
 
-### If INTERNET is ever added, these answers must change
+### What adding INTERNET changes (done for the download-only network in diet D1; redo for anything else)
 
 Adding ads, a billing server, cloud sync, crash reporting or anything else that puts `INTERNET` back in the merged manifest means:
 
 1. MediaPipe's metrics can then reach Google. The MediaPipe ToS make the developer responsible for users' informed consent: add a consent notice before the camera coach first runs, or build MediaPipe without the metrics transport.
 2. Redo this form: declare MediaPipe's app performance / diagnostics and app info data as collected (and whatever the new SDK collects), whether it's shared, encryption in transit, and deletion.
-3. Update [privacy-policy.md](privacy-policy.md), the in-app privacy line ("Kinetry has no internet permission", `privacy_line` and `camera_setup_privacy` in strings, English and Hindi), the store listing's "Private by design" section and the README.
+3. Update [privacy-policy.md](privacy-policy.md), the in-app privacy line (`privacy_line` and `camera_setup_privacy` in strings, English and Hindi), the store listing's "Private by design" section and the README.
 4. Remove the CI check only on purpose, and replace it with a check of what is allowed.
 
 Play Billing alone runs through the Play Store app over IPC and is expected not to need `INTERNET` (not verified, research-pose.md §2.3); check the merged manifest after adding it.

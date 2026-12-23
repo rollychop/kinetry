@@ -66,6 +66,13 @@ This app includes the following third-party components.
     Copyright JetBrains s.r.o. and contributors - Apache License 2.0
     https://github.com/Kotlin/kotlinx.serialization/blob/master/LICENSE.txt
 
+11. OkHttp and Okio (com.squareup.okhttp3:okhttp 4.12.0, com.squareup.okio:okio 3.6.0), used only in :core:net
+    Copyright Square, Inc. - Apache License 2.0 - https://github.com/square/okhttp/blob/master/LICENSE.txt
+
+12. WorkManager (androidx.work:work-runtime-ktx 2.10.x)
+    Copyright The Android Open Source Project - Apache License 2.0
+    https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt
+
 Full text of the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0.txt
 Full text of the SIL Open Font License 1.1: https://openfontlicense.org
 ```
@@ -76,3 +83,12 @@ Full text of the SIL Open Font License 1.1: https://openfontlicense.org
 - Facts were checked against these public sources (used as references only): ACSM, NSCA, NHS (exercise and flexibility guidance), gov.uk physical activity guidelines, PubMed/PMC reviews, Yoga International, Cleveland Clinic. The exact URLs are in `docs/research-sources.md`.
 - Pose-glyph illustrations are stick figures drawn in code from joint angles. The app contains no photos or third-party illustrations.
 - Pose-check thresholds are our own starting values, informed by the ideas (not code) in public projects listed in `docs/research-pose.md` section 5.1. No GPL or unlicensed code was copied.
+
+## Food data (downloaded on request, not in the APK)
+
+The diet module downloads its food data from this repository's GitHub releases `data-vN`, only when the user taps Download. Built by `tools/diet-data/pipeline/` (`.github/workflows/diet-data.yml`); each release carries `ATTRIBUTION.txt`, `BUILD.md` and, for the barcode pack, `LICENSE-ODbL.txt`. The same statements are on the app's Licences screen under "Food data sources".
+
+- **USDA FoodData Central** (Foundation, SR Legacy, FNDDS): public domain, CC0 1.0. "Includes data from USDA FoodData Central (public domain, CC0). U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2026." https://fdc.nal.usda.gov
+- **UK CoFID 2021** (McCance and Widdowson's Composition of Foods Integrated Dataset): Open Government Licence v3.0. "Contains public sector information licensed under the Open Government Licence v3.0 (UK CoFID, Public Health England 2021)." https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+- **Open Food Facts** (India barcode pack, a separate database file): Open Database License 1.0, contents under the Database Contents License 1.0. "Barcode data from Open Food Facts, available under the Open Database License (ODbL 1.0)." The derived database is published openly under the ODbL with the script that builds it. https://openfoodfacts.org, https://opendatacommons.org/licenses/odbl/1-0/
+- **Kinetry Indian food recipes** (`tools/diet-data/recipes/`): our own work, © Kitewise, all rights reserved; published for use in Kinetry, licence to be chosen by the owner (see `tools/diet-data/recipes/LICENSE-NOTE.md`). Computed dish values are estimates from the sources above. No values from IFCT 2017 or the Indian Nutrient Databank.

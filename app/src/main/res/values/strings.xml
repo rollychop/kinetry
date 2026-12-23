@@ -15,6 +15,11 @@
     <string name="nav_library">Library</string>
     <string name="nav_progress">Progress</string>
     <string name="nav_plans">Plans</string>
+    <string name="nav_food">Food</string>
+    <string name="food_tab_hidden">Food tab hidden. Turn it on in Settings → Food and body.</string>
+    <string name="settings_diet">Food and body</string>
+    <string name="settings_diet_row">Food tab, display, downloads</string>
+    <string name="settings_diet_sub">Hide numbers, meals, units and food data</string>
 
     <!-- Disciplines and content labels -->
 
@@ -271,7 +276,7 @@
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_privacy_title">Privacy</string>
-    <string name="privacy_line">Camera frames are processed on this phone and never stored or sent. Motion replays, if you turn them on, keep body points, not pictures. Kinetry has no internet permission.</string>
+    <string name="privacy_line">Camera frames are processed on this phone and never stored or sent by Kinetry. Motion replays, if you turn them on, keep body points, not pictures. Kinetry uses the internet only to download food data when you tap Download; your data stays on the phone.</string>
     <string name="settings_safety_title">A note on safety</string>
     <string name="safety_note">Kinetry gives general exercise guidance, not medical advice. Check with a doctor or physio before starting if you have an injury or health condition. Stop if you feel pain, dizziness or shortness of breath.</string>
     <string name="settings_licences_sub">Fonts, the pose model and libraries</string>
@@ -282,6 +287,7 @@
     <string name="licences_fonts">Fonts</string>
     <string name="licences_ofl">SIL Open Font License 1.1</string>
     <string name="licences_software">Software and models</string>
+    <string name="licences_data">Food data sources</string>
 
     <string name="more_apps_title">More apps</string>
     <string name="more_apps_intro">Other apps from Kitewise. Each opens in the Play Store.</string>
@@ -357,7 +363,7 @@
     <string name="camera_setup_step1">Prop the phone at hip height, about 2&#160;m away.</string>
     <string name="camera_setup_step2">Stand side-on so your whole body fits, head to feet.</string>
     <string name="camera_setup_step3">Use good light in front of you, not behind.</string>
-    <string name="camera_setup_privacy">Frames are read on this phone, never stored or sent. Kinetry has no internet permission.</string>
+    <string name="camera_setup_privacy">Frames are read on this phone and never stored or sent by Kinetry. Kinetry uses the internet only to download food data when you tap Download.</string>
 
     <!-- Plans extras -->
     <string name="plans_continue">Continue</string>

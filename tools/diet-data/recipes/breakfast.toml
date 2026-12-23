@@ -1,0 +1,508 @@
+# Breakfast, South Indian tiffin, and chutneys. Our own standard recipes; schema in SCHEMA.md.
+
+[[recipe]]
+id = "idli"
+name_en = "Idli"
+name_hi = "इडली"
+aliases = ["idli", "idly", "iddli", "rice idli"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "ferment_steam"
+ingredients = [
+  { ing = "rice_white", g = 200 }, { ing = "urad_dal", g = 66 }, { ing = "water", g = 330, role = "water" },
+  { ing = "salt", g = 4 },
+]
+water_added_g = 330
+oil_added_g = 0
+yield_g = 580
+servings = [
+  { unit = "piece", label_en = "1 idli", label_hi = "1 इडली", g = 40, default = true },
+  { unit = "plate", label_en = "1 plate (3 idli)", label_hi = "1 प्लेट (3 इडली)", g = 120 },
+]
+fat_range_g = [0, 2]
+range_note = "Idli size varies from 30 to 60 g; ghee or podi with oil adds fat."
+
+[[recipe]]
+id = "plain-dosa"
+name_en = "Plain dosa"
+name_hi = "सादा डोसा"
+aliases = ["dosa", "dosai", "plain dosa", "sada dosa", "dose", "dosey"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "rice_white", g = 150 }, { ing = "urad_dal", g = 50 }, { ing = "water", g = 300, role = "water" },
+  { ing = "salt", g = 3 }, { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 300
+oil_added_g = 15
+yield_g = 450
+servings = [
+  { unit = "piece", label_en = "1 dosa", label_hi = "1 डोसा", g = 90, default = true },
+  { unit = "piece", size = "L", label_en = "1 large hotel dosa", label_hi = "1 बड़ा डोसा", g = 130 },
+]
+fat_range_g = [5, 35]
+range_note = "Oil or ghee on the tawa varies; ghee roast is much richer."
+
+[[recipe]]
+id = "masala-dosa"
+name_en = "Masala dosa"
+name_hi = "मसाला डोसा"
+aliases = ["masala dosa", "masala dosai", "masale dose", "mysore masala dosa"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "MIXED"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "rice_white", g = 120 }, { ing = "urad_dal", g = 40 }, { ing = "water", g = 240, role = "water" },
+  { ing = "potato", g = 300 }, { ing = "onion", g = 80 }, { ing = "chana_dal", g = 5 }, { ing = "mustard_seed", g = 2 },
+  { ing = "spice_mix", g = 3 }, { ing = "salt", g = 5 }, { ing = "oil", g = 20, role = "fat" },
+]
+water_added_g = 240
+oil_added_g = 20
+yield_g = 640
+servings = [
+  { unit = "piece", label_en = "1 masala dosa", label_hi = "1 मसाला डोसा", g = 160, default = true },
+]
+fat_range_g = [12, 50]
+range_note = "Batch makes 4. Butter or ghee dosas add 5–10 g fat each."
+
+[[recipe]]
+id = "rava-dosa"
+name_en = "Rava dosa"
+name_hi = "रवा डोसा"
+aliases = ["rava dosa", "rawa dosa", "suji dosa", "onion rava dosa"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "suji", g = 60 }, { ing = "rice_flour", g = 60 }, { ing = "maida", g = 20 },
+  { ing = "water", g = 350, role = "water" }, { ing = "onion", g = 30 }, { ing = "cumin", g = 2 },
+  { ing = "green_chilli", g = 4 }, { ing = "salt", g = 3 }, { ing = "oil", g = 25, role = "fat" },
+]
+water_added_g = 350
+oil_added_g = 25
+yield_g = 400
+servings = [
+  { unit = "piece", label_en = "1 rava dosa", label_hi = "1 रवा डोसा", g = 80, default = true },
+]
+fat_range_g = [12, 40]
+range_note = "Batch makes 5; the lacy edges soak up oil."
+
+[[recipe]]
+id = "uttapam"
+name_en = "Onion tomato uttapam"
+name_hi = "उत्तपम"
+aliases = ["uttapam", "uthappam", "oothappam", "onion uttapam"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "rice_white", g = 120 }, { ing = "urad_dal", g = 40 }, { ing = "water", g = 240, role = "water" },
+  { ing = "onion", g = 60 }, { ing = "tomato", g = 50 }, { ing = "capsicum", g = 30 },
+  { ing = "coriander_leaves", g = 5 }, { ing = "salt", g = 4 }, { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 240
+oil_added_g = 15
+yield_g = 480
+servings = [
+  { unit = "piece", label_en = "1 uttapam", label_hi = "1 उत्तपम", g = 120, default = true },
+]
+fat_range_g = [8, 30]
+range_note = "Batch makes 4; thickness and oil vary."
+
+[[recipe]]
+id = "medu-vada"
+name_en = "Medu vada"
+name_hi = "मेदु वड़ा"
+aliases = ["medu vada", "vada", "vadai", "uddina vade", "garelu", "urad vada"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "urad_dal", g = 100 }, { ing = "water", g = 60, role = "water" }, { ing = "onion", g = 20 },
+  { ing = "green_chilli", g = 4 }, { ing = "ginger", g = 4 }, { ing = "salt", g = 3 },
+  { ing = "oil", g = 30, role = "fat" },
+]
+water_added_g = 60
+oil_added_g = 30
+yield_g = 180
+servings = [
+  { unit = "piece", label_en = "1 vada", label_hi = "1 वड़ा", g = 40, default = true },
+]
+fat_range_g = [20, 45]
+range_note = "Oil uptake depends on batter thickness and oil heat."
+
+[[recipe]]
+id = "upma"
+name_en = "Upma"
+name_hi = "उपमा"
+aliases = ["upma", "uppittu", "rava upma", "suji upma", "uppumavu"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "suji", g = 100 }, { ing = "water", g = 250, role = "water" }, { ing = "onion", g = 40 },
+  { ing = "carrot", g = 20 }, { ing = "green_chilli", g = 4 }, { ing = "mustard_seed", g = 1 },
+  { ing = "chana_dal", g = 4 }, { ing = "urad_dal", g = 3 }, { ing = "salt", g = 3 },
+  { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 250
+oil_added_g = 15
+yield_g = 400
+servings = [
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 200, default = true },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150 },
+]
+fat_range_g = [6, 30]
+range_note = "Ghee upma and hotel upma use more fat."
+
+[[recipe]]
+id = "poha"
+name_en = "Poha"
+name_hi = "पोहा"
+aliases = ["poha", "pohe", "kanda poha", "aval", "avalakki", "chivda poha", "indori poha"]
+region = "west"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "poha", g = 100 }, { ing = "water", g = 100, role = "water" }, { ing = "onion", g = 50 },
+  { ing = "potato", g = 40 }, { ing = "peanuts", g = 15 }, { ing = "green_chilli", g = 4 },
+  { ing = "mustard_seed", g = 1 }, { ing = "spice_mix", g = 1 }, { ing = "lemon_juice", g = 8 },
+  { ing = "sugar", g = 3 }, { ing = "coriander_leaves", g = 3 }, { ing = "salt", g = 3 },
+  { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 100
+oil_added_g = 10
+yield_g = 320
+servings = [
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 180, default = true },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120 },
+]
+fat_range_g = [5, 20]
+range_note = "Sev on top (Indori style) adds about 5 g fat per plate."
+
+[[recipe]]
+id = "sabudana-khichdi"
+name_en = "Sabudana khichdi"
+name_hi = "साबूदाना खिचड़ी"
+aliases = ["sabudana khichdi", "sago khichdi", "sabudana khichadi", "javvarisi upma"]
+region = "west"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "sabudana", g = 150 }, { ing = "water", g = 70, role = "water" }, { ing = "peanuts_roasted", g = 40 },
+  { ing = "potato", g = 60 }, { ing = "green_chilli", g = 4 }, { ing = "cumin", g = 2 },
+  { ing = "lemon_juice", g = 5 }, { ing = "sugar", g = 3 }, { ing = "salt", g = 3 },
+  { ing = "ghee", g = 15, role = "fat" },
+]
+water_added_g = 70
+oil_added_g = 15
+yield_g = 330
+servings = [
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 200, default = true },
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120 },
+]
+fat_range_g = [8, 30]
+range_note = "Energy-dense; peanuts and ghee vary."
+
+[[recipe]]
+id = "appam"
+name_en = "Appam"
+name_hi = "अप्पम"
+aliases = ["appam", "palappam", "vellayappam", "hoppers"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "rice_white", g = 150 }, { ing = "coconut_fresh", g = 40 }, { ing = "water", g = 220, role = "water" },
+  { ing = "sugar", g = 8 }, { ing = "salt", g = 2 }, { ing = "oil", g = 2, role = "fat" },
+]
+water_added_g = 220
+oil_added_g = 2
+yield_g = 380
+servings = [
+  { unit = "piece", label_en = "1 appam", label_hi = "1 अप्पम", g = 75, default = true },
+]
+fat_range_g = [0, 5]
+range_note = "Batch makes 5; coconut amount varies."
+
+[[recipe]]
+id = "puttu"
+name_en = "Puttu"
+name_hi = "पुट्टू"
+aliases = ["puttu", "pittu", "rice puttu"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "steam"
+ingredients = [
+  { ing = "rice_flour", g = 150 }, { ing = "coconut_fresh", g = 50 }, { ing = "water", g = 80, role = "water" },
+  { ing = "salt", g = 2 },
+]
+water_added_g = 80
+oil_added_g = 0
+yield_g = 280
+servings = [
+  { unit = "piece", label_en = "1 puttu (one log)", label_hi = "1 पुट्टू", g = 140, default = true },
+]
+fat_range_g = [0, 0]
+range_note = "Coconut layers vary; often eaten with banana or kadala curry."
+needs_review = true
+
+[[recipe]]
+id = "pesarattu"
+name_en = "Pesarattu (moong dosa)"
+name_hi = "पेसरट्टू"
+aliases = ["pesarattu", "moong dosa", "green gram dosa", "pesara dosa"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "moong_dal", g = 150 }, { ing = "rice_white", g = 20 }, { ing = "water", g = 200, role = "water" },
+  { ing = "ginger", g = 5 }, { ing = "green_chilli", g = 5 }, { ing = "onion", g = 30 }, { ing = "salt", g = 3 },
+  { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 200
+oil_added_g = 15
+yield_g = 360
+servings = [
+  { unit = "piece", label_en = "1 pesarattu", label_hi = "1 पेसरट्टू", g = 90, default = true },
+]
+fat_range_g = [6, 25]
+range_note = "Batch makes 4; made from whole green moong (proxy: split moong values)."
+
+[[recipe]]
+id = "dhokla"
+name_en = "Khaman dhokla"
+name_hi = "ढोकला"
+aliases = ["dhokla", "khaman", "khaman dhokla", "besan dhokla"]
+region = "west"
+category = "breakfast"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "steam"
+ingredients = [
+  { ing = "besan", g = 150 }, { ing = "curd", g = 60 }, { ing = "water", g = 150, role = "water" },
+  { ing = "sugar", g = 10 }, { ing = "lemon_juice", g = 8 }, { ing = "mustard_seed", g = 2 },
+  { ing = "green_chilli", g = 4 }, { ing = "salt", g = 4 }, { ing = "oil", g = 12, role = "fat" },
+]
+water_added_g = 150
+oil_added_g = 12
+yield_g = 380
+servings = [
+  { unit = "piece", label_en = "1 piece", label_hi = "1 पीस", g = 35, default = true },
+  { unit = "plate", label_en = "1 plate (4 pieces)", label_hi = "1 प्लेट (4 पीस)", g = 140 },
+]
+fat_range_g = [6, 20]
+range_note = "Shop dhokla often has more sugar syrup in the tempering."
+
+[[recipe]]
+id = "besan-chilla"
+name_en = "Besan chilla"
+name_hi = "बेसन चीला"
+aliases = ["besan chilla", "besan cheela", "besan ka chilla", "pudla", "gram flour pancake"]
+region = "north"
+category = "breakfast"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "besan", g = 50 }, { ing = "water", g = 50, role = "water" }, { ing = "onion", g = 15 },
+  { ing = "tomato", g = 15 }, { ing = "green_chilli", g = 2 }, { ing = "coriander_leaves", g = 3 },
+  { ing = "spice_mix", g = 0.5 }, { ing = "salt", g = 1 }, { ing = "oil", g = 6, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 6
+yield_g = 120
+servings = [
+  { unit = "piece", label_en = "1 chilla", label_hi = "1 चीला", g = 60, default = true },
+]
+fat_range_g = [3, 12]
+range_note = "Batch makes 2; oil on the tawa varies."
+
+[[recipe]]
+id = "moong-dal-chilla"
+name_en = "Moong dal chilla"
+name_hi = "मूंग दाल चीला"
+aliases = ["moong chilla", "moong dal cheela", "moong dal chilla", "dal chilla"]
+region = "north"
+category = "breakfast"
+diet = "veg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "moong_dal", g = 50 }, { ing = "water", g = 50, role = "water" }, { ing = "onion", g = 15 },
+  { ing = "ginger", g = 3 }, { ing = "green_chilli", g = 2 }, { ing = "salt", g = 1 },
+  { ing = "oil", g = 6, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 6
+yield_g = 110
+servings = [
+  { unit = "piece", label_en = "1 chilla", label_hi = "1 चीला", g = 55, default = true },
+]
+fat_range_g = [3, 12]
+range_note = "Batch makes 2; paneer stuffing adds protein and fat."
+
+[[recipe]]
+id = "neer-dosa"
+name_en = "Neer dosa"
+name_hi = "नीर डोसा"
+aliases = ["neer dosa", "neer dose", "water dosa"]
+region = "south"
+category = "breakfast"
+diet = "veg"
+food_group = "CEREAL"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "rice_white", g = 100 }, { ing = "coconut_fresh", g = 20 }, { ing = "water", g = 250, role = "water" },
+  { ing = "salt", g = 2 }, { ing = "oil", g = 8, role = "fat" },
+]
+water_added_g = 250
+oil_added_g = 8
+yield_g = 300
+servings = [
+  { unit = "piece", label_en = "1 neer dosa", label_hi = "1 नीर डोसा", g = 50, default = true },
+]
+fat_range_g = [3, 12]
+range_note = "Batch makes 6; very thin, so count pieces carefully."
+
+[[recipe]]
+id = "coconut-chutney"
+name_en = "Coconut chutney"
+name_hi = "नारियल की चटनी"
+aliases = ["coconut chutney", "nariyal chutney", "thengai chutney", "kobbari pachadi", "white chutney"]
+region = "south"
+category = "chutney"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "coconut_fresh", g = 100 }, { ing = "roasted_chana", g = 20 }, { ing = "green_chilli", g = 6 },
+  { ing = "ginger", g = 4 }, { ing = "water", g = 80, role = "water" }, { ing = "salt", g = 3 },
+  { ing = "mustard_seed", g = 1 }, { ing = "oil", g = 4, role = "fat" },
+]
+water_added_g = 80
+oil_added_g = 4
+yield_g = 215
+servings = [
+  { unit = "katori", label_en = "1 small katori", label_hi = "1 छोटी कटोरी", g = 50, default = true },
+  { unit = "tbsp", label_en = "1 tbsp", label_hi = "1 बड़ा चम्मच", g = 15 },
+]
+fat_range_g = [2, 8]
+range_note = "Most of the fat is from the coconut; hotels add more water."
+
+[[recipe]]
+id = "tomato-chutney"
+name_en = "Tomato chutney"
+name_hi = "टमाटर की चटनी"
+aliases = ["tomato chutney", "thakkali chutney", "tamatar chutney", "red chutney"]
+region = "south"
+category = "chutney"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "tomato", g = 300 }, { ing = "onion", g = 60 }, { ing = "garlic", g = 8 }, { ing = "tamarind", g = 5 },
+  { ing = "mustard_seed", g = 1 }, { ing = "spice_mix", g = 4 }, { ing = "salt", g = 4 },
+  { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 15
+yield_g = 280
+servings = [
+  { unit = "katori", label_en = "1 small katori", label_hi = "1 छोटी कटोरी", g = 50, default = true },
+  { unit = "tbsp", label_en = "1 tbsp", label_hi = "1 बड़ा चम्मच", g = 15 },
+]
+fat_range_g = [8, 25]
+range_note = "Oil varies."
+
+[[recipe]]
+id = "green-chutney"
+name_en = "Green chutney (mint-coriander)"
+name_hi = "हरी चटनी"
+aliases = ["green chutney", "hari chutney", "pudina chutney", "dhaniya chutney", "mint chutney"]
+region = "pan_india"
+category = "chutney"
+diet = "veg"
+food_group = "VEG_FRUIT"
+kind = "dish"
+method = "mix"
+ingredients = [
+  { ing = "coriander_leaves", g = 60 }, { ing = "mint", g = 30 }, { ing = "green_chilli", g = 8 },
+  { ing = "ginger", g = 3 }, { ing = "lemon_juice", g = 10 }, { ing = "water", g = 30, role = "water" },
+  { ing = "salt", g = 3 },
+]
+water_added_g = 30
+oil_added_g = 0
+yield_g = 144
+servings = [
+  { unit = "tbsp", label_en = "1 tbsp", label_hi = "1 बड़ा चम्मच", g = 15, default = true },
+]
+fat_range_g = [0, 0]
+range_note = "Very low energy; some add peanuts or curd."
+
+[[recipe]]
+id = "imli-chutney"
+name_en = "Sweet tamarind-date chutney"
+name_hi = "इमली की मीठी चटनी"
+aliases = ["imli chutney", "saunth", "meethi chutney", "khajur imli chutney", "sweet chutney", "tamarind chutney"]
+region = "pan_india"
+category = "chutney"
+diet = "veg"
+food_group = "FAT_SUGAR"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "dates_chutney", g = 80 }, { ing = "tamarind", g = 40 }, { ing = "jaggery", g = 60 },
+  { ing = "water", g = 200, role = "water" }, { ing = "spice_mix", g = 3 }, { ing = "salt", g = 3 },
+]
+water_added_g = 200
+oil_added_g = 0
+yield_g = 300
+servings = [
+  { unit = "tbsp", label_en = "1 tbsp", label_hi = "1 बड़ा चम्मच", g = 20, default = true },
+]
+fat_range_g = [0, 0]
+range_note = "Sugar or jaggery amount varies a lot."

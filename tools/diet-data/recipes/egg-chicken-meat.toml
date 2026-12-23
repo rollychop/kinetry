@@ -1,0 +1,446 @@
+# Egg, chicken, mutton and fish dishes. Our own standard recipes; schema in SCHEMA.md.
+# Meat grams are edible meat only (bones excluded).
+
+[[recipe]]
+id = "boiled-egg"
+name_en = "Boiled egg"
+name_hi = "उबला अंडा"
+aliases = ["boiled egg", "anda", "egg", "hard boiled egg", "ubla anda", "अंडा"]
+region = "pan_india"
+category = "egg"
+diet = "egg"
+food_group = "PULSE_PROTEIN"
+kind = "staple"
+method = "boil"
+ingredients = [{ ing = "egg", g = 50 }]
+water_added_g = 0
+oil_added_g = 0
+yield_g = 50
+servings = [{ unit = "piece", label_en = "1 egg", label_hi = "1 अंडा", g = 50, default = true }]
+fat_range_g = [0, 0]
+range_note = "Egg size varies (45–60 g without shell)."
+
+[[recipe]]
+id = "fried-egg"
+name_en = "Fried egg (half fry)"
+name_hi = "अंडा हाफ फ्राई"
+aliases = ["half fry", "fried egg", "bullseye", "sunny side up", "egg fry"]
+region = "pan_india"
+category = "egg"
+diet = "egg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "shallow_fry"
+ingredients = [{ ing = "egg", g = 50 }, { ing = "oil", g = 5, role = "fat" }]
+water_added_g = 0
+oil_added_g = 5
+yield_g = 50
+servings = [{ unit = "piece", label_en = "1 fried egg", label_hi = "1 अंडा", g = 50, default = true }]
+fat_range_g = [2, 10]
+range_note = "Oil or butter in the pan varies."
+
+[[recipe]]
+id = "masala-omelette"
+name_en = "Masala omelette (2 eggs)"
+name_hi = "मसाला ऑमलेट"
+aliases = ["omelette", "omelet", "masala omelette", "anda omelette", "amlet", "egg omelette"]
+region = "pan_india"
+category = "egg"
+diet = "egg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "egg", g = 100 }, { ing = "onion", g = 25 }, { ing = "tomato", g = 15 }, { ing = "green_chilli", g = 3 },
+  { ing = "coriander_leaves", g = 3 }, { ing = "salt", g = 1 }, { ing = "oil", g = 6, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 6
+yield_g = 135
+servings = [{ unit = "piece", label_en = "1 omelette (2 eggs)", label_hi = "1 ऑमलेट (2 अंडे)", g = 135, default = true }]
+fat_range_g = [3, 15]
+range_note = "Street omelettes use butter; amount varies."
+
+[[recipe]]
+id = "egg-white-omelette"
+name_en = "Egg white omelette (3 whites)"
+name_hi = "एग व्हाइट ऑमलेट"
+aliases = ["egg white omelette", "egg white omelet", "safedi omelette"]
+region = "pan_india"
+category = "egg"
+diet = "egg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "egg_white", g = 99 }, { ing = "onion", g = 20 }, { ing = "tomato", g = 15 }, { ing = "green_chilli", g = 3 },
+  { ing = "salt", g = 1 }, { ing = "oil", g = 3, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 3
+yield_g = 125
+servings = [{ unit = "piece", label_en = "1 omelette (3 whites)", label_hi = "1 ऑमलेट (3 सफ़ेदी)", g = 125, default = true }]
+fat_range_g = [1, 8]
+range_note = "Pan oil is nearly all the fat."
+
+[[recipe]]
+id = "egg-bhurji"
+name_en = "Egg bhurji (3 eggs)"
+name_hi = "अंडा भुर्जी"
+aliases = ["egg bhurji", "anda bhurji", "egg burji", "scrambled egg indian"]
+region = "pan_india"
+category = "egg"
+diet = "egg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "egg", g = 150 }, { ing = "onion", g = 50 }, { ing = "tomato", g = 40 }, { ing = "green_chilli", g = 4 },
+  { ing = "spice_mix", g = 2 }, { ing = "salt", g = 2 }, { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 10
+yield_g = 220
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 120, default = true }]
+fat_range_g = [5, 25]
+range_note = "Street bhurji uses a lot of butter."
+
+[[recipe]]
+id = "egg-curry"
+name_en = "Egg curry"
+name_hi = "अंडा करी"
+aliases = ["egg curry", "anda curry", "egg masala", "dimer curry", "muttai kulambu"]
+region = "pan_india"
+category = "egg"
+diet = "egg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "egg", g = 300 }, { ing = "onion", g = 150 }, { ing = "tomato", g = 200 }, { ing = "ginger", g = 6 },
+  { ing = "garlic", g = 6 }, { ing = "spice_mix", g = 8 }, { ing = "salt", g = 5 }, { ing = "water", g = 200, role = "water" },
+  { ing = "oil", g = 25, role = "fat" },
+]
+water_added_g = 200
+oil_added_g = 25
+yield_g = 820
+servings = [{ unit = "katori", label_en = "1 katori (about 2 eggs)", label_hi = "1 कटोरी (लगभग 2 अंडे)", g = 150, default = true }]
+fat_range_g = [12, 45]
+range_note = "Six eggs per batch; some fry the eggs first."
+
+[[recipe]]
+id = "chicken-curry"
+name_en = "Chicken curry (home style)"
+name_hi = "चिकन करी"
+aliases = ["chicken curry", "murgh curry", "chicken masala", "chicken gravy", "kozhi curry", "kodi kura"]
+region = "pan_india"
+category = "chicken"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "chicken_curry_cut", g = 500 }, { ing = "onion", g = 200 }, { ing = "tomato", g = 150 }, { ing = "curd", g = 50 },
+  { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 }, { ing = "coriander_leaves", g = 5 }, { ing = "spice_mix", g = 10 },
+  { ing = "salt", g = 6 }, { ing = "water", g = 250, role = "water" }, { ing = "oil", g = 30, role = "fat" },
+]
+water_added_g = 250
+oil_added_g = 30
+yield_g = 1000
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [15, 70]
+range_note = "Oil varies; skin-on chicken adds fat."
+
+[[recipe]]
+id = "butter-chicken"
+name_en = "Butter chicken"
+name_hi = "बटर चिकन"
+aliases = ["butter chicken", "murgh makhani", "chicken makhani", "makhani chicken"]
+region = "north"
+category = "chicken"
+diet = "nonveg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "chicken_thigh", g = 500 }, { ing = "curd", g = 80 }, { ing = "tomato", g = 400 }, { ing = "cream", g = 80 },
+  { ing = "cashew", g = 30 }, { ing = "sugar", g = 8 }, { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 },
+  { ing = "spice_mix", g = 10 }, { ing = "salt", g = 7 }, { ing = "water", g = 100, role = "water" },
+  { ing = "butter", g = 40, role = "fat" }, { ing = "oil", g = 10, role = "fat" },
+]
+water_added_g = 100
+oil_added_g = 50
+yield_g = 1050
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [30, 120]
+range_note = "Restaurant butter chicken can have twice the butter and cream."
+
+[[recipe]]
+id = "chicken-tikka"
+name_en = "Chicken tikka"
+name_hi = "चिकन टिक्का"
+aliases = ["chicken tikka", "murgh tikka", "chicken tika", "tikka"]
+region = "north"
+category = "chicken"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "tandoor"
+ingredients = [
+  { ing = "chicken_thigh", g = 500 }, { ing = "curd", g = 100 }, { ing = "besan", g = 10 }, { ing = "lemon_juice", g = 10 },
+  { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 }, { ing = "spice_mix", g = 10 }, { ing = "salt", g = 6 },
+  { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 15
+yield_g = 480
+servings = [
+  { unit = "plate", label_en = "1 plate (6 pieces)", label_hi = "1 प्लेट (6 पीस)", g = 180, default = true },
+  { unit = "piece", label_en = "1 piece", label_hi = "1 पीस", g = 30 },
+]
+fat_range_g = [8, 35]
+range_note = "Butter basting varies; breast meat is leaner."
+
+[[recipe]]
+id = "tandoori-chicken"
+name_en = "Tandoori chicken"
+name_hi = "तंदूरी चिकन"
+aliases = ["tandoori chicken", "tandoori murgh", "chicken tandoori", "tangdi"]
+region = "north"
+category = "chicken"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "tandoor"
+ingredients = [
+  { ing = "chicken_curry_cut", g = 600 }, { ing = "curd", g = 120 }, { ing = "lemon_juice", g = 12 },
+  { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 }, { ing = "spice_mix", g = 12 }, { ing = "salt", g = 7 },
+  { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 15
+yield_g = 540
+servings = [
+  { unit = "piece", label_en = "1 leg piece (meat only)", label_hi = "1 लेग पीस", g = 120, default = true },
+  { unit = "plate", label_en = "Half chicken (meat only)", label_hi = "हाफ़ चिकन", g = 270 },
+]
+fat_range_g = [8, 35]
+range_note = "Grams are meat without bone; skin and butter add fat."
+
+[[recipe]]
+id = "chicken-65"
+name_en = "Chicken 65"
+name_hi = "चिकन 65"
+aliases = ["chicken 65", "chicken sixty five", "chilli chicken dry"]
+region = "south"
+category = "chicken"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "deep_fry"
+ingredients = [
+  { ing = "chicken_thigh", g = 500 }, { ing = "curd", g = 50 }, { ing = "cornflour", g = 30 }, { ing = "maida", g = 15 },
+  { ing = "egg", g = 25 }, { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 }, { ing = "lemon_juice", g = 10 },
+  { ing = "spice_mix", g = 10 }, { ing = "salt", g = 6 }, { ing = "oil", g = 60, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 60
+yield_g = 560
+servings = [{ unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 150, default = true }]
+fat_range_g = [40, 90]
+range_note = "Oil soaked up while frying is the main variable."
+
+[[recipe]]
+id = "chicken-korma"
+name_en = "Chicken korma"
+name_hi = "चिकन कोरमा"
+aliases = ["chicken korma", "murgh korma", "chicken qorma", "chicken kurma"]
+region = "north"
+category = "chicken"
+diet = "nonveg"
+food_group = "MIXED"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "chicken_curry_cut", g = 500 }, { ing = "onion", g = 200 }, { ing = "curd", g = 150 }, { ing = "cashew", g = 30 },
+  { ing = "cream", g = 30 }, { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 }, { ing = "spice_mix", g = 8 },
+  { ing = "salt", g = 6 }, { ing = "water", g = 150, role = "water" },
+  { ing = "ghee", g = 30, role = "fat" }, { ing = "oil", g = 15, role = "fat" },
+]
+water_added_g = 150
+oil_added_g = 45
+yield_g = 950
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [25, 90]
+range_note = "Fried onion paste, cashew and ghee vary."
+
+[[recipe]]
+id = "grilled-chicken-breast"
+name_en = "Grilled chicken breast"
+name_hi = "ग्रिल्ड चिकन ब्रेस्ट"
+aliases = ["grilled chicken", "chicken breast", "pan grilled chicken", "boneless chicken breast"]
+region = "pan_india"
+category = "chicken"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "roast"
+ingredients = [
+  { ing = "chicken_breast", g = 150 }, { ing = "lemon_juice", g = 5 }, { ing = "spice_mix", g = 2 }, { ing = "salt", g = 1 },
+  { ing = "oil", g = 5, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 5
+yield_g = 115
+servings = [
+  { unit = "piece", label_en = "1 breast (cooked)", label_hi = "1 ब्रेस्ट (पका)", g = 115, default = true },
+  { unit = "g", label_en = "100 g cooked", label_hi = "100 ग्राम पका", g = 100 },
+]
+fat_range_g = [0, 12]
+range_note = "Cooked weight is about three quarters of raw."
+
+[[recipe]]
+id = "chicken-kathi-roll"
+name_en = "Chicken kathi roll"
+name_hi = "चिकन काठी रोल"
+aliases = ["kathi roll", "chicken roll", "chicken frankie", "kolkata roll", "chicken wrap"]
+region = "east"
+category = "chicken"
+diet = "nonveg"
+food_group = "MIXED"
+kind = "dish"
+method = "tawa"
+ingredients = [
+  { ing = "maida", g = 60 }, { ing = "water", g = 25, role = "water" }, { ing = "chicken_thigh", g = 80 },
+  { ing = "curd", g = 15 }, { ing = "onion", g = 25 }, { ing = "tomato_ketchup", g = 10 }, { ing = "spice_mix", g = 2 },
+  { ing = "salt", g = 1.5 }, { ing = "oil", g = 13, role = "fat" },
+]
+water_added_g = 25
+oil_added_g = 13
+yield_g = 200
+servings = [{ unit = "piece", label_en = "1 roll", label_hi = "1 रोल", g = 200, default = true }]
+fat_range_g = [8, 25]
+range_note = "Egg-coated paratha (anda roll) adds about 1 egg."
+
+[[recipe]]
+id = "mutton-curry"
+name_en = "Mutton curry"
+name_hi = "मटन करी"
+aliases = ["mutton curry", "mutton masala", "gosht curry", "rogan josh", "kosha mangsho", "goat curry", "lamb curry"]
+region = "pan_india"
+category = "meat_fish"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "pressure_cook"
+ingredients = [
+  { ing = "mutton", g = 500 }, { ing = "onion", g = 200 }, { ing = "tomato", g = 120 }, { ing = "curd", g = 80 },
+  { ing = "ginger", g = 10 }, { ing = "garlic", g = 12 }, { ing = "spice_mix", g = 10 }, { ing = "salt", g = 6 },
+  { ing = "water", g = 400, role = "water" }, { ing = "oil", g = 40, role = "fat" },
+]
+water_added_g = 400
+oil_added_g = 40
+yield_g = 1000
+servings = [
+  { unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true },
+  { unit = "plate", label_en = "1 plate", label_hi = "1 प्लेट", g = 250 },
+]
+fat_range_g = [25, 90]
+range_note = "Fat on the meat and oil both vary a lot."
+
+[[recipe]]
+id = "mutton-keema"
+name_en = "Mutton keema (with peas)"
+name_hi = "मटन कीमा"
+aliases = ["keema", "kheema", "keema matar", "mutton mince", "qeema"]
+region = "north"
+category = "meat_fish"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "saute"
+ingredients = [
+  { ing = "mutton_mince", g = 500 }, { ing = "onion", g = 150 }, { ing = "tomato", g = 120 }, { ing = "peas", g = 100 },
+  { ing = "ginger", g = 10 }, { ing = "garlic", g = 10 }, { ing = "spice_mix", g = 10 }, { ing = "salt", g = 6 },
+  { ing = "water", g = 100, role = "water" }, { ing = "oil", g = 30, role = "fat" },
+]
+water_added_g = 100
+oil_added_g = 30
+yield_g = 850
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [15, 70]
+range_note = "Shop keema has more fat than goat meat values suggest."
+needs_review = true
+
+[[recipe]]
+id = "fish-curry"
+name_en = "Fish curry (macher jhol)"
+name_hi = "मछली करी"
+aliases = ["fish curry", "machli curry", "macher jhol", "meen curry", "fish masala", "rohu curry"]
+region = "east"
+category = "meat_fish"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "fish_rohu", g = 500 }, { ing = "potato", g = 150 }, { ing = "tomato", g = 80 }, { ing = "ginger", g = 6 },
+  { ing = "green_chilli", g = 6 }, { ing = "spice_mix", g = 6 }, { ing = "salt", g = 6 },
+  { ing = "water", g = 400, role = "water" }, { ing = "mustard_oil", g = 35, role = "fat" },
+]
+water_added_g = 400
+oil_added_g = 35
+yield_g = 1000
+servings = [
+  { unit = "katori", label_en = "1 katori (1 piece with gravy)", label_hi = "1 कटोरी (1 पीस)", g = 150, default = true },
+]
+fat_range_g = [20, 60]
+range_note = "Fish is fried before it goes into the gravy; oil varies. Coastal coconut curries are richer."
+
+[[recipe]]
+id = "fish-fry"
+name_en = "Fish fry"
+name_hi = "मछली फ्राई"
+aliases = ["fish fry", "machli fry", "meen varuval", "masala fish fry", "tawa fish"]
+region = "pan_india"
+category = "meat_fish"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "shallow_fry"
+ingredients = [
+  { ing = "fish_rohu", g = 500 }, { ing = "rice_flour", g = 30 }, { ing = "lemon_juice", g = 10 }, { ing = "ginger", g = 6 },
+  { ing = "garlic", g = 6 }, { ing = "spice_mix", g = 8 }, { ing = "salt", g = 6 }, { ing = "oil", g = 40, role = "fat" },
+]
+water_added_g = 0
+oil_added_g = 40
+yield_g = 480
+servings = [{ unit = "piece", label_en = "1 piece", label_hi = "1 पीस", g = 80, default = true }]
+fat_range_g = [20, 70]
+range_note = "Deep-fried fish soaks up more oil than tawa fry."
+
+[[recipe]]
+id = "prawn-curry"
+name_en = "Prawn curry (coconut)"
+name_hi = "झींगा करी"
+aliases = ["prawn curry", "jhinga curry", "shrimp curry", "kolambi curry", "prawn masala", "chingri malai curry"]
+region = "west"
+category = "meat_fish"
+diet = "nonveg"
+food_group = "PULSE_PROTEIN"
+kind = "dish"
+method = "simmer"
+ingredients = [
+  { ing = "prawns", g = 400 }, { ing = "coconut_milk", g = 200 }, { ing = "onion", g = 100 }, { ing = "tomato", g = 80 },
+  { ing = "tamarind", g = 10 }, { ing = "garlic", g = 8 }, { ing = "ginger", g = 6 }, { ing = "spice_mix", g = 8 },
+  { ing = "salt", g = 5 }, { ing = "water", g = 50, role = "water" }, { ing = "coconut_oil", g = 25, role = "fat" },
+]
+water_added_g = 50
+oil_added_g = 25
+yield_g = 780
+servings = [{ unit = "katori", label_en = "1 katori", label_hi = "1 कटोरी", g = 150, default = true }]
+fat_range_g = [10, 40]
+range_note = "Coconut milk thickness changes fat a lot."

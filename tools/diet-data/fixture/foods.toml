@@ -1,0 +1,148 @@
+# Test fixture for FoodSearchHindiTest and FoodPackOpenTest (feature/diet/src/test/resources/diet/).
+# Made-up but plausible values; built with: python3 -I tools/diet-data/pipeline/build.py --fixture
+[[food]]
+id = "kin:steamed-rice"
+name_en = "Steamed rice"
+name_hi = "चावल"
+aliases = ["chawal", "bhaat", "plain rice", "white rice", "rice"]
+group = "CEREAL"
+diet = "VEG"
+dish = 1
+kcal = 130.0
+p = 2.6
+c = 28.0
+f = 0.3
+popularity = 1000
+
+[[food]]
+id = "kin:dal-tadka"
+name_en = "Dal tadka"
+name_hi = "दाल तड़का"
+aliases = ["dal tadka", "daal tadka", "yellow dal", "dal"]
+group = "PULSE_PROTEIN"
+diet = "VEG"
+dish = 1
+kcal = 110.0
+p = 5.5
+c = 14.0
+f = 3.2
+oil = 1.6
+popularity = 960
+
+[[food]]
+id = "kin:moong-dal"
+name_en = "Moong dal"
+name_hi = "मूँग दाल"
+aliases = ["moong dal", "mung dal"]
+group = "PULSE_PROTEIN"
+diet = "VEG"
+dish = 1
+kcal = 95.0
+p = 6.0
+c = 13.0
+f = 2.0
+popularity = 850
+
+[[food]]
+id = "kin:chicken-curry"
+name_en = "Chicken curry"
+name_hi = "चिकन करी"
+aliases = ["chicken curry", "murgh curry"]
+group = "PULSE_PROTEIN"
+diet = "NONVEG"
+dish = 1
+kcal = 160.0
+p = 14.0
+c = 4.0
+f = 10.0
+popularity = 900
+
+[[food]]
+id = "kin:chole"
+name_en = "Chole (chana masala)"
+name_hi = "चना मसाला"
+aliases = ["chole", "chana masala", "chhole"]
+group = "PULSE_PROTEIN"
+diet = "VEG"
+dish = 1
+kcal = 150.0
+p = 6.5
+c = 18.0
+f = 5.5
+popularity = 840
+
+[[food]]
+id = "kin:roti"
+name_en = "Roti (chapati)"
+name_hi = "रोटी"
+aliases = ["roti", "chapati", "phulka", "fulka"]
+group = "CEREAL"
+diet = "VEG"
+dish = 1
+kcal = 280.0
+p = 9.0
+c = 55.0
+f = 3.0
+unit = "roti"
+label_en = "1 roti"
+label_hi = "1 रोटी"
+g = 40.0
+popularity = 1000
+
+[[food]]
+id = "usda:168878"
+name_en = "Rice, white, cooked"
+aliases = ["Rice, white, long-grain, regular, cooked, unenriched, without salt"]
+group = "CEREAL"
+kcal = 130.0
+p = 2.7
+c = 28.2
+f = 0.3
+quality = 3
+popularity = 100
+unit = "serving"
+label_en = "1 cup"
+label_hi = "1 cup"
+g = 158.0
+
+[[food]]
+id = "usda:169756"
+name_en = "Rice, white, raw"
+aliases = ["Rice, white, long-grain, regular, raw, unenriched"]
+group = "CEREAL"
+kcal = 365.0
+p = 7.1
+c = 80.0
+f = 0.7
+quality = 3
+popularity = 100
+unit = "serving"
+label_en = "1 cup"
+label_hi = "1 cup"
+g = 185.0
+
+[[food]]
+id = "usda:171287"
+name_en = "Egg, whole, raw"
+aliases = ["Egg, whole, raw, fresh"]
+group = "PULSE_PROTEIN"
+kcal = 143.0
+p = 12.6
+c = 0.7
+f = 9.5
+quality = 3
+unit = "serving"
+label_en = "1 large"
+label_hi = "1 large"
+g = 50.0
+
+[[food]]
+id = "cofid:11-552"
+name_en = "Rice, pilau, plain"
+aliases = []
+group = "CEREAL"
+kcal = 170.0
+p = 3.0
+c = 30.0
+f = 4.5
+quality = 2

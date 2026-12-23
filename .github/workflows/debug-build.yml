@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -36,23 +36,30 @@ jobs:
         run: echo "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a  app/src/main/assets/models/pose_landmarker_lite.task" | sha256sum -c -
 
 
+      - name: Network code only in core/net
+        run: python3 -I tools/net/check_net_usage.py
+
       # bundleRelease (unsigned here) checks that the shrunk release build still compiles.
+      # :core:net:test also runs NetGuardOkHttpTest in its own JVM (the real URL guard).
       - name: Unit tests, debug APK and release check
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :core:test :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease 2>&1 | tee build.log
-
-      - name: No INTERNET permission in the merged manifest
-        run: |
-          M=$(find app/build/intermediates -path '*debug*' -name AndroidManifest.xml | grep -i merged | head -1)
-          echo "Merged manifest: $M"
-          if grep -q 'android.permission.INTERNET' "$M"; then echo "INTERNET permission leaked into $M"; exit 1; fi
+          ./gradlew --no-daemon --stacktrace :core:test :core:net:test :feature:diet:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease 2>&1 | tee build.log
 
       # The R8-shrunk release APK, signed with the debug key, so a shrinking break fails here and not first on Play.
       - name: Shrunk release APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -PktDebugSignedRelease=true 2>&1 | tee -a build.log
         shell: bash -o pipefail {0}
+
+      # D1 acceptance 6: the release APK and AAB grow at most 1.5 MB over release-6 (tools/size/baseline.json).
+      - name: Size gate
+        run: python3 -I tools/size/check_size.py app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab
+
+      # Download-only network (docs/diet-plan.md §7e): permissions, datatransport backend removed, network
+      # security config with the dead CA and only the allow-listed hosts. Debug and release merged manifests.
+      - name: Merged manifest network checks
+        run: python3 -I tools/net/check_merged_manifest.py debug release
 
       - name: Screenshots of each screen
         run: |
@@ -96,6 +103,8 @@ jobs:
           cp build.log /tmp/ci-output/
           [ -f screens-diff.txt ] && cp screens-diff.txt /tmp/ci-output/ || true
           [ -d app/schemas ] && cp -r app/schemas /tmp/ci-output/schemas || true
+          [ -d feature/diet/schemas ] && cp -r feature/diet/schemas /tmp/ci-output/diet-schemas || true
+          ls -l app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab > /tmp/ci-output/sizes.txt 2>/dev/null || true
           find . -path '*/build/test-results/*' -name '*.xml' -exec cp {} /tmp/ci-output/ \; || true
           cd /tmp/ci-output
           git init -q -b ci-output
@@ -111,6 +120,7 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
           echo "APK=$APK" >> "$GITHUB_ENV"
 
+      # Never delete data-* or vision-* releases: the app downloads its food packs from them.
       - name: Publish prerelease with the APK
         if: github.ref == 'refs/heads/main'
         env:
