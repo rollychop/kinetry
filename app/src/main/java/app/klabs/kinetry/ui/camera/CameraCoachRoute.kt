@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -64,6 +65,7 @@ import app.klabs.kinetry.camera.CoachEvent
 import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.CoachPipeline
 import app.klabs.kinetry.camera.CueSpeaker
+import app.klabs.kinetry.audio.CueOwnership
 import app.klabs.kinetry.core.cue.CueLevel
 import app.klabs.kinetry.core.cue.CueSound
 import app.klabs.kinetry.core.cue.VoiceDetail
@@ -832,20 +834,35 @@ private fun CoachContent(
     // Speech goes through the app's one cue scheduler (M-S), which owns the audio focus and never talks
     // into a call; the coach's countdown becomes ticks when there's no voice to say it.
     val cues = remember { AppContainer.get(context).cues }
+    // The coach owns the cues while it is shown; the player underneath takes them back when it returns,
+    // and this screen's late teardown (a navigation transition) leaves the player's plan alone.
+    val cueOwner = remember(cues) { CueOwnership(cues, cues.newOwnerClock()) }.owner
     SideEffect { cues.apply(settings) }
     val speech = remember(locale, settings.voiceCues) { if (settings.voiceCues) AndroidSpeech(context, locale, manageFocus = false) else null }
     val speaker = remember(speech) { speech?.let { CueSpeaker(it, true) } }
     DisposableEffect(speaker) {
-        cues.prepare()
         cues.speaker = speaker
         onDispose {
-            cues.stop()
-            if (cues.speaker === speaker) cues.speaker = null
+            // Only our own voice: the player may already own the cues again.
+            if (cues.speaker === speaker) {
+                if (cues.isOwner(cueOwner)) cues.stopSpeech()
+                cues.speaker = null
+            }
             speaker?.shutdown()
         }
     }
-    // The scheduler's clock runs while the coach is open, so the audio focus is given back after each line.
-    LaunchedEffect(cues) { cues.drive() }
+    // The scheduler's clock runs while the coach is shown (not in the background), so the audio focus is
+    // given back after each line.
+    val coachLifecycle = LocalLifecycleOwner.current
+    LaunchedEffect(cues, coachLifecycle) {
+        coachLifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            try {
+                cues.drive(cueOwner)
+            } finally {
+                cues.pause(cueOwner)
+            }
+        }
+    }
     // The engine starts in the background; follow it until it is ready or has failed.
     var voice by remember(speech) { mutableStateOf(VoiceState()) }
     LaunchedEffect(speech) {
@@ -911,9 +928,8 @@ private fun CoachContent(
                 }
                 is CoachEvent.Speak -> {
                     val info = e.cue.priority == CuePriority.INFO
-                    // Faults are P2 (they cut info, never a count); "Looks good" and the like are P3, and not in Minimal.
                     if (!(info && minimal) && RepTalk.shouldSpeakCue(e.cue.priority, SystemClock.elapsedRealtime(), lastRepSpokenAt)) {
-                        cues.say(spokenWords(e.cue, words, english, switchWords), if (info) CueLevel.P3 else CueLevel.P2)
+                        cues.say(spokenWords(e.cue, words, english, switchWords), coachLevel(e.cue.priority))
                     }
                 }
                 CoachEvent.SwitchSides -> haptics.confirm()
@@ -1143,3 +1159,14 @@ private const val NO_REP_SHOW_MS = 1500L
 private const val VOICE_POLL_MS = 200L
 private const val VOICE_POLLS = 25
 private val ANALYSIS_SIZE = Size(640, 480)
+
+/**
+ * A camera cue's place in the cue scheduler (R12). A SAFETY line ("Hips up in line", "Don't arch your
+ * back") is P1: never dropped behind a rep count, and it may cut one. Other faults are P2 (they cut info,
+ * never a count); "Looks good" and the like are P3, and not said in Minimal.
+ */
+internal fun coachLevel(priority: CuePriority): CueLevel = when (priority) {
+    CuePriority.SAFETY -> CueLevel.P1
+    CuePriority.INFO -> CueLevel.P3
+    else -> CueLevel.P2
+}

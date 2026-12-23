@@ -6,17 +6,22 @@ class FakePort(override var inCall: Boolean = false, var grant: Boolean = true, 
     var abandons = 0
     var held = false
 
+    /** Each request and abandon, when set (golden timelines record them). */
+    var onEvent: ((String) -> Unit)? = null
+
     override val quietForRinger: Boolean get() = quiet
 
     override fun requestFocus(): Boolean {
         requests++
         if (grant) held = true
+        onEvent?.invoke(if (grant) "focus request" else "focus refused")
         return grant
     }
 
     override fun abandonFocus() {
         abandons++
         held = false
+        onEvent?.invoke("focus abandon")
     }
 }
 

@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import app.klabs.kinetry.camera.AndroidSpeech
 import app.klabs.kinetry.camera.CueSpeaker
 import app.klabs.kinetry.camera.SpeechEngine
+import app.klabs.kinetry.camera.SpeechListener
+import app.klabs.kinetry.core.cue.PlannedCue
 import app.klabs.kinetry.core.cue.CueHaptic
 import app.klabs.kinetry.core.cue.CueLevel
 import app.klabs.kinetry.core.cue.CueSound
@@ -26,6 +28,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -52,9 +56,12 @@ class CueEngineTest {
 
     private class FakeVoice : SpeechEngine {
         val said = ArrayList<String>()
+        var stops = 0
         override val ready = true
+        override var volume = 1f
+        override var listener: SpeechListener? = null
         override fun speakNow(text: String) { said += text }
-        override fun stop() = Unit
+        override fun stop() { stops++ }
         override fun shutdown() = Unit
     }
 
@@ -109,11 +116,13 @@ class CueEngineTest {
 
     @Test fun soundsLoadAndPlayWithoutAScreen() {
         val (e, _) = engine()
-        e.prepare()
-        e.prepare()
+        e.acquireSounds()
+        e.acquireSounds()
         e.play(CueSound.GO)
         e.haptic(CueHaptic.CONFIRM)
-        e.stop()
+        e.sample(0.5f)
+        e.releaseSounds()
+        e.releaseSounds()
     }
 
     @Test fun mutedMediaVolumeIsNoticed() {
@@ -202,5 +211,81 @@ class CueEngineTest {
         assertEquals(VoiceDetail.GUIDED, s.voiceDetail)
         assertEquals("kept within 0 to 100", 100, s.cueVolume)
         assertTrue(s.quietOnSilent)
+    }
+
+    // --- one owner at a time (review M-S #1) ------------------------------------------------------
+
+    private fun later(id: String, at: Long) = PlannedCue(id, at, sound = CueSound.TICK)
+
+    @Test fun aScreensLateTeardownDoesNotWipeTheNewOwnersPlan() {
+        val (e, _) = engine()
+        var t = 0L
+        val camera = e.newOwner { t }
+        val player = e.newOwner { t }
+        e.attach(camera)
+        // Back to the player: it attaches and plans while the coach is still composed (fade transition)…
+        e.attach(player)
+        e.scheduler.replan(listOf(later("rest-end", 20_000)), t)
+        // …and only then is the coach disposed and sent to the background.
+        e.pause(camera)
+        e.detach(camera)
+        assertEquals("the player's plan survives", listOf("rest-end"), e.scheduler.pending.map { it.id })
+        assertTrue(e.isOwner(player))
+        // The player's own teardown does clear it.
+        e.detach(player)
+        assertTrue(e.scheduler.pending.isEmpty())
+        // A second detach is harmless.
+        e.detach(player)
+    }
+
+    @Test fun aNewOwnerStartsClean() {
+        val (e, v) = engine()
+        val player = e.newOwner()
+        e.attach(player)
+        e.scheduler.replan(listOf(later("tick", 60_000)), e.now())
+        val camera = e.newOwner()
+        e.attach(camera)
+        assertTrue("the player's countdown doesn't play over the coach", e.scheduler.pending.isEmpty())
+        assertTrue(v.stops >= 1)
+    }
+
+    // --- voice volume, transient ducking, speech timing ------------------------------------------
+
+    @Test fun cueVolumeReachesTheVoice() {
+        val (e, v) = engine()
+        e.apply(AppSettings(cueVolume = 30))
+        assertEquals(0.3f, v.volume, 0.001f)
+        val other = FakeVoice()
+        e.speaker = CueSpeaker(other, true)
+        assertEquals("a new voice gets it too", 0.3f, other.volume, 0.001f)
+    }
+
+    @Test fun aNotificationDingDoesNotCutACount() {
+        val (e, v) = engine()
+        assertTrue(e.say("Seven", CueLevel.P1))
+        shadowOf(audio).lastAudioFocusRequest.listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)
+        assertEquals(0, v.stops)
+    }
+
+    @Test fun losingFocusForGoodAbandonsAtOnce() {
+        val (e, _) = engine()
+        assertTrue(e.say("Seven", CueLevel.P1))
+        val req = shadowOf(audio).lastAudioFocusRequest
+        req.listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS)
+        assertEquals(req.audioFocusRequest, shadowOf(audio).lastAbandonedAudioFocusRequest)
+    }
+
+    @Test fun theEnginesStartAndEndReachTheScheduler() {
+        val (e, v) = engine()
+        assertTrue(e.say("Twelve, nice", CueLevel.P1))
+        val l = v.listener
+        assertNotNull(l)
+        l!!.started()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertFalse("a fault never cuts the count", e.say("Chest up", CueLevel.P2))
+        l.ended()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertTrue("said once the count has really ended", e.say("Chest up", CueLevel.P2))
+        assertSame(l, v.listener)
     }
 }

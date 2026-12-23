@@ -5,9 +5,13 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.klabs.kinetry.R
 import app.klabs.kinetry.camera.CueSpeaker
+import app.klabs.kinetry.camera.SpeechListener
 import app.klabs.kinetry.core.cue.AudioPort
 import app.klabs.kinetry.core.cue.CueHaptic
 import app.klabs.kinetry.core.cue.CueLevel
@@ -30,13 +34,20 @@ import kotlinx.coroutines.delay
  * the tones, the camera coach's [CueSpeaker] for speech and the screen's [Haptics]. Lives as long as the
  * process; used from the main thread only.
  *
- * Sounds play as navigation guidance (they follow the media volume, not the ringer), at the cue volume.
- * Focus follows [FocusPolicy]: nothing audible during a call or when focus is refused, music ducked once
- * per burst or line.
+ * One screen owns the cues at a time ([attach] gives it an [Owner]). Navigation keeps two screens composed
+ * during a transition, so a screen's late teardown must never wipe the new owner's plan: [detach],
+ * [pause] and [drive] do nothing for a screen that is no longer the owner. The scheduler runs on the
+ * owner's clock only (one clock base); a new owner starts from a clean scheduler.
+ *
+ * Sounds play as navigation guidance (they follow the media volume, not the ringer), at the cue volume;
+ * the voice is said at the same cue volume. Focus follows [FocusPolicy]: nothing audible during a call or
+ * when focus is refused, music ducked once per burst or line, and our request always abandoned again,
+ * also after a call took the focus for a while.
  */
 class CueEngine(context: Context) : CueSink {
     private val app = context.applicationContext
     private val audio = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val main = Handler(Looper.getMainLooper())
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -44,13 +55,7 @@ class CueEngine(context: Context) : CueSink {
     private val focusRequest: AudioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(attributes)
         .setWillPauseWhenDucked(false)
-        .setOnAudioFocusChangeListener { change ->
-            // A call or another app took the focus: we no longer hold it, and a line being said stops.
-            if (change < 0) {
-                policy.lost()
-                speaker?.stop()
-            }
-        }
+        .setOnAudioFocusChangeListener { change -> focusChanged(change) }
         .build()
 
     /** Settings → Sound & voice → More → Quiet when the phone is on silent (off by default). */
@@ -69,36 +74,99 @@ class CueEngine(context: Context) : CueSink {
     val scheduler: CueScheduler = CueScheduler(this, policy)
     private val playerCues: PlayerCues = PlayerCues(scheduler)
 
-    /** The coach's clock, for lines said outside the player (the player passes its own). */
-    private val clock = MonotonicClock()
+    /** A screen that owns the cues while it is shown, with the clock its cues are timed on. */
+    class Owner internal constructor(internal val clock: () -> Long) {
+        internal var attached = false
+    }
+
+    /** The clock used when no screen owns the cues (and the default owner clock). */
+    private val idleClock = MonotonicClock()
+    private var owner: Owner? = null
+
+    /** Now, on the owner's clock. */
+    fun now(): Long = (owner?.clock ?: idleClock)()
 
     /** The screen's haptics; null when no screen with cues is showing. */
     var haptics: Haptics? = null
 
-    /** The camera coach's voice while it is open. */
+    /** The camera coach's voice while it is open: said at the cue volume, its start and end reported back. */
     var speaker: CueSpeaker? = null
+        set(v) {
+            field?.listener = null
+            field = v
+            v?.volume = volume
+            v?.listener = if (v == null) null else object : SpeechListener {
+                // The engine calls back on its own thread; the scheduler is main-thread only.
+                override fun started() {
+                    main.post { if (speaker === v) scheduler.speechStarted(now()) }
+                }
 
-    /** 0 to 1: Settings → Sound & voice → Cue volume, applied on top of the media volume. */
+                override fun ended() {
+                    main.post { if (speaker === v) scheduler.speechEnded() }
+                }
+            }
+        }
+
+    /** 0 to 1: Settings → Sound & voice → Cue volume, applied on top of the media volume (tones and voice). */
     var volume = 0.8f
+        private set
 
     private var detail = VoiceDetail.STANDARD
 
     private var pool: SoundPool? = null
+    private var poolUsers = 0
     private val ids = HashMap<CueSound, Int>()
     private val loaded = HashSet<Int>()
 
-    /** Loads the sounds (once): call when a screen with cues opens, so the first cue is ready. */
-    fun prepare() {
-        if (pool != null) return
-        val p = SoundPool.Builder().setMaxStreams(MAX_STREAMS).setAudioAttributes(attributes).build()
-        p.setOnLoadCompleteListener { _, id, status -> if (status == 0) loaded += id }
-        for (s in CueSound.entries) ids[s] = p.load(app, rawOf(s), 1)
-        pool = p
+    /** A sample asked for before its sound had loaded: played as soon as it has. */
+    private var pendingSample: Float? = null
+
+    /** The clock for a screen with no clock of its own (the camera coach). */
+    fun newOwnerClock(): () -> Long = idleClock
+
+    /** A new [Owner] for a screen whose cues are timed on [clock]; it owns nothing until [attach]. */
+    fun newOwner(clock: () -> Long = idleClock): Owner = Owner(clock)
+
+    /**
+     * [o]'s screen is shown: it owns the cues from now on. The previous owner's plan, speech and focus end
+     * here, so nothing of one screen plays on the other.
+     */
+    fun attach(o: Owner) {
+        if (owner === o) return
+        if (owner != null) scheduler.stop(now())
+        owner = o
+        if (!o.attached) acquireSounds()
+        o.attached = true
+    }
+
+    /**
+     * The screen of [o] went away. Only when it is still the owner: the plan, speech and focus end and the
+     * player's memory of the last workout is cleared. Either way its hold on the sounds is let go.
+     */
+    fun detach(o: Owner) {
+        if (!o.attached) return
+        o.attached = false
+        if (owner === o) {
+            scheduler.stop(now())
+            playerCues.reset()
+            owner = null
+        }
+        releaseSounds()
+    }
+
+    fun isOwner(o: Owner): Boolean = owner === o
+
+    /** The screen of [o] went to the background: nothing more is heard (the notification takes over). */
+    fun pause(o: Owner) {
+        if (owner === o) scheduler.stop(now())
     }
 
     fun apply(settings: AppSettings) {
-        scheduler.outputs = CueOutputs(sounds = settings.cueSounds, voice = settings.voiceCues)
         volume = settings.cueVolume.coerceIn(0, 100) / 100f
+        // Cue volume 0 is Sounds and Voice off for the scheduler: no focus, so music never ducks for a cue nobody hears.
+        val audible = volume > 0f
+        scheduler.outputs = CueOutputs(sounds = settings.cueSounds && audible, voice = settings.voiceCues && audible)
+        speaker?.volume = volume
         quietOnSilent = settings.quietOnSilent
         detail = settings.voiceDetail
     }
@@ -106,27 +174,89 @@ class CueEngine(context: Context) : CueSink {
     /** True when the media volume is all the way down (cues are then felt and seen only). */
     fun mediaMuted(): Boolean = runCatching { audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 }.getOrDefault(false)
 
-    /** A new player state: the sound of the change and a fresh plan. */
-    fun player(state: PlayerState, now: Long) = playerCues.update(state, now, detail)
+    /** A new player state: the sound of the change and a fresh plan (only while [o] owns the cues). */
+    fun player(o: Owner, state: PlayerState) {
+        if (owner === o) playerCues.update(state, now(), detail)
+    }
 
-    /** A cue for something that just happened outside the player's states (a PR on the summary), at [now] on the caller's clock. */
-    fun event(cue: PlannedCue, now: Long = clock()) = scheduler.event(cue, now)
+    /** A cue for something that just happened outside the player's states (a PR on the summary). */
+    fun event(cue: PlannedCue) = scheduler.event(cue, now())
+
+    /** How long until the sound now playing has ended (0 when none is): a PR waits for the finish chord. */
+    fun msUntilQuiet(): Long = (scheduler.soundUntil - now()).coerceAtLeast(0)
 
     /** A camera coach line; true when it was said. */
-    fun say(text: String, level: CueLevel, fallback: CueSound? = null): Boolean = scheduler.say(text, level, clock(), fallback)
+    fun say(text: String, level: CueLevel, fallback: CueSound? = null): Boolean = scheduler.say(text, level, now(), fallback)
 
-    /** Runs the timeline on the main thread until cancelled: each cue at its time, to within a frame. */
-    suspend fun drive(now: () -> Long = clock) {
+    /** Runs [o]'s timeline on the main thread until cancelled: each cue at its time, to within a frame. */
+    suspend fun drive(o: Owner) {
         while (true) {
-            val t = now()
-            scheduler.tick(t)
-            val next = scheduler.nextDueAt()
-            delay(if (next == null) IDLE_MS else (next - now()).coerceIn(1, STEP_MS))
+            if (owner === o) scheduler.tick(o.clock())
+            val next = if (owner === o) scheduler.nextDueAt() else null
+            delay(if (next == null) IDLE_MS else (next - o.clock()).coerceIn(1, STEP_MS))
         }
     }
 
-    /** The screen went away or to the background: nothing more is heard (the notification takes over). */
-    fun stop(now: Long = clock()) = scheduler.stop(now)
+    /** Holds the sounds loaded while a screen with cues (or the cue volume sheet) is open. */
+    fun acquireSounds() {
+        poolUsers++
+        if (pool != null) return
+        val p = SoundPool.Builder().setMaxStreams(MAX_STREAMS).setAudioAttributes(attributes).build()
+        p.setOnLoadCompleteListener { pl, id, status ->
+            if (status != 0) return@setOnLoadCompleteListener
+            loaded += id
+            val v = pendingSample
+            if (v != null && id == ids[SAMPLE]) {
+                pendingSample = null
+                pl.play(id, v, v, 1, 0, 1f)
+            }
+        }
+        ids.clear()
+        loaded.clear()
+        for (s in CueSound.entries) ids[s] = p.load(app, rawOf(s), 1)
+        pool = p
+    }
+
+    /** Lets go of [acquireSounds]; the last one frees the decoded sounds (a failed load is retried next time). */
+    fun releaseSounds() {
+        poolUsers = (poolUsers - 1).coerceAtLeast(0)
+        if (poolUsers > 0) return
+        pool?.release()
+        pool = null
+        ids.clear()
+        loaded.clear()
+        pendingSample = null
+    }
+
+    /**
+     * Settings → Cue volume → Play a sample: the go sound at [level] (0 to 1). Not during a call or with
+     * the ringer quiet when asked; takes no focus (a sample is short, and nothing would give it back).
+     */
+    fun sample(level: Float) {
+        if (port.inCall || port.quietForRinger || level <= 0f) return
+        val p = pool ?: return
+        val id = ids[SAMPLE] ?: return
+        if (id in loaded) p.play(id, level, level, 1, 0, 1f) else pendingSample = level
+    }
+
+    private fun focusChanged(change: Int) {
+        when (change) {
+            // Another app took the focus for good: give our request back at once.
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                policy.release()
+                stopSpeech()
+                scheduler.speechEnded()
+            }
+            // A call or another app's transient: the line being said stops; the request is abandoned on the next tick.
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                policy.lost()
+                stopSpeech()
+                scheduler.speechEnded()
+            }
+            // A notification ding or another app's prompt: the system lowers us (Android 8+); a count isn't cut.
+            else -> Unit
+        }
+    }
 
     // ---------------------------------------------------------------- CueSink
 
@@ -155,6 +285,7 @@ class CueEngine(context: Context) : CueSink {
         private const val MAX_STREAMS = 4
         private const val STEP_MS = 100L
         private const val IDLE_MS = 250L
+        private val SAMPLE = CueSound.GO
 
         fun rawOf(s: CueSound): Int = when (s) {
             CueSound.TICK -> R.raw.cue_tick
@@ -169,6 +300,20 @@ class CueEngine(context: Context) : CueSink {
             CueSound.EXHALE -> R.raw.cue_exhale
         }
     }
+}
+
+/**
+ * Owns the cues for as long as the composable that remembers it is shown: attaches when remembered,
+ * detaches when forgotten. `remember { CueOwnership(engine, clock) }`.
+ */
+class CueOwnership(private val engine: CueEngine, clock: () -> Long) : RememberObserver {
+    val owner: CueEngine.Owner = engine.newOwner(clock)
+
+    override fun onRemembered() = engine.attach(owner)
+
+    override fun onForgotten() = engine.detach(owner)
+
+    override fun onAbandoned() = Unit
 }
 
 /** Cues for moments outside the player's states (the PR stamp); none in previews and screenshots. */

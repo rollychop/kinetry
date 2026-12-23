@@ -5,16 +5,20 @@
     <string name="settings_sounds">Sounds</string>
     <string name="settings_sounds_sub">Tones for the countdown and for the start and end of each rest and hold. They follow your media volume.</string>
     <string name="settings_voice_detail">Voice detail</string>
-    <string name="settings_voice_detail_sub">Minimal says counts and corrections only. Guided adds breath tones on holds.</string>
+    <string name="settings_voice_detail_sub">Minimal: counts and corrections. Standard: adds the halfway bell. Guided: adds breath tones on holds.</string>
     <string name="voice_detail_minimal">Minimal</string>
     <string name="voice_detail_standard">Standard</string>
     <string name="voice_detail_guided">Guided</string>
     <string name="settings_cue_volume">Cue volume</string>
     <string name="settings_cue_volume_sub">How loud sounds and voice are, within your media volume.</string>
-    <string name="settings_cue_volume_sheet_sub">Your media volume sets the top. Music under the cues ducks while one plays.</string>
+    <string name="settings_cue_volume_sheet_sub">Your media volume sets the top. Music dips briefly for the countdown and spoken cues.</string>
     <string name="settings_sound_more">More sound options</string>
     <string name="settings_sound_more_sub">Silent mode, the phone\'s voice</string>
     <string name="settings_quiet_silent">Quiet when the phone is on silent</string>
     <string name="settings_quiet_silent_sub">No sounds or voice while the ringer is on silent or vibrate. Haptics and the screen still cue you.</string>
     <string name="player_media_muted">Media volume is off. Cues are haptic and on screen only.</string>
+    <string name="settings_cues_haptic_only">Cues are haptic and on screen only.</string>
+    <string name="settings_cues_screen_only">Cues are on screen only.</string>
+    <string name="settings_cues_haptics_link">Haptics</string>
+    <string name="settings_cue_sample">Play a sample</string>
 </resources>

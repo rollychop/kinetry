@@ -25,6 +25,15 @@ object PlayerCuePlan {
     /** A breath tone keeps this far from any other fixed-time cue. */
     const val BREATH_CLEAR_MS = 700L
 
+    /**
+     * The breath cycle (tones and the guide's dot) starts this long after the hold's timer starts: once go
+     * has rung and cleared, so the first breath heard is an inhale, not an exhale (critique M-S #3).
+     */
+    val BREATH_START_MS: Long = CueSound.GO.durationMs + BREATH_CLEAR_MS
+
+    /** Where the breath guide is in its 4 s in, 6 s out cycle, [timerMs] into the hold (0 until it starts). */
+    fun breathPhaseMs(timerMs: Long): Long = (timerMs - BREATH_START_MS).coerceAtLeast(0) % BREATH_CYCLE_MS
+
     /** A re-plan keeps cues this far in the past, so one due right now isn't lost. */
     private const val KEEP_PAST_MS = CueScheduler.LATE_P0_MS
 
@@ -47,8 +56,12 @@ object PlayerCuePlan {
         return PlannedCue(id, 0, CueLevel.P0, sound = sound, haptic = haptic, focus = CueFocus.BURST)
     }
 
-    /** The cues still to come from [now] while [s] runs. */
-    fun plan(s: PlayerState, now: Long, detail: VoiceDetail): List<PlannedCue> {
+    /**
+     * The cues still to come from [now] while [s] runs. [keepPastMs]: how far back a cue is still kept, so
+     * one due right now isn't lost; 0 after a pause, resume or +15 s, whose past belongs to before the change
+     * (a tick from before a pause is never replayed on resume).
+     */
+    fun plan(s: PlayerState, now: Long, detail: VoiceDetail, keepPastMs: Long = KEEP_PAST_MS): List<PlannedCue> {
         val out = ArrayList<PlannedCue>()
         when (val p = s.phase) {
             is Phase.Resting -> if (p.pausedLeftMs == null) countdown(s, p.startedAt, p.endsAt, out)
@@ -62,14 +75,15 @@ object PlayerCuePlan {
                     val doneAt = zero + target
                     countdown(s, zero, doneAt, out)
                     if (e.kind == WorkKind.HOLD && detail != VoiceDetail.MINIMAL && target >= HALFWAY_MIN_MS) {
-                        out += PlannedCue("half:${changeId(s)}:${target / 2}", zero + target / 2, sound = CueSound.HALFWAY)
+                        // One halfway per hold: the id has no target, so +15 s after it rang never rings it again.
+                        out += PlannedCue("half:${changeId(s)}", zero + target / 2, sound = CueSound.HALFWAY)
                     }
                     if (e.kind == WorkKind.HOLD && detail == VoiceDetail.GUIDED) breath(s, zero, doneAt, out)
                 }
             }
             else -> Unit
         }
-        return out.filter { it.atMs >= now - KEEP_PAST_MS }.sortedBy { it.atMs }
+        return out.filter { it.atMs >= now - keepPastMs }.sortedBy { it.atMs }
     }
 
     /** A stable name for the change that will end [s]'s current phase. */
@@ -112,15 +126,18 @@ object PlayerCuePlan {
         if (next != null) out += next.copy(atMs = endsAt, burstStartMs = burstStart, burstEndMs = burstEnd)
     }
 
-    /** Breath tones on the hold's own clock (inhale at 0, 10, 20 s… of the timer, exhale 4 s later), kept clear of other cues. */
+    /**
+     * Breath tones on the hold's own clock (inhale at [BREATH_START_MS], then every 10 s; exhale 4 s after
+     * each), kept clear of other cues.
+     */
     private fun breath(s: PlayerState, zero: Long, doneAt: Long, out: MutableList<PlannedCue>) {
         val others = out.toList()
-        var t = 0L
+        var t = BREATH_START_MS
         while (zero + t < doneAt) {
             for ((offset, sound) in listOf(0L to CueSound.INHALE, INHALE_MS to CueSound.EXHALE)) {
                 val at = zero + t + offset
                 val clear = at + sound.durationMs <= doneAt - COUNTDOWN * 1000L &&
-                    at >= zero + BREATH_CLEAR_MS &&
+                    at >= zero + BREATH_START_MS &&
                     others.none { o -> at < o.endMs + BREATH_CLEAR_MS && at + BREATH_CLEAR_MS > o.atMs }
                 if (clear) out += PlannedCue("breath:${changeId(s)}:${t + offset}", at, sound = sound)
             }
@@ -141,15 +158,27 @@ class PlayerCues(private val scheduler: CueScheduler) {
     fun update(state: PlayerState, now: Long, detail: VoiceDetail) {
         val old = last
         last = state
-        if (old != null && old != state) {
+        // Another workout (or the same one started again): its states are not a change from this one's.
+        val sameSession = old != null && old.startedAt == state.startedAt
+        if (old != null && sameSession && old != state) {
             val cue = PlayerCuePlan.transition(old, state)
             val due = PlayerCuePlan.dueAt(old)
             // A rest that ran out while the app was in the background: the notification said so; stay quiet.
             if (cue != null && (due == null || now - due <= STALE_MS)) scheduler.event(cue, now)
         }
         val k = PlayerCuePlan.changeId(state) + ":" + PlayerCuePlan.timingKey(state)
-        scheduler.replan(PlayerCuePlan.plan(state, now, detail), now, flush = key != null && k != key)
+        // Same phase, new timing (pause, resume, +15 s): nothing from before the change is replayed.
+        val retimed = sameSession && key != null && k != key && old!!.phase::class == state.phase::class &&
+            old.cursor == state.cursor && old.nextId == state.nextId
+        val plan = PlayerCuePlan.plan(state, now, detail, keepPastMs = if (retimed) 0 else CueScheduler.LATE_P0_MS)
+        scheduler.replan(plan, now, flush = key != null && k != key)
         key = k
+    }
+
+    /** Forgets the last workout (the player closed): the next state seen is a fresh start, not a change. */
+    fun reset() {
+        last = null
+        key = null
     }
 
     companion object {

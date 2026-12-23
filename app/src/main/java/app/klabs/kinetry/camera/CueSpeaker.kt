@@ -27,6 +27,23 @@ interface SpeechEngine {
 
     /** Frees the engine. */
     fun shutdown()
+
+    /** 0 to 1: how loud each line is said (Settings → Cue volume), within the media volume. */
+    var volume: Float
+        get() = 1f
+        set(value) {}
+
+    /** Told when the latest line really starts and ends (from the engine's thread); null for none. */
+    var listener: SpeechListener?
+        get() = null
+        set(value) {}
+}
+
+/** When the latest line starts being heard and when it ends (done, stopped or failed). Any thread. */
+interface SpeechListener {
+    fun started()
+
+    fun ended()
 }
 
 /**
@@ -60,6 +77,20 @@ class CueSpeaker(private val engine: SpeechEngine, enabled: Boolean) {
     fun stop() = engine.stop()
 
     fun shutdown() = engine.shutdown()
+
+    /** The cue volume the voice is said at (0 to 1). */
+    var volume: Float
+        get() = engine.volume
+        set(v) {
+            engine.volume = v
+        }
+
+    /** Hears when each latest line starts and ends (the cue scheduler's speech timing). */
+    var listener: SpeechListener?
+        get() = engine.listener
+        set(v) {
+            engine.listener = v
+        }
 }
 
 /**
@@ -212,6 +243,10 @@ class AndroidSpeech(
     private val manageFocus: Boolean = true,
 ) : SpeechEngine {
     private val appContext = context.applicationContext
+
+    @Volatile override var volume: Float = 1f
+
+    @Volatile override var listener: SpeechListener? = null
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
@@ -314,7 +349,9 @@ class AndroidSpeech(
         t.setPitch(1.0f)
         t.setSpeechRate(SPEECH_RATE)
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) = Unit
+            override fun onStart(utteranceId: String?) {
+                if (utteranceId == latest) listener?.started()
+            }
             override fun onDone(utteranceId: String?) = ended(utteranceId)
 
             @Deprecated("Deprecated in Java")
@@ -331,7 +368,10 @@ class AndroidSpeech(
 
     /** An utterance ended; a cue cut off by the next one ends after that one started, so it keeps the focus. */
     private fun ended(id: String?) {
-        if (id == latest) release()
+        if (id == latest) {
+            listener?.ended()
+            release()
+        }
     }
 
     private fun release() {
@@ -347,7 +387,9 @@ class AndroidSpeech(
         }
         val id = "cue-${nextId.incrementAndGet()}"
         latest = id
-        if (t.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id) != TextToSpeech.SUCCESS) release()
+        // Said at the cue volume (Settings → Cue volume), like the tones.
+        val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        if (t.speak(text, TextToSpeech.QUEUE_FLUSH, params, id) != TextToSpeech.SUCCESS) ended(id)
     }
 
     override fun stop() {

@@ -226,7 +226,9 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             defaultRestSec = p[K.rest] ?: d.defaultRestSec,
             haptics = enumOr(p[K.haptics], d.haptics),
             voiceCues = p[K.voice] ?: d.voiceCues,
-            cueSounds = p[K.sounds] ?: d.cueSounds,
+            // Saved before M-S (no cue_sounds yet): someone who had turned the voice off chose a quiet coach,
+            // so the new tones start off for them too; everyone else gets the default (on).
+            cueSounds = p[K.sounds] ?: p[K.voice] ?: d.cueSounds,
             voiceDetail = enumOr(p[K.detail], d.voiceDetail),
             cueVolume = (p[K.cueVolume] ?: d.cueVolume).coerceIn(0, 100),
             quietOnSilent = p[K.quietOnSilent] ?: d.quietOnSilent,

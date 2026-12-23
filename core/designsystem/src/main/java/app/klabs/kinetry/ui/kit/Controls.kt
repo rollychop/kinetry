@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -269,7 +270,13 @@ fun KtSearchField(
     )
 }
 
-/** A segmented control: one choice of a few, the chosen segment inverted to ink. 48dp. */
+/** The alpha of a disabled control or row, all of it (title, subtitle, value and control). */
+const val DISABLED_ALPHA = 0.38f
+
+/**
+ * A segmented control: one choice of a few, the chosen segment inverted to ink. 48dp. At large text all
+ * labels step down together (one size for the whole control), never one label smaller than the others.
+ */
 @Composable
 fun <T> KtSegmented(
     options: List<Pair<T, String>>,
@@ -278,35 +285,60 @@ fun <T> KtSegmented(
     modifier: Modifier = Modifier,
     /** RadioButton for settings; Tab when the control switches content (detail tabs). */
     role: Role = Role.RadioButton,
+    enabled: Boolean = true,
 ) {
     val c = Kt.colors
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(KtShape.control)
-            .border(1.dp, c.outline, KtShape.control)
-            .selectableGroup()
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        options.forEach { (value, label) ->
-            val on = value == selected
-            val bg by animateColorAsState(if (on) c.ink else Color.Transparent, Kt.calmSpec(), label = "segment")
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 42.dp)
-                    .focusRing(RoundedCornerShape(9.dp))
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(bg)
-                    .selectable(on, role = role) { onSelect(value) }
-                    .padding(horizontal = 6.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                FitLabel(label, Kt.type.label, if (on) c.bg else c.inkMuted)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val n = options.size.coerceAtLeast(1)
+        // Each segment's text width: the row less its 3dp padding and gaps, less each segment's 6dp sides.
+        val segment = with(density) { ((maxWidth - 6.dp - 3.dp * (n - 1)) / n - 12.dp).roundToPx() }
+        val base = Kt.type.label
+        val shared = androidx.compose.runtime.remember(options.map { it.second }, base, segment) {
+            fitAll(options.map { it.second }, base, segment) { word, st -> measurer.measure(word, st, softWrap = false, maxLines = 1).size.width }
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .alpha(if (enabled) 1f else DISABLED_ALPHA)
+                .clip(KtShape.control)
+                .border(1.dp, c.outline, KtShape.control)
+                .selectableGroup()
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            options.forEach { (value, label) ->
+                val on = value == selected
+                val bg by animateColorAsState(if (on) c.ink else Color.Transparent, Kt.calmSpec(), label = "segment")
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 42.dp)
+                        .focusRing(RoundedCornerShape(9.dp))
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(bg)
+                        .selectable(on, enabled = enabled, role = role) { onSelect(value) }
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    FitLabel(label, shared, if (on) c.bg else c.inkMuted)
+                }
             }
         }
     }
+}
+
+/** One style for every label: [style] stepped down (to 70% at most) until each label's longest word fits [maxPx]. */
+internal fun fitAll(labels: List<String>, style: TextStyle, maxPx: Int, width: (String, TextStyle) -> Int): TextStyle {
+    val words = labels.map { l -> l.split(' ', '\u00A0').maxByOrNull { it.length } ?: l }
+    var st = style
+    var k = 1f
+    while (k > 0.7f && words.any { width(it, st) > maxPx }) {
+        k -= 0.05f
+        st = style.copy(fontSize = style.fontSize * k, lineHeight = style.lineHeight * k)
+    }
+    return st
 }
 
 /**
@@ -451,15 +483,17 @@ fun KtRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // Disabled: the whole row (title, subtitle, value and control) at one alpha, never half of it.
+        val dim = if (enabled) Modifier else Modifier.alpha(DISABLED_ALPHA)
         leading?.invoke()
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = Kt.type.titleS, color = if (enabled) c.ink else c.inkMuted)
+        Column(Modifier.weight(1f).then(dim), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = Kt.type.titleS, color = c.ink)
             if (subtitle != null) Text(subtitle, style = Kt.type.bodyS, color = c.inkMuted)
         }
-        if (value != null) Text(value, style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.End, maxLines = 2)
+        if (value != null) Text(value, dim, style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.End, maxLines = 2)
         trailing?.invoke()
         if (checked != null) KtSwitch(checked, enabled)
-        if (chevron) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted)
+        if (chevron) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, dim, tint = c.inkMuted)
     }
 }
 

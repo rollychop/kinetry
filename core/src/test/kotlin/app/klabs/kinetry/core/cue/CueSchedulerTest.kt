@@ -175,4 +175,23 @@ class CueSchedulerTest {
         assertTrue(SpeechEstimate.ms("Switch sides", rate = 0.5f) > en)
         assertTrue(hi > SpeechEstimate.LATENCY_MS)
     }
+
+    @Test fun speechStartReAnchorsTheLineSoAFaultStillCannotCutACount() {
+        val sink = FakeSink()
+        val s = CueScheduler(sink, FocusPolicy(FakePort()), estimate = { 1_000 })
+        assertTrue(s.say("Twelve, nice", CueLevel.P1, 0))
+        // A slow engine starts the line 900 ms late; by the first estimate it would be over at 1 s.
+        s.speechStarted(900)
+        assertFalse("still speaking the count", s.say("Chest up", CueLevel.P2, 1_200))
+        s.speechEnded()
+        assertTrue(s.say("Chest up", CueLevel.P2, 1_300))
+    }
+
+    @Test fun aBlankLineIsNotSpokenAndBlocksNothing() {
+        val sink = FakeSink()
+        val s = CueScheduler(sink, FocusPolicy(FakePort()), estimate = { 1_000 })
+        assertFalse(s.say("  ", CueLevel.P1, 0, fallback = CueSound.TICK))
+        assertTrue(sink.events.isEmpty())
+        assertTrue(s.say("Chest up", CueLevel.P3, 10))
+    }
 }

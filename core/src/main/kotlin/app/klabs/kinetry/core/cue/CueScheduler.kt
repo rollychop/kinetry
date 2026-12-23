@@ -49,7 +49,9 @@ object SpeechEstimate {
  *   outside every countdown burst (nothing is spoken during a 3-2-1). A P1 line that doesn't fit plays its
  *   fallback tone instead; P2 and P3 lines are dropped.
  * - A line may cut off one being said only if it matters as much or more: a camera fault (P2) cuts P2/P3,
- *   never a P1 rep count.
+ *   never a P1 rep count. No line starts over a sound still playing (a halfway bell, a breath tone).
+ * - A state-change cue a janky frame made too late to play at its time is played when the change itself
+ *   is seen ([event]), so the rest end is never silent and never without its haptic.
  * - Pause, skip, +15 s or stop: the caller re-plans from the clock ([replan] with flush).
  * - Every cue's haptic is felt even when no sound may play (a call, muted, sounds off).
  */
@@ -61,8 +63,16 @@ class CueScheduler(
 ) {
     private var plan: List<PlannedCue> = emptyList()
     private val fired = LinkedHashSet<String>()
+
+    /** Planned cues skipped as late; [event] may still play them when their state change is seen. */
+    private val skippedLate = LinkedHashSet<String>()
     private var speakingUntil = 0L
     private var speakingLevel: CueLevel? = null
+    private var speakingLength = 0L
+
+    /** When the last tone played ends (no line starts before it). */
+    var soundUntil: Long = 0L
+        private set
 
     /** Called with each thing done, when set (tests, golden timelines). */
     var onTrace: ((CueTrace) -> Unit)? = null
@@ -86,6 +96,8 @@ class CueScheduler(
             val late = now - c.atMs
             if (late > (if (c.text != null) LATE_SPEECH_MS else LATE_P0_MS)) {
                 trace(now, "skip", "${c.id} late ${late}ms")
+                skippedLate += c.id
+                if (skippedLate.size > MAX_FIRED) skippedLate.remove(skippedLate.first())
                 continue
             }
             fire(c, now)
@@ -98,10 +110,10 @@ class CueScheduler(
 
     /**
      * Plays a cue for something that just happened (a set logged, a rest skipped), unless the plan already
-     * played it at its time. Returns true when it played.
+     * played it at its time. One the plan skipped as late (a janky frame) is played now. True when it played.
      */
     fun event(cue: PlannedCue, now: Long): Boolean {
-        if (cue.id in fired) return false
+        if (cue.id in fired && !skippedLate.remove(cue.id)) return false
         markFired(cue.id)
         fire(cue.copy(atMs = now), now)
         return true
@@ -111,15 +123,28 @@ class CueScheduler(
     fun say(text: String, level: CueLevel, now: Long, fallback: CueSound? = null): Boolean =
         speak(text, level, fallback, now)
 
+    /**
+     * The engine started saying the last line (its `onStart`): it ends one estimate from now, not from when
+     * it was asked for (a slow engine's first line starts late). Keeps the focus until then.
+     */
+    fun speechStarted(now: Long) {
+        if (speakingLevel == null) return
+        speakingUntil = maxOf(speakingUntil, now + speakingLength - SpeechEstimate.LATENCY_MS)
+        focus.extend(speakingUntil)
+    }
+
     /** The engine finished a line early (or late): nothing is being said any more. */
     fun speechEnded() {
         speakingUntil = 0L
         speakingLevel = null
+        speakingLength = 0L
     }
 
     /** Clears the plan, cuts off speech and gives the audio focus back (the screen went away). */
     fun stop(now: Long) {
         plan = emptyList()
+        skippedLate.clear()
+        soundUntil = 0L
         flushSpeech(now)
         focus.release()
     }
@@ -150,14 +175,17 @@ class CueScheduler(
             return
         }
         sink.play(sound)
+        soundUntil = maxOf(soundUntil, now + sound.durationMs)
         trace(now, "sound", sound.file)
     }
 
     private fun speak(text: String, level: CueLevel, fallback: CueSound?, now: Long): Boolean {
         val length = estimate(text)
         val reason = when {
+            text.isBlank() -> "blank"
             !outputs.voice || !sink.voiceReady -> "no voice"
             now < speakingUntil && level.ordinal > (speakingLevel?.ordinal ?: Int.MAX_VALUE) -> "busy"
+            now < soundUntil -> "sound playing"
             inBurst(now, now + length + GAP_MS) -> "countdown"
             !fitsBeforeNextP0(now, now + length + GAP_MS) -> "no room"
             !focus.allow(AudioUse.SPEECH, now, now + length) -> "no focus"
@@ -167,12 +195,16 @@ class CueScheduler(
             sink.speak(text)
             speakingUntil = now + length
             speakingLevel = level
+            speakingLength = length
             trace(now, "speak", text)
             return true
         }
         trace(now, "drop", "$text ($reason)")
         // A structural line that can't be said is still marked: by its tone.
-        if (level == CueLevel.P1 && fallback != null && reason != "no focus") tone(fallback, CueFocus.MIXED, now, null)
+        // (Not when focus was refused, nor over a sound still playing: that sound already marks the moment.)
+        if (level == CueLevel.P1 && fallback != null && reason != "no focus" && reason != "sound playing" && reason != "blank") {
+            tone(fallback, CueFocus.MIXED, now, null)
+        }
         return false
     }
 

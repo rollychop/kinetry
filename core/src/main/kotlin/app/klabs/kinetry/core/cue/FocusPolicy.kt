@@ -28,6 +28,14 @@ enum class AudioUse { MIXED, BURST, SPEECH }
 class FocusPolicy(private val port: AudioPort) {
     var holding: Boolean = false
         private set
+
+    /**
+     * True from a grant until we abandon. A transient loss (a call) clears [holding] but leaves our request
+     * on the system's focus stack: it must still be abandoned, or focus comes back to us after the call and
+     * the music app stays ducked or paused.
+     */
+    var registered: Boolean = false
+        private set
     private var holdUntil = 0L
 
     /** May a cue of [use], ending at [endsAt], be heard now? Takes or extends focus for bursts and speech. */
@@ -40,6 +48,7 @@ class FocusPolicy(private val port: AudioPort) {
         if (!holding) {
             if (!port.requestFocus()) return false
             holding = true
+            registered = true
         }
         holdUntil = maxOf(holdUntil, endsAt + HYSTERESIS_MS)
         return true
@@ -47,21 +56,34 @@ class FocusPolicy(private val port: AudioPort) {
 
     /** Gives focus back once the hold has run out and no focused cue is near ([nextFocusedAt]). */
     fun tick(now: Long, nextFocusedAt: Long?) {
-        if (!holding) return
+        if (!holding) {
+            // Lost for a while (a call): take our request off the stack, so focus goes back to the music app.
+            if (registered) release()
+            return
+        }
         if (port.inCall) return release()
         if (now < holdUntil) return
         if (nextFocusedAt != null && nextFocusedAt - now in 0..LOOKAHEAD_MS) return
         release()
     }
 
-    /** Another app took the focus for good (or the screen went away): stop holding it. */
+    /** A line runs longer than first thought: keep the focus until it really ends. */
+    fun extend(endsAt: Long) {
+        if (holding) holdUntil = maxOf(holdUntil, endsAt + HYSTERESIS_MS)
+    }
+
+    /** Another app took the focus for good (or the screen went away): abandon our request (idempotent). */
     fun release() {
-        if (holding) port.abandonFocus()
+        if (holding || registered) port.abandonFocus()
         holding = false
+        registered = false
         holdUntil = 0L
     }
 
-    /** The system took our focus away (a call, another app's transient): we no longer hold it. */
+    /**
+     * The system took our focus away for a while (`AUDIOFOCUS_LOSS_TRANSIENT`, a call): we no longer hold
+     * it, but the request stays [registered] until the next [tick] or [release] abandons it.
+     */
     fun lost() {
         holding = false
         holdUntil = 0L

@@ -2,7 +2,7 @@ package app.klabs.kinetry.core.cue
 
 /**
  * The cue sounds, made by `tools/sounds/gen_sounds.py` (ours, no third-party licence) into
- * `res/raw/cue_<file>.ogg`. All in A major pentatonic; [durationMs] is each file's exact length (a test
+ * `res/raw/cue_<file>.ogg`. All in A major pentatonic (strong overtones too); [durationMs] is each file's exact length (a test
  * reads the OGGs and compares).
  */
 enum class CueSound(val file: String, val durationMs: Long) {
@@ -10,16 +10,16 @@ enum class CueSound(val file: String, val durationMs: Long) {
     TICK("tick", 90),
 
     /** A hold, block or side starts. */
-    GO("go", 260),
+    GO("go", 340),
 
     /** A rest is over: the next set is ready. */
-    REST_END("rest_end", 380),
+    REST_END("rest_end", 480),
 
     /** A set is logged. */
     SET_DONE("set_done", 520),
 
     /** Side 1 of a one-sided move is done: switch sides. */
-    SIDE_SWITCH("side_switch", 260),
+    SIDE_SWITCH("side_switch", 320),
 
     /** A personal record on the summary. */
     PR("pr", 720),
@@ -47,7 +47,7 @@ enum class CueHaptic {
     /** CONFIRM. */
     CONFIRM,
 
-    /** Two CLOCK_TICKs 120 ms apart (the side-switch sound has its two blips 120 ms apart too). */
+    /** Two CLOCK_TICKs 120 ms apart (the side-switch sound has its two notes 120 ms apart too). */
     SIDE_SWITCH,
 
     /** REJECT. */

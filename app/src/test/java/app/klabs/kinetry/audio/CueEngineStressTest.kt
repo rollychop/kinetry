@@ -32,7 +32,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -63,6 +62,7 @@ class CueEngineStressTest {
         val said = ArrayList<String>()
         var stops = 0
         override val ready = true
+        override var volume = 1f
         override fun speakNow(text: String) { said += text }
         override fun stop() { stops++ }
         override fun shutdown() = Unit
@@ -98,22 +98,23 @@ class CueEngineStressTest {
         assertEquals(1, v.stops)
     }
 
-    @Ignore("BUG: after a transient focus loss (a call) the engine never abandons its focus request, so music can stay ducked after the call")
     @Test fun aTransientLossStillEndsWithTheRequestAbandoned() {
         val (e, _) = engine()
+        val coach = e.newOwner().also { e.attach(it) }
         assertTrue(e.say("Chest up", CueLevel.P2))
         val req = shadowOf(audio).lastAudioFocusRequest
         req.listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
         // The call ends; the coach closes.
-        e.stop()
+        e.detach(coach)
         assertEquals(req.audioFocusRequest, shadowOf(audio).lastAbandonedAudioFocusRequest)
     }
 
     @Test fun focusIsGivenBackWhenTheScreenGoesAway() {
         val (e, _) = engine()
+        val coach = e.newOwner().also { e.attach(it) }
         assertTrue(e.say("Chest up", CueLevel.P2))
         val req = shadowOf(audio).lastAudioFocusRequest
-        e.stop()
+        e.detach(coach)
         assertEquals(req.audioFocusRequest, shadowOf(audio).lastAbandonedAudioFocusRequest)
     }
 
@@ -123,7 +124,7 @@ class CueEngineStressTest {
         val (e, _) = engine()
         val view = CountingView(context)
         e.haptics = Haptics(view, HapticsLevel.FULL)
-        e.prepare()
+        e.acquireSounds()
         audio.mode = AudioManager.MODE_IN_CALL
         e.scheduler.replan(burst(1_000), 1_000)
         e.scheduler.tick(1_000)
@@ -132,10 +133,9 @@ class CueEngineStressTest {
         assertNull("no focus asked during a call", shadowOf(audio).lastAudioFocusRequest)
     }
 
-    @Ignore("BUG: with Cue volume at 0 the countdown still takes audio focus, so music ducks for a sound nobody hears")
     @Test fun cueVolumeZeroDoesNotDuckMusic() {
         val (e, _) = engine(AppSettings(cueVolume = 0, voiceCues = false))
-        e.prepare()
+        e.acquireSounds()
         e.scheduler.replan(burst(1_000), 1_000)
         e.scheduler.tick(1_000)
         e.scheduler.tick(2_000)
@@ -144,7 +144,7 @@ class CueEngineStressTest {
 
     @Test fun soundsOffAndVoiceOffTakeNoFocusAtAll() {
         val (e, _) = engine(AppSettings(cueSounds = false, voiceCues = false))
-        e.prepare()
+        e.acquireSounds()
         e.scheduler.replan(burst(1_000), 1_000)
         e.scheduler.tick(1_000)
         e.scheduler.tick(2_000)
@@ -184,11 +184,19 @@ class CueEngineStressTest {
         assertFalse("the old voice switch is kept", s.voiceCues)
         assertEquals(HapticsLevel.LIGHT, s.haptics)
         assertEquals(120, s.defaultRestSec)
-        // New in M-S: defaults (R11). Note: someone who had turned voice off now hears tones.
-        assertTrue(s.cueSounds)
+        // New in M-S: someone who had turned the voice off chose a quiet coach, so Sounds starts off too.
+        assertFalse(s.cueSounds)
         assertEquals(VoiceDetail.STANDARD, s.voiceDetail)
         assertEquals(80, s.cueVolume)
         assertFalse(s.quietOnSilent)
+    }
+
+    @Test fun settingsSavedBeforeSoundsExistedWithVoiceOnGetSoundsOn() = runBlocking {
+        val ds = raw("oldOn")
+        ds.edit { it[booleanPreferencesKey("voice_cues")] = true }
+        assertTrue(SettingsStore(ds).settings.first().cueSounds)
+        val fresh = raw("fresh")
+        assertTrue("a new install has Sounds on", SettingsStore(fresh).settings.first().cueSounds)
     }
 
     @Test fun badStoredSoundValuesFallBackSafely() = runBlocking {

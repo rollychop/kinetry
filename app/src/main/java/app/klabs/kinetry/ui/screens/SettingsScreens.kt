@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -52,6 +53,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import app.klabs.kinetry.ui.Licences
 import app.klabs.kinetry.ui.kit.Hairline
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
@@ -63,6 +65,7 @@ import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
 import app.klabs.kinetry.ui.kit.KtCard
 import app.klabs.kinetry.ui.kit.KtIcons
+import app.klabs.kinetry.ui.kit.DISABLED_ALPHA
 import app.klabs.kinetry.ui.kit.KtRow
 import app.klabs.kinetry.ui.kit.KtScreen
 import app.klabs.kinetry.ui.kit.KtSegmented
@@ -78,6 +81,7 @@ import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtShape
 import app.klabs.kinetry.ui.theme.ReduceMotionChoice
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /** `1:30` for a rest time. */
 fun restLabel(sec: Int): String = "%d:%02d".format(Locale.ROOT, sec / 60, sec % 60)
@@ -102,12 +106,20 @@ fun withUnit(s: AppSettings, unit: WeightUnit): AppSettings {
 
 /** A titled choice: title (and optional line), then a segmented control under it. */
 @Composable
-private fun <T> ChoiceRow(title: String, subtitle: String?, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+private fun <T> ChoiceRow(
+    title: String,
+    subtitle: String?,
+    options: List<Pair<T, String>>,
+    selected: T,
+    enabled: Boolean = true,
+    onSelect: (T) -> Unit,
+) {
     val margin = screenMargin()
     Column(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = Kt.type.titleS, color = Kt.colors.ink)
-        if (subtitle != null) Text(subtitle, style = Kt.type.bodyS, color = Kt.colors.inkMuted)
-        KtSegmented(options, selected, onSelect)
+        val dim = if (enabled) Modifier else Modifier.alpha(DISABLED_ALPHA)
+        Text(title, dim, style = Kt.type.titleS, color = Kt.colors.ink)
+        if (subtitle != null) Text(subtitle, dim, style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+        KtSegmented(options, selected, onSelect, enabled = enabled)
     }
 }
 
@@ -127,6 +139,8 @@ fun SettingsScreen(
     replayExplainerOpen: Boolean = false,
     /** Tests: open with a Sound & voice sheet showing. */
     soundSheetOpen: SoundSheet? = null,
+    /** Plays the cue volume sheet's sample; null in previews and screenshots. */
+    cueSampler: CueSampler? = null,
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
@@ -165,7 +179,13 @@ fun SettingsScreen(
                 }
             }
             item { Header(R.string.settings_sound) }
-            item { SoundGroup(settings, onChange, onSheet = { soundSheet = it }) }
+            item {
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                SoundGroup(
+                    settings, onChange, onSheet = { soundSheet = it },
+                    onHaptics = { scope.launch { listState.animateScrollToItem(FEEDBACK_ITEM) } },
+                )
+            }
             item { Header(R.string.settings_feedback) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
@@ -222,8 +242,6 @@ fun SettingsScreen(
                     )
                     RowDivider()
                     ProcessingRow(settings, onChange)
-                    RowDivider()
-                    TtsVoiceRow()
                 }
             }
             item { Header(R.string.settings_appearance) }
@@ -298,7 +316,7 @@ fun SettingsScreen(
     }
     if (restSheet) RestSheet(settings.defaultRestSec, { v -> onChange { it.copy(defaultRestSec = v) } }, { restSheet = false })
     when (soundSheet) {
-        SoundSheet.VOLUME -> CueVolumeSheet(settings.cueVolume, { v -> onChange { it.copy(cueVolume = v) } }, { soundSheet = null })
+        SoundSheet.VOLUME -> CueVolumeSheet(settings.cueVolume, cueSampler, { v -> onChange { it.copy(cueVolume = v) } }, { soundSheet = null })
         SoundSheet.MORE -> SoundMoreSheet(settings, onChange, { soundSheet = null })
         null -> Unit
     }
@@ -332,12 +350,32 @@ private fun Note(title: Int, body: Int) {
 /** The sheets of Settings → Sound & voice. */
 enum class SoundSheet { VOLUME, MORE }
 
+/** The Feedback header's place in the settings list (Sound & voice's "Haptics" link scrolls to it). */
+private const val FEEDBACK_ITEM = 5
+
+/** Plays a cue at a volume for the cue volume sheet, and holds the sounds loaded while the sheet is open. */
+interface CueSampler {
+    fun hold()
+
+    fun release()
+
+    /** The go sound at [percent] of the media volume. */
+    fun play(percent: Int)
+}
+
 /**
  * Settings → Sound & voice (critique R11): Sounds, Voice, Voice detail and Cue volume, with the rarer
- * options (silent mode, the phone's voice) under More. Haptics stay in Feedback.
+ * options (silent mode, the phone's voice) under More. Haptics stay in Feedback. With Sounds and Voice
+ * both off nothing is heard: Voice detail and Cue volume are disabled, and a line says how cues come now.
  */
 @Composable
-private fun SoundGroup(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit, onSheet: (SoundSheet) -> Unit) {
+private fun SoundGroup(
+    settings: AppSettings,
+    onChange: ((AppSettings) -> AppSettings) -> Unit,
+    onSheet: (SoundSheet) -> Unit,
+    onHaptics: () -> Unit,
+) {
+    val audible = settings.cueSounds || settings.voiceCues
     RowGroup(Modifier.padding(horizontal = screenMargin())) {
         KtRow(
             stringResource(R.string.settings_sounds), subtitle = stringResource(R.string.settings_sounds_sub),
@@ -348,6 +386,7 @@ private fun SoundGroup(settings: AppSettings, onChange: ((AppSettings) -> AppSet
             stringResource(R.string.settings_voice), subtitle = stringResource(R.string.settings_voice_sub),
             checked = settings.voiceCues, onCheckedChange = { v -> onChange { it.copy(voiceCues = v) } },
         )
+        if (!audible) SilentNote(hapticsOn = settings.haptics != HapticsLevel.OFF, onHaptics = onHaptics)
         RowDivider()
         ChoiceRow(
             stringResource(R.string.settings_voice_detail), stringResource(R.string.settings_voice_detail_sub),
@@ -357,12 +396,13 @@ private fun SoundGroup(settings: AppSettings, onChange: ((AppSettings) -> AppSet
                 VoiceDetail.GUIDED to stringResource(R.string.voice_detail_guided),
             ),
             settings.voiceDetail,
+            enabled = audible,
         ) { v -> onChange { it.copy(voiceDetail = v) } }
         RowDivider()
         KtRow(
             stringResource(R.string.settings_cue_volume), subtitle = stringResource(R.string.settings_cue_volume_sub),
             value = percentLabel(settings.cueVolume), chevron = true,
-            enabled = settings.cueSounds || settings.voiceCues,
+            enabled = audible,
             onClick = { onSheet(SoundSheet.VOLUME) },
         )
         RowDivider()
@@ -373,12 +413,45 @@ private fun SoundGroup(settings: AppSettings, onChange: ((AppSettings) -> AppSet
     }
 }
 
+/** Sounds and Voice off: "Cues are haptic and on screen only." and a link to Haptics (or "on screen only"). */
+@Composable
+private fun SilentNote(hapticsOn: Boolean, onHaptics: () -> Unit) {
+    val c = Kt.colors
+    Row(
+        Modifier.fillMaxWidth().padding(start = screenMargin(), end = screenMargin(), bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(if (hapticsOn) R.string.settings_cues_haptic_only else R.string.settings_cues_screen_only),
+            Modifier.weight(1f), style = Kt.type.bodyS, color = c.ink,
+        )
+        if (hapticsOn) {
+            Text(
+                stringResource(R.string.settings_cues_haptics_link) + " \u2192",
+                Modifier
+                    .clip(KtShape.control)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onHaptics)
+                    .heightIn(min = 48.dp)
+                    .wrapContentHeight(Alignment.CenterVertically)
+                    .padding(horizontal = 8.dp),
+                style = Kt.type.label, color = c.ink,
+            )
+        }
+    }
+}
+
 /** `80%`, in the app's language (Hindi keeps Western digits, as the rest of the app does). */
 fun percentLabel(v: Int): String = "%d%%".format(Locale.ROOT, v)
 
 @Composable
-private fun CueVolumeSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () -> Unit) {
+private fun CueVolumeSheet(value: Int, sampler: CueSampler?, onChange: (Int) -> Unit, onDismiss: () -> Unit) {
     var v by remember { mutableIntStateOf(value) }
+    // The sounds stay loaded while the sheet is open, so the sample plays at once.
+    androidx.compose.runtime.DisposableEffect(sampler) {
+        sampler?.hold()
+        onDispose { sampler?.release() }
+    }
     KtSheet(onDismiss) {
         SheetTitle(stringResource(R.string.settings_cue_volume), stringResource(R.string.settings_cue_volume_sheet_sub))
         TickRuler(
@@ -389,7 +462,10 @@ private fun CueVolumeSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () ->
             tickLabel = { percentLabel(it) },
             stepUnit = "%",
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
+        // Set it by ear: the go sound at this level, through the media volume (nothing during a call).
+        KtButton(stringResource(R.string.settings_cue_sample), { sampler?.play(v) }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, enabled = v > 0)
+        Spacer(Modifier.height(8.dp))
         KtButton(stringResource(R.string.common_done), { onChange(v); onDismiss() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
     }
 }
@@ -668,22 +744,6 @@ private fun ProcessingRow(settings: AppSettings, onChange: ((AppSettings) -> App
         ),
         settings.cameraProcessing,
     ) { v -> onChange { it.copy(cameraProcessing = v, cameraAutoProcessor = null) } }
-}
-
-/**
- * Opens the phone's text-to-speech settings, where a more natural offline voice can be downloaded. On a
- * phone with no such screen the row says where voices come from instead of doing nothing.
- */
-@Composable
-private fun TtsVoiceRow() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var missing by rememberSaveable { mutableStateOf(false) }
-    KtRow(
-        stringResource(R.string.settings_tts_voice),
-        subtitle = stringResource(if (missing) R.string.settings_tts_voice_none else R.string.settings_tts_voice_sub),
-        chevron = !missing,
-        onClick = { if (!openTtsSettings(context)) missing = true },
-    )
 }
 
 /** Opens the text-to-speech settings screen; false when the phone has none (or it won't open). */

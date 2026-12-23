@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Kinetry's cue sounds, made from nothing but maths (Python standard library only).
 
-Every cue is in one key, A major pentatonic (A, C#, E, F#), voiced with modal/additive synthesis:
+Every cue is in one key, A major pentatonic (A, B, C#, E, F#; B is heard only as the bowl's in-key overtone), voiced with modal/additive synthesis:
 inharmonic partials with their own decays, a 2-5 ms soft mallet transient, a slight pitch fall after the
 strike and a short synthetic room tail. Each sound is normalised to a loudness target (BS.1770 K-weighted,
-momentary maximum over 400 ms) with the true peak kept at or under -1 dBTP. No "healing frequencies":
-every pitch is a plain equal-tempered note of the key.
+momentary maximum over 400 ms) with the true peak kept at or under -1.6 dBTP in the WAV, so the OGG still
+decodes at or under -1 dBTP after Vorbis (encode() checks this). No "healing frequencies": every pitch is
+a plain equal-tempered note of the key, and every strong overtone is one too.
 
     python3 -I tools/sounds/gen_sounds.py            # write the WAVs, the OGGs and the hash list
     python3 -I tools/sounds/gen_sounds.py --check    # CI: the WAVs still hash as committed
 
-The WAVs are bit-exact (seeded noise, no wall clock), so CI checks their SHA-256 against
+The WAVs are bit-exact (seeded noise, no wall clock) on Linux/CI, so CI checks their SHA-256 against
 tools/sounds/wav-sha256.txt. The OGG Vorbis files in app/src/main/res/raw are committed as made, because
 Vorbis output differs between encoder versions; encoding needs ffmpeg with libvorbis, checking does not.
 The sounds are ours (made by this script) and carry no third-party licence.
+
+The hashes depend on libm's sin/exp rounding: regenerate on Linux (as CI runs), not on macOS or Windows.
 """
 
 import hashlib
@@ -32,14 +35,17 @@ RAW = os.path.join(ROOT, "app", "src", "main", "res", "raw")
 HASHES = os.path.join(ROOT, "tools", "sounds", "wav-sha256.txt")
 
 # The key: equal-tempered A major pentatonic.
-A3, E4, A4, CS5, E5, FS5, A5, CS6, E6 = 220.0, 329.628, 440.0, 554.365, 659.255, 739.989, 880.0, 1108.731, 1318.510
+A3, E4, A4, CS5, E5, FS5, A5, B5, CS6, E6 = 220.0, 329.628, 440.0, 554.365, 659.255, 739.989, 880.0, 987.767, 1108.731, 1318.510
 
 # Timbres: (frequency ratio, amplitude, decay time constant in s).
 WOOD = [(1.0, 1.0, 0.022), (2.32, 0.42, 0.011), (4.25, 0.18, 0.006)]
 MARIMBA = [(1.0, 1.0, 0.16), (3.93, 0.32, 0.045), (9.61, 0.10, 0.012)]
 BELL = [(1.0, 1.0, 0.42), (2.0, 0.38, 0.30), (2.76, 0.46, 0.22), (5.40, 0.20, 0.09), (8.93, 0.07, 0.05)]
 SOFT_BELL = [(1.0, 1.0, 0.30), (2.0, 0.22, 0.20), (2.76, 0.26, 0.14), (5.40, 0.08, 0.06)]
-BOWL = [(1.0, 0.55, 1.6), (2.71, 1.0, 1.1), (5.15, 0.55, 0.7), (8.43, 0.22, 0.45)]
+# The bowl's strongest partial is the 3rd harmonic (a 12th up: A3 -> E5, E4 -> B5, both in the key), so on a
+# phone speaker, which drops the fundamental, the heard pitch is still a note of the key. The inharmonic
+# colour sits in weaker partials (<= 0.4).
+BOWL = [(1.0, 0.55, 1.6), (3.0, 1.0, 1.1), (5.15, 0.3, 0.7), (8.43, 0.12, 0.45)]
 
 
 class Rng:
@@ -160,15 +166,16 @@ def tick():
 def go():
     b = silence(0.0)
     mix_into(b, strike(A5, MARIMBA, 0.20, seed=21), 0.0, 0.8)
-    mix_into(b, strike(E6, MARIMBA, 0.22, seed=22), 0.07, 1.0)
-    return fit(room(b), 0.26)
+    mix_into(b, strike(E6, MARIMBA, 0.27, seed=22), 0.07, 1.0)
+    # 340 ms, so the marimba's tail dies into the fade instead of being cut.
+    return fit(room(b), 0.34, fade_s=0.06)
 
 
 def rest_end():
     b = silence(0.0)
     for k, (f, at) in enumerate(((A4, 0.0), (CS5, 0.1), (E5, 0.2))):
-        mix_into(b, strike(f, MARIMBA, 0.18, seed=31 + k), at, 0.8 + 0.1 * k)
-    return fit(room(b), 0.38)
+        mix_into(b, strike(f, MARIMBA, 0.26, seed=31 + k), at, 0.8 + 0.1 * k)
+    return fit(room(b), 0.48, fade_s=0.08)
 
 
 def set_done():
@@ -178,17 +185,24 @@ def set_done():
     return fit(room(b, wet=0.16), 0.52, fade_s=0.06)
 
 
+# A soft marimba-bell: rounder than wood, so the side switch never sounds like one more tick.
+TURN = [(1.0, 1.0, 0.12), (2.0, 0.30, 0.08), (3.93, 0.16, 0.035)]
+
+
 def side_switch():
+    """A falling two-note "turn" (A5 -> F#5), 120 ms apart like its two haptic taps: its own timbre and
+    contour, a soft attack (low crest, so the peak limiter leaves it its loudness)."""
     b = silence(0.0)
-    mix_into(b, strike(FS5, WOOD + [(6.1, 0.05, 0.004)], 0.11, seed=51, attack_ms=2.0, click=0.12), 0.0, 1.0)
-    mix_into(b, strike(FS5, WOOD + [(6.1, 0.05, 0.004)], 0.11, seed=52, attack_ms=2.0, click=0.12), 0.12, 1.0)
-    return fit(room(b, wet=0.1, decay=0.15), 0.26, fade_s=0.02)
+    mix_into(b, strike(A5, TURN, 0.20, seed=51, attack_ms=4.0, click=0.03), 0.0, 1.0)
+    mix_into(b, strike(FS5, TURN, 0.20, seed=52, attack_ms=4.0, click=0.03), 0.12, 1.0)
+    return fit(room(b, wet=0.12, decay=0.18), 0.32, fade_s=0.05)
 
 
 def pr():
+    """Bells from the first note, a fast 50 ms roll up from E5: within 100 ms it is not rest_end."""
     b = silence(0.0)
-    for k, (f, at) in enumerate(((A4, 0.0), (CS5, 0.09), (E5, 0.18), (A5, 0.27))):
-        mix_into(b, strike(f, MARIMBA if k < 3 else BELL, 0.42 if k == 3 else 0.2, seed=61 + k), at, 0.75 + 0.08 * k)
+    for k, (f, at) in enumerate(((E5, 0.0), (A5, 0.05), (CS6, 0.10), (E6, 0.15))):
+        mix_into(b, strike(f, BELL, 0.55, seed=61 + k, attack_ms=3.0, click=0.05 if k == 0 else 0.0), at, 0.7 + 0.08 * k)
     return fit(room(b, wet=0.16), 0.72, fade_s=0.08)
 
 
@@ -205,23 +219,25 @@ def halfway():
 
 
 def inhale():
-    s = strike(E4, BOWL, 1.5, seed=91, attack_ms=60.0, fall_cents=0.0, click=0.0, beat_hz=1.3, glide_cents=12.0)
+    """E4 bowl (heard as B5): it rises about 70 cents into its note over the first ~0.4 s."""
+    s = strike(E4, BOWL, 1.5, seed=91, attack_ms=60.0, fall_cents=-70.0, fall_s=0.13, click=0.0, beat_hz=1.3)
     return fit(room(s, wet=0.2, decay=0.45), 1.5, fade_s=0.3)
 
 
 def exhale():
-    s = strike(A3, BOWL, 1.5, seed=101, attack_ms=60.0, fall_cents=0.0, click=0.0, beat_hz=1.1, glide_cents=-12.0)
+    """A3 bowl (heard as E5): it falls about 70 cents into its note over the first ~0.4 s."""
+    s = strike(A3, BOWL, 1.5, seed=101, attack_ms=60.0, fall_cents=70.0, fall_s=0.13, click=0.0, beat_hz=1.1)
     return fit(room(s, wet=0.2, decay=0.45), 1.5, fade_s=0.3)
 
 
 # name -> (maker, length in ms, loudness target in LUFS, momentary maximum). Keep the lengths in step with
 # CueSound in core/src/main/kotlin/app/klabs/kinetry/core/cue/CueSound.kt (a test compares them).
 CUES = {
-    "tick": (tick, 90, -20.0),
-    "go": (go, 260, -14.0),
-    "rest_end": (rest_end, 380, -15.0),
+    "tick": (tick, 90, -21.5),
+    "go": (go, 340, -14.0),
+    "rest_end": (rest_end, 480, -15.0),
     "set_done": (set_done, 520, -15.0),
-    "side_switch": (side_switch, 260, -16.0),
+    "side_switch": (side_switch, 320, -15.5),
     "pr": (pr, 720, -15.0),
     "finish": (finish, 1200, -16.0),
     "halfway": (halfway, 420, -20.0),
@@ -242,12 +258,12 @@ def biquad(x, b, a):
     return y
 
 
-def momentary_max(sig):
+def momentary_max(sig, window_s=0.4):
     """BS.1770 K-weighted loudness, the loudest 400 ms window (100 ms hop); a short cue is measured in a
-    400 ms window, as a meter would read it."""
+    400 ms window, as a meter would read it. [window_s] 0.1 is closer to how the ear hears a 90 ms tick."""
     k = biquad(sig, (1.53512485958697, -2.69169618940638, 1.19839281085285), (1.0, -1.69065929318241, 0.73248077421585))
     k = biquad(k, (1.0, -2.0, 1.0), (1.0, -1.99004745483398, 0.99007225036621))
-    win, hop = int(0.4 * RATE), int(0.1 * RATE)
+    win, hop = int(window_s * RATE), int(min(0.1, window_s / 4) * RATE)
     k = k + [0.0] * max(0, win - len(k))
     sq = [v * v for v in k]
     best = 1e-12
@@ -257,6 +273,13 @@ def momentary_max(sig):
 
 
 SINC_TAPS = 12
+
+# The WAV's true-peak ceiling; Vorbis adds up to about 0.5 dB, and the decoded OGG must stay <= -1 dBTP.
+WAV_CEILING_DBTP = -1.6
+OGG_CEILING_DBTP = -1.0
+
+# Structural cues that must sound above the tick right before them, on both the 100 ms and 400 ms metric.
+ABOVE_TICK_LU = {"side_switch": 2.0, "go": 2.0, "rest_end": 2.0}
 
 
 def true_peak(sig):
@@ -284,7 +307,7 @@ def normalise(sig, target_lufs):
     gain = 10 ** ((target_lufs - momentary_max(sig)) / 20)
     sig = [v * gain for v in sig]
     tp = true_peak(sig)
-    ceiling = 10 ** (-1.0 / 20)
+    ceiling = 10 ** (WAV_CEILING_DBTP / 20)
     if tp > ceiling:
         sig = [v * ceiling / tp for v in sig]
     return sig
@@ -305,6 +328,7 @@ def write_wav(path, pcm):
 def build(out_dir, report=False):
     """Writes every cue's WAV into [out_dir]; returns {name: sha256}."""
     hashes = {}
+    loud = {}
     for name, (make, ms, lufs) in CUES.items():
         sig = make()
         assert len(sig) == ms * RATE // 1000, (name, len(sig))
@@ -313,9 +337,15 @@ def build(out_dir, report=False):
         path = os.path.join(out_dir, name + ".wav")
         write_wav(path, pcm)
         hashes[name] = hashlib.sha256(pcm).hexdigest()
-        if report:
+        if report or name in ABOVE_TICK_LU or name == "tick":
             back = [struct.unpack("<h", pcm[i:i + 2])[0] / 32767 for i in range(0, len(pcm), 2)]
-            print(f"{name:12s} {ms:5d} ms  {momentary_max(back):6.1f} LUFS(M max)  {20 * math.log10(true_peak(back)):5.1f} dBTP")
+            loud[name] = (momentary_max(back, 0.1), momentary_max(back))
+            if report:
+                print(f"{name:12s} {ms:5d} ms  {loud[name][1]:6.1f} LUFS(M max)  {loud[name][0]:6.1f} (100 ms)  "
+                      f"{20 * math.log10(true_peak(back)):5.1f} dBTP")
+    for name, lu in ABOVE_TICK_LU.items():
+        for k, metric in enumerate(("100 ms", "400 ms")):
+            assert loud[name][k] >= loud["tick"][k] + lu, f"{name} must be {lu} LU above tick ({metric})"
     return hashes
 
 
@@ -334,6 +364,12 @@ def encode(wav_dir):
             check=True,
         )
         total += os.path.getsize(out)
+        decoded = subprocess.run([ffmpeg, "-v", "error", "-i", out, "-f", "s16le", "-ac", "1", "-"], check=True, capture_output=True).stdout
+        back = [v / 32767 for v in struct.unpack(f"<{len(decoded) // 2}h", decoded)]
+        tp = 20 * math.log10(true_peak(back))
+        print(f"  cue_{name}.ogg {os.path.getsize(out):6d} B  decoded {tp:5.1f} dBTP")
+        if tp > OGG_CEILING_DBTP:
+            sys.exit(f"cue_{name}.ogg decodes at {tp:.2f} dBTP, over {OGG_CEILING_DBTP}: lower WAV_CEILING_DBTP")
     print(f"OGG total: {total} bytes ({total / 1024:.1f} KB)")
 
 

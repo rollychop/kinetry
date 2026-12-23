@@ -1,6 +1,9 @@
 1000 haptic CONFIRM
+1000 focus request
 1000 sound set_done
+4020 focus abandon
 18000 haptic TICK
+18000 focus request
 18000 sound tick
 19000 haptic TICK
 19000 sound tick
@@ -8,5 +11,7 @@
 20000 sound tick
 21000 haptic CONFIRM
 21000 sound rest_end
+23980 focus abandon
 25000 haptic CONFIRM
+25000 focus request
 25000 sound finish

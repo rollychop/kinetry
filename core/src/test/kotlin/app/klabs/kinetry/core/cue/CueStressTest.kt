@@ -118,7 +118,6 @@ class CueStressTest {
         assertTrue(s.say("Hello", CueLevel.P2, 6_100))
     }
 
-    @Ignore("BUG: a line can start on top of a P0 sound that is still playing (halfway bell, breath tone); M-V needs 'nothing overlaps a tick'")
     @Test fun aLineDoesNotStartOverAP0SoundStillPlaying() {
         val sink = FakeSink()
         val s = CueScheduler(sink, FocusPolicy(FakePort()), estimate = { 500 })
@@ -145,7 +144,6 @@ class CueStressTest {
         assertEquals(2, sim.sounds("tick").size)
     }
 
-    @Ignore("BUG: pausing within 250 ms after a countdown tick and resuming replays that same tick (new id, kept by KEEP_PAST_MS)")
     @Test fun resumingRightAfterATickDoesNotReplayIt() {
         val sim = Sim(Player.start(src, listOf(hold(30)), t0))
         sim.act { s, n -> Player.startTimer(s, n) }
@@ -170,7 +168,6 @@ class CueStressTest {
         assertEquals("halfway at 15 s of the timer, after the resume", listOf(55_000L), sim.sounds("halfway"))
     }
 
-    @Ignore("BUG: +15 s after the halfway bell plays a second halfway bell (its id includes the target)")
     @Test fun plusFifteenAfterHalfwayDoesNotRingHalfwayAgain() {
         val sim = Sim(Player.start(src, listOf(hold(30)), t0))
         sim.act { s, n -> Player.startTimer(s, n) }
@@ -193,7 +190,6 @@ class CueStressTest {
 
     // ------------------------------------------------------------ late frames
 
-    @Ignore("BUG: a state-change cue skipped as late (a janky frame > 250 ms) is lost: the change that follows plays no sound and no haptic")
     @Test fun aLateFrameAtTheRestEndStillGivesTheRestEndHaptic() {
         val e = PlayerEntry(1, "back_squat", WorkKind.STRENGTH, 2, restSec = 20)
         val sink = FakeSink()
@@ -240,9 +236,11 @@ class CueStressTest {
         val exh = sim.sounds("exhale")
         assertTrue("inhales ${inh.size}", inh.size >= 55)
         assertTrue("exhales ${exh.size}", exh.size >= 55)
-        // On the hold's clock exactly: inhales at 10 s steps, exhales 4 s after.
-        assertTrue(inh.all { it % 10_000 == 0L })
-        assertTrue(exh.all { it % 10_000 == 4_000L })
+        // On the hold's clock exactly: inhales at 10 s steps from BREATH_START_MS, exhales 4 s after.
+        val b0 = PlayerCuePlan.BREATH_START_MS
+        assertTrue(inh.all { (it - b0) % 10_000 == 0L })
+        assertTrue(exh.all { (it - b0) % 10_000 == 4_000L })
+        assertTrue("the first breath tone is an inhale", inh.first() < exh.first())
         // No two sounds overlap.
         val all = sim.trace.filter { it.what == "sound" }.map { it.atMs to CueSound.entries.first { s -> s.file == it.detail }.durationMs }
         for ((a, b) in all.zipWithNext()) assertTrue("${a.first} overlaps ${b.first}", a.first + a.second <= b.first)
@@ -371,7 +369,6 @@ class CueStressTest {
         assertFalse(port.held)
     }
 
-    @Ignore("BUG: after a transient focus loss (a call) the policy forgets its request is still on the system's focus stack and never abandons it, so music can stay ducked after the call")
     @Test fun aTransientFocusLossStillEndsWithTheRequestAbandoned() {
         val port = FakePort()
         val f = FocusPolicy(port)

@@ -82,4 +82,37 @@ class FocusPolicyTest {
         f.allow(AudioUse.SPEECH, 1_000, 1_500)
         assertEquals(2, port.requests)
     }
+
+    @Test fun aTransientLossIsAbandonedOnReleaseAndOnTheNextTick() {
+        val port = FakePort()
+        val f = FocusPolicy(port)
+        assertTrue(f.allow(AudioUse.BURST, 0, 1_000))
+        f.lost()
+        assertFalse(f.holding)
+        assertTrue("still on the system's stack", f.registered)
+        f.release()
+        assertFalse(port.held)
+        assertEquals(1, port.abandons)
+
+        val port2 = FakePort()
+        val g = FocusPolicy(port2)
+        assertTrue(g.allow(AudioUse.SPEECH, 0, 800))
+        g.lost()
+        g.tick(100, null)
+        assertFalse("abandoned on the next tick, so music gets focus back after the call", port2.held)
+        // And a later cue asks again.
+        assertTrue(g.allow(AudioUse.BURST, 5_000, 6_000))
+        assertEquals(2, port2.requests)
+    }
+
+    @Test fun extendKeepsFocusUntilALateLineEnds() {
+        val port = FakePort()
+        val f = FocusPolicy(port)
+        assertTrue(f.allow(AudioUse.SPEECH, 0, 1_000))
+        f.extend(4_000)
+        f.tick(1_000 + FocusPolicy.HYSTERESIS_MS + 10, null)
+        assertTrue(f.holding)
+        f.tick(4_000 + FocusPolicy.HYSTERESIS_MS, null)
+        assertFalse(f.holding)
+    }
 }

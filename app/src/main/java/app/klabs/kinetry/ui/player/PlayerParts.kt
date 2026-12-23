@@ -259,7 +259,8 @@ fun BreathGuide(
         timerMs != null -> {
             // Redrawn every frame, read from the timer (not from when the guide was first drawn).
             val frame by produceState(0L) { while (true) withFrameMillis { value = it } }
-            frame.let { (timerMs() % 10_000L).toFloat() }
+            // The cycle starts once go has rung (the first breath heard is an inhale), as the tones do.
+            frame.let { app.klabs.kinetry.core.cue.PlayerCuePlan.breathPhaseMs(timerMs()).toFloat() }
         }
         else -> {
             val inf = rememberInfiniteTransition(label = "breath")

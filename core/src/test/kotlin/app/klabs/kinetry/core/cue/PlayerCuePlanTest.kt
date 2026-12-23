@@ -28,6 +28,9 @@ class PlayerCuePlanTest {
             it.onTrace = { t -> lines += "${t.atMs - t0} ${t.what} ${t.detail}".trimEnd() }
         }
         var now = t0
+
+        // Focus is in the timeline too, so "ducks once per burst, no pumping" is locked by the golden files.
+        init { port.onEvent = { e -> lines += "${now - t0} $e" } }
         private val cues = PlayerCues(scheduler)
 
         init { cues.update(state, now, detail) }
@@ -95,6 +98,11 @@ class PlayerCuePlanTest {
         golden("hold-60s-unilateral", sim)
         assertTrue(sim.lines.containsAll(listOf("61000 sound side_switch", "66000 sound go", "126000 sound finish")))
         assertTrue(sim.sink.sounds.count { it == "inhale" } >= 8)
+        // Each side's first breath tone is an inhale (the cycle starts once go has cleared), not an exhale.
+        val breaths = sim.lines.filter { it.endsWith("sound inhale") || it.endsWith("sound exhale") }
+        assertTrue(breaths.first().endsWith("inhale"))
+        assertTrue(breaths.first { it.substringBefore(' ').toLong() > 66_000 }.endsWith("inhale"))
+        assertEquals("${1_000 + PlayerCuePlan.BREATH_START_MS} sound inhale", breaths.first())
         // Music ducks once per burst, never for a breath tone: a 60 s side with tones asks for focus only
         // for its countdown burst (and the go before it).
         assertTrue("focus requests ${sim.port.requests}", sim.port.requests <= 4)
@@ -109,10 +117,39 @@ class PlayerCuePlanTest {
         for (b in breath) for (o in others) {
             assertTrue("${b.id} vs ${o.id}", b.atMs >= o.endMs + PlayerCuePlan.BREATH_CLEAR_MS || b.atMs + PlayerCuePlan.BREATH_CLEAR_MS <= o.atMs)
         }
-        // On the hold's own clock: inhales at 10, 20… s of the timer, exhales 4 s after.
-        assertTrue(breath.any { it.sound == CueSound.INHALE && it.atMs == t0 + 10_000 })
-        assertTrue(breath.any { it.sound == CueSound.EXHALE && it.atMs == t0 + 14_000 })
+        // On the hold's own clock: inhales at BREATH_START_MS, then every 10 s; exhales 4 s after each.
+        val start = PlayerCuePlan.BREATH_START_MS
+        assertEquals(CueSound.INHALE, breath.first().sound)
+        assertEquals(t0 + start, breath.first().atMs)
+        assertTrue(breath.any { it.sound == CueSound.INHALE && it.atMs == t0 + start + 10_000 })
+        assertTrue(breath.any { it.sound == CueSound.EXHALE && it.atMs == t0 + start + 14_000 })
         assertTrue(breath.none { it.atMs + it.sound!!.durationMs > t0 + 57_000 })
+    }
+
+    @Test fun theBreathGuidesDotFollowsTheSameClockAsTheTones() {
+        val start = PlayerCuePlan.BREATH_START_MS
+        assertEquals(0L, PlayerCuePlan.breathPhaseMs(0))
+        assertEquals(0L, PlayerCuePlan.breathPhaseMs(start))
+        assertEquals(PlayerCuePlan.INHALE_MS, PlayerCuePlan.breathPhaseMs(start + PlayerCuePlan.INHALE_MS))
+        assertEquals(0L, PlayerCuePlan.breathPhaseMs(start + PlayerCuePlan.BREATH_CYCLE_MS))
+    }
+
+    @Test fun aNewWorkoutIsNotAChangeFromTheLastOne() {
+        // The last workout ended on a paused rest (no due time, so the stale guard can't help).
+        val e = PlayerEntry(1, "back_squat", WorkKind.STRENGTH, 2, restSec = 60)
+        val sink = FakeSink()
+        val cues = PlayerCues(CueScheduler(sink, FocusPolicy(FakePort())))
+        var old = Player.logSet(Player.start(src, listOf(e), t0), t0)
+        old = Player.pauseRest(old, t0 + 5_000)
+        cues.update(old, t0 + 5_000, VoiceDetail.STANDARD)
+        // A new workout opens: Ready, and nothing should ring or buzz.
+        val fresh = Player.start(src, listOf(e), t0 + 600_000)
+        cues.update(fresh, t0 + 600_000, VoiceDetail.STANDARD)
+        assertTrue("no sound or CONFIRM for the new workout: ${sink.events}", sink.events.isEmpty())
+        // reset() does the same when the player closes.
+        cues.reset()
+        cues.update(Player.resumeRest(old, t0 + 700_000), t0 + 700_000, VoiceDetail.STANDARD)
+        assertTrue(sink.events.isEmpty())
     }
 
     @Test fun minimalHasNoHalfwayBellAndShortHoldsHaveNone() {
