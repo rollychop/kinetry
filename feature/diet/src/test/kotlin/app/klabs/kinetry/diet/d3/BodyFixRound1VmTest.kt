@@ -119,9 +119,11 @@ class BodyFixRound1VmTest {
     @Test fun noFastLossFlagOnMaintain() {
         profile("MAINTAIN")
         losingFastAndEatingLittle()
-        val f = flagsAfterOpen()
-        assertFalse(FlagKind.FAST_LOSS in f, "$f")
-        assertTrue(FlagKind.LOW_INTAKE in f, "eating enough still applies to a Maintain target: $f")
+        awaitTrue { vm.ui.value.weighIns.size == 29 && vm.ui.value.targets != null }
+        vm.onFoodOpen()
+        // Eating enough still applies to a Maintain target; "the pace you picked" doesn't.
+        awaitTrue { FlagKind.LOW_INTAKE in vm.ui.value.flags }
+        assertFalse(FlagKind.FAST_LOSS in vm.ui.value.flags, "${vm.ui.value.flags}")
     }
 
     @Test fun oneTypoDoesNotSwitchLoseToMaintain() {
