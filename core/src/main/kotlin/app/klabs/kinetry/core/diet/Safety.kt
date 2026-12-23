@@ -3,7 +3,8 @@ package app.klabs.kinetry.core.diet
 /** Why a person gets no targets (docs/diet-plan.md §3.2). Only this outcome is stored, never which box was ticked. */
 enum class NoTargetsReason { NONE, PREGNANCY_OR_BREASTFEEDING, HEALTH_CONDITION }
 
-/** The optional question's answers (§2.1 step 1). */
+/** The optional question's answers (§2.1 step 1). Serializable only so a half-filled form survives process death. */
+@kotlinx.serialization.Serializable
 data class SafetyAnswers(
     val pregnantOrBreastfeeding: Boolean = false,
     val eatingDisorder: Boolean = false,
@@ -48,6 +49,24 @@ object Safety {
         val a = currentYear - birthYear
         return if (a == ADULT_AGE && hadBirthday == false) a - 1 else a
     }
+
+    /**
+     * The age the diet screens use (§3.1), or null without a valid birth year (no age: the diary without numbers).
+     * At exactly 18 by year the birthday answer counts only if it was given this year ([answeredYear]); a missing
+     * or old answer (the year rolled over since it was given) counts as 17 until the question is answered again.
+     */
+    fun effectiveAge(birthYear: Int?, currentYear: Int, hadBirthday: Boolean?, answeredYear: Int?): Int? {
+        if (birthYear == null || !validBirthYear(birthYear, currentYear)) return null
+        if (needsBirthdayQuestion(birthYear, currentYear)) {
+            val answer = hadBirthday?.takeIf { answeredYear == currentYear }
+            return if (answer == true) ADULT_AGE else ADULT_AGE - 1
+        }
+        return currentYear - birthYear
+    }
+
+    /** At exactly 18 by year with no answer given this year: the Log asks "Have you had your birthday this year?". */
+    fun birthdayAnswerDue(birthYear: Int?, currentYear: Int, answeredYear: Int?): Boolean =
+        birthYear != null && validBirthYear(birthYear, currentYear) && needsBirthdayQuestion(birthYear, currentYear) && answeredYear != currentYear
 
     fun band(age: Int): AgeBand = when {
         age < ADULT_AGE -> AgeBand.MINOR

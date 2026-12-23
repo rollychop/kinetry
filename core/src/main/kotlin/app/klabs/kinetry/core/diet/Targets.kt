@@ -74,8 +74,11 @@ object TargetMath {
 
     fun bmi(kg: Double, cm: Double): Double = kg / ((cm / 100) * (cm / 100))
 
-    /** No Lose goal below BMI 18.5 (§3.3). */
-    fun loseAllowed(kg: Double, cm: Double): Boolean = bmi(kg, cm) >= 18.5
+    /**
+     * No Lose goal below BMI 18.5 (§3.3). BMI is compared with a tiny tolerance, so the weight at exactly 18.5
+     * (which floating point can work out as 18.499999999999996) is allowed.
+     */
+    fun loseAllowed(kg: Double, cm: Double): Boolean = bmi(kg, cm) >= 18.5 - 1e-9
 
     /** The lowest goal weight: the weight at BMI 18.5 for this height. */
     fun minGoalWeight(cm: Double): Double = 18.5 * (cm / 100) * (cm / 100)

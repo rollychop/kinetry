@@ -1,6 +1,5 @@
 package app.klabs.kinetry.core.diet
 
-import org.junit.Ignore
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.test.Test
@@ -216,7 +215,6 @@ class TargetsEdgeTest {
      * BMI 18.5 and may pick Lose. Float division makes [TargetMath.loseAllowed] say no at 14 of the heights the
      * ruler offers (177 cm among them).
      */
-    @Ignore("BUG: loseAllowed(minGoalWeight(cm), cm) is false at 14 heights (e.g. 177 cm): BMI computes as 18.499999999999996")
     @Test fun loseAllowedAtExactlyTheMinimumGoalWeight() {
         val refused = (120..220).filter { cm -> !TargetMath.loseAllowed(TargetMath.minGoalWeight(cm.toDouble()), cm.toDouble()) }
         assertTrue(refused.isEmpty(), "BMI exactly 18.5 refused at $refused cm")

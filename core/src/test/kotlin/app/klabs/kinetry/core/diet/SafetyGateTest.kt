@@ -21,6 +21,26 @@ class SafetyGateTest {
         assertEquals(AgeBand.SENIOR, Safety.band(65))
     }
 
+    @Test fun noValidBirthYearIsNoAge() {
+        assertEquals(null, Safety.effectiveAge(null, 2026, null, null))
+        assertEquals(null, Safety.effectiveAge(0, 2026, null, null), "a missing year saved as 0 is not age 2026")
+        assertEquals(null, Safety.effectiveAge(2030, 2026, null, null))
+        assertEquals(DietMode.DIARY_NO_NUMBERS, Safety.mode(Safety.effectiveAge(0, 2026, null, null), NoTargetsReason.NONE, false, Goal.MAINTAIN, true))
+    }
+
+    /** A 17-year-old set up in 2026 turns 18 by year on 1 Jan 2027: still 17 until the question is answered that year. */
+    @Test fun theBirthdayAnswerCountsOnlyForTheYearItWasGiven() {
+        assertEquals(17, Safety.effectiveAge(2009, 2027, null, null))
+        assertTrue(Safety.birthdayAnswerDue(2009, 2027, null))
+        assertEquals(17, Safety.effectiveAge(2009, 2027, true, 2026), "a yes from last year doesn't count")
+        assertEquals(18, Safety.effectiveAge(2009, 2027, true, 2027))
+        assertEquals(17, Safety.effectiveAge(2009, 2027, false, 2027))
+        assertFalse(Safety.birthdayAnswerDue(2009, 2027, 2027))
+        // 19 by year: no question, whatever was stored.
+        assertEquals(19, Safety.effectiveAge(2008, 2027, false, 2026))
+        assertFalse(Safety.birthdayAnswerDue(2008, 2027, 2026))
+    }
+
     @Test fun birthYearRange() {
         assertTrue(Safety.validBirthYear(1990, 2026))
         assertFalse(Safety.validBirthYear(2027, 2026))
