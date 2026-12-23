@@ -102,7 +102,7 @@ class HandsFreeBreakTest {
         assertEquals(0, a.done)
     }
 
-    @Ignore("BUG: on the floor a palm sliding across the screen for 1 s counts as the hold-to-pause (no touch-slop check)")
+    //@Ignore("BUG: on the floor a palm sliding across the screen for 1 s counts as the hold-to-pause (no touch-slop check)")
     @Test fun floorASlidingPalmIsNotAPause() {
         val a = Counts()
         show(askReps, HANDS_FREE_FLOOR, a)
