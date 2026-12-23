@@ -119,6 +119,17 @@ class BarcodeFlowTest {
         assertEquals(listOf(false), r.downloads)
     }
 
+    @Test fun notFoundWithoutDataOffersOneOutlinedDownload() {
+        val r = Recorder()
+        rule.setContent {
+            Themed { BarcodeScreen(BarcodeUi(pack = PackUi(installed = false, downloadBytes = 519_342), notFound = BarcodeLookup.NotFound("012345678905", false)), r, preview = {}) }
+        }
+        // The full data card steps aside for the Not found card's own line.
+        rule.onNodeWithText("Download barcode data (India)").assertDoesNotExist()
+        rule.onNodeWithText("Download barcode data · 0.5 MB").performScrollTo().performClick()
+        assertEquals(listOf(false), r.downloads)
+    }
+
     @Test fun routeWithoutCameraTypesLooksUpAndLogsOnlyOnAdd() {
         val packs = Fixtures.managerWithoutManifest(context)
         Fixtures.install(packs, PackKind.BARCODE_IN, "fixture-barcode.db")

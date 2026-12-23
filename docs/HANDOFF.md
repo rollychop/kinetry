@@ -28,12 +28,13 @@ Start every agent prompt with this shared prefix, then the job:
 - README screenshots refreshed from ci-screens-main (debug-210 era), plus rows for Form video, Spoken yoga timer, Food log, Body.
 - D3 review minors (R1–R5 code, U1–U6 UI) are in docs/TODO.md.
 - Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck, wip/d3, wip/updates, wip/voice-video (all merged).
+- wip/d4 (D4a barcode only; D4b photo Beta NOT started, scoped in docs/TODO.md "Diet module, D4"): ZXing core 3.5.3 on CameraX YUV, offline lookup (own custom food first, then the OFF India pack, every GTIN spelling via core/diet/Gtin.kt), Not found → Add as my food with the barcode, Type the number, barcode pack download only on tap + its own Remove, EN+HI, licences, privacy policy. Real-phone checks 49–52 (took 52, one past the reservation). Size vs release-12: APK +99,640 B, AAB +69,085 B. CI green; screenshots in screens/d4/ (80–80p). Needs: code review + UI critic + tester, then merge.
 
 ## Next (in order)
 1. (Done: release-11.) 
 2. (Done: voice-video merged, release-12.)
 3. Guided mode G-A (see reviews/guided-mode-critique.md: R1–R17; blockers: auto-start holds with saved readyAt, GUIDED sets listed on finish sheet before Save, double-tap screen as main "done", Air breath sound via streaming AudioTrack off main thread, keep Minimal/Standard/Full levels, Hindi fixes). G-B screen-off and G-C spoken "done" deferred (R18 stays). Owner decisions D1–D6 in that file: use critic's leanings as defaults.
-4. D4 barcode (ZXing core, Open Food Facts pack) + photo Beta (TinyCLIP int8, off by default, LAION note). Real-phone checks 49–51 (reserved).
+4. D4a barcode built on wip/d4 (review loop next); D4b photo Beta (TinyCLIP int8, off by default, LAION note) not started, scope in docs/TODO.md. Real-phone checks 49–52 (barcode); photo checks take the next free numbers.
 5. Each merge: update README screenshots, TODO, this file.
 
 ## Rohit's decisions so far

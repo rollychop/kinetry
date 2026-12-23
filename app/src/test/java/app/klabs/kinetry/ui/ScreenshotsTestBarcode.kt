@@ -109,9 +109,9 @@ abstract class BarcodeShots(private val look: Look, private val suffix: String =
     @Test fun scanDownloading() = shot("80c-food-barcode-downloading") {
         Scan(BarcodeUi(pack = packOut.copy(progress = PackProgress(PackProgress.State.RUNNING, 210_000, 519_342))))
     }
-    @Test fun notFound() = shot("80d-food-barcode-not-found") { Scan(BarcodeUi(pack = packIn, notFound = BarcodeLookup.NotFound("8901234567892", true))) }
+    @Test fun notFound() = shot("80d-food-barcode-not-found") { Scan(BarcodeUi(pack = packIn, notFound = BarcodeLookup.NotFound("8901234567890", true))) }
     @Test fun notFoundNoPack() = shot("80e-food-barcode-not-found-no-data") {
-        Scan(BarcodeUi(pack = packOut, notFound = BarcodeLookup.NotFound("8901234567892", false)))
+        Scan(BarcodeUi(pack = packOut, notFound = BarcodeLookup.NotFound("8901234567890", false)))
     }
     @Test fun typing() = shot("80f-food-barcode-type") { Scan(BarcodeUi(pack = packIn), typing = true) }
     @Test fun typingError() = shot("80g-food-barcode-type-error") { Scan(BarcodeUi(pack = packIn), typing = true, typed = "8901058000291") }
@@ -130,7 +130,7 @@ abstract class BarcodeShots(private val look: Look, private val suffix: String =
             ServingSheet(product, product.defaultServing(), MealSlot.SNACKS, app.klabs.kinetry.core.diet.Diary.DEFAULT_SLOTS, false, { _, _ -> }, {}, showNutrients = true)
         }
     }
-    @Test fun customWithBarcode() = shot("80m-food-custom-barcode") { CustomFoodScreen(null, "", {}, {}, initialBarcode = "8901234567892") }
+    @Test fun customWithBarcode() = shot("80m-food-custom-barcode") { CustomFoodScreen(null, "", {}, {}, initialBarcode = "8901234567890") }
     @Test fun searchBar() = shot("80n-food-search-barcode-icon") { SearchScreen(SearchUi(slot = MealSlot.SNACKS), true, 406_317, true, object : SearchActions {}) }
     @Test fun downloads() = shot("80o-diet-downloads-barcode") {
         PacksScreen(f.ui().copy(barcodePack = packIn), true, {}, object : FoodActions {}, {}, {})
