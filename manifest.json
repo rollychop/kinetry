@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "dataVersion": 2,
+ "compat": 1,
+ "builtAt": "2026-12-23T00:13:59Z",
+ "release": "data-v2",
+ "packs": [
+  {
+   "id": "food-base",
+   "version": 2,
+   "file": "food-base-v2-s1.db.gz",
+   "size": 429398,
+   "sha256": "730d542526f66c9fe7f55672f1201a7cf51206c6ac3efc8bc474df31ca008234",
+   "unpackedSize": 1687552,
+   "unpackedSha256": "a72c1b1ed504f2787982d9efc13389cf3f38139c5f6e1c713f7d9e6cfdfa0c90",
+   "roomSchemaVersion": 1,
+   "roomIdentityHash": "4247380986c750d19646993383ca9181",
+   "licence": "CC0 1.0 + OGL-UK-3.0 + Kinetry recipes (c) Kitewise (see ATTRIBUTION.txt)",
+   "rows": 3999,
+   "urls": [
+    "https://github.com/rollychop/kinetry/releases/download/data-v2/food-base-v2-s1.db.gz"
+   ]
+  },
+  {
+   "id": "food-barcode-in",
+   "version": 2,
+   "file": "food-barcode-in-v2-s1.db.gz",
+   "size": 519342,
+   "sha256": "47f45b4dce594aaaa292b0496ee47c53523980187ffc0c17d7790a1fbb95b007",
+   "unpackedSize": 1298432,
+   "unpackedSha256": "d88bac82ad98c7c6529a7f66f928a41d2eb29ccd2be6be19561c07cc57411a30",
+   "roomSchemaVersion": 1,
+   "roomIdentityHash": "54c053c7561b9af0eef67bcfa2912a4b",
+   "licence": "ODbL-1.0",
+   "rows": 10408,
+   "urls": [
+    "https://github.com/rollychop/kinetry/releases/download/data-v2/food-barcode-in-v2-s1.db.gz"
+   ]
+  }
+ ]
+}

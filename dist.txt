@@ -1,0 +1,10 @@
+total 3864
+-rw-r--r-- 1 runner runner     902 Dec 23 00:26 ATTRIBUTION.txt
+-rw-r--r-- 1 runner runner     969 Dec 23 00:26 BUILD.md
+-rw-r--r-- 1 runner runner     581 Dec 23 00:26 LICENSE-ODbL.txt
+-rw-r--r-- 1 runner runner 1298432 Dec 23 00:26 food-barcode-in-v2-s1.db
+-rw-r--r-- 1 runner runner  519342 Dec 23 00:26 food-barcode-in-v2-s1.db.gz
+-rw-r--r-- 1 runner runner 1687552 Dec 23 00:26 food-base-v2-s1.db
+-rw-r--r-- 1 runner runner  429398 Dec 23 00:26 food-base-v2-s1.db.gz
+-rw-r--r-- 1 runner runner    1286 Dec 23 00:26 manifest.json
+-rw-r--r-- 1 runner runner    4053 Dec 23 00:26 report.md
