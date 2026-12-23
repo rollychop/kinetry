@@ -229,7 +229,7 @@ class UpdateController(
         if (!due) return false
         val s = u.check()
         val day = today()
-        var saved: UpdateStore.Saved? = null
+        var after: UpdateStore.Saved? = null
         store.edit { old ->
             var fs = old.firstSeen.onInstalled(installedVersionCode)
             var immediateFor = old.immediateFor
@@ -242,13 +242,13 @@ class UpdateController(
                 // No flow can be open any more once Play has nothing in progress.
                 if (s.availability != Availability.IMMEDIATE_IN_PROGRESS) immediateFor = null
             }
-            old.copy(firstSeen = fs, lastCheckMs = nowMs(), immediateFor = immediateFor).also { saved = it }
+            old.copy(firstSeen = fs, lastCheckMs = nowMs(), immediateFor = immediateFor).also { after = it }
         }
         // A new check brings the forced screen back after "Continue for now" (not a resume check, which only
         // follows a download or a flow under way), and re-reads today's date.
         local.update { it.copy(continued = it.continued && reason == CheckReason.RESUME, checks = it.checks + 1) }
         val l = local.value
-        saved?.let { sv ->
+        after?.let { sv ->
             val open = !s.checkFailed && availabilityOf(s, sv) == Availability.IMMEDIATE_IN_PROGRESS
             if (open && !l.autoResumed && l.failedAttempts == 0 && (reason == CheckReason.RESUME || reason == CheckReason.COLD_START) &&
                 !sessionActiveNow() && s.install != InstallState.DOWNLOADED

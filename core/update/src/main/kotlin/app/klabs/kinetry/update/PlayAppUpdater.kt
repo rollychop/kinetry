@@ -137,6 +137,9 @@ class PlayAppUpdater(
     }
 
     companion object {
+        /** Play's install error -8: an install is already running (not in InstallErrorCode's public constants). */
+        const val ERROR_INSTALL_IN_PROGRESS = -8
+
         /** Play's update availability to the policy's. */
         fun availability(code: Int): Availability = when (code) {
             UpdateAvailability.UPDATE_AVAILABLE -> Availability.AVAILABLE
@@ -171,7 +174,7 @@ class PlayAppUpdater(
          */
         fun withError(s: UpdateSnapshot, code: Int): UpdateSnapshot = when (code) {
             InstallErrorCode.NO_ERROR -> s
-            InstallErrorCode.ERROR_INSTALL_IN_PROGRESS -> s.copy(install = InstallState.INSTALLING, installError = code)
+            ERROR_INSTALL_IN_PROGRESS -> s.copy(install = InstallState.INSTALLING, installError = code)
             InstallErrorCode.ERROR_DOWNLOAD_NOT_PRESENT -> s.copy(install = InstallState.NONE, bytesDownloaded = 0, installError = code)
             InstallErrorCode.ERROR_APP_NOT_OWNED -> s.copy(notOwned = true, availability = Availability.NOT_AVAILABLE, installError = code)
             InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND, InstallErrorCode.ERROR_API_NOT_AVAILABLE ->

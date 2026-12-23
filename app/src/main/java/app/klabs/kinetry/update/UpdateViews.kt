@@ -466,7 +466,7 @@ fun WhatsNewSheet(onDismiss: () -> Unit) {
 @Composable
 private fun playRow(state: UpdateState): Triple<String, String, (() -> Unit)?> {
     val a = state.actions
-    val (sub, onClick) = when (state.ui.settingsRow) {
+    val row: Pair<String, (() -> Unit)?> = when (state.ui.settingsRow) {
         SettingsRow.AVAILABLE -> stringResource(R.string.settings_update_available_sub) to { a.update(false) }
         SettingsRow.DOWNLOADING -> stringResource(R.string.settings_update_downloading) to null
         SettingsRow.RESTART -> stringResource(if (state.restBlocked) R.string.update_rest_blocked else R.string.settings_update_restart) to a::restart
@@ -474,6 +474,7 @@ private fun playRow(state: UpdateState): Triple<String, String, (() -> Unit)?> {
         SettingsRow.COULD_NOT_CHECK -> stringResource(R.string.settings_update_couldnt) to a::checkNow
         SettingsRow.NONE -> stringResource(R.string.settings_update_check) to a::checkNow
     }
+    val (sub, onClick) = row
     val waiting = state.ui.settingsRow == SettingsRow.AVAILABLE || state.ui.settingsRow == SettingsRow.RESTART
     return Triple(stringResource(if (waiting) R.string.settings_update_available else R.string.settings_updates), sub, onClick)
 }

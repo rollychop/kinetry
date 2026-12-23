@@ -268,7 +268,7 @@ class PlayAppUpdaterTest {
         assertTrue(notOwned.notOwned)
         assertEquals(s, PlayAppUpdater.withError(s, InstallErrorCode.NO_ERROR))
         // An install already running is no reason to let the user go; a download that is gone starts over.
-        val running = PlayAppUpdater.withError(s, InstallErrorCode.ERROR_INSTALL_IN_PROGRESS)
+        val running = PlayAppUpdater.withError(s, PlayAppUpdater.ERROR_INSTALL_IN_PROGRESS)
         assertEquals(InstallState.INSTALLING, running.install)
         assertTrue(running.blockers.isEmpty())
         val gone = PlayAppUpdater.withError(s.copy(install = InstallState.DOWNLOADED), InstallErrorCode.ERROR_DOWNLOAD_NOT_PRESENT)
