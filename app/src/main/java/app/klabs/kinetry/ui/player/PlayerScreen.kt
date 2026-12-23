@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -586,21 +587,28 @@ private fun HoldCaption(idle: String, caption: app.klabs.kinetry.audio.Caption?,
 private fun VoiceNotice(mode: app.klabs.kinetry.core.cue.VoiceMode) {
     val c = Kt.colors
     val context = androidx.compose.ui.platform.LocalContext.current
+    // Compact: the words take the full width, the way to the phone's voices sits under them as a link,
+    // so the hold's figure and Start stay where they always are.
     Row(
-        Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(KtIcons.Voice, null, Modifier.size(18.dp), tint = c.inkMuted)
-        Text(
-            stringResource(if (mode == app.klabs.kinetry.core.cue.VoiceMode.ENGLISH) R.string.coach_voice_english else R.string.player_voice_none),
-            Modifier.weight(1f).padding(vertical = 8.dp), style = Kt.type.bodyS, color = c.ink,
-        )
-        KtButton(
-            stringResource(R.string.player_voice_settings),
-            { app.klabs.kinetry.ui.screens.openTtsSettings(context) },
-            style = KtButtonStyle.Ghost,
-        )
+        Icon(KtIcons.Voice, null, Modifier.padding(top = 2.dp).size(18.dp), tint = c.inkMuted)
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(if (mode == app.klabs.kinetry.core.cue.VoiceMode.ENGLISH) R.string.coach_voice_english else R.string.player_voice_none),
+                style = Kt.type.bodyS, color = c.ink,
+            )
+            Text(
+                stringResource(R.string.player_voice_settings) + "\u00A0\u2192",
+                Modifier
+                    .clip(KtShape.control)
+                    .clickable(role = Role.Button) { app.klabs.kinetry.ui.screens.openTtsSettings(context) }
+                    .heightIn(min = 48.dp)
+                    .wrapContentHeight(Alignment.CenterVertically),
+                style = Kt.type.label, color = c.ink,
+            )
+        }
     }
 }
 

@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -175,17 +177,25 @@ fun VideoTermsNote(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(stringResource(R.string.video_note), style = Kt.type.bodyS, color = c.inkMuted)
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            PolicyLink(stringResource(R.string.video_terms)) { FormVideoIntents.openPage(context, FormVideoIntents.YOUTUBE_TERMS) }
-            PolicyLink(stringResource(R.string.video_google_privacy)) { FormVideoIntents.openPage(context, FormVideoIntents.GOOGLE_PRIVACY) }
-        }
+        PolicyLinks()
+    }
+}
+
+/** YouTube's terms and Google's privacy policy, wrapping as whole links (never "Policy" alone on a line). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PolicyLinks() {
+    val context = LocalContext.current
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        PolicyLink(stringResource(R.string.video_terms)) { FormVideoIntents.openPage(context, FormVideoIntents.YOUTUBE_TERMS) }
+        PolicyLink(stringResource(R.string.video_google_privacy)) { FormVideoIntents.openPage(context, FormVideoIntents.GOOGLE_PRIVACY) }
     }
 }
 
 @Composable
 private fun PolicyLink(text: String, onClick: () -> Unit) {
     Text(
-        "$text \u2197",
+        "$text\u00A0\u2197",
         Modifier
             .clip(KtShape.control)
             .clickable(role = Role.Button, onClick = onClick)
@@ -251,7 +261,6 @@ fun FormVideoSection(exerciseName: String, ui: FormVideoUi, modifier: Modifier =
                         Text(stringResource(R.string.detail_video_watch), style = Kt.type.titleS, color = c.ink)
                         Text(stringResource(R.string.video_label), style = Kt.type.bodyS, color = c.inkMuted)
                     }
-                    Icon(KtIcons.OpenOut, null, Modifier.size(18.dp), tint = c.inkMuted)
                 }
                 KtIconButton(Icons.Filled.Edit, stringResource(R.string.detail_video_edit), { sheet = VideoSheet.LINK })
             }
@@ -297,7 +306,8 @@ fun VideoLinkSheet(
         val id = YouTubeLink.parse(text)
         if (id == null) invalid = true else onSave(id)
     }
-    KtSheet(onDismiss) {
+    // Scrolls at large text, so Save is always reachable.
+    KtSheet(onDismiss) { Column(Modifier.verticalScroll(rememberScrollState())) {
         SheetTitle(stringResource(R.string.video_sheet_title), stringResource(R.string.video_sheet_sub, exerciseName))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AnnotationText(label, color = if (invalid) c.accentInk else c.inkMuted)
@@ -339,7 +349,7 @@ fun VideoLinkSheet(
             Spacer(Modifier.height(8.dp))
             KtButton(stringResource(R.string.video_remove), { onSave(null) }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
         }
-    }
+    } }
 }
 
 /**
@@ -350,15 +360,11 @@ fun VideoLinkSheet(
 @Composable
 fun VideoConsentSheet(onOpen: (dontAsk: Boolean) -> Unit, onDismiss: () -> Unit) {
     var dontAsk by rememberSaveable { mutableStateOf(false) }
-    KtSheet(onDismiss) {
+    KtSheet(onDismiss) { Column(Modifier.verticalScroll(rememberScrollState())) {
         SheetTitle(stringResource(R.string.video_consent_title), null)
         Text(stringResource(R.string.video_consent_body), style = Kt.type.body, color = Kt.colors.ink)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            val context = LocalContext.current
-            PolicyLink(stringResource(R.string.video_terms)) { FormVideoIntents.openPage(context, FormVideoIntents.YOUTUBE_TERMS) }
-            PolicyLink(stringResource(R.string.video_google_privacy)) { FormVideoIntents.openPage(context, FormVideoIntents.GOOGLE_PRIVACY) }
-        }
+        PolicyLinks()
         Hairline()
         KtRow(
             stringResource(R.string.video_consent_dont_ask),
@@ -369,5 +375,5 @@ fun VideoConsentSheet(onOpen: (dontAsk: Boolean) -> Unit, onDismiss: () -> Unit)
         KtButton(stringResource(R.string.video_open), { onOpen(dontAsk) }, Modifier.fillMaxWidth(), tall = true, icon = KtIcons.OpenOut)
         Spacer(Modifier.height(8.dp))
         KtButton(stringResource(R.string.video_cancel), onDismiss, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
-    }
+    } }
 }

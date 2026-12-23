@@ -485,7 +485,7 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun playerHoldCaption() = shot("36c-player-hold-caption") {
         VoicedPlayer(
             M2Fixtures.hold,
-            app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption("Warrior two. Hold for 30 seconds.", Long.MAX_VALUE), spoken = true),
+            app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption("Warrior one. Hold for 30 seconds.", Long.MAX_VALUE), spoken = true),
         )
     }
     @Test fun playerVoiceMissing() = shot("36d-player-voice-missing") {

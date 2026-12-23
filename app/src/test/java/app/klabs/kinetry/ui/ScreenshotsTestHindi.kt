@@ -207,7 +207,7 @@ class ScreenshotsTestHindi {
     }
 
     @Test fun playerHoldCaption() = shot("36c-player-hold-caption") {
-        VoicedHold(app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption("वीरभद्रासन दो। 30 सेकंड इसी स्थिति में रहें।", Long.MAX_VALUE), spoken = true))
+        VoicedHold(app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption("वीरभद्रासन एक। 30 सेकंड इसी स्थिति में रहें।", Long.MAX_VALUE), spoken = true))
     }
     @Test fun playerVoiceEnglish() = shot("36d-player-voice-english") {
         VoicedHold(app.klabs.kinetry.ui.player.VoiceUi(notice = app.klabs.kinetry.core.cue.VoiceMode.ENGLISH, spoken = true), ready = true)
