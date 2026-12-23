@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:38:05.764Z" hostname="runnervmee2he" time="1.82">
+  <properties/>
+  <testcase name="singleLegRdlAlternatingLegsTalliesEachLeg" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.026"/>
+  <testcase name="sideLegRaiseWithOneAndAHalfPercentNoise" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.025"/>
+  <testcase name="lyingOrKneelingStillWithTwoPercentNoiseCountsNothing" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.068"/>
+  <testcase name="twoPercentNoiseNeverOverCounts" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.364"/>
+  <testcase name="sumoSquatCavingKneesAreCuedWhileLeaning" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.005"/>
+  <testcase name="holdsStopCountingWhenTheyDriftOut" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.015"/>
+  <testcase name="donkeyKickAlternatingLegsTalliesEachLeg" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.006"/>
+  <testcase name="cleanRepsCountWithOneAndAHalfPercentNoise" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.277"/>
+  <testcase name="crunchCoachIgnoresLegRaisesAndLegRaiseCoachIgnoresCrunches" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.02"/>
+  <testcase name="sideLegRaiseLyingStillWithTwoPercentNoise" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.017"/>
+  <testcase name="noCoachCountsAnotherMove" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.729"/>
+  <testcase name="sideLungeAlternatingLegsTalliesEachLeg" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.016"/>
+  <testcase name="crunchCoachGivesNoNoRepsForGluteBridges" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.006"/>
+  <testcase name="sideViewCoachesCountWithTheFarSideDim" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.07"/>
+  <testcase name="aDropoutMidSetNeverAddsReps" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.06"/>
+  <testcase name="legRaiseAndVUpCoachesIgnoreGluteBridges" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.008"/>
+  <testcase name="singleLegRdlCountsWithTheFarAnkleHidden" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.011"/>
+  <testcase name="singleLegRdlIgnoresAHighKneeMarchAndAStepUp" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.01"/>
+  <testcase name="straightLegSitUpIsNotAVUp" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.007"/>
+  <testcase name="tenPercentDroppedFramesAt15FpsStillCount" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.048"/>
+  <testcase name="sittingOnAChairAfterAVUpSetCountsNothing" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.015"/>
+  <testcase name="frontRaiseCountsWithTheLegsHidden" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.005"/>
+  <testcase name="frontViewCoachesNeitherListNorGiveChestUp" classname="app.klabs.kinetry.core.coach.NewCoachesAdversarialTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

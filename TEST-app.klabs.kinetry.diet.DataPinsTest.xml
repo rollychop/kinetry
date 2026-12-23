@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.DataPinsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:39:15.900Z" hostname="runnervmee2he" time="5.391">
+  <properties/>
+  <testcase name="bundledManifestMatchesThePins" classname="app.klabs.kinetry.diet.DataPinsTest" time="5.391"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

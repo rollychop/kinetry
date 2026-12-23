@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.DietViewModelTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:39:24.504Z" hostname="runnervmee2he" time="3.707">
+  <properties/>
+  <testcase name="underEighteenDiaryHasNoNumbers" classname="app.klabs.kinetry.diet.d2.DietViewModelTest" time="0.691"/>
+  <testcase name="deleteDietDataKeepsTheTab" classname="app.klabs.kinetry.diet.d2.DietViewModelTest" time="0.434"/>
+  <testcase name="quickAddAndCustomTarget" classname="app.klabs.kinetry.diet.d2.DietViewModelTest" time="0.462"/>
+  <testcase name="downloadAndFinishStartsOneDownload" classname="app.klabs.kinetry.diet.d2.DietViewModelTest" time="0.358"/>
+  <testcase name="waterAndDayStatus" classname="app.klabs.kinetry.diet.d2.DietViewModelTest" time="0.505"/>
+  <testcase name="skippedWeightIsJustTrack" classname="app.klabs.kinetry.diet.d2.DietViewModelTest" time="0.376"/>
+  <testcase name="logEditDeleteAndUndo" classname="app.klabs.kinetry.diet.d2.DietViewModelTest" time="0.524"/>
+  <testcase name="setupGivesTargetsAndTheTodayCard" classname="app.klabs.kinetry.diet.d2.DietViewModelTest" time="0.355"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

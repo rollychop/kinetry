@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.SafeHttpTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T00:36:39.849Z" hostname="runnervmee2he" time="0.785">
+  <properties/>
+  <testcase name="sendsRangeForAResume" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.139"/>
+  <testcase name="getsBytesWithOnlyTheAllowedHeaders" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.13"/>
+  <testcase name="refusesOffListHostsHttpQueriesAndFragments" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.071"/>
+  <testcase name="signedRedirectHostsMayCarryAQueryOnlyAfterTheFirstHop" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.001"/>
+  <testcase name="headWorks" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.131"/>
+  <testcase name="redirectToAnOffListHostIsRefusedAtTheHop" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.136"/>
+  <testcase name="stopsAfterFiveRedirects" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.082"/>
+  <testcase name="followsAllowedRedirects" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.09"/>
+  <testcase name="theApiHasNoWayToSendABody" classname="app.klabs.kinetry.net.SafeHttpTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
