@@ -101,7 +101,7 @@ class TesterBodyVmD3Test {
             assertFalse(FlagKind.FAST_LOSS in vm.ui.value.flags, "shown again after a restart on day $d")
             assertEquals(firstShown, flagRow()!!.lastShownAt, "no new showing started on day $d")
         }
-        now = start + 14 * dayMs
+        now = start + 14 * dayMs + 60_000L // the first showing was stamped a moment after [start]
         vm = restart()
         awaitTrue { vm.ui.value.weighIns.size == 29 }
         vm.onFoodOpen()
