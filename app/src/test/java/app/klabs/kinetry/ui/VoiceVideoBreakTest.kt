@@ -36,7 +36,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -141,7 +140,6 @@ class VoiceVideoBreakTest {
         assertNull(tried[2].`package`)
     }
 
-    @Ignore("BUG: if the Partial Custom Tab fails with any exception other than ActivityNotFound/Security/IllegalState, open() gives up and shows 'No browser' instead of trying the full tab and the link")
     @Test fun anUnexpectedSheetFailureStillFallsBack() {
         val ctx = Recorder(app) { null }
         assertTrue(FormVideoIntents.open(ctx, id, 900, 0, { throw IllegalArgumentException("height") }, pkg = "org.example.tabsbrowser"))
@@ -314,6 +312,13 @@ class VoiceVideoBreakTest {
     @Test fun theNoticeIsNotShownOnceTheHoldRuns() {
         readyHold(VoiceUi(notice = VoiceMode.TONES, spoken = true), M2Fixtures.hold)
         assertEquals(0, rule.onAllNodesWithText("No voice on this phone", substring = true).fetchSemanticsNodes().size)
+    }
+
+    @Test fun okHidesTheNoticeForTheSession() {
+        var hidden = 0
+        readyHold(VoiceUi(notice = VoiceMode.TONES, spoken = true, onDismissNotice = { hidden++ }))
+        rule.onNodeWithText("OK").performClick()
+        assertEquals(1, hidden)
     }
 
     @Test fun withTheVoiceWorkingThereIsNoNotice() {

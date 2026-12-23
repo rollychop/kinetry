@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -449,26 +450,35 @@ private fun SoundGroup(
 @Composable
 private fun SilentNote(hapticsOn: Boolean, onHaptics: () -> Unit) {
     val c = Kt.colors
-    Row(
-        Modifier.fillMaxWidth().padding(start = screenMargin(), end = screenMargin(), bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    val text: @Composable (Modifier) -> Unit = { m ->
         Text(
             stringResource(if (hapticsOn) R.string.settings_cues_haptic_only else R.string.settings_cues_screen_only),
-            Modifier.weight(1f), style = Kt.type.bodyS, color = c.ink,
+            m, style = Kt.type.bodyS, color = c.ink,
         )
-        if (hapticsOn) {
-            Text(
-                stringResource(R.string.settings_cues_haptics_link) + " \u2192",
-                Modifier
-                    .clip(KtShape.control)
-                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onHaptics)
-                    .heightIn(min = 48.dp)
-                    .wrapContentHeight(Alignment.CenterVertically)
-                    .padding(horizontal = 8.dp),
-                style = Kt.type.label, color = c.ink,
-            )
+    }
+    val link: @Composable (Modifier) -> Unit = { m ->
+        Text(
+            stringResource(R.string.settings_cues_haptics_link) + "\u00A0\u2192",
+            m
+                .clip(KtShape.control)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onHaptics)
+                .heightIn(min = 48.dp)
+                .wrapContentHeight(Alignment.CenterVertically)
+                .padding(horizontal = 8.dp),
+            style = Kt.type.label, color = c.ink,
+        )
+    }
+    val pad = Modifier.fillMaxWidth().padding(start = screenMargin(), end = screenMargin(), bottom = 12.dp)
+    if (largeText()) {
+        // Big text: the link goes under the sentence, as the player's voice notice does (UI critique #15).
+        Column(pad) {
+            text(Modifier)
+            if (hapticsOn) link(Modifier.offset(x = (-8).dp))
+        }
+    } else {
+        Row(pad, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            text(Modifier.weight(1f))
+            if (hapticsOn) link(Modifier)
         }
     }
 }
@@ -554,10 +564,27 @@ fun speedLabel(percent: Int): String {
     return t + "\u00D7"
 }
 
-/** Settings → Sound & voice → More → Voice speed: a ruler from 0.7× to 1.3×. */
+/** Settings → Sound & voice → More → Voice speed: a ruler from 0.7× to 1.3×, and a sample to hear it. */
 @Composable
 private fun VoiceSpeedSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () -> Unit) {
     var v by remember { mutableIntStateOf(value) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    // The phone's voice while the sheet is open, to say one real yoga line at the chosen speed (UI critique #10).
+    val speech = remember(locale) { app.klabs.kinetry.camera.AndroidSpeech(context, locale, manageFocus = true) }
+    androidx.compose.runtime.DisposableEffect(speech) { onDispose { speech.shutdown() } }
+    var ready by remember(speech) { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(speech) {
+        repeat(50) {
+            if (speech.ready || speech.failed) {
+                ready = speech.ready
+                return@LaunchedEffect
+            }
+            kotlinx.coroutines.delay(200)
+        }
+    }
+    val ownLines = remember(context, locale) { app.klabs.kinetry.ui.player.holdLines(context) }
+    val ownPose = stringResource(R.string.settings_voice_sample_pose)
     KtSheet(onDismiss) {
         SheetTitle(stringResource(R.string.settings_voice_speed), stringResource(R.string.settings_voice_speed_sheet_sub))
         TickRuler(
@@ -567,9 +594,26 @@ private fun VoiceSpeedSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () -
             readout = speedLabel(v),
             description = stringResource(R.string.settings_voice_speed),
             tickLabel = { speedLabel(it) },
-            stepUnit = "%",
+            stepLabels = stringResource(R.string.settings_voice_slower) to stringResource(R.string.settings_voice_faster),
+            // 1× is the reference the subtitle names, and the ends show the range: always labelled.
+            alwaysLabel = { it == 100 || it == app.klabs.kinetry.core.cue.VoiceRules.MIN_RATE || it == app.klabs.kinetry.core.cue.VoiceRules.MAX_RATE },
+            spokenValue = stringResource(R.string.settings_voice_speed_state, speedLabel(v).removeSuffix("\u00D7")),
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
+        // "Tree pose. Hold for 30 seconds." at the yoga rate of the voice that will speak it.
+        KtButton(
+            stringResource(R.string.settings_voice_sample),
+            {
+                val english = speech.usesEnglish
+                val lines = if (english) app.klabs.kinetry.core.cue.HoldLines.English else ownLines
+                val pose = if (english) "Tree pose" else ownPose
+                speech.rate = app.klabs.kinetry.core.cue.VoiceRules.yogaRate(speech.spokenLocale.language, v)
+                speech.stop()
+                speech.speakNow(lines.pose(pose) + " " + lines.holdFor(30))
+            },
+            Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, icon = KtIcons.Voice, enabled = ready,
+        )
+        Spacer(Modifier.height(8.dp))
         KtButton(stringResource(R.string.common_done), { onChange(v); onDismiss() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
     }
 }

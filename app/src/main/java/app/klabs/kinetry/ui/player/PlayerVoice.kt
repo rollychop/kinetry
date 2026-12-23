@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
@@ -27,6 +28,8 @@ import app.klabs.kinetry.core.content.ContentRepository
 import app.klabs.kinetry.core.content.SpokenNames
 import app.klabs.kinetry.core.cue.HoldLines
 import app.klabs.kinetry.core.cue.HoldVoice
+import app.klabs.kinetry.core.cue.sessionLines
+import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.cue.VoiceMode
 import app.klabs.kinetry.core.cue.VoiceRules
 import app.klabs.kinetry.core.log.PlayerEntry
@@ -44,14 +47,16 @@ import java.util.Locale
  * a notice when the voice fell back (English words for a Hindi session, or no voice: tones only, R20).
  */
 data class VoiceUi(
-    /** The line said last and until when it shows (on the player's clock) under the hold's timer. */
+    /** The line said last and until when it shows (on the player's clock): under a hold's timer, else above the bar. */
     val caption: Caption? = null,
     /** ENGLISH or TONES while the voice is on but can't speak the app's language; else null. */
     val notice: VoiceMode? = null,
     /** True when the voice is on for this session: the breath cycle starts after the opening line. */
     val spoken: Boolean = false,
-    /** False with TalkBack on and our voice speaking: the rest timer then announces nothing itself (R19). */
+    /** False with TalkBack on and our voice speaking: the timers then announce nothing themselves (R19). */
     val liveTimer: Boolean = true,
+    /** Hides the fallback notice for this session (its OK); null: no OK (previews). */
+    val onDismissNotice: (() -> Unit)? = null,
 )
 
 /** The voice state for the hold screen; [VoiceUi] with nothing in previews and screenshots. */
@@ -64,34 +69,24 @@ class PlayerVoice(val ui: VoiceUi, val holdVoice: HoldVoice?)
 private val LINE_IDS = intArrayOf(
     R.string.voice_yoga_pose, R.string.voice_yoga_hold_for, R.string.voice_yoga_halfway, R.string.voice_yoga_ten_left,
     R.string.voice_yoga_switch_sides, R.string.voice_yoga_switch_short, R.string.voice_yoga_release, R.string.voice_yoga_next_up,
-    R.string.voice_yoga_breathe_in, R.string.voice_yoga_breathe_out, R.string.voice_yoga_done,
+    R.string.voice_yoga_breathe_in, R.string.voice_yoga_breathe_out, R.string.voice_yoga_done, R.string.voice_yoga_next_up_pose,
+    R.string.voice_yoga_seconds, R.string.voice_yoga_one_second, R.string.voice_yoga_minutes, R.string.voice_yoga_one_minute,
 )
 
 fun holdLines(context: Context): HoldLines = HoldLines.of(LINE_IDS.map { context.getString(it) })
 
-/** Every fixed line a session can say, for measuring their lengths up front (R13). */
-fun sessionLines(entries: List<PlayerEntry>, voice: HoldVoice): Set<String> {
-    val l = voice.lines
-    val names = entries.mapNotNull { voice.name(it.exerciseId)?.takeIf { n -> n.isNotBlank() } }.distinct()
-    val out = linkedSetOf(l.halfway, l.tenLeft, l.switchSides, l.switchShort, l.release, l.breatheIn, l.breatheOut, l.release + " " + l.done)
-    for (e in entries.filter { it.kind == WorkKind.HOLD }) {
-        val n = voice.name(e.exerciseId)?.takeIf { it.isNotBlank() } ?: continue
-        out += l.pose(n)
-        out += l.pose(n) + " " + l.holdFor(e.holdSec ?: 30)
-    }
-    for (n in names) out += l.release + " " + l.nextUp(n)
-    return out
-}
-
 /**
- * The player's voice for holds: its own speech engine at the calm yoga rate (R17) while the voice is on
- * and the session has a hold, handed to the cue scheduler as its speech sink while the player is shown
- * (and again when the camera coach hands back). Lines go through the fallback chain (R20), their lengths
- * are measured for the voice in use (R13), and what is said is shown as a caption ([CueEngine.caption]).
+ * The player's voice for holds: its own speech engine at the calm yoga rate (R17; the rate of the language
+ * actually spoken, so an English fallback speaks at the English rate) while the voice is on and the
+ * session has a hold, handed to the cue scheduler as its speech sink while the player is shown (and again
+ * when the camera coach hands back). Lines go through the fallback chain (R20), their lengths are measured
+ * for the voice in use (R13: only while no line is due, the coming hold's lines first), and what is said
+ * is shown as a caption ([CueEngine.caption]).
  */
 @Composable
 fun rememberPlayerVoice(
     entries: List<PlayerEntry>,
+    cursor: Int,
     content: ContentRepository,
     settings: AppSettings,
     cues: CueEngine,
@@ -100,9 +95,23 @@ fun rememberPlayerVoice(
     val locale: Locale = LocalConfiguration.current.locales[0]
     val hasHolds = entries.any { it.kind == WorkKind.HOLD }
     val on = settings.voiceCues && settings.cueVolume > 0 && hasHolds
-    val rate = VoiceRules.yogaRate(locale.language, settings.voiceRate)
-    val speech = remember(locale, on) { if (on) AndroidSpeech(context, locale, manageFocus = false, rate = rate) else null }
-    SideEffect { speech?.rate = rate }
+    val userRate = settings.voiceRate
+    val rateFor: (String) -> Float = { lang -> VoiceRules.yogaRate(lang, userRate) }
+    val speech = remember(locale, on) {
+        if (on) AndroidSpeech(context, locale, manageFocus = false, rate = rateFor(locale.language), warmUp = true) else null
+    }
+    SideEffect {
+        speech?.let {
+            it.rateFor = rateFor
+            it.rate = rateFor(it.spokenLocale.language)
+            // Lengths are keyed on the voice in use and its rate from the start: before the engine is
+            // ready no measurement matches, and estimates use the right rate (code review L2).
+            if (on) {
+                cues.lengths.voice = if (it.ready) it.voiceKey else ""
+                cues.lengths.rate = it.rate
+            }
+        }
+    }
     val speaker = remember(speech) { speech?.let { CueSpeaker(it, true) } }
     // The scheduler speaks through this engine while the player is shown; the camera coach puts its own
     // in while it is open, and this one goes back in when the player is started again.
@@ -154,6 +163,7 @@ fun rememberPlayerVoice(
                 if (english) HoldLines.English else ownLines,
                 { id -> repo?.exercise(id)?.let { SpokenNames.of(id, it.name, lang) } },
                 cues.lengths::lengthMs,
+                { id -> content.exercise(id)?.discipline == Discipline.YOGA },
             )
         }
     }
@@ -162,30 +172,37 @@ fun rememberPlayerVoice(
         onDispose { if (cues.holdVoice === holdVoice) cues.holdVoice = null }
     }
 
-    // Measure the session's lines once the voice is known (kept in the cache for the next session).
-    val measurer = remember(speech) { speech?.let { SpeechMeasurer(context, cues.lengths) } }
+    // Measure the session's lines once the voice is known (kept in the cache for the next session), only
+    // while nothing is said or due, and re-plan once a batch has landed (code review M1, L3).
+    val measurer = remember(speech) {
+        speech?.let { SpeechMeasurer(context, cues.lengths, quiet = cues::speechQuiet, onBatch = cues::lengthsChanged) }
+    }
     DisposableEffect(measurer) {
         onDispose {
             measurer?.close()
             if (measurer != null) SpeechMeasurer.save(context, cues.lengths)
         }
     }
-    LaunchedEffect(measurer, mode, holdVoice) {
+    val playing = mode == VoiceMode.OWN || mode == VoiceMode.ENGLISH
+    LaunchedEffect(measurer, mode, holdVoice, userRate, cursor) {
         val s = speech ?: return@LaunchedEffect
         val m = measurer ?: return@LaunchedEffect
         val v = holdVoice ?: return@LaunchedEffect
-        if (mode == VoiceMode.OWN || mode == VoiceMode.ENGLISH) m.measure(s, sessionLines(entries, v))
+        if (playing) m.measure(s, v.sessionLines(entries, cursor))
     }
 
     val said by cues.caption.collectAsState()
     val caption = said?.takeIf { on }
-    val notice = mode?.takeIf { on && it != VoiceMode.OWN }
-    val talkBack = remember { cues.talkBack() }
+    // OK on the notice hides it for this session (a new session shows it again).
+    var noticeHidden by rememberSaveable(on) { mutableStateOf(false) }
+    val notice = mode?.takeIf { on && it != VoiceMode.OWN && !noticeHidden }
+    val talkBack by cues.talkBackOn.collectAsState()
     val ui = VoiceUi(
         caption = caption,
         notice = notice,
         spoken = on,
         liveTimer = VoiceRules.liveTimer(talkBack, voiceSpeaks = on && mode != VoiceMode.TONES),
+        onDismissNotice = { noticeHidden = true },
     )
     return PlayerVoice(ui, holdVoice)
 }

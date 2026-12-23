@@ -92,6 +92,8 @@ fun FinishSheet(
     saving: Boolean = false,
     /** The last Save failed: an ink slip above Save says so, with Try again. */
     saveFailed: Boolean = false,
+    /** The player's clock, for the closing line's caption (design rule 11). */
+    now: () -> Long = { 0L },
 ) {
     val c = Kt.colors
     var feel by rememberSaveable { mutableStateOf(initialFeel) }
@@ -107,6 +109,8 @@ fun FinishSheet(
                 if (state.allDone) stringResource(R.string.finish_title_done) else stringResource(R.string.finish_title_early),
                 annotation = state.source.title.takeIf { it.isNotBlank() },
             )
+            // The closing line ("And release. Well done…") as it is said, and a moment after.
+            LocalVoiceUi.current.caption?.takeIf { now() < it.untilMs }?.let { SpokenLine(it.text, Modifier.padding(bottom = 12.dp), androidx.compose.ui.text.style.TextAlign.Start) }
             if (empty) {
                 Text(stringResource(R.string.finish_nothing), style = Kt.type.body, color = c.ink)
             } else {

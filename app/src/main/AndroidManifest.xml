@@ -39,6 +39,12 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
+        <!-- The same for http: CustomTabsClient.getPackageName resolves browsers with an http:// link. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
         <!-- Health Connect's app on Android 9–13, to check it is installed. -->
         <package android:name="com.google.android.apps.healthdata" />
     </queries>

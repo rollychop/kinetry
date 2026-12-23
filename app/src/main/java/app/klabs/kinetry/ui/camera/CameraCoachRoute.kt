@@ -839,10 +839,19 @@ private fun CoachContent(
     // and this screen's late teardown (a navigation transition) leaves the player's plan alone.
     val cueOwner = remember(cues) { CueOwnership(cues, cues.newOwnerClock()) }.owner
     SideEffect { cues.apply(settings) }
-    // Counts at 1.05× (they keep up with reps), times the user's Voice speed (Settings → Sound & voice → More).
-    val coachRate = AndroidSpeech.SPEECH_RATE * settings.voiceRate.coerceIn(VoiceRules.MIN_RATE, VoiceRules.MAX_RATE) / 100f
-    val speech = remember(locale, settings.voiceCues) { if (settings.voiceCues) AndroidSpeech(context, locale, manageFocus = false, rate = coachRate) else null }
-    SideEffect { speech?.rate = coachRate }
+    // Counts at 1.05× (they keep up with reps); a coached hold speaks at the calm yoga rate of the language
+    // actually spoken (R17, code review M3, L1). Both times the user's Voice speed (Settings → Sound & voice → More).
+    val userRate = settings.voiceRate
+    val coachRateFor: (String) -> Float = { lang -> VoiceRules.coachRate(isHold, lang, userRate) }
+    val speech = remember(locale, settings.voiceCues) {
+        if (settings.voiceCues) AndroidSpeech(context, locale, manageFocus = false, rate = coachRateFor(locale.language)) else null
+    }
+    SideEffect {
+        speech?.let {
+            it.rateFor = coachRateFor
+            it.rate = coachRateFor(it.spokenLocale.language)
+        }
+    }
     val speaker = remember(speech) { speech?.let { CueSpeaker(it, true) } }
     DisposableEffect(speaker) {
         cues.speaker = speaker

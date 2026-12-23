@@ -80,7 +80,9 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [ ] **Real-phone checks 39–47** ([real-phone-tests.md](real-phone-tests.md)): the spoken timer in English and Hindi on Samsung and Google TTS, fallbacks, voice speed, TalkBack, calls, line lengths; form videos on Chrome/Samsung Internet/Firefox/no Custom Tabs browser with PCAPdroid.
 - [ ] **Hindi read-through of the voice lines** (critique N6), with the pending Hindi read-through: `voice_yoga_*` in values-hi, the written-out pose names in `SpokenNames` (वीरभद्रासन एक/दो/तीन, सूर्य नमस्कार ए/बी, the CARs).
 - [ ] **Dim the screen after 30 s of a voice-guided hold** (R18, "if possible"): the player keeps the screen on but at full brightness.
-- [ ] **Voice speed sample**: a "Hear it" button in the Voice speed sheet (needs a short-lived speech engine there).
+- [x] **Voice speed sample**: "Play sample" in the Voice speed sheet says "Tree pose. Hold for 30 seconds." at the chosen yoga rate (M-V fix round 1).
+- [ ] **One Hindi word for "exercise"** (UI critique M-V #23): the library and pages say एक्सरसाइज़, the player and builder say कसरत; the form-video strings now use कसरत. Pick one app-wide in the Hindi read-through.
+- [ ] **Breath words for a whole hold** (UI critique M-V #14): Guided says breathing words for the first 3 cycles, then tones (the copy now says so). An option to keep words for the whole hold could follow real-phone listening.
 - [ ] **Form video IDs in the exported log**: they are in Android backup with the settings, not in Export/Import yet.
 - [ ] **Curated form videos (N5, phase 2)**: only after each pick is reviewed against the no-medical-claims and safety rules; a pack field in the data manifest.
 

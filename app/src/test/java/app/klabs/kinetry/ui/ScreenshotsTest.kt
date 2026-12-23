@@ -482,18 +482,34 @@ abstract class ScreenshotsBase(private val look: Look) {
         CompositionLocalProvider(app.klabs.kinetry.ui.player.LocalVoiceUi provides ui) { Player(fixture) }
     }
 
+    /** The hold 2 s in (0:28 left), while its opening line is still said: as long as a caption really shows. */
+    private val holdOpening: Pair<app.klabs.kinetry.core.log.PlayerState, Long> get() {
+        val (s, now) = M2Fixtures.hold
+        val p = s.phase as app.klabs.kinetry.core.log.Phase.Timing
+        return s.copy(phase = p.copy(startedAt = now - 2_000, bankedMs = 0)) to now
+    }
+    private fun said(text: String) = app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption(text, Long.MAX_VALUE), spoken = true)
+
     @Test fun playerHoldCaption() = shot("36c-player-hold-caption") {
-        VoicedPlayer(
-            M2Fixtures.hold,
-            app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption("Warrior one. Hold for 30 seconds.", Long.MAX_VALUE), spoken = true),
-        )
+        VoicedPlayer(holdOpening, said("Warrior two. Hold for 1 minute 30 seconds."))
     }
     @Test fun playerVoiceMissing() = shot("36d-player-voice-missing") {
         val (s, now) = M2Fixtures.hold
         VoicedPlayer(
             s.copy(phase = app.klabs.kinetry.core.log.Phase.Ready, firstSideSec = null) to now,
-            app.klabs.kinetry.ui.player.VoiceUi(notice = app.klabs.kinetry.core.cue.VoiceMode.TONES, spoken = true),
+            app.klabs.kinetry.ui.player.VoiceUi(notice = app.klabs.kinetry.core.cue.VoiceMode.TONES, spoken = true, onDismissNotice = {}),
         )
+    }
+    // A hold followed by a strength move: the release line shows above the bar (design rule 11).
+    @Test fun playerReleaseCaption() = shot("36e-player-release-caption") {
+        VoicedPlayer(M2Fixtures.strength, said("And release. Next up: Back squat."))
+    }
+    // Done: the closing line on the summary's header while it is said.
+    @Test fun playerDoneCaption() = shot("36f-player-done-caption") {
+        val (s, now, sum) = M2Fixtures.finished
+        CompositionLocalProvider(app.klabs.kinetry.ui.player.LocalVoiceUi provides said("And release. Well done. Today's practice is complete.")) {
+            Player(s to now, sum)
+        }
     }
     @Test fun settingsVoiceSpeed() = shot("29k-settings-voice-speed-sheet") {
         SettingsScreen(TestData.fresh.copy(voiceRate = 90), "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.SPEED)
@@ -507,7 +523,8 @@ abstract class ScreenshotsBase(private val look: Look) {
         val e = repo.exercise("tree_pose")!!
         ExerciseDetailScreen(
             e, null, {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {},
-            listState = androidx.compose.foundation.lazy.rememberLazyListState(3),
+            // With no link the quiet "+ Add" row is under the tab's content: scrolled to the end.
+            listState = androidx.compose.foundation.lazy.rememberLazyListState(if (id == null) 30 else 3),
             video = app.klabs.kinetry.ui.video.FormVideoUi(id, ask = true, onSave = {}, onDontAsk = {}),
             videoSheet = sheet,
         )
@@ -519,4 +536,5 @@ abstract class ScreenshotsBase(private val look: Look) {
         app.klabs.kinetry.ui.video.VideoLinkSheet("Tree pose", null, {}, {}, initialText = "https://www.youtube.com.example.org/watch?v=abc")
     }
     @Test fun detailVideoConsent() = shot("16f-detail-video-consent") { VideoDetail("dQw4w9WgXcQ", app.klabs.kinetry.ui.video.VideoSheet.CONSENT) }
+    @Test fun detailVideoEdit() = shot("16g-detail-video-edit") { VideoDetail("dQw4w9WgXcQ", app.klabs.kinetry.ui.video.VideoSheet.LINK) }
 }

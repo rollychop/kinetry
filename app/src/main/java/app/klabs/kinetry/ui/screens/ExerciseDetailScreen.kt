@@ -204,7 +204,9 @@ fun ExerciseDetailScreen(
                     }
                 }
             }
-            if (video != null) {
+            // A saved form video leads into the tabs; with none, a quiet "+ Add" row sits under the tab's
+            // content (an optional third-party extra, not the page's lead: UI critique #17).
+            if (video != null && video.id != null) {
                 item {
                     app.klabs.kinetry.ui.video.FormVideoSection(
                         exercise.name, video, Modifier.padding(start = margin, end = margin, top = 24.dp), initialSheet = videoSheet,
@@ -238,6 +240,13 @@ fun ExerciseDetailScreen(
                     } else {
                         HistoryTab(recent, unit, zone, onLogNow)
                     }
+                }
+            }
+            if (video != null && video.id == null) {
+                item {
+                    app.klabs.kinetry.ui.video.FormVideoSection(
+                        exercise.name, video, Modifier.padding(start = margin - 8.dp, end = margin, top = 16.dp), initialSheet = videoSheet,
+                    )
                 }
             }
         }

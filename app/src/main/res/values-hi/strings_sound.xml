@@ -4,8 +4,8 @@
     <string name="settings_sound">ध्वनि और आवाज़</string>
     <string name="settings_sounds">ध्वनियाँ</string>
     <string name="settings_sounds_sub">उल्टी गिनती और हर आराम व होल्ड के शुरू और अंत पर हल्की ध्वनि। ये आपके मीडिया वॉल्यूम पर चलती हैं।</string>
-    <string name="settings_voice_detail">आवाज़ कितना बताए</string>
-    <string name="settings_voice_detail_sub">कम: गिनती, सुधार और आसन के नाम। सामान्य: होल्ड का समय, आधा समय और आख़िरी 10 सेकंड भी। गाइडेड: होल्ड में साँस भी।</string>
+    <string name="settings_voice_detail">बोलने का स्तर</string>
+    <string name="settings_voice_detail_sub">कम: गिनती, सुधार और आसन के नाम। सामान्य: होल्ड का समय, आधा समय और आख़िरी 10 सेकंड भी। गाइडेड: होल्ड की पहली कुछ साँसों में शब्द, फिर टोन।</string>
     <string name="voice_detail_minimal">कम</string>
     <string name="voice_detail_standard">सामान्य</string>
     <string name="voice_detail_guided">गाइडेड</string>

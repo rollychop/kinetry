@@ -180,7 +180,7 @@ fun PlayerRoute(
         onDispose { if (cues.haptics === haptics) cues.haptics = null }
     }
     // The spoken yoga timer (M-V): its own voice while the session has holds and the voice is on.
-    val voice = rememberPlayerVoice(s.entries, content, settings, cues)
+    val voice = rememberPlayerVoice(s.entries, s.cursor, content, settings, cues)
     val latest by rememberUpdatedState(s)
     LaunchedEffect(s, settings.voiceDetail, settings.voiceDetailPicked, voice.holdVoice) { cues.player(owner, s) }
     LaunchedEffect(lifecycle) {

@@ -200,17 +200,29 @@ class ScreenshotsTestHindi {
     @Composable
     private fun VoicedHold(ui: app.klabs.kinetry.ui.player.VoiceUi, ready: Boolean = false) {
         val (st0, now) = hi(M2Fixtures.hold)
-        val st = if (ready) st0.copy(phase = app.klabs.kinetry.core.log.Phase.Ready, firstSideSec = null) else st0
+        // 2 s into the hold (0:28 left), while the opening line is said.
+        val opening = (st0.phase as? app.klabs.kinetry.core.log.Phase.Timing)?.let { st0.copy(phase = it.copy(startedAt = now - 2_000, bankedMs = 0)) } ?: st0
+        val st = if (ready) st0.copy(phase = app.klabs.kinetry.core.log.Phase.Ready, firstSideSec = null) else opening
         androidx.compose.runtime.CompositionLocalProvider(app.klabs.kinetry.ui.player.LocalVoiceUi provides ui) {
             app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
         }
     }
 
     @Test fun playerHoldCaption() = shot("36c-player-hold-caption") {
-        VoicedHold(app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption("वीरभद्रासन एक। 30 सेकंड इसी स्थिति में रहें।", Long.MAX_VALUE), spoken = true))
+        VoicedHold(app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption("वीरभद्रासन दो। 1 मिनट 30 सेकंड इसी स्थिति में रहें।", Long.MAX_VALUE), spoken = true))
     }
     @Test fun playerVoiceEnglish() = shot("36d-player-voice-english") {
-        VoicedHold(app.klabs.kinetry.ui.player.VoiceUi(notice = app.klabs.kinetry.core.cue.VoiceMode.ENGLISH, spoken = true), ready = true)
+        VoicedHold(app.klabs.kinetry.ui.player.VoiceUi(notice = app.klabs.kinetry.core.cue.VoiceMode.ENGLISH, spoken = true, onDismissNotice = {}), ready = true)
+    }
+    @Test fun playerReleaseCaption() = shot("36e-player-release-caption") {
+        val (st, now) = hi(M2Fixtures.strength)
+        androidx.compose.runtime.CompositionLocalProvider(
+            app.klabs.kinetry.ui.player.LocalVoiceUi provides app.klabs.kinetry.ui.player.VoiceUi(
+                caption = app.klabs.kinetry.audio.Caption("धीरे-धीरे वापस आएँ। अगला: बारबेल स्क्वाट।", Long.MAX_VALUE), spoken = true,
+            ),
+        ) {
+            app.klabs.kinetry.ui.player.PlayerScreen(st, { now }, M2Fixtures.env(content = repo), app.klabs.kinetry.ui.player.PlayerActions.None, null, {}, {}, {})
+        }
     }
     @Test fun settingsVoiceSpeed() = shot("29k-settings-voice-speed-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.SPEED)
@@ -224,12 +236,13 @@ class ScreenshotsTestHindi {
         val e = repo.exercise("tree_pose")!!
         ExerciseDetailScreen(
             e, null, {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {},
-            listState = androidx.compose.foundation.lazy.rememberLazyListState(3),
+            listState = androidx.compose.foundation.lazy.rememberLazyListState(if (id == null) 30 else 3),
             video = app.klabs.kinetry.ui.video.FormVideoUi(id, ask = true, onSave = {}, onDontAsk = {}),
             videoSheet = sheet,
         )
     }
     @Test fun detailVideoSet() = shot("16d-detail-video-set") { VideoDetail("dQw4w9WgXcQ") }
+    @Test fun detailVideoAdd() = shot("16c-detail-video-add") { VideoDetail(null) }
     @Test fun detailVideoLinkError() = shot("16e-detail-video-link-error") {
         VideoDetail(null)
         app.klabs.kinetry.ui.video.VideoLinkSheet(repo.exercise("tree_pose")!!.name, null, {}, {}, initialText = "https://www.youtube.com.example.org/watch?v=abc")

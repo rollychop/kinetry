@@ -254,9 +254,21 @@ class AndroidSpeech(
     private val manageFocus: Boolean = true,
     /** Speech rate: 1.05 for the camera coach's counts; the spoken yoga timer passes its calmer rate (R17). */
     rate: Float = SPEECH_RATE,
+    /**
+     * Warm the engine up once it is ready (a silent utterance), so the first real line doesn't carry the
+     * cold-start delay on a low-end phone (R13, code review L5).
+     */
+    private val warmUp: Boolean = false,
 ) : SpeechEngine {
     /** The speech rate; a change applies from the next line (never mid-line). */
     @Volatile var rate: Float = rate
+
+    /**
+     * The rate for the language actually spoken, when it depends on it (the yoga rate is calmer in Hindi
+     * than in English): applied once the voice is chosen, so an English fallback speaks at the English
+     * rate (code review L1).
+     */
+    @Volatile var rateFor: ((language: String) -> Float)? = null
 
     @Volatile private var appliedRate = -1f
     private val appContext = context.applicationContext
@@ -406,6 +418,7 @@ class AndroidSpeech(
         engineName = engine
         voiceKey = "${engine.orEmpty()}|${this.voice?.name ?: spokenLocale.toLanguageTag()}"
         // Natural delivery: normal pitch; the rate is the session's (counts a touch quicker, yoga calmer).
+        rateFor?.let { rate = it(spokenLocale.language) }
         t.setPitch(1.0f)
         t.setSpeechRate(rate)
         appliedRate = rate
@@ -420,6 +433,8 @@ class AndroidSpeech(
             override fun onError(utteranceId: String?, errorCode: Int) = ended(utteranceId)
             override fun onStop(utteranceId: String?, interrupted: Boolean) = ended(utteranceId)
         })
+        // Not "latest": its end gives back no focus and reports nothing to the scheduler.
+        if (warmUp) runCatching { t.playSilentUtterance(1, TextToSpeech.QUEUE_ADD, "warm-up") }
         ready = true
     }
 

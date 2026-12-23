@@ -483,7 +483,7 @@
     <string name="player_switch_sides">Switch sides</string>
     <string name="player_breath">Inhale 4 · exhale 6</string>
     <string name="player_next_pose">Next pose</string>
-    <string name="player_start_hold">Start · %s</string>
+    <string name="player_start_hold">Start · %s</string>
     <string name="player_start_round">Start</string>
     <string name="player_pause">Pause</string>
     <string name="player_resume">Resume</string>
@@ -878,9 +878,15 @@
     <string name="voice_yoga_minutes">%1$d minutes</string>
     <string name="voice_yoga_one_minute">1 minute</string>
     <string name="player_voice_none">No voice on this phone can speak the cues, so you\'ll hear tones.</string>
+    <string name="player_voice_notice_ok">OK</string>
+    <string name="settings_voice_sample">Play sample</string>
+    <string name="settings_voice_sample_pose">Tree pose</string>
+    <string name="settings_voice_slower">Slower</string>
+    <string name="settings_voice_faster">Faster</string>
+    <string name="settings_voice_speed_state">%1$s times</string>
     <string name="player_voice_settings">Voice settings</string>
     <string name="settings_voice_speed">Voice speed</string>
-    <string name="settings_voice_speed_sub">How fast cues are spoken. Yoga holds start a little slower.</string>
+    <string name="settings_voice_speed_sub">How fast cues are spoken. Yoga holds use a calmer pace.</string>
     <string name="settings_voice_speed_sheet_sub">1× is the voice\'s normal pace.</string>
     <string name="settings_voice_status_title">Voice on this phone</string>
     <string name="settings_voice_status_checking">Checking the phone\'s voice…</string>
@@ -893,7 +899,7 @@
     <string name="settings_videos_sub">Add a YouTube link to any exercise and open it from the exercise page.</string>
     <string name="settings_videos_ask">Ask before opening</string>
     <string name="settings_videos_ask_sub">Shows what YouTube can see before a video opens.</string>
-    <string name="video_note">Opens in Chrome or YouTube. Google will see what you watch.</string>
+    <string name="video_note">Opens in your browser or the YouTube app. Google will see what you watch.</string>
     <string name="video_terms">YouTube Terms of Service</string>
     <string name="video_google_privacy">Google Privacy Policy</string>
     <string name="detail_video">Form video</string>
@@ -902,14 +908,14 @@
     <string name="video_label">From YouTube, not checked by Kinetry.</string>
     <string name="detail_video_edit">Change or remove the link</string>
     <string name="video_sheet_title">YouTube link</string>
-    <string name="video_sheet_sub">Paste a YouTube video or Short for %1$s. Only the video\'s ID is kept.</string>
+    <string name="video_sheet_sub">Paste a YouTube video, Short or live link for %1$s. Only the video\'s ID is kept.</string>
     <string name="video_field">Link</string>
     <string name="video_field_hint">youtube.com/watch?v=…</string>
-    <string name="video_error">That isn\'t a YouTube video link. Use a youtube.com, youtu.be or Shorts link.</string>
+    <string name="video_error">That isn\'t a YouTube video link. Use a youtube.com, youtu.be, Shorts or live link.</string>
     <string name="video_remove">Remove link</string>
     <string name="video_saved_as">Video ID %1$s</string>
     <string name="video_consent_title">Open on YouTube?</string>
-    <string name="video_consent_body">This video opens from YouTube in Chrome (a sheet over Kinetry) or the YouTube app. YouTube (Google) will see that you watched it, may show ads, and may know who you are if you\'re signed in there. Kinetry sends nothing.</string>
+    <string name="video_consent_body">This video opens from YouTube in your browser (a sheet over Kinetry, if your browser supports it) or the YouTube app. YouTube (Google) will see that you watched it, may show ads, and may know who you are if you\'re signed in there. Kinetry sends nothing.</string>
     <string name="video_consent_dont_ask">Don\'t ask again</string>
     <string name="video_open">Open video</string>
     <string name="video_cancel">Cancel</string>

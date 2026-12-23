@@ -1,7 +1,6 @@
 package app.klabs.kinetry.ui.video
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -140,8 +139,9 @@ object FormVideoIntents {
                     VideoOpen.VIEW -> context.startActivity(view(context, url))
                 }
             }.exceptionOrNull()
+            // Any failure (an OEM browser can throw anything, e.g. IllegalArgumentException for the sheet's
+            // height) falls through to the next way: the full tab, then the plain link (tests, bug 4).
             if (started == null) return true
-            if (started !is ActivityNotFoundException && started !is SecurityException && started !is IllegalStateException) return false
         }
         return false
     }
@@ -175,8 +175,9 @@ fun rememberVideoOpener(): (String) -> Unit {
 fun VideoTermsNote(modifier: Modifier = Modifier) {
     val c = Kt.colors
     val context = LocalContext.current
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier.fillMaxWidth()) {
         Text(stringResource(R.string.video_note), style = Kt.type.bodyS, color = c.inkMuted)
+        Spacer(Modifier.height(8.dp))
         PolicyLinks()
     }
 }
@@ -186,7 +187,8 @@ fun VideoTermsNote(modifier: Modifier = Modifier) {
 @Composable
 private fun PolicyLinks() {
     val context = LocalContext.current
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+    // No gap between wrapped rows: each link's 48dp touch target already gives the room (UI critique #20).
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
         PolicyLink(stringResource(R.string.video_terms)) { FormVideoIntents.openPage(context, FormVideoIntents.YOUTUBE_TERMS) }
         PolicyLink(stringResource(R.string.video_google_privacy)) { FormVideoIntents.openPage(context, FormVideoIntents.GOOGLE_PRIVACY) }
     }
@@ -221,24 +223,34 @@ class FormVideoUi(
 enum class VideoSheet { LINK, CONSENT }
 
 /**
- * The exercise page's form video: "Add a YouTube link" when there is none, else a row that opens it
- * (after the consent sheet, while it's asked for) with a pencil to change or remove the link. The one-line
- * note says where it opens and that Google sees it.
+ * The exercise page's form video. With no link: a quiet "+ Add a YouTube link" text row (placed under the
+ * tab's content: an optional extra, not the page's lead). With a link: the "Watch" row with a pencil to
+ * change or remove it (after the consent sheet, while it's asked for), and the one-line note on where it
+ * opens and that Google sees it, shown once, here (the link sheet carries its own).
  */
 @Composable
 fun FormVideoSection(exerciseName: String, ui: FormVideoUi, modifier: Modifier = Modifier, initialSheet: VideoSheet? = null) {
     val c = Kt.colors
     var sheet by rememberSaveable { mutableStateOf(initialSheet) }
     val open = rememberVideoOpener()
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AnnotationText(stringResource(R.string.detail_video))
-        val id = ui.id
-        if (id == null) {
-            KtButton(
-                stringResource(R.string.detail_video_add), { sheet = VideoSheet.LINK }, Modifier.fillMaxWidth(),
-                style = KtButtonStyle.Outlined, icon = KtIcons.Plus,
-            )
-        } else {
+    val id = ui.id
+    if (id == null) {
+        Row(
+            modifier
+                .clip(KtShape.control)
+                .focusRing(KtShape.control)
+                .clickable(role = Role.Button) { sheet = VideoSheet.LINK }
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(KtIcons.Plus, null, Modifier.size(18.dp), tint = c.inkMuted)
+            Text(stringResource(R.string.detail_video_add), style = Kt.type.label, color = c.ink)
+        }
+    } else {
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AnnotationText(stringResource(R.string.detail_video))
             Row(
                 Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface),
                 verticalAlignment = Alignment.CenterVertically,
@@ -264,8 +276,8 @@ fun FormVideoSection(exerciseName: String, ui: FormVideoUi, modifier: Modifier =
                 }
                 KtIconButton(Icons.Filled.Edit, stringResource(R.string.detail_video_edit), { sheet = VideoSheet.LINK })
             }
+            Text(stringResource(R.string.video_note), style = Kt.type.bodyS, color = c.inkMuted)
         }
-        Text(stringResource(R.string.video_note), style = Kt.type.bodyS, color = c.inkMuted)
     }
     when (sheet) {
         VideoSheet.LINK -> VideoLinkSheet(
@@ -286,7 +298,7 @@ fun FormVideoSection(exerciseName: String, ui: FormVideoUi, modifier: Modifier =
 }
 
 /**
- * Add, change or remove the link. Only a youtube.com/watch, youtu.be or Shorts link is taken; only its
+ * Add, change or remove the link. Only a youtube.com watch, Shorts, live or embed link or a youtu.be link is taken; only its
  * 11-character id is kept (no thumbnail is ever fetched: nothing leaves the app).
  */
 @Composable

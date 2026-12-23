@@ -5,7 +5,7 @@
     <string name="settings_sounds">Sounds</string>
     <string name="settings_sounds_sub">Tones for the countdown and for the start and end of each rest and hold. They follow your media volume.</string>
     <string name="settings_voice_detail">Voice detail</string>
-    <string name="settings_voice_detail_sub">Minimal: counts, corrections and pose names. Standard: adds hold lengths, halfway and 10 seconds left. Guided: adds breathing on holds.</string>
+    <string name="settings_voice_detail_sub">Minimal: counts, corrections and pose names. Standard: adds hold lengths, halfway and 10 seconds left. Guided: adds breathing words for the first breaths of a hold, then tones.</string>
     <string name="voice_detail_minimal">Minimal</string>
     <string name="voice_detail_standard">Standard</string>
     <string name="voice_detail_guided">Guided</string>
