@@ -219,7 +219,7 @@ class BodyFixRound1VmTest {
 
     // ---- Import ----
 
-    @Test fun aFailedReplaceImportKeepsTheOldData() = runBlocking {
+    @Test fun aFailedReplaceImportKeepsTheOldData(): Unit = runBlocking {
         c.repo.addWeighIn(day - 3, 70.0)
         c.repo.saveProfile(DietProfile(birthYear = 1990, sexForEstimate = "M", heightCm = 175.0, goal = "MAINTAIN"))
         val file = DietExport(weighIns = listOf(WeighIn(day, 71.0, 0)))
@@ -230,21 +230,21 @@ class BodyFixRound1VmTest {
         assertNotNull(c.db.diet().profileNow())
     }
 
-    @Test fun replaceKeepsTheFlagThrottle() = runBlocking {
+    @Test fun replaceKeepsTheFlagThrottle(): Unit = runBlocking {
         c.repo.flagShown(FlagKind.FAST_LOSS)
         c.repo.dismissFlag(FlagKind.FAST_LOSS)
         DietTransfer.import(c.repo, c.db, DietExport(weighIns = listOf(WeighIn(day, 71.0, 0))), replace = true)
         assertNotNull(c.db.diet().flag(FlagKind.FAST_LOSS.name)?.dismissedAt)
     }
 
-    @Test fun duplicateMeasurementsInAFileImportOnce() = runBlocking {
+    @Test fun duplicateMeasurementsInAFileImportOnce(): Unit = runBlocking {
         val m = Measurement(epochDay = day, waistCm = 84.0, neckCm = 37.0, createdAt = 0)
         val n = DietTransfer.import(c.repo, c.db, DietExport(measurements = listOf(m, m.copy(id = 9))), replace = false)
         assertEquals(1, n.measurements)
         assertEquals(1, c.db.diet().measurementsNow().size)
     }
 
-    @Test fun anInvalidProfileIsLeftOutAndTheRestImports() = runBlocking {
+    @Test fun anInvalidProfileIsLeftOutAndTheRestImports(): Unit = runBlocking {
         val bad = DietProfile(birthYear = 2030, sexForEstimate = "M", heightCm = 175.0, goal = "FOO", ratePctPerWeek = 5.0, customKcal = -1)
         val n = DietTransfer.import(c.repo, c.db, DietExport(profile = bad, weighIns = listOf(WeighIn(day, 70.0, 0))), replace = false)
         assertTrue(n.profileSkipped)

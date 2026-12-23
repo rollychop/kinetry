@@ -208,9 +208,11 @@ class TesterTransferD3Test {
         val file = DietExport(profile = DietProfile(birthYear = 1990, sexForEstimate = "M", heightCm = 0.0, goal = "MAINTAIN"), weighIns = listOf(WeighIn(day, 70.0, 0)))
         DietTransfer.import(c.repo, c.db, file, replace = false)
         c.safety.save(NoTargetsReason.NONE)
-        val p = dao.profileNow()!!
+        // Fix round 1: a profile outside setup's ranges is left out of the import (the weigh-in still comes in).
+        val p = dao.profileNow()
+        assertEquals(1, dao.weighInsNow().size)
         val ui = DietUi(settings = DietSettings(setupState = SetupState.DONE), profile = p, safety = NoTargetsReason.NONE, weightKg = 70.0, today = today, weighIns = dao.weighInsNow())
-        assertTrue(p.heightCm == null || p.heightCm!! in 120.0..220.0, "height ${p.heightCm} kept")
+        assertTrue(p?.heightCm == null || p.heightCm!! in 120.0..220.0, "height ${p?.heightCm} kept")
         assertTrue(ui.bmi == null || ui.bmi!!.isFinite(), "BMI ${ui.bmi}")
         ui.targets?.let { assertTrue(it.proteinG > 0, "protein ${it.proteinG} g") }
         Unit
