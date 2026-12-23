@@ -153,6 +153,16 @@ interface PlayerActions {
     fun finish()
     fun resume()
 
+    /** Hands-free Done (a double tap on the hands-free screen, an earphone button): Player.done (G-A). */
+    fun done() = Unit
+
+    /** Hands-free pause or resume (a 1 s hold on the hands-free screen, play/pause on the earphones). */
+    fun toggleGuide() = Unit
+
+    /** Stops the guide's lead-in (Wait) or takes it up again (Resume). */
+    fun holdGuide() = Unit
+    fun resumeGuide() = Unit
+
     object None : PlayerActions {
         override fun setWeight(kg: Double?) = Unit
         override fun setReps(reps: Int) = Unit
@@ -265,6 +275,8 @@ class PlayerViewModel(
                     settingsNow = s
                     // Rest over switched off (or on) mid-rest: cancel (or set) the alarm already made (N14).
                     if (before != null && before.restOverAlert != s.restOverAlert) _state.value?.let(::alertRest)
+                    // When a set is done changed mid-workout: the next phase follows it (guided mode G-A).
+                    if (before != null && before.setAdvance != s.setAdvance) act { Player.withAdvance(it, s.setAdvance) }
                 }
             }
         }
@@ -286,6 +298,8 @@ class PlayerViewModel(
     private fun isTimed(s: PlayerState): Boolean = when (val p = s.phase) {
         is Phase.Resting -> p.pausedLeftMs == null
         is Phase.Timing -> p.startedAt != null
+        // A hands-free lead-in counting down to a hold or block that starts by itself.
+        Phase.Ready -> s.readyAt != null && s.current?.kind != app.klabs.kinetry.core.log.WorkKind.STRENGTH
         else -> false
     }
 
@@ -316,7 +330,9 @@ class PlayerViewModel(
         if (launch != PlayerLaunch.Resume && !ownsDraft && !sameWorkout) {
             _unfinished.value = onDisk?.takeIf { it.sets.isNotEmpty() }
         }
-        val s = saved ?: draft ?: build()
+        // A workout read back (process death, the app reopened) never starts anything by itself: the guide
+        // waits for Resume (guided-mode critique R1, R2).
+        val s = (saved ?: draft)?.let(Player::restored) ?: build()
         _state.value = s
         persist(s)
         // A rest that ran out while the app was gone gets no notification; the next tick ends it.
@@ -374,7 +390,7 @@ class PlayerViewModel(
             settings.unit,
             settings.plateIncrement,
         )
-        return Player.start(source, entries, now)
+        return Player.start(source, entries, now, advance = settings.setAdvance)
     }
 
     private suspend fun program(id: String): Program? {
@@ -543,6 +559,44 @@ class PlayerViewModel(
         val before = _state.value?.sets?.size ?: return
         update { Player.logSet(it, now) }
         if ((_state.value?.sets?.size ?: 0) > before) lastLogAt = now
+    }
+
+    /** When hands-free Done last logged or started something, so a second press within 600 ms is dropped. */
+    private var lastDoneAt: Long? = null
+
+    override fun done() {
+        val now = d.clock()
+        val last = lastDoneAt
+        if (last != null && now - last in 0 until Player.LOG_DEBOUNCE_MS) return
+        val before = _state.value ?: return
+        update { Player.done(it, now) }
+        if (_state.value != before) lastDoneAt = now
+    }
+
+    override fun toggleGuide() = act { Player.togglePause(it, d.clock()) }
+    override fun holdGuide() = act { Player.hold(it) }
+    override fun resumeGuide() = act { Player.resumeGuide(it, d.clock()) }
+
+    /** The player went to the background: nothing starts by itself until the user is back and resumes (R1). */
+    fun background() = act { Player.hold(it) }
+
+    /** "Try hands-free?": Full guide and Auto from now on, starting with this move (owner decision D1). */
+    fun tryHandsFree() {
+        act { Player.resumeGuide(Player.withAdvance(it, app.klabs.kinetry.core.log.SetAdvance.AUTO), d.clock()) }
+        viewModelScope.launch {
+            runCatching {
+                d.updateSettings {
+                    it.copy(
+                        setAdvance = app.klabs.kinetry.core.log.SetAdvance.AUTO,
+                        voiceDetail = app.klabs.kinetry.core.cue.VoiceDetail.GUIDED, voiceDetailPicked = true, guideChipSeen = true,
+                    )
+                }
+            }
+        }
+    }
+
+    fun dismissGuideChip() {
+        viewModelScope.launch { runCatching { d.updateSettings { it.copy(guideChipSeen = true) } } }
     }
 
     /** Logs the current move's set from the camera coach (its result comes back when the coach closes). */

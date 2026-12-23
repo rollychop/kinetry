@@ -5,6 +5,7 @@ package app.klabs.kinetry.ui.player
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -94,6 +95,8 @@ fun FinishSheet(
     saveFailed: Boolean = false,
     /** The player's clock, for the closing line's caption (design rule 11). */
     now: () -> Long = { 0L },
+    /** Opens a set to change it (the hands-free review group). */
+    onEdit: (Long) -> Unit = {},
 ) {
     val c = Kt.colors
     var feel by rememberSaveable { mutableStateOf(initialFeel) }
@@ -122,6 +125,8 @@ fun FinishSheet(
                         style = Kt.type.body, color = c.inkMuted, modifier = Modifier.padding(bottom = 12.dp),
                     )
                 }
+                // Sets the guide logged as planned, nobody counted: listed before Save, one tap to change each (R4).
+                GuidedReview(state, env, onEdit, enabled = !saving)
                 Stats(summary, env.settings.unit)
                 if (summary.prs.isNotEmpty()) {
                     Spacer(Modifier.height(20.dp))
@@ -331,5 +336,33 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
         Icon(Icons.Filled.Delete, null, tint = c.error, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Text(text, Modifier.weight(1f, fill = false), style = Kt.type.label, color = c.error, textAlign = TextAlign.Center)
+    }
+}
+
+/** "Logged hands-free: check before saving": every [SetSource.GUIDED] set, each a tap to edit. */
+@Composable
+private fun GuidedReview(state: PlayerState, env: PlayerEnv, onEdit: (Long) -> Unit, enabled: Boolean) {
+    val guided = state.sets.filter { it.source == app.klabs.kinetry.core.log.SetSource.GUIDED }
+    if (guided.isEmpty()) return
+    val c = Kt.colors
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(KtShape.control).background(c.surface).padding(vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.finish_guided_title), style = Kt.type.titleS, color = c.ink)
+            Text(stringResource(R.string.finish_guided_sub), style = Kt.type.bodyS, color = c.inkMuted)
+        }
+        for (set in guided) {
+            val name = env.content.exercise(set.exerciseId)?.name.orEmpty()
+            val value = listOfNotNull(
+                set.reps?.let { stringResource(R.string.finish_guided_reps, it) },
+                set.weightKg?.let { weightText(it, env.settings.unit) },
+            ).joinToString(" × ")
+            app.klabs.kinetry.ui.kit.KtRow(
+                stringResource(R.string.finish_guided_row, name, set.setIndex + 1),
+                subtitle = value, chevron = true, enabled = enabled, horizontalPadding = 12.dp,
+                onClick = { onEdit(set.id) },
+            )
+        }
     }
 }

@@ -12,6 +12,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import app.klabs.kinetry.R
 import app.klabs.kinetry.camera.CueSpeaker
 import app.klabs.kinetry.camera.SpeechListener
+import app.klabs.kinetry.core.cue.BreathBed
+import app.klabs.kinetry.core.cue.BreathPace
+import app.klabs.kinetry.core.cue.BreathStyle
+import app.klabs.kinetry.core.cue.GuideOptions
 import app.klabs.kinetry.core.cue.AudioPort
 import app.klabs.kinetry.core.cue.CueHaptic
 import app.klabs.kinetry.core.cue.CueLevel
@@ -27,6 +31,7 @@ import app.klabs.kinetry.core.cue.SpeechLengths
 import app.klabs.kinetry.core.cue.VoiceRules
 import app.klabs.kinetry.core.cue.PlannedCue
 import app.klabs.kinetry.core.cue.PlayerCues
+import app.klabs.kinetry.core.cue.PlayerCuePlan
 import app.klabs.kinetry.core.cue.VoiceDetail
 import app.klabs.kinetry.core.log.PlayerState
 import app.klabs.kinetry.data.AppSettings
@@ -94,8 +99,41 @@ class CueEngine(context: Context) : CueSink {
 
     init {
         scheduler.estimate = { text -> if (holdVoice != null) lengths.lengthMs(text) else SpeechEstimate.ms(text) }
-        scheduler.onSpoken = { text, length -> caption.value = Caption(text, now() + length + CAPTION_AFTER_MS) }
+        scheduler.onSpoken = { text, length ->
+            caption.value = Caption(text, now() + length + CAPTION_AFTER_MS)
+            // The breath bed sits 8 dB lower while a line is said (guided-mode critique R11).
+            session.duck(now() + length)
+        }
     }
+
+    /** The guided session's own track: the Air breath bed and the silence that keeps earphones awake (G-A). */
+    val session = SessionAudio(app)
+
+    /** Settings → Sound & voice → Breath guide, Pace, When a set is done, and the done signals now on. */
+    private var breathStyle = BreathStyle.AUTO
+    private var pace = BreathPace.DEFAULT
+    var guideOptions = GuideOptions()
+
+    /** True while the player keeps the session track open (a guided session on screen). */
+    private var sessionOpen = false
+
+    /**
+     * Opens or closes the session track: open while the player is on screen with the hands-free guide on
+     * (Auto or Ask) or an Air breath sound chosen. Main thread.
+     */
+    fun sessionTrack(o: Owner, open: Boolean) {
+        if (owner !== o && open) return
+        if (open == sessionOpen) return
+        sessionOpen = open
+        if (open) session.start(o.clock) else session.stop()
+    }
+
+    /** The bed the running hold plays now, for the dot too (one source: R12). */
+    fun bedFor(state: PlayerState, spoken: Boolean): BreathBed? =
+        PlayerCuePlan.bed(state, session.resolve(breathStyle), pace, spoken)
+
+    /** The breath pace in use (the dot follows it). */
+    fun pace(): BreathPace = pace
 
     /** A screen that owns the cues while it is shown, with the clock its cues are timed on. */
     class Owner internal constructor(internal val clock: () -> Long) {
@@ -224,6 +262,10 @@ class CueEngine(context: Context) : CueSink {
         quietOnSilent = settings.quietOnSilent
         detail = settings.voiceDetail
         detailPicked = settings.voiceDetailPicked
+        breathStyle = settings.breathStyle
+        pace = BreathPace.decode(settings.breathPace)
+        session.volume = volume
+        guideOptions = guideOptions.copy(tempo = settings.tempo)
     }
 
     /** True when the media volume is all the way down (cues are then felt and seen only). */
@@ -233,7 +275,11 @@ class CueEngine(context: Context) : CueSink {
     fun player(o: Owner, state: PlayerState) {
         if (owner === o) {
             lastPlayer = o to state
-            playerCues.update(state, now(), VoiceRules.detail(detail, detailPicked, talkBack()), holdVoice)
+            val d = VoiceRules.detail(detail, detailPicked, talkBack())
+            playerCues.update(
+                state, now(), d, holdVoice, guide = guideOptions, pace = pace, bell = breathStyle == BreathStyle.BELL,
+            )
+            session.setBed(if (scheduler.outputs.sounds) bedFor(state, holdVoice != null) else null)
         }
     }
 

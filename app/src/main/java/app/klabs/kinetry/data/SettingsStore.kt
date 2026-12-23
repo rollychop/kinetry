@@ -12,7 +12,11 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.klabs.kinetry.camera.ProcessingChoice
 import app.klabs.kinetry.core.content.Discipline
+import app.klabs.kinetry.core.cue.BreathPace
+import app.klabs.kinetry.core.cue.BreathStyle
+import app.klabs.kinetry.core.cue.Tempo
 import app.klabs.kinetry.core.cue.VoiceDetail
+import app.klabs.kinetry.core.log.SetAdvance
 import app.klabs.kinetry.core.cue.VoiceRules
 import app.klabs.kinetry.core.video.FormVideos
 import app.klabs.kinetry.core.training.WeightUnit
@@ -51,6 +55,31 @@ data class AppSettings(
     val voiceDetailPicked: Boolean = false,
     /** Settings → Sound & voice → More → Voice speed, 70 to 130 (% of the voice's pace for the session type). */
     val voiceRate: Int = 100,
+    /**
+     * Settings → Sound & voice → When a set is done (guided mode G-A): Auto starts holds and blocks by
+     * themselves, Ask waits for Done, Manual is the player as before (the default: owner decision D1).
+     */
+    val setAdvance: SetAdvance = SetAdvance.MANUAL,
+    /**
+     * Settings → Sound & voice → Breath guide: Auto (Air on earphones, Air + tone on the speaker) for new
+     * installs; someone who had Guided before G-A gets Bell, so nothing changes for them (critique R13).
+     */
+    val breathStyle: BreathStyle = BreathStyle.AUTO,
+    /** Settings → Sound & voice → Breath guide → Pace ([BreathPace.encode]). */
+    val breathPace: String = BreathPace.DEFAULT.encode(),
+    /** Settings → Sound & voice → More → Tempo count for rep sets without the camera (Full only). */
+    val tempo: Tempo = Tempo.NORMAL,
+    /**
+     * Settings → Sound & voice → More → Earphone buttons: Done, pause and repeat from the earphones during a
+     * workout. Off until the phone check (critique R7, owner decision D3).
+     */
+    val earphoneButtons: Boolean = false,
+    /** The hands-free screen's mode, picked on its first use: FLOOR or POCKET; null: not picked yet (R16). */
+    val handsFreeMode: String? = null,
+    /** Settings → Sound & voice → More → Hands-free screen after 20 s without a touch (off: owner decision D6). */
+    val handsFreeAutoOn: Boolean = false,
+    /** The one-time "Try hands-free?" chip on the player was answered or dismissed (owner decision D1). */
+    val guideChipSeen: Boolean = false,
     /** Settings → Form videos: the user's own YouTube links on exercise pages. Off by default (M-Y). */
     val formVideos: Boolean = false,
     /** Settings → Form videos → Ask before opening (what YouTube can see). On until "Don't ask again". */
@@ -110,6 +139,10 @@ data class AppSettings(
     val foodTabShown: Boolean = true,
 )
 
+/** [AppSettings.handsFreeMode] values. */
+const val HANDS_FREE_FLOOR = "floor"
+const val HANDS_FREE_POCKET = "pocket"
+
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 /**
@@ -161,6 +194,14 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
         val quietOnSilent = booleanPreferencesKey("quiet_on_silent")
         val detailPicked = booleanPreferencesKey("voice_detail_picked")
         val voiceRate = intPreferencesKey("voice_rate")
+        val setAdvance = stringPreferencesKey("set_advance")
+        val breathStyle = stringPreferencesKey("breath_style")
+        val breathPace = stringPreferencesKey("breath_pace")
+        val tempo = stringPreferencesKey("tempo")
+        val earphoneButtons = booleanPreferencesKey("earphone_buttons")
+        val handsFreeMode = stringPreferencesKey("hands_free_mode")
+        val handsFreeAutoOn = booleanPreferencesKey("hands_free_auto_on")
+        val guideChip = booleanPreferencesKey("guide_chip_seen")
         val formVideos = booleanPreferencesKey("form_videos")
         val videoAsk = booleanPreferencesKey("video_ask")
         val videos = stringPreferencesKey("form_video_ids")
@@ -212,6 +253,15 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             p[K.quietOnSilent] = s.quietOnSilent
             p[K.detailPicked] = s.voiceDetailPicked
             p[K.voiceRate] = s.voiceRate.coerceIn(VoiceRules.MIN_RATE, VoiceRules.MAX_RATE)
+            p[K.setAdvance] = s.setAdvance.wire
+            p[K.breathStyle] = s.breathStyle.name
+            p[K.breathPace] = BreathPace.decode(s.breathPace).encode()
+            p[K.tempo] = s.tempo.name
+            p[K.earphoneButtons] = s.earphoneButtons
+            val hf = s.handsFreeMode
+            if (hf == null) p.remove(K.handsFreeMode) else p[K.handsFreeMode] = hf
+            p[K.handsFreeAutoOn] = s.handsFreeAutoOn
+            p[K.guideChip] = s.guideChipSeen
             p[K.formVideos] = s.formVideos
             p[K.videoAsk] = s.videoAsk
             val vids = FormVideos.encode(s.videos)
@@ -271,6 +321,16 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             quietOnSilent = p[K.quietOnSilent] ?: d.quietOnSilent,
             voiceDetailPicked = p[K.detailPicked] ?: d.voiceDetailPicked,
             voiceRate = (p[K.voiceRate] ?: d.voiceRate).coerceIn(VoiceRules.MIN_RATE, VoiceRules.MAX_RATE),
+            setAdvance = SetAdvance.of(p[K.setAdvance]),
+            // Saved before G-A (no breath_style yet): Guided had the bowl tones, so it keeps them (critique R13).
+            breathStyle = p[K.breathStyle]?.let { enumOr(it, d.breathStyle) }
+                ?: if (p[K.detail] == VoiceDetail.GUIDED.name) BreathStyle.BELL else d.breathStyle,
+            breathPace = BreathPace.decode(p[K.breathPace]).encode(),
+            tempo = enumOr(p[K.tempo], d.tempo),
+            earphoneButtons = p[K.earphoneButtons] ?: d.earphoneButtons,
+            handsFreeMode = p[K.handsFreeMode]?.takeIf { it == HANDS_FREE_FLOOR || it == HANDS_FREE_POCKET },
+            handsFreeAutoOn = p[K.handsFreeAutoOn] ?: d.handsFreeAutoOn,
+            guideChipSeen = p[K.guideChip] ?: d.guideChipSeen,
             formVideos = p[K.formVideos] ?: d.formVideos,
             videoAsk = p[K.videoAsk] ?: d.videoAsk,
             // Read through the link checks again: a restored or edited file never opens a bad id.
