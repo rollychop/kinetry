@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -315,7 +316,8 @@ private fun InsightCard(insight: Insight, ui: DietUi, aka: Boolean, actions: Foo
         Spacer(Modifier.height(12.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             KtButton(stringResource(R.string.body_insight_plan), actions::openPlans, style = KtButtonStyle.Outlined)
-            if (ui.goal == Goal.LOSE || ui.goal == Goal.GAIN) KtButton(stringResource(R.string.body_insight_maintain), actions::useMaintain, style = KtButtonStyle.Ghost)
+            // Pulled back by the Ghost button's inset, so its label lines up with the text (D3 UI #9).
+            if (ui.goal == Goal.LOSE || ui.goal == Goal.GAIN) KtButton(stringResource(R.string.body_insight_maintain), actions::useMaintain, Modifier.offset(x = (-12).dp), style = KtButtonStyle.Ghost)
         }
     }
 }
@@ -484,14 +486,14 @@ fun FlagCard(kind: FlagKind, ui: DietUi, actions: FoodActions) {
         // Every flag offers Support, the goal switch included (D3 UI #12).
         run {
             Spacer(Modifier.height(12.dp))
-            // The first button's frame starts at the text column; a Ghost-only row is pulled back by its 12dp inset
-            // so its label lines up with the text (D3 UI #9).
+            // Buttons start at the text column; a Ghost button is pulled back by its 12dp inset so its label lines up
+            // with the text (D3 UI #9).
             FlowRow(
-                Modifier.padding(start = if (gentle) 32.dp else 20.dp),
+                Modifier.padding(start = 32.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (gentle) KtButton(stringResource(R.string.body_flag_gentle), actions::useGentlePace, style = KtButtonStyle.Outlined)
-                KtButton(stringResource(R.string.diet_support_title), actions::openSupport, style = KtButtonStyle.Ghost)
+                KtButton(stringResource(R.string.diet_support_title), actions::openSupport, Modifier.offset(x = (-12).dp), style = KtButtonStyle.Ghost)
             }
         }
     }
