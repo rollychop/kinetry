@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.pose.VisibilityAndSideTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:32:14.894Z" hostname="runnervmee2he" time="0.002">
+  <properties/>
+  <testcase name="extractorMeasuresBothSidesAndGatesHidden" classname="app.klabs.kinetry.core.pose.VisibilityAndSideTest" time="0.001"/>
+  <testcase name="sideSelectorPicksTheBetterSideWithHysteresis" classname="app.klabs.kinetry.core.pose.VisibilityAndSideTest" time="0.0"/>
+  <testcase name="jointIdKeysAndMirror" classname="app.klabs.kinetry.core.pose.VisibilityAndSideTest" time="0.0"/>
+  <testcase name="gate" classname="app.klabs.kinetry.core.pose.VisibilityAndSideTest" time="0.0"/>
+  <testcase name="poseFrameValidation" classname="app.klabs.kinetry.core.pose.VisibilityAndSideTest" time="0.0"/>
+  <testcase name="syntheticGeneratorMatchesGlyphAngles" classname="app.klabs.kinetry.core.pose.VisibilityAndSideTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

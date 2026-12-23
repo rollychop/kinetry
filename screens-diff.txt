@@ -1,0 +1,97 @@
+Compared 771 screenshots (771 base, 835 new): 96 differences
+  added    80-food-barcode-scan-big-text.png
+  added    80-food-barcode-scan-dark.png
+  added    80-food-barcode-scan-hindi.png
+  added    80-food-barcode-scan-light.png
+  added    80b-food-barcode-no-data-big-text.png
+  added    80b-food-barcode-no-data-dark.png
+  added    80b-food-barcode-no-data-hindi.png
+  added    80b-food-barcode-no-data-light.png
+  added    80c-food-barcode-downloading-big-text.png
+  added    80c-food-barcode-downloading-dark.png
+  added    80c-food-barcode-downloading-hindi.png
+  added    80c-food-barcode-downloading-light.png
+  added    80d-food-barcode-not-found-big-text.png
+  added    80d-food-barcode-not-found-dark.png
+  added    80d-food-barcode-not-found-hindi.png
+  added    80d-food-barcode-not-found-light.png
+  added    80e-food-barcode-not-found-no-data-big-text.png
+  added    80e-food-barcode-not-found-no-data-dark.png
+  added    80e-food-barcode-not-found-no-data-hindi.png
+  added    80e-food-barcode-not-found-no-data-light.png
+  added    80f-food-barcode-type-big-text.png
+  added    80f-food-barcode-type-dark.png
+  added    80f-food-barcode-type-hindi.png
+  added    80f-food-barcode-type-light.png
+  added    80g-food-barcode-type-error-big-text.png
+  added    80g-food-barcode-type-error-dark.png
+  added    80g-food-barcode-type-error-hindi.png
+  added    80g-food-barcode-type-error-light.png
+  added    80h-food-barcode-camera-failed-big-text.png
+  added    80h-food-barcode-camera-failed-dark.png
+  added    80h-food-barcode-camera-failed-hindi.png
+  added    80h-food-barcode-camera-failed-light.png
+  added    80i-food-barcode-permission-big-text.png
+  added    80i-food-barcode-permission-dark.png
+  added    80i-food-barcode-permission-hindi.png
+  added    80i-food-barcode-permission-light.png
+  added    80j-food-barcode-permission-denied-big-text.png
+  added    80j-food-barcode-permission-denied-dark.png
+  added    80j-food-barcode-permission-denied-hindi.png
+  added    80j-food-barcode-permission-denied-light.png
+  added    80k-food-barcode-found-sheet-big-text.png
+  added    80k-food-barcode-found-sheet-dark.png
+  added    80k-food-barcode-found-sheet-hindi.png
+  added    80k-food-barcode-found-sheet-light.png
+  added    80l-food-barcode-found-hide-calories-big-text.png
+  added    80l-food-barcode-found-hide-calories-dark.png
+  added    80l-food-barcode-found-hide-calories-hindi.png
+  added    80l-food-barcode-found-hide-calories-light.png
+  added    80m-food-custom-barcode-big-text.png
+  added    80m-food-custom-barcode-dark.png
+  added    80m-food-custom-barcode-hindi.png
+  added    80m-food-custom-barcode-light.png
+  added    80n-food-search-barcode-icon-big-text.png
+  added    80n-food-search-barcode-icon-dark.png
+  added    80n-food-search-barcode-icon-hindi.png
+  added    80n-food-search-barcode-icon-light.png
+  added    80o-diet-downloads-barcode-big-text.png
+  added    80o-diet-downloads-barcode-dark.png
+  added    80o-diet-downloads-barcode-hindi.png
+  added    80o-diet-downloads-barcode-light.png
+  added    80p-diet-downloads-no-barcode-big-text.png
+  added    80p-diet-downloads-no-barcode-dark.png
+  added    80p-diet-downloads-no-barcode-hindi.png
+  added    80p-diet-downloads-no-barcode-light.png
+  changed  66-food-search-big-text.png: 17639 pixels changed, box x186-869 y24-144
+  changed  66-food-search-dark.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66-food-search-hindi.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66-food-search-light.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66b-food-search-recent-big-text.png: 17639 pixels changed, box x186-869 y24-144
+  changed  66b-food-search-recent-dark.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66b-food-search-recent-hindi.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66b-food-search-recent-light.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66c-food-search-recent-empty-big-text.png: 17639 pixels changed, box x186-869 y24-144
+  changed  66c-food-search-recent-empty-dark.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66c-food-search-recent-empty-light.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66d-food-search-no-pack-big-text.png: 17639 pixels changed, box x186-869 y24-144
+  changed  66d-food-search-no-pack-dark.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66d-food-search-no-pack-light.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66e-food-search-no-match-big-text.png: 17639 pixels changed, box x186-869 y24-144
+  changed  66e-food-search-no-match-dark.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66e-food-search-no-match-light.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66f-food-search-favourites-empty-big-text.png: 17639 pixels changed, box x186-869 y24-144
+  changed  66f-food-search-favourites-empty-dark.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66f-food-search-favourites-empty-light.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66g-food-search-mine-empty-big-text.png: 17639 pixels changed, box x186-869 y24-144
+  changed  66g-food-search-mine-empty-dark.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66g-food-search-mine-empty-light.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66h-food-search-mine-big-text.png: 17639 pixels changed, box x186-869 y24-144
+  changed  66h-food-search-mine-dark.png: 1440 pixels changed, box x810-869 y57-110
+  changed  66h-food-search-mine-light.png: 1440 pixels changed, box x810-869 y57-110
+  changed  75-diet-downloads-empty-big-text.png: 22137 pixels changed, box x110-969 y2293-2399
+  changed  75-diet-downloads-empty-dark.png: 442068 pixels changed, box x60-1019 y1847-2399
+  changed  75-diet-downloads-empty-light.png: 442085 pixels changed, box x60-1019 y1847-2399
+  changed  75b-diet-downloads-big-text.png: 126121 pixels changed, box x60-1019 y2052-2399
+  changed  75b-diet-downloads-dark.png: 674922 pixels changed, box x60-1019 y1443-2294
+  changed  75b-diet-downloads-light.png: 674985 pixels changed, box x60-1019 y1443-2294

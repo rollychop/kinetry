@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.PlayerFixesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:36:37.061Z" hostname="runnervmee2he" time="0.602">
+  <properties/>
+  <testcase name="holdsAndSideSwitchesShowATimerNotification" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.023"/>
+  <testcase name="aRestThatRunsOutSaysSoAndSkippingDoesNot" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.023"/>
+  <testcase name="aFailedSaveKeepsTheWorkoutAndDoesNotThrow" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.021"/>
+  <testcase name="summaryIsWorkedOutOffTheMainThreadWhenDone" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.041"/>
+  <testcase name="discardingTheUnfinishedOneLetsTheNewOneBeSaved" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.025"/>
+  <testcase name="aNewWorkoutAsksAboutTheUnfinishedOneAndResumeTakesItUp" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.224"/>
+  <testcase name="twoSavesAtOnceStoreOneSession" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.023"/>
+  <testcase name="openingAndLeavingWithoutASetWritesNoDraft" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.222"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

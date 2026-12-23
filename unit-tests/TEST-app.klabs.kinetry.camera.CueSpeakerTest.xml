@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CueSpeakerTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:36:17.231Z" hostname="runnervmee2he" time="0.033">
+  <properties/>
+  <testcase name="shutdownReachesTheEngine" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.001"/>
+  <testcase name="infoCuesWaitAfterSpokenRepWhileFormCuesInterrupt" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.004"/>
+  <testcase name="repCadenceNeverRepeatsACheerBackToBack" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.003"/>
+  <testcase name="blankTextIsNotSpoken" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.001"/>
+  <testcase name="cuesBeforeTheEngineIsReadyAreDroppedNotQueued" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.0"/>
+  <testcase name="repCadenceAlwaysSaysTheCountAndPraisesAtMostEveryThirdRep" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.007"/>
+  <testcase name="repCadenceWithoutTargetRotatesCheersAndRestartsOnNewSet" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.0"/>
+  <testcase name="spokenWordsMatchTheScreenOrFallBackToEnglishWhole" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.014"/>
+  <testcase name="offSaysNothingAndStopsSpeech" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.0"/>
+  <testcase name="repCadenceForTenRepSet" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.0"/>
+  <testcase name="eachCueFlushesTheOneBeforeIt" classname="app.klabs.kinetry.camera.CueSpeakerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

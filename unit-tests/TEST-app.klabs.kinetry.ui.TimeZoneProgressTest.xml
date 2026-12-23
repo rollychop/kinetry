@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.TimeZoneProgressTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:36:34.226Z" hostname="runnervmee2he" time="0.076">
+  <properties/>
+  <testcase name="weeksFollowThePhonesZone" classname="app.klabs.kinetry.ui.TimeZoneProgressTest" time="0.027"/>
+  <testcase name="poundNumbersShowAsTyped" classname="app.klabs.kinetry.ui.TimeZoneProgressTest" time="0.013"/>
+  <testcase name="startTimesSurviveTheDatabaseInEveryZone" classname="app.klabs.kinetry.ui.TimeZoneProgressTest" time="0.02"/>
+  <testcase name="csvIsTheSameInEveryZone" classname="app.klabs.kinetry.ui.TimeZoneProgressTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

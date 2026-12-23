@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" tests="10" skipped="1" failures="0" errors="0" timestamp="2026-12-23T19:32:12.308Z" hostname="runnervmee2he" time="0.004">
+  <properties/>
+  <testcase name="anEan13WithANonZeroFirstDigitHasNoShorterSpelling" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.001"/>
+  <testcase name="typedSeparatorsAndOtherCharacters" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.0"/>
+  <testcase name="typedUpcEIsAccepted" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="nonFoodPrefixesAreStillValidNumbers" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.001"/>
+  <testcase name="upcEExpandsForEveryLastDigitAndBothNumberSystems" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.001"/>
+  <testcase name="everyWrongCheckDigitIsCaught" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.0"/>
+  <testcase name="checkDigitRefusesNonDigits" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.001"/>
+  <testcase name="lengthsOtherThan8_12_13_14AreRefused" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.0"/>
+  <testcase name="leadingZerosAreTheSameNumber" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.0"/>
+  <testcase name="eightDigitsAreNeverReadAsAShortenedThirteen" classname="app.klabs.kinetry.core.diet.TesterGtinEdgeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

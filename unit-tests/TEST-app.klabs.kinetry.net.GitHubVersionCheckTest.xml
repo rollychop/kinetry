@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.GitHubVersionCheckTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:31:55.047Z" hostname="runnervmee2he" time="6.704">
+  <properties/>
+  <testcase name="theProductionUrlIsOnTheAllowList" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.0"/>
+  <testcase name="aRedirectOffTheAllowListIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.056"/>
+  <testcase name="noRequestWithoutATap" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.098"/>
+  <testcase name="newerSameAndOlder" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.239"/>
+  <testcase name="aCertMismatchNeedsAReinstall" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.194"/>
+  <testcase name="theLinkIsBuiltOnlyFromTheTag" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.0"/>
+  <testcase name="aBodyOver4KbIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.111"/>
+  <testcase name="notFoundAndTimeoutAreCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="5.16"/>
+  <testcase name="badJsonAndBadTagAreRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.842"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 23, 2026 7:32:00 PM okhttp3.internal.platform.Platform log
+INFO: Http2Connection.Listener failure for MockWebServer localhost
+java.io.IOException: closed
+	at okhttp3.internal.http2.Http2Writer.headers(Http2Writer.kt:295)
+	at okhttp3.internal.http2.Http2Connection.writeHeaders$okhttp(Http2Connection.kt:280)
+	at okhttp3.internal.http2.Http2Stream.writeHeaders(Http2Stream.kt:194)
+	at okhttp3.mockwebserver.MockWebServer$Http2SocketHandler.writeResponse(MockWebServer.kt:1090)
+	at okhttp3.mockwebserver.MockWebServer$Http2SocketHandler.onStream(MockWebServer.kt:977)
+	at okhttp3.internal.http2.Http2Connection$ReaderRunnable$headers$lambda$2$$inlined$execute$default$1.runOnce(TaskQueue.kt:220)
+	at okhttp3.internal.concurrent.TaskRunner.runTask(TaskRunner.kt:116)
+	at okhttp3.internal.concurrent.TaskRunner.access$runTask(TaskRunner.kt:42)
+	at okhttp3.internal.concurrent.TaskRunner$runnable$1.run(TaskRunner.kt:65)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+]]></system-err>
+</testsuite>

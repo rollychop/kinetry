@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.SessionGuardTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:36:40.709Z" hostname="runnervmee2he" time="0.573">
+  <properties/>
+  <testcase name="workoutPlayer" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.08"/>
+  <testcase name="twoHoldersOfTheSameKindCountSeparately" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.032"/>
+  <testcase name="anAbandonedDraftHoldsNothing" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.069"/>
+  <testcase name="dietSetup" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.067"/>
+  <testcase name="deleteAllHoldsItUntilItEnds" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.047"/>
+  <testcase name="dietQuickAdd" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.079"/>
+  <testcase name="healthConnectPermissionFlow" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.067"/>
+  <testcase name="cameraCoach" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CameraFixesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:36:09.179Z" hostname="runnervmee2he" time="1.42">
+  <properties/>
+  <testcase name="theChromeOnlyChangesWhenWhatItShowsChanges" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.575"/>
+  <testcase name="theSummarySurvivesAsSavedState" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.139"/>
+  <testcase name="aLateFrameNeverCountsTheCountdownBackUp" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.136"/>
+  <testcase name="closeOnTheCoachThreadWaitsForTheDetectionBeingHandedOver" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.174"/>
+  <testcase name="keepScreenOnIsCountedSoTheCoachAndThePlayerCanHandOver" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.064"/>
+  <testcase name="aGapInFramesDuringTheCountdownStartsSetupAgain" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.05"/>
+  <testcase name="theBodyRulerShowsWhichPartIsOutAndDimPartsAreNotSeen" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.071"/>
+  <testcase name="aModelThatFinishesLoadingAfterTheScreenLeftIsClosedAtOnce" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.074"/>
+  <testcase name="theHandBackNamesItsExerciseAndIsDroppedForAnother" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.07"/>
+  <testcase name="aDetectorErrorBeforeAnyResultIsNotLatched" classname="app.klabs.kinetry.camera.CameraFixesTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
