@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.klabs.kinetry.camera.ProcessingChoice
 import app.klabs.kinetry.core.content.Discipline
+import app.klabs.kinetry.core.cue.VoiceDetail
 import app.klabs.kinetry.core.training.WeightUnit
 import app.klabs.kinetry.ui.theme.ReduceMotionChoice
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,14 @@ data class AppSettings(
     val defaultRestSec: Int = 90,
     val haptics: HapticsLevel = HapticsLevel.FULL,
     val voiceCues: Boolean = true,
+    /** Settings → Sound & voice → Sounds: the cue tones (countdown, go, set done…). Haptics are their own setting. */
+    val cueSounds: Boolean = true,
+    /** Settings → Sound & voice → Voice detail. */
+    val voiceDetail: VoiceDetail = VoiceDetail.STANDARD,
+    /** Settings → Sound & voice → Cue volume, 0 to 100, on top of the media volume. */
+    val cueVolume: Int = 80,
+    /** Settings → Sound & voice → More: no cue sounds or voice while the ringer is on silent or vibrate. Off by default. */
+    val quietOnSilent: Boolean = false,
     val cameraSkeleton: Boolean = true,
     val cameraMirror: Boolean = true,
     val cameraKeepOn: Boolean = true,
@@ -134,6 +143,10 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
         val rest = intPreferencesKey("default_rest_sec")
         val haptics = stringPreferencesKey("haptics")
         val voice = booleanPreferencesKey("voice_cues")
+        val sounds = booleanPreferencesKey("cue_sounds")
+        val detail = stringPreferencesKey("voice_detail")
+        val cueVolume = intPreferencesKey("cue_volume")
+        val quietOnSilent = booleanPreferencesKey("quiet_on_silent")
         val skeleton = booleanPreferencesKey("camera_skeleton")
         val mirror = booleanPreferencesKey("camera_mirror")
         val keepOn = booleanPreferencesKey("camera_keep_on")
@@ -176,6 +189,10 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             p[K.rest] = s.defaultRestSec
             p[K.haptics] = s.haptics.name
             p[K.voice] = s.voiceCues
+            p[K.sounds] = s.cueSounds
+            p[K.detail] = s.voiceDetail.name
+            p[K.cueVolume] = s.cueVolume.coerceIn(0, 100)
+            p[K.quietOnSilent] = s.quietOnSilent
             p[K.skeleton] = s.cameraSkeleton
             p[K.mirror] = s.cameraMirror
             p[K.keepOn] = s.cameraKeepOn
@@ -223,6 +240,12 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             defaultRestSec = p[K.rest] ?: d.defaultRestSec,
             haptics = enumOr(p[K.haptics], d.haptics),
             voiceCues = p[K.voice] ?: d.voiceCues,
+            // Saved before M-S (no cue_sounds yet): someone who had turned the voice off chose a quiet coach,
+            // so the new tones start off for them too; everyone else gets the default (on).
+            cueSounds = p[K.sounds] ?: p[K.voice] ?: d.cueSounds,
+            voiceDetail = enumOr(p[K.detail], d.voiceDetail),
+            cueVolume = (p[K.cueVolume] ?: d.cueVolume).coerceIn(0, 100),
+            quietOnSilent = p[K.quietOnSilent] ?: d.quietOnSilent,
             cameraSkeleton = p[K.skeleton] ?: d.cameraSkeleton,
             cameraMirror = p[K.mirror] ?: d.cameraMirror,
             cameraKeepOn = p[K.keepOn] ?: d.cameraKeepOn,

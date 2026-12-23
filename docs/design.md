@@ -332,8 +332,9 @@ Navigation: a bottom bar with 4 labelled destinations: **Today · Library · Pro
 **Settings**
 - A grouped list with `annotation` section headers. Rows are 56dp, with switches on the trailing edge.
 - Sections:
-  - **Units** (kg / lb), **Plate increment**, **Default rest**;
-  - **Haptics** (Off / Light / Full), **Voice cues**;
+  - **Training:** **Units** (kg / lb), **Plate increment**, **Default rest**;
+  - **Sound & voice** (M-S, critique R11): **Sounds** (cue tones; on), **Voice cues** (on), **Voice detail** (Minimal / Standard / Guided; Standard: Minimal is counts and corrections, Standard adds the halfway bell, Guided adds breath tones on holds), **Cue volume** (80 %, a sheet with a ruler and **Play a sample**; applies to tones and voice, on top of the media volume), **More sound options** (a sheet: **Quiet when the phone is on silent**, off by default; **The phone's voice**, which opens the system's text-to-speech settings; this row lives only here). With Sounds and Voice both off, Voice detail and Cue volume are disabled as whole rows and a line under Voice cues says "Cues are haptic and on screen only." with a **Haptics →** link to Feedback ("Cues are on screen only." when Haptics is Off too). Cue volume 0 is treated as no sound: nothing takes audio focus. Settings saved before M-S keep their Voice choice, and Sounds starts off for anyone who had turned the voice off;
+  - **Feedback:** **Haptics** (Off / Light / Full), **Rest is over** alerts;
   - **Camera** (show skeleton, mirror preview, keep screen on);
   - **Appearance** (System / Light / Dark), **Reduce motion** (System / On / Off);
   - **Data** (export CSV / JSON, import, delete all, with a confirm dialog);

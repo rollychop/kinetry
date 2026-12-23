@@ -13,6 +13,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.res.stringResource
+import app.klabs.kinetry.audio.CueEvents
+import app.klabs.kinetry.audio.CueOwnership
+import app.klabs.kinetry.audio.LocalCueEvents
+import app.klabs.kinetry.core.cue.CueFocus
+import app.klabs.kinetry.core.cue.CueSound
+import app.klabs.kinetry.core.cue.PlannedCue
+import app.klabs.kinetry.core.cue.PlayerCuePlan
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import app.klabs.kinetry.ui.kit.rememberToast
+import app.klabs.kinetry.ui.rememberHaptics
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -137,15 +152,65 @@ fun PlayerRoute(
     // time read it (PlayerScreen takes it as a function), so the rest of the screen doesn't redraw.
     var now by remember { mutableLongStateOf(vm.now()) }
     val lifecycle = LocalLifecycleOwner.current
+    // The numeral flips on the whole second the countdown's tick plays at (not up to 100 ms later).
+    val dueAt by rememberUpdatedState(PlayerCuePlan.dueAt(s))
     LaunchedEffect(timed, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                now = vm.now()
-                delay(if (timed) 100 else 1000)
+                val t = vm.now()
+                now = t
+                delay(if (timed) nextRedrawMs(dueAt, t) else 1000)
             }
         }
     }
     BackHandler(enabled = s.phase !is Phase.Done) { vm.finish() }
+
+    // Cues (M-S): every sound and haptic of the player comes from the one cue scheduler, on the player's
+    // clock, and only while the screen is shown; in the background the rest notification takes over.
+    // The player owns the cues while it is shown (an owner token: the camera coach's late teardown during
+    // a navigation transition can't wipe the player's plan, nor the player's the coach's).
+    val cues = remember { AppContainer.get(context).cues }
+    val haptics = rememberHaptics(settings.haptics)
+    val owner = remember(cues) { CueOwnership(cues, vm::now) }.owner
+    SideEffect {
+        cues.haptics = haptics
+        cues.apply(settings)
+    }
+    DisposableEffect(haptics) {
+        onDispose { if (cues.haptics === haptics) cues.haptics = null }
+    }
+    val latest by rememberUpdatedState(s)
+    LaunchedEffect(s, settings.voiceDetail) { cues.player(owner, s) }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            cues.player(owner, latest)
+            try {
+                cues.drive(owner)
+            } finally {
+                cues.pause(owner)
+            }
+        }
+    }
+    // R8: with the media volume all the way down, say once per workout that cues are felt and seen only.
+    val toast = rememberToast()
+    val mutedText = stringResource(R.string.player_media_muted)
+    var mutedWarnedFor by rememberSaveable { mutableLongStateOf(0L) }
+    LaunchedEffect(s.startedAt) {
+        if (mutedWarnedFor != s.startedAt && (settings.cueSounds || settings.voiceCues) && cues.mediaMuted()) {
+            mutedWarnedFor = s.startedAt
+            toast.show(mutedText)
+        }
+    }
+    // The PR sound waits for the finish chord to end (two bells at once would blur both).
+    val cueScope = rememberCoroutineScope()
+    val cueEvents = remember(cues, s.startedAt) {
+        CueEvents {
+            cueScope.launch {
+                delay(cues.msUntilQuiet().let { if (it > 0) it + PR_AFTER_MS else 0 })
+                if (cues.isOwner(owner)) cues.event(PlannedCue("pr:${s.startedAt}", 0, sound = CueSound.PR, focus = CueFocus.BURST))
+            }
+        }
+    }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         change { it.copy(notificationsAsked = true) }
@@ -155,9 +220,11 @@ fun PlayerRoute(
         Build.VERSION.SDK_INT >= 33 && !settings.notificationsAsked &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     }
-    val env = remember(content, settings) { PlayerEnv(content, settings, vm::previous) }
+    val env = remember(content, settings) { PlayerEnv(content, settings, liveClock = vm::now, previous = vm::previous) }
+    CompositionLocalProvider(LocalCueEvents provides cueEvents) {
     PlayerScreen(
         state = s,
+        toast = toast,
         now = { now },
         env = env,
         actions = vm,
@@ -183,5 +250,19 @@ fun PlayerRoute(
             else change { it.copy(notificationsAsked = true) }
         },
     )
+    }
     unfinished?.let { other -> UnfinishedPrompt(other, onResume = vm::resumeUnfinished, onDiscard = vm::discardUnfinished) }
+}
+
+/** The gap after the finish chord before the PR sound. */
+private const val PR_AFTER_MS = 150L
+
+/**
+ * How long until the running timer's numeral next changes, at most 100 ms: the redraw lands on the whole
+ * second where the countdown tick plays (critique M-S #11), not up to 100 ms after it.
+ */
+internal fun nextRedrawMs(dueAt: Long?, now: Long): Long {
+    if (dueAt == null) return 100
+    val untilFlip = Math.floorMod(dueAt - now, 1000L)
+    return if (untilFlip in 1..100) untilFlip else 100
 }

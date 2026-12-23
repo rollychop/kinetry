@@ -25,4 +25,7 @@ dependencies {
 // The tests read the app's real content files.
 tasks.test {
     systemProperty("kinetry.content", rootProject.file("app/src/main/assets/content").absolutePath)
+    // The cue sounds (res/raw) and the golden cue timelines, for the cue tests.
+    systemProperty("kinetry.raw", rootProject.file("app/src/main/res/raw").absolutePath)
+    systemProperty("kinetry.cueGolden", rootProject.file("core/src/test/resources/cue-golden").absolutePath)
 }
