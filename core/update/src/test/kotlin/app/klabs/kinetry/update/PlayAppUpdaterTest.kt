@@ -53,8 +53,12 @@ class PlayAppUpdaterTest {
 
     /** getAppUpdateInfo answers from the fake, or never while [hang] is on (a ROM that never calls back). */
     private var hang = false
+
+    /** startUpdateFlowForResult opens no screen (answers false), with no reason from Play. */
+    private var noScreen = false
     private val manager = Proxy.newProxyInstance(AppUpdateManager::class.java.classLoader, arrayOf(AppUpdateManager::class.java)) { _, m, args ->
         if (hang && m.name == "getAppUpdateInfo") TaskCompletionSource<AppUpdateInfo>().task
+        else if (noScreen && m.name == "startUpdateFlowForResult") false
         else m.invoke(fake, *(args ?: emptyArray()))
     } as AppUpdateManager
 
@@ -308,6 +312,49 @@ class PlayAppUpdaterTest {
             idle()
         }
         awaitUi("can't happen now") { it.decision == UpdateDecision.ForcedUnavailable(Blocker.NOT_NOW) }
+    }
+
+    // ---- Recheck 1 follow-ups -----------------------------------------------------------------------------------
+
+    @Test fun updateNowThatOpensNoPlayScreenCountsAndSaysSo() {
+        controller()
+        available(staleness = 20)
+        check()
+        awaitUi("forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        noScreen = true
+        assertFalse(runBlocking { c.update(launcher, forced = true) })
+        awaitUi("says so") { it.playNotOpened && it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        assertFalse(runBlocking { c.update(launcher, forced = true) })
+        awaitUi("can't happen now") { it.decision == UpdateDecision.ForcedUnavailable(Blocker.NOT_NOW) }
+        // The next check clears the line.
+        check(CheckReason.MANUAL)
+        awaitUi("line cleared") { !it.playNotOpened }
+    }
+
+    @Test fun theSoftCardsUpdateThatOpensNoPlayScreenIsNotCounted() {
+        controller()
+        available(staleness = 20)
+        check()
+        awaitUi("forced") { it.decision == UpdateDecision.Forced(ForcedMode.READY) }
+        noScreen = true
+        repeat(3) { assertFalse(runBlocking { c.update(launcher, forced = false) }) }
+        idle()
+        assertEquals(UpdateDecision.Forced(ForcedMode.READY), c.ui.value.decision)
+        assertFalse(c.ui.value.playNotOpened)
+    }
+
+    @Test fun twoVisitsToThePlayStoreLetTheUserGo() {
+        controller()
+        available(staleness = 20)
+        check()
+        awaitUi("forced") { it.decision is UpdateDecision.Forced }
+        repeat(2) {
+            c.onOpenedPlayFromForced()
+            check(CheckReason.RESUME)
+        }
+        awaitUi("can't happen now") { it.decision == UpdateDecision.ForcedUnavailable(Blocker.NOT_NOW) }
+        c.continueForNow()
+        awaitUi("continued") { it.decision == UpdateDecision.SettingsDot }
     }
 
     @Test fun noSilentInstallWhileAnotherAppsScreenIsOpen() {

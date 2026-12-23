@@ -207,6 +207,12 @@ class UpdatePolicyTest {
         assertTrue(decide(input(5).copy(failedAttempts = 5)) !is ForcedUnavailable)
     }
 
+    @Test fun openPlayStoreIsBoundedByTheSameTries() {
+        val store = input(20).copy(blockers = setOf(Blocker.NEEDS_STORE))
+        assertEquals(Forced(ForcedMode.OPEN_PLAY), decide(store.copy(failedAttempts = 1)))
+        assertEquals(ForcedUnavailable(Blocker.NOT_NOW), decide(store.copy(failedAttempts = UpdatePolicy.MAX_FAILED_ATTEMPTS)))
+    }
+
     @Test fun aFinishedDownloadBeatsAnImmediateFlowLeftOpen() {
         assertEquals(Forced(ForcedMode.RESTART), decide(input(1).copy(availability = Availability.IMMEDIATE_IN_PROGRESS, install = InstallState.DOWNLOADED)))
     }

@@ -106,7 +106,10 @@ fun UpdateRoot(
                 AppScope.launch { if (!controller.restart() && controller.restBlocked()) restBlocked = true }
             }
             override fun continueForNow() = controller.continueForNow()
-            override fun openPlay() { AppUpdates.openPlayListing(context) }
+            override fun openPlay() {
+                if (forcedShown(controller.ui.value)) controller.onOpenedPlayFromForced()
+                AppUpdates.openPlayListing(context)
+            }
             override fun openStorage() { AppUpdates.openStorageSettings(context) }
             override fun backup() = export.launch("kinetry-${LocalDate.now()}.json")
             override fun checkNow() = controller.requestCheck(CheckReason.MANUAL)

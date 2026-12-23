@@ -75,6 +75,15 @@ object AppUpdates {
      */
     fun releaseOf(versionCode: Long): Long? = (versionCode - RELEASE_CODE_OFFSET).takeIf { it > 0 }
 
+    /**
+     * The name of release [release] as CI names it (`<versionBase>.N`), with the versionBase of [installedName]
+     * (`0.1.12` → `0.1`); null when the installed name has no base (a hand-made build).
+     */
+    fun nextVersionName(installedName: String, release: Long): String? {
+        val base = installedName.substringBefore('-').substringBeforeLast('.', "")
+        return if (base.matches(Regex("^[0-9]+\\.[0-9]+$"))) "$base.$release" else null
+    }
+
     const val RELEASE_CODE_OFFSET = 1000L
 
     /** Android's storage settings (no permission needed): the forced screen's way past "not enough space". */

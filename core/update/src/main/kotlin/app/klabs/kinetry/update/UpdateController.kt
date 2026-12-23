@@ -56,6 +56,8 @@ data class UpdateUi(
     val settingsRow: SettingsRow = SettingsRow.NONE,
     /** Why the last download or check didn't work, when known (the failed card's second line). */
     val hint: Blocker? = null,
+    /** The forced screen's Update now opened no Play screen (and Play gave no reason): the screen says so. */
+    val playNotOpened: Boolean = false,
 ) {
     /** The dot on Settings: any update this install hasn't got yet. */
     val dot: Boolean get() = decision != UpdateDecision.None
@@ -95,6 +97,8 @@ class UpdateController(
         val session: Boolean = false,
         /** Play's update screen for the forced update was closed or failed this many times in this run. */
         val failedAttempts: Int = 0,
+        /** The last forced Update now opened no Play screen, with no reason from Play (cleared by the next check). */
+        val playNotOpened: Boolean = false,
         /** An immediate flow left open was resumed by itself once in this run (never again: no loop). */
         val autoResumed: Boolean = false,
         /** Bumped by every check, so the decision is worked out again with today's date (the day may have turned). */
@@ -167,7 +171,7 @@ class UpdateController(
             s.checkFailed -> if (Blocker.PLAY_UNREACHABLE in s.blockers) Blocker.PLAY_UNREACHABLE else Blocker.OFFLINE
             else -> listOf(Blocker.LOW_STORAGE, Blocker.LOW_BATTERY).firstOrNull { it in s.blockers }
         }
-        return UpdateUi(decision, i.dist, progress, s.totalBytes, s.availableVersionCode, row, hint)
+        return UpdateUi(decision, i.dist, progress, s.totalBytes, s.availableVersionCode, row, hint, i.local.playNotOpened)
     }
 
     private val resume = MutableStateFlow(false)
@@ -246,7 +250,7 @@ class UpdateController(
         }
         // A new check brings the forced screen back after "Continue for now" (not a resume check, which only
         // follows a download or a flow under way), and re-reads today's date.
-        local.update { it.copy(continued = it.continued && reason == CheckReason.RESUME, checks = it.checks + 1) }
+        local.update { it.copy(continued = it.continued && reason == CheckReason.RESUME, checks = it.checks + 1, playNotOpened = false) }
         val l = local.value
         after?.let { sv ->
             val open = !s.checkFailed && availabilityOf(s, sv) == Availability.IMMEDIATE_IN_PROGRESS
@@ -263,11 +267,24 @@ class UpdateController(
     /** The type of the flow [update] last opened, for [onFlowResult]. */
     @Volatile private var lastFlow: FlowType? = null
 
-    /** Update (the card's button or the forced screen's); false when no Play screen opened. */
+    /**
+     * Update (the card's button or the forced screen's); false when no Play screen opened. On the forced screen a
+     * Play screen that didn't open counts as a failed attempt, like a closed one, when Play gave no reason for it
+     * (a failed check or a precondition already turns the screen into its own "can't happen now" mode); the
+     * screen then says so ([UpdateUi.playNotOpened]).
+     */
     suspend fun update(launcher: ActivityResultLauncher<IntentSenderRequest>, forced: Boolean): Boolean {
         if (ui.value.decision == UpdateDecision.None || sessionActiveNow()) return false
         val snap = updater.state.value
-        val t = updater.start(if (forced) FlowType.IMMEDIATE else FlowType.FLEXIBLE, launcher) ?: return false
+        val t = updater.start(if (forced) FlowType.IMMEDIATE else FlowType.FLEXIBLE, launcher)
+        if (t == null) {
+            val after = updater.state.value
+            if (forced && !after.checkFailed && after.blockers.isEmpty()) {
+                local.update { it.copy(failedAttempts = it.failedAttempts + 1, playNotOpened = true) }
+            }
+            return false
+        }
+        local.update { it.copy(playNotOpened = false) }
         lastFlow = t
         store.edit { it.copy(immediateFor = if (t == FlowType.IMMEDIATE) (snap.availableVersionCode ?: (installedVersionCode + 1)) else null) }
         return true
@@ -289,6 +306,14 @@ class UpdateController(
         val day = today()
         store.edit { it.copy(dismissedOn = day) }
     }
+
+    /**
+     * "Open Play Store" on the forced screen (Play needs its store app, or Play couldn't be reached): each visit
+     * counts as a failed attempt. A visit that updated the app ends this process, so the count only ever sees
+     * visits that came back without the update; after [UpdatePolicy.MAX_FAILED_ATTEMPTS] the screen offers
+     * "Continue for now" (Play may answer from its cache while the phone is offline).
+     */
+    fun onOpenedPlayFromForced() = local.update { it.copy(failedAttempts = it.failedAttempts + 1) }
 
     /** "Continue for now" on the forced screen when the update truly can't happen: back at the next check. */
     fun continueForNow() = local.update { it.copy(continued = true) }

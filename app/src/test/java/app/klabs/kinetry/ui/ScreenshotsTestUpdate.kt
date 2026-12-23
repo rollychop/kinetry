@@ -15,6 +15,7 @@ import app.klabs.kinetry.update.Distribution
 import app.klabs.kinetry.update.ForcedUpdateScreen
 import app.klabs.kinetry.update.GitHubState
 import app.klabs.kinetry.update.LocalUpdateState
+import app.klabs.kinetry.update.STALL_MS
 import app.klabs.kinetry.update.SettingsRow
 import app.klabs.kinetry.update.UpdateState
 import app.klabs.kinetry.update.UpdateUi
@@ -92,7 +93,8 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
         age: Int = 3,
         hint: Blocker? = null,
         restBlocked: Boolean = false,
-    ) = UpdateState(UpdateUi(d, dist, progress, 12L * 1_048_576, 1013, row, hint), "0.1.12-debug", metered, github, age, restBlocked = restBlocked)
+        playNotOpened: Boolean = false,
+    ) = UpdateState(UpdateUi(d, dist, progress, 12L * 1_048_576, 1013, row, hint, playNotOpened), "0.1.12-debug", metered, github, age, restBlocked = restBlocked)
 
     /** Today with [s] provided, as the app shows it. */
     @Composable
@@ -145,6 +147,10 @@ abstract class UpdateShots(private val look: Look, private val suffix: String = 
     @Test fun forcedBattery() = shot("91g-update-forced-low-battery") { Forced(state(UpdateDecision.ForcedUnavailable(Blocker.LOW_BATTERY))) }
     @Test fun forcedOpenPlay() = shot("91h-update-forced-open-play") { Forced(state(UpdateDecision.Forced(ForcedMode.OPEN_PLAY))) }
     @Test fun forcedNotNow() = shot("91i-update-forced-not-now") { Forced(state(UpdateDecision.ForcedUnavailable(Blocker.NOT_NOW))) }
+    @Test fun forcedStalled() = shot("91k-update-forced-download-stalled", before = { rule.mainClock.advanceTimeBy(STALL_MS) }) {
+        Forced(state(UpdateDecision.Forced(ForcedMode.DOWNLOADING), progress = 0.42f))
+    }
+    @Test fun forcedPlayNotOpened() = shot("91l-update-forced-play-not-opened") { Forced(state(UpdateDecision.Forced(ForcedMode.READY), playNotOpened = true)) }
     @Test fun forcedRestTimer() = shot("91j-update-forced-restart-rest-timer") { Forced(state(UpdateDecision.Forced(ForcedMode.RESTART), restBlocked = true)) }
 
     @Test fun whatsNew() = shot("92-update-whats-new") { Home(state(UpdateDecision.None)); WhatsNewSheet {} }

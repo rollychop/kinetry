@@ -925,7 +925,7 @@
     <string name="settings_developer">Developer</string>
     <string name="settings_update_sim">Update simulator</string>
     <string name="settings_update_sim_sub">Debug builds only: fake Play update states</string>
-    <string name="update_release">release %1$d</string>
+    <string name="forced_play_not_opened">Google Play didn\'t open its update screen. Tap Update now to try again.</string>
     <string name="github_reinstall_body">This version is signed differently. To install it, Android must remove this copy, and with it your workouts and history. Export your data first, then import it after.</string>
     <string name="forced_annotation_waiting">Update · waiting</string>
     <string name="forced_title_waiting">Update when you can</string>

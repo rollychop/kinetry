@@ -89,15 +89,15 @@ fun forcedShown(ui: UpdateUi): Boolean = ui.decision is UpdateDecision.Forced ||
 private fun sizeMb(ui: UpdateUi): Int? = ui.totalBytes.takeIf { it > 0 }?.let { ceil(it / 1_048_576.0).toInt().coerceAtLeast(1) }
 
 /**
- * `0.1.12 → RELEASE 13 · 12 MB`: the mono line over every update card and on the forced screen. No "v" (the
- * annotation style sets capitals); the release number comes from the version code (release-N is code 1000 + N).
+ * `0.1.12 → 0.1.13 · 12 MB`: the mono line over every update card and on the forced screen, the same form as the
+ * GitHub row. No "v". The new version comes from the version code (release-N is code 1000 + N, named
+ * `<versionBase>.N`), with this build's versionBase.
  */
 @Composable
 private fun versionLine(state: UpdateState): String {
-    val next = state.ui.availableVersionCode?.let { AppUpdates.releaseOf(it) }
-    val tokens = mutableListOf(
-        "${state.versionName.substringBefore('-')} → " + (next?.let { stringResource(R.string.update_release, it) } ?: stringResource(R.string.update_new)),
-    )
+    val installed = state.versionName.substringBefore('-')
+    val next = state.ui.availableVersionCode?.let { AppUpdates.releaseOf(it) }?.let { AppUpdates.nextVersionName(installed, it) }
+    val tokens = mutableListOf("$installed → " + (next ?: stringResource(R.string.update_new)))
     sizeMb(state.ui)?.let { tokens += stringResource(R.string.update_size_mb, it) }
     return tokens.joinToString(ANNOTATION_SEP)
 }
@@ -365,6 +365,13 @@ fun ForcedUpdateScreen(state: UpdateState) {
                 )
                 Text(body, style = Kt.type.body, color = c.ink)
                 if (next != null) Text(next, style = Kt.type.body, color = c.ink)
+                // Update now opened no Play screen: say so (read out once), and that it counts toward "Continue".
+                if (mode == ForcedMode.READY && state.ui.playNotOpened) {
+                    Text(
+                        stringResource(R.string.forced_play_not_opened), style = Kt.type.body, color = c.ink,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
                 Text(stringResource(R.string.forced_safe), style = Kt.type.bodyS, color = c.inkMuted)
                 if (mode == ForcedMode.DOWNLOADING || (unavailable != null && state.ui.progress != null)) {
                     Text(
@@ -403,6 +410,7 @@ fun ForcedUpdateScreen(state: UpdateState) {
                         Blocker.LOW_BATTERY -> continueBtn(true)
                         Blocker.LOW_STORAGE -> {
                             KtButton(stringResource(R.string.forced_storage_settings), a::openStorage, wide, tall = true, icon = KtIcons.OpenOut)
+                            KtButton(stringResource(R.string.update_try_again), a::checkNow, wide, style = KtButtonStyle.Outlined)
                             continueBtn(false)
                         }
                         else -> {
