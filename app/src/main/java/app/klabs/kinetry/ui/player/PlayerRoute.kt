@@ -187,13 +187,14 @@ fun PlayerRoute(
     // The spoken yoga timer (M-V): its own voice while the session has holds and the voice is on.
     val voice = rememberPlayerVoice(s.entries, s.cursor, content, settings, cues)
     val latest by rememberUpdatedState(s)
+    // The hands-free screen is up (guided mode G-A); kept across rotation and process death.
+    var handsFree by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(
         s, settings.voiceDetail, settings.voiceDetailPicked, voice.holdVoice, settings.breathStyle, settings.breathPace,
         settings.tempo, settings.earphoneButtons, settings.handsFreeMode, handsFree,
     ) { cues.player(owner, s) }
     // Guided mode G-A: the hands-free screen, the session track (Air bed, silence for earphones), the
     // earphone buttons, and the guide held whenever the player leaves the screen.
-    var handsFree by rememberSaveable { mutableStateOf(false) }
     val guided = s.guide != null
     val earphones = remember { app.klabs.kinetry.audio.EarphoneButtons(context) }
     SideEffect {
