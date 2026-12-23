@@ -160,14 +160,23 @@ fun WhtrScale(value: Float, halfLabel: String, modifier: Modifier = Modifier) {
             val len = if (i % 2 == 1) 10.dp.toPx() else 6.dp.toPx()
             drawLine(c.outline, Offset(x(v), base), Offset(x(v), base - len), strokeWidth = 1.dp.toPx())
         }
-        // The plumb line at one half.
+        // The plumb line at one half: a dashed hairline, so the value's solid tick never reads as part of it.
         val hx = x(0.5f)
-        drawLine(c.inkMuted, Offset(hx, base + 4.dp.toPx()), Offset(hx, 6.dp.toPx()), strokeWidth = 1.5.dp.toPx())
+        drawLine(
+            c.inkMuted, Offset(hx, base + 4.dp.toPx()), Offset(hx, 4.dp.toPx()), strokeWidth = 1.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())),
+        )
         val half = measurer.measure(halfLabel, style.forScript(halfLabel))
         drawText(half, topLeft = Offset(hx - half.size.width / 2f, base + 4.dp.toPx()))
-        // The value: an ink tick with a cap; past the scale's ends it sits on the end.
+        // The value: a solid ink tick under a filled pointer; past the scale's ends it sits on the end.
         val vx = x(value)
-        drawLine(c.ink, Offset(vx, base + 2.dp.toPx()), Offset(vx, base - 22.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Butt)
-        drawLine(c.ink, Offset(vx - 5.dp.toPx(), base - 22.dp.toPx()), Offset(vx + 5.dp.toPx(), base - 22.dp.toPx()), strokeWidth = 2.dp.toPx())
+        drawLine(c.ink, Offset(vx, base + 2.dp.toPx()), Offset(vx, base - 18.dp.toPx()), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Butt)
+        val tri = Path().apply {
+            moveTo(vx - 6.dp.toPx(), base - 26.dp.toPx())
+            lineTo(vx + 6.dp.toPx(), base - 26.dp.toPx())
+            lineTo(vx, base - 17.dp.toPx())
+            close()
+        }
+        drawPath(tri, c.ink)
     }
 }

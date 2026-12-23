@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import app.klabs.kinetry.diet.DietRoutes
 import app.klabs.kinetry.diet.settings.DietSettings
@@ -85,20 +86,20 @@ abstract class BodyShots(private val look: Look, private val suffix: String = lo
 
     private fun scrollToText(t: String): () -> Unit = { rule.onNode(hasScrollAction()).performScrollToNode(hasText(t, substring = true)) }
 
-    /** Scrolls to a string resource's text, so the Hindi run finds its own words. */
-    private fun scrollToRes(id: Int): () -> Unit = { scrollToText(org.robolectric.RuntimeEnvironment.getApplication().getString(id))() }
+    /** The Body tab's list, by item key (a node already on screen wouldn't scroll by text). */
+    private fun toKey(k: String): () -> Unit = { rule.onNode(hasScrollAction()).performScrollToKey(k) }
 
     @Test fun body() = shot("65-food-body") { Body(f.body()) }
-    @Test fun bodyInsight() = shot("65c-food-body-insight", before = scrollToRes(app.klabs.kinetry.diet.R.string.body_insight_title)) { Body(f.body()) }
-    @Test fun bodyTrend() = shot("65d-food-body-trend", before = scrollToText("smooths out")) { Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true))) }
-    @Test fun bodyTrend3m() = shot("65e-food-body-trend-3m", before = scrollToText("smooths out")) {
+    @Test fun bodyInsight() = shot("65c-food-body-insight", before = toKey("insight")) { Body(f.body()) }
+    @Test fun bodyTrend() = shot("65d-food-body-trend", before = toKey("trend")) { Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true))) }
+    @Test fun bodyTrend3m() = shot("65e-food-body-trend-3m", before = toKey("trend")) {
         Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true)), range = app.klabs.kinetry.diet.ui.TrendRange.M3)
     }
-    @Test fun bodyLower() = shot("65f-food-body-measurements", before = scrollToText("Profile")) { Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true))) }
+    @Test fun bodyLower() = shot("65f-food-body-measurements", before = toKey("measurements")) { Body(f.body(DietSettings(setupState = SetupState.DONE, akaShown = true))) }
     @Test fun bodyEmpty() = shot("65g-food-body-empty") { Body(f.ui()) }
-    @Test fun bodyEmptyLower() = shot("65h-food-body-empty-trend", before = scrollToText("two weigh-ins")) { Body(f.ui(weighIns = f.weighIns.takeLast(1))) }
+    @Test fun bodyEmptyLower() = shot("65h-food-body-empty-trend", before = toKey("trend")) { Body(f.ui(weighIns = f.weighIns.takeLast(1))) }
     @Test fun bodyHideWeight() = shot("65i-food-body-hide-weight") { Body(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true, akaShown = true))) }
-    @Test fun bodyHideWeightLower() = shot("65j-food-body-hide-weight-trend", before = scrollToText("Add weigh-in")) {
+    @Test fun bodyHideWeightLower() = shot("65j-food-body-hide-weight-trend", before = toKey("trend")) {
         Body(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true, hideBodyFat = true, akaShown = true)))
     }
     @Test fun bodyFlags() = shot("65k-food-body-flags") {

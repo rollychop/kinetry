@@ -167,6 +167,7 @@ private fun CompositionCard(ui: DietUi, actions: FoodActions, onInfo: (MethodShe
                     Text(whtrWords(band), style = Kt.type.titleS, color = c.ink, modifier = Modifier.padding(bottom = 6.dp).weight(1f))
                 }
                 WhtrScale(r.toFloat(), stringResource(R.string.body_whtr_half))
+                Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.body_whtr_rule), style = Kt.type.bodyS, color = c.inkMuted)
             }
         }
@@ -259,8 +260,7 @@ private fun InsightCard(insight: Insight, ui: DietUi, aka: Boolean, actions: Foo
     val c = Kt.colors
     if (aka) LaunchedEffect(Unit) { actions.markAkaShown() }
     PlumbCard(rule = c.inkMuted) {
-        AnnotationText(stringResource(R.string.food_estimate))
-        Spacer(Modifier.height(4.dp))
+        // The title already says "(estimate)".
         Text(stringResource(R.string.body_insight_title), style = Kt.type.title, color = c.ink, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(8.dp))
         val why = when {

@@ -103,19 +103,26 @@ private fun DrawScope.drawTape(f: FittedFigure, site: TapeSite, ink: androidx.co
     val knee = (p(GlyphPoint.L_KNEE) + p(GlyphPoint.R_KNEE)) / 2f
     val r = f.headRadius.toFloat()
     val hipHalf = kotlin.math.abs(hipL.x - hipR.x) / 2f
+    val minHalf = 12.dp.toPx()
     val (cx, cy, half) = when (site) {
         // Just below the larynx: between the chin and the base of the neck.
-        TapeSite.NECK -> Triple(neck.x, (head.y + r + neck.y) / 2f, r * 0.75f)
+        TapeSite.NECK -> Triple(neck.x, head.y + r + (neck.y - head.y - r) * 0.45f, maxOf(r * 0.8f, minHalf))
         // Men at the navel, women at the narrowest point: about a third of the way up from the hips.
-        TapeSite.WAIST -> Triple(hip.x + (sh.x - hip.x) * 0.32f, hip.y + (sh.y - hip.y) * 0.32f, maxOf(hipHalf * 1.15f, r * 1.2f))
+        TapeSite.WAIST -> Triple(hip.x + (sh.x - hip.x) * 0.32f, hip.y + (sh.y - hip.y) * 0.32f, maxOf(hipHalf * 1.2f, r * 1.25f, minHalf))
         // The widest point of the buttocks: a little below the hip joints.
-        TapeSite.HIP -> Triple(hip.x, hip.y + (knee.y - hip.y) * 0.14f, maxOf(hipHalf * 1.45f, r * 1.4f))
+        TapeSite.HIP -> Triple(hip.x, hip.y + (knee.y - hip.y) * 0.14f, maxOf(hipHalf * 1.5f, r * 1.45f, minHalf))
     }
     val h = half * 0.42f
     val oval = Rect(cx - half, cy - h, cx + half, cy + h)
     // Back half dashed (behind the body), front half solid.
     drawArc(muted, 180f, 180f, false, oval.topLeft, oval.size, style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))))
-    drawArc(ink, 0f, 180f, false, oval.topLeft, oval.size, style = Stroke(2.dp.toPx()))
+    drawArc(ink, 0f, 180f, false, oval.topLeft, oval.size, style = Stroke(2.5.dp.toPx()))
+    // A dashed leader from the tape to the tile's edge, toward the words beside it, with an end tick.
+    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val edge = if (rtl) 4.dp.toPx() else size.width - 4.dp.toPx()
+    val from = if (rtl) cx - half - 3.dp.toPx() else cx + half + 3.dp.toPx()
+    drawLine(muted, Offset(from, cy + h * 0.6f), Offset(edge, cy + h * 0.6f), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
+    drawLine(ink, Offset(edge, cy + h * 0.6f - 5.dp.toPx()), Offset(edge, cy + h * 0.6f + 5.dp.toPx()), strokeWidth = 1.5.dp.toPx())
     // Tick marks on the tape's front, like a measuring tape.
     for (i in 1..4) {
         val a = Math.toRadians((180.0 * i / 5))
