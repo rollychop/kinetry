@@ -50,6 +50,8 @@ data class PlayerEntry(
     val startWeightKg: Double? = null,
     val startReps: Int? = null,
     val skipped: Boolean = false,
+    /** A yoga or mobility hold: the Air breath sound plays while it runs (guided-mode research §1.3). */
+    val breathe: Boolean = false,
 ) {
     val repRange: RepRange? get() = if (repsMin != null && repsMax != null && repsMin in 1..repsMax) RepRange(repsMin, repsMax) else null
 
@@ -847,6 +849,7 @@ object PlayerEntries {
             weighted = weighted,
             startWeightKg = startWeight,
             startReps = startReps,
+            breathe = kind == WorkKind.HOLD && (e.discipline == Discipline.YOGA || e.discipline == Discipline.MOBILITY),
         )
     }
 }
