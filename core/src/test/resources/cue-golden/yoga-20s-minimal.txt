@@ -1,0 +1,16 @@
+1000 haptic CONFIRM
+1000 focus request
+1000 sound go
+1420 speak Cobra pose.
+5000 focus abandon
+18000 haptic TICK
+18000 focus request
+18000 sound tick
+19000 haptic TICK
+19000 sound tick
+20000 haptic TICK
+20000 sound tick
+21000 haptic CONFIRM
+21000 sound finish
+21000 flush
+23300 speak And release. Well done. Today's practice is complete.

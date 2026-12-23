@@ -60,6 +60,12 @@ fun TickRuler(
     modifier: Modifier = Modifier,
     /** Unit after the step on the − and + buttons (`−15 s`). */
     stepUnit: String = "",
+    /** Words for the − and + buttons in place of the step ("Slower", "Faster"). */
+    stepLabels: Pair<String, String>? = null,
+    /** Ticks that keep their label at any text size (a reference value, the ends); others make way. */
+    alwaysLabel: (Int) -> Boolean = { false },
+    /** What TalkBack says for the value ("0.9 times"), when the readout's symbols would read badly. */
+    spokenValue: String = readout,
 ) {
     val c = Kt.colors
     val count = (range.last - range.first) / step + 1
@@ -72,10 +78,10 @@ fun TickRuler(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val less = stringResource(R.string.common_decrease)
             val more = stringResource(R.string.common_increase)
-            KtButton("−$step$stepUnit", { change((current - step).coerceAtLeast(range.first)) }, style = KtButtonStyle.Outlined,
+            KtButton(stepLabels?.first ?: "−$step$stepUnit", { change((current - step).coerceAtLeast(range.first)) }, style = KtButtonStyle.Outlined,
                 modifier = Modifier.semantics { contentDescription = less })
             Text(readout, style = Kt.type.numeralM, color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f).clearAndSetSemantics { })
-            KtButton("+$step$stepUnit", { change((current + step).coerceAtMost(range.last)) }, style = KtButtonStyle.Outlined,
+            KtButton(stepLabels?.second ?: "+$step$stepUnit", { change((current + step).coerceAtMost(range.last)) }, style = KtButtonStyle.Outlined,
                 modifier = Modifier.semantics { contentDescription = more })
         }
         Canvas(
@@ -85,7 +91,7 @@ fun TickRuler(
                 .padding(horizontal = 24.dp)
                 .semantics {
                     contentDescription = description
-                    stateDescription = readout
+                    stateDescription = spokenValue
                     progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), range.first.toFloat()..range.last.toFloat(), count - 2)
                     setProgress { target -> change(snap(target)); true }
                 }
@@ -116,13 +122,15 @@ fun TickRuler(
             val endPad = 16.dp.toPx()
             val need = widest + 8.dp.toPx() + maxOf(0f, widest / 2f - endPad)
             val every = generateSequence(1) { it + 1 }.first { k -> k * gap >= need || k >= majors.size.coerceAtLeast(1) }
+            val forced = majors.filter { alwaysLabel(range.first + it * step) }
             for (i in 0 until count) {
                 val v = range.first + i * step
                 val x = xOf(i)
                 if (isMajor(v)) {
                     if (v != value) drawLine(c.inkMuted, Offset(x, base), Offset(x, base - 16.dp.toPx()), strokeWidth = 1.5.dp.toPx())
                     val nth = majors.indexOf(i)
-                    if (nth % every != 0) continue
+                    val keep = i in forced || (nth % every == 0 && forced.none { f -> kotlin.math.abs(xOf(f) - x) < need })
+                    if (!keep) continue
                     val layout = tickLabel(v).let { t -> measurer.measure(t, labelStyle.forScript(t)) }
                     // Centred under its tick; the 24dp side padding leaves room, so labels stay evenly spaced. A label
                     // wider than that (big text) is kept 8dp inside the padding instead of reaching or passing its edge.

@@ -15,7 +15,7 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 ## Diet module, D1 (branch `wip/d1`, see [diet-plan.md](diet-plan.md) §7, §8.3)
 - [ ] **Real-phone check 26** (no traffic but downloads). Until it passes, the privacy policy and Data safety drafts keep the MediaPipe Diagnostics disclosure.
 - [ ] **Owner choice:** data updates ship with app updates (pinned hashes, no signing key). Add manifest signing later if packs should update without an app update.
-- [x] **Size gate:** (fix round 1, this branch: `tools/size/check_size.py` in the debug build fails when the release APK or AAB grows more than 1.5 MB over release-6, `tools/size/baseline.json`; an APK/AAB check, not bundletool's per-device size) the base-download gate (≤ 1.5 MB over release-6). **Changed in D3 fix round 1:** each change may add at most **600 KB** over the latest `release-N` on main (the workflow reads its sizes from the GitHub API; committed fallback release-9), with a hard cap of **3 MB** over release-6. Raising either needs the lead's sign-off.
+- [x] **Size gate:** (fix round 1, this branch: `tools/size/check_size.py` in the debug build fails when the release APK or AAB grows more than 1.5 MB over release-6, `tools/size/baseline.json`; an APK/AAB check, not bundletool's per-device size) the base-download gate (≤ 1.5 MB over release-6). **Changed in D3 fix round 1:** each change may add at most **600 KB** over the latest `release-N` on main (the workflow reads its sizes from the GitHub API; committed fallback release-9), with a hard cap of **3 MB** over release-6. Raising either needs the lead's sign-off. **Fixed after the M-V/M-Y merge:** the gate skips drafts and any release made from the same commit, so on main it compares with the previous release-N instead of the build's own release (+0).
 - [ ] **Owner choice: recipe licence.** Recipes and computed dish values are "© Kitewise, all rights reserved" until you choose a licence (diet-plan.md §12 item 5). **data-v1 carried a CC BY 4.0 note for recipes — owner to decide whether to delete it** (its ATTRIBUTION.txt says CC BY 4.0, and copies already taken keep that licence; the app pins data-v2 since fix round 1, which says all rights reserved). Don't delete data-v1 without that decision.
 - [ ] **Food data review:** `tools/diet-data/matches.toml` (9 manual picks), proxies for khoya (whole milk powder, reads high) and jaggery (brown sugar), atta mapped to soft whole-grain wheat flour; USDA/CoFID foods have no Hindi names yet.
 
@@ -98,9 +98,26 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 
 ## Cue sounds (M-S), later
 - [ ] **Listening test** (critique M-S §D): real phone speaker and earbuds at 30/60/100 % media volume, with and without music; blind A/B of tick, go and set_done against Kenney's CC0 Interface Sounds. Real-phone tests 27–35.
-- [ ] **Voice rate and engine status under Sound & voice → More** (R11): deferred to M-V, which fixes rates per session type (R17).
+- [x] (wip/voice-video, M-V) **Voice rate and engine status under Sound & voice → More** (R11): Voice speed 0.7×–1.3× on top of the per-session rates (camera 1.05, yoga 0.95 EN / 0.9 HI, R17), and the phone's voice status (own language, English instead, or none) with a link to the phone's speech settings.
 - [ ] **Halfway in Guided holds** (critique M-S #15): the halfway bell takes that cycle's inhale slot (about 9 s with only an exhale); consider putting it on the exhale slot, or skipping it in Guided.
 - [x] (done in the M-S merge commit on main: both parameters kept, real-phone sound checks renumbered 27–35, d2's check 26 kept) **Merge with `wip/d2`** (review M-S): keep both `SettingsScreen` parameters, re-check every settings screenshot's scroll index after d2's "Food and body" row, renumber the real-phone tests block that both add from 26.
+
+## Spoken yoga timer (M-V) and form videos (M-Y), later
+- [ ] **Real-phone checks 40–48** ([real-phone-tests.md](real-phone-tests.md)): the spoken timer in English and Hindi on Samsung and Google TTS, fallbacks, voice speed, TalkBack, calls, line lengths; form videos on Chrome/Samsung Internet/Firefox/no Custom Tabs browser with PCAPdroid.
+- [ ] **Hindi read-through of the voice lines** (critique N6), with the pending Hindi read-through: `voice_yoga_*` in values-hi, the written-out pose names in `SpokenNames` (वीरभद्रासन एक/दो/तीन, सूर्य नमस्कार ए/बी, the CARs).
+- [ ] **Dim the screen after 30 s of a voice-guided hold** (R18, "if possible"): the player keeps the screen on but at full brightness.
+- [x] **Voice speed sample**: "Play sample" in the Voice speed sheet says "Tree pose. Hold for 30 seconds." at the chosen yoga rate (M-V fix round 1).
+- [ ] **One Hindi word for "exercise"** (UI critique M-V #23): the library and pages say एक्सरसाइज़, the player and builder say कसरत; the form-video strings now use कसरत. Pick one app-wide in the Hindi read-through.
+- [ ] **Breath words for a whole hold** (UI critique M-V #14): Guided says breathing words for the first 3 cycles, then tones (the copy now says so). An option to keep words for the whole hold could follow real-phone listening.
+- [ ] **Form video IDs in the exported log**: they are in Android backup with the settings, not in Export/Import yet.
+- [ ] **Curated form videos (N5, phase 2)**: only after each pick is reviewed against the no-medical-claims and safety rules; a pack field in the data manifest.
+- [ ] **Voice-video recheck 1 leftovers** (none block; [code review](reviews/mv-my-code-review.md) R1–R4, [UI critique](reviews/mv-my-ui-critique.md) N1–N3):
+  - [ ] **R1 Start during a render** (code, low): in Ready no cue is planned, so the measurer can be mid-render when Start is tapped and the opening line waits up to about 1 s. Report not-quiet in `rememberPlayerVoice` while `phase is Ready` on a HOLD, or `tts.stop()` the measurer on `startTimer`; add a real-phone row.
+  - [ ] **R2 Load/save race** (code, low): `SpeechMeasurer.load` posts to main later; if the player closes first, `save` writes only this session's lines and drops the older cache. Add a `loaded` flag and skip `save` until set, or merge inside the save thread.
+  - [ ] **R3 Dangling KDoc** (code, nit): `core/.../log/Player.kt:241`, "The current hold or block's target…" sits above `DEFAULT_HOLD_SEC`'s KDoc; move it below the const onto `timerTarget`.
+  - [ ] **R4 / N3 Disabled Play sample has no reason** (code nit + UI nice): in `VoiceSpeedSheet` show `settings_voice_status_none` under the button when the engine fails.
+  - [ ] **N1 Screenshot 36c fixture** (UI nice): shows Warrior I at 0:30 but the caption says "Warrior two. Hold for 1 minute 30 seconds." Give it a 90 s Warrior II hold, or caption "Warrior one. Hold for 30 seconds." plus a separate long-hold shot.
+  - [ ] **N2 Screenshot 36e staging** (UI nice): Back squat set 3 of 3 with "Next up: Back squat". Stage at the squat's first set, right after a hold.
 
 ## Review nits after the d2 + sounds merge (none blocks)
 - [ ] Q1 (d2 review): `PackManager.foodDbLocked` keeps a retired read-only DB open until the process ends if a file goes unusable without `close`/`remove`. Negligible.

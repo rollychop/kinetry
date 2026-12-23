@@ -20,6 +20,11 @@ import app.klabs.kinetry.core.cue.CueScheduler
 import app.klabs.kinetry.core.cue.CueSink
 import app.klabs.kinetry.core.cue.CueSound
 import app.klabs.kinetry.core.cue.FocusPolicy
+import app.klabs.kinetry.core.cue.HoldVoice
+import app.klabs.kinetry.core.cue.MeasureQueue
+import app.klabs.kinetry.core.cue.SpeechEstimate
+import app.klabs.kinetry.core.cue.SpeechLengths
+import app.klabs.kinetry.core.cue.VoiceRules
 import app.klabs.kinetry.core.cue.PlannedCue
 import app.klabs.kinetry.core.cue.PlayerCues
 import app.klabs.kinetry.core.cue.VoiceDetail
@@ -28,6 +33,7 @@ import app.klabs.kinetry.data.AppSettings
 import app.klabs.kinetry.data.MonotonicClock
 import app.klabs.kinetry.ui.Haptics
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * Cues as heard and felt in the app: the [CueScheduler] (the one owner of every cue) with SoundPool for
@@ -74,6 +80,23 @@ class CueEngine(context: Context) : CueSink {
     val scheduler: CueScheduler = CueScheduler(this, policy)
     private val playerCues: PlayerCues = PlayerCues(scheduler)
 
+    /** Measured line lengths for the spoken yoga timer's voice (R13); loaded from the cache once, off the main thread. */
+    val lengths: SpeechLengths = SpeechLengths().also { SpeechMeasurer.load(app, it, main) }
+
+    /**
+     * The spoken yoga timer while the player shows a session with holds and the voice is on (M-V); null:
+     * tones only, exactly the M-S timeline. Line lengths are then the measured ones for its voice.
+     */
+    var holdVoice: HoldVoice? = null
+
+    /** The line being said and until when it shows as a caption (R16): the hold's annotation line. */
+    val caption = MutableStateFlow<Caption?>(null)
+
+    init {
+        scheduler.estimate = { text -> if (holdVoice != null) lengths.lengthMs(text) else SpeechEstimate.ms(text) }
+        scheduler.onSpoken = { text, length -> caption.value = Caption(text, now() + length + CAPTION_AFTER_MS) }
+    }
+
     /** A screen that owns the cues while it is shown, with the clock its cues are timed on. */
     class Owner internal constructor(internal val clock: () -> Long) {
         internal var attached = false
@@ -114,6 +137,34 @@ class CueEngine(context: Context) : CueSink {
         private set
 
     private var detail = VoiceDetail.STANDARD
+    private var detailPicked = false
+
+    private val a11y = app.getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager
+
+    /** True while TalkBack is on: an unpicked voice detail is then Minimal (R19). */
+    fun talkBack(): Boolean = runCatching { a11y?.isTouchExplorationEnabled == true }.getOrDefault(false)
+
+    /** [talkBack], kept up to date when TalkBack is turned on or off mid-session (code review L8). */
+    val talkBackOn = MutableStateFlow(talkBack())
+
+    init {
+        runCatching { a11y?.addTouchExplorationStateChangeListener { on -> main.post { talkBackOn.value = on } } }
+    }
+
+    /** The last player state seen and its owner, to re-plan when measured lengths land. */
+    private var lastPlayer: Pair<Owner, PlayerState>? = null
+
+    /**
+     * True when nothing is said and no line is due in the next few seconds: the line measurer renders only
+     * then, so it never delays a line on the engine's one synthesis thread (code review M1).
+     */
+    fun speechQuiet(): Boolean = scheduler.speechQuiet(now(), MeasureQueue.QUIET_WINDOW_MS)
+
+    /** A batch of line lengths was measured: the player's plan is laid out again with them (code review L3). */
+    fun lengthsChanged() {
+        val (o, s) = lastPlayer ?: return
+        player(o, s)
+    }
 
     private var pool: SoundPool? = null
     private var poolUsers = 0
@@ -151,6 +202,7 @@ class CueEngine(context: Context) : CueSink {
         if (owner === o) {
             scheduler.stop(now())
             playerCues.reset()
+            lastPlayer = null
             owner = null
         }
         releaseSounds()
@@ -171,6 +223,7 @@ class CueEngine(context: Context) : CueSink {
         speaker?.volume = volume
         quietOnSilent = settings.quietOnSilent
         detail = settings.voiceDetail
+        detailPicked = settings.voiceDetailPicked
     }
 
     /** True when the media volume is all the way down (cues are then felt and seen only). */
@@ -178,7 +231,10 @@ class CueEngine(context: Context) : CueSink {
 
     /** A new player state: the sound of the change and a fresh plan (only while [o] owns the cues). */
     fun player(o: Owner, state: PlayerState) {
-        if (owner === o) playerCues.update(state, now(), detail)
+        if (owner === o) {
+            lastPlayer = o to state
+            playerCues.update(state, now(), VoiceRules.detail(detail, detailPicked, talkBack()), holdVoice)
+        }
     }
 
     /** A cue for something that just happened outside the player's states (a PR on the summary). */
@@ -285,6 +341,8 @@ class CueEngine(context: Context) : CueSink {
     }
 
     companion object {
+        /** A caption stays this long after its line has been said. */
+        const val CAPTION_AFTER_MS = 1_500L
         private const val MAX_STREAMS = 4
         private const val STEP_MS = 100L
         private const val IDLE_MS = 250L
@@ -304,6 +362,9 @@ class CueEngine(context: Context) : CueSink {
         }
     }
 }
+
+/** A spoken line shown as a caption until [untilMs] on the cue owner's clock. */
+data class Caption(val text: String, val untilMs: Long)
 
 /**
  * Owns the cues for as long as the composable that remembers it is shown: attaches when remembered,

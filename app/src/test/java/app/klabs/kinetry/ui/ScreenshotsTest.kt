@@ -213,14 +213,14 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun settingsCamera() = shot("29b-settings-camera-appearance", before = { rule.onNode(hasScrollAction()).performScrollToIndex(7) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
-    @Test fun settingsMotion() = shot("29c-settings-motion-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(10) }) {
+    @Test fun settingsMotion() = shot("29c-settings-motion-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(12) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
-    @Test fun settingsLower() = shot("30-settings-about", before = { rule.onNode(hasScrollAction()).performScrollToIndex(15) }) {
+    @Test fun settingsLower() = shot("30-settings-about", before = { rule.onNode(hasScrollAction()).performScrollToIndex(17) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
     // The merged Settings with the diet module's "Food and body" row (shown only when onDiet is set).
-    @Test fun settingsFoodAndBody() = shot("30b-settings-food-and-body", before = { rule.onNode(hasScrollAction()).performScrollToIndex(15) }) {
+    @Test fun settingsFoodAndBody() = shot("30b-settings-food-and-body", before = { rule.onNode(hasScrollAction()).performScrollToIndex(17) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, onDiet = {})
     }
     // Sound & voice (M-S): the section, the cue volume sheet and More, with sounds off and Guided.
@@ -247,7 +247,7 @@ abstract class ScreenshotsBase(private val look: Look) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.VOLUME)
     }
     @Test fun settingsSoundMore() = shot("29i-settings-sound-more-sheet") {
-        SettingsScreen(TestData.fresh.copy(quietOnSilent = true), "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.MORE)
+        SettingsScreen(TestData.fresh.copy(quietOnSilent = true), "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.MORE, voiceStatus = ownVoice)
     }
     @Test fun settingsRest() = shot("31-settings-rest-sheet") {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, restSheetOpen = true)
@@ -398,11 +398,11 @@ abstract class ScreenshotsBase(private val look: Look) {
         Frame(Routes.PLANS) { PlansScreen(repo, TestData.plan, TestData.wednesday, custom = listOf(prog), doneInPlan = 6) {} }
     }
 
-    @Test fun settingsData() = shot("47-settings-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(11) }) {
+    @Test fun settingsData() = shot("47-settings-data", before = { rule.onNode(hasScrollAction()).performScrollToIndex(13) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
     private fun healthConnect(name: String, settings: AppSettings, state: app.klabs.kinetry.ui.health.HealthConnectState) =
-        shot(name, before = { rule.onNode(hasScrollAction()).performScrollToIndex(12) }) {
+        shot(name, before = { rule.onNode(hasScrollAction()).performScrollToIndex(14) }) {
             androidx.compose.runtime.CompositionLocalProvider(app.klabs.kinetry.ui.health.LocalHealthConnectState provides state) {
                 SettingsScreen(settings, "0.1.0-debug", {}, {}, {}, {})
             }
@@ -436,7 +436,7 @@ abstract class ScreenshotsBase(private val look: Look) {
     private val replayData = object : app.klabs.kinetry.ui.screens.DataActions by app.klabs.kinetry.ui.screens.DataActions.None {
         override suspend fun replayUsage() = app.klabs.kinetry.data.ReplayUsage(14, 1_258_291)
     }
-    @Test fun settingsDataReplays() = shot("47g-settings-data-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(12) }) {
+    @Test fun settingsDataReplays() = shot("47g-settings-data-replays", before = { rule.onNode(hasScrollAction()).performScrollToIndex(14) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, data = replayData)
     }
     @Test fun settingsReplayDelete() = shot("47h-settings-delete-replays-sheet") {
@@ -473,4 +473,68 @@ abstract class ScreenshotsBase(private val look: Look) {
         val e = repo.exercise("back_squat")!!
         ExerciseDetailScreen(e, null, {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {}, initialTab = DetailTab.HISTORY, history = history, zone = utc)
     }
+    // ---------------------------------------------------------------- M-V spoken yoga timer, M-Y form videos
+
+    private val ownVoice = app.klabs.kinetry.ui.screens.VoiceStatus(app.klabs.kinetry.core.cue.VoiceMode.OWN, "English")
+
+    @Composable
+    private fun VoicedPlayer(fixture: Pair<app.klabs.kinetry.core.log.PlayerState, Long>, ui: app.klabs.kinetry.ui.player.VoiceUi) {
+        CompositionLocalProvider(app.klabs.kinetry.ui.player.LocalVoiceUi provides ui) { Player(fixture) }
+    }
+
+    /** The hold 2 s in (0:28 left), while its opening line is still said: as long as a caption really shows. */
+    private val holdOpening: Pair<app.klabs.kinetry.core.log.PlayerState, Long> get() {
+        val (s, now) = M2Fixtures.hold
+        val p = s.phase as app.klabs.kinetry.core.log.Phase.Timing
+        return s.copy(phase = p.copy(startedAt = now - 2_000, bankedMs = 0)) to now
+    }
+    private fun said(text: String) = app.klabs.kinetry.ui.player.VoiceUi(caption = app.klabs.kinetry.audio.Caption(text, Long.MAX_VALUE), spoken = true)
+
+    @Test fun playerHoldCaption() = shot("36c-player-hold-caption") {
+        VoicedPlayer(holdOpening, said("Warrior two. Hold for 1 minute 30 seconds."))
+    }
+    @Test fun playerVoiceMissing() = shot("36d-player-voice-missing") {
+        val (s, now) = M2Fixtures.hold
+        VoicedPlayer(
+            s.copy(phase = app.klabs.kinetry.core.log.Phase.Ready, firstSideSec = null) to now,
+            app.klabs.kinetry.ui.player.VoiceUi(notice = app.klabs.kinetry.core.cue.VoiceMode.TONES, spoken = true, onDismissNotice = {}),
+        )
+    }
+    // A hold followed by a strength move: the release line shows above the bar (design rule 11).
+    @Test fun playerReleaseCaption() = shot("36e-player-release-caption") {
+        VoicedPlayer(M2Fixtures.strength, said("And release. Next up: Back squat."))
+    }
+    // Done: the closing line on the summary's header while it is said.
+    @Test fun playerDoneCaption() = shot("36f-player-done-caption") {
+        val (s, now, sum) = M2Fixtures.finished
+        CompositionLocalProvider(app.klabs.kinetry.ui.player.LocalVoiceUi provides said("And release. Well done. Today's practice is complete.")) {
+            Player(s to now, sum)
+        }
+    }
+    @Test fun settingsVoiceSpeed() = shot("29k-settings-voice-speed-sheet") {
+        SettingsScreen(TestData.fresh.copy(voiceRate = 90), "0.1.0-debug", {}, {}, {}, {}, soundSheetOpen = app.klabs.kinetry.ui.screens.SoundSheet.SPEED)
+    }
+    @Test fun settingsVideos() = shot("29l-settings-form-videos", before = { rule.onNode(hasScrollAction()).performScrollToIndex(9) }) {
+        SettingsScreen(TestData.fresh.copy(formVideos = true), "0.1.0-debug", {}, {}, {}, {})
+    }
+
+    @Composable
+    private fun VideoDetail(id: String?, sheet: app.klabs.kinetry.ui.video.VideoSheet? = null) {
+        val e = repo.exercise("tree_pose")!!
+        ExerciseDetailScreen(
+            e, null, {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {},
+            // With no link the quiet "+ Add" row is under the tab's content: scrolled to the end.
+            listState = androidx.compose.foundation.lazy.rememberLazyListState(if (id == null) 30 else 3),
+            video = app.klabs.kinetry.ui.video.FormVideoUi(id, ask = true, onSave = {}, onDontAsk = {}),
+            videoSheet = sheet,
+        )
+    }
+    @Test fun detailVideoEmpty() = shot("16c-detail-video-add") { VideoDetail(null) }
+    @Test fun detailVideoSet() = shot("16d-detail-video-set") { VideoDetail("dQw4w9WgXcQ") }
+    @Test fun detailVideoLinkError() = shot("16e-detail-video-link-error") {
+        VideoDetail(null)
+        app.klabs.kinetry.ui.video.VideoLinkSheet("Tree pose", null, {}, {}, initialText = "https://www.youtube.com.example.org/watch?v=abc")
+    }
+    @Test fun detailVideoConsent() = shot("16f-detail-video-consent") { VideoDetail("dQw4w9WgXcQ", app.klabs.kinetry.ui.video.VideoSheet.CONSENT) }
+    @Test fun detailVideoEdit() = shot("16g-detail-video-edit") { VideoDetail("dQw4w9WgXcQ", app.klabs.kinetry.ui.video.VideoSheet.LINK) }
 }

@@ -78,6 +78,14 @@ jobs:
           mkdir -p /tmp/unit-xml
           find . -path '*/build/test-results/*' -name '*.xml' -exec cp {} /tmp/unit-xml/ \; || true
 
+      # The screenshot step runs :app:testDebugUnitTest again and overwrites the app's test XMLs, so the
+      # full unit-test results are kept now (ci-output: unit-tests/).
+      - name: Keep the unit test results
+        if: always()
+        run: |
+          mkdir -p /tmp/ci-output/unit-tests
+          find . -path '*/build/test-results/*' -name '*.xml' -exec cp {} /tmp/ci-output/unit-tests/ \; || true
+
       # The R8-shrunk release APK, signed with the debug key, so a shrinking break fails here and not first on Play.
       - name: Shrunk release APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -PktDebugSignedRelease=true 2>&1 | tee -a build.log
@@ -91,11 +99,13 @@ jobs:
       # Size gate (tools/size/baseline.json, changed in D3 fix round 1): the release APK and AAB grow at most 600 KB
       # over the latest release-N on main (its asset sizes read here; the committed release-9 sizes if the API
       # can't be read), and at most 3 MB over release-6 (before the diet module) as a hard cap.
+      # Releases made from this same commit (and drafts) are skipped: on main the release build publishes release-N
+      # from this commit, often before this step runs, and comparing a build with its own release always gives +0.
       - name: Size gate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[] | select(.tag_name | test("^release-[0-9]+$"))] | sort_by(.tag_name | ltrimstr("release-") | tonumber) | last | {baseline: .tag_name, apk_bytes: ([.assets[] | select(.name | endswith(".apk")) | .size][0]), aab_bytes: ([.assets[] | select(.name | endswith(".aab")) | .size][0])}' > latest-release.json || echo '{}' > latest-release.json
+          gh api "repos/${{ github.repository }}/releases?per_page=30" --jq '[.[] | select(.tag_name | test("^release-[0-9]+$")) | select(.draft | not) | select(.target_commitish != "${{ github.sha }}")] | sort_by(.tag_name | ltrimstr("release-") | tonumber) | last | {baseline: .tag_name, apk_bytes: ([.assets[] | select(.name | endswith(".apk")) | .size][0]), aab_bytes: ([.assets[] | select(.name | endswith(".aab")) | .size][0])}' > latest-release.json || echo '{}' > latest-release.json
           cat latest-release.json
           python3 -I tools/size/check_size.py app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab latest-release.json
 

@@ -137,6 +137,10 @@ fun ExerciseDetailScreen(
     zone: ZoneId = ZoneId.systemDefault(),
     /** Opens the camera coach; null for moves the coach doesn't support (no button then). */
     onCheckForm: (() -> Unit)? = null,
+    /** The user's own form video (Settings → Form videos); null when that is off (nothing shows). */
+    video: app.klabs.kinetry.ui.video.FormVideoUi? = null,
+    /** Tests: open with a form-video sheet showing. */
+    videoSheet: app.klabs.kinetry.ui.video.VideoSheet? = null,
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -200,6 +204,15 @@ fun ExerciseDetailScreen(
                     }
                 }
             }
+            // A saved form video leads into the tabs; with none, a quiet "+ Add" row sits under the tab's
+            // content (an optional third-party extra, not the page's lead: UI critique #17).
+            if (video != null && video.id != null) {
+                item {
+                    app.klabs.kinetry.ui.video.FormVideoSection(
+                        exercise.name, video, Modifier.padding(start = margin, end = margin, top = 24.dp), initialSheet = videoSheet,
+                    )
+                }
+            }
             item {
                 KtSegmented(
                     listOf(
@@ -227,6 +240,13 @@ fun ExerciseDetailScreen(
                     } else {
                         HistoryTab(recent, unit, zone, onLogNow)
                     }
+                }
+            }
+            if (video != null && video.id == null) {
+                item {
+                    app.klabs.kinetry.ui.video.FormVideoSection(
+                        exercise.name, video, Modifier.padding(start = margin - 8.dp, end = margin, top = 16.dp), initialSheet = videoSheet,
+                    )
                 }
             }
         }

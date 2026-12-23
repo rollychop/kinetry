@@ -13,6 +13,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import app.klabs.kinetry.camera.ProcessingChoice
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.cue.VoiceDetail
+import app.klabs.kinetry.core.cue.VoiceRules
+import app.klabs.kinetry.core.video.FormVideos
 import app.klabs.kinetry.core.training.WeightUnit
 import app.klabs.kinetry.ui.theme.ReduceMotionChoice
 import kotlinx.coroutines.flow.Flow
@@ -45,6 +47,16 @@ data class AppSettings(
     val cueVolume: Int = 80,
     /** Settings → Sound & voice → More: no cue sounds or voice while the ringer is on silent or vibrate. Off by default. */
     val quietOnSilent: Boolean = false,
+    /** True once the user picked a voice detail (with TalkBack on, an unpicked detail is Minimal: R19). */
+    val voiceDetailPicked: Boolean = false,
+    /** Settings → Sound & voice → More → Voice speed, 70 to 130 (% of the voice's pace for the session type). */
+    val voiceRate: Int = 100,
+    /** Settings → Form videos: the user's own YouTube links on exercise pages. Off by default (M-Y). */
+    val formVideos: Boolean = false,
+    /** Settings → Form videos → Ask before opening (what YouTube can see). On until "Don't ask again". */
+    val videoAsk: Boolean = true,
+    /** Exercise id → YouTube video id (only the 11-character id is kept; checked again when read). */
+    val videos: Map<String, String> = emptyMap(),
     val cameraSkeleton: Boolean = true,
     val cameraMirror: Boolean = true,
     val cameraKeepOn: Boolean = true,
@@ -147,6 +159,11 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
         val detail = stringPreferencesKey("voice_detail")
         val cueVolume = intPreferencesKey("cue_volume")
         val quietOnSilent = booleanPreferencesKey("quiet_on_silent")
+        val detailPicked = booleanPreferencesKey("voice_detail_picked")
+        val voiceRate = intPreferencesKey("voice_rate")
+        val formVideos = booleanPreferencesKey("form_videos")
+        val videoAsk = booleanPreferencesKey("video_ask")
+        val videos = stringPreferencesKey("form_video_ids")
         val skeleton = booleanPreferencesKey("camera_skeleton")
         val mirror = booleanPreferencesKey("camera_mirror")
         val keepOn = booleanPreferencesKey("camera_keep_on")
@@ -193,6 +210,12 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             p[K.detail] = s.voiceDetail.name
             p[K.cueVolume] = s.cueVolume.coerceIn(0, 100)
             p[K.quietOnSilent] = s.quietOnSilent
+            p[K.detailPicked] = s.voiceDetailPicked
+            p[K.voiceRate] = s.voiceRate.coerceIn(VoiceRules.MIN_RATE, VoiceRules.MAX_RATE)
+            p[K.formVideos] = s.formVideos
+            p[K.videoAsk] = s.videoAsk
+            val vids = FormVideos.encode(s.videos)
+            if (vids.isEmpty()) p.remove(K.videos) else p[K.videos] = vids
             p[K.skeleton] = s.cameraSkeleton
             p[K.mirror] = s.cameraMirror
             p[K.keepOn] = s.cameraKeepOn
@@ -246,6 +269,12 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             voiceDetail = enumOr(p[K.detail], d.voiceDetail),
             cueVolume = (p[K.cueVolume] ?: d.cueVolume).coerceIn(0, 100),
             quietOnSilent = p[K.quietOnSilent] ?: d.quietOnSilent,
+            voiceDetailPicked = p[K.detailPicked] ?: d.voiceDetailPicked,
+            voiceRate = (p[K.voiceRate] ?: d.voiceRate).coerceIn(VoiceRules.MIN_RATE, VoiceRules.MAX_RATE),
+            formVideos = p[K.formVideos] ?: d.formVideos,
+            videoAsk = p[K.videoAsk] ?: d.videoAsk,
+            // Read through the link checks again: a restored or edited file never opens a bad id.
+            videos = FormVideos.decode(p[K.videos]),
             cameraSkeleton = p[K.skeleton] ?: d.cameraSkeleton,
             cameraMirror = p[K.mirror] ?: d.cameraMirror,
             cameraKeepOn = p[K.keepOn] ?: d.cameraKeepOn,

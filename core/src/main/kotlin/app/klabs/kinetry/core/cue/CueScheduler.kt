@@ -47,7 +47,8 @@ object SpeechEstimate {
  * - P0 sounds play at their time; one more than [LATE_P0_MS] late is skipped (a late beep is a wrong beep).
  * - Speech always flushes, never queues. A line is said only if it ends [GAP_MS] before the next P0 cue and
  *   outside every countdown burst (nothing is spoken during a 3-2-1). A P1 line that doesn't fit plays its
- *   fallback tone instead; P2 and P3 lines are dropped.
+ *   fallback tone instead; P2 and P3 lines are dropped, unless a planned one carries a tone of its own (halfway, a
+ *   breath word), which plays when there is no voice or no room for the words.
  * - A line may cut off one being said only if it matters as much or more: a camera fault (P2) cuts P2/P3,
  *   never a P1 rep count. No line starts over a sound still playing (a halfway bell, a breath tone).
  * - A state-change cue a janky frame made too late to play at its time is played when the change itself
@@ -59,7 +60,8 @@ class CueScheduler(
     private val sink: CueSink,
     private val focus: FocusPolicy,
     var outputs: CueOutputs = CueOutputs(),
-    private val estimate: (String) -> Long = { SpeechEstimate.ms(it) },
+    /** How long a line takes to say; the app swaps in measured lengths for the voice in use (R13). */
+    var estimate: (String) -> Long = { SpeechEstimate.ms(it) },
 ) {
     private var plan: List<PlannedCue> = emptyList()
     private val fired = LinkedHashSet<String>()
@@ -76,6 +78,9 @@ class CueScheduler(
 
     /** Called with each thing done, when set (tests, golden timelines). */
     var onTrace: ((CueTrace) -> Unit)? = null
+
+    /** Called with each line as it is said and its expected length (the player's captions, R16). */
+    var onSpoken: ((text: String, lengthMs: Long) -> Unit)? = null
 
     /** The cues still to come, in order. */
     val pending: List<PlannedCue> get() = plan.filter { it.id !in fired }
@@ -103,6 +108,15 @@ class CueScheduler(
             fire(c, now)
         }
         focus.tick(now, nextFocusedAt())
+    }
+
+    /**
+     * True when nothing is being said and no line is due within [windowMs] of [now]: the line measurer
+     * renders only then, so it never holds up a line on the engine's one synthesis thread (code review M1).
+     */
+    fun speechQuiet(now: Long, windowMs: Long): Boolean {
+        if (speakingLevel != null && now < speakingUntil) return false
+        return plan.none { it.text != null && it.id !in fired && it.atMs >= now - LATE_SPEECH_MS && it.atMs <= now + windowMs }
     }
 
     /** When the next cue is due, or null. */
@@ -157,7 +171,7 @@ class CueScheduler(
             trace(now, "haptic", c.haptic.name)
         }
         if (c.text != null) {
-            speak(c.text, c.level, c.fallback ?: c.sound, now)
+            speak(c.text, c.level, c.fallback ?: c.sound, now, planned = true)
         } else if (c.sound != null) {
             tone(c.sound, c.focus, now, c.burstEndMs)
         }
@@ -179,7 +193,7 @@ class CueScheduler(
         trace(now, "sound", sound.file)
     }
 
-    private fun speak(text: String, level: CueLevel, fallback: CueSound?, now: Long): Boolean {
+    private fun speak(text: String, level: CueLevel, fallback: CueSound?, now: Long, planned: Boolean = false): Boolean {
         val length = estimate(text)
         val reason = when {
             text.isBlank() -> "blank"
@@ -197,12 +211,17 @@ class CueScheduler(
             speakingLevel = level
             speakingLength = length
             trace(now, "speak", text)
+            onSpoken?.invoke(text, length)
             return true
         }
         trace(now, "drop", "$text ($reason)")
         // A structural line that can't be said is still marked: by its tone.
         // (Not when focus was refused, nor over a sound still playing: that sound already marks the moment.)
         if (level == CueLevel.P1 && fallback != null && reason != "no focus" && reason != "sound playing" && reason != "blank") {
+            tone(fallback, CueFocus.MIXED, now, null)
+        } else if (planned && level != CueLevel.P1 && fallback != null && (reason == "no voice" || reason == "no room")) {
+            // A planned lesser line with a tone of its own (halfway, a breath word): with no voice (R20: tones and
+            // haptics) or no room for the words, the moment is still marked by its tone.
             tone(fallback, CueFocus.MIXED, now, null)
         }
         return false

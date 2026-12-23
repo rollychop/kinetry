@@ -382,7 +382,7 @@ Navigation: a bottom bar with 4 labelled destinations: **Today · Library · Pro
 8. **Haptics** are always paired with a visual or audio signal, and can be turned off.
 9. **Timers** can be paused, extended (+15 s) or skipped. Nothing auto-advances the user without a visible countdown.
 10. **Focus and keyboard:** logical traversal order (top to bottom, start to end) and a visible focus indicator (2dp `ink` outline with 2dp offset).
-11. **Voice cue text** always matches the on-screen cue text word for word.
+11. **Voice cue text** always matches the on-screen cue text word for word. The spoken yoga timer (M-V) keeps this by showing each spoken line as a caption in the hold's annotation line (under the timer, accent ink) while it is said and 1.5 s after; lines that only mark time (halfway, 10 s left, breath words) appear there too.
 
 ### B10. Critic checklist: instant fails
 

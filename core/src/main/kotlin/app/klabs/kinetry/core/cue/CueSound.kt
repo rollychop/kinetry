@@ -98,6 +98,7 @@ enum class VoiceDetail {
  * @property sound the tone, if any. For speech, [fallback] is the tone a P1 line becomes when it can't be said.
  * @property text spoken words (always flushing), if any.
  * @property burstStartMs/burstEndMs for a [CueFocus.BURST] cue: the whole burst's span (no speech inside it).
+ * @property spanMs for a spoken line: how long it takes to say (so breath tones keep clear of it).
  */
 data class PlannedCue(
     val id: String,
@@ -110,7 +111,8 @@ data class PlannedCue(
     val focus: CueFocus = CueFocus.MIXED,
     val burstStartMs: Long? = null,
     val burstEndMs: Long? = null,
+    val spanMs: Long = 0,
 ) {
-    /** When the cue's own sound ends. */
-    val endMs: Long get() = atMs + (sound?.durationMs ?: 0)
+    /** When the cue's own sound (or spoken line) ends. */
+    val endMs: Long get() = atMs + maxOf(sound?.durationMs ?: 0, spanMs)
 }

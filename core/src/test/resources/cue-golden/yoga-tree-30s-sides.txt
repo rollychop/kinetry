@@ -1,0 +1,55 @@
+1000 haptic CONFIRM
+1000 focus request
+1000 sound go
+1420 speak Tree pose. Hold for 30 seconds.
+6280 focus abandon
+16000 focus request
+16000 speak Halfway.
+21000 speak 10 seconds left.
+24880 focus abandon
+28000 haptic TICK
+28000 focus request
+28000 sound tick
+29000 haptic TICK
+29000 sound tick
+30000 haptic TICK
+30000 sound tick
+31000 haptic SIDE_SWITCH
+31000 sound side_switch
+31000 flush
+31420 speak Switch sides.
+33000 haptic TICK
+33000 sound tick
+34000 haptic TICK
+34000 sound tick
+35000 haptic TICK
+35000 sound tick
+36000 haptic CONFIRM
+36000 sound go
+36000 flush
+38840 focus abandon
+51000 focus request
+51000 speak Halfway.
+56000 speak 10 seconds left.
+59880 focus abandon
+63000 haptic TICK
+63000 focus request
+63000 sound tick
+64000 haptic TICK
+64000 sound tick
+65000 haptic TICK
+65000 sound tick
+66000 haptic CONFIRM
+66000 sound set_done
+66000 flush
+66620 speak And release. Next up: Cobra pose.
+73000 haptic TICK
+73000 sound tick
+74000 haptic TICK
+74000 sound tick
+75000 haptic TICK
+75000 sound tick
+76000 haptic CONFIRM
+76000 sound rest_end
+76000 flush
+78980 focus abandon
