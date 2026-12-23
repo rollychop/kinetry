@@ -6,10 +6,10 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -286,8 +286,8 @@ class TesterBarcodeScreenTest {
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Add as my food")).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Add as my food").performClick()
         rule.waitForIdle()
-        rule.onNode(hasContentDescription("Name") and hasSetTextAction()).performTextInput("Masala peanuts")
-        rule.onNode(hasContentDescription("Energy (kcal)") and hasSetTextAction()).performTextInput("560")
+        rule.onNodeWithContentDescription("Name").performScrollTo().performTextInput("Masala peanuts")
+        rule.onNodeWithContentDescription("Energy (kcal)").performScrollTo().performTextInput("560")
         rule.onNodeWithText("Save").performClick()
         rule.waitForIdle()
         awaitTrue { runBlocking { cont.repo.lookupBarcode("012345678905") } is BarcodeLookup.Found }
