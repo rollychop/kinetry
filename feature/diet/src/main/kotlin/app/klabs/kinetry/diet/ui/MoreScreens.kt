@@ -74,7 +74,15 @@ import app.klabs.kinetry.ui.theme.Kt
  * clamped at the floor with the same note, asking again above 5000. D2 shows the formula estimate only.
  */
 @Composable
-fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit, onBack: () -> Unit, onBodyFatForBmr: (Boolean) -> Unit = {}) {
+fun TargetsScreen(
+    ui: DietUi,
+    onSetCustom: (Int?) -> Unit,
+    onSupport: () -> Unit,
+    onBack: () -> Unit,
+    onBodyFatForBmr: (Boolean) -> Unit = {},
+    /** Tests: a scroll position (screenshots of the lower part). */
+    scroll: androidx.compose.foundation.ScrollState = rememberScrollState(),
+) {
     val c = Kt.colors
     val margin = screenMargin()
     val t = ui.targets
@@ -83,7 +91,7 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
     // Nothing worked out (no targets): the title says Targets and there is no ESTIMATE annotation.
     KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = if (t != null) stringResource(R.string.food_estimate) else null) }) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).padding(bottom = 32.dp),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = margin).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
             Headline(stringResource(if (t != null) R.string.diet_targets_how else R.string.diet_targets_title))

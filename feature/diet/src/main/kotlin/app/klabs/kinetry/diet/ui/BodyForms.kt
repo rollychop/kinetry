@@ -235,7 +235,14 @@ private fun plausible(site: TapeSite, cm: Double): Boolean = when (site) {
  * need the hip for the tape method; men can leave it.
  */
 @Composable
-fun MeasureScreen(ui: DietUi, onSave: (waist: Double?, neck: Double?, hip: Double?, device: Double?, label: String?) -> Unit, onBack: () -> Unit, initialSite: TapeSite = TapeSite.WAIST) {
+fun MeasureScreen(
+    ui: DietUi,
+    onSave: (waist: Double?, neck: Double?, hip: Double?, device: Double?, label: String?) -> Unit,
+    onBack: () -> Unit,
+    initialSite: TapeSite = TapeSite.WAIST,
+    /** Tests: a scroll position (screenshots of the lower part). */
+    scroll: androidx.compose.foundation.ScrollState = rememberScrollState(),
+) {
     val c = Kt.colors
     val margin = screenMargin()
     val inches = ui.settings.lengthUnit == LengthUnit.IN
@@ -269,7 +276,7 @@ fun MeasureScreen(ui: DietUi, onSave: (waist: Double?, neck: Double?, hip: Doubl
         },
     ) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).stickyBarPadding(),
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = margin).stickyBarPadding(),
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
             Headline(stringResource(R.string.body_measure_title))

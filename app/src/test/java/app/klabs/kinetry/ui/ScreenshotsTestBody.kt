@@ -117,11 +117,11 @@ abstract class BodyShots(private val look: Look, private val suffix: String = lo
     @Test fun weighInSaved() = shot("77c-body-weigh-in-saved") { app.klabs.kinetry.diet.ui.WeighInScreen(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true)), {}, {}, initiallySaved = true) }
     @Test fun measure() = shot("78-body-measure") { app.klabs.kinetry.diet.ui.MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}) }
     @Test fun measureNeck() = shot("78b-body-measure-neck") { app.klabs.kinetry.diet.ui.MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}, initialSite = app.klabs.kinetry.diet.ui.TapeSite.NECK) }
-    @Test fun measureHip() = shot("78c-body-measure-hip", before = scrollToText("scale or scan")) {
-        app.klabs.kinetry.diet.ui.MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}, initialSite = app.klabs.kinetry.diet.ui.TapeSite.HIP)
+    @Test fun measureHip() = shot("78c-body-measure-hip") {
+        app.klabs.kinetry.diet.ui.MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}, initialSite = app.klabs.kinetry.diet.ui.TapeSite.HIP, scroll = androidx.compose.foundation.ScrollState(1_000))
     }
     @Test fun weightsTable() = shot("79-body-weights-table") { app.klabs.kinetry.diet.ui.WeightTableScreen(f.body(), {}, {}) }
-    @Test fun targetsAdaptive() = shot("71d-diet-targets-adaptive", before = scrollToText("body fat estimate")) {
+    @Test fun targetsAdaptive() = shot("71d-diet-targets-adaptive") {
         val b = f.body()
         val prior = app.klabs.kinetry.core.diet.TargetMath.compute(b.input!!).tdeePrior
         TargetsScreen(
@@ -129,7 +129,7 @@ abstract class BodyShots(private val look: Look, private val suffix: String = lo
                 profile = f.profile.copy(bfForBmr = true), weighIns = f.weighIns, measurements = f.measurements,
                 snapshot = app.klabs.kinetry.diet.data.user.TargetSnapshot(f.today.toEpochDay() - 2, prior, prior - 260, 0.75, prior - 150, 0, 0, 0, 0, false, "ADAPTIVE"),
             ),
-            {}, {}, {},
+            {}, {}, {}, scroll = androidx.compose.foundation.ScrollState(1_000),
         )
     }
     @Test fun targetsLearning() = shot("71e-diet-targets-learning") {
