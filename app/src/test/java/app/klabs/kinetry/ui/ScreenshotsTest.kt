@@ -219,6 +219,10 @@ abstract class ScreenshotsBase(private val look: Look) {
     @Test fun settingsLower() = shot("30-settings-about", before = { rule.onNode(hasScrollAction()).performScrollToIndex(15) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
     }
+    // The merged Settings with the diet module's "Food and body" row (shown only when onDiet is set).
+    @Test fun settingsFoodAndBody() = shot("30b-settings-food-and-body", before = { rule.onNode(hasScrollAction()).performScrollToIndex(15) }) {
+        SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {}, onDiet = {})
+    }
     // Sound & voice (M-S): the section, the cue volume sheet and More, with sounds off and Guided.
     @Test fun settingsSound() = shot("29f-settings-sound-voice", before = { rule.onNode(hasScrollAction()).performScrollToIndex(3) }) {
         SettingsScreen(TestData.fresh, "0.1.0-debug", {}, {}, {}, {})
