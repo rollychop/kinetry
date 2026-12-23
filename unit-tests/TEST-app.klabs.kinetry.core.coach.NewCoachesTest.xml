@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.NewCoachesTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-23T19:17:00.957Z" hostname="runnervmee2he" time="0.338">
+  <properties/>
+  <testcase name="frontRaiseTooHighOrLeaningBackIsCued" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.007"/>
+  <testcase name="reverseTabletopIsNotAGluteBridge" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.002"/>
+  <testcase name="cleanRepsCountWithOnePercentNoise" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.099"/>
+  <testcase name="singleLegRdlIgnoresATwoFootedBendAndCountsOnTheFarLeg" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.006"/>
+  <testcase name="everyBuiltInRepCoachListsItsChecksAndChartRange" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.0"/>
+  <testcase name="theNewHoldsAreHeldInTheirStickFigurePoses" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.011"/>
+  <testcase name="sideLungeIgnoresAWideSquatAndCuesABentOtherLeg" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.005"/>
+  <testcase name="donkeyKickPastTheLineIsCuedAsArching" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.004"/>
+  <testcase name="shallowRepsAreNoRepsWithAReasonAndACue" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.02"/>
+  <testcase name="jumpLungeCountsEachLandingOnAlternateLegs" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.016"/>
+  <testcase name="sideLegRaiseCuesABentLegAndNeedsLyingDown" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.006"/>
+  <testcase name="legRaiseWithBentKneesIsCuedAndLyingIsRequired" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.007"/>
+  <testcase name="oneSidedMovesTallyEachSideTurnedRoundOrMirrored" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.033"/>
+  <testcase name="sumoSquatNeedsAWideStanceAndCuesCavingKnees" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.009"/>
+  <testcase name="cleanRepsCountAt30And15Fps" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.046"/>
+  <testcase name="everyNewMoveHasACoachFromItsContentSpec" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.001"/>
+  <testcase name="crunchRisingToASitUpGetsTheShoulderCue" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.002"/>
+  <testcase name="standingAndWalkingCountNothing" classname="app.klabs.kinetry.core.coach.NewCoachesTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
