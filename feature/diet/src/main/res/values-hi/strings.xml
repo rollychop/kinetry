@@ -617,6 +617,7 @@
     <string name="barcode_scan_again">फिर से स्कैन करें</string>
     <string name="barcode_code">बारकोड %1$s</string>
     <string name="barcode_data_title">बारकोड डेटा (भारत) डाउनलोड करें</string>
+    <string name="barcode_data_button">बारकोड डेटा डाउनलोड करें · %1$s MB</string>
     <string name="barcode_data_body">Open Food Facts से पैक किए खाने, ऑफ़लाइन खोजे जाते हैं। इसके बिना सिर्फ़ आपके अपने खानों में सेव किए बारकोड मिलते हैं।</string>
     <string name="barcode_perm_title">पैक किया खाना स्कैन करें</string>
     <string name="barcode_perm_body">Kinetry कैमरे से बारकोड पढ़ता है। हर फ़्रेम इसी फ़ोन पर पढ़ा जाता है और तुरंत हटा दिया जाता है: कोई फ़ोटो सेव या भेजी नहीं जाती।</string>

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.core.diet.Gtin
 import app.klabs.kinetry.diet.R
 import app.klabs.kinetry.diet.data.BarcodeLookup
+import app.klabs.kinetry.diet.data.pack.PackProgress
 import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.Headline
 import app.klabs.kinetry.ui.kit.KtButton
@@ -110,7 +112,9 @@ fun BarcodeScreen(
     val c = Kt.colors
     val margin = screenMargin()
     var typing by rememberSaveable { mutableStateOf(initialTyping) }
-    Box(Modifier.fillMaxSize().background(c.bg)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
+        // The panel never takes more than about half the screen (big text scrolls in it), so the guide box keeps room.
+        val panelMax = maxHeight * 0.55f
         if (ui.camera) preview()
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().background(c.bg.copy(alpha = 0.72f)).windowInsetsPadding(WindowInsets.statusBars)) {
@@ -127,14 +131,14 @@ fun BarcodeScreen(
             // The guide box is centred in the picture left between the top bar and the panel.
             if (ui.camera) ScanGuide(Modifier.fillMaxWidth().weight(1f)) else Spacer(Modifier.weight(1f))
             Column(
-                Modifier.fillMaxWidth().background(c.bg.copy(alpha = 0.86f)).navigationBarsPadding()
-                    .padding(horizontal = margin, vertical = 12.dp)
-                    .verticalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().heightIn(max = panelMax).background(c.bg.copy(alpha = 0.86f)).navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = margin, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 val nf = ui.notFound
                 when {
-                    nf != null -> NotFoundCard(nf, actions)
+                    nf != null -> NotFoundCard(nf, ui, actions, onType = { typing = true })
                     ui.cameraFailed -> Text(stringResource(R.string.barcode_no_camera), style = Kt.type.body, color = c.ink)
                     ui.typingOnly -> Unit
                     else -> Text(
@@ -142,13 +146,15 @@ fun BarcodeScreen(
                         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                if (!ui.pack.installed) {
+                // With a Not found card up, its own Download line offers the data (one accent button per panel).
+                if (!ui.pack.installed && nf == null) {
                     DataCard(
                         ui.pack, ui.wifiOnly,
                         object : FoodActions {
                             override fun download(mobileDataOnce: Boolean) = actions.download(mobileDataOnce)
                             override fun cancelDownload() = actions.cancelDownload()
                         },
+                        wifiNote = false,
                         title = stringResource(R.string.barcode_data_title),
                         about = stringResource(R.string.barcode_data_body),
                     )
@@ -169,9 +175,12 @@ fun BarcodeScreen(
     }
 }
 
-/** "This barcode isn't in the offline data yet": the number, Add as my food (saved with it), Scan again. */
+/**
+ * "This barcode isn't in the offline data yet": the number, Add as my food (saved with it), the barcode data's
+ * download (outlined, when it isn't on the phone) and Scan again (Type the number when there is no camera).
+ */
 @Composable
-private fun NotFoundCard(nf: BarcodeLookup.NotFound, actions: BarcodeActions) {
+private fun NotFoundCard(nf: BarcodeLookup.NotFound, ui: BarcodeUi, actions: BarcodeActions, onType: () -> Unit) {
     val c = Kt.colors
     KtCard(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         AnnotationText(stringResource(R.string.barcode_code, nf.code))
@@ -184,8 +193,26 @@ private fun NotFoundCard(nf: BarcodeLookup.NotFound, actions: BarcodeActions) {
         KtButton(stringResource(R.string.barcode_add_mine), { actions.addAsMine(nf.code) }, Modifier.fillMaxWidth(), tall = true)
         Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.barcode_add_mine_sub), style = Kt.type.bodyS, color = c.inkMuted)
+        val pack = ui.pack
+        if (!pack.installed && pack.downloadBytes != null) {
+            Spacer(Modifier.height(12.dp))
+            when (pack.progress.state) {
+                PackProgress.State.RUNNING, PackProgress.State.WAITING -> AnnotationText(
+                    if (pack.progress.state == PackProgress.State.RUNNING) stringResource(R.string.food_data_progress, (pack.progress.fraction * 100).toInt())
+                    else stringResource(R.string.food_data_waiting),
+                )
+                else -> KtButton(
+                    stringResource(R.string.barcode_data_button, DietFormat.mb(pack.downloadBytes)), { actions.download(false) },
+                    Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined,
+                )
+            }
+        }
         Spacer(Modifier.height(8.dp))
-        KtButton(stringResource(R.string.barcode_scan_again), actions::scanAgain, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
+        if (ui.camera) {
+            KtButton(stringResource(R.string.barcode_scan_again), actions::scanAgain, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
+        } else {
+            KtButton(stringResource(R.string.barcode_type), { actions.scanAgain(); onType() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
+        }
     }
 }
 

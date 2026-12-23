@@ -617,6 +617,7 @@
     <string name="barcode_scan_again">Scan again</string>
     <string name="barcode_code">Barcode %1$s</string>
     <string name="barcode_data_title">Download barcode data (India)</string>
+    <string name="barcode_data_button">Download barcode data · %1$s MB</string>
     <string name="barcode_data_body">Packaged foods from Open Food Facts, looked up offline. Without it, only barcodes saved on your own foods are found.</string>
     <string name="barcode_perm_title">Scan packaged food</string>
     <string name="barcode_perm_body">Kinetry reads the barcode with the camera. Each frame is read on this phone and dropped at once: no photo is saved or sent.</string>

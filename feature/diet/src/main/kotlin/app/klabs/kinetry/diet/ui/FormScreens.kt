@@ -216,6 +216,15 @@ fun CustomFoodScreen(
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
             Headline(stringResource(if (initial != null) R.string.food_custom_edit else R.string.food_custom_title))
+            // From a scan's Add as my food the barcode comes first, so it's seen; otherwise it's the last, optional field.
+            val barcodeField: @Composable () -> Unit = {
+                DietField(
+                    stringResource(R.string.food_field_barcode), barcode, { barcode = it }, number = true, maxDigits = 14,
+                    note = if (!barcodeOk) stringResource(R.string.food_barcode_bad) else null,
+                )
+            }
+            val barcodeFirst = initial == null && initialBarcode.isNotEmpty()
+            if (barcodeFirst) barcodeField()
             DietField(stringResource(R.string.food_field_name), name, { name = it })
             DietField(stringResource(R.string.food_field_name_hi), nameHi, { nameHi = it })
             if (numbers) {
@@ -243,10 +252,7 @@ fun CustomFoodScreen(
                     note = if (perServing) stringResource(R.string.food_serving_g_note) else null,
                 )
             }
-            DietField(
-                stringResource(R.string.food_field_barcode), barcode, { barcode = it }, number = true, maxDigits = 14,
-                note = if (!barcodeOk) stringResource(R.string.food_barcode_bad) else null,
-            )
+            if (!barcodeFirst) barcodeField()
             Spacer(Modifier.height(8.dp))
         }
     }
