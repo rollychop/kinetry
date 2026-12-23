@@ -41,6 +41,8 @@ android {
         buildConfig = true
         compose = true
     }
+    // The exported Room schemas as debug assets, for MigrationTestHelper (DietDbMigrationTest), as :app does.
+    sourceSets.getByName("debug").assets.srcDir("$projectDir/schemas")
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

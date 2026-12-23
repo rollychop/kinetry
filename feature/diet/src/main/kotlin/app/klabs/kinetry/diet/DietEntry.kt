@@ -34,6 +34,9 @@ import app.klabs.kinetry.diet.ui.DietViewModel
 import app.klabs.kinetry.diet.ui.FoodActions
 import app.klabs.kinetry.diet.ui.FoodScreen
 import app.klabs.kinetry.diet.ui.FoodTodayCard
+import app.klabs.kinetry.diet.ui.MeasureScreen
+import app.klabs.kinetry.diet.ui.WeighInScreen
+import app.klabs.kinetry.diet.ui.WeightTableScreen
 import app.klabs.kinetry.diet.ui.PacksScreen
 import app.klabs.kinetry.diet.ui.PlateSheet
 import app.klabs.kinetry.diet.ui.ProfileScreen
@@ -63,6 +66,9 @@ object DietRoutes {
     const val SUPPORT = "diet/support"
     const val SETTINGS = "settings/diet"
     const val PACKS = "settings/diet/packs"
+    const val WEIGH = "body/weight"
+    const val MEASURE = "body/measure"
+    const val WEIGHTS = "body/weights"
 
     fun search(slot: MealSlot) = "food/search?slot=${slot.name}"
     fun quick(entry: Long = 0) = "food/quick?entry=$entry"
@@ -92,8 +98,26 @@ fun NavGraphBuilder.dietGraph(
     onTabHidden: () -> Unit,
     onLicences: () -> Unit,
     onDeletedAll: () -> Unit = {},
+    /** Opens the Plans tab (the insight card's "See a strength plan"). */
+    onPlans: () -> Unit = {},
+    /** The app's Health Connect weigh-in row for Settings → Food and body; null hides the section. */
+    healthRow: (@Composable () -> Unit)? = null,
 ) {
-    composable(DietRoutes.FOOD) { FoodRoute(nav, vm, onTabHidden) }
+    composable(DietRoutes.FOOD) { FoodRoute(nav, vm, onTabHidden, onPlans) }
+    composable(DietRoutes.WEIGH) {
+        val ui by vm.ui.collectAsStateWithLifecycle()
+        if (ui.loaded) WeighInScreen(ui, onSave = vm::saveWeighIn, onBack = { nav.popBackStack() })
+    }
+    composable(DietRoutes.MEASURE) {
+        val ui by vm.ui.collectAsStateWithLifecycle()
+        if (ui.loaded) MeasureScreen(ui, onSave = { w, n, h, d, l -> vm.saveMeasurement(w, n, h, d, l) }, onBack = { nav.popBackStack() })
+    }
+    composable(DietRoutes.WEIGHTS) {
+        val ui by vm.ui.collectAsStateWithLifecycle()
+        // Never with Hide weight on: the table is all weights.
+        if (ui.loaded && !ui.settings.hideWeight) WeightTableScreen(ui, onDelete = vm::deleteWeighIn, onBack = { nav.popBackStack() })
+        else if (ui.loaded) LaunchedEffect(Unit) { nav.popBackStack() }
+    }
     composable(DietRoutes.SEARCH, arguments = listOf(navArgument("slot") { type = NavType.StringType; defaultValue = "" })) { e ->
         // The route's slot applies once; after that the user's own slot changes (kept in the SavedStateHandle) win.
         val routeSlot = e.arguments?.getString("slot").orEmpty()
@@ -152,7 +176,7 @@ fun NavGraphBuilder.dietGraph(
     }
     composable(DietRoutes.TARGETS) {
         val ui by vm.ui.collectAsStateWithLifecycle()
-        TargetsScreen(ui, vm::setCustomTarget, onSupport = { nav.navigate(DietRoutes.SUPPORT) }, onBack = { nav.popBackStack() })
+        TargetsScreen(ui, vm::setCustomTarget, onSupport = { nav.navigate(DietRoutes.SUPPORT) }, onBack = { nav.popBackStack() }, onBodyFatForBmr = vm::setBodyFatForBmr)
     }
     composable(DietRoutes.PROFILE) {
         val ui by vm.ui.collectAsStateWithLifecycle()
@@ -178,6 +202,7 @@ fun NavGraphBuilder.dietGraph(
                 override fun deleteAll() { vm.deleteAll(onDeletedAll) }
                 override fun back() { nav.popBackStack() }
             },
+            healthRow = healthRow,
         )
     }
     composable(DietRoutes.PACKS) {
@@ -196,12 +221,13 @@ fun NavGraphBuilder.dietGraph(
 }
 
 @Composable
-private fun FoodRoute(nav: NavHostController, vm: DietViewModel, onTabHidden: () -> Unit) {
+private fun FoodRoute(nav: NavHostController, vm: DietViewModel, onTabHidden: () -> Unit, onPlans: () -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     if (!ui.loaded) return
     LaunchedEffect(Unit) { vm.refreshPacks() }
-    // Back on screen (the next morning, say): read the date and hour again.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshClock() }
+    // Back on screen (the next morning, say): read the date and hour again, recompute adaptive energy use if a week
+    // has passed (no background work) and work out the gentle flags.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onFoodOpen() }
     if (ui.settings.setupState == SetupState.NONE) {
         SetupScreen(
             today = ui.today,
@@ -247,6 +273,14 @@ private fun FoodRoute(nav: NavHostController, vm: DietViewModel, onTabHidden: ()
             override fun openSettings() { nav.navigate(DietRoutes.SETTINGS) }
             override fun openSupport() { nav.navigate(DietRoutes.SUPPORT) }
             override fun answerSafety() { nav.navigate(DietRoutes.SAFETY) }
+            override fun openWeighIn() { nav.navigate(DietRoutes.WEIGH) { launchSingleTop = true } }
+            override fun openMeasure() { nav.navigate(DietRoutes.MEASURE) { launchSingleTop = true } }
+            override fun openWeightTable() { nav.navigate(DietRoutes.WEIGHTS) { launchSingleTop = true } }
+            override fun openPlans() = onPlans()
+            override fun useMaintain() { vm.useMaintain() }
+            override fun useGentlePace() { vm.useGentlePace() }
+            override fun dismissFlag(kind: app.klabs.kinetry.core.diet.FlagKind) { vm.dismissFlag(kind) }
+            override fun markAkaShown() { vm.markAkaShown() }
         },
         toast = toast,
     )
@@ -363,3 +397,20 @@ fun foodTodayCardShown(vm: DietViewModel): Boolean {
 
 /** Delete all data (Settings → Data) also deletes the diet data. */
 suspend fun deleteAllDietData(context: android.content.Context) = DietViewModel.deleteDietData(DietContainer.get(context))
+
+/** The `diet` section for Settings → Data → Export (null when there is no diet data). Never the safety answer. */
+suspend fun exportDietData(context: android.content.Context): kotlinx.serialization.json.JsonObject? =
+    app.klabs.kinetry.diet.data.DietTransfer.exportJson(DietContainer.get(context).db)
+
+/**
+ * Imports a file's `diet` section ([replace]: diet.db is cleared first). A profile from the file finishes setup
+ * here; the safety question is asked again before any target, as after a restore. Returns false when the section
+ * can't be read.
+ */
+suspend fun importDietData(context: android.content.Context, section: kotlinx.serialization.json.JsonObject, replace: Boolean): Boolean {
+    val c = DietContainer.get(context)
+    val data = app.klabs.kinetry.diet.data.DietTransfer.parse(section) ?: return false
+    app.klabs.kinetry.diet.data.DietTransfer.import(c.repo, c.db, data, replace)
+    if (data.profile != null) c.settings.update { if (it.setupState == SetupState.NONE) it.copy(setupState = SetupState.DONE) else it }
+    return true
+}

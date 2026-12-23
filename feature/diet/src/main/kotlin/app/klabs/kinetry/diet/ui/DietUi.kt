@@ -2,7 +2,15 @@ package app.klabs.kinetry.diet.ui
 
 import app.klabs.kinetry.core.diet.Activity
 import app.klabs.kinetry.core.diet.AgeBand
+import app.klabs.kinetry.core.diet.BfEstimate
+import app.klabs.kinetry.core.diet.BmiClass
 import app.klabs.kinetry.core.diet.BmiCutoffs
+import app.klabs.kinetry.core.diet.BodyComp
+import app.klabs.kinetry.core.diet.FlagKind
+import app.klabs.kinetry.core.diet.Insight
+import app.klabs.kinetry.core.diet.Trend
+import app.klabs.kinetry.core.diet.TrendPoint
+import app.klabs.kinetry.core.diet.WeightPoint
 import app.klabs.kinetry.core.diet.DaySummary
 import app.klabs.kinetry.core.diet.Diary
 import app.klabs.kinetry.core.diet.DiaryItem
@@ -24,7 +32,10 @@ import app.klabs.kinetry.diet.data.user.CustomFood
 import app.klabs.kinetry.diet.data.user.DayStatus
 import app.klabs.kinetry.diet.data.user.DietProfile
 import app.klabs.kinetry.diet.data.user.FoodLogEntry
+import app.klabs.kinetry.diet.data.user.Measurement
 import app.klabs.kinetry.diet.data.user.PlateWithItems
+import app.klabs.kinetry.diet.data.user.TargetSnapshot
+import app.klabs.kinetry.diet.data.user.WeighIn
 import app.klabs.kinetry.diet.settings.DietSettings
 import java.time.LocalDate
 
@@ -40,6 +51,12 @@ data class PackUi(
     /** The newest pack version in the bundled manifest (what an app update brings). */
     val latestVersion: Int? = null,
 )
+
+/** A measurement site's latest value and the day it was taken. */
+data class Measured(val cm: Double, val day: Long)
+
+/** Adaptive TDEE's progress for "Learning from your logs · 9 of 14 complete days" (§2.8 item 4). */
+data class AdaptiveStatus(val completeDays: Int, val weighIns: Int, val ready: Boolean)
 
 /** Everything the Food tab, its Today card and Settings → Diet show. Pure data, so screenshots can build it. */
 data class DietUi(
@@ -57,7 +74,55 @@ data class DietUi(
     val loaded: Boolean = true,
     /** The app's weight unit is pounds (weight follows the app's kg/lb). */
     val pounds: Boolean = false,
+    /** Every weigh-in, oldest first (D3). */
+    val weighIns: List<WeighIn> = emptyList(),
+    /** Every measurement, oldest first. */
+    val measurements: List<Measurement> = emptyList(),
+    /** The latest adaptive TDEE snapshot (null: the formula alone). */
+    val snapshot: TargetSnapshot? = null,
+    /** The gentle flags on screen now (already throttled). */
+    val flags: List<FlagKind> = emptyList(),
+    /** Adaptive TDEE's counts, read when the Food tab opens. */
+    val adaptive: AdaptiveStatus? = null,
 ) {
+    val sex: EstimateSex get() = EstimateSex.entries.firstOrNull { it.name == profile?.sexForEstimate } ?: EstimateSex.X
+    val cutoffs: BmiCutoffs get() = if (profile?.bmiCutoffs == BmiCutoffs.WHO.name) BmiCutoffs.WHO else BmiCutoffs.ASIAN
+
+    /** The latest value of each site (sites are measured on their own days; the latest of each counts). */
+    val waist: Measured? get() = measurements.lastOrNull { it.waistCm != null }?.let { Measured(it.waistCm!!, it.epochDay) }
+    val neck: Measured? get() = measurements.lastOrNull { it.neckCm != null }?.let { Measured(it.neckCm!!, it.epochDay) }
+    val hip: Measured? get() = measurements.lastOrNull { it.hipCm != null }?.let { Measured(it.hipCm!!, it.epochDay) }
+    val device: Measurement? get() = measurements.lastOrNull { it.deviceBfPct != null }
+
+    /** The trend at each weigh-in (time-aware EMA). */
+    val trend: List<TrendPoint> by lazy { Trend.ema(weighIns.map { WeightPoint(it.epochDay, it.kg) }) }
+
+    /** Adults only: under 18 there are no body numbers at all (§3.1). */
+    private val bodyNumbers: Boolean get() = age?.let { it >= Safety.ADULT_AGE } == true
+
+    val bmi: Double? get() = if (bodyNumbers) weightKg?.let { w -> profile?.heightCm?.let { h -> BodyComp.bmi(w, h) } } else null
+    val bmiClass: BmiClass? get() = bmi?.let { BodyComp.bmiClass(it, cutoffs) }
+    val whtr: Double? get() = if (bodyNumbers) waist?.let { w -> profile?.heightCm?.let { h -> BodyComp.whtr(w.cm, h) } } else null
+
+    /** The body fat estimate (device, tape or BMI), or null; adults only. */
+    val bodyFat: BfEstimate? by lazy {
+        if (!bodyNumbers) null
+        else BodyComp.estimate(sex, profile?.heightCm, weightKg, age, waist?.cm, neck?.cm, hip?.cm, device?.deviceBfPct)
+    }
+
+    /** "Higher body fat at a typical weight" as shown (Hide body fat drops its body-fat reason). */
+    val insight: Insight? by lazy {
+        BodyComp.insight(sex, age, weightKg, profile?.heightCm, waist?.cm, bodyFat, cutoffs, settings.hideBodyFat)
+    }
+
+    /** The same rule for the protein target, which doesn't depend on what is shown. */
+    private val insightForTargets: Insight? by lazy {
+        BodyComp.insight(sex, age, weightKg, profile?.heightCm, waist?.cm, bodyFat, cutoffs, hideBodyFat = false)
+    }
+
+    /** A body fat value Katch–McArdle may use (device or tape; never BMI only), when the user chose to use it. */
+    val bodyFatForBmr: Double? get() = bodyFat?.takeIf { profile?.bfForBmr == true && it.method.usableForBmr }?.pct
+
     /** Null without a valid birth year (no numbers); 17 at exactly 18 by year until this year's birthday answer. */
     val age: Int? get() = profile?.let { Safety.effectiveAge(it.birthYear, today.year, it.birthdayPassed, it.birthdayAnsweredYear) }
 
@@ -87,8 +152,14 @@ data class DietUi(
             gainPct = p.gainPct,
             cutoffs = if (p.bmiCutoffs == BmiCutoffs.WHO.name) BmiCutoffs.WHO else BmiCutoffs.ASIAN,
             customKcal = p.customKcal,
+            bodyFatPct = bodyFatForBmr,
+            higherFatAtTypicalWeight = insightForTargets != null,
+            tdeeFactor = adaptiveFactor,
         )
     }
+
+    /** Adaptive energy use as a factor on the formula's prior (1 until a snapshot says otherwise). */
+    val adaptiveFactor: Double get() = snapshot?.takeIf { it.tdeePrior > 0 && it.tdeeUsed > 0 }?.let { it.tdeeUsed / it.tdeePrior } ?: 1.0
 
     /** Targets, only in targets mode. */
     val targets: Targets? get() = if (mode == DietMode.TARGETS) input?.let(TargetMath::compute) else null

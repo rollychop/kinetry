@@ -17,9 +17,9 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class DietDbSchemaTest {
-    @Test fun versionOneSchemaMatchesTheCompiledDatabase() {
+    @Test fun latestSchemaMatchesTheCompiledDatabase() {
         val root = System.getProperty("kinetry.root")?.let(::File) ?: File("").absoluteFile.parentFile.parentFile
-        val schema = File(root, "feature/diet/schemas/app.klabs.kinetry.diet.data.user.DietDatabase/1.json")
+        val schema = File(root, "feature/diet/schemas/app.klabs.kinetry.diet.data.user.DietDatabase/${DietDatabase.VERSION}.json")
         assertTrue(schema.exists(), "commit $schema (KSP writes it on build)")
         val hash = Regex("\"identityHash\"\\s*:\\s*\"([0-9a-f]+)\"").find(schema.readText())!!.groupValues[1]
         val db = DietDatabase.inMemory(RuntimeEnvironment.getApplication())
@@ -28,6 +28,6 @@ class DietDbSchemaTest {
         val version = sdb.query("PRAGMA user_version").use { it.moveToFirst(); it.getInt(0) }
         db.close()
         assertEquals(hash, stored)
-        assertEquals(1, version)
+        assertEquals(DietDatabase.VERSION, version)
     }
 }

@@ -74,7 +74,7 @@ import app.klabs.kinetry.ui.theme.Kt
  * clamped at the floor with the same note, asking again above 5000. D2 shows the formula estimate only.
  */
 @Composable
-fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit, onBack: () -> Unit) {
+fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit, onBack: () -> Unit, onBodyFatForBmr: (Boolean) -> Unit = {}) {
     val c = Kt.colors
     val margin = screenMargin()
     val t = ui.targets
@@ -95,18 +95,27 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
             val input = ui.input!!
             val kcal = t.kcal ?: 0
             val custom = ui.profile?.customKcal
+            // Hide weight: no energy-at-rest, energy-use or adjustment numbers and no "per kg" line, since each of
+            // them gives the weight back with a little arithmetic (D2 review nit d).
+            val hideW = ui.settings.hideWeight
+            val bmrMethod = stringResource(if (t.bmrKatch != null) R.string.body_how_bmr_both else R.string.diet_how_bmr_method)
             RowGroup {
                 if (ui.showKcal) {
-                    Fact(stringResource(R.string.diet_how_bmr), stringResource(R.string.food_kcal_approx, DietFormat.int(t.bmr)), stringResource(R.string.diet_how_bmr_method))
-                    RowDivider()
-                    Fact(stringResource(R.string.diet_how_activity), activityLabel(input.activity), stringResource(R.string.diet_how_pal, input.activity.pal.toString()))
-                    RowDivider()
-                    Fact(stringResource(R.string.diet_how_tdee), stringResource(R.string.food_kcal_approx, DietFormat.int(t.tdee)), null)
+                    if (!hideW) {
+                        Fact(stringResource(R.string.diet_how_bmr), stringResource(R.string.food_kcal_approx, DietFormat.int(t.bmr)), bmrMethod)
+                        RowDivider()
+                    }
+                    Fact(stringResource(R.string.diet_how_activity), activityLabel(input.activity), if (hideW) null else stringResource(R.string.diet_how_pal, input.activity.pal.toString()))
+                    if (!hideW) {
+                        RowDivider()
+                        Fact(stringResource(R.string.diet_how_tdee), stringResource(R.string.food_kcal_approx, DietFormat.int(t.tdee)), adaptiveMethod(ui))
+                    }
                     if (t.adjustment > 0) {
                         RowDivider()
                         // In words, not a sign: the mono face draws a minus like a hyphen (D2 UI R4).
                         val words = if (input.goal == Goal.GAIN) R.string.food_kcal_more else R.string.food_kcal_less
-                        Fact(stringResource(R.string.diet_how_goal), stringResource(words, DietFormat.int(t.adjustment)), goalLine(input.goal, input.ratePctPerWeek))
+                        val value = if (hideW) stringResource(if (input.goal == Goal.GAIN) R.string.body_goal_surplus else R.string.body_goal_deficit) else stringResource(words, DietFormat.int(t.adjustment))
+                        Fact(stringResource(R.string.diet_how_goal), value, goalLine(input.goal, input.ratePctPerWeek))
                     }
                     if (t.floorApplied || t.customClamped) {
                         // The step that changed the sum: the floor, so the rows add up (TDEE − adjustment < floor).
@@ -123,7 +132,7 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
                     Fact(stringResource(R.string.diet_how_target), stringResource(R.string.food_kcal_approx, DietFormat.int(kcal.toDouble())), targetLine)
                     RowDivider()
                 }
-                Fact(stringResource(R.string.food_protein), stringResource(R.string.food_grams, t.proteinG.toString()), stringResource(R.string.diet_how_protein))
+                Fact(stringResource(R.string.food_protein), stringResource(R.string.food_grams, t.proteinG.toString()), stringResource(if (hideW) R.string.body_how_protein_hidden else R.string.diet_how_protein))
                 RowDivider()
                 Fact(stringResource(R.string.food_fibre), stringResource(R.string.food_grams, t.fibreG.toString()), stringResource(R.string.diet_how_fibre))
                 RowDivider()
@@ -132,7 +141,18 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
             if (t.floorApplied || t.customClamped) {
                 Text(stringResource(R.string.diet_floor_note), style = Kt.type.bodyS, color = c.ink)
             }
-            Text(stringResource(R.string.diet_how_prior), style = Kt.type.bodyS, color = c.inkMuted)
+            Text(stringResource(if (ui.showKcal && ui.snapshot != null && ui.adaptiveFactor != 1.0) R.string.body_how_adaptive else R.string.diet_how_prior), style = Kt.type.bodyS, color = c.inkMuted)
+            adaptiveLine(ui)?.let { Text(it, style = Kt.type.bodyS, color = c.ink) }
+            // Katch–McArdle: only with a scale/scan value or a tape estimate, and only when the user chooses it.
+            val bf = ui.bodyFat
+            if (bf != null && bf.method.usableForBmr && !ui.settings.hideBodyFat && ui.showKcal) {
+                RowGroup {
+                    KtRow(
+                        stringResource(R.string.body_use_bf), subtitle = stringResource(R.string.body_use_bf_sub),
+                        checked = ui.profile?.bfForBmr == true, onCheckedChange = onBodyFatForBmr, horizontalPadding = 16.dp,
+                    )
+                }
+            }
             if (ui.showKcal && t.kcal != null) {
                 SectionHeader(stringResource(R.string.diet_custom_target))
                 DietField(stringResource(R.string.diet_custom_kcal), typed, { typed = it }, number = true, note = stringResource(R.string.diet_custom_note))
@@ -157,6 +177,11 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
         )
     }
 }
+
+/** The energy-use row's method: the formula alone, or adjusted from the logs (estimate). */
+@Composable
+private fun adaptiveMethod(ui: DietUi): String? =
+    if (ui.snapshot != null && ui.adaptiveFactor != 1.0) stringResource(R.string.body_how_tdee_adaptive) else null
 
 @Composable
 private fun goalLine(goal: Goal, rate: Double): String = when (goal) {
@@ -331,7 +356,13 @@ interface DietSettingsActions {
 
 /** Settings → Diet (`settings/diet`, §2.10). */
 @Composable
-fun DietSettingsScreen(ui: DietUi, actions: DietSettingsActions, confirmOpen: Boolean = false) {
+fun DietSettingsScreen(
+    ui: DietUi,
+    actions: DietSettingsActions,
+    confirmOpen: Boolean = false,
+    /** The app's "Save weigh-ins to Health Connect" row (shown only when Health Connect is on in the app). */
+    healthRow: (@Composable () -> Unit)? = null,
+) {
     val margin = screenMargin()
     val s = ui.settings
     var confirm by remember { mutableStateOf(confirmOpen) }
@@ -359,6 +390,10 @@ fun DietSettingsScreen(ui: DietUi, actions: DietSettingsActions, confirmOpen: Bo
                     KtRow(stringResource(R.string.diet_hide_calories), subtitle = stringResource(R.string.diet_hide_calories_sub), checked = s.hideCalories, onCheckedChange = { v -> actions.settings { it.copy(hideCalories = v) } })
                     RowDivider()
                     KtRow(stringResource(R.string.diet_hide_weight), subtitle = stringResource(R.string.diet_hide_weight_sub), checked = s.hideWeight, onCheckedChange = { v -> actions.settings { it.copy(hideWeight = v) } })
+                    if (s.hideWeight) {
+                        RowDivider()
+                        KtRow(stringResource(R.string.body_hide_trend_words), subtitle = stringResource(R.string.body_hide_trend_words_sub), checked = s.hideTrendWords, onCheckedChange = { v -> actions.settings { it.copy(hideTrendWords = v) } })
+                    }
                     RowDivider()
                     KtRow(stringResource(R.string.diet_hide_body_fat), checked = s.hideBodyFat, onCheckedChange = { v -> actions.settings { it.copy(hideBodyFat = v) } })
                     RowDivider()
@@ -402,6 +437,10 @@ fun DietSettingsScreen(ui: DietUi, actions: DietSettingsActions, confirmOpen: Bo
                         }
                     }
                 }
+            }
+            if (healthRow != null && !ui.minor) {
+                item { Header(R.string.body_settings_health) }
+                item { RowGroup(Modifier.padding(horizontal = margin)) { healthRow() } }
             }
             item { Header(R.string.diet_settings_more) }
             item {

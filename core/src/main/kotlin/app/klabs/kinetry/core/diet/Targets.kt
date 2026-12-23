@@ -38,6 +38,15 @@ data class TargetInput(
     val cutoffs: BmiCutoffs = BmiCutoffs.ASIAN,
     /** A target the user typed; clamped at the floor. */
     val customKcal: Int? = null,
+    /**
+     * Body fat % for Katch–McArdle (BN §1.1): only a device value or a tape estimate the user chose to use, never one
+     * from BMI alone. With it the BMR is the mean of Mifflin–St Jeor and Katch–McArdle; the floor stays Mifflin's.
+     */
+    val bodyFatPct: Double? = null,
+    /** "Higher body fat at a typical weight" (BN §3.4): protein 1.6 g/kg. */
+    val higherFatAtTypicalWeight: Boolean = false,
+    /** Adaptive energy use as a factor on the formula's (1.0 until the logs say otherwise; D3). */
+    val tdeeFactor: Double = 1.0,
 )
 
 /**
@@ -46,7 +55,9 @@ data class TargetInput(
  */
 data class Targets(
     val kcal: Int?,
+    /** The BMR used: Mifflin–St Jeor, or its mean with Katch–McArdle when [bmrKatch] is set. */
     val bmr: Double,
+    /** The energy use the target is worked out from: [tdeePrior] × the adaptive factor. */
     val tdee: Double,
     /** The deficit (lose) or surplus (gain) used, in kcal per day; 0 otherwise. */
     val adjustment: Double,
@@ -58,6 +69,11 @@ data class Targets(
     val fibreG: Int,
     val waterMl: Int,
     val waterGlasses: Int,
+    val bmrMifflin: Double = bmr,
+    /** Katch–McArdle's BMR when a body fat value was used; null otherwise. */
+    val bmrKatch: Double? = null,
+    /** BMR × activity, before the adaptive factor. */
+    val tdeePrior: Double = tdee,
 )
 
 /** Targets and their limits (docs/diet-plan.md §3.3, §5; BN §1.3–1.7). */
@@ -120,7 +136,7 @@ object TargetMath {
      */
     fun protein(input: TargetInput, higherFatAtTypicalWeight: Boolean = false): Int {
         val perKg = when {
-            higherFatAtTypicalWeight -> 1.6
+            higherFatAtTypicalWeight || input.higherFatAtTypicalWeight -> 1.6
             input.goal == Goal.GAIN -> 1.6
             input.activity == Activity.VERY || input.activity == Activity.EXTREME -> 1.6
             input.goal == Goal.LOSE && input.activity != Activity.SEDENTARY -> 1.6
@@ -143,9 +159,13 @@ object TargetMath {
     fun glasses(ml: Int): Int = (ml + GLASS_ML - 1) / GLASS_ML
 
     fun compute(input: TargetInput): Targets {
-        val bmr = Energy.bmrMifflin(input.sex, input.kg, input.cm, input.age)
-        val tdee = Energy.tdee(bmr, input.activity)
-        val floorKcal = floor(bmr, input.sex)
+        val bmrM = Energy.bmrMifflin(input.sex, input.kg, input.cm, input.age)
+        val bmrK = input.bodyFatPct?.takeIf { it.isFinite() && it in 2.0..70.0 }?.let { Energy.bmrKatch(input.kg * (1 - it / 100)) }
+        val bmr = if (bmrK != null) (bmrM + bmrK) / 2 else bmrM
+        val prior = Energy.tdee(bmr, input.activity)
+        val tdee = prior * input.tdeeFactor.takeIf { it.isFinite() && it > 0 }.let { it ?: 1.0 }
+        // The floor is never under Mifflin's BMR (BN §1.4), whatever the BMR used for energy use.
+        val floorKcal = floor(bmrM, input.sex)
         var floorApplied = false
         var adjustment = 0.0
         var kcal: Int? = when (input.goal) {
@@ -160,7 +180,7 @@ object TargetMath {
                 round50(tdee, false)
             } else {
                 adjustment = deficit(input.kg, input.ratePctPerWeek, tdee)
-                val (v, applied) = loseTarget(tdee, adjustment, bmr, input.sex)
+                val (v, applied) = loseTarget(tdee, adjustment, bmrM, input.sex)
                 floorApplied = applied
                 v
             }
@@ -189,6 +209,9 @@ object TargetMath {
             fibreG = FIBRE_G,
             waterMl = water,
             waterGlasses = glasses(water),
+            bmrMifflin = bmrM,
+            bmrKatch = bmrK,
+            tdeePrior = prior,
         )
     }
 }

@@ -19,6 +19,9 @@
     <!-- Settings → Health Connect (off by default): finished workouts written as exercise sessions.
          Write only; Kinetry asks for no read permission. -->
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <!-- Settings → Food and body → Save weigh-ins to Health Connect (off by default, only with the setting above on).
+         Write only: Kinetry never reads weight or anything else from Health Connect. -->
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
 
     <!-- Opens Play Store pages for the More apps screen. -->
     <queries>

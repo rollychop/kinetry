@@ -7,7 +7,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import app.klabs.kinetry.core.diet.AdaptiveTdee
+import app.klabs.kinetry.core.diet.BodyComp
 import app.klabs.kinetry.core.diet.Diary
+import app.klabs.kinetry.core.diet.DietMode
+import app.klabs.kinetry.core.diet.FlagKind
+import app.klabs.kinetry.core.diet.GentleFlags
+import app.klabs.kinetry.core.diet.Goal
 import app.klabs.kinetry.core.diet.MealSlot
 import app.klabs.kinetry.core.diet.Nutrients
 import app.klabs.kinetry.core.diet.SafetyAnswers
@@ -19,7 +25,9 @@ import app.klabs.kinetry.diet.data.recomputed
 import app.klabs.kinetry.diet.data.user.CustomFood
 import app.klabs.kinetry.diet.data.user.DietProfile
 import app.klabs.kinetry.diet.data.user.FoodLogEntry
+import app.klabs.kinetry.diet.data.user.Measurement
 import app.klabs.kinetry.diet.data.user.PlateWithItems
+import app.klabs.kinetry.diet.data.user.TargetSnapshot
 import app.klabs.kinetry.diet.settings.DietSettings
 import app.klabs.kinetry.diet.settings.SetupState
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +42,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -63,6 +72,10 @@ class DietViewModel(
     private val hour = MutableStateFlow(clock.hour())
     private val packTick = MutableStateFlow(0)
     private val pounds = MutableStateFlow(false)
+    private val flags = MutableStateFlow<List<FlagKind>>(emptyList())
+    private val adaptive = MutableStateFlow<AdaptiveStatus?>(null)
+
+    private val bodyData = combine(repo.weighIns, repo.measurements, repo.latestSnapshot) { w, m, snap -> Triple(w, m, snap) }
 
     private val dayData = day.flatMapLatest { d ->
         val e = d.toEpochDay()
@@ -87,10 +100,15 @@ class DietViewModel(
     private val safetyReason = flow { emitAll(c.safety.reason) }.flowOn(Dispatchers.IO)
 
     val ui: StateFlow<DietUi> = combine(
-        c.settings.settings, repo.profile, safetyReason, repo.latestWeighIn, dayData,
-    ) { s, p, safety, w, (entries, water, status) ->
-        DietUi(settings = s, profile = p, safety = safety, weightKg = w?.kg, entries = entries, waterMl = water, day = status)
+        c.settings.settings, repo.profile, safetyReason, bodyData, dayData,
+    ) { s, p, safety, (weighIns, measurements, snapshot), (entries, water, status) ->
+        DietUi(
+            settings = s, profile = p, safety = safety, weightKg = weighIns.lastOrNull()?.kg, entries = entries, waterMl = water, day = status,
+            weighIns = weighIns, measurements = measurements, snapshot = snapshot,
+        )
     }.combine(packUi) { u, pack -> u.copy(pack = pack) }
+        .combine(flags) { u, f -> u.copy(flags = f) }
+        .combine(adaptive) { u, a -> u.copy(adaptive = a) }
         .combine(day) { u, d -> u.copy(today = d) }
         .combine(hour) { u, h -> u.copy(hour = h) }
         .combine(pounds) { u, lb -> u.copy(pounds = lb) }
@@ -233,7 +251,11 @@ class DietViewModel(
      */
     fun setCustomTarget(kcal: Int?) = viewModelScope.launch {
         val p = repo.profileNow() ?: return@launch
+        val floor = ui.value.targets?.floorKcal
         repo.saveProfile(p.copy(customKcal = kcal?.coerceAtLeast(0)))
+        // The raw attempt, for "target edited below the floor twice" (§3.4).
+        if (kcal != null && floor != null) repo.recordTargetEdit(kcal, floor)
+        evaluateFlags()
     }
 
     /** Logs a food; returns through [onDone] the saved entry (for "Added 2 roti · Undo"). */
@@ -288,6 +310,149 @@ class DietViewModel(
     suspend fun choice(ref: String): FoodChoice? = repo.choice(ref)
     suspend fun entry(id: Long): FoodLogEntry? = repo.entry(id)
     suspend fun customFood(id: Long): CustomFood? = repo.customFood(id)
+
+
+    // ---- Body (D3) ----
+
+    /**
+     * The Food tab came to the screen: read the clock, switch a Lose goal to Maintain under BMI 18.5, recompute
+     * adaptive energy use if a week has passed (no background work), and work out which gentle flags show.
+     */
+    fun onFoodOpen() = viewModelScope.launch {
+        refreshClock()
+        ui.first { it.loaded }
+        checkLowBmi()
+        recomputeAdaptive()
+        evaluateFlags()
+    }
+
+    /**
+     * A weigh-in for today ([kg] in kilograms). Also written to Health Connect when the user turned that on. Under
+     * Hide weight the screen shows only "Saved" afterwards.
+     */
+    fun saveWeighIn(kg: Double) = viewModelScope.launch {
+        val day = epochDay
+        repo.addWeighIn(day, kg)
+        withContext(Dispatchers.IO) { runCatching { DietContainer.weightSink?.written(day, kg) } }
+        checkLowBmi()
+        evaluateFlags()
+    }
+
+    fun deleteWeighIn(day: Long) = viewModelScope.launch {
+        repo.deleteWeighIn(day)
+        withContext(Dispatchers.IO) { runCatching { DietContainer.weightSink?.deleted(day) } }
+        evaluateFlags()
+    }
+
+    /** Today's measurement: each site's averaged readings (null where not measured), and a scale or scan value. */
+    fun saveMeasurement(waistCm: Double?, neckCm: Double?, hipCm: Double?, deviceBfPct: Double?, deviceLabel: String?) = viewModelScope.launch {
+        if (waistCm == null && neckCm == null && hipCm == null && deviceBfPct == null) return@launch
+        repo.addMeasurement(
+            Measurement(
+                epochDay = epochDay, waistCm = waistCm, neckCm = neckCm, hipCm = hipCm,
+                deviceBfPct = deviceBfPct, deviceLabel = deviceLabel?.trim()?.takeIf { it.isNotEmpty() && deviceBfPct != null }?.take(40),
+                createdAt = clock.now(),
+            ),
+        )
+    }
+
+    fun deleteMeasurement(id: Long) = viewModelScope.launch { repo.deleteMeasurement(id) }
+
+    /** "Use my body fat estimate for energy use" (Katch–McArdle averaged with Mifflin–St Jeor). */
+    fun setBodyFatForBmr(on: Boolean) = viewModelScope.launch {
+        val p = repo.profileNow() ?: return@launch
+        repo.saveProfile(p.copy(bfForBmr = on))
+    }
+
+    /** The one-time "often called 'skinny fat'" line was on screen: never again (§2.8). */
+    fun markAkaShown() = updateSettings { if (it.akaShown) it else it.copy(akaShown = true) }
+
+    /** From the insight card: Maintain (recomposition) instead of a deficit or surplus. */
+    fun useMaintain() = viewModelScope.launch {
+        val p = repo.profileNow() ?: return@launch
+        if (p.goal != Goal.MAINTAIN.name) repo.saveProfile(p.copy(goal = Goal.MAINTAIN.name, goalStartedEpochDay = epochDay))
+    }
+
+    /** From the fast-loss flag: the gentle pace (0.25% a week). */
+    fun useGentlePace() = viewModelScope.launch {
+        val p = repo.profileNow() ?: return@launch
+        repo.saveProfile(p.copy(ratePctPerWeek = app.klabs.kinetry.core.diet.Pace.GENTLE.pctPerWeek, goalStartedEpochDay = epochDay))
+        dismissFlag(FlagKind.FAST_LOSS)
+    }
+
+    fun dismissFlag(kind: FlagKind) = viewModelScope.launch {
+        repo.dismissFlag(kind)
+        flags.value = flags.value - kind
+    }
+
+    /** A Lose goal under BMI 18.5 switches to Maintain, with a kind note (§3.3). */
+    private suspend fun checkLowBmi() {
+        val p = repo.profileNow() ?: return
+        if (p.goal != Goal.LOSE.name) return
+        val h = p.heightCm ?: return
+        val kg = repo.weighInsNow().lastOrNull()?.kg ?: return
+        if (BodyComp.bmi(kg, h) < BodyComp.BMI_LOW - 1e-9) {
+            repo.saveProfile(p.copy(goal = Goal.MAINTAIN.name, goalStartedEpochDay = epochDay))
+            repo.flagShown(FlagKind.GOAL_SWITCHED)
+        }
+    }
+
+    /**
+     * Adaptive energy use (§5): the counts for "Learning from your logs" every time, and a recompute at most once a
+     * week, moving the energy use by at most ±150 kcal. Only with targets.
+     */
+    private suspend fun recomputeAdaptive() {
+        val u = ui.value
+        val input = u.input
+        if (u.mode != DietMode.TARGETS || input == null) {
+            adaptive.value = null
+            return
+        }
+        val today = epochDay
+        val prior = app.klabs.kinetry.core.diet.TargetMath.compute(input.copy(tdeeFactor = 1.0)).tdeePrior
+        val days = repo.intakes(today - 60, today - 1)
+        val weighs = repo.weighInsNow().map { app.klabs.kinetry.core.diet.WeightPoint(it.epochDay, it.kg) }
+        val profile = repo.profileNow() ?: return
+        val deficit = input.goal == Goal.LOSE
+        val r = AdaptiveTdee.compute(today, days, weighs, prior, profile.goalStartedEpochDay, deficit)
+        adaptive.value = AdaptiveStatus(r.completeDays, r.weighIns, r.ready)
+        val last = repo.latestSnapshotNow()
+        if (!r.ready || !AdaptiveTdee.due(last?.weekStartEpochDay, today)) return
+        val previous = last?.takeIf { it.tdeePrior > 0 }?.let { it.tdeeUsed / it.tdeePrior * prior } ?: prior
+        val used = AdaptiveTdee.step(previous, r.tdee)
+        val t = app.klabs.kinetry.core.diet.TargetMath.compute(input.copy(tdeeFactor = used / prior))
+        repo.saveSnapshot(
+            TargetSnapshot(
+                weekStartEpochDay = today, tdeePrior = prior, tdeeObs = r.tdeeObs, confidence = r.confidence, tdeeUsed = used,
+                kcalTarget = t.kcal ?: 0, proteinG = t.proteinG, fibreG = t.fibreG, waterMl = t.waterMl,
+                floorApplied = t.floorApplied, reason = "ADAPTIVE",
+            ),
+        )
+    }
+
+    /** Which gentle flags hold now, after the once-per-14-days throttle (§3.4). */
+    private suspend fun evaluateFlags() {
+        val u = ui.value
+        if (!u.loaded || u.minor || u.profile == null) {
+            flags.value = emptyList()
+            return
+        }
+        val today = epochDay
+        val now = clock.now()
+        val records = repo.flagRecords()
+        val held = buildList {
+            if (GentleFlags.fastLoss(u.trend, today)) add(FlagKind.FAST_LOSS)
+            val floor = u.input?.let { app.klabs.kinetry.core.diet.TargetMath.compute(it).floorKcal }
+            if (floor != null && GentleFlags.lowIntake(repo.intakes(today - GentleFlags.LOW_INTAKE_LOOKBACK, today - 1), floor, today)) add(FlagKind.LOW_INTAKE)
+            val since = records[FlagKind.BELOW_FLOOR_EDITS]?.dismissedAt ?: 0L
+            if (GentleFlags.belowFloorEdits(repo.belowFloorEditsSince(since))) add(FlagKind.BELOW_FLOOR_EDITS)
+        }
+        val shown = held.filter { GentleFlags.visible(records[it], now) }
+        for (k in shown) if (GentleFlags.startsShowing(records[k], now)) repo.flagShown(k)
+        // The goal switch is a one-off note: on screen until dismissed.
+        val switched = records[FlagKind.GOAL_SWITCHED]?.takeIf { it.dismissedAt == null }?.let { FlagKind.GOAL_SWITCHED }
+        flags.value = listOfNotNull(switched) + shown
+    }
 
     /** Download from a tap that showed the size. [mobileDataOnce]: "Use mobile data this time". */
     fun download(mobileDataOnce: Boolean = false) {

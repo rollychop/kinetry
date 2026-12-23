@@ -55,6 +55,7 @@ If you turn on Settings → Health Connect, Kinetry asks Android's Health Connec
 - Kinetry asks for no read permission and never reads your health data.
 - Health Connect keeps the data on your phone. Other apps can read it only if you allow them in Health Connect; their use is covered by their own policies.
 - To stop, turn the setting off in Kinetry or take the permission back in Health Connect. Sessions already written stay in Health Connect until you delete them there.
+- **Weigh-ins (optional, off by default):** with Settings → Health Connect on, you can also turn on Settings → Food and body → Save weigh-ins to Health Connect. Kinetry then asks for one more permission, to write weight, and writes each weigh-in you enter (one per day). Deleting a weigh-in in Kinetry deletes the one Kinetry wrote. Kinetry never reads weight or any other data from Health Connect.
 
 ## Android backup
 
@@ -75,6 +76,7 @@ Settings → Data → Delete all data removes every session, set and plan you bu
 | Camera | Only for the camera form coach, and only when you open it. You can use every other part of the app without it. |
 | Notifications | Shows the rest countdown while the app is in the background, and the "rest over" alert. |
 | Health Connect: write exercise | Only if you turn on Settings → Health Connect: writes each finished workout as an exercise session. No read permission is asked for. |
+| Health Connect: write weight | Only if you also turn on Settings → Food and body → Save weigh-ins to Health Connect: writes each weigh-in. No read permission is asked for. |
 | Internet | Only to download food data from GitHub after you tap Download. Nothing is uploaded. |
 | Network state | Lets a download wait for Wi-Fi when you choose Wi-Fi only. |
 

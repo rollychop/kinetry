@@ -102,3 +102,44 @@ fun HealthConnectRow(enabled: Boolean, onEnabled: (Boolean) -> Unit) {
         }
     }
 }
+
+/**
+ * Settings → Food and body → Save weigh-ins to Health Connect (D3, off by default). Shown only while Settings →
+ * Health Connect is on. Turning it on asks for one more permission, write weight; nothing is ever read.
+ */
+@Composable
+fun HealthWeightRow(enabled: Boolean, onEnabled: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val fixed = LocalHealthConnectState.current
+    val sync = remember(context) { HealthConnectSync(context) }
+    var granted by remember { mutableStateOf(fixed?.granted ?: false) }
+    val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycle, fixed) {
+        if (fixed != null) granted = fixed.granted else lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { granted = sync.weightGranted() }
+    }
+    val launcher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { got ->
+        val ok = got.containsAll(HealthConnectMapping.WEIGHT_PERMISSIONS)
+        onEnabled(ok)
+        scope.launch { if (fixed == null) granted = sync.weightGranted() }
+    }
+    val on = enabled && granted
+    KtRow(
+        stringResource(R.string.health_weight_title),
+        subtitle = stringResource(
+            when {
+                on -> R.string.health_weight_on
+                enabled -> R.string.health_weight_missing
+                else -> R.string.health_weight_sub
+            },
+        ),
+        checked = on,
+        onCheckedChange = { v ->
+            when {
+                !v -> onEnabled(false)
+                granted -> onEnabled(true)
+                else -> runCatching { launcher.launch(HealthConnectMapping.WEIGHT_PERMISSIONS) }
+            }
+        },
+    )
+}

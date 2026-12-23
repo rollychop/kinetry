@@ -23,9 +23,16 @@ State on 21 Dec 2026: main builds green, debug APK on prerelease `debug-64`. Rev
 - [ ] **Hindi read-through** of the diet strings (`feature/diet/src/main/res/values-hi/strings.xml`) and the unit words (कटोरी, बड़ा चम्मच…).
 - [ ] **Slot renames** (Settings → Diet → Meals): Early tea and Late night can be shown; renaming slots is not built yet.
 - [ ] **Data card copy:** v1 has no remote manifest (pinned hashes), so the card says new food data comes with app updates instead of "checks GitHub once a day" (R7 copy). Restore that line if manifest signing comes back.
-- [ ] **Gentle flags** (§3.4) and "target edited below the floor twice" come with D3, with the weigh-in trend.
+- [x] **Gentle flags** (§3.4) and "target edited below the floor twice" come with D3, with the weigh-in trend. (wip/d3: `core/diet/GentleFlags.kt`, `target_edit` table)
 - [ ] **Real phone:** setup, logging speed and the Food tab at 1.6× and in Hindi (labels fitted by measurement, §4.3).
 - [ ] **In-app updates (Play In-App Updates):** soft prompt, forced after N days (owner said 14, maybe 7) — research → critic → build. Research: [research-more/in-app-updates.md](research-more/in-app-updates.md); YouTube, sounds and spoken yoga timer: [research-more/media-sound-voice.md](research-more/media-sound-voice.md).
+
+## Diet module, D3 (branch `wip/d3`, see [diet-plan.md](diet-plan.md) §2.8, §5, §11 D3)
+- [ ] **Real phone:** a week of weigh-ins (twice a week) and the trend chart; Measure with a tape (waist, neck, hip) and the figure guide; the Body tab at 1.6× and in Hindi.
+- [ ] **Health Connect weigh-ins (write only):** Settings → Food and body → Save weigh-ins to Health Connect (shown only with Settings → Health Connect on). Check on a phone that a weigh-in appears in Health Connect and that deleting it in Kinetry removes it there. Kinetry never reads weight from Health Connect (reading would need READ_WEIGHT and a Play health declaration; owner call).
+- [ ] **Hindi read-through** of the new `body_*` strings.
+- [ ] **Owner choice:** adaptive TDEE keeps its factor when the goal or activity changes (energy use doesn't depend on the goal). Reset it on an activity change if that reads wrong.
+- [ ] **Play forms:** the Health Connect declaration now also lists Weight (write) — see [data-safety.md](data-safety.md).
 
 ## Open code findings (from [final-code-recheck.md](reviews/final-code-recheck.md))
 The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exit only claimed once the screen is resumed). No recheck has been run since that fix. Minors left:

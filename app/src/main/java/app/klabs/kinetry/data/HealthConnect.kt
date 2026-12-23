@@ -5,7 +5,9 @@ import android.os.Build
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.units.Mass
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.log.LogSession
 import java.time.Instant
@@ -20,6 +22,27 @@ object HealthConnectMapping {
     /** The only permission asked for: write exercise sessions. */
     val WRITE_EXERCISE: String = HealthPermission.getWritePermission(ExerciseSessionRecord::class)
     val PERMISSIONS: Set<String> = setOf(WRITE_EXERCISE)
+
+    /** Asked for only by Settings → Food and body → Save weigh-ins to Health Connect: write weight, never read. */
+    val WRITE_WEIGHT: String = HealthPermission.getWritePermission(WeightRecord::class)
+    val WEIGHT_PERMISSIONS: Set<String> = setOf(WRITE_WEIGHT)
+
+    /** A weigh-in's client id: one record per day, so writing a day again replaces it. */
+    fun weightId(epochDay: Long): String = "kinetry-weight-$epochDay"
+
+    /**
+     * A day's weigh-in as a Health Connect weight record, at 08:00 on that day in [zone] (Kinetry keeps one weigh-in
+     * per day, not its time). [version] must grow for a rewrite to replace the old record.
+     */
+    fun weightRecord(epochDay: Long, kg: Double, version: Long, zone: ZoneId = ZoneId.systemDefault()): WeightRecord {
+        val time = java.time.LocalDate.ofEpochDay(epochDay).atTime(8, 0).atZone(zone).toInstant()
+        return WeightRecord(
+            time = time,
+            zoneOffset = zone.rules.getOffset(time),
+            weight = Mass.kilograms(kg),
+            metadata = Metadata.manualEntry(clientRecordId = weightId(epochDay), clientRecordVersion = version),
+        )
+    }
 
     /** Health Connect's app on Android 9–13 (built into the system from Android 14). */
     const val PROVIDER = "com.google.android.apps.healthdata"
@@ -110,6 +133,30 @@ class HealthConnectSync(
     /** True when the write permission is granted on this phone. */
     suspend fun granted(): Boolean =
         runCatching { client()?.permissionController?.getGrantedPermissions()?.containsAll(HealthConnectMapping.PERMISSIONS) }.getOrNull() == true
+
+    /** True when the write-weight permission is granted on this phone. */
+    suspend fun weightGranted(): Boolean =
+        runCatching { client()?.permissionController?.getGrantedPermissions()?.containsAll(HealthConnectMapping.WEIGHT_PERMISSIONS) }.getOrNull() == true
+
+    private fun weightOn(settings: AppSettings) = settings.healthConnect && settings.healthConnectWeight
+
+    /** Writes a weigh-in when both settings are on and the permission is granted. Never throws. */
+    suspend fun writeWeightIfOn(epochDay: Long, kg: Double, settings: AppSettings, now: Long = System.currentTimeMillis()): Boolean {
+        if (!weightOn(settings)) return false
+        val c = client() ?: return false
+        if (!weightGranted()) return false
+        return runCatching { c.insertRecords(listOf(HealthConnectMapping.weightRecord(epochDay, kg, now))) }.isSuccess
+    }
+
+    /** Deletes the day's weigh-in that Kinetry wrote (only its own record), when the settings are on. Never throws. */
+    suspend fun deleteWeightIfOn(epochDay: Long, settings: AppSettings): Boolean {
+        if (!weightOn(settings)) return false
+        val c = client() ?: return false
+        if (!weightGranted()) return false
+        return runCatching {
+            c.deleteRecords(WeightRecord::class, recordIdsList = emptyList(), clientRecordIdsList = listOf(HealthConnectMapping.weightId(epochDay)))
+        }.isSuccess
+    }
 
     /**
      * Writes [session] when the setting is on and the permission is granted; otherwise does nothing.
