@@ -142,6 +142,8 @@ dependencies {
     implementation(libs.camera.view)
     implementation(libs.mediapipe.tasks.vision)
     implementation(libs.androidx.health.connect)
+    // Form videos open in a Custom Tab (the user's browser): no WebView, no network code in the app.
+    implementation(libs.androidx.browser)
     debugImplementation(libs.androidx.ui.tooling)
 
     testImplementation(libs.junit)

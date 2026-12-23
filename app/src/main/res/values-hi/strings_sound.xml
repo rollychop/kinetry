@@ -13,7 +13,7 @@
     <string name="settings_cue_volume_sub">ध्वनि और आवाज़ कितनी तेज़ हो, आपके मीडिया वॉल्यूम के भीतर।</string>
     <string name="settings_cue_volume_sheet_sub">सबसे ऊँची हद आपका मीडिया वॉल्यूम है। उल्टी गिनती और बोले गए संकेतों के समय संगीत की आवाज़ थोड़ी देर धीमी होती है।</string>
     <string name="settings_sound_more">और ध्वनि विकल्प</string>
-    <string name="settings_sound_more_sub">साइलेंट मोड, फ़ोन की आवाज़</string>
+    <string name="settings_sound_more_sub">साइलेंट मोड, आवाज़ की रफ़्तार, फ़ोन की आवाज़</string>
     <string name="settings_quiet_silent">फ़ोन साइलेंट पर हो तो शांत रहें</string>
     <string name="settings_quiet_silent_sub">रिंगर साइलेंट या वाइब्रेट पर हो तो कोई ध्वनि या आवाज़ नहीं। कंपन और स्क्रीन फिर भी संकेत देंगे।</string>
     <string name="player_media_muted">मीडिया वॉल्यूम बंद है। संकेत सिर्फ़ कंपन और स्क्रीन पर मिलेंगे।</string>

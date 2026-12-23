@@ -80,6 +80,10 @@ This app includes the following third-party components.
     Copyright The Android Open Source Project - Apache License 2.0
     https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt
 
+13. AndroidX Browser (androidx.browser:browser 1.9.0): Custom Tabs for the user's own form videos
+    Copyright The Android Open Source Project - Apache License 2.0
+    https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt
+
 Full text of the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0.txt
 Full text of the SIL Open Font License 1.1: https://openfontlicense.org
 ```

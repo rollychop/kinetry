@@ -72,9 +72,17 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 
 ## Cue sounds (M-S), later
 - [ ] **Listening test** (critique M-S §D): real phone speaker and earbuds at 30/60/100 % media volume, with and without music; blind A/B of tick, go and set_done against Kenney's CC0 Interface Sounds. Real-phone tests 27–35.
-- [ ] **Voice rate and engine status under Sound & voice → More** (R11): deferred to M-V, which fixes rates per session type (R17).
+- [x] (wip/voice-video, M-V) **Voice rate and engine status under Sound & voice → More** (R11): Voice speed 0.7×–1.3× on top of the per-session rates (camera 1.05, yoga 0.95 EN / 0.9 HI, R17), and the phone's voice status (own language, English instead, or none) with a link to the phone's speech settings.
 - [ ] **Halfway in Guided holds** (critique M-S #15): the halfway bell takes that cycle's inhale slot (about 9 s with only an exhale); consider putting it on the exhale slot, or skipping it in Guided.
 - [x] (done in the M-S merge commit on main: both parameters kept, real-phone sound checks renumbered 27–35, d2's check 26 kept) **Merge with `wip/d2`** (review M-S): keep both `SettingsScreen` parameters, re-check every settings screenshot's scroll index after d2's "Food and body" row, renumber the real-phone tests block that both add from 26.
+
+## Spoken yoga timer (M-V) and form videos (M-Y), later
+- [ ] **Real-phone checks 39–47** ([real-phone-tests.md](real-phone-tests.md)): the spoken timer in English and Hindi on Samsung and Google TTS, fallbacks, voice speed, TalkBack, calls, line lengths; form videos on Chrome/Samsung Internet/Firefox/no Custom Tabs browser with PCAPdroid.
+- [ ] **Hindi read-through of the voice lines** (critique N6), with the pending Hindi read-through: `voice_yoga_*` in values-hi, the written-out pose names in `SpokenNames` (वीरभद्रासन एक/दो/तीन, सूर्य नमस्कार ए/बी, the CARs).
+- [ ] **Dim the screen after 30 s of a voice-guided hold** (R18, "if possible"): the player keeps the screen on but at full brightness.
+- [ ] **Voice speed sample**: a "Hear it" button in the Voice speed sheet (needs a short-lived speech engine there).
+- [ ] **Form video IDs in the exported log**: they are in Android backup with the settings, not in Export/Import yet.
+- [ ] **Curated form videos (N5, phase 2)**: only after each pick is reviewed against the no-medical-claims and safety rules; a pack field in the data manifest.
 
 ## Review nits after the d2 + sounds merge (none blocks)
 - [ ] Q1 (d2 review): `PackManager.foodDbLocked` keeps a retired read-only DB open until the process ends if a file goes unusable without `close`/`remove`. Negligible.

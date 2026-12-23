@@ -143,6 +143,8 @@ fun SettingsScreen(
     soundSheetOpen: SoundSheet? = null,
     /** Plays the cue volume sheet's sample; null in previews and screenshots. */
     cueSampler: CueSampler? = null,
+    /** The phone's voice as Sound & voice → More shows it; null: found out when the sheet opens (tests pass one). */
+    voiceStatus: VoiceStatus? = null,
 ) {
     val margin = screenMargin()
     var restSheet by rememberSaveable { mutableStateOf(restSheetOpen) }
@@ -246,6 +248,25 @@ fun SettingsScreen(
                     ProcessingRow(settings, onChange)
                 }
             }
+            // M-Y: the user's own YouTube links, off by default; what opens where, and whose terms apply.
+            item { Header(R.string.settings_videos_header) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    KtRow(
+                        stringResource(R.string.settings_videos), subtitle = stringResource(R.string.settings_videos_sub),
+                        checked = settings.formVideos, onCheckedChange = { v -> onChange { it.copy(formVideos = v) } },
+                    )
+                    if (settings.formVideos) {
+                        RowDivider()
+                        KtRow(
+                            stringResource(R.string.settings_videos_ask), subtitle = stringResource(R.string.settings_videos_ask_sub),
+                            checked = settings.videoAsk, onCheckedChange = { v -> onChange { it.copy(videoAsk = v) } },
+                        )
+                    }
+                    RowDivider()
+                    app.klabs.kinetry.ui.video.VideoTermsNote(Modifier.padding(horizontal = margin, vertical = 12.dp))
+                }
+            }
             item { Header(R.string.settings_appearance) }
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
@@ -327,7 +348,8 @@ fun SettingsScreen(
     if (restSheet) RestSheet(settings.defaultRestSec, { v -> onChange { it.copy(defaultRestSec = v) } }, { restSheet = false })
     when (soundSheet) {
         SoundSheet.VOLUME -> CueVolumeSheet(settings.cueVolume, cueSampler, { v -> onChange { it.copy(cueVolume = v) } }, { soundSheet = null })
-        SoundSheet.MORE -> SoundMoreSheet(settings, onChange, { soundSheet = null })
+        SoundSheet.MORE -> SoundMoreSheet(settings, onChange, { soundSheet = null }, onSpeed = { soundSheet = SoundSheet.SPEED }, status = voiceStatus)
+        SoundSheet.SPEED -> VoiceSpeedSheet(settings.voiceRate, { v -> onChange { it.copy(voiceRate = v) } }, { soundSheet = SoundSheet.MORE })
         null -> Unit
     }
     if (replayExplainer) {
@@ -358,7 +380,7 @@ private fun Note(title: Int, body: Int) {
 }
 
 /** The sheets of Settings → Sound & voice. */
-enum class SoundSheet { VOLUME, MORE }
+enum class SoundSheet { VOLUME, MORE, SPEED }
 
 /** The Feedback header's place in the settings list (Sound & voice's "Haptics" link scrolls to it). */
 private const val FEEDBACK_ITEM = 5
@@ -407,7 +429,7 @@ private fun SoundGroup(
             ),
             settings.voiceDetail,
             enabled = audible,
-        ) { v -> onChange { it.copy(voiceDetail = v) } }
+        ) { v -> onChange { it.copy(voiceDetail = v, voiceDetailPicked = true) } }
         RowDivider()
         KtRow(
             stringResource(R.string.settings_cue_volume), subtitle = stringResource(R.string.settings_cue_volume_sub),
@@ -485,7 +507,13 @@ private fun CueVolumeSheet(value: Int, sampler: CueSampler?, onChange: (Int) -> 
 }
 
 @Composable
-private fun SoundMoreSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit, onDismiss: () -> Unit) {
+private fun SoundMoreSheet(
+    settings: AppSettings,
+    onChange: ((AppSettings) -> AppSettings) -> Unit,
+    onDismiss: () -> Unit,
+    onSpeed: () -> Unit = {},
+    status: VoiceStatus? = null,
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
     KtSheet(onDismiss) {
         SheetTitle(stringResource(R.string.settings_sound_more), null)
@@ -495,16 +523,89 @@ private fun SoundMoreSheet(settings: AppSettings, onChange: ((AppSettings) -> Ap
             horizontalPadding = 0.dp,
         )
         Hairline()
-        var missing by rememberSaveable { mutableStateOf(false) }
         KtRow(
-            stringResource(R.string.settings_tts_voice),
-            subtitle = stringResource(if (missing) R.string.settings_tts_voice_none else R.string.settings_tts_voice_sub),
+            stringResource(R.string.settings_voice_speed), subtitle = stringResource(R.string.settings_voice_speed_sub),
+            value = speedLabel(settings.voiceRate), chevron = true, horizontalPadding = 0.dp,
+            enabled = settings.voiceCues, onClick = onSpeed,
+        )
+        Hairline()
+        var missing by rememberSaveable { mutableStateOf(false) }
+        // The phone's voice as the coach would use it (R20): own language, English instead, or none.
+        val shown = status ?: rememberVoiceStatus(settings.voiceCues)
+        KtRow(
+            stringResource(R.string.settings_voice_status_title),
+            subtitle = if (missing) stringResource(R.string.settings_tts_voice_none) else voiceStatusText(shown),
             chevron = !missing, horizontalPadding = 0.dp,
             onClick = { if (!openTtsSettings(context)) missing = true },
+        )
+        Text(
+            stringResource(R.string.settings_voice_open_only), Modifier.padding(top = 4.dp),
+            style = Kt.type.bodyS, color = Kt.colors.inkMuted,
         )
         Spacer(Modifier.height(16.dp))
         KtButton(stringResource(R.string.common_done), onDismiss, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
     }
+}
+
+/** `1×`, `0.85×`: the voice speed setting (70 to 130 % of the session's pace). */
+fun speedLabel(percent: Int): String {
+    val v = percent / 100.0
+    val t = "%.2f".format(Locale.ROOT, v).trimEnd('0').trimEnd('.')
+    return t + "\u00D7"
+}
+
+/** Settings → Sound & voice → More → Voice speed: a ruler from 0.7× to 1.3×. */
+@Composable
+private fun VoiceSpeedSheet(value: Int, onChange: (Int) -> Unit, onDismiss: () -> Unit) {
+    var v by remember { mutableIntStateOf(value) }
+    KtSheet(onDismiss) {
+        SheetTitle(stringResource(R.string.settings_voice_speed), stringResource(R.string.settings_voice_speed_sheet_sub))
+        TickRuler(
+            value = v, range = app.klabs.kinetry.core.cue.VoiceRules.MIN_RATE..app.klabs.kinetry.core.cue.VoiceRules.MAX_RATE,
+            step = 5, isMajor = { it % 10 == 0 },
+            onValueChange = { v = it },
+            readout = speedLabel(v),
+            description = stringResource(R.string.settings_voice_speed),
+            tickLabel = { speedLabel(it) },
+            stepUnit = "%",
+        )
+        Spacer(Modifier.height(16.dp))
+        KtButton(stringResource(R.string.common_done), { onChange(v); onDismiss() }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true)
+    }
+}
+
+/** What the phone's voice can do for the app's language: [mode] once known (null while checking). */
+data class VoiceStatus(val mode: app.klabs.kinetry.core.cue.VoiceMode?, val language: String)
+
+@Composable
+private fun voiceStatusText(s: VoiceStatus): String = when (s.mode) {
+    null -> stringResource(R.string.settings_voice_status_checking)
+    app.klabs.kinetry.core.cue.VoiceMode.OWN -> stringResource(R.string.settings_voice_status_own, s.language)
+    app.klabs.kinetry.core.cue.VoiceMode.ENGLISH -> stringResource(R.string.coach_voice_english)
+    app.klabs.kinetry.core.cue.VoiceMode.TONES -> stringResource(R.string.settings_voice_status_none)
+}
+
+/** Starts the phone's speech engine while the sheet is open, to say which step of the voice chain it is on. */
+@Composable
+private fun rememberVoiceStatus(voiceOn: Boolean): VoiceStatus {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val language = locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
+    val speech = remember(locale, voiceOn) { if (voiceOn) app.klabs.kinetry.camera.AndroidSpeech(context, locale, manageFocus = false) else null }
+    androidx.compose.runtime.DisposableEffect(speech) { onDispose { speech?.shutdown() } }
+    var mode by remember(speech) { mutableStateOf<app.klabs.kinetry.core.cue.VoiceMode?>(null) }
+    androidx.compose.runtime.LaunchedEffect(speech) {
+        val sp = speech ?: return@LaunchedEffect
+        repeat(50) {
+            if (sp.ready || sp.failed) {
+                mode = sp.mode
+                return@LaunchedEffect
+            }
+            kotlinx.coroutines.delay(200)
+        }
+        mode = app.klabs.kinetry.core.cue.VoiceMode.TONES
+    }
+    return VoiceStatus(mode, language)
 }
 
 @Composable

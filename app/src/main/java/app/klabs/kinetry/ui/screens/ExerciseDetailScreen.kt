@@ -137,6 +137,10 @@ fun ExerciseDetailScreen(
     zone: ZoneId = ZoneId.systemDefault(),
     /** Opens the camera coach; null for moves the coach doesn't support (no button then). */
     onCheckForm: (() -> Unit)? = null,
+    /** The user's own form video (Settings → Form videos); null when that is off (nothing shows). */
+    video: app.klabs.kinetry.ui.video.FormVideoUi? = null,
+    /** Tests: open with a form-video sheet showing. */
+    videoSheet: app.klabs.kinetry.ui.video.VideoSheet? = null,
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -198,6 +202,13 @@ fun ExerciseDetailScreen(
                     Fact(stringResource(R.string.detail_fact_works), Modifier.widthIn(max = 260.dp)) {
                         Text(exercise.primaryMuscles.map { muscleLabel(it) }.joinToString(", "), style = Kt.type.bodyS, color = c.ink)
                     }
+                }
+            }
+            if (video != null) {
+                item {
+                    app.klabs.kinetry.ui.video.FormVideoSection(
+                        exercise.name, video, Modifier.padding(start = margin, end = margin, top = 24.dp), initialSheet = videoSheet,
+                    )
                 }
             }
             item {

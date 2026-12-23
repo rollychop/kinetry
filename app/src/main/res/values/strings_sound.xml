@@ -13,7 +13,7 @@
     <string name="settings_cue_volume_sub">How loud sounds and voice are, within your media volume.</string>
     <string name="settings_cue_volume_sheet_sub">Your media volume sets the top. Music dips briefly for the countdown and spoken cues.</string>
     <string name="settings_sound_more">More sound options</string>
-    <string name="settings_sound_more_sub">Silent mode, the phone\'s voice</string>
+    <string name="settings_sound_more_sub">Silent mode, voice speed, the phone\'s voice</string>
     <string name="settings_quiet_silent">Quiet when the phone is on silent</string>
     <string name="settings_quiet_silent_sub">No sounds or voice while the ringer is on silent or vibrate. Haptics and the screen still cue you.</string>
     <string name="player_media_muted">Media volume is off. Cues are haptic and on screen only.</string>

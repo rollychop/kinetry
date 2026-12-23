@@ -26,6 +26,14 @@ When you use the camera form coach, the camera picture is read on your phone, fr
 
 If you turn on Settings → Camera coach → Save motion replays, Kinetry keeps, for each camera set, the positions of 23 body points and the angles, rep counts and cues the coach worked out, so you can watch the set again as a moving skeleton. No camera picture or video is ever saved. Replays stay on your phone, are not included in Android backup or in the exported log, and are deleted with their set, with Delete all data, or in Settings → Data → Delete all motion replays; the oldest are removed when they pass 50 MB. A replay leaves your phone only if you save it to a file yourself (Save tuning data), and then goes where you choose.
 
+## Spoken cues
+
+Spoken cues (the camera coach's counts and the spoken yoga timer) use your phone's own offline text-to-speech voice; Kinetry never picks a voice that needs the internet. To time its spoken lines, Kinetry asks that voice to say each fixed line once into a temporary file in its own cache, reads how long it is and deletes the file at once; the lengths (not the sound) are kept in the cache. Nothing is recorded from the microphone and nothing is sent.
+
+## YouTube videos (off unless you turn them on)
+
+If you turn on Settings → Form videos, you can add a YouTube link of your own to any exercise. Kinetry keeps only the video's 11-character ID (and which exercise it belongs to) in its settings on your phone; like other settings, it is included in Android backup. When you tap the video, it opens in your browser (Chrome shows it as a sheet over Kinetry) or in the YouTube app, not inside Kinetry. YouTube (Google) then sees that you watched it, may show ads, and may know who you are if you are signed in there; YouTube's Terms of Service (https://www.youtube.com/t/terms) and Google's Privacy Policy (https://policies.google.com/privacy) apply there, and third parties may serve ads and collect data on YouTube under those terms. Kinetry itself sends nothing: the browser or the YouTube app makes the connection, and Kinetry shows no thumbnails and contains no web view. By opening a video you use YouTube under its terms.
+
 ## Downloads (food data)
 
 The food and body features (in development) use food data that Kinetry downloads from GitHub (github.com and its download servers) only when you tap a Download button that shows the size. The request contains only the file's name and the normal details of any web request, such as your IP address, which Kinetry does not use or store; GitHub handles them under its own privacy policy. Nothing is uploaded. You can choose to download on Wi-Fi only. The data comes from USDA FoodData Central, UK CoFID, Open Food Facts and Kinetry's own recipes (Settings → About → Licences).

@@ -29,6 +29,16 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Form videos (off by default): the browser that offers Custom Tabs, and the YouTube app or a
+             browser for the plain link. They do the networking in their own process, never Kinetry. -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
         <!-- Health Connect's app on Android 9–13, to check it is installed. -->
         <package android:name="com.google.android.apps.healthdata" />
     </queries>

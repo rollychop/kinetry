@@ -335,6 +335,14 @@ fun KinetryApp(
                             history = history, unit = settings.unit, zone = zone,
                             onLogNow = { play(PlayerLaunch.Single(ex.id)) },
                             onCheckForm = if (hasCoach(ex)) { { nav.navigate(Routes.coach(ex.id)) } } else null,
+                            video = if (settings.formVideos) {
+                                app.klabs.kinetry.ui.video.FormVideoUi(
+                                    id = settings.videos[ex.id],
+                                    ask = settings.videoAsk,
+                                    onSave = { v -> onSettings { s -> s.copy(videos = if (v == null) s.videos - ex.id else s.videos + (ex.id to v)) } },
+                                    onDontAsk = { onSettings { it.copy(videoAsk = false) } },
+                                )
+                            } else null,
                         )
                     }
                 }

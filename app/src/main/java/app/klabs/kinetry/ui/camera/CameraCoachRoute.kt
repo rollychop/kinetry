@@ -61,6 +61,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.klabs.kinetry.R
 import app.klabs.kinetry.camera.AndroidSpeech
+import app.klabs.kinetry.core.cue.VoiceRules
 import app.klabs.kinetry.camera.CoachEvent
 import app.klabs.kinetry.camera.CoachPhase
 import app.klabs.kinetry.camera.CoachPipeline
@@ -838,7 +839,10 @@ private fun CoachContent(
     // and this screen's late teardown (a navigation transition) leaves the player's plan alone.
     val cueOwner = remember(cues) { CueOwnership(cues, cues.newOwnerClock()) }.owner
     SideEffect { cues.apply(settings) }
-    val speech = remember(locale, settings.voiceCues) { if (settings.voiceCues) AndroidSpeech(context, locale, manageFocus = false) else null }
+    // Counts at 1.05× (they keep up with reps), times the user's Voice speed (Settings → Sound & voice → More).
+    val coachRate = AndroidSpeech.SPEECH_RATE * settings.voiceRate.coerceIn(VoiceRules.MIN_RATE, VoiceRules.MAX_RATE) / 100f
+    val speech = remember(locale, settings.voiceCues) { if (settings.voiceCues) AndroidSpeech(context, locale, manageFocus = false, rate = coachRate) else null }
+    SideEffect { speech?.rate = coachRate }
     val speaker = remember(speech) { speech?.let { CueSpeaker(it, true) } }
     DisposableEffect(speaker) {
         cues.speaker = speaker

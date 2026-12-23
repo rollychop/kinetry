@@ -64,6 +64,7 @@ object Licences {
         Component("Google Data Transport", null, Kind.APACHE_2, "github.com/firebase/firebase-android-sdk", notice = "Copyright Google LLC"),
         Component("OkHttp and Okio", "4.12.0 · 3.6.0", Kind.APACHE_2, "github.com/square/okhttp", notice = "Copyright Square, Inc."),
         Component("WorkManager", "2.10.1", Kind.APACHE_2, "developer.android.com/jetpack/androidx", notice = AOSP),
+        Component("AndroidX Browser (Custom Tabs)", "1.9.0", Kind.APACHE_2, "developer.android.com/jetpack/androidx", notice = AOSP),
     )
 
     /**
