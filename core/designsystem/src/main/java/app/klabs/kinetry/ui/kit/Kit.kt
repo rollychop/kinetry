@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -71,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.klabs.kinetry.designsystem.R
@@ -451,23 +453,41 @@ fun Hairline(modifier: Modifier = Modifier, color: Color = Kt.colors.hairline) {
     Spacer(modifier.fillMaxWidth().height(1.dp).background(color))
 }
 
-/** Section header: annotation text, then a hairline running to the edge, then an optional count. */
+/**
+ * Section header: annotation text, then a hairline running to the edge, then an optional count.
+ * The words get most of the row and the hairline takes what is left, level with the last line. A
+ * word is never split: when the longest word doesn't fit beside the hairline (big text), the
+ * hairline gives up its room.
+ */
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: String? = null) {
-    Row(
-        modifier
+    Layout(
+        content = {
+            AnnotationText(text, maxLines = 3, modifier = Modifier.padding(bottom = 8.dp))
+            Hairline(Modifier.padding(bottom = 15.dp))
+            if (trailing != null) AnnotationText(trailing, Modifier.padding(bottom = 8.dp))
+        },
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 32.dp)
             .semantics(mergeDescendants = true) { heading() },
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        // The words get most of the row; the hairline takes what is left, level with the last line.
-        AnnotationText(text, maxLines = 3, modifier = Modifier.weight(4f, fill = false).padding(bottom = 8.dp))
-        Spacer(Modifier.width(12.dp))
-        Hairline(Modifier.weight(1f).padding(bottom = 15.dp))
-        if (trailing != null) {
-            Spacer(Modifier.width(12.dp))
-            AnnotationText(trailing, Modifier.padding(bottom = 8.dp))
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val gap = 12.dp.roundToPx()
+        val trail = measurables.getOrNull(2)?.measure(Constraints(maxWidth = width / 2))
+        val trailRoom = trail?.let { it.width + gap } ?: 0
+        val free = (width - trailRoom - gap).coerceAtLeast(0)
+        val label = measurables[0]
+        val longestWord = label.minIntrinsicWidth(Constraints.Infinity)
+        val labelMax = maxOf(free * 4 / 5, minOf(longestWord, width - trailRoom)).coerceAtLeast(0)
+        val labelP = label.measure(Constraints(maxWidth = labelMax))
+        val hairWidth = (width - trailRoom - labelP.width - gap).coerceAtLeast(0)
+        val hair = measurables[1].measure(Constraints.fixedWidth(hairWidth))
+        val height = maxOf(labelP.height, hair.height, trail?.height ?: 0, constraints.minHeight)
+        layout(width, height) {
+            labelP.placeRelative(0, height - labelP.height)
+            if (hairWidth > 0) hair.placeRelative(labelP.width + gap, height - hair.height)
+            trail?.placeRelative(width - trail.width, height - trail.height)
         }
     }
 }
