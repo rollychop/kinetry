@@ -154,7 +154,7 @@ fun UpdateHomeCard(state: UpdateState, modifier: Modifier = Modifier) {
             CardHead(state, title, stringResource(R.string.update_downloading_note), glyph = false)
             Spacer(Modifier.height(12.dp))
             // The % is in the title (TalkBack reads it there): the bar is drawn only.
-            TickProgress(p, announce = false)
+            TickProgress(p, readAloud = false)
         }
         UpdateDecision.Failed -> QuietCard(modifier) {
             CardHead(state, stringResource(R.string.update_failed), hintText(state.ui.hint), glyph = false)
@@ -254,7 +254,7 @@ private fun StackedButtons(content: @Composable () -> Unit) {
  * accent. TalkBack reads it as a progress bar and hears it only at 25, 50, 75 and 100 % (a polite live region).
  */
 @Composable
-fun TickProgress(progress: Float?, modifier: Modifier = Modifier, announce: Boolean = true) {
+fun TickProgress(progress: Float?, modifier: Modifier = Modifier, readAloud: Boolean = true) {
     val c = Kt.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val p = progress ?: 0f
@@ -263,7 +263,7 @@ fun TickProgress(progress: Float?, modifier: Modifier = Modifier, announce: Bool
     Box(modifier.fillMaxWidth()) {
         Canvas(
             Modifier.fillMaxWidth().height(20.dp).then(
-                if (announce) {
+                if (readAloud) {
                     Modifier.semantics { progressBarRangeInfo = if (progress == null) ProgressBarRangeInfo.Indeterminate else ProgressBarRangeInfo(p, 0f..1f) }
                 } else {
                     Modifier.clearAndSetSemantics { }
@@ -285,7 +285,7 @@ fun TickProgress(progress: Float?, modifier: Modifier = Modifier, announce: Bool
             }
         }
         // Changes text only at each quarter, so TalkBack isn't flooded.
-        if (announce && progress != null) Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announce })
+        if (readAloud && progress != null) Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announce })
     }
 }
 
@@ -371,7 +371,7 @@ fun ForcedUpdateScreen(state: UpdateState) {
                         if (p != null) stringResource(R.string.update_downloading, (p * 100).toInt()) else stringResource(R.string.update_downloading_plain),
                         style = Kt.type.label, color = c.ink,
                     )
-                    TickProgress(p, announce = false)
+                    TickProgress(p, readAloud = false)
                     if (stalled) Text(stringResource(R.string.forced_stalled), style = Kt.type.bodyS, color = c.inkMuted)
                 }
             }
@@ -492,7 +492,7 @@ fun settingsTopRowShown(state: UpdateState?): Boolean =
 fun UpdateSettingsTopRow(state: UpdateState) {
     val (title, sub, onClick) = playRow(state)
     KtRow(title, subtitle = sub, onClick = onClick, chevron = onClick != null)
-    if (state.ui.settingsRow == SettingsRow.DOWNLOADING) TickProgress(state.ui.progress, Modifier.padding(horizontal = screenMargin()).padding(bottom = 12.dp), announce = false)
+    if (state.ui.settingsRow == SettingsRow.DOWNLOADING) TickProgress(state.ui.progress, Modifier.padding(horizontal = screenMargin()).padding(bottom = 12.dp))
 }
 
 /**
@@ -509,7 +509,7 @@ fun UpdateAboutRows(state: UpdateState) {
             RowDivider()
             val (title, sub, onClick) = playRow(state)
             KtRow(title, subtitle = sub, onClick = onClick, chevron = onClick != null)
-            if (state.ui.settingsRow == SettingsRow.DOWNLOADING) TickProgress(state.ui.progress, Modifier.padding(horizontal = margin).padding(bottom = 12.dp), announce = false)
+            if (state.ui.settingsRow == SettingsRow.DOWNLOADING) TickProgress(state.ui.progress, Modifier.padding(horizontal = margin).padding(bottom = 12.dp))
             RowDivider()
             var how by rememberSaveable { mutableStateOf(false) }
             KtRow(stringResource(R.string.settings_update_how), onClick = { how = true }, chevron = true)
