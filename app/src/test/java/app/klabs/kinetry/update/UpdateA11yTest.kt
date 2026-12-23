@@ -1,6 +1,7 @@
 package app.klabs.kinetry.update
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
@@ -126,5 +127,5 @@ class UpdateA11yTest {
 
 /** Replaces the activity's content (several states in one test). */
 private fun ComponentActivity.setContentForTest(content: @androidx.compose.runtime.Composable () -> Unit) {
-    androidx.activity.compose.setContent(content = content)
+    setContent(content = content)
 }
