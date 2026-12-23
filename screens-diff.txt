@@ -1,0 +1,34 @@
+Compared 339 screenshots (339 base, 357 new): 33 differences
+  added    29f-settings-sound-voice-big-text.png
+  added    29f-settings-sound-voice-dark.png
+  added    29f-settings-sound-voice-hindi.png
+  added    29f-settings-sound-voice-light.png
+  added    29g-settings-sound-off-guided-big-text.png
+  added    29g-settings-sound-off-guided-dark.png
+  added    29g-settings-sound-off-guided-light.png
+  added    29h-settings-cue-volume-sheet-big-text.png
+  added    29h-settings-cue-volume-sheet-dark.png
+  added    29h-settings-cue-volume-sheet-hindi.png
+  added    29h-settings-cue-volume-sheet-light.png
+  added    29i-settings-sound-more-sheet-big-text.png
+  added    29i-settings-sound-more-sheet-dark.png
+  added    29i-settings-sound-more-sheet-hindi.png
+  added    29i-settings-sound-more-sheet-light.png
+  added    29j-settings-voice-detail-control-big-text.png
+  added    29j-settings-voice-detail-control-dark.png
+  added    29j-settings-voice-detail-control-light.png
+  changed  29-settings-big-text.png: 73118 pixels changed, box x63-959 y1903-2399
+  changed  29-settings-dark.png: 174253 pixels changed, box x62-1019 y1508-2399
+  changed  29-settings-hindi.png: 177008 pixels changed, box x60-1019 y1542-2399
+  changed  29-settings-light.png: 174739 pixels changed, box x62-1019 y1508-2399
+  changed  29b-settings-camera-appearance-dark.png: 290907 pixels changed, box x60-1019 y1995-2399
+  changed  29b-settings-camera-appearance-light.png: 290914 pixels changed, box x60-1019 y1995-2399
+  changed  29c-settings-motion-data-big-text.png: 243186 pixels changed, box x60-1019 y364-2395
+  changed  29d-settings-motion-replays-dark.png: 290907 pixels changed, box x60-1019 y1995-2399
+  changed  29d-settings-motion-replays-light.png: 290914 pixels changed, box x60-1019 y1995-2399
+  changed  31-settings-rest-sheet-dark.png: 2894 pixels changed, box x62-593 y1508-1528
+  changed  31-settings-rest-sheet-light.png: 2910 pixels changed, box x62-593 y1508-1528
+  changed  47c-settings-delete-sheet-dark.png: 4074 pixels changed, box x62-593 y1508-1535
+  changed  47c-settings-delete-sheet-light.png: 4098 pixels changed, box x62-593 y1508-1535
+  changed  47h-settings-delete-replays-sheet-dark.png: 11374 pixels changed, box x62-740 y1508-1717
+  changed  47h-settings-delete-replays-sheet-light.png: 11419 pixels changed, box x62-740 y1508-1717
