@@ -135,7 +135,6 @@ class TesterBarcodeDecodeTest {
         assertNull(c.offer(UPCA.dropLast(1) + "6", 150))
     }
 
-    @Ignore("BUG: one misread between two reads of the same code (A, B, A) is never accepted, though the KDoc says read twice within the window")
     @Test fun consensusAcceptsACodeReadTwiceAroundAMisread() {
         val c = BarcodeConsensus(windowMs = 1_500)
         assertNull(c.offer(EAN13, 0))
@@ -143,7 +142,6 @@ class TesterBarcodeDecodeTest {
         assertEquals(EAN13, c.offer(EAN13, 80), "read twice within 1.5 s with one misread between")
     }
 
-    @Ignore("BUG: a code that alternates with a misread every frame (A, B, A, B, …) is never accepted, however long the pack is held")
     @Test fun consensusDoesNotStallOnAlternatingMisreads() {
         val c = BarcodeConsensus(windowMs = 1_500)
         var accepted: String? = null

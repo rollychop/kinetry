@@ -215,7 +215,6 @@ class TesterBarcodeScreenTest {
         assertEquals(listOf("12345670", "08901058000290"), r.looked)
     }
 
-    @Ignore("BUG: a UPC-E number typed as printed (8 digits, 04252614) is refused with 'the last digit doesn't match'")
     @Test fun typedUpcEIsLookedUp() {
         val r = Recorder()
         rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn), r, preview = {}) } }
@@ -227,7 +226,6 @@ class TesterBarcodeScreenTest {
         assertEquals(1, r.looked.size, "the number printed under a UPC-E code is looked up")
     }
 
-    @Ignore("BUG: the keyboard's action key on the barcode number does not look it up (imeAction is Next, nothing to go to)")
     @Test fun keyboardActionLooksUp() {
         val r = Recorder()
         rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn), r, preview = {}) } }
@@ -239,7 +237,6 @@ class TesterBarcodeScreenTest {
         assertEquals(listOf("8901058000290"), r.looked)
     }
 
-    @Ignore("BUG: a wrong typed number is shown as plain muted text, with no error semantics for TalkBack (design.md: errors carry an icon and words)")
     @Test fun aWrongNumberIsAnnouncedAsAnError() {
         val r = Recorder()
         rule.setContent { Themed { BarcodeScreen(BarcodeUi(pack = packIn), r, preview = {}) } }
@@ -255,7 +252,6 @@ class TesterBarcodeScreenTest {
 
     // ---- Not found ----
 
-    @Ignore("BUG: after the barcode data finishes downloading from Not found, the card still says the data isn't on this phone (the number isn't looked up again)")
     @Test fun notFoundDoesNotSayTheDataIsMissingOnceItIsThere() {
         val r = Recorder()
         rule.setContent {

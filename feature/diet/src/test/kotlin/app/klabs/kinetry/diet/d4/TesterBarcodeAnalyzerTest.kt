@@ -94,7 +94,6 @@ class TesterBarcodeAnalyzerTest {
         assertEquals(made, closed, "every frame is closed, paused or not")
     }
 
-    @Ignore("BUG: after Add or Dismiss (resume), the same pack still in view is confirmed again about 100 ms later and its sheet reopens")
     @Test fun theSamePackStillInViewAfterResumeDoesNotReopen() {
         hold(packA, 100)
         assertEquals(1, codes.size)
