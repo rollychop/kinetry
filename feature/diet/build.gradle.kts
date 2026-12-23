@@ -43,7 +43,11 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            all { it.systemProperty("kinetry.root", rootProject.projectDir.absolutePath) }
+            all {
+                it.systemProperty("kinetry.root", rootProject.projectDir.absolutePath)
+                // Each test's start in the log, so a test that never ends can be found from the build log.
+                it.testLogging { events("started", "failed") }
+            }
         }
     }
 }

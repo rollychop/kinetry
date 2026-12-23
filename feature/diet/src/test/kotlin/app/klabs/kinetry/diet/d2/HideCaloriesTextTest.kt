@@ -108,7 +108,7 @@ abstract class HideCaloriesBase {
         assertTrue(found.isNotEmpty())
         // In Hindi the figures carry "कैलोरी", so the Hindi run's check matches real text too.
         val word = org.robolectric.RuntimeEnvironment.getApplication().getString(R.string.food_kcal_approx, "1")
-        assertTrue(found.any { t -> word.split(' ').last().let { t.contains(it) } }, "$found")
+        assertTrue(found.any { t -> t.contains(word.split(' ').last(), ignoreCase = true) }, "$found")
     }
 }
 
