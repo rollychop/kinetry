@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import app.klabs.kinetry.diet.data.Serving
 import app.klabs.kinetry.diet.data.user.PlateWithItems
 import app.klabs.kinetry.ui.kit.ANNOTATION_SEP
 import app.klabs.kinetry.ui.kit.AnnotationText
+import app.klabs.kinetry.ui.kit.Hairline
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
 import app.klabs.kinetry.ui.kit.KtChip
@@ -64,9 +66,11 @@ fun ServingSheet(
     onAdd: (Serving, MealSlot) -> Unit,
     onDismiss: () -> Unit,
     onDelete: (() -> Unit)? = null,
+    /** Nutrient grams in the preview; off in the diary without numbers. */
+    showNutrients: Boolean = showKcal,
 ) {
     KtSheet(onDismiss) {
-        ServingContent(choice, initial, slot, slots, showKcal, onAdd, onDelete)
+        ServingContent(choice, initial, slot, slots, showKcal, onAdd, onDelete, showNutrients)
     }
 }
 
@@ -80,13 +84,16 @@ fun ServingContent(
     showKcal: Boolean,
     onAdd: (Serving, MealSlot) -> Unit,
     onDelete: (() -> Unit)? = null,
+    showNutrients: Boolean = showKcal,
 ) {
     val c = Kt.colors
     var serving by remember(choice, initial) { mutableStateOf(initial) }
     var target by remember(slot) { mutableStateOf(slot) }
     val unit = choice.unit(serving.unit)
     val counted = Portions.isCountUnit(serving.unit)
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+    // The choices scroll; the preview and Add / Save stay pinned under them (never below the fold).
+    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())) {
         val annotation = listOfNotNull(sourceLabel(choice.source), if (choice.isEstimate) stringResource(R.string.food_estimate) else null)
             .joinToString(ANNOTATION_SEP).ifEmpty { null }
         SheetTitle(displayName(choice.name, choice.nameHi), secondName(choice.name, choice.nameHi), annotation)
@@ -186,50 +193,64 @@ fun ServingContent(
             )
         }
 
-        // Preview
+        // Slot
         Spacer(Modifier.height(16.dp))
-        val r = choice.result(serving)
-        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        ChoiceChips(slots.map { it to slotLabel(it) }, target, { target = it }, label = stringResource(R.string.food_sheet_slot))
+        Spacer(Modifier.height(12.dp))
+    }
+
+    // Pinned: a hairline, the live preview (one step under the grams readout), then the action.
+    Hairline()
+    Spacer(Modifier.height(10.dp))
+    val r = choice.result(serving)
+    if (showKcal || showNutrients) {
+        Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (showKcal) {
                 val low = r.kcalLow
                 val high = r.kcalHigh
                 Text(
                     if (low != null && high != null) stringResource(R.string.food_kcal_range, DietFormat.int(low), DietFormat.int(high))
                     else stringResource(R.string.food_kcal_approx, DietFormat.int(r.totals.kcal)),
-                    style = Kt.type.numeralM, color = c.ink,
+                    style = Kt.type.title, color = c.ink,
                 )
             }
-            AnnotationText(
-                listOf(
-                    stringResource(R.string.food_protein_short, DietFormat.int(r.totals.protein)),
-                    stringResource(R.string.food_carbs_short, DietFormat.int(r.totals.carbs)),
-                    stringResource(R.string.food_fat_short, DietFormat.int(r.totals.fat)),
-                    stringResource(R.string.food_fibre_short, DietFormat.int(r.totals.fibre)),
-                ).joinToString(ANNOTATION_SEP),
-            )
+            if (showNutrients) {
+                AnnotationText(
+                    listOf(
+                        stringResource(R.string.food_protein_short, DietFormat.int(r.totals.protein)),
+                        stringResource(R.string.food_carbs_short, DietFormat.int(r.totals.carbs)),
+                        stringResource(R.string.food_fat_short, DietFormat.int(r.totals.fat)),
+                        stringResource(R.string.food_fibre_short, DietFormat.int(r.totals.fibre)),
+                    ).joinToString(ANNOTATION_SEP),
+                )
+            }
         }
-
-        // Slot
-        Spacer(Modifier.height(16.dp))
-        ChoiceChips(slots.map { it to slotLabel(it) }, target, { target = it }, label = stringResource(R.string.food_sheet_slot))
-        Spacer(Modifier.height(16.dp))
-        if (onDelete != null) {
-            KtButton(stringResource(R.string.food_save), { onAdd(serving, target) }, Modifier.fillMaxWidth(), tall = true)
-            KtButton(stringResource(R.string.food_delete), onDelete, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
-        } else {
-            KtButton(stringResource(R.string.food_add_to, slotLabel(target)), { onAdd(serving, target) }, Modifier.fillMaxWidth(), tall = true)
-        }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
+    }
+    if (onDelete != null) {
+        KtButton(stringResource(R.string.food_save), { onAdd(serving, target) }, Modifier.fillMaxWidth(), tall = true)
+        KtButton(stringResource(R.string.food_delete), onDelete, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
+    } else {
+        KtButton(stringResource(R.string.food_add_to, slotLabel(target)), { onAdd(serving, target) }, Modifier.fillMaxWidth(), tall = true)
+    }
     }
 }
 
-/** Save as plate: a name, then Save (§2.5). */
+/**
+ * Save as plate: what it saves (`2 ROTI · DAL TADKA · RICE`), a name (prefilled with "Usual lunch", a real value,
+ * so Save works without typing), then Save (§2.5).
+ */
 @Composable
-fun PlateNameSheet(onSave: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf("") }
+fun PlateNameSheet(onSave: (String) -> Unit, onDismiss: () -> Unit, items: List<String> = emptyList()) {
+    val suggested = stringResource(R.string.food_plate_hint)
+    var name by rememberSaveable { mutableStateOf(suggested) }
     KtSheet(onDismiss) {
         SheetTitle(stringResource(R.string.food_save_plate), stringResource(R.string.food_plate_sub))
-        DietField(stringResource(R.string.food_plate_name), name, { name = it }, hint = stringResource(R.string.food_plate_hint))
+        if (items.isNotEmpty()) {
+            AnnotationText(items.joinToString(ANNOTATION_SEP), color = Kt.colors.ink)
+            Spacer(Modifier.height(12.dp))
+        }
+        DietField(stringResource(R.string.food_plate_name), name, { name = it }, hint = suggested)
         Spacer(Modifier.height(16.dp))
         KtButton(stringResource(R.string.food_save), { onSave(name) }, Modifier.fillMaxWidth(), enabled = name.isNotBlank(), tall = true)
         Spacer(Modifier.height(8.dp))

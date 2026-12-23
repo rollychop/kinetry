@@ -1,6 +1,8 @@
 package app.klabs.kinetry.diet.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,13 +21,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.core.diet.MealSlot
 import app.klabs.kinetry.diet.R
@@ -83,13 +93,15 @@ fun SearchScreen(
     showKcal: Boolean,
     actions: SearchActions,
     toast: ToastState = rememberToast(),
+    /** Protein on the rows; off in the diary without numbers. */
+    showNutrients: Boolean = showKcal,
 ) {
     val margin = screenMargin()
     Box(Modifier.fillMaxSize()) {
         KtScreen(
             topBar = {
                 Column {
-                    KtTopBar(onBack = actions::back, annotation = stringResource(R.string.food_search_to, slotLabel(state.slot))) {
+                    KtTopBar(onBack = actions::back, annotation = stringResource(R.string.food_search_to, slotLabelIn(state.slot))) {
                         KtIconButton(Icons.Filled.Edit, stringResource(R.string.food_quick_add), actions::quickAdd)
                     }
                     KtSearchField(state.query, actions::query, stringResource(R.string.food_search_hint), Modifier.padding(horizontal = margin))
@@ -119,7 +131,7 @@ fun SearchScreen(
                             is SearchRow.PlateRow -> PlateRow(row.plate, showKcal, actions)
                             is SearchRow.FoodRow -> FoodRow(
                                 row.choice, showKcal, star = row.choice.ref in state.favouriteRefs,
-                                plus = row.loggedBefore || row.choice.source == "custom", actions = actions,
+                                plus = row.loggedBefore || row.choice.source == "custom", actions = actions, showNutrients = showNutrients,
                             )
                         }
                         Hairline()
@@ -132,14 +144,14 @@ fun SearchScreen(
                             else EmptyState(Vignettes.restDay, stringResource(R.string.food_empty_recent), frame = 1)
                         }
                         items(state.recent, key = { it.choice.ref ?: it.choice.name }) { r ->
-                            FoodRow(r.choice, showKcal, r.favourite, plus = true, actions = actions)
+                            FoodRow(r.choice, showKcal, r.favourite, plus = true, actions = actions, showNutrients = showNutrients)
                             Hairline()
                         }
                     }
                     SearchTab.FAVOURITES -> {
                         if (state.favourites.isEmpty()) item { EmptyState(Vignettes.shrug, stringResource(R.string.food_empty_favourites)) }
                         items(state.favourites, key = { it.choice.ref ?: it.choice.name }) { r ->
-                            FoodRow(r.choice, showKcal, true, plus = true, actions = actions)
+                            FoodRow(r.choice, showKcal, true, plus = true, actions = actions, showNutrients = showNutrients)
                             Hairline()
                         }
                     }
@@ -152,7 +164,7 @@ fun SearchScreen(
                             Hairline()
                         }
                         items(state.customs, key = { "custom-${it.id}" }) { f ->
-                            FoodRow(FoodChoice.fromCustom(f), showKcal, "custom:${f.id}" in state.favouriteRefs, plus = true, actions = actions, onOpen = { actions.openCustom(f) })
+                            FoodRow(FoodChoice.fromCustom(f), showKcal, "custom:${f.id}" in state.favouriteRefs, plus = true, actions = actions, onOpen = { actions.openCustom(f) }, showNutrients = showNutrients)
                             Hairline()
                         }
                         if (state.customs.isNotEmpty() || state.plates.isNotEmpty()) item {
@@ -180,6 +192,7 @@ fun FoodRow(
     plus: Boolean,
     actions: SearchActions,
     onOpen: () -> Unit = { actions.open(choice) },
+    showNutrients: Boolean = showKcal,
 ) {
     val c = Kt.colors
     Row(
@@ -195,21 +208,68 @@ fun FoodRow(
             Text(displayName(choice.name, choice.nameHi), style = Kt.type.titleS, color = c.ink)
             secondName(choice.name, choice.nameHi)?.let { Text(it, style = Kt.type.bodyS, color = c.inkMuted) }
             val tags = listOfNotNull(sourceLabel(choice.source), dietTagLabel(choice.dietTag))
-            AnnotationText((listOf(perPortionLine(choice, showKcal)) + tags).joinToString(ANNOTATION_SEP))
+            AnnotationText((listOf(perPortionLine(choice, showKcal, showNutrients)) + tags).joinToString(ANNOTATION_SEP))
         }
-        if (choice.ref != null) {
-            KtIconButton(
-                if (star) Icons.Filled.Star else Icons.Outlined.Star,
-                stringResource(if (star) R.string.food_unfavourite else R.string.food_favourite),
-                { actions.star(choice, !star) },
-                tint = if (star) c.ink else c.inkMuted,
-            )
-        }
+        if (choice.ref != null) StarToggle(star) { actions.star(choice, it) }
         if (plus) {
             KtIconButton(Icons.Filled.Add, stringResource(R.string.food_add_one, displayName(choice.name, choice.nameHi)), { actions.add(choice) })
         }
     }
 }
+
+/**
+ * The favourite star: filled when on, an outline when off (shape, not tone, tells them apart), one toggle node read
+ * as "Favourite, on" or "Favourite, off".
+ */
+@Composable
+private fun StarToggle(on: Boolean, onChange: (Boolean) -> Unit) {
+    val c = Kt.colors
+    val name = stringResource(R.string.food_favourite_toggle)
+    val state = stringResource(if (on) R.string.food_state_on else R.string.food_state_off)
+    Box(
+        Modifier
+            .size(48.dp)
+            .focusRing(CircleShape)
+            .clip(CircleShape)
+            .toggleable(on, role = Role.Switch, onValueChange = onChange)
+            .semantics {
+                contentDescription = name
+                stateDescription = state
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(if (on) Icons.Filled.Star else StarOutline, null, tint = if (on) c.ink else c.inkMuted, modifier = Modifier.size(24.dp))
+    }
+}
+
+/** An outlined five-point star on the 24dp grid, 1.75dp stroke (icons-core has no StarBorder). */
+private val StarOutline: ImageVector by lazy {
+    ImageVector.Builder("StarOutline", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.75f, strokeLineJoin = StrokeJoin.Round) {
+            for (i in 0 until 10) {
+                val r = if (i % 2 == 0) 9.5f else 4.1f
+                val a = Math.toRadians(-90.0 + i * 36.0)
+                val x = 12f + r * kotlin.math.cos(a).toFloat()
+                val y = 12.6f + r * kotlin.math.sin(a).toFloat()
+                if (i == 0) moveTo(x, y) else lineTo(x, y)
+            }
+            close()
+        }
+    }.build()
+}
+
+/** The slot's name as it reads after "in" (Hindi's oblique form: "दोपहर के खाने में"). */
+@Composable
+fun slotLabelIn(slot: MealSlot): String = stringResource(
+    when (slot) {
+        MealSlot.EARLY_TEA -> R.string.food_slot_early_tea_in
+        MealSlot.BREAKFAST -> R.string.food_slot_breakfast_in
+        MealSlot.LUNCH -> R.string.food_slot_lunch_in
+        MealSlot.SNACKS -> R.string.food_slot_snacks_in
+        MealSlot.DINNER -> R.string.food_slot_dinner_in
+        MealSlot.LATE_NIGHT -> R.string.food_slot_late_night_in
+    },
+)
 
 @Composable
 private fun PlateRow(plate: PlateWithItems, showKcal: Boolean, actions: SearchActions) {

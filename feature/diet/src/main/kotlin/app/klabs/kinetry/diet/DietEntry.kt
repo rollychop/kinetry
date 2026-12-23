@@ -6,8 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -16,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import app.klabs.kinetry.core.diet.MealSlot
 import app.klabs.kinetry.diet.data.FoodChoice
+import app.klabs.kinetry.diet.data.editsAsQuickAdd
 import app.klabs.kinetry.diet.data.serving
 import app.klabs.kinetry.diet.data.user.CustomFood
 import app.klabs.kinetry.diet.data.user.DietProfile
@@ -49,7 +53,8 @@ import app.klabs.kinetry.ui.kit.rememberToast
 /** The diet module's routes (docs/diet-plan.md §2). */
 object DietRoutes {
     const val FOOD = "food"
-    const val SEARCH = "food/search"
+    /** Search for a slot; the slot is in the route so it comes back with the back stack after process death. */
+    const val SEARCH = "food/search?slot={slot}"
     const val QUICK = "food/quick?entry={entry}"
     const val CUSTOM = "food/custom?id={id}&name={name}"
     const val TARGETS = "diet/targets"
@@ -59,14 +64,23 @@ object DietRoutes {
     const val SETTINGS = "settings/diet"
     const val PACKS = "settings/diet/packs"
 
+    fun search(slot: MealSlot) = "food/search?slot=${slot.name}"
     fun quick(entry: Long = 0) = "food/quick?entry=$entry"
     fun custom(id: Long = 0, name: String = "") = "food/custom?id=$id&name=" + android.net.Uri.encode(name)
 }
 
-/** Asian BMI cut-offs are the default when the device region (not the app language) is India (§2.1). */
-fun regionIsIndia(): Boolean =
-    runCatching { android.os.LocaleList.getDefault().get(0)?.country == "IN" }.getOrDefault(false) ||
+/**
+ * Asian BMI cut-offs are the default when the device region (not the app language) is India (§2.1). The system
+ * configuration's locale is the device's own, unlike LocaleList.getDefault(), which follows the per-app language
+ * on Android 13+ (an Indian phone with the app in English would get "en" without a region). The app's locale is
+ * only a fallback.
+ */
+fun regionIsIndia(): Boolean {
+    val device = runCatching { android.content.res.Resources.getSystem().configuration.locales[0]?.country }.getOrNull()
+    if (!device.isNullOrEmpty()) return device == "IN"
+    return runCatching { android.os.LocaleList.getDefault().get(0)?.country == "IN" }.getOrDefault(false) ||
         java.util.Locale.getDefault().country == "IN"
+}
 
 /**
  * Registers the diet screens in the app's navigation graph. [onTabHidden] is called after "Not for me · hide Food
@@ -80,23 +94,37 @@ fun NavGraphBuilder.dietGraph(
     onDeletedAll: () -> Unit = {},
 ) {
     composable(DietRoutes.FOOD) { FoodRoute(nav, vm, onTabHidden) }
-    composable(DietRoutes.SEARCH) { SearchRoute(nav, vm) }
+    composable(DietRoutes.SEARCH, arguments = listOf(navArgument("slot") { type = NavType.StringType; defaultValue = "" })) { e ->
+        // The route's slot applies once; after that the user's own slot changes (kept in the SavedStateHandle) win.
+        val routeSlot = e.arguments?.getString("slot").orEmpty()
+        var applied by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            if (!applied) {
+                MealSlot.entries.firstOrNull { it.name == routeSlot }?.let { vm.setSlot(it) }
+                applied = true
+            }
+        }
+        SearchRoute(nav, vm)
+    }
     composable(DietRoutes.QUICK, arguments = listOf(navArgument("entry") { type = NavType.LongType; defaultValue = 0L })) { e ->
         val ui by vm.ui.collectAsStateWithLifecycle()
         val id = e.arguments?.getLong("entry") ?: 0L
         val entry by produceState<FoodLogEntry?>(null, id) { value = if (id > 0) vm.entry(id) else null }
-        if (id == 0L || entry != null) {
+        if (ui.loaded && (id == 0L || entry != null)) {
+            val numbers = ui.showNutrients
             QuickAddScreen(
-                slot = entry?.let { en -> MealSlot.entries.firstOrNull { it.name == en.slot } } ?: vm.search.value.slot,
+                slot = entry?.let { en -> MealSlot.entries.firstOrNull { it.name == en.slot } } ?: remember { vm.searchSlot() },
                 slots = ui.slots,
                 onSave = { name, n, slot ->
                     val en = entry
-                    if (en != null) vm.editQuick(en, name, n) else vm.quickAdd(name, n, slot)
+                    if (en != null) vm.editQuick(en, name, n) else vm.quickAdd(name, n, slot, estimate = !numbers)
                     nav.popBackStack()
                 },
                 onBack = { nav.popBackStack() },
                 editing = entry,
                 onDelete = entry?.let { en -> { vm.delete(en); nav.popBackStack(); Unit } },
+                showKcal = ui.showKcal,
+                numbers = numbers,
             )
         }
     }
@@ -108,14 +136,17 @@ fun NavGraphBuilder.dietGraph(
         ),
     ) { e ->
         val id = e.arguments?.getLong("id") ?: 0L
+        val ui by vm.ui.collectAsStateWithLifecycle()
         val initial by produceState<CustomFood?>(null, id) { value = if (id > 0) vm.customFood(id) else null }
-        if (id == 0L || initial != null) {
+        if (ui.loaded && (id == 0L || initial != null)) {
             CustomFoodScreen(
                 initial = initial,
                 initialName = e.arguments?.getString("name").orEmpty(),
                 onSave = { f -> vm.saveCustom(f); nav.popBackStack() },
                 onBack = { nav.popBackStack() },
                 onDelete = initial?.let { f -> { vm.deleteCustom(f.id); nav.popBackStack(); Unit } },
+                showKcal = ui.showKcal,
+                numbers = ui.showNutrients,
             )
         }
     }
@@ -169,6 +200,8 @@ private fun FoodRoute(nav: NavHostController, vm: DietViewModel, onTabHidden: ()
     val ui by vm.ui.collectAsStateWithLifecycle()
     if (!ui.loaded) return
     LaunchedEffect(Unit) { vm.refreshPacks() }
+    // Back on screen (the next morning, say): read the date and hour again.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshClock() }
     if (ui.settings.setupState == SetupState.NONE) {
         SetupScreen(
             today = ui.today,
@@ -191,12 +224,16 @@ private fun FoodRoute(nav: NavHostController, vm: DietViewModel, onTabHidden: ()
             override fun addFood(slot: MealSlot) {
                 vm.setSlot(slot)
                 vm.setQuery("")
-                nav.navigate(DietRoutes.SEARCH) { launchSingleTop = true }
+                nav.navigate(DietRoutes.search(slot)) { launchSingleTop = true }
             }
+            // The sticky Add food: the slot for the time of day now, not when the screen last drew.
+            override fun addFoodNow(slot: MealSlot) = addFood(vm.slotNow())
             override fun openEntry(entry: FoodLogEntry) {
-                if (entry.method == "QUICK") nav.navigate(DietRoutes.quick(entry.id))
+                // By what the entry holds, not its method: a quick add copied by Repeat or a plate edits as totals.
+                if (entry.editsAsQuickAdd()) nav.navigate(DietRoutes.quick(entry.id))
                 else editing = FoodChoice.fromEntry(entry) to entry
             }
+            override fun answerBirthday(hadBirthday: Boolean) { vm.answerBirthday(hadBirthday) }
             override fun repeatYesterday(slot: MealSlot) { vm.repeatYesterday(slot) { n -> if (n == 0) toast.show(repeatedNone) } }
             override fun savePlate(slot: MealSlot, name: String) { vm.savePlate(slot, name) }
             override fun setGlasses(glasses: Int) { vm.setGlasses(glasses) }
@@ -216,6 +253,7 @@ private fun FoodRoute(nav: NavHostController, vm: DietViewModel, onTabHidden: ()
     editing?.let { (choice, entry) ->
         ServingSheet(
             choice, entry.serving(), MealSlot.entries.firstOrNull { it.name == entry.slot } ?: ui.currentSlot, ui.slots, ui.showKcal,
+            showNutrients = ui.showNutrients,
             onAdd = { s, slot -> vm.edit(entry, s, slot); editing = null },
             onDismiss = { editing = null },
             onDelete = {
@@ -250,7 +288,8 @@ private fun SearchRoute(nav: NavHostController, vm: DietViewModel) {
     val platesAdded = stringResource(R.string.food_plate_added)
     SearchScreen(
         state, ui.pack.installed, ui.pack.downloadBytes, ui.showKcal,
-        object : SearchActions {
+        showNutrients = ui.showNutrients,
+        actions = object : SearchActions {
             override fun query(q: String) = vm.setQuery(q)
             override fun tab(t: SearchTab) = vm.setTab(t)
             override fun open(choice: FoodChoice) { open = choice }
@@ -269,6 +308,7 @@ private fun SearchRoute(nav: NavHostController, vm: DietViewModel) {
     open?.let { choice ->
         ServingSheet(
             choice, choice.defaultServing(), state.slot, ui.slots, ui.showKcal,
+            showNutrients = ui.showNutrients,
             onAdd = { s, slot ->
                 vm.log(choice, s, slot, methodFor(state.tab, state.query)) { added.value = it }
                 vm.setSlot(slot)
@@ -303,11 +343,21 @@ fun FoodTodaySlot(vm: DietViewModel, onAdd: () -> Unit, onOpen: () -> Unit) {
     FoodTodayCard(ui, onAdd, onOpen)
 }
 
-/** Whether the Food tab shows in the bottom bar (Settings → Diet → Show Food tab; Not for me). */
+/**
+ * Whether the Food tab shows in the bottom bar (Settings → Food and body → Show Food tab; Not for me). Reads only
+ * that setting, so the app root doesn't recompose on diary changes; true (the default) until the setting is read.
+ */
 @Composable
 fun foodTabShown(vm: DietViewModel): Boolean {
-    val ui by vm.ui.collectAsStateWithLifecycle()
-    return ui.settings.showFoodTab
+    val shown by vm.showFoodTab.collectAsStateWithLifecycle()
+    return shown != false
+}
+
+/** Whether Today shows the Food today card (only this setting, for the same reason). */
+@Composable
+fun foodTodayCardShown(vm: DietViewModel): Boolean {
+    val shown by vm.todayCard.collectAsStateWithLifecycle()
+    return shown
 }
 
 /** Delete all data (Settings → Data) also deletes the diet data. */

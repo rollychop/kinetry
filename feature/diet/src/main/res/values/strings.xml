@@ -62,7 +62,7 @@
     <string name="food_data_title">Download food data</string>
     <string name="food_data_size">%1$s MB · from GitHub</string>
     <string name="food_data_title_nosize">Food data isn’t published yet</string>
-    <string name="food_data_body">Nothing is uploaded. New food data comes with app updates; nothing is checked in the background.</string>
+    <string name="food_data_body">Nothing is uploaded, and nothing is checked automatically.</string>
     <string name="food_data_wifi">Waits for Wi-Fi. You can change this in Settings → Food and body → Downloads.</string>
     <string name="food_data_any">Uses Wi-Fi or mobile data.</string>
     <string name="food_data_download">Download</string>
@@ -140,10 +140,8 @@
     <string name="food_unit_g">g</string>
     <string name="food_unit_ml">ml</string>
     <string name="food_today_card">Food today</string>
-    <string name="food_today_line">≈%1$s of %2$s kcal · Protein %3$s of %4$d g</string>
     <string name="food_today_protein">Protein %1$s of %2$d g</string>
-    <string name="body_more_soon">Measurements, body composition and your weight trend come in the next update.</string>
-    <string name="diet_settings_title">Food and body settings</string>
+    <string name="diet_settings_title">Food and body</string>
     <string name="diet_settings_tab">Food tab</string>
     <string name="diet_show_tab">Show Food tab</string>
     <string name="diet_show_tab_sub">Off: the Food tab and its Today card are hidden. Your diary stays.</string>
@@ -261,8 +259,8 @@
     <string name="diet_pace_steady" formatted="false">Steady · 0.5% a week</string>
     <string name="diet_pace_faster" formatted="false">Faster · 0.75% a week</string>
     <string name="diet_senior_note">Check with your doctor before changing your diet.</string>
-    <string name="diet_safety_again">One question before targets show: it wasn’t moved to this phone.</string>
-    <string name="diet_safety_again_action">Answer it</string>
+    <string name="diet_safety_again">Answer one question to see your targets again. That answer stays on your old phone.</string>
+    <string name="diet_safety_again_action">Answer</string>
     <string name="diet_targets_title">Targets</string>
     <string name="diet_targets_how">How this was worked out</string>
     <string name="diet_target_protein">Protein %1$d g</string>
@@ -312,7 +310,7 @@
     <string name="diet_pack_sources">USDA FoodData Central (CC0), UK CoFID (OGL v3) and Kinetry’s own Indian dishes.</string>
     <string name="diet_pack_remove">Remove</string>
     <string name="diet_pack_check">Check for updates</string>
-    <string name="diet_pack_up_to_date">This is the newest food data for this app version.</string>
+    <string name="diet_pack_up_to_date">You have the latest food data.</string>
     <plurals name="food_meals_logged">
         <item quantity="one">%d meal logged today</item>
         <item quantity="other">%d meals logged today</item>
@@ -381,4 +379,37 @@
         <item quantity="one">%1$s serving</item>
         <item quantity="other">%1$s servings</item>
     </plurals>
+    <!-- D2 fix round 1 -->
+    <string name="diet_settings_open">Food and body settings</string>
+    <string name="diet_weight_check">That doesn’t look like a weight. Check the number.</string>
+    <string name="diet_birthday_card">One question for this year: have you had your birthday yet?</string>
+    <string name="food_group_cereals_label">Cereals</string>
+    <string name="food_group_pulses_label">Pulses &amp; protein</string>
+    <string name="food_group_veg_label">Veg &amp; fruit</string>
+    <string name="food_group_dairy_label">Dairy</string>
+    <string name="diet_targets_why">Why there are no targets</string>
+    <string name="food_favourite_toggle">Favourite</string>
+    <string name="food_state_on">On</string>
+    <string name="food_state_off">Off</string>
+    <string name="food_slot_early_tea_in">Early tea</string>
+    <string name="food_slot_breakfast_in">Breakfast</string>
+    <string name="food_slot_lunch_in">Lunch</string>
+    <string name="food_slot_snacks_in">Snacks</string>
+    <string name="food_slot_dinner_in">Dinner</string>
+    <string name="food_slot_late_night_in">Late night</string>
+    <string name="food_quick_add_sub_diary">Write down what you ate, like a canteen thali or a snack from home.</string>
+    <string name="food_field_what">What you ate</string>
+    <string name="food_keep_saved">Leave empty to keep the saved value</string>
+    <string name="diet_how_floor">Lowest daily target</string>
+    <string name="diet_how_floor_method">Your energy use at rest, and never under 1,200 kcal (women) or 1,500 kcal (men, or not said)</string>
+    <string name="diet_how_raised">Raised to the %1$s floor</string>
+    <string name="diet_how_custom">Your own target</string>
+    <string name="diet_how_custom_raised">Your %1$s, raised to the %2$s floor</string>
+    <plurals name="diet_glasses">
+        <item quantity="one">%1$d glass</item>
+        <item quantity="other">%1$d glasses</item>
+    </plurals>
+    <string name="diet_pack_check_sub">Nothing is checked automatically. Tap to check.</string>
+    <string name="diet_pack_newer">Newer food data is ready to download.</string>
+    <string name="food_today_kcal">≈%1$s of %2$s kcal</string>
 </resources>

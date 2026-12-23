@@ -25,7 +25,6 @@ import app.klabs.kinetry.diet.ui.DietViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -70,7 +69,6 @@ class TesterDataEdgeTest {
      * rebuilds the food from the entry's per-100 g copy. A quick add copied by Repeat from yesterday (method REPEAT)
      * has no per-100 g values, so the sheet previews 0 kcal and Save writes 0 over the 650 the user typed.
      */
-    @Ignore("BUG: editing a quick add copied by Repeat from yesterday (method REPEAT) recomputes it to 0 kcal")
     @Test fun repeatedQuickAddKeepsItsEnergyWhenEdited(): Unit = runBlocking {
         repo.quickAdd("Canteen thali", Nutrients(650.0, 18.0, 80.0, 25.0, 6.0), MealSlot.LUNCH, day - 1)
         assertEquals(1, repo.repeatYesterday(day, MealSlot.LUNCH))
@@ -84,7 +82,6 @@ class TesterDataEdgeTest {
     }
 
     /** Same path through a saved plate: a quick add in a plate is logged with method PLATE and edits to 0 kcal. */
-    @Ignore("BUG: editing a quick add logged from a saved plate (method PLATE) recomputes it to 0 kcal")
     @Test fun plateQuickAddKeepsItsEnergyWhenEdited(): Unit = runBlocking {
         val roti = TestPacks.choice(packs, "kin:roti")
         repo.log(roti.toEntry(serving("roti", 2.0), MealSlot.LUNCH, day - 1, 1L, "SEARCH"))
@@ -322,7 +319,6 @@ class TesterDataEdgeTest {
      * VACUUM's few pages are written at the start of the reused -wal file and the old frames after them, holding
      * the deleted rows, stay in the file until the database is closed (in the app: until the process ends).
      */
-    @Ignore("BUG: after Delete diet data the deleted meal text stays in diet.db-wal (checkpoint FULL + VACUUM, no TRUNCATE)")
     @Test fun deleteLeavesNoTextOfTheDiaryOnDisk(): Unit = runBlocking {
         val marker = "ZQXJ-PRIVATE-MEAL-NOTE"
         context.deleteDatabase(DietDatabase.NAME)

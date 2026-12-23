@@ -53,6 +53,9 @@ open class DietContainer(context: Context, val db: DietDatabase, val packs: Pack
 
     open fun installedVersion(): Int? = packs?.installed?.entry(PackKind.FOOD_BASE.id)?.version
 
+    /** The newest base pack version the bundled manifest knows (an app update brings newer data). */
+    open fun latestVersion(): Int? = packs?.entry(PackKind.FOOD_BASE)?.version
+
     companion object {
         @Volatile private var instance: DietContainer? = null
 

@@ -127,7 +127,8 @@ fun EnergyArc(
                 // Big text in a small arc: shrink the number to fit rather than cut it ("≈1,0").
                 val measurer = androidx.compose.ui.text.rememberTextMeasurer()
                 val w = measurer.measure(value, base, softWrap = false, maxLines = 1).size.width
-                val room = constraints.maxWidth
+                // The compact arc keeps the number inside its inner radius, clear of the target tick at big text.
+                val room = if (compact) (constraints.maxWidth * 0.78f).toInt() else constraints.maxWidth
                 val style = if (w > room && w > 0 && base.fontSize.isSp) {
                     val f = room.toFloat() / w
                     base.copy(fontSize = base.fontSize * f, lineHeight = if (base.lineHeight.isSp) base.lineHeight * f else base.lineHeight)

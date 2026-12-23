@@ -40,7 +40,9 @@ private fun fmt(v: Double?): String = v?.let { if (it == it.toLong().toDouble())
 
 /**
  * Quick add (§2.5): name optional, kcal required, macros optional. Stored as a log entry with method QUICK and no
- * grams. With Hide calories on, kcal stays the one required field but nothing echoes it back.
+ * grams. With Hide calories on ([showKcal] false) kcal is still asked for a new entry, but an edit never shows the
+ * saved value: the field starts empty and, left empty, keeps it. In the diary without numbers ([numbers] false) it
+ * asks only what was eaten (no energy, no nutrients; saved with 0 kcal as an estimate).
  */
 @Composable
 fun QuickAddScreen(
@@ -50,16 +52,26 @@ fun QuickAddScreen(
     onBack: () -> Unit,
     editing: FoodLogEntry? = null,
     onDelete: (() -> Unit)? = null,
+    showKcal: Boolean = true,
+    numbers: Boolean = true,
 ) {
     val margin = screenMargin()
+    val echoKcal = showKcal && numbers
     var name by rememberSaveable { mutableStateOf(editing?.name ?: "") }
-    var kcal by rememberSaveable { mutableStateOf(fmt(editing?.kcal?.let { Math.round(it).toDouble() })) }
-    var protein by rememberSaveable { mutableStateOf(fmt(editing?.proteinG?.takeIf { it > 0 })) }
-    var carbs by rememberSaveable { mutableStateOf(fmt(editing?.carbsG?.takeIf { it > 0 })) }
-    var fat by rememberSaveable { mutableStateOf(fmt(editing?.fatG?.takeIf { it > 0 })) }
-    var fibre by rememberSaveable { mutableStateOf(fmt(editing?.fibreG?.takeIf { it > 0 })) }
+    var kcal by rememberSaveable { mutableStateOf(if (echoKcal) fmt(editing?.kcal?.let { Math.round(it).toDouble() }) else "") }
+    var protein by rememberSaveable { mutableStateOf(if (numbers) fmt(editing?.proteinG?.takeIf { it > 0 }) else "") }
+    var carbs by rememberSaveable { mutableStateOf(if (numbers) fmt(editing?.carbsG?.takeIf { it > 0 }) else "") }
+    var fat by rememberSaveable { mutableStateOf(if (numbers) fmt(editing?.fatG?.takeIf { it > 0 }) else "") }
+    var fibre by rememberSaveable { mutableStateOf(if (numbers) fmt(editing?.fibreG?.takeIf { it > 0 }) else "") }
     var target by rememberSaveable { mutableStateOf(slot) }
     val kcalValue = parseNumber(kcal)
+    // Hidden kcal on an edit: an empty field keeps the saved value.
+    val keepSaved = editing != null && !echoKcal && kcal.isBlank()
+    val ok = when {
+        !numbers -> name.isNotBlank()
+        keepSaved -> true
+        else -> kcalValue != null && kcalValue in 1.0..9999.0
+    }
     KtScreen(
         topBar = { KtTopBar(onBack = onBack) },
         stickyBar = {
@@ -69,10 +81,17 @@ fun QuickAddScreen(
                     KtButton(
                         if (editing != null) stringResource(R.string.food_save) else stringResource(R.string.food_add_to, slotLabel(target)),
                         {
-                            val n = Nutrients(kcalValue ?: 0.0, parseNumber(protein) ?: 0.0, parseNumber(carbs) ?: 0.0, parseNumber(fat) ?: 0.0, parseNumber(fibre) ?: 0.0)
+                            val n = when {
+                                // The diary without numbers keeps whatever an entry already had (nothing for a new one).
+                                !numbers -> editing?.let { Nutrients(it.kcal, it.proteinG, it.carbsG, it.fatG, it.fibreG) } ?: Nutrients.ZERO
+                                else -> Nutrients(
+                                    if (keepSaved) editing!!.kcal else kcalValue ?: 0.0,
+                                    parseNumber(protein) ?: 0.0, parseNumber(carbs) ?: 0.0, parseNumber(fat) ?: 0.0, parseNumber(fibre) ?: 0.0,
+                                )
+                            }
                             onSave(name.trim(), n, target)
                         },
-                        Modifier.fillMaxWidth(), enabled = kcalValue != null && kcalValue in 1.0..9999.0, tall = true,
+                        Modifier.fillMaxWidth(), enabled = ok, tall = true,
                     )
                     if (onDelete != null) KtButton(stringResource(R.string.food_delete), onDelete, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
                 }
@@ -84,16 +103,24 @@ fun QuickAddScreen(
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
             Headline(stringResource(R.string.food_quick_add))
-            Text(stringResource(R.string.food_quick_add_sub), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
-            DietField(stringResource(R.string.food_field_name_optional), name, { name = it }, hint = stringResource(R.string.food_quick_name_hint))
-            DietField(stringResource(R.string.food_field_kcal), kcal, { kcal = it }, number = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DietField(stringResource(R.string.food_field_protein), protein, { protein = it }, Modifier.weight(1f), decimal = true)
-                DietField(stringResource(R.string.food_field_carbs), carbs, { carbs = it }, Modifier.weight(1f), decimal = true)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DietField(stringResource(R.string.food_field_fat), fat, { fat = it }, Modifier.weight(1f), decimal = true)
-                DietField(stringResource(R.string.food_field_fibre), fibre, { fibre = it }, Modifier.weight(1f), decimal = true)
+            Text(stringResource(if (numbers) R.string.food_quick_add_sub else R.string.food_quick_add_sub_diary), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
+            DietField(
+                stringResource(if (numbers) R.string.food_field_name_optional else R.string.food_field_what),
+                name, { name = it }, hint = stringResource(R.string.food_quick_name_hint),
+            )
+            if (numbers) {
+                DietField(
+                    stringResource(R.string.food_field_kcal), kcal, { kcal = it }, number = true,
+                    hint = if (editing != null && !echoKcal) stringResource(R.string.food_keep_saved) else null,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DietField(stringResource(R.string.food_field_protein), protein, { protein = it }, Modifier.weight(1f), decimal = true)
+                    DietField(stringResource(R.string.food_field_carbs), carbs, { carbs = it }, Modifier.weight(1f), decimal = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DietField(stringResource(R.string.food_field_fat), fat, { fat = it }, Modifier.weight(1f), decimal = true)
+                    DietField(stringResource(R.string.food_field_fibre), fibre, { fibre = it }, Modifier.weight(1f), decimal = true)
+                }
             }
             if (editing == null) ChoiceChips(slots.map { it to slotLabel(it) }, target, { target = it }, label = stringResource(R.string.food_sheet_slot))
             Spacer(Modifier.height(8.dp))
@@ -112,21 +139,27 @@ fun CustomFoodScreen(
     onSave: (CustomFood) -> Unit,
     onBack: () -> Unit,
     onDelete: (() -> Unit)? = null,
+    /** Hide calories: an edit doesn't show the saved kcal (empty keeps it). */
+    showKcal: Boolean = true,
+    /** The diary without numbers: name and serving only (saved per serving with 0 kcal). */
+    numbers: Boolean = true,
 ) {
     val margin = screenMargin()
+    val echoKcal = showKcal && numbers
     var name by rememberSaveable { mutableStateOf(initial?.name ?: initialName) }
     var nameHi by rememberSaveable { mutableStateOf(initial?.nameHi ?: "") }
     var perServing by rememberSaveable { mutableStateOf(initial?.basis == Portions.Basis.PER_SERVING.name) }
-    var kcal by rememberSaveable { mutableStateOf(fmt(initial?.kcal)) }
-    var protein by rememberSaveable { mutableStateOf(fmt(initial?.proteinG?.takeIf { it > 0 })) }
-    var carbs by rememberSaveable { mutableStateOf(fmt(initial?.carbsG?.takeIf { it > 0 })) }
-    var fat by rememberSaveable { mutableStateOf(fmt(initial?.fatG?.takeIf { it > 0 })) }
-    var fibre by rememberSaveable { mutableStateOf(fmt(initial?.fibreG?.takeIf { it > 0 })) }
+    var kcal by rememberSaveable { mutableStateOf(if (echoKcal) fmt(initial?.kcal) else "") }
+    var protein by rememberSaveable { mutableStateOf(if (numbers) fmt(initial?.proteinG?.takeIf { it > 0 }) else "") }
+    var carbs by rememberSaveable { mutableStateOf(if (numbers) fmt(initial?.carbsG?.takeIf { it > 0 }) else "") }
+    var fat by rememberSaveable { mutableStateOf(if (numbers) fmt(initial?.fatG?.takeIf { it > 0 }) else "") }
+    var fibre by rememberSaveable { mutableStateOf(if (numbers) fmt(initial?.fibreG?.takeIf { it > 0 }) else "") }
     var servingLabel by rememberSaveable { mutableStateOf(initial?.servingLabel ?: "") }
     var servingG by rememberSaveable { mutableStateOf(fmt(initial?.servingG)) }
     val kcalValue = parseNumber(kcal)
     val defaultLabel = stringResource(R.string.food_custom_default_serving)
-    val ok = name.isNotBlank() && kcalValue != null && kcalValue in 0.0..9999.0
+    val keepSaved = initial != null && !echoKcal && kcal.isBlank()
+    val ok = name.isNotBlank() && (!numbers || keepSaved || (kcalValue != null && kcalValue in 0.0..9999.0))
     KtScreen(
         topBar = { KtTopBar(onBack = onBack) },
         stickyBar = {
@@ -142,12 +175,16 @@ fun CustomFoodScreen(
                                     id = initial?.id ?: 0,
                                     name = name.trim(),
                                     nameHi = nameHi.trim().ifEmpty { null },
-                                    basis = if (perServing) Portions.Basis.PER_SERVING.name else Portions.Basis.PER_100G.name,
-                                    kcal = kcalValue ?: 0.0,
-                                    proteinG = parseNumber(protein) ?: 0.0,
-                                    carbsG = parseNumber(carbs) ?: 0.0,
-                                    fatG = parseNumber(fat) ?: 0.0,
-                                    fibreG = parseNumber(fibre) ?: 0.0,
+                                    basis = if (perServing || !numbers) Portions.Basis.PER_SERVING.name else Portions.Basis.PER_100G.name,
+                                    kcal = when {
+                                        !numbers -> initial?.kcal ?: 0.0
+                                        keepSaved -> initial!!.kcal
+                                        else -> kcalValue ?: 0.0
+                                    },
+                                    proteinG = if (numbers) parseNumber(protein) ?: 0.0 else initial?.proteinG ?: 0.0,
+                                    carbsG = if (numbers) parseNumber(carbs) ?: 0.0 else initial?.carbsG ?: 0.0,
+                                    fatG = if (numbers) parseNumber(fat) ?: 0.0 else initial?.fatG ?: 0.0,
+                                    fibreG = if (numbers) parseNumber(fibre) ?: 0.0 else initial?.fibreG ?: 0.0,
                                     servingLabel = servingLabel.trim().ifEmpty { defaultLabel },
                                     servingG = parseNumber(servingG)?.takeIf { it > 0 },
                                     barcode = initial?.barcode,
@@ -170,24 +207,31 @@ fun CustomFoodScreen(
             Headline(stringResource(if (initial != null) R.string.food_custom_edit else R.string.food_custom_title))
             DietField(stringResource(R.string.food_field_name), name, { name = it })
             DietField(stringResource(R.string.food_field_name_hi), nameHi, { nameHi = it })
-            ChoiceChips(
-                listOf(false to stringResource(R.string.food_basis_100g), true to stringResource(R.string.food_basis_serving)),
-                perServing, { perServing = it }, label = stringResource(R.string.food_basis),
-            )
-            DietField(stringResource(R.string.food_field_kcal), kcal, { kcal = it }, number = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DietField(stringResource(R.string.food_field_protein), protein, { protein = it }, Modifier.weight(1f), decimal = true)
-                DietField(stringResource(R.string.food_field_carbs), carbs, { carbs = it }, Modifier.weight(1f), decimal = true)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                DietField(stringResource(R.string.food_field_fat), fat, { fat = it }, Modifier.weight(1f), decimal = true)
-                DietField(stringResource(R.string.food_field_fibre), fibre, { fibre = it }, Modifier.weight(1f), decimal = true)
+            if (numbers) {
+                ChoiceChips(
+                    listOf(false to stringResource(R.string.food_basis_100g), true to stringResource(R.string.food_basis_serving)),
+                    perServing, { perServing = it }, label = stringResource(R.string.food_basis),
+                )
+                DietField(
+                    stringResource(R.string.food_field_kcal), kcal, { kcal = it }, number = true,
+                    hint = if (initial != null && !echoKcal) stringResource(R.string.food_keep_saved) else null,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DietField(stringResource(R.string.food_field_protein), protein, { protein = it }, Modifier.weight(1f), decimal = true)
+                    DietField(stringResource(R.string.food_field_carbs), carbs, { carbs = it }, Modifier.weight(1f), decimal = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DietField(stringResource(R.string.food_field_fat), fat, { fat = it }, Modifier.weight(1f), decimal = true)
+                    DietField(stringResource(R.string.food_field_fibre), fibre, { fibre = it }, Modifier.weight(1f), decimal = true)
+                }
             }
             DietField(stringResource(R.string.food_field_serving_label), servingLabel, { servingLabel = it }, hint = stringResource(R.string.food_serving_label_hint))
-            DietField(
-                stringResource(R.string.food_field_serving_g), servingG, { servingG = it }, decimal = true,
-                note = if (perServing) stringResource(R.string.food_serving_g_note) else null,
-            )
+            if (numbers) {
+                DietField(
+                    stringResource(R.string.food_field_serving_g), servingG, { servingG = it }, decimal = true,
+                    note = if (perServing) stringResource(R.string.food_serving_g_note) else null,
+                )
+            }
             Spacer(Modifier.height(8.dp))
         }
     }

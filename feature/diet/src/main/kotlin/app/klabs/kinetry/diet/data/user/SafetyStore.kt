@@ -13,10 +13,11 @@ import java.io.File
  * target shows.
  */
 class SafetyStore(private val file: File) {
-    private val _reason = MutableStateFlow(read())
+    // Read on first use (the ViewModel first reads it on an IO thread), not when the container is built.
+    private val _reason: MutableStateFlow<NoTargetsReason?> by lazy { MutableStateFlow(read()) }
 
     /** The stored outcome, or null when the question hasn't been answered on this phone. */
-    val reason: StateFlow<NoTargetsReason?> = _reason.asStateFlow()
+    val reason: StateFlow<NoTargetsReason?> get() = _reason.asStateFlow()
 
     private fun read(): NoTargetsReason? = runCatching {
         if (!file.exists()) return null
@@ -25,7 +26,7 @@ class SafetyStore(private val file: File) {
         NoTargetsReason.entries.firstOrNull { it.name == name }
     }.getOrNull()
 
-    /** Writes the outcome atomically (temp file, then rename). */
+    /** Writes the outcome atomically (temp file, then rename). File IO: call it off the main thread. */
     fun save(reason: NoTargetsReason) {
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, file.name + ".tmp")

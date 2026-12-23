@@ -37,6 +37,8 @@ data class PackUi(
     val version: Int? = null,
     val progress: PackProgress = PackProgress(PackProgress.State.IDLE),
     val metered: Boolean = false,
+    /** The newest pack version in the bundled manifest (what an app update brings). */
+    val latestVersion: Int? = null,
 )
 
 /** Everything the Food tab, its Today card and Settings → Diet show. Pure data, so screenshots can build it. */
@@ -46,7 +48,7 @@ data class DietUi(
     /** The stored safety outcome; null when it hasn't been answered on this phone (after a restore). */
     val safety: NoTargetsReason? = null,
     val weightKg: Double? = null,
-    val today: LocalDate = LocalDate.of(2026, 12, 22),
+    val today: LocalDate = LocalDate.now(),
     val hour: Int = 12,
     val entries: List<FoodLogEntry> = emptyList(),
     val waterMl: Int = 0,
@@ -56,7 +58,11 @@ data class DietUi(
     /** The app's weight unit is pounds (weight follows the app's kg/lb). */
     val pounds: Boolean = false,
 ) {
-    val age: Int? get() = profile?.let { Safety.age(it.birthYear, today.year, it.birthdayPassed) }
+    /** Null without a valid birth year (no numbers); 17 at exactly 18 by year until this year's birthday answer. */
+    val age: Int? get() = profile?.let { Safety.effectiveAge(it.birthYear, today.year, it.birthdayPassed, it.birthdayAnsweredYear) }
+
+    /** "Have you had your birthday this year?" is due (exactly 18 by year, no answer given this year): a card in the Log. */
+    val birthdayAnswerDue: Boolean get() = profile?.let { Safety.birthdayAnswerDue(it.birthYear, today.year, it.birthdayAnsweredYear) } == true
     val band: AgeBand? get() = age?.let(Safety::band)
     val goal: Goal? get() = profile?.goal?.let { g -> Goal.entries.firstOrNull { it.name == g } }
 
@@ -89,6 +95,9 @@ data class DietUi(
 
     /** kcal shows nowhere for under-18s or with Hide calories on. */
     val showKcal: Boolean get() = !minor && !settings.hideCalories
+
+    /** Nutrient amounts (protein, carbs, fat, fibre) show nowhere in the diary without numbers. */
+    val showNutrients: Boolean get() = !minor
 
     /** An occasion day hides the target for the day (§2.2). */
     val occasion: Boolean get() = day?.occasion == true

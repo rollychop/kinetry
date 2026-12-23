@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -71,6 +72,7 @@ class LoggingTapCountTest {
         rule.waitForIdle()
     }
 
+    /** The sheet's Add sits in its pinned footer: visible and tapped without any scroll (UI critique D2 major 1). */
     private fun tapUnscrolled(n: SemanticsNodeInteraction) {
         n.performClick()
         taps++
@@ -107,7 +109,7 @@ class LoggingTapCountTest {
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Roti (chapati)").fetchSemanticsNodes().isNotEmpty() }
         tapUnscrolled(rule.onAllNodesWithText("Roti (chapati)")[0])         // 2: serving sheet
         tap(rule.onNodeWithText("2 roti"))                                   // 3
-        tap(rule.onNodeWithText("Add to Lunch"))                             // 4: search stays open
+        tapUnscrolled(rule.onNodeWithText("Add to Lunch").assertIsDisplayed())                             // 4: search stays open
         rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription("Add Dal tadka")).fetchSemanticsNodes().isNotEmpty() }
         tapUnscrolled(rule.onNode(hasContentDescription("Add Dal tadka")))  // 5: default portion, 1 katori
         assertLogged()
@@ -125,12 +127,12 @@ class LoggingTapCountTest {
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Roti (chapati)")).fetchSemanticsNodes().isNotEmpty() }
         tapUnscrolled(rule.onAllNodesWithText("Roti (chapati)")[0])         // 3
         tap(rule.onNodeWithText("2 roti"))                                   // 4
-        tap(rule.onNodeWithText("Add to Lunch"))                             // 5
+        tapUnscrolled(rule.onNodeWithText("Add to Lunch").assertIsDisplayed())                             // 5
         rule.onNode(hasSetTextAction()).performTextClearance()
         rule.onNode(hasSetTextAction()).performTextInput("dal")
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Dal tadka")).fetchSemanticsNodes().isNotEmpty() }
         tapUnscrolled(rule.onAllNodesWithText("Dal tadka")[0])              // 6
-        tap(rule.onNodeWithText("Add to Lunch"))                             // 7
+        tapUnscrolled(rule.onNodeWithText("Add to Lunch").assertIsDisplayed())                             // 7
         assertLogged()
         assertTrue(taps <= 7, "$taps taps")
     }

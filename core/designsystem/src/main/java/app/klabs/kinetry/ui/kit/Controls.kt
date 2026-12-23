@@ -12,6 +12,8 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -335,6 +337,12 @@ fun FitLabel(text: String, style: TextStyle, color: Color, modifier: Modifier = 
 /**
  * Tabs as a drafting rule: labels on a hairline baseline; the chosen one is ink, heavier, and
  * marked by a 3dp ink bar on the baseline.
+ *
+ * Every label is set at one shared size, measured in the heavier (selected) weight, so a label never changes size
+ * when it is chosen and no two labels differ. If every label fits on one line the size only steps down as far as
+ * needed for that (to 0.75×); otherwise labels may wrap, between words only, and the size steps down until the
+ * longest word fits (to 0.6×). Labels sit on a common top line, so a two-line label doesn't push its first line
+ * below the others.
  */
 @Composable
 fun <T> KtTabs(
@@ -344,51 +352,66 @@ fun <T> KtTabs(
     modifier: Modifier = Modifier,
 ) {
     val c = Kt.colors
-    Row(
-        modifier
-            .fillMaxWidth()
-            .selectableGroup()
-            .drawBehind {
-                val y = size.height - 0.5.dp.toPx()
-                drawLine(c.hairline, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
-            },
-    ) {
-        options.forEach { (value, label) ->
-            val on = value == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .focusRing(KtShape.plate)
-                    .selectable(on, role = Role.Tab) { onSelect(value) }
-                    .drawBehind {
-                        if (on) {
-                            val h = 3.dp.toPx()
-                            drawLine(c.ink, Offset(0f, size.height - h / 2), Offset(size.width, size.height - h / 2), strokeWidth = h)
+    val selectedStyle = Kt.type.label
+    val plainStyle = Kt.type.label.copy(fontWeight = Kt.type.body.fontWeight)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val n = options.size.coerceAtLeast(1)
+        // Each tab's text room: its share of the row less 6dp padding on each side, with a small margin.
+        val room = ((constraints.maxWidth / n) - with(density) { 12.dp.toPx() }) * 0.92f
+        val labels = options.map { it.second }
+        val fit = androidx.compose.runtime.remember(labels, room, selectedStyle) {
+            fun width(t: String) = measurer.measure(t, selectedStyle, softWrap = false, maxLines = 1).size.width.toFloat()
+            val whole = labels.maxOf { width(it) }
+            if (whole <= room) {
+                1f to 1
+            } else if (room / whole >= 0.75f) {
+                (room / whole) to 1
+            } else {
+                val word = labels.maxOf { l -> l.split(' ', '\u00A0').maxOf { width(it) } }
+                (if (word > room && word > 0f) (room / word).coerceAtLeast(0.6f) else 1f) to 2
+            }
+        }
+        val (factor, lines) = fit
+        fun scaled(base: TextStyle): TextStyle = if (factor < 1f && base.fontSize.isSp) base.copy(
+            fontSize = base.fontSize * factor,
+            lineHeight = if (base.lineHeight.isSp) base.lineHeight * factor else base.lineHeight,
+        ) else base
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .selectableGroup()
+                .drawBehind {
+                    val y = size.height - 0.5.dp.toPx()
+                    drawLine(c.hairline, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+                },
+        ) {
+            options.forEach { (value, label) ->
+                val on = value == selected
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 48.dp)
+                        .focusRing(KtShape.plate)
+                        .selectable(on, role = Role.Tab) { onSelect(value) }
+                        .drawBehind {
+                            if (on) {
+                                val h = 3.dp.toPx()
+                                drawLine(c.ink, Offset(0f, size.height - h / 2), Offset(size.width, size.height - h / 2), strokeWidth = h)
+                            }
                         }
-                    }
-                    .padding(horizontal = 6.dp, vertical = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                val base = if (on) Kt.type.label else Kt.type.body.copy(fontSize = 15.sp, lineHeight = 20.sp)
-                androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
-                    // Big text: wrap between words, never inside one ("Favourit / es"). Shrink until the
-                    // longest word fits, down to 0.6× (about the normal size at the biggest text).
-                    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-                    val widest = label.split(' ').maxOf { w ->
-                        measurer.measure(w, base, softWrap = false, maxLines = 1).size.width
-                    }
-                    val room = constraints.maxWidth
-                    val factor = if (widest > room * 0.92f && widest > 0) (room * 0.92f / widest).coerceAtLeast(0.6f) else 1f
-                    val style = if (factor < 1f && base.fontSize.isSp) base.copy(
-                        fontSize = base.fontSize * factor,
-                        lineHeight = if (base.lineHeight.isSp) base.lineHeight * factor else base.lineHeight,
-                    ) else base
+                        .padding(horizontal = 6.dp, vertical = 12.dp),
+                    contentAlignment = if (lines == 1) Alignment.Center else Alignment.TopCenter,
+                ) {
                     Text(
                         label,
-                        style = style,
+                        style = scaled(if (on) selectedStyle else plainStyle).copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading),
                         color = if (on) c.ink else c.inkMuted,
-                        maxLines = 2,
+                        maxLines = lines,
+                        softWrap = lines > 1,
                         textAlign = TextAlign.Center,
                     )
                 }

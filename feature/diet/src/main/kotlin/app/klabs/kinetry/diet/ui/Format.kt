@@ -70,7 +70,8 @@ fun unitAmount(unit: String, count: Double): String {
     if (unit == "g") return stringResource(R.string.food_grams, DietFormat.grams(count))
     if (unit == "ml") return stringResource(R.string.food_ml, DietFormat.grams(count))
     val res = unitPlural(unit) ?: return "${DietFormat.count(count)} $unit"
-    val n = if (abs(count - 1.0) < 1e-6) 1 else 2
+    // Up to 1 (0.5 too) takes the "one" form: Hindi's CLDR "one" covers 0–1, and "0.5 katori" reads right in English.
+    val n = if (count <= 1.0 + 1e-6) 1 else 2
     return pluralStringResource(res, n, DietFormat.count(count))
 }
 
@@ -86,10 +87,14 @@ fun unitName(unit: String): String = when (unit) {
 @Composable
 fun portionLine(e: FoodLogEntry): String? {
     val unit = e.unit ?: return null
-    val amount = unitAmount(unit, e.unitCount ?: e.grams ?: 1.0)
+    // Number and unit are joined by a no-break space, so "150 g" never splits at big text.
+    val amount = unitAmount(unit, e.unitCount ?: e.grams ?: 1.0).nbsp()
     val g = e.grams
-    return if (unit != "g" && unit != "ml" && g != null) "$amount · ${stringResource(R.string.food_grams, DietFormat.grams(g))}" else amount
+    return if (unit != "g" && unit != "ml" && g != null) "$amount · ${stringResource(R.string.food_grams, DietFormat.grams(g)).nbsp()}" else amount
 }
+
+/** Spaces as no-break spaces (a number and its unit stay on one line). */
+private fun String.nbsp(): String = replace(' ', '\u00A0')
 
 /** The food's display name: Hindi first when the UI is in Hindi and a Hindi name exists. */
 @Composable
@@ -105,9 +110,9 @@ fun hindiUi(): Boolean = androidx.compose.ui.platform.LocalConfiguration.current
 fun secondName(name: String, nameHi: String?): String? =
     if (hindiUi()) (if (!nameHi.isNullOrBlank()) name else null) else nameHi?.takeIf { it.isNotBlank() }
 
-/** "PER KATORI ≈180 KCAL · P 9 G" (kcal left out when hidden). */
+/** "PER KATORI ≈180 KCAL · P 9 G" (kcal left out when hidden; protein left out in the diary without numbers). */
 @Composable
-fun perPortionLine(choice: FoodChoice, showKcal: Boolean): String {
+fun perPortionLine(choice: FoodChoice, showKcal: Boolean, showNutrients: Boolean = true): String {
     val s: Serving = choice.defaultServing()
     val r = choice.result(s)
     val unit = choice.unitDefault
@@ -118,7 +123,7 @@ fun perPortionLine(choice: FoodChoice, showKcal: Boolean): String {
     })
     val parts = mutableListOf(per)
     if (showKcal) parts += stringResource(R.string.food_kcal_approx, DietFormat.int(r.totals.kcal))
-    parts += stringResource(R.string.food_protein_short, DietFormat.int(r.totals.protein))
+    if (showNutrients) parts += stringResource(R.string.food_protein_short, DietFormat.int(r.totals.protein))
     return parts.joinToString(" · ")
 }
 

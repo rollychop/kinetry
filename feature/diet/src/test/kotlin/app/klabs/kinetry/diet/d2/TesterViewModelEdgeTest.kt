@@ -16,7 +16,6 @@ import app.klabs.kinetry.diet.ui.SetupResult
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -72,7 +71,6 @@ class TesterViewModelEdgeTest {
      * The ViewModel lives as long as the activity, often for days in the background. It reads the date once, so
      * after midnight the Food tab still shows yesterday and a meal logged at 00:30 goes into yesterday's diary.
      */
-    @Ignore("BUG: DietViewModel reads today once; after midnight the Log shows yesterday and new entries go to yesterday")
     @Test fun theDayMovesOnAtMidnight() {
         setUpAdult()
         val roti = TestPacks.choice(c.packs!!, "kin:roti")
@@ -102,7 +100,6 @@ class TesterViewModelEdgeTest {
      * (§2 lists the route as `food/search?slot=`) and the ViewModel has no SavedStateHandle, so the slot the user
      * opened search for (Breakfast at 08:00, or any slot's own Add) is replaced by a hard-coded Lunch.
      */
-    @Ignore("BUG: after process death search adds to Lunch: the route has no ?slot= and the VM keeps the slot only in memory")
     @Test fun searchSlotSurvivesProcessDeath() {
         hour = 8
         vm.setSlot(MealSlot.BREAKFAST)

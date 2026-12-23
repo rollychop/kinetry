@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -76,18 +80,21 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
     val t = ui.targets
     var typed by rememberSaveable { mutableStateOf(ui.profile?.customKcal?.toString() ?: "") }
     var confirm by remember { mutableStateOf<Int?>(null) }
-    KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = stringResource(R.string.food_estimate)) }) {
+    // Nothing worked out (no targets): the title says Targets and there is no ESTIMATE annotation.
+    KtScreen(topBar = { KtTopBar(onBack = onBack, annotation = if (t != null) stringResource(R.string.food_estimate) else null) }) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
-            Headline(stringResource(R.string.diet_targets_how))
+            Headline(stringResource(if (t != null) R.string.diet_targets_how else R.string.diet_targets_title))
             if (t == null) {
                 Text(stringResource(noTargetsText(ui)), style = Kt.type.body, color = c.ink)
                 KtButton(stringResource(R.string.diet_support_title), onSupport, style = KtButtonStyle.Outlined)
                 return@Column
             }
             val input = ui.input!!
+            val kcal = t.kcal ?: 0
+            val custom = ui.profile?.customKcal
             RowGroup {
                 if (ui.showKcal) {
                     Fact(stringResource(R.string.diet_how_bmr), stringResource(R.string.food_kcal_approx, DietFormat.int(t.bmr)), stringResource(R.string.diet_how_bmr_method))
@@ -97,21 +104,33 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
                     Fact(stringResource(R.string.diet_how_tdee), stringResource(R.string.food_kcal_approx, DietFormat.int(t.tdee)), null)
                     if (t.adjustment > 0) {
                         RowDivider()
-                        val sign = if (input.goal == Goal.GAIN) "+" else "−"
-                        Fact(stringResource(R.string.diet_how_goal), "$sign${DietFormat.int(t.adjustment)}", goalLine(input.goal, input.ratePctPerWeek))
+                        // A real minus sign, the unit and ≈ like every other computed number.
+                        val sign = if (input.goal == Goal.GAIN) "+" else "\u2212"
+                        Fact(stringResource(R.string.diet_how_goal), stringResource(R.string.food_kcal_approx, sign + DietFormat.int(t.adjustment)), goalLine(input.goal, input.ratePctPerWeek))
+                    }
+                    if (t.floorApplied || t.customClamped) {
+                        // The step that changed the sum: the floor, so the rows add up (TDEE − adjustment < floor).
+                        RowDivider()
+                        Fact(stringResource(R.string.diet_how_floor), stringResource(R.string.food_kcal_approx, DietFormat.int(t.floorKcal.toDouble())), stringResource(R.string.diet_how_floor_method))
                     }
                     RowDivider()
-                    Fact(stringResource(R.string.diet_how_target), stringResource(R.string.food_kcal_approx, DietFormat.int((t.kcal ?: 0).toDouble())), stringResource(R.string.diet_how_rounded))
+                    val targetLine = when {
+                        t.customClamped && custom != null -> stringResource(R.string.diet_how_custom_raised, DietFormat.int(custom.toDouble()), DietFormat.int(t.floorKcal.toDouble()))
+                        custom != null -> stringResource(R.string.diet_how_custom)
+                        t.floorApplied -> stringResource(R.string.diet_how_raised, DietFormat.int(t.floorKcal.toDouble()))
+                        else -> stringResource(R.string.diet_how_rounded)
+                    }
+                    Fact(stringResource(R.string.diet_how_target), stringResource(R.string.food_kcal_approx, DietFormat.int(kcal.toDouble())), targetLine)
                     RowDivider()
                 }
                 Fact(stringResource(R.string.food_protein), stringResource(R.string.food_grams, t.proteinG.toString()), stringResource(R.string.diet_how_protein))
                 RowDivider()
                 Fact(stringResource(R.string.food_fibre), stringResource(R.string.food_grams, t.fibreG.toString()), stringResource(R.string.diet_how_fibre))
                 RowDivider()
-                Fact(stringResource(R.string.food_water), "${t.waterGlasses} × " + stringResource(R.string.food_ml, "250"), stringResource(R.string.diet_how_water))
+                Fact(stringResource(R.string.food_water), pluralStringResource(R.plurals.diet_glasses, t.waterGlasses, t.waterGlasses), stringResource(R.string.diet_how_water))
             }
             if (t.floorApplied || t.customClamped) {
-                Text(stringResource(R.string.diet_floor_note), style = Kt.type.body, color = c.ink)
+                Text(stringResource(R.string.diet_floor_note), style = Kt.type.bodyS, color = c.ink)
             }
             Text(stringResource(R.string.diet_how_prior), style = Kt.type.bodyS, color = c.inkMuted)
             if (ui.showKcal && t.kcal != null) {
@@ -119,9 +138,9 @@ fun TargetsScreen(ui: DietUi, onSetCustom: (Int?) -> Unit, onSupport: () -> Unit
                 DietField(stringResource(R.string.diet_custom_kcal), typed, { typed = it }, number = true, note = stringResource(R.string.diet_custom_note))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     KtButton(stringResource(R.string.food_save), {
-                        val v = typed.toIntOrNull()
+                        val v = parseWholeNumber(typed)
                         if (v != null && TargetMath.needsConfirm(v)) confirm = v else onSetCustom(v)
-                    }, style = KtButtonStyle.Outlined, enabled = typed.toIntOrNull() != null)
+                    }, style = KtButtonStyle.Outlined, enabled = parseWholeNumber(typed) != null)
                     if (ui.profile?.customKcal != null) KtButton(stringResource(R.string.diet_custom_clear), { typed = ""; onSetCustom(null) }, style = KtButtonStyle.Ghost)
                 }
             }
@@ -146,7 +165,10 @@ private fun goalLine(goal: Goal, rate: Double): String = when (goal) {
     else -> ""
 }
 
-/** A fact row: title and method on the left, the value in mono on the right. */
+/**
+ * A fact row: title and method on the left, the value in mono on the right with at least a 12dp gap (it never
+ * butts against the method). Big text stacks the value under the title.
+ */
 @Composable
 private fun Fact(title: String, value: String, method: String?) {
     // Big text: the value goes under the title, so neither column is squeezed into broken words.
@@ -158,12 +180,13 @@ private fun Fact(title: String, value: String, method: String?) {
         }
         return
     }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = Kt.type.titleS, color = Kt.colors.ink)
             if (!method.isNullOrEmpty()) Text(method, style = Kt.type.bodyS, color = Kt.colors.inkMuted)
         }
-        AnnotationText(value, color = Kt.colors.ink)
+        Spacer(Modifier.width(12.dp))
+        AnnotationText(value, Modifier.widthIn(max = 140.dp).padding(top = 3.dp), color = Kt.colors.ink, textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
 
@@ -178,8 +201,10 @@ fun ProfileScreen(
 ) {
     val margin = screenMargin()
     val base = ui.profile
-    var d by remember(base) {
-        mutableStateOf(base?.let { SetupDraft.from(it, ui.weightKg, if (defaultAsian) BmiCutoffs.ASIAN else BmiCutoffs.WHO) } ?: SetupDraft())
+    // Keyed on the row's id, not the whole row, so a re-emitted profile doesn't wipe the edits; saveable so
+    // rotation and process death keep them.
+    var d by rememberSaveable(base?.id, stateSaver = SetupDraftSaver) {
+        mutableStateOf(base?.let { SetupDraft.from(it, ui.weightKg, if (defaultAsian) BmiCutoffs.ASIAN else BmiCutoffs.WHO, ui.today) } ?: SetupDraft())
     }
     KtScreen(
         topBar = { KtTopBar(onBack = onBack) },
@@ -189,10 +214,11 @@ fun ProfileScreen(
                 KtButton(
                     stringResource(R.string.food_save),
                     {
-                        val p = d.toProfile()
+                        val p = d.toProfile(ui.today)
                         onSave(
                             (base ?: p).copy(
-                                birthYear = p.birthYear, birthdayPassed = p.birthdayPassed, sexForEstimate = p.sexForEstimate,
+                                birthYear = p.birthYear, birthdayPassed = p.birthdayPassed, birthdayAnsweredYear = p.birthdayAnsweredYear,
+                                sexForEstimate = p.sexForEstimate,
                                 heightCm = p.heightCm, activity = p.activity, goal = p.goal, ratePctPerWeek = p.ratePctPerWeek,
                                 dietPref = p.dietPref, bmiCutoffs = p.bmiCutoffs,
                             ),
@@ -201,7 +227,7 @@ fun ProfileScreen(
                         onBack()
                     },
                     Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp),
-                    enabled = d.ageReady(ui.today), tall = true,
+                    enabled = d.ageReady(ui.today) && !d.weightError, tall = true,
                 )
             }
         },
@@ -211,7 +237,7 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
             Headline(stringResource(R.string.diet_profile_title))
-            DietField(stringResource(R.string.diet_birth_year), d.birthYear, { d = d.copy(birthYear = it.take(4), birthdayPassed = null) }, number = true)
+            BirthYearFields(d, ui.today, { d = it })
             KtButton(stringResource(R.string.diet_health_question), onHealthQuestion, style = KtButtonStyle.Outlined)
             BodyFields(d, ui.pounds, hideWeight = ui.settings.hideWeight) { d = it }
             GoalFields(d, ui.today, showDisplay = false) { d = it }
@@ -224,8 +250,8 @@ fun ProfileScreen(
 fun SafetyQuestionScreen(onSave: (SafetyAnswers) -> Unit, onBack: () -> Unit) {
     val c = Kt.colors
     val margin = screenMargin()
-    var a by remember { mutableStateOf(SafetyAnswers()) }
-    var none by remember { mutableStateOf(false) }
+    var a by rememberSaveable(stateSaver = SafetyAnswersSaver) { mutableStateOf(SafetyAnswers()) }
+    var none by rememberSaveable { mutableStateOf(false) }
     KtScreen(
         topBar = { KtTopBar(onBack = onBack) },
         stickyBar = {
@@ -308,8 +334,17 @@ fun DietSettingsScreen(ui: DietUi, actions: DietSettingsActions, confirmOpen: Bo
     val margin = screenMargin()
     val s = ui.settings
     var confirm by remember { mutableStateOf(confirmOpen) }
-    KtScreen(topBar = { KtTopBar(onBack = actions::back) }) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+    val list = rememberLazyListState()
+    KtScreen(
+        topBar = {
+            Column {
+                KtTopBar(onBack = actions::back)
+                // Content scrolled under the bar: a hairline edge, so a header half under it reads as scrolled.
+                if (list.canScrollBackward) Hairline()
+            }
+        },
+    ) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 32.dp)) {
             item { Headline(stringResource(R.string.diet_settings_title), Modifier.padding(start = margin, end = margin, bottom = 8.dp)) }
             item { Header(R.string.diet_settings_tab) }
             item {
@@ -419,7 +454,7 @@ fun PacksScreen(ui: DietUi, wifiOnly: Boolean, onWifi: (Boolean) -> Unit, action
     val c = Kt.colors
     val margin = screenMargin()
     val pack = ui.pack
-    var checked by remember { mutableStateOf(false) }
+    var checked by rememberSaveable { mutableStateOf(false) }
     KtScreen(topBar = { KtTopBar(onBack = onBack) }) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = margin).padding(bottom = 32.dp),
@@ -447,8 +482,24 @@ fun PacksScreen(ui: DietUi, wifiOnly: Boolean, onWifi: (Boolean) -> Unit, action
                     Spacer(Modifier.height(12.dp))
                     KtButton(stringResource(R.string.diet_pack_remove), onRemove, style = KtButtonStyle.Outlined)
                 }
-                KtButton(stringResource(R.string.diet_pack_check), { checked = true }, style = KtButtonStyle.Ghost)
-                if (checked) Text(stringResource(R.string.diet_pack_up_to_date), style = Kt.type.bodyS, color = c.ink)
+                // Nothing is checked automatically; the row checks on a tap and says what it found. New food data
+                // comes with app updates, so the check compares with the manifest bundled in this app.
+                val newer = pack.latestVersion != null && pack.version != null && pack.latestVersion > pack.version
+                RowGroup {
+                    KtRow(
+                        stringResource(R.string.diet_pack_check),
+                        subtitle = stringResource(
+                            when {
+                                !checked -> R.string.diet_pack_check_sub
+                                newer -> R.string.diet_pack_newer
+                                else -> R.string.diet_pack_up_to_date
+                            },
+                        ),
+                        onClick = { checked = true },
+                        horizontalPadding = 16.dp,
+                    )
+                }
+                if (checked && newer) KtButton(stringResource(R.string.food_data_download), { actions.download(false) })
             }
             RowGroup {
                 KtRow(stringResource(R.string.diet_wifi_only), subtitle = stringResource(R.string.diet_wifi_only_sub), checked = wifiOnly, onCheckedChange = onWifi, horizontalPadding = 16.dp)
@@ -496,11 +547,12 @@ fun FoodTodayCard(ui: DietUi, onAdd: () -> Unit, onOpen: () -> Unit) {
                         diameter = 120.dp, compact = true,
                     )
                 }
+                // Energy and protein on lines of their own: no separator dot left at a line's end.
                 val words: @Composable (Modifier) -> Unit = { m ->
-                    Text(
-                        stringResource(R.string.food_today_line, DietFormat.int(s.totals.kcal), DietFormat.int(kcalTarget.toDouble()), DietFormat.int(s.totals.protein), t.proteinG),
-                        style = Kt.type.body, color = c.ink, modifier = m,
-                    )
+                    Column(m, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.food_today_kcal, DietFormat.int(s.totals.kcal), DietFormat.int(kcalTarget.toDouble())), style = Kt.type.body, color = c.ink)
+                        Text(stringResource(R.string.food_today_protein, DietFormat.int(s.totals.protein), t.proteinG), style = Kt.type.body, color = c.ink)
+                    }
                 }
                 if (big) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { arc(); words(Modifier) }

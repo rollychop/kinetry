@@ -108,7 +108,8 @@ data class FoodChoice(
             fat100 = per100?.nutrients?.fat,
             fibre100 = per100?.nutrients?.fibre,
             oilGPer100g = per100?.oilG,
-            gramsPerUnit = u?.gramsFor(SizeTag.M) ?: if (s.unit == "g") 1.0 else null,
+            // A per-serving food without a serving weight has no grams per unit (not 1 g).
+            gramsPerUnit = if (per100 == null && s.unit != "g") null else u?.gramsFor(SizeTag.M) ?: if (s.unit == "g") 1.0 else null,
             kcal = r.totals.kcal,
             proteinG = r.totals.protein,
             carbsG = r.totals.carbs,
@@ -198,9 +199,14 @@ data class FoodChoice(
                 }
                 if (per100 != null) add(gramsUnit())
             }
-            val perServing = if (per100 == null && e.unitCount != null && e.unitCount > 0) {
-                Nutrients(e.kcal, e.proteinG, e.carbsG, e.fatG, e.fibreG) * (1.0 / e.unitCount)
-            } else null
+            val totals = Nutrients(e.kcal, e.proteinG, e.carbsG, e.fatG, e.fibreG)
+            // No per-100 g copy: per serving from the totals. A quick add (copied by Repeat or a plate too) has no
+            // count either, so its totals are one serving and an edit that keeps the serving keeps them.
+            val perServing = when {
+                per100 != null -> null
+                e.unitCount != null && e.unitCount > 0 -> totals * (1.0 / e.unitCount)
+                else -> totals
+            }
             return FoodChoice(
                 ref = e.foodRef,
                 name = e.name,
@@ -228,8 +234,8 @@ data class Serving(
     val oil: OilLevel = OilLevel.MEDIUM,
 )
 
-/** The serving an existing entry was logged with. */
-fun FoodLogEntry.serving(): Serving = Serving(
+/** The serving an existing entry was logged with; a quick add (no unit, no per-100 g copy) is one serving. */
+fun FoodLogEntry.serving(): Serving = if (unit == null && kcal100 == null) Serving("serving", 1.0) else Serving(
     unit = unit ?: "g",
     count = unitCount ?: grams ?: 1.0,
     size = sizeTag?.let { t -> SizeTag.entries.firstOrNull { it.name == t } },
@@ -262,8 +268,11 @@ fun PlateItem.asEntry(epochDay: Long, slot: MealSlot, now: Long, method: String 
 )
 
 /** A quick add: totals only, no grams, no per-100 g values (edited as totals). */
-fun quickAddEntry(name: String, n: Nutrients, slot: MealSlot, epochDay: Long, now: Long): FoodLogEntry = FoodLogEntry(
+fun quickAddEntry(name: String, n: Nutrients, slot: MealSlot, epochDay: Long, now: Long, isEstimate: Boolean = false): FoodLogEntry = FoodLogEntry(
     uid = UUID.randomUUID().toString(), epochDay = epochDay, slot = slot.name, loggedAt = now, foodRef = null,
     method = "QUICK", name = name, kcal = n.kcal, proteinG = n.protein, carbsG = n.carbs, fatG = n.fat, fibreG = n.fibre,
-    isEstimate = false,
+    isEstimate = isEstimate,
 )
+
+/** What the Log opens for an entry: totals with no per-100 g copy and no count (a quick add, also when Repeat or a plate copied it) edit as a quick add. */
+fun FoodLogEntry.editsAsQuickAdd(): Boolean = kcal100 == null && unitCount == null

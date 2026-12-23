@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,7 +71,8 @@ import app.klabs.kinetry.ui.theme.KtShape
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
-/** Setup's answers while it runs (§2.1). */
+/** Setup's answers while it runs (§2.1). Serializable so rotation and process death keep them ([SetupDraftSaver]). */
+@kotlinx.serialization.Serializable
 data class SetupDraft(
     val birthYear: String = "",
     val birthdayPassed: Boolean? = null,
@@ -89,10 +91,17 @@ data class SetupDraft(
     val hideWeight: Boolean = false,
     val hideBodyFat: Boolean = false,
     val wifiOnly: Boolean = true,
+    /** The height ruler was moved (Skip on step 2 saves no height the user never set). */
+    val heightSet: Boolean = false,
+    /** A goal chip was tapped (Skip on step 3 saves Just track unless a goal was chosen). */
+    val goalSet: Boolean = false,
+    /** Hide weight's number field holds something that isn't a plausible weight: Save waits. */
+    val weightError: Boolean = false,
 ) {
-    fun year(): Int? = birthYear.toIntOrNull()
+    fun year(): Int? = parseWholeNumber(birthYear)
 
-    fun age(today: LocalDate): Int? = year()?.takeIf { Safety.validBirthYear(it, today.year) }?.let { Safety.age(it, today.year, birthdayPassed) }
+    /** The answer at exactly 18 counts for this year only, so it is stored with the year it was given in. */
+    fun age(today: LocalDate): Int? = Safety.effectiveAge(year(), today.year, birthdayPassed, today.year)
 
     /** Step 1 can go on once the year is valid and, at exactly 18, the birthday question is answered. */
     fun ageReady(today: LocalDate): Boolean {
@@ -110,9 +119,11 @@ data class SetupDraft(
         else -> goal
     }
 
-    fun toProfile(): DietProfile = DietProfile(
-        birthYear = year() ?: 0,
+    /** The profile to save; no valid birth year saves none (no age, no numbers). */
+    fun toProfile(today: LocalDate): DietProfile = DietProfile(
+        birthYear = year()?.takeIf { Safety.validBirthYear(it, today.year) },
         birthdayPassed = birthdayPassed,
+        birthdayAnsweredYear = if (birthdayPassed != null) today.year else null,
         sexForEstimate = sex.name,
         heightCm = heightCm.toDouble(),
         activity = activity.name,
@@ -123,21 +134,42 @@ data class SetupDraft(
     )
 
     companion object {
-        fun from(p: DietProfile, weightKg: Double?, cutoffsDefault: BmiCutoffs): SetupDraft = SetupDraft(
-            birthYear = p.birthYear.takeIf { it > 0 }?.toString() ?: "",
-            birthdayPassed = p.birthdayPassed,
+        /** An answer to the birthday question from an earlier year is not carried over (it no longer counts). */
+        fun from(p: DietProfile, weightKg: Double?, cutoffsDefault: BmiCutoffs, today: LocalDate = LocalDate.now()): SetupDraft = SetupDraft(
+            birthYear = p.birthYear?.takeIf { it > 0 }?.toString() ?: "",
+            birthdayPassed = p.birthdayPassed?.takeIf { p.birthdayAnsweredYear == today.year },
             sex = EstimateSex.entries.firstOrNull { it.name == p.sexForEstimate } ?: EstimateSex.X,
             heightCm = p.heightCm?.roundToInt() ?: 165,
+            heightSet = p.heightCm != null,
             weightKg = weightKg ?: 65.0,
             skipWeight = weightKg == null,
             activity = Activity.entries.firstOrNull { it.name == p.activity } ?: Activity.LIGHT,
             dietPref = p.dietPref,
             cutoffs = BmiCutoffs.entries.firstOrNull { it.name == p.bmiCutoffs } ?: cutoffsDefault,
             goal = Goal.entries.firstOrNull { it.name == p.goal } ?: Goal.MAINTAIN,
+            goalSet = true,
             pace = Pace.of(p.ratePctPerWeek),
         )
     }
 }
+
+/** Keeps a [SetupDraft] across rotation and process death (as JSON in the saved state). */
+val SetupDraftSaver: Saver<SetupDraft, String> = Saver(
+    save = { draftJson.encodeToString(SetupDraft.serializer(), it) },
+    restore = { runCatching { draftJson.decodeFromString(SetupDraft.serializer(), it) }.getOrNull() },
+)
+
+/** Keeps the optional question's ticks across rotation and process death. */
+val SafetyAnswersSaver: Saver<SafetyAnswers, String> = Saver(
+    save = { draftJson.encodeToString(SafetyAnswers.serializer(), it) },
+    restore = { runCatching { draftJson.decodeFromString(SafetyAnswers.serializer(), it) }.getOrNull() },
+)
+
+private val draftJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+
+/** A weight the Hide weight field accepts (the rulers allow 30–200 kg). */
+const val MIN_WEIGHT_KG = 25.0
+const val MAX_WEIGHT_KG = 350.0
 
 /** Where setup is: the intro, the three steps, or the kind under-18 ending. */
 enum class SetupStep { INTRO, ABOUT, BODY, GOAL, MINOR }
@@ -161,14 +193,24 @@ fun SetupScreen(
 ) {
     var step by rememberSaveable { mutableStateOf(initialStep) }
     var diaryOnly by rememberSaveable { mutableStateOf(initialDiaryOnly) }
-    var d by remember { mutableStateOf(initial) }
+    var d by rememberSaveable(stateSaver = SetupDraftSaver) { mutableStateOf(initial) }
     val margin = screenMargin()
 
-    fun finish(state: SetupState, download: Boolean) {
+    /**
+     * [skipped]: Skip in the top bar. What the user never set is not saved as if they had: no height unless the
+     * ruler was moved or step 2 was passed with Next, and Just track unless a goal was chosen on step 3.
+     */
+    fun finish(state: SetupState, download: Boolean, skipped: Boolean = false) {
         val adult = d.age(today)?.let { Safety.band(it) != AgeBand.MINOR } == true
+        val base = d.toProfile(today)
+        val heightKnown = adult && !diaryOnly && (d.heightSet || step == SetupStep.GOAL)
+        val goalKnown = adult && !diaryOnly && step == SetupStep.GOAL && (!skipped || d.goalSet)
         onFinish(
             SetupResult(
-                profile = d.toProfile(),
+                profile = base.copy(
+                    heightCm = if (heightKnown) base.heightCm else null,
+                    goal = if (goalKnown) base.goal else Goal.TRACK.name,
+                ),
                 weightKg = if (adult && !d.skipWeight && !diaryOnly && step == SetupStep.GOAL) d.weightKg else null,
                 safety = if (adult) d.safety else null,
                 state = state,
@@ -201,7 +243,7 @@ fun SetupScreen(
             ) {
                 if (step != SetupStep.INTRO && step != SetupStep.MINOR) {
                     // Skip: what's known so far; without a valid birth year the diary has no numbers.
-                    KtButton(stringResource(R.string.diet_setup_skip), { finish(SetupState.DIARY, false) }, style = KtButtonStyle.Ghost)
+                    KtButton(stringResource(R.string.diet_setup_skip), { finish(SetupState.DIARY, false, skipped = true) }, style = KtButtonStyle.Ghost)
                 }
             }
         },
@@ -274,17 +316,7 @@ private fun Intro() {
 fun AboutYou(d: SetupDraft, today: LocalDate, onChange: (SetupDraft) -> Unit) {
     val c = Kt.colors
     Headline(stringResource(R.string.diet_about_title))
-    DietField(stringResource(R.string.diet_birth_year), d.birthYear, { onChange(d.copy(birthYear = it.take(4), birthdayPassed = null)) }, number = true, hint = stringResource(R.string.diet_birth_year_hint))
-    val y = d.year()
-    if (y != null && d.birthYear.length == 4 && !Safety.validBirthYear(y, today.year)) {
-        Text(stringResource(R.string.diet_birth_year_check), style = Kt.type.bodyS, color = c.ink)
-    }
-    if (y != null && Safety.validBirthYear(y, today.year) && Safety.needsBirthdayQuestion(y, today.year)) {
-        ChoiceChips(
-            listOf(true to stringResource(R.string.diet_yes), false to stringResource(R.string.diet_no)),
-            d.birthdayPassed, { onChange(d.copy(birthdayPassed = it)) }, label = stringResource(R.string.diet_birthday_q),
-        )
-    }
+    BirthYearFields(d, today, onChange, hint = stringResource(R.string.diet_birth_year_hint))
     val minor = d.age(today)?.let { Safety.band(it) == AgeBand.MINOR } == true
     if (!minor) {
         Spacer(Modifier.height(4.dp))
@@ -297,6 +329,22 @@ fun AboutYou(d: SetupDraft, today: LocalDate, onChange: (SetupDraft) -> Unit) {
             CheckRow(stringResource(R.string.diet_condition_none), d.noneApply) { onChange(d.copy(noneApply = it, safety = if (it) SafetyAnswers() else d.safety)) }
         }
         Text(stringResource(R.string.diet_conditions_kept), style = Kt.type.bodyS, color = c.inkMuted)
+    }
+}
+
+/** The birth year field, its range note, and at exactly 18 "Have you had your birthday this year?" (setup and Profile). */
+@Composable
+fun BirthYearFields(d: SetupDraft, today: LocalDate, onChange: (SetupDraft) -> Unit, hint: String? = null) {
+    DietField(stringResource(R.string.diet_birth_year), d.birthYear, { onChange(d.copy(birthYear = it.take(4), birthdayPassed = null)) }, number = true, hint = hint)
+    val y = d.year()
+    if (y != null && d.birthYear.length == 4 && !Safety.validBirthYear(y, today.year)) {
+        Text(stringResource(R.string.diet_birth_year_check), style = Kt.type.bodyS, color = Kt.colors.ink)
+    }
+    if (y != null && Safety.validBirthYear(y, today.year) && Safety.needsBirthdayQuestion(y, today.year)) {
+        ChoiceChips(
+            listOf(true to stringResource(R.string.diet_yes), false to stringResource(R.string.diet_no)),
+            d.birthdayPassed, { onChange(d.copy(birthdayPassed = it)) }, label = stringResource(R.string.diet_birthday_q),
+        )
     }
 }
 
@@ -341,7 +389,7 @@ fun BodyFields(d: SetupDraft, pounds: Boolean, hideWeight: Boolean, onChange: (S
     val inches = (d.heightCm / 2.54).roundToInt()
     TickRuler(
         value = d.heightCm.coerceIn(120, 220), range = 120..220, step = 1, isMajor = { it % 10 == 0 },
-        onValueChange = { onChange(d.copy(heightCm = it)) },
+        onValueChange = { onChange(d.copy(heightCm = it, heightSet = true)) },
         readout = stringResource(R.string.diet_height_readout, d.heightCm),
         description = stringResource(R.string.diet_height),
         tickLabel = { it.toString() },
@@ -354,11 +402,15 @@ fun BodyFields(d: SetupDraft, pounds: Boolean, hideWeight: Boolean, onChange: (S
     } else {
         if (hideWeight) {
             // Hide weight: a numeric field that starts empty and never shows the saved value (§2.8).
-            var typed by remember { mutableStateOf("") }
+            // Only a plausible weight (25–350 kg) is taken; anything else holds Save with a note.
+            var typed by rememberSaveable { mutableStateOf("") }
             DietField(stringResource(if (pounds) R.string.diet_weight_lb else R.string.diet_weight_kg), typed, { v ->
                 typed = v
-                parseNumber(v)?.let { w -> onChange(d.copy(weightKg = if (pounds) w * 0.45359237 else w)) }
+                val kg = parseNumber(v)?.let { w -> if (pounds) w * 0.45359237 else w }
+                val ok = kg != null && kg in MIN_WEIGHT_KG..MAX_WEIGHT_KG
+                onChange(if (ok) d.copy(weightKg = kg!!, weightError = false) else d.copy(weightError = v.isNotBlank()))
             }, decimal = true)
+            if (d.weightError) Text(stringResource(R.string.diet_weight_check), style = Kt.type.bodyS, color = c.ink)
         } else if (pounds) {
             val lb = (d.weightKg / 0.45359237).roundToInt().coerceIn(66, 440)
             TickRuler(
@@ -466,7 +518,7 @@ fun GoalFields(d: SetupDraft, today: LocalDate, showDisplay: Boolean = true, onC
         }
         add(Goal.TRACK to stringResource(R.string.diet_goal_track))
     }
-    ChoiceChips(goals, d.effectiveGoal(), { onChange(d.copy(goal = it)) }, label = stringResource(R.string.diet_goal))
+    ChoiceChips(goals, d.effectiveGoal(), { onChange(d.copy(goal = it, goalSet = true)) }, label = stringResource(R.string.diet_goal))
     if (d.skipWeight) Text(stringResource(R.string.diet_goal_weight_later), style = Kt.type.bodyS, color = c.inkMuted)
     if (!d.skipWeight && !d.loseAllowed()) Text(stringResource(R.string.diet_goal_no_lose), style = Kt.type.bodyS, color = c.inkMuted)
     if (d.effectiveGoal() == Goal.LOSE) {

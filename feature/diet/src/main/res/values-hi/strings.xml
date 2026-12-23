@@ -46,7 +46,7 @@
     <string name="food_carbs_short">का %1$s ग्रा</string>
     <string name="food_fat_short">फ़ै %1$s ग्रा</string>
     <string name="food_fibre_short">फ़ाइबर %1$s ग्रा</string>
-    <string name="food_glasses_short">%1$d / %2$d</string>
+    <string name="food_glasses_short">%2$d में से %1$d</string>
     <string name="food_glasses_a11y">%2$d में से %1$d गिलास</string>
     <string name="food_plate_balance">आज की थाली का संतुलन</string>
     <string name="food_group_cereals">अनाज %1$d</string>
@@ -62,7 +62,7 @@
     <string name="food_data_title">फ़ूड डेटा डाउनलोड करें</string>
     <string name="food_data_size">%1$s MB · GitHub से</string>
     <string name="food_data_title_nosize">फ़ूड डेटा अभी उपलब्ध नहीं है</string>
-    <string name="food_data_body">कुछ भी अपलोड नहीं होता। नया फ़ूड डेटा ऐप अपडेट के साथ आता है; पीछे से कुछ भी चेक नहीं होता।</string>
+    <string name="food_data_body">कुछ भी अपलोड नहीं होता, और अपने-आप कुछ भी चेक नहीं होता।</string>
     <string name="food_data_wifi">वाई-फ़ाई मिलने पर डाउनलोड होगा। इसे सेटिंग्स → खाना और शरीर → डाउनलोड में बदल सकते हैं।</string>
     <string name="food_data_any">वाई-फ़ाई या मोबाइल डेटा से डाउनलोड होगा।</string>
     <string name="food_data_download">डाउनलोड करें</string>
@@ -73,7 +73,7 @@
     <string name="food_data_paused">डाउनलोड रुका है। वाई-फ़ाई मिलते ही फिर शुरू होगा।</string>
     <string name="food_download_size">डाउनलोड करें · %1$s MB</string>
     <string name="food_search_hint">खाना खोजें, हिंदी या अंग्रेज़ी में</string>
-    <string name="food_search_to">%1$s में लिख रहे हैं</string>
+    <string name="food_search_to">%1$s में जोड़ रहे हैं</string>
     <string name="food_tab_recent">हाल के</string>
     <string name="food_tab_favourites">पसंदीदा</string>
     <string name="food_tab_mine">मेरे खाने</string>
@@ -140,10 +140,8 @@
     <string name="food_unit_g">ग्राम</string>
     <string name="food_unit_ml">मि.ली.</string>
     <string name="food_today_card">आज का खाना</string>
-    <string name="food_today_line">≈%2$s में से %1$s कैलोरी · प्रोटीन %4$d में से %3$s ग्राम</string>
     <string name="food_today_protein">प्रोटीन %2$d में से %1$s ग्राम</string>
-    <string name="body_more_soon">नाप, शरीर की बनावट और वज़न का रुझान अगले अपडेट में आएँगे।</string>
-    <string name="diet_settings_title">खाना और शरीर की सेटिंग्स</string>
+    <string name="diet_settings_title">खाना और शरीर</string>
     <string name="diet_settings_tab">खाना टैब</string>
     <string name="diet_show_tab">खाना टैब दिखाएँ</string>
     <string name="diet_show_tab_sub">बंद करने पर खाना टैब और आज वाला कार्ड छिप जाते हैं। आपकी डायरी बनी रहती है।</string>
@@ -261,7 +259,7 @@
     <string name="diet_pace_steady" formatted="false">स्थिर · हफ़्ते में 0.5%</string>
     <string name="diet_pace_faster" formatted="false">तेज़ · हफ़्ते में 0.75%</string>
     <string name="diet_senior_note">खाने में बदलाव से पहले अपने डॉक्टर से पूछ लें।</string>
-    <string name="diet_safety_again">लक्ष्य दिखाने से पहले एक सवाल: इसका जवाब इस फ़ोन पर नहीं आया।</string>
+    <string name="diet_safety_again">अपने लक्ष्य फिर से देखने के लिए एक सवाल का जवाब दें। पिछला जवाब पुराने फ़ोन पर ही रहता है।</string>
     <string name="diet_safety_again_action">जवाब दें</string>
     <string name="diet_targets_title">लक्ष्य</string>
     <string name="diet_targets_how">यह कैसे निकाला गया</string>
@@ -312,7 +310,7 @@
     <string name="diet_pack_sources">USDA FoodData Central (CC0), UK CoFID (OGL v3) और Kinetry के अपने भारतीय व्यंजन।</string>
     <string name="diet_pack_remove">हटाएँ</string>
     <string name="diet_pack_check">अपडेट देखें</string>
-    <string name="diet_pack_up_to_date">इस ऐप वर्ज़न के लिए यही सबसे नया फ़ूड डेटा है।</string>
+    <string name="diet_pack_up_to_date">आपके पास सबसे नया फ़ूड डेटा है।</string>
     <plurals name="food_meals_logged">
         <item quantity="one">आज %d भोजन लिखा गया</item>
         <item quantity="other">आज %d भोजन लिखे गए</item>
@@ -381,4 +379,37 @@
         <item quantity="one">%1$s सर्विंग</item>
         <item quantity="other">%1$s सर्विंग</item>
     </plurals>
+    <!-- D2 fix round 1 -->
+    <string name="diet_settings_open">खाना और शरीर की सेटिंग्स</string>
+    <string name="diet_weight_check">यह वज़न सही नहीं लगता। संख्या जाँच लें।</string>
+    <string name="diet_birthday_card">इस साल का एक सवाल: क्या इस साल आपका जन्मदिन हो चुका है?</string>
+    <string name="food_group_cereals_label">अनाज</string>
+    <string name="food_group_pulses_label">दाल और प्रोटीन</string>
+    <string name="food_group_veg_label">सब्ज़ी और फल</string>
+    <string name="food_group_dairy_label">दूध-दही</string>
+    <string name="diet_targets_why">लक्ष्य क्यों नहीं दिख रहे</string>
+    <string name="food_favourite_toggle">पसंदीदा</string>
+    <string name="food_state_on">चालू</string>
+    <string name="food_state_off">बंद</string>
+    <string name="food_slot_early_tea_in">सुबह की चाय</string>
+    <string name="food_slot_breakfast_in">नाश्ते</string>
+    <string name="food_slot_lunch_in">दोपहर के खाने</string>
+    <string name="food_slot_snacks_in">शाम के नाश्ते</string>
+    <string name="food_slot_dinner_in">रात के खाने</string>
+    <string name="food_slot_late_night_in">देर रात के खाने</string>
+    <string name="food_quick_add_sub_diary">आपने क्या खाया, लिख लें, जैसे कैंटीन की थाली या घर से लाया नाश्ता।</string>
+    <string name="food_field_what">आपने क्या खाया</string>
+    <string name="food_keep_saved">सेव की हुई संख्या रखने के लिए खाली छोड़ें</string>
+    <string name="diet_how_floor">रोज़ का सबसे कम लक्ष्य</string>
+    <string name="diet_how_floor_method">आराम में ऊर्जा की खपत, और कभी 1,200 कैलोरी (महिलाएँ) या 1,500 कैलोरी (पुरुष, या जिन्होंने नहीं बताया) से कम नहीं</string>
+    <string name="diet_how_raised">%1$s के न्यूनतम स्तर तक बढ़ाया गया</string>
+    <string name="diet_how_custom">आपका अपना लक्ष्य</string>
+    <string name="diet_how_custom_raised">आपका %1$s, %2$s के न्यूनतम स्तर तक बढ़ाया गया</string>
+    <plurals name="diet_glasses">
+        <item quantity="one">%1$d गिलास</item>
+        <item quantity="other">%1$d गिलास</item>
+    </plurals>
+    <string name="diet_pack_check_sub">अपने-आप कुछ भी चेक नहीं होता। चेक करने के लिए टैप करें।</string>
+    <string name="diet_pack_newer">नया फ़ूड डेटा डाउनलोड के लिए तैयार है।</string>
+    <string name="food_today_kcal">%2$s में से ≈%1$s कैलोरी</string>
 </resources>

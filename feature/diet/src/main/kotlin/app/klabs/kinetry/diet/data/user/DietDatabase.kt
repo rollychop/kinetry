@@ -53,9 +53,12 @@ abstract class DietDatabase : RoomDatabase() {
 @Entity(tableName = "diet_profile")
 data class DietProfile(
     @PrimaryKey val id: Int = 1,
-    val birthYear: Int,
+    /** Null when it was skipped: no age, so the diary has no numbers (§3.1). */
+    val birthYear: Int? = null,
     /** The answer to "Have you had your birthday this year?", asked only when the year alone gives 18. */
     val birthdayPassed: Boolean? = null,
+    /** The year [birthdayPassed] was given in; an answer from an earlier year doesn't count (Safety.effectiveAge). */
+    val birthdayAnsweredYear: Int? = null,
     /** M | F | X ("prefer not to say"). */
     val sexForEstimate: String = "X",
     val heightCm: Double? = null,
@@ -98,7 +101,10 @@ data class Measurement(
  * A logged food. Totals and the per-100 g values are a COPY made at log time, so pack updates and pack removal
  * never change history, and an edit recomputes from the copy (§6.1).
  */
-@Entity(tableName = "food_log", indices = [Index(value = ["epochDay", "slot"]), Index(value = ["uid"], unique = true)])
+@Entity(
+    tableName = "food_log",
+    indices = [Index(value = ["epochDay", "slot"]), Index(value = ["uid"], unique = true), Index(value = ["foodRef", "loggedAt"])],
+)
 data class FoodLogEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val uid: String,
@@ -276,6 +282,10 @@ abstract class DietDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     abstract suspend fun insertAll(e: List<FoodLogEntry>): List<Long>
+
+    /** Undo puts the same row back; a second tap on Undo finds it there and does nothing. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertIgnore(e: FoodLogEntry): Long
 
     @Update
     abstract suspend fun update(e: FoodLogEntry)

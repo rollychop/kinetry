@@ -1,5 +1,6 @@
 package app.klabs.kinetry.diet.d2
 
+import app.klabs.kinetry.diet.R
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.klabs.kinetry.core.diet.MealSlot
@@ -67,7 +68,16 @@ object DietSamples {
  */
 abstract class HideCaloriesBase {
     @get:Rule val rule = createComposeRule()
-    private val kcal = Regex("kcal|किलो कैलोरी|\\d[\\d,]*\\s*कैलोरी|कैलोरी में से", RegexOption.IGNORE_CASE)
+    /**
+     * Any "kcal" or Hindi "कैलोरी" (the app's Hindi word for kcal, so the Hindi run checks something), except in the
+     * strings that name the Hide calories setting itself.
+     */
+    private val kcal = Regex("kcal|कैलोरी", RegexOption.IGNORE_CASE)
+    private val settingNames: Set<String> by lazy {
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        setOf(R.string.diet_hide_calories, R.string.diet_hide_calories_sub).map { ctx.getString(it) }.toSet()
+    }
+    private fun showsKcal(t: String) = kcal.containsMatchIn(t) && t !in settingNames
 
     private fun texts(content: @Composable () -> Unit): List<String> {
         rule.setContent { Themed(content) }
@@ -78,7 +88,7 @@ abstract class HideCaloriesBase {
     private val hidden = DietSamples.ui(DietSettings(setupState = SetupState.DONE, hideCalories = true))
 
     private fun assertNoKcal(name: String, content: @Composable () -> Unit) {
-        val found = texts(content).filter { kcal.containsMatchIn(it) }
+        val found = texts(content).filter(::showsKcal)
         assertTrue(found.isEmpty(), "$name shows kcal with Hide calories on: $found")
     }
 
@@ -94,8 +104,11 @@ abstract class HideCaloriesBase {
 
     /** The check isn't empty: with Hide calories off the log does show kcal. */
     @Test fun shownWhenNotHidden() {
-        val found = texts { FoodScreen(DietSamples.ui(), object : FoodActions {}) }.filter { kcal.containsMatchIn(it) }
+        val found = texts { FoodScreen(DietSamples.ui(), object : FoodActions {}) }.filter(::showsKcal)
         assertTrue(found.isNotEmpty())
+        // In Hindi the figures carry "कैलोरी", so the Hindi run's check matches real text too.
+        val word = org.robolectric.RuntimeEnvironment.getApplication().getString(R.string.food_kcal_approx, "1")
+        assertTrue(found.any { t -> word.split(' ').last().let { t.contains(it) } }, "$found")
     }
 }
 

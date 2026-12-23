@@ -89,6 +89,8 @@ import kotlinx.coroutines.launch
 import app.klabs.kinetry.core.training.WeightUnit
 import app.klabs.kinetry.diet.DietRoutes
 import app.klabs.kinetry.diet.FoodTodaySlot
+import app.klabs.kinetry.diet.foodTabShown
+import app.klabs.kinetry.diet.foodTodayCardShown
 import app.klabs.kinetry.diet.deleteAllDietData
 import app.klabs.kinetry.diet.dietGraph
 import app.klabs.kinetry.diet.ui.DietViewModel
@@ -207,12 +209,13 @@ fun KinetryApp(
     fun playDay(info: SessionInfo) = play(PlayerLaunch.PlanDay(info.program.id, info.dayIndex))
 
     // The diet module follows the app's day and weight unit.
-    val dietUi by diet.ui.collectAsStateWithLifecycle()
+    // Only the two settings the root needs, so the root doesn't recompose on every diary change.
+    val showFood = foodTabShown(diet)
+    val foodCardShown = foodTodayCardShown(diet)
     LaunchedEffect(today) { diet.setDay(today) }
     LaunchedEffect(settings.unit) { diet.setPounds(settings.unit == WeightUnit.LB) }
     val toast = rememberToast()
     val tabHidden = stringResource(R.string.food_tab_hidden)
-    val showFood = dietUi.settings.showFoodTab
     val items = listOfNotNull(
         BottomItem(Routes.TODAY, stringResource(R.string.nav_today), KtIcons.Today),
         if (showFood) BottomItem(DietRoutes.FOOD, stringResource(R.string.nav_food), KtIcons.Food) else null,
@@ -270,13 +273,14 @@ fun KinetryApp(
                             onResume = { play(PlayerLaunch.Resume) },
                             onDiscardDraft = { scope.launch { log.clearDraft() } },
                         ),
-                        foodCard = if (dietUi.loaded && dietUi.settings.todayCard) ({
+                        foodCard = if (foodCardShown) ({
                             FoodTodaySlot(
                                 diet,
                                 onAdd = {
-                                    diet.setSlot(dietUi.currentSlot)
+                                    val slot = diet.slotNow()
+                                    diet.setSlot(slot)
                                     diet.setQuery("")
-                                    nav.navigate(DietRoutes.SEARCH) { launchSingleTop = true }
+                                    nav.navigate(DietRoutes.search(slot)) { launchSingleTop = true }
                                 },
                                 onOpen = { goTop(DietRoutes.FOOD) },
                             )

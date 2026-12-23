@@ -16,7 +16,6 @@ import app.klabs.kinetry.diet.R
 import app.klabs.kinetry.diet.data.user.CustomFood
 import app.klabs.kinetry.diet.ui.CustomFoodScreen
 import app.klabs.kinetry.diet.ui.QuickAddScreen
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -98,7 +97,6 @@ class TesterInputValidationTest {
      * Number fields drop every character but digits and '.', so a decimal comma (Decimal keyboards on phones set to
      * many European languages, and some Indian English keyboards) silently turns 62,5 g into 625 g.
      */
-    @Ignore("BUG: a decimal comma is dropped, so 62,5 g protein is saved as 625 g")
     @Test fun aDecimalCommaIsNotTenTimesTheValue() {
         quickAdd()
         type(R.string.food_field_kcal, "350")
@@ -114,7 +112,6 @@ class TesterInputValidationTest {
      * field, but parsing reads only ASCII digits: kcal "३५०" leaves Add disabled with no message, and a protein
      * "१२" is saved as 0.
      */
-    @Ignore("BUG: Devanagari digits are kept in the field but parse as nothing (kcal can't be saved, macros saved as 0)")
     @Test fun devanagariDigitsAreReadOrRefused() {
         quickAdd()
         type(R.string.food_field_kcal, "३५०")

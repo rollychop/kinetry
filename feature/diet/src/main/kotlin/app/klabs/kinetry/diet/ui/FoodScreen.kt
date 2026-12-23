@@ -1,9 +1,12 @@
 package app.klabs.kinetry.diet.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -87,6 +91,10 @@ enum class FoodTab { LOG, BODY }
 /** Everything the Food tab can ask for. Defaults do nothing, so screenshots pass `object : FoodActions {}`. */
 interface FoodActions {
     fun addFood(slot: MealSlot) {}
+    /** The sticky Add food: [slot] is the one on screen; the app reads the clock again for the slot of this moment. */
+    fun addFoodNow(slot: MealSlot) = addFood(slot)
+    /** "Have you had your birthday this year?" answered in the Log. */
+    fun answerBirthday(hadBirthday: Boolean) {}
     fun openEntry(entry: FoodLogEntry) {}
     fun repeatYesterday(slot: MealSlot) {}
     fun savePlate(slot: MealSlot, name: String) {}
@@ -128,7 +136,7 @@ fun FoodScreen(
             topBar = {
                 Column {
                     KtTopBar(annotation = dateLine(ui)) {
-                        KtIconButton(KtIcons.Gear, stringResource(R.string.diet_settings_title), actions::openSettings)
+                        KtIconButton(KtIcons.Gear, stringResource(R.string.diet_settings_open), actions::openSettings)
                     }
                     if (!minor) {
                         KtTabs(
@@ -138,7 +146,7 @@ fun FoodScreen(
                     }
                 }
             },
-            stickyBar = if (shownTab == FoodTab.LOG) ({ AddFoodBar { actions.addFood(ui.currentSlot) } }) else null,
+            stickyBar = if (shownTab == FoodTab.LOG) ({ AddFoodBar { actions.addFoodNow(ui.currentSlot) } }) else null,
         ) {
             when (shownTab) {
                 FoodTab.LOG -> LogTab(ui, actions, listState, onSavePlate = { plateSlot = it })
@@ -148,9 +156,16 @@ fun FoodScreen(
         KtToastHost(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
     }
     plateSlot?.let { s ->
+        // What the plate will hold, so it isn't saved blind: "2 × Roti · Dal tadka · Rice".
+        val items = ui.slotEntries(s).map { e ->
+            val name = displayName(e.name, e.nameHi)
+            val n = e.unitCount?.takeIf { e.unit != "g" && e.unit != "ml" } ?: 1.0
+            if (n != 1.0) "${DietFormat.count(n)} × $name" else name
+        }
         PlateNameSheet(
             onSave = { name -> actions.savePlate(s, name); plateSlot = null },
             onDismiss = { plateSlot = null },
+            items = items,
         )
     }
 }
@@ -185,18 +200,40 @@ private fun LogTab(ui: DietUi, actions: FoodActions, listState: LazyListState, o
         contentPadding = PaddingValues(start = margin, end = margin, top = 12.dp, bottom = stickyBarContentPadding().calculateBottomPadding()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (ui.birthdayAnswerDue) item { BirthdayCard(actions::answerBirthday) }
         if (ui.needsSafetyAnswer) item { SafetyAgainCard(actions::answerSafety) }
-        item { SummaryCard(ui, actions) }
-        ui.slots.forEach { slot ->
+        item { SummaryCard(ui) }
+        ui.slots.forEachIndexed { i, slot ->
             item(key = slot.name) {
                 SlotCard(
                     slot, ui.slotEntries(slot), ui.showKcal, actions,
                     onSavePlate = { onSavePlate(slot) },
                 )
             }
+            // Water under the first slot, so a meal shows in the first screenful (the summary alone filled it).
+            if (i == 0 && !ui.minor) item(key = "water") { WaterCard(ui, actions) }
         }
         if (!ui.minor) item { DayStatusCard(ui, actions) }
         if (!ui.pack.installed) item { DataCard(ui.pack, ui.settings.wifiOnly, actions) }
+    }
+}
+
+/**
+ * Exactly 18 by year and no answer this year (the year rolled over since setup): the diary has no numbers until
+ * this one question is answered (§3.1).
+ */
+@Composable
+private fun BirthdayCard(onAnswer: (Boolean) -> Unit) {
+    KtCard {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Filled.Info, null, tint = Kt.colors.inkMuted, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.diet_birthday_card), style = Kt.type.body, color = Kt.colors.ink, modifier = Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KtButton(stringResource(R.string.diet_yes), { onAnswer(true) }, style = KtButtonStyle.Outlined)
+            KtButton(stringResource(R.string.diet_no), { onAnswer(false) }, style = KtButtonStyle.Outlined)
+        }
     }
 }
 
@@ -213,9 +250,9 @@ private fun SafetyAgainCard(onAnswer: () -> Unit) {
     }
 }
 
-/** The daily summary card (§2.2): energy arc or total or plate balance, nutrient bars, carbs/fat text, water. */
+/** The daily summary card (§2.2): energy arc or total or plate balance, nutrient bars, carbs/fat text. */
 @Composable
-private fun SummaryCard(ui: DietUi, actions: FoodActions) {
+private fun SummaryCard(ui: DietUi) {
     val c = Kt.colors
     val s = ui.summary
     val t = ui.targets
@@ -230,6 +267,7 @@ private fun SummaryCard(ui: DietUi, actions: FoodActions) {
                     value = eaten,
                     caption = stringResource(R.string.food_of_target, DietFormat.int(kcalTarget.toDouble())),
                     description = stringResource(R.string.food_energy_a11y, DietFormat.int(s.totals.kcal), DietFormat.int(kcalTarget.toDouble())),
+                    diameter = 184.dp,
                 )
             }
             else -> Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
@@ -239,7 +277,7 @@ private fun SummaryCard(ui: DietUi, actions: FoodActions) {
             }
         }
         if (!ui.minor) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             if (t != null && !ui.occasion) {
                 NutrientBar(
                     stringResource(R.string.food_protein), stringResource(R.string.food_g_of, DietFormat.int(s.totals.protein), t.proteinG),
@@ -270,37 +308,65 @@ private fun SummaryCard(ui: DietUi, actions: FoodActions) {
                     ).joinToString(ANNOTATION_SEP),
                 )
             }
-            Spacer(Modifier.height(16.dp))
-            Hairline()
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.food_water), style = Kt.type.titleS, color = c.ink, modifier = Modifier.weight(1f))
-                AnnotationText(stringResource(R.string.food_glasses_short, ui.glasses, ui.glassesTotal))
-            }
-            Spacer(Modifier.height(4.dp))
-            GlassRow(
-                ui.glasses, ui.glassesTotal, actions::setGlasses,
-                label = stringResource(R.string.food_water),
-                description = stringResource(R.string.food_glasses_a11y, ui.glasses, ui.glassesTotal),
-            )
         }
     }
 }
 
-/** Hide calories on (and the diary without numbers): food-group servings as mono counts. */
+/** Water: two rows of 5 glasses (§2.2), its own card under the first slot. */
+@Composable
+private fun WaterCard(ui: DietUi, actions: FoodActions) {
+    KtCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.food_water), style = Kt.type.titleS, color = Kt.colors.ink, modifier = Modifier.weight(1f))
+            AnnotationText(stringResource(R.string.food_glasses_short, ui.glasses, ui.glassesTotal))
+        }
+        Spacer(Modifier.height(4.dp))
+        GlassRow(
+            ui.glasses, ui.glassesTotal, actions::setGlasses,
+            label = stringResource(R.string.food_water),
+            description = stringResource(R.string.food_glasses_a11y, ui.glasses, ui.glassesTotal),
+        )
+    }
+}
+
+/**
+ * Hide calories on (and the diary without numbers): food-group servings as a 4-column count grid (a big count
+ * over its label, hairline dividers). Counts only, no targets.
+ */
 @Composable
 private fun PlateBalance(plate: Map<PlateGroup, Int>) {
-    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AnnotationText(stringResource(R.string.food_plate_balance))
-        AnnotationText(
-            listOf(
-                stringResource(R.string.food_group_cereals, plate[PlateGroup.CEREALS] ?: 0),
-                stringResource(R.string.food_group_pulses, plate[PlateGroup.PULSES_PROTEIN] ?: 0),
-                stringResource(R.string.food_group_veg, plate[PlateGroup.VEG_FRUIT] ?: 0),
-                stringResource(R.string.food_group_dairy, plate[PlateGroup.DAIRY] ?: 0),
-            ).joinToString(ANNOTATION_SEP),
-            color = Kt.colors.ink,
-        )
+    val c = Kt.colors
+    val groups = listOf(
+        PlateGroup.CEREALS to R.string.food_group_cereals_label,
+        PlateGroup.PULSES_PROTEIN to R.string.food_group_pulses_label,
+        PlateGroup.VEG_FRUIT to R.string.food_group_veg_label,
+        PlateGroup.DAIRY to R.string.food_group_dairy_label,
+    )
+    val spoken = listOf(
+        stringResource(R.string.food_group_cereals, plate[PlateGroup.CEREALS] ?: 0),
+        stringResource(R.string.food_group_pulses, plate[PlateGroup.PULSES_PROTEIN] ?: 0),
+        stringResource(R.string.food_group_veg, plate[PlateGroup.VEG_FRUIT] ?: 0),
+        stringResource(R.string.food_group_dairy, plate[PlateGroup.DAIRY] ?: 0),
+    ).joinToString(ANNOTATION_SEP)
+    val label = stringResource(R.string.food_plate_balance)
+    Column(
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "$label: $spoken" },
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AnnotationText(label)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            groups.forEachIndexed { i, (g, res) ->
+                if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(c.hairline))
+                Column(
+                    Modifier.weight(1f).padding(horizontal = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text((plate[g] ?: 0).toString(), style = Kt.type.numeralM, color = c.ink, maxLines = 1)
+                    AnnotationText(stringResource(res), textAlign = TextAlign.Center, maxLines = 3)
+                }
+            }
+        }
     }
 }
 
@@ -343,11 +409,17 @@ private fun SlotCard(slot: MealSlot, entries: List<FoodLogEntry>, showKcal: Bool
     }
 }
 
-/** A logged food: name, portion line, kcal mono at the end with EST on estimates; tap opens the serving sheet. */
+/**
+ * A logged food: name, portion line, kcal mono at the end with EST on estimates; tap opens the serving sheet. At big
+ * text the row stacks (name / portion / `≈224 KCAL · EST`) so the name keeps the width and nothing splits.
+ */
 @Composable
 fun EntryRow(e: FoodLogEntry, showKcal: Boolean, onClick: () -> Unit) {
     val c = Kt.colors
     val portion = portionLine(e)
+    val big = largeText()
+    val kcal = stringResource(R.string.food_kcal_approx, DietFormat.int(e.kcal))
+    val est = if (e.isEstimate) stringResource(R.string.food_est) else null
     Row(
         Modifier
             .fillMaxWidth()
@@ -355,18 +427,19 @@ fun EntryRow(e: FoodLogEntry, showKcal: Boolean, onClick: () -> Unit) {
             .focusRing(KtShape.plate)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.food_edit), onClick = onClick)
             .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = if (big) Alignment.Top else Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(UnitGlyphs.of(e.unit), null, tint = c.inkMuted, modifier = Modifier.size(24.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(displayName(e.name, e.nameHi), style = Kt.type.titleS, color = c.ink)
             if (portion != null) Text(portion, style = Kt.type.bodyS, color = c.inkMuted)
+            if (big && showKcal) AnnotationText(listOfNotNull(kcal, est).joinToString(ANNOTATION_SEP), color = c.ink)
         }
-        if (showKcal) {
+        if (showKcal && !big) {
             Column(horizontalAlignment = Alignment.End) {
-                AnnotationText(stringResource(R.string.food_kcal_approx, DietFormat.int(e.kcal)), color = c.ink)
-                if (e.isEstimate) AnnotationText(stringResource(R.string.food_est))
+                AnnotationText(kcal, color = c.ink)
+                if (est != null) AnnotationText(est)
             }
         }
     }
@@ -409,8 +482,9 @@ fun DataCard(pack: PackUi, wifiOnly: Boolean, actions: FoodActions, wifiNote: Bo
         }
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.food_data_body), style = Kt.type.bodyS, color = c.inkMuted)
-        // On Downloads the Wi-Fi only switch sits right under this card, so the note would repeat it.
-        if (wifiNote) {
+        // On Downloads the Wi-Fi only switch sits right under this card, so the note would repeat it; and once the
+        // download is running, "Waits for Wi-Fi" is no longer true.
+        if (wifiNote && pack.progress.state != PackProgress.State.RUNNING) {
             Spacer(Modifier.height(4.dp))
             Text(stringResource(if (wifiOnly) R.string.food_data_wifi else R.string.food_data_any), style = Kt.type.bodyS, color = c.inkMuted)
         }
@@ -423,14 +497,7 @@ fun DataCard(pack: PackUi, wifiOnly: Boolean, actions: FoodActions, wifiNote: Bo
                     else stringResource(R.string.food_data_waiting),
                 )
                 Spacer(Modifier.height(8.dp))
-                Box(Modifier.fillMaxWidth().height(14.dp)) {
-                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                        val h = 4.dp.toPx()
-                        val y = size.height / 2
-                        drawLine(c.hairline, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), strokeWidth = h)
-                        drawLine(c.ink, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width * pack.progress.fraction, y), strokeWidth = h)
-                    }
-                }
+                RulerProgress(pack.progress.fraction)
                 Spacer(Modifier.height(8.dp))
                 KtButton(stringResource(R.string.food_data_cancel), actions::cancelDownload, style = KtButtonStyle.Ghost)
                 if (pack.progress.state == PackProgress.State.WAITING && wifiOnly && pack.metered) {
@@ -453,13 +520,38 @@ fun DataCard(pack: PackUi, wifiOnly: Boolean, actions: FoodActions, wifiNote: Bo
     }
 }
 
-/** Body (§2.8) in D2: the targets card and the profile row. Measurements, composition and trend come in D3. */
+/**
+ * Download progress in the ruler idiom: hairline ticks along a baseline, an ink fill up to the progress and a
+ * plumb tick at its head (not a stock progress bar).
+ */
+@Composable
+private fun RulerProgress(fraction: Float) {
+    val c = Kt.colors
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(20.dp)) {
+        val f = fraction.coerceIn(0f, 1f)
+        val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        fun x(p: Float) = if (rtl) size.width * (1 - p) else size.width * p
+        val base = size.height - 4.dp.toPx()
+        val hair = 1.dp.toPx()
+        drawLine(c.hairline, androidx.compose.ui.geometry.Offset(0f, base), androidx.compose.ui.geometry.Offset(size.width, base), strokeWidth = hair)
+        for (i in 0..20) {
+            val len = (if (i % 5 == 0) 8.dp else 4.dp).toPx()
+            val p = i / 20f
+            drawLine(if (p <= f) c.ink else c.hairline, androidx.compose.ui.geometry.Offset(x(p), base), androidx.compose.ui.geometry.Offset(x(p), base - len), strokeWidth = hair)
+        }
+        drawLine(c.ink, androidx.compose.ui.geometry.Offset(x(0f), base), androidx.compose.ui.geometry.Offset(x(f), base), strokeWidth = 3.dp.toPx())
+        drawLine(c.ink, androidx.compose.ui.geometry.Offset(x(f), base + 2.dp.toPx()), androidx.compose.ui.geometry.Offset(x(f), 0f), strokeWidth = 2.dp.toPx())
+    }
+}
+
+/** Body (§2.8) in D2: the targets card, Profile and Support (measurements, composition and the trend join in D3). */
 @Composable
 private fun BodyTab(ui: DietUi, actions: FoodActions) {
     val margin = screenMargin()
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = margin, end = margin, top = 12.dp, bottom = 32.dp),
+        // Room under the last card for the navigation bar and big text.
+        contentPadding = PaddingValues(start = margin, end = margin, top = 12.dp, bottom = 48.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { TargetsCard(ui, actions::openTargets) }
@@ -470,18 +562,7 @@ private fun BodyTab(ui: DietUi, actions: FoodActions) {
                 KtRow(stringResource(R.string.diet_support_title), subtitle = stringResource(R.string.diet_support_sub), chevron = true, onClick = actions::openSupport, horizontalPadding = 16.dp)
             }
         }
-        item { BodyLater() }
     }
-}
-
-@Composable
-private fun BodyLater() {
-    Text(
-        stringResource(R.string.body_more_soon),
-        style = Kt.type.bodyS, color = Kt.colors.inkMuted,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        textAlign = TextAlign.Center,
-    )
 }
 
 /** `≈2,100 KCAL · PROTEIN 95 G · FIBRE 25 G · WATER 10 GLASSES` and How this was worked out (§2.8 item 4). */
@@ -508,7 +589,8 @@ fun TargetsCard(ui: DietUi, onOpen: () -> Unit) {
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(if (t == null) R.string.diet_support_title else R.string.diet_targets_how), style = Kt.type.label, color = c.ink, modifier = Modifier.weight(1f))
+            // Without targets the card says why (Support has its own row right below, so it isn't repeated here).
+            Text(stringResource(if (t == null) R.string.diet_targets_why else R.string.diet_targets_how), style = Kt.type.label, color = c.ink, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.inkMuted)
         }
     }

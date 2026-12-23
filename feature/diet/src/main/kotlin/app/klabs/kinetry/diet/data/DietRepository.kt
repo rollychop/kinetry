@@ -59,7 +59,7 @@ class DietRepository(
     suspend fun delete(id: Long) = dao.delete(id)
 
     /** Undo after a delete: puts the same row back. */
-    suspend fun restore(e: FoodLogEntry) = dao.insert(e)
+    suspend fun restore(e: FoodLogEntry) = dao.insertIgnore(e)
 
     suspend fun entry(id: Long): FoodLogEntry? = dao.entry(id)
 
@@ -114,7 +114,8 @@ class DietRepository(
         return entries.size
     }
 
-    suspend fun quickAdd(name: String, n: Nutrients, slot: MealSlot, day: Long): Long = dao.insert(quickAddEntry(name, n, slot, day, clock()))
+    suspend fun quickAdd(name: String, n: Nutrients, slot: MealSlot, day: Long, estimate: Boolean = false): Long =
+        dao.insert(quickAddEntry(name, n, slot, day, clock(), estimate))
 
     /** A food by its ref: the pack when it is installed, the custom food, else the latest log entry's copy. */
     suspend fun choice(ref: String): FoodChoice? {
@@ -161,7 +162,15 @@ class DietRepository(
     /** Folded text for highlighting or matching, shared with the pack search. */
     fun fold(text: String): String = HindiFold.fold(text)
 
-    suspend fun deleteAll() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
+    /**
+     * Delete diet data. clearAllTables checkpoints and vacuums, but the reused write-ahead log keeps old frames (the
+     * deleted rows' text) after the vacuum's pages until the database closes; TRUNCATE empties the -wal file now.
+     */
+    suspend fun deleteAll() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        db.clearAllTables()
+        db.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        Unit
+    }
 
     companion object {
         /** 0 when the food fits the preference (VEG: veg; EGG: veg or egg), else 1; ANY and NONVEG don't reorder. */

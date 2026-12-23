@@ -50,8 +50,8 @@ fun DietField(
             value = value,
             onValueChange = { v ->
                 val clean = when {
-                    decimal -> v.filter { it.isDigit() || it == '.' }.take(7)
-                    number -> v.filter { it.isDigit() }.take(5)
+                    decimal -> cleanDecimal(v)
+                    number -> cleanWhole(v)
                     else -> v.take(80)
                 }
                 onChange(clean)
@@ -104,8 +104,33 @@ fun <T> ChoiceChips(
     }
 }
 
-/** Parses a typed decimal ("62.5"), or null. */
-fun parseNumber(s: String): Double? = s.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull()
+/** Any Unicode digit (Devanagari ३, Arabic-Indic, …) as its ASCII digit; other characters unchanged. */
+private fun asciiDigits(s: String): String = buildString(s.length) {
+    for (ch in s) append(if (ch.isDigit()) Character.forDigit(Character.digit(ch, 10).coerceAtLeast(0), 10) else ch)
+}
+
+/**
+ * A decimal field's text: digits in any script become ASCII, and a decimal comma (Decimal keyboards in many
+ * locales) becomes a point, so "62,5" is 62.5 and never 625. Up to 7 characters.
+ */
+internal fun cleanDecimal(v: String): String = asciiDigits(v).map { if (it == ',' || it == '٫') '.' else it }
+    .filter { it.isDigit() || it == '.' }.joinToString("").take(7)
+
+/** A whole-number field's text: digits only (any script, shown as ASCII), up to 5. */
+internal fun cleanWhole(v: String): String = asciiDigits(v).filter { it in '0'..'9' }.take(5)
+
+/** Parses a typed decimal ("62.5", "62,5", "६२.५"), or null when it isn't one number ("1.2.3"). */
+fun parseNumber(s: String): Double? {
+    val t = asciiDigits(s.trim()).replace(',', '.')
+    if (t.isEmpty() || t.count { it == '.' } > 1 || !t.all { it in '0'..'9' || it == '.' }) return null
+    return t.toDoubleOrNull()
+}
+
+/** Parses a typed whole number in any script ("1994", "१९९४"), or null. */
+fun parseWholeNumber(s: String): Int? {
+    val t = asciiDigits(s.trim())
+    return if (t.isNotEmpty() && t.length <= 9 && t.all { it in '0'..'9' }) t.toIntOrNull() else null
+}
 
 /** Spacing helper for form columns. */
 val FormGap = 16.dp
