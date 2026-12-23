@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
@@ -380,9 +381,14 @@ class DietViewModel(
         dismissFlag(FlagKind.FAST_LOSS)
     }
 
+    /** Flag work one at a time: an evaluation already running can't bring back a flag just dismissed. */
+    private val flagLock = kotlinx.coroutines.sync.Mutex()
+
     fun dismissFlag(kind: FlagKind) = viewModelScope.launch {
-        repo.dismissFlag(kind)
-        flags.value = flags.value - kind
+        flagLock.withLock {
+            repo.dismissFlag(kind)
+            flags.value = flags.value - kind
+        }
     }
 
     /** A Lose goal under BMI 18.5 switches to Maintain, with a kind note (§3.3). */
@@ -431,7 +437,9 @@ class DietViewModel(
     }
 
     /** Which gentle flags hold now, after the once-per-14-days throttle (§3.4). */
-    private suspend fun evaluateFlags() {
+    private suspend fun evaluateFlags() = flagLock.withLock { evaluateFlagsLocked() }
+
+    private suspend fun evaluateFlagsLocked() {
         val u = ui.value
         if (!u.loaded || u.minor || u.profile == null) {
             flags.value = emptyList()
