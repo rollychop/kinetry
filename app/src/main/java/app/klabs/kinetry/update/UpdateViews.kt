@@ -341,7 +341,7 @@ fun UpdateAboutRows(state: UpdateState) {
     when (state.ui.distribution) {
         Distribution.PLAY -> {
             RowDivider()
-            val (sub, onClick): Pair<String, (() -> Unit)?> = when (state.ui.settingsRow) {
+            val row: Pair<String, (() -> Unit)?> = when (state.ui.settingsRow) {
                 SettingsRow.AVAILABLE -> stringResource(R.string.settings_update_available_sub) to { a.update(false) }
                 SettingsRow.DOWNLOADING -> stringResource(R.string.settings_update_downloading) to null
                 SettingsRow.RESTART -> stringResource(R.string.settings_update_restart) to a::restart
@@ -349,6 +349,7 @@ fun UpdateAboutRows(state: UpdateState) {
                 SettingsRow.COULD_NOT_CHECK -> stringResource(R.string.settings_update_couldnt) to a::checkNow
                 SettingsRow.NONE -> stringResource(R.string.settings_update_check) to a::checkNow
             }
+            val (sub, onClick) = row
             val title = stringResource(if (state.ui.settingsRow == SettingsRow.AVAILABLE) R.string.settings_update_available else R.string.settings_updates)
             KtRow(title, subtitle = sub, onClick = onClick, chevron = onClick != null)
             if (state.ui.settingsRow == SettingsRow.DOWNLOADING) TickProgress(state.ui.progress, Modifier.padding(horizontal = margin).padding(bottom = 12.dp))

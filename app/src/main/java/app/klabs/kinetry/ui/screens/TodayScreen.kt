@@ -127,11 +127,13 @@ fun TodayScreen(
         is TodayState.Suggested -> null
     }
     val annotation = listOfNotNull(shortDate(today), context).joinToString(ANNOTATION_SEP)
+    // The in-app update card (docs/release-checklist.md "In-app updates"); null outside the app.
+    val update = app.klabs.kinetry.update.LocalUpdateState.current
     KtScreen(
         navBarInset = false,
         topBar = {
             KtTopBar(annotation = annotation) {
-                val dot = app.klabs.kinetry.update.LocalUpdateState.current?.ui?.dot == true
+                val dot = update?.ui?.dot == true
                 Box {
                     KtIconButton(
                         KtIcons.Gear,
@@ -154,7 +156,7 @@ fun TodayScreen(
                     Headline(if (state is TodayState.PlanRest) stringResource(R.string.today_rest_headline) else sessionHeadline(info))
                 }
             }
-            app.klabs.kinetry.update.LocalUpdateState.current?.takeIf { app.klabs.kinetry.update.homeCardShown(it.ui) }?.let { u ->
+            update?.takeIf { app.klabs.kinetry.update.homeCardShown(it.ui) }?.let { u ->
                 item { app.klabs.kinetry.update.UpdateHomeCard(u) }
             }
             log.draft?.let { d -> item { ResumeCard(d, log, onResume = log.onResume, onDiscard = log.onDiscardDraft) } }
