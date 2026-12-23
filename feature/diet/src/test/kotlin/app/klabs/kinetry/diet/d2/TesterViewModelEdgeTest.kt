@@ -41,7 +41,10 @@ class TesterViewModelEdgeTest {
     private lateinit var holder: VmHolder
     private val vm: DietViewModel get() = holder.vm
 
+    @get:org.junit.Rule val testName = org.junit.rules.TestName()
+
     @Before fun setUp() {
+        HangWatchdog.arm("TesterViewModelEdgeTest." + testName.methodName)
         c = TestDietContainer(context, TestPacks.withFixture(context))
         c.reset(SetupState.NONE)
         holder = VmHolder(c, DietClock(today = { today }, hour = { hour }, now = { System.currentTimeMillis() }))
@@ -54,6 +57,7 @@ class TesterViewModelEdgeTest {
         c.packs?.close(PackKind.FOOD_BASE)
         c.db.close()
         File(context.noBackupFilesDir, "diet").deleteRecursively()
+        HangWatchdog.disarm()
         Unit
     }
 

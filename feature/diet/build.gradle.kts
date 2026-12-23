@@ -47,7 +47,7 @@ android {
             all {
                 it.systemProperty("kinetry.root", rootProject.projectDir.absolutePath)
                 // Each test's start in the log, so a test that never ends can be found from the build log.
-                it.testLogging { events("started", "failed") }
+                it.testLogging { events("started", "failed", "standard_error") }
                 // Robolectric Compose tests leave memory behind; with the default 512 MB the last classes crawled in
                 // GC. More heap, and a fresh JVM every 12 classes, as :app does for its screenshot classes.
                 it.maxHeapSize = "3g"

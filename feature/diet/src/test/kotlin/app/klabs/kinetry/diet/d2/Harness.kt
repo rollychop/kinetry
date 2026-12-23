@@ -56,3 +56,33 @@ fun ComposeContentTestRule.allText(): List<String> {
     walk(onRoot(useUnmergedTree = true).fetchSemanticsNode())
     return out
 }
+
+/**
+ * Diagnostics for a test that never ends (CI showed one stalling for 15 minutes): when armed for longer than
+ * [afterMs], every thread's stack goes to standard error (shown in the build log), so the stall can be read.
+ */
+object HangWatchdog {
+    @Volatile private var armed: Thread? = null
+
+    fun arm(name: String, afterMs: Long = 60_000) {
+        disarm()
+        armed = Thread({
+            try {
+                Thread.sleep(afterMs)
+                val sb = StringBuilder("HANG WATCHDOG: $name still running after $afterMs ms\n")
+                for ((t, st) in Thread.getAllStackTraces()) {
+                    sb.append("\"").append(t.name).append("\" state=").append(t.state).append('\n')
+                    st.take(40).forEach { sb.append("    at ").append(it).append('\n') }
+                }
+                System.err.println(sb)
+                System.err.flush()
+            } catch (_: InterruptedException) {
+            }
+        }, "hang-watchdog").apply { isDaemon = true; start() }
+    }
+
+    fun disarm() {
+        armed?.interrupt()
+        armed = null
+    }
+}
