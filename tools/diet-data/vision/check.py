@@ -84,7 +84,7 @@ def sha(path):
 
 
 # The float model, then the int8 variants in the order of preference (convert.py INT8_VARIANTS).
-VARIANTS = ("float", "dyn-int8-cf", "wo-int8-cf", "dyn-int8", "wo-int8")
+VARIANTS = ("float", "wo-int8-mse", "dyn-int8-cf", "wo-int8-cf", "dyn-int8", "wo-int8", "mixed")
 
 
 def phase_meta(work):

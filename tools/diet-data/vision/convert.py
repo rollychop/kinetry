@@ -99,6 +99,7 @@ def text_vectors(model, tokenizer, prompts_per_item):
 # int8 variants, in the order check.py prefers them (first one that passes the gate ships). "cf" quantizes only the
 # convolution and fully connected weights (channelwise) and leaves the attention pool's other constants in float.
 INT8_VARIANTS = {
+    "wo-int8-mse": ("weight_only_mse", ("CONV_2D", "FULLY_CONNECTED")),
     "dyn-int8-cf": ("dynamic", ("CONV_2D", "FULLY_CONNECTED")),
     "wo-int8-cf": ("weight_only", ("CONV_2D", "FULLY_CONNECTED")),
     "dyn-int8": ("dynamic", ("ALL_SUPPORTED",)),
@@ -106,26 +107,47 @@ INT8_VARIANTS = {
 }
 
 
-def _recipe(kind, ops):
+def _lq():
     try:
-        from litert_quantizer import qtyping, recipe_manager
+        import litert_quantizer as lq
+        from litert_quantizer import algorithm_manager, qtyping, quantizer, recipe_manager
     except ImportError:  # the package's former name
-        from ai_edge_quantizer import qtyping, recipe_manager
+        import ai_edge_quantizer as lq  # noqa: F401
+        from ai_edge_quantizer import algorithm_manager, qtyping, quantizer, recipe_manager
+    return algorithm_manager, qtyping, quantizer, recipe_manager
+
+
+def _recipe(kind, ops, scopes=None):
+    """[scopes]: {op scope: "int8" | "fp16"} for a per-layer (mixed) recipe; otherwise every op of [ops]."""
+    am, qt, _, recipe_manager = _lq()
     rm = recipe_manager.RecipeManager()
-    add = rm.add_dynamic_config if kind == "dynamic" else rm.add_weight_only_config
+    ch = qt.QuantGranularity.CHANNELWISE
+    if scopes is not None:
+        import re
+        for scope, (op, how) in scopes.items():
+            name = getattr(qt.TFLOperationName, op)
+            if how == "fp16":
+                rm.add_weight_only_config(regex=re.escape(scope), operation_name=name, num_bits=16,
+                                          algorithm_key=am.AlgorithmName.FLOAT_CASTING)
+            else:
+                rm.add_weight_only_config(regex=re.escape(scope), operation_name=name, num_bits=8, granularity=ch,
+                                          algorithm_key=am.AlgorithmName.MSE)
+        return rm.get_quantization_recipe()
     for op in ops:
-        add(regex=".*", operation_name=getattr(qtyping.TFLOperationName, op), num_bits=8,
-            granularity=qtyping.QuantGranularity.CHANNELWISE)
+        name = getattr(qt.TFLOperationName, op)
+        if kind == "dynamic":
+            rm.add_dynamic_config(regex=".*", operation_name=name, num_bits=8, granularity=ch)
+        elif kind == "weight_only_mse":
+            rm.add_weight_only_config(regex=".*", operation_name=name, num_bits=8, granularity=ch, algorithm_key=am.AlgorithmName.MSE)
+        else:
+            rm.add_weight_only_config(regex=".*", operation_name=name, num_bits=8, granularity=ch)
     return rm.get_quantization_recipe()
 
 
-def quantize(src, dst, kind, ops):
-    try:
-        from litert_quantizer import quantizer
-    except ImportError:  # the package's former name
-        from ai_edge_quantizer import quantizer
+def quantize(src, dst, kind, ops, scopes=None):
+    _, _, quantizer, _ = _lq()
     qt = quantizer.Quantizer(src)
-    qt.load_quantization_recipe(_recipe(kind, ops))
+    qt.load_quantization_recipe(_recipe(kind, ops, scopes))
     if os.path.exists(dst):
         os.remove(dst)
     qt.quantize().export_model(dst)
@@ -142,6 +164,69 @@ def inline_buffers(path):
         model = fbu.read_model_from_bytearray(bytearray(f.read()))
     with open(path, "wb") as f:
         f.write(fbu.convert_object_to_bytearray(model))
+
+
+def litert_embed(path, imgs):
+    """Embeddings from LiteRT's own interpreter (the same kernels MediaPipe wraps), for the per-layer search."""
+    from ai_edge_litert.interpreter import Interpreter
+
+    it = Interpreter(model_path=path)
+    it.allocate_tensors()
+    i, o = it.get_input_details()[0]["index"], it.get_output_details()[0]["index"]
+    out = []
+    for im in imgs:
+        it.set_tensor(i, (im[None].astype(np.float32) / 255.0))
+        it.invoke()
+        out.append(np.array(it.get_tensor(o)).reshape(-1))
+    out = np.stack(out)
+    return out / np.linalg.norm(out, axis=1, keepdims=True)
+
+
+def mixed_search(float_path, out_dir, imgs, ref, target=0.985):
+    """Per-layer sensitivity: quantize one conv/FC weight at a time (int8, channelwise, MSE ranges) and measure the
+    embedding's drop; then keep the most sensitive layers in fp16 and the rest in int8, adding layers to the fp16
+    set until every gate image reaches [target]. Writes model-mixed.tflite and returns its report."""
+    from litert_quantizer.utils import tfl_flatbuffer_utils as tu
+
+    model = tu.read_model(float_path)
+    sg = model.subgraphs[0]
+    layers = []
+    for idx, op in enumerate(sg.operators):
+        name = tu.get_op_name_by_index(model, 0, idx)
+        if name not in ("CONV_2D", "FULLY_CONNECTED", "DEPTHWISE_CONV_2D") or len(op.inputs) < 2:
+            continue
+        w = sg.tensors[op.inputs[1]]
+        if w.buffer <= 0:  # an activation, not a constant weight
+            continue
+        layers.append((tu.get_op_scope(op, sg.tensors), name, int(np.prod(w.shape))))
+    few = imgs[:8]
+    tmp = os.path.join(out_dir, "probe.tflite")
+    drops = []
+    for scope, name, n in layers:
+        quantize(float_path, tmp, None, None, scopes={scope: (name, "int8")})
+        c = float((litert_embed(tmp, few) * ref[:8]).sum(axis=1).min())
+        drops.append((1 - c, scope, name, n))
+    drops.sort(reverse=True)
+    print("most sensitive layers (drop, op, weights):")
+    for d, scope, name, n in drops[:12]:
+        print(f"  {d:.4f} {name} {n:,} {scope[:90]}")
+    best = None
+    for k in (0, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, len(drops)):
+        k = min(k, len(drops))
+        plan = {scope: (name, "fp16" if i < k else "int8") for i, (_, scope, name, _) in enumerate(drops)}
+        dst = os.path.join(out_dir, "model-mixed.tflite")
+        quantize(float_path, dst, None, None, scopes=plan)
+        c = (litert_embed(dst, imgs) * ref).sum(axis=1)
+        fp16_weights = sum(n for i, (_, _, _, n) in enumerate(drops) if i < k)
+        best = {"fp16Layers": k, "layers": len(drops), "fp16Weights": fp16_weights, "minCos": float(c.min()),
+                "meanCos": float(c.mean()), "bytes": os.path.getsize(dst),
+                "top": [{"drop": round(d, 5), "op": name, "weights": n} for d, _, name, n in drops[:12]]}
+        print(f"fp16 layers {k}: min {c.min():.4f} mean {c.mean():.4f} bytes {best['bytes']:,}")
+        if c.min() >= target:
+            break
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    return best
 
 
 def main():
@@ -188,6 +273,14 @@ def main():
             variants[name] = os.path.getsize(dst)
         except Exception as e:  # reported; check.py fails the run if no int8 model passes
             print(f"quantize {name} failed: {type(e).__name__}: {e}")
+    mixed = None
+    try:
+        mixed = mixed_search(float_path, args.out, imgs, ref)
+        variants["mixed"] = mixed["bytes"]
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print(f"mixed search failed: {type(e).__name__}: {e}")
 
     items = dishes.dish_prompts()
     ids = [i for i, _ in items]
@@ -212,6 +305,7 @@ def main():
         "nonFood": int(non_food.shape[0]),
         "floatBytes": os.path.getsize(float_path),
         "int8Bytes": variants,
+        "mixed": mixed,
         "textSelfTop1": top1,
         "checkpointSha256": hashlib.sha256(open(args.ckpt, "rb").read()).hexdigest(),
         "versions": {p: md.version(p) for p in ("torch", "litert-torch", "numpy") if _has(md, p)},
