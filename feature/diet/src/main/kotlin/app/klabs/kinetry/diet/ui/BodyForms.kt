@@ -210,7 +210,7 @@ fun WeighInScreen(
             if (hidden) {
                 DietField(
                     stringResource(if (lb) R.string.diet_weight_lb else R.string.diet_weight_kg), typed, { typed = it },
-                    decimal = true, note = stringResource(R.string.body_weigh_hidden_note),
+                    decimal = true, note = stringResource(R.string.body_weigh_hidden_note), last = true,
                 )
                 if (typed.isNotBlank() && !typedOk) Text(stringResource(R.string.diet_weight_check), style = Kt.type.bodyS, color = c.ink)
             } else {
@@ -358,11 +358,13 @@ fun MeasureScreen(
                 Triple(current.b, R.string.body_reading_2) { v: String -> set(current.copy(b = v)) },
                 Triple(current.c, R.string.body_reading_3) { v: String -> set(current.copy(c = v)) },
             )
+            // With the scale fields hidden, the third reading is the last field (Done closes the keyboard).
+            val readingsLast = ui.settings.hideBodyFat
             if (largeText()) {
-                fields.forEach { (v, res, on) -> DietField(stringResource(res), v, on, decimal = true) }
+                fields.forEachIndexed { i, (v, res, on) -> DietField(stringResource(res), v, on, decimal = true, last = readingsLast && i == 2) }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    fields.forEach { (v, res, on) -> DietField(stringResource(res), v, on, Modifier.weight(1f), decimal = true) }
+                    fields.forEachIndexed { i, (v, res, on) -> DietField(stringResource(res), v, on, Modifier.weight(1f), decimal = true, last = readingsLast && i == 2) }
                 }
             }
             val values = current.values().map(::cm)
@@ -384,7 +386,7 @@ fun MeasureScreen(
                 Text(stringResource(R.string.body_device_sub), style = Kt.type.bodyS, color = c.inkMuted)
                 DietField(stringResource(R.string.body_device_pct), device, { device = it }, decimal = true)
                 if (deviceBad) Text(stringResource(R.string.body_device_check), style = Kt.type.bodyS, color = c.ink)
-                DietField(stringResource(R.string.body_device_label), label, { label = it.take(40) }, hint = stringResource(R.string.body_device_label_hint))
+                DietField(stringResource(R.string.body_device_label), label, { label = it.take(40) }, hint = stringResource(R.string.body_device_label_hint), last = true)
             }
         }
     }

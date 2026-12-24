@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
@@ -249,8 +250,9 @@ fun KinetryApp(
         BottomItem(Routes.PLANS, stringResource(R.string.nav_plans), KtIcons.Plans),
     )
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().background(Kt.colors.bg)) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+    // The bar's height is consumed as an inset, so a tab's keyboard padding counts only the keyboard above it.
+    val bar: (@Composable () -> Unit)? = if (route in Routes.TOP) ({ KtBottomBar(items, route) { goTop(it) } }) else null
+    app.klabs.kinetry.ui.kit.KtBarFrame(bar, Modifier.background(Kt.colors.bg)) {
             NavHost(
                 nav,
                 startDestination = Routes.TODAY,
@@ -612,12 +614,9 @@ fun KinetryApp(
                     MoreAppsScreen(onBack = { nav.popBackStack() }, onOpen = { openStore(context, it) })
                 }
             }
-        }
-        if (route in Routes.TOP) {
-            KtBottomBar(items, route) { goTop(it) }
-        }
     }
-    KtToastHost(toast, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 88.dp))
+    // Above the keyboard while it is up (88dp clears the bottom bar otherwise).
+    KtToastHost(toast, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).imePadding().padding(bottom = 88.dp))
     }
 }
 

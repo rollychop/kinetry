@@ -96,9 +96,15 @@ Numbers 49–52 are D4 barcode's, 53–56 the D4b photo Beta's; G-A takes 57–6
 | 63 | **Guide lines in Hindi** | App in Hindi, Full + Ask, a strength day and a yoga day. | The lines sound natural to a native reader ("सेट 2, कुल 3।", "आख़िरी रेप।", "रोक दिया।"); no line uses a gendered first-person verb; pose and move names are said in Hindi. Record with the pending Hindi read-through. |
 | 64 | **Process death and Home during a lead-in** | Auto, a hold's lead-in counting down: press Home for 30 s, come back; then kill the app during a lead-in and reopen the workout. | Nothing started while away; the player says "Won't start by itself" with Auto-start, and Auto-start gives a fresh lead-in (Start now starts at once). Nothing old is replayed. |
 
+### Keyboard (IME) over text fields
+
+| # | Check | How | Pass when |
+|---|---|---|---|
+| 65 | **Keyboard never covers the field** | Gboard (and Samsung Keyboard if you have it), 3-button and gesture navigation, normal and largest font size. Food → Body → Measure: tap waist reading 1, Next through reading 3, then neck and hip readings, the scale % and its label. Also: Weigh in with Hide weight on, Quick add (tap Fibre), My food (tap the last field), Diet setup birth year, Profile, Targets → custom calories, Save as plate sheet, a move's video link sheet, Plan builder name, Library search, barcode Type the number sheet. Rotate once with the keyboard up; in landscape, Measure waist stays above Save. | The field being typed in is always fully visible above the keyboard, with its label; the Save bar sits right on top of the keyboard (no gap, not hidden); Next moves to the next field and the last field's key is Done (✓) and closes the keyboard; Done on custom calories and the plate name saves; Search closes the keyboard and the list ends on it; on the Library tab there is no empty band above the keyboard. With the keyboard closed, everything is back where it was. |
+
 ### Real breath (recorded CC0 breathing, rep exhales)
 
-65 is the keyboard check (on `wip/ime`); Real breath takes 66–73. Settings → Developer → Sound lab (debug builds) plays every take alone or as a loop, A/B against Air, and copies your picks.
+65 is the keyboard check above; Real breath takes 66–73. Settings → Developer → Sound lab (debug builds) plays every take alone or as a loop, A/B against Air, and copies your picks.
 
 | # | Check | How | Pass when |
 |---|---|---|---|
