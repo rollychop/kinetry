@@ -105,8 +105,8 @@ class BreathSynthTest {
         assertEquals(0L, bed.phaseAt(6_000))
         assertEquals(4_000L, bed.phaseAt(20_000))
         assertNull(bed.phaseAt(58_000))
-        assertEquals(BreathStyle.AIR, BreathStyle.AUTO.resolve(AudioRoute.HEADPHONES))
-        assertEquals(BreathStyle.AIR_TONE, BreathStyle.AUTO.resolve(AudioRoute.SPEAKER))
+        assertEquals(BreathStyle.REAL, BreathStyle.AUTO.resolve(AudioRoute.HEADPHONES))
+        assertEquals(BreathStyle.REAL, BreathStyle.AUTO.resolve(AudioRoute.SPEAKER))
     }
 
     @Test fun renderIsFastEnough() {

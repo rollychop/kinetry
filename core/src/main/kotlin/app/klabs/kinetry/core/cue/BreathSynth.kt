@@ -244,4 +244,14 @@ data class BreathBed(
         if (into < 0 || at >= stopMs) return null
         return into % pace.cycleMs
     }
+
+    /**
+     * Position in a loop of [cycles] cycles at clock time [at] (Real breath's 4-cycle round-robin loop: item 7),
+     * or null when the bed is silent then. The dot keeps [phaseAt]; only the mixer reads the loop.
+     */
+    fun loopPhaseAt(at: Long, cycles: Int): Long? {
+        val into = at - zeroMs - startMs
+        if (into < 0 || at >= stopMs) return null
+        return into % (pace.cycleMs * cycles.coerceAtLeast(1))
+    }
 }

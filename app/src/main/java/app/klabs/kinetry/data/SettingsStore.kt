@@ -14,6 +14,7 @@ import app.klabs.kinetry.camera.ProcessingChoice
 import app.klabs.kinetry.core.content.Discipline
 import app.klabs.kinetry.core.cue.BreathPace
 import app.klabs.kinetry.core.cue.BreathStyle
+import app.klabs.kinetry.core.cue.BreathVoice
 import app.klabs.kinetry.core.cue.Tempo
 import app.klabs.kinetry.core.cue.VoiceDetail
 import app.klabs.kinetry.core.log.SetAdvance
@@ -61,13 +62,19 @@ data class AppSettings(
      */
     val setAdvance: SetAdvance = SetAdvance.MANUAL,
     /**
-     * Settings → Sound & voice → Breath guide: Auto (Air on earphones, Air + tone on the speaker) for new
+     * Settings → Sound & voice → Breath guide: Auto (Real breath, Air for a hold whose takes can't play) for new
      * installs; someone who had Guided before G-A gets Bell and everyone else from before G-A Off, so nothing
      * changes for them until they pick one (critique R13, code review F5).
      */
     val breathStyle: BreathStyle = BreathStyle.AUTO,
     /** Settings → Sound & voice → Breath guide → Pace ([BreathPace.encode]). */
     val breathPace: String = BreathPace.DEFAULT.encode(),
+    /** Settings → Sound & voice → Breath guide → Real breath's voice (Deeper; Lighter once it ships: item 12). */
+    val breathVoice: BreathVoice = BreathVoice.DEEPER,
+    /** Settings → Sound & voice → Breath guide → Guide the first minute, then fade (off: guide the whole hold). */
+    val breathFirstMinute: Boolean = false,
+    /** Settings → Sound & voice → Breath guide → Breath on reps: an exhale on each lift of the tempo count (off). */
+    val repBreath: Boolean = false,
     /** Settings → Sound & voice → More → Tempo count for rep sets without the camera (Full only). */
     val tempo: Tempo = Tempo.NORMAL,
     /**
@@ -198,6 +205,9 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
         val setAdvance = stringPreferencesKey("set_advance")
         val breathStyle = stringPreferencesKey("breath_style")
         val breathPace = stringPreferencesKey("breath_pace")
+        val breathVoice = stringPreferencesKey("breath_voice")
+        val breathFirstMinute = booleanPreferencesKey("breath_first_minute")
+        val repBreath = booleanPreferencesKey("rep_breath")
         val tempo = stringPreferencesKey("tempo")
         val earphoneButtons = booleanPreferencesKey("earphone_buttons")
         val handsFreeMode = stringPreferencesKey("hands_free_mode")
@@ -257,6 +267,9 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             p[K.setAdvance] = s.setAdvance.wire
             p[K.breathStyle] = s.breathStyle.name
             p[K.breathPace] = BreathPace.decode(s.breathPace).encode()
+            p[K.breathVoice] = s.breathVoice.name
+            p[K.breathFirstMinute] = s.breathFirstMinute
+            p[K.repBreath] = s.repBreath
             p[K.tempo] = s.tempo.name
             p[K.earphoneButtons] = s.earphoneButtons
             val hf = s.handsFreeMode
@@ -333,6 +346,9 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
                     else -> d.breathStyle
                 },
             breathPace = BreathPace.decode(p[K.breathPace]).encode(),
+            breathVoice = enumOr(p[K.breathVoice], d.breathVoice),
+            breathFirstMinute = p[K.breathFirstMinute] ?: d.breathFirstMinute,
+            repBreath = p[K.repBreath] ?: d.repBreath,
             tempo = enumOr(p[K.tempo], d.tempo),
             earphoneButtons = p[K.earphoneButtons] ?: d.earphoneButtons,
             handsFreeMode = p[K.handsFreeMode]?.takeIf { it == HANDS_FREE_FLOOR || it == HANDS_FREE_POCKET },

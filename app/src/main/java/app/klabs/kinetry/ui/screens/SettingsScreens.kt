@@ -151,6 +151,8 @@ fun SettingsScreen(
     onDiet: (() -> Unit)? = null,
     /** Debug builds: Settings → Developer → Update simulator; null hides the section. */
     onUpdateSimulator: (() -> Unit)? = null,
+    /** Debug builds: Settings → Developer → Sound lab (Real breath takes); null hides the row. */
+    onSoundLab: (() -> Unit)? = null,
     /** Tests: open with a Sound & voice sheet showing. */
     soundSheetOpen: SoundSheet? = null,
     /** Plays the cue volume sheet's sample; null in previews and screenshots. */
@@ -366,11 +368,17 @@ fun SettingsScreen(
                     KtRow(stringResource(R.string.more_apps_title), subtitle = stringResource(R.string.settings_more_apps_sub), chevron = true, onClick = onMoreApps)
                 }
             }
-            if (onUpdateSimulator != null) {
+            if (onUpdateSimulator != null || onSoundLab != null) {
                 item { Header(R.string.settings_developer) }
                 item {
                     RowGroup(Modifier.padding(horizontal = margin)) {
-                        KtRow(stringResource(R.string.settings_update_sim), subtitle = stringResource(R.string.settings_update_sim_sub), chevron = true, onClick = onUpdateSimulator)
+                        if (onUpdateSimulator != null) {
+                            KtRow(stringResource(R.string.settings_update_sim), subtitle = stringResource(R.string.settings_update_sim_sub), chevron = true, onClick = onUpdateSimulator)
+                        }
+                        if (onSoundLab != null) {
+                            if (onUpdateSimulator != null) RowDivider()
+                            KtRow(stringResource(R.string.settings_sound_lab), subtitle = stringResource(R.string.settings_sound_lab_sub), chevron = true, onClick = onSoundLab)
+                        }
                     }
                 }
             }
@@ -793,6 +801,15 @@ fun LicencesScreen(onBack: () -> Unit, onRead: (Int) -> Unit) {
                     }
                 }
             }
+            item { Header(R.string.licences_sounds) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    Licences.sounds.forEachIndexed { i, comp ->
+                        if (i > 0) RowDivider()
+                        LicenceRow(comp, onClick = { onRead(Licences.fonts.size + Licences.software.size + Licences.data.size + i) })
+                    }
+                }
+            }
             item {
                 Column(Modifier.padding(start = margin, end = margin, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.licences_apache_note), style = Kt.type.bodyS, color = c.inkMuted)
@@ -1048,6 +1065,7 @@ private fun <T> SheetChoice(title: String, subtitle: String?, options: List<Pair
 fun breathStyleLabel(style: BreathStyle): String = stringResource(
     when (style) {
         BreathStyle.AUTO -> R.string.breath_auto
+        BreathStyle.REAL -> R.string.breath_real
         BreathStyle.AIR -> R.string.breath_air
         BreathStyle.AIR_TONE -> R.string.breath_air_tone
         BreathStyle.BELL -> R.string.breath_bell
@@ -1056,9 +1074,10 @@ fun breathStyleLabel(style: BreathStyle): String = stringResource(
 )
 
 /**
- * Settings → Sound & voice → Breath guide (critique R11–R13): the sound (Auto, Air, Air + tone, Bell, Off),
- * and the pace (4 · 6, 4 · 4, 5 · 5 or your own, 3–8 s in, 3–10 s out, a cycle of 16 s at most). No names for
- * the presets and nothing about what a pace does: only "follow your own breath" if it doesn't suit you.
+ * Settings → Sound & voice → Breath guide (critique R11–R13; real-breath critique B4): the sound (Auto, Real breath,
+ * Air, Air + tone, Bell, Off), Real breath's voice (only once a second voice ships: item 12), the pace (4 · 6, 4 · 4, 5 · 5 or your own, 3–8 s in, 3–10 s out, a cycle of 16 s at most). No names for
+ * the presets and nothing about what a pace does: only "follow your own breath" if it doesn't suit you. Then
+ * "Guide the first minute only" (off) and "Breath on reps" (off: the tempo count's exhale on each lift, item 13).
  */
 @Composable
 private fun BreathSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit, onDismiss: () -> Unit) {
@@ -1066,6 +1085,9 @@ private fun BreathSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSe
     var style by remember { mutableStateOf(settings.breathStyle) }
     var pace by remember { mutableStateOf(BreathPace.decode(settings.breathPace)) }
     var custom by remember { mutableStateOf(pace !in BreathPace.PRESETS) }
+    var voice by remember { mutableStateOf(settings.breathVoice) }
+    var firstMinute by remember { mutableStateOf(settings.breathFirstMinute) }
+    var repBreath by remember { mutableStateOf(settings.repBreath) }
     KtSheet(onDismiss) {
         val scroll = rememberScrollState()
         // A custom pace opens at its steppers (at big text they sit below the styles).
@@ -1080,6 +1102,7 @@ private fun BreathSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSe
             for (option in BreathStyle.entries) {
                 val sub = when (option) {
                     BreathStyle.AUTO -> R.string.breath_auto_sub
+                    BreathStyle.REAL -> R.string.breath_real_sub
                     BreathStyle.AIR -> R.string.breath_air_sub
                     BreathStyle.AIR_TONE -> R.string.breath_air_tone_sub
                     BreathStyle.BELL -> R.string.breath_bell_sub
@@ -1133,11 +1156,42 @@ private fun BreathSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSe
             Spacer(Modifier.height(8.dp))
             // Always shown, on every pace (critique §17).
             Text(stringResource(R.string.breath_pace_note), style = Kt.type.bodyS, color = c.inkMuted)
+            // Real breath's voice: only when more than one ships (v1 ships Deeper only; never Male/Female).
+            val voices = app.klabs.kinetry.core.cue.BreathPins.TAKES.map { it.voice }.distinct()
+            if (voices.size > 1 && (style == BreathStyle.REAL || style == BreathStyle.AUTO)) {
+                Hairline()
+                SheetChoice(
+                    stringResource(R.string.breath_voice), null,
+                    voices.map { v ->
+                        v to stringResource(if (v == app.klabs.kinetry.core.cue.BreathVoice.LIGHTER) R.string.breath_voice_lighter else R.string.breath_voice_deeper)
+                    },
+                    voice,
+                ) { voice = it }
+            }
+            Hairline()
+            KtRow(
+                stringResource(R.string.breath_first_minute), subtitle = stringResource(R.string.breath_first_minute_sub),
+                checked = firstMinute, onCheckedChange = { firstMinute = it }, horizontalPadding = 0.dp,
+                enabled = style.isBed,
+            )
+            Hairline()
+            KtRow(
+                stringResource(R.string.rep_breath), subtitle = stringResource(R.string.rep_breath_sub),
+                checked = repBreath, onCheckedChange = { repBreath = it }, horizontalPadding = 0.dp,
+            )
         }
         Spacer(Modifier.height(16.dp))
         KtButton(
             stringResource(R.string.common_done),
-            { onChange { it.copy(breathStyle = style, breathPace = pace.encode()) }; onDismiss() },
+            {
+                onChange {
+                    it.copy(
+                        breathStyle = style, breathPace = pace.encode(), breathVoice = voice,
+                        breathFirstMinute = firstMinute, repBreath = repBreath,
+                    )
+                }
+                onDismiss()
+            },
             Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, tall = true,
         )
     }

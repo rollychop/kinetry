@@ -1,0 +1,12 @@
+Real breath: recordings by Joseph Sardin, BigSoundBank
+
+Kinetry's Real breath sound is cut from these recordings, each marked on its page
+"CC0 (public domain): Free and royalty-free" (bigsoundbank.com/licenses.html: CC0, without any restrictions):
+
+  Man Breathing (s2195)         bigsoundbank.com/man-breathing-s2195.html       calm breaths in and out
+  Breathless Man (s1103)        bigsoundbank.com/breathless-man-s1103.html      the exhale on reps
+
+CC0 1.0 Universal (creativecommons.org/publicdomain/zero/1.0/) waives copyright; no credit is required. Kinetry
+credits the author anyway. Kinetry cut, filtered, levelled and re-encoded the takes (tools/sounds/breath in the
+source repository lists every take, its source page and its cut points). Nothing implies endorsement by the author
+or by BigSoundBank. The recordings hold no words or names.

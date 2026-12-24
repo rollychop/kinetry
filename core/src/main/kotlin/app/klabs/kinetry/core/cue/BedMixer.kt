@@ -11,7 +11,8 @@ import kotlin.math.pow
  * Every change is a fade: the bed fades in from silence; it fades out over the full [FADE_MS] (across
  * chunks, still playing the cycle it was playing) when it stops (pause, 3 s before the end, skip, Done),
  * before a jump (the clock moved more than [JUMP_MS]: a pause, +15 s), before a switch to another bed
- * (pace or style), and before the track closes ([closing]). Speech ducks it by [DUCK_DB] over [DUCK_MS].
+ * (pace or style), and before the track closes ([closing]). Speech ducks it by the bed's own depth over [DUCK_MS]:
+ * [DUCK_DB] for Air, [RealBreath.DUCK_DB] for Real breath, which sits in the speech band (item 11).
  */
 class BedMixer(val rate: Int) {
     private var cur: ShortArray? = null
@@ -20,8 +21,7 @@ class BedMixer(val rate: Int) {
     private var gain = 0.0
     private var duck = 1.0
     private val fadeStep = 1.0 / (rate * FADE_MS / 1000.0)
-    private val duckGain = 10.0.pow(-DUCK_DB / 20.0)
-    private val duckStep = (1.0 - duckGain) / (rate * DUCK_MS / 1000.0)
+    private val duckRamp = rate * DUCK_MS / 1000.0
 
     /** True while any bed is still heard (a fade-out not yet at silence included). */
     val audible: Boolean get() = gain > 0.0
@@ -29,10 +29,16 @@ class BedMixer(val rate: Int) {
     /**
      * Fills [out] with the next chunk. [cycle]: the bed that should play now (null: silence), identified by
      * [key]; [want]: where in [cycle] its first sample should come from, by the hold's clock. [ducked]: a line
-     * is being said. [closing]: the track is about to close (fade out, whatever [cycle] says).
+     * is being said, [duckDb] deep. [closing]: the track is about to close (fade out, whatever [cycle] says).
      */
-    fun mix(out: ShortArray, cycle: ShortArray?, key: String?, want: Long, ducked: Boolean, volume: Double, closing: Boolean = false) {
+    fun mix(
+        out: ShortArray, cycle: ShortArray?, key: String?, want: Long, ducked: Boolean, volume: Double, closing: Boolean = false,
+        duckDb: Double = DUCK_DB,
+    ) {
         val target = if (closing) null else cycle
+        val duckGain = 10.0.pow(-duckDb / 20.0)
+        // The same 80 ms from full level to the duck at any depth.
+        val duckStep = (1.0 - duckGain) / duckRamp
         val duckTarget = if (ducked) duckGain else 1.0
         // Does what plays now have to go (another bed, none, or the clock moved away)?
         var leaving = cur != null && (target == null || key != curKey || drift(want, cur!!) > rate * JUMP_MS / 1000)

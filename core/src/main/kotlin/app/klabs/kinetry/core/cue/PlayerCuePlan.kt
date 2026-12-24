@@ -59,19 +59,27 @@ object PlayerCuePlan {
     fun breathPhaseMs(timerMs: Long, spoken: Boolean = false, pace: BreathPace = BreathPace.DEFAULT): Long =
         (timerMs - breathStartMs(spoken)).coerceAtLeast(0) % pace.cycleMs
 
+    /** "Guide the first minute, then fade" (real-breath critique, Defaults): this many cycles, then the bed stops. */
+    const val FIRST_MINUTE_CYCLES = 6
+
     /**
-     * The Air bed of the running hold in [s] (a yoga or mobility hold, [PlayerEntry.breathe]), on the clock:
-     * from the breath start to 3 s before the end. Null when nothing breathes now (paused, not a hold, Bell or Off).
+     * The breath bed (Real breath or Air) of the running hold in [s] (a yoga or mobility hold, [PlayerEntry.breathe]),
+     * on the clock: from the breath start to 3 s before the end, or, with [firstMinute], after [FIRST_MINUTE_CYCLES]
+     * whole cycles if that comes first (it stops at a turn, where the bed is silent). Null when nothing breathes now
+     * (paused, not a hold, Bell or Off).
      */
-    fun bed(s: PlayerState, style: BreathStyle, pace: BreathPace, spoken: Boolean): BreathBed? {
-        if (!style.isAir) return null
+    fun bed(s: PlayerState, style: BreathStyle, pace: BreathPace, spoken: Boolean, firstMinute: Boolean = false): BreathBed? {
+        if (!style.isBed) return null
         val p = s.phase as? Phase.Timing ?: return null
         val start = p.startedAt ?: return null
         val e = s.current ?: return null
         if (e.kind != WorkKind.HOLD || !e.breathe) return null
         val zero = start - p.bankedMs
         val doneAt = zero + Player.timerTarget(s)
-        return BreathBed(pace, style, zero, breathStartMs(spoken), doneAt - COUNTDOWN * 1000L)
+        val stop = doneAt - COUNTDOWN * 1000L
+        val breathAt = breathStartMs(spoken)
+        val firstStop = if (firstMinute) zero + breathAt + FIRST_MINUTE_CYCLES * pace.cycleMs else Long.MAX_VALUE
+        return BreathBed(pace, style, zero, breathAt, minOf(stop, firstStop))
     }
 
     /** A re-plan keeps cues this far in the past, so one due right now isn't lost. */

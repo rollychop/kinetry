@@ -15,6 +15,7 @@ import app.klabs.kinetry.camera.SpeechListener
 import app.klabs.kinetry.core.cue.BreathBed
 import app.klabs.kinetry.core.cue.BreathPace
 import app.klabs.kinetry.core.cue.BreathStyle
+import app.klabs.kinetry.core.cue.GuidePlan
 import app.klabs.kinetry.core.cue.GuideOptions
 import app.klabs.kinetry.core.cue.AudioPort
 import app.klabs.kinetry.core.cue.CueHaptic
@@ -106,12 +107,13 @@ class CueEngine(context: Context) : CueSink {
         }
     }
 
-    /** The guided session's own track: the Air breath bed and the silence that keeps earphones awake (G-A). */
+    /** The guided session's own track: the breath bed, the rep exhales and the silence that keeps earphones awake (G-A). */
     val session = SessionAudio(app)
 
     /** Settings → Sound & voice → Breath guide, Pace, When a set is done, and the done signals now on. */
     private var breathStyle = BreathStyle.AUTO
     private var pace = BreathPace.DEFAULT
+    private var breathFirstMinute = false
     var guideOptions = GuideOptions()
 
     /** True while the player keeps the session track open (a guided session on screen). */
@@ -119,19 +121,19 @@ class CueEngine(context: Context) : CueSink {
 
     /**
      * Opens or closes the session track: open while the player is on screen with the hands-free guide on
-     * (Auto or Ask) or an Air breath sound chosen. Main thread.
+     * (Auto or Ask) or a breath bed (Real breath or Air) chosen. Main thread.
      */
     fun sessionTrack(o: Owner, open: Boolean) {
         if (owner !== o && open) return
         if (open == sessionOpen) return
         sessionOpen = open
-        if (open) session.start(o.clock, pace.takeIf { breathStyle.isAir }) else session.stop()
+        if (open) session.start(o.clock, pace.takeIf { breathStyle.isBed }) else session.stop()
     }
 
     /** The bed the running hold plays now, for the dot too (one source: R12). */
     fun bedFor(state: PlayerState, spoken: Boolean): BreathBed? =
         // The chosen style (Auto too): the session track resolves it by the output, also when that changes.
-        PlayerCuePlan.bed(state, breathStyle, pace, spoken)
+        PlayerCuePlan.bed(state, breathStyle, pace, spoken, firstMinute = breathFirstMinute)
 
     /** The breath pace in use (the dot follows it). */
     fun pace(): BreathPace = pace
@@ -265,10 +267,13 @@ class CueEngine(context: Context) : CueSink {
         detailPicked = settings.voiceDetailPicked
         breathStyle = settings.breathStyle
         pace = BreathPace.decode(settings.breathPace)
-        // A new pace or style: its cycles are rendered ahead, off the audio thread (code review F7).
-        if (sessionOpen && breathStyle.isAir) session.prepare(pace)
+        breathFirstMinute = settings.breathFirstMinute
+        session.style = breathStyle
+        session.voice = settings.breathVoice
+        // A new pace or style: its loops are rendered ahead, off the audio thread (code review F7).
+        if (sessionOpen && breathStyle.isBed) session.prepare(pace)
         session.volume = volume
-        guideOptions = guideOptions.copy(tempo = settings.tempo)
+        guideOptions = guideOptions.copy(tempo = settings.tempo, repBreath = settings.repBreath)
     }
 
     /** True when the media volume is all the way down (cues are then felt and seen only). */
@@ -283,6 +288,8 @@ class CueEngine(context: Context) : CueSink {
                 state, now(), d, holdVoice, guide = guideOptions, pace = pace, bell = breathStyle == BreathStyle.BELL,
             )
             session.setBed(if (scheduler.outputs.sounds) bedFor(state, holdVoice != null) else null)
+            // The rep exhales of the tempo count (off by default: item 13), on the same session track.
+            session.shots(if (scheduler.outputs.sounds) GuidePlan.repBreaths(state, d, holdVoice, guideOptions) else emptyList())
         }
     }
 

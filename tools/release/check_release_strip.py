@@ -15,9 +15,12 @@ CLASSES = (
     "app.klabs.kinetry.update.UpdateSimulator",
     "app.klabs.kinetry.update.UpdateSimulatorKt",
     "com.google.android.play.core.appupdate.testing.FakeAppUpdateManager",
+    # Real breath's Sound lab (debug only, real-breath critique B5).
+    "app.klabs.kinetry.audio.SoundLab",
+    "app.klabs.kinetry.audio.SoundLabKt",
 )
 # Text that only the simulator's screen holds (UpdateSimulator.kt).
-STRINGS = (b"Accept the flow and start the download", b"The update simulator is for debug builds")
+STRINGS = (b"Accept the flow and start the download", b"The update simulator is for debug builds", b"The Sound lab is for debug builds")
 
 
 def kept_classes(mapping_text):
@@ -38,6 +41,11 @@ def problems(apk_path, mapping_path):
         dexes = [n for n in z.namelist() if re.fullmatch(r"classes\d*\.dex", n)]
         if not dexes:
             out.append(f"{apk_path}: no dex files")
+        # The Sound lab's candidates live in src/debug/assets only.
+        for n in z.namelist():
+            if n.startswith("assets/breath-candidates/"):
+                out.append(f"release APK holds a debug breath candidate: {n}")
+                break
         for n in dexes:
             data = z.read(n)
             for s in STRINGS:
