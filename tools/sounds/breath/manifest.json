@@ -109,6 +109,24 @@
    "note": "calm nose inhale"
   },
   {
+   "id": "R1-out-00119",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    1360,
+    4020
+   ],
+   "lengthMs": 2660,
+   "levelA": -26.6,
+   "peakDb": -13.71,
+   "gainDb": -5.42,
+   "bytes": 14128,
+   "sha256": "5dff18a9387bd2cef5403225b8e4227592493042595984284f1041a7b66f27b5",
+   "shipped": true,
+   "note": "calm nose exhale (fix round 1: replaces R1-out-05927)"
+  },
+  {
    "id": "R1-out-00499",
    "kind": "out",
    "voice": "deeper",
@@ -197,24 +215,6 @@
    "sha256": "b3dfae3d2f666f1eb34225cb4c48adf5249ade41b5791d854f734e315d3fe96f",
    "shipped": true,
    "note": "calm nose exhale"
-  },
-  {
-   "id": "R1-out-05927",
-   "kind": "out",
-   "voice": "deeper",
-   "source": "R1",
-   "cutMs": [
-    59430,
-    62000
-   ],
-   "lengthMs": 2570,
-   "levelA": -26.6,
-   "peakDb": -14.84,
-   "gainDb": -6.01,
-   "bytes": 13647,
-   "sha256": "f59c759da30b2d2303771a9a11b045dcabd8387994bcba5e2af6b20c28545b46",
-   "shipped": true,
-   "note": "calm nose exhale; low shelf -1.5 dB (its tail is mostly under 300 Hz: -3 dB drops it under -20 dB)"
   },
   {
    "id": "R3M-exert-00557",

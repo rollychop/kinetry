@@ -109,6 +109,24 @@
    "note": "calm nose inhale"
   },
   {
+   "id": "R1-out-00119",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    1360,
+    4020
+   ],
+   "lengthMs": 2660,
+   "levelA": -26.6,
+   "peakDb": -13.71,
+   "gainDb": -5.42,
+   "bytes": 14128,
+   "sha256": "5dff18a9387bd2cef5403225b8e4227592493042595984284f1041a7b66f27b5",
+   "shipped": true,
+   "note": "calm nose exhale (fix round 1: replaces R1-out-05927)"
+  },
+  {
    "id": "R1-out-00499",
    "kind": "out",
    "voice": "deeper",
@@ -199,24 +217,6 @@
    "note": "calm nose exhale"
   },
   {
-   "id": "R1-out-05927",
-   "kind": "out",
-   "voice": "deeper",
-   "source": "R1",
-   "cutMs": [
-    59430,
-    62000
-   ],
-   "lengthMs": 2570,
-   "levelA": -26.6,
-   "peakDb": -14.84,
-   "gainDb": -6.01,
-   "bytes": 13647,
-   "sha256": "f59c759da30b2d2303771a9a11b045dcabd8387994bcba5e2af6b20c28545b46",
-   "shipped": true,
-   "note": "calm nose exhale; low shelf -1.5 dB (its tail is mostly under 300 Hz: -3 dB drops it under -20 dB)"
-  },
-  {
    "id": "R3M-exert-00557",
    "kind": "exert",
    "voice": "deeper",
@@ -269,6 +269,24 @@
    "sha256": "ce0cbc62952e7b0d7255dfb960f36e639e4e0ac9941d39a780b4b4bc768a6e99",
    "shipped": true,
    "note": "exertion exhale (rep breath)"
+  },
+  {
+   "id": "R1-out-05927",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    59430,
+    62000
+   ],
+   "lengthMs": 2570,
+   "levelA": -26.6,
+   "peakDb": -14.84,
+   "gainDb": -6.01,
+   "bytes": 13647,
+   "sha256": "f59c759da30b2d2303771a9a11b045dcabd8387994bcba5e2af6b20c28545b46",
+   "shipped": false,
+   "note": "candidate (fix round 1: its long quiet end drops a 3-4 s exhale under -20 dB before 85 %, item 9)"
   },
   {
    "id": "R1-in-00008",
@@ -375,24 +393,6 @@
    "gainDb": -10.97,
    "bytes": 8257,
    "sha256": "a7f7f8119897b58ffc2ddcb27006bf7c33aea7336d8915819f44d20404ee0162",
-   "shipped": false,
-   "note": "candidate"
-  },
-  {
-   "id": "R1-out-00119",
-   "kind": "out",
-   "voice": "deeper",
-   "source": "R1",
-   "cutMs": [
-    1360,
-    4020
-   ],
-   "lengthMs": 2660,
-   "levelA": -26.6,
-   "peakDb": -13.71,
-   "gainDb": -5.42,
-   "bytes": 14128,
-   "sha256": "5dff18a9387bd2cef5403225b8e4227592493042595984284f1041a7b66f27b5",
    "shipped": false,
    "note": "candidate"
   },
