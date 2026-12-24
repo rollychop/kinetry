@@ -1,7 +1,11 @@
 """Adds MediaPipe metadata, runs the parity gate through ImageEmbedder and writes the files to publish (CI only).
 
-Runs in the "check" virtualenv (requirements-check.txt: mediapipe 1.4.0, the version the app ships, and numpy).
-The gate loads each model with mediapipe.tasks.python.vision.ImageEmbedder, the same C++ graph as on Android,
+Two phases, two virtualenvs:
+- `--phase meta` (requirements-meta.txt: mediapipe 0.10.21) writes the TFLite metadata. MediaPipe's 1.x Python
+  wheels ship the metadata writer without its compiled version helper (`mediapipe.tasks.cc` is missing), so the
+  last wheel that has it writes the metadata; the metadata schema is the same.
+- `--phase gate` (requirements-check.txt: mediapipe 1.4.0, the version the app ships) runs the gate and writes
+  the files. The gate loads each model with mediapipe.tasks.python.vision.ImageEmbedder, the same C++ graph as on Android,
 not a bare TFLite interpreter. Fails the run when ImageEmbedder refuses the model (then the app would need the
 LiteRT runtime: the owner's call, docs/diet-plan.md §9.2), when float parity < gates.cosineFloat, when no int8
 model reaches gates.cosineInt8, or when the chosen model is over gates.maxModelBytes.
@@ -79,27 +83,51 @@ def sha(path):
     return h.hexdigest()
 
 
+VARIANTS = ("float", "dyn-int8", "wo-int8")
+
+
+def phase_meta(work):
+    """Writes meta-<variant>.tflite for each converted model; a failure is recorded for the gate to report."""
+    errors = {}
+    for name in VARIANTS:
+        src = os.path.join(work, f"model-{name}.tflite")
+        if not os.path.exists(src):
+            continue
+        try:
+            with_metadata(src, os.path.join(work, f"meta-{name}.tflite"))
+        except Exception as e:
+            errors[name] = f"metadata: {type(e).__name__}: {e}"
+        print(name, errors.get(name, "metadata written"))
+    with open(os.path.join(work, "meta-errors.json"), "w") as f:
+        json.dump(errors, f)
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--phase", choices=("meta", "gate"), required=True)
     ap.add_argument("--work", required=True, help="convert.py's --out")
-    ap.add_argument("--dist", required=True)
+    ap.add_argument("--dist")
     args = ap.parse_args()
+    if args.phase == "meta":
+        phase_meta(args.work)
+        return
     with open(os.path.join(HERE, "model.lock.json")) as f:
         lock = json.load(f)
     g, v = lock["gates"], lock["visionVersion"]
     os.makedirs(args.dist, exist_ok=True)
     imgs = np.load(os.path.join(args.work, "synthetic.npy"))
     ref = np.load(os.path.join(args.work, "reference.npy"))
+    meta_errors = {}
+    if os.path.exists(os.path.join(args.work, "meta-errors.json")):
+        meta_errors = json.load(open(os.path.join(args.work, "meta-errors.json")))
 
     results, failures = {}, []
-    for name in ("float", "dyn-int8", "wo-int8"):
-        src = os.path.join(args.work, f"model-{name}.tflite")
-        if not os.path.exists(src):
-            results[name] = {"error": "not built"}
-            continue
+    for name in VARIANTS:
         dst = os.path.join(args.work, f"meta-{name}.tflite")
+        if name in meta_errors or not os.path.exists(dst):
+            results[name] = {"error": meta_errors.get(name, "not built")}
+            continue
         try:
-            with_metadata(src, dst)
             c = cosines(embed_all(dst, imgs), ref)
             results[name] = {"bytes": os.path.getsize(dst), "minCos": float(c.min()), "meanCos": float(c.mean())}
         except Exception as e:
@@ -107,7 +135,9 @@ def main():
         print(name, results[name])
 
     fl = results["float"]
-    if "error" in fl:
+    if "error" in fl and fl["error"].startswith("metadata:"):
+        failures.append(f"Metadata could not be written: {fl['error']}")
+    elif "error" in fl:
         failures.append(f"ImageEmbedder refused the float model: {fl['error']}. Stop and ask the owner (LiteRT runtime).")
     elif fl["minCos"] < g["cosineFloat"]:
         failures.append(f"float parity {fl['minCos']:.4f} < {g['cosineFloat']}")

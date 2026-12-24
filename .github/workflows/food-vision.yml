@@ -100,11 +100,16 @@ jobs:
       - name: Metadata and the ImageEmbedder parity gate
         run: |
           set -e -o pipefail
+          python -m venv /tmp/venv-meta
+          /tmp/venv-meta/bin/pip install -q --upgrade pip
+          /tmp/venv-meta/bin/pip install -q -r tools/diet-data/vision/requirements-meta.txt
+          /tmp/venv-meta/bin/pip freeze > dist/freeze-meta.txt
+          /tmp/venv-meta/bin/python -I tools/diet-data/vision/check.py --phase meta --work work 2>&1 | tee dist/meta.log
           python -m venv /tmp/venv-check
           /tmp/venv-check/bin/pip install -q --upgrade pip
           /tmp/venv-check/bin/pip install -q -r tools/diet-data/vision/requirements-check.txt
           /tmp/venv-check/bin/pip freeze > dist/freeze-check.txt
-          /tmp/venv-check/bin/python -I tools/diet-data/vision/check.py --work work --dist dist 2>&1 | tee dist/check.log
+          /tmp/venv-check/bin/python -I tools/diet-data/vision/check.py --phase gate --work work --dist dist 2>&1 | tee dist/check.log
 
       - name: Manifest
         run: |
