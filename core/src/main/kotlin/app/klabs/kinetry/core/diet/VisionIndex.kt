@@ -52,9 +52,28 @@ class VisionIndex(
                 ids += ByteArray(len).also { b.get(it) }.decodeToString()
             }
             if (b.remaining() != (n + m) * dim * 2) throw BadIndex("vector bytes ${b.remaining()} != ${(n + m) * dim * 2}")
+            if (ids.toSet().size != ids.size) throw BadIndex("duplicate dish ids")
             val dishes = FloatArray(n * dim) { halfToFloat(b.short) }
             val nonFood = FloatArray(m * dim) { halfToFloat(b.short) }
+            checkRows(dishes, dim)
+            checkRows(nonFood, dim)
             return VisionIndex(sha, dim, ids, dishes, nonFood)
+        }
+
+        /** How far a row's length may be from 1: the writer L2-normalises, and float16 rounding is about 1e-3. */
+        const val NORM_TOLERANCE = 0.05
+
+        /** Every row finite and unit length: a corrupted (NaN, infinite or zeroed) row would make every score wrong. */
+        private fun checkRows(v: FloatArray, dim: Int) {
+            for (r in 0 until v.size / dim) {
+                var n = 0.0
+                for (i in r * dim until (r + 1) * dim) {
+                    val x = v[i]
+                    if (!x.isFinite()) throw BadIndex("row $r is not finite")
+                    n += x.toDouble() * x
+                }
+                if (kotlin.math.abs(kotlin.math.sqrt(n) - 1.0) > NORM_TOLERANCE) throw BadIndex("row $r is not unit length")
+            }
         }
 
         /** IEEE 754 half precision to float (subnormals, infinities and NaN included). */

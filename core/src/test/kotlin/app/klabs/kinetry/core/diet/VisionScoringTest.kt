@@ -86,7 +86,8 @@ class VisionScoringTest {
     }
 
     @Test fun matchWords() {
-        assertEquals(VisionScoring.Match.CLOSE, VisionScoring.match(0.5))
+        assertEquals(VisionScoring.Match.CLOSE, VisionScoring.match(0.501))
+        assertEquals(VisionScoring.Match.POSSIBLE, VisionScoring.match(0.5), "a 50/50 tie is not a Close match")
         assertEquals(VisionScoring.Match.POSSIBLE, VisionScoring.match(0.15))
         assertEquals(VisionScoring.Match.UNSURE, VisionScoring.match(0.149))
     }

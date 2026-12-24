@@ -1,6 +1,5 @@
 package app.klabs.kinetry.core.diet
 
-import org.junit.Ignore
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.test.Test
@@ -48,7 +47,6 @@ class VisionScoringEdgeTest {
         assertEquals(listOf("a", "b"), first.take(2), "equal scores keep the index's order")
     }
 
-    @Ignore("BUG: a 50/50 tie labels both dishes Close match (match() uses p >= 0.5)")
     @Test fun aTwoWayTieIsNotTwoCloseMatches() {
         // Two dishes exactly as likely: neither is a "Close match" while the other is just as close.
         val r = VisionScoring.score(floatArrayOf(1f, 1f, 0f, 0f), three)
@@ -73,7 +71,6 @@ class VisionScoringEdgeTest {
         assertTrue(VisionScoring.score(floatArrayOf(0f, 0f, 0f, 1f), three).notFood)
     }
 
-    @Ignore("BUG: notFood result still labels the top dish Close match (UI M1 contradiction)")
     @Test fun notFoodNeverComesWithACloseMatch() {
         // The photo screen shows "This doesn't look like food" above the list: no row may then say "Close match".
         val r = VisionScoring.score(floatArrayOf(0.2f, 0f, 0f, 1f), three)
@@ -100,20 +97,17 @@ class VisionScoringEdgeTest {
 
     // ---- bad embeddings ---------------------------------------------------------------------------------------
 
-    @Ignore("BUG: NaN embedding gives 3 Long shot rows with NaN probability")
     @Test fun aNaNEmbeddingSuggestsNothing() {
         // A broken model output must not become three "Long shot" rows with NaN behind them.
         val r = VisionScoring.score(floatArrayOf(Float.NaN, 0f, 0f, 0f), three)
         assertTrue(r.suggestions.isEmpty(), "${r.suggestions}")
     }
 
-    @Ignore("BUG: infinite embedding gives 3 Long shot rows with NaN probability")
     @Test fun anInfiniteEmbeddingSuggestsNothing() {
         val r = VisionScoring.score(floatArrayOf(Float.POSITIVE_INFINITY, 0f, 0f, 0f), three)
         assertTrue(r.suggestions.all { it.probability.isFinite() } && r.suggestions.isEmpty(), "${r.suggestions}")
     }
 
-    @Ignore("BUG: all-zero embedding gives 3 Possible rows (uniform softmax)")
     @Test fun aZeroEmbeddingSuggestsNothing() {
         // An all-zero vector carries no information; a uniform softmax would call every dish "Possible".
         val r = VisionScoring.score(FloatArray(4), three)
@@ -191,7 +185,6 @@ class VisionScoringEdgeTest {
         }
     }
 
-    @Ignore("BUG: VisionIndex.parse accepts NaN/Inf half-floats in vectors")
     @Test fun nanOrInfiniteVectorsInTheFileAreRefused() {
         // A corrupted (but well-sized) index must not load: every score against a NaN row is NaN.
         val nan: Short = 0x7E00
@@ -200,13 +193,11 @@ class VisionScoringEdgeTest {
         assertFailsWith<VisionIndex.BadIndex> { VisionIndex.parse(bytes(listOf("a"), 1, 2, shortArrayOf(one, zero, inf, zero))) }
     }
 
-    @Ignore("BUG: VisionIndex.parse accepts all-zero (non-normalised) dish rows")
     @Test fun allZeroDishVectorsAreRefused() {
         // A zeroed-out (corrupted) dish row scores 0 against everything; the writer always L2-normalises.
         assertFailsWith<VisionIndex.BadIndex> { VisionIndex.parse(bytes(listOf("a", "b"), 1, 2, shortArrayOf(zero, zero, one, zero, zero, one))) }
     }
 
-    @Ignore("BUG: VisionIndex.parse accepts duplicate dish ids")
     @Test fun duplicateIdsAreRefused() {
         assertFailsWith<VisionIndex.BadIndex> { VisionIndex.parse(bytes(listOf("a", "a"), 1, 2, shortArrayOf(one, zero, zero, one, one, zero))) }
     }

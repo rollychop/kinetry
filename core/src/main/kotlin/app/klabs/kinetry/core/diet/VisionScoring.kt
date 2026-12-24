@@ -21,8 +21,9 @@ object VisionScoring {
 
     data class Result(val suggestions: List<Suggestion>, val notFood: Boolean)
 
+    /** Strictly over a half, so two equally likely dishes are never both "Close match". */
     fun match(p: Double): Match = when {
-        p >= 0.5 -> Match.CLOSE
+        p > 0.5 -> Match.CLOSE
         p >= 0.15 -> Match.POSSIBLE
         else -> Match.UNSURE
     }
@@ -30,20 +31,37 @@ object VisionScoring {
     /**
      * Scores [embedding] (length [VisionIndex.dim]; normalised here, so any length works) against [index].
      * [allowed] drops dishes the app can't show (for example a food missing from the installed pack) before the
-     * softmax, so the probabilities are over what the user can pick.
+     * softmax, so the probabilities are over what the user can pick. An embedding that carries nothing (zero length,
+     * NaN or infinite values) suggests nothing. When the photo looks more like a non-food prompt than any dish, every
+     * suggestion is capped at [Match.UNSURE]: "doesn't look like food" never sits over a "Close match".
      */
     fun score(embedding: FloatArray, index: VisionIndex, top: Int = TOP, allowed: (String) -> Boolean = { true }): Result {
         require(embedding.size == index.dim) { "embedding ${embedding.size} != index ${index.dim}" }
+        if (!usable(embedding)) return Result(emptyList(), notFood = false)
         val e = normalised(embedding)
         val keep = index.ids.indices.filter { allowed(index.ids[it]) }
         if (keep.isEmpty()) return Result(emptyList(), notFood = false)
         val s = DoubleArray(keep.size) { k -> dot(e, index.dishes, keep[k] * index.dim, index.dim) }
+        if (s.any { !it.isFinite() }) return Result(emptyList(), notFood = false)
         val probs = softmax(s, TEMPERATURE)
         val order = probs.indices.sortedByDescending { probs[it] }.take(top)
         val bestDish = s.max()
         val bestOther = (0 until index.nonFoodCount).maxOfOrNull { dot(e, index.nonFood, it * index.dim, index.dim) }
         val notFood = bestOther != null && bestOther - bestDish > NON_FOOD_MARGIN
-        return Result(order.map { Suggestion(index.ids[keep[it]], probs[it], match(probs[it])) }, notFood)
+        return Result(
+            order.map { Suggestion(index.ids[keep[it]], probs[it], if (notFood) Match.UNSURE else match(probs[it])) },
+            notFood,
+        )
+    }
+
+    /** Finite and not all zero. */
+    private fun usable(v: FloatArray): Boolean {
+        var n = 0.0
+        for (x in v) {
+            if (!x.isFinite()) return false
+            n += x.toDouble() * x
+        }
+        return n > 0.0 && n.isFinite()
     }
 
     /** Numerically stable softmax of [s] / [t]. */
