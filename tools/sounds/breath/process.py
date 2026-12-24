@@ -392,6 +392,10 @@ def fetch(src_dir, record):
                     time.sleep(5 * (attempt + 1))
             if last is not None:
                 raise SystemExit(f"{s['id']}: download failed: {last}")
+        with open(path, "rb") as f:
+            if f.read(4) != b"RIFF":
+                os.remove(path)
+                raise SystemExit(f"{s['id']}: {s['file']} is not a WAV (the pinned URL must be a direct file)")
         got = sha256_of(path)
         if s.get("sha256") is None:
             if not record:

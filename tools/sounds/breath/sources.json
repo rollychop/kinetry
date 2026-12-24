@@ -4,7 +4,7 @@
     {
       "id": "R1", "bsb": 2195, "title": "Man Breathing",
       "page": "https://bigsoundbank.com/man-breathing-s2195.html",
-      "file": "https://bigsoundbank.com/UPLOAD/wav/2195.wav",
+      "file": "https://bigsoundbank.com/UPLOAD/bwf-en/2195.wav",
       "author": "Joseph Sardin", "licence": "CC0 (public domain): Free and royalty-free",
       "checked": "2026-12-24", "sha256": null,
       "rate": 48000, "channels": 1, "bits": 24, "duration": "01:17",
@@ -13,7 +13,7 @@
     {
       "id": "R2", "bsb": 1405, "title": "Sigh by the Mouth",
       "page": "https://bigsoundbank.com/sigh-by-the-mouth-s1405.html",
-      "file": "https://bigsoundbank.com/UPLOAD/wav/1405.wav",
+      "file": "https://bigsoundbank.com/UPLOAD/bwf-en/1405.wav",
       "author": "Joseph Sardin", "licence": "CC0 (public domain): Free and royalty-free",
       "checked": "2026-12-24", "sha256": null,
       "rate": 48000, "channels": 1, "bits": 24, "duration": "00:06",
@@ -22,7 +22,7 @@
     {
       "id": "R3W", "bsb": 1345, "title": "Breathless Woman",
       "page": "https://bigsoundbank.com/breathless-woman-s1345.html",
-      "file": "https://bigsoundbank.com/UPLOAD/wav/1345.wav",
+      "file": "https://bigsoundbank.com/UPLOAD/bwf-en/1345.wav",
       "author": "Joseph Sardin", "licence": "CC0 (public domain): Free and royalty-free",
       "checked": "2026-12-24", "sha256": null,
       "rate": 48000, "channels": 1, "bits": 24, "duration": "01:10",
@@ -31,7 +31,7 @@
     {
       "id": "R3M", "bsb": 1103, "title": "Breathless Man",
       "page": "https://bigsoundbank.com/breathless-man-s1103.html",
-      "file": "https://bigsoundbank.com/UPLOAD/wav/1103.wav",
+      "file": "https://bigsoundbank.com/UPLOAD/bwf-en/1103.wav",
       "author": "Joseph Sardin", "licence": "CC0 (public domain): Free and royalty-free",
       "checked": "2026-12-24", "sha256": null,
       "rate": 48000, "channels": 1, "bits": 16, "duration": "00:24",
