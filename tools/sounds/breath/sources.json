@@ -1,5 +1,5 @@
 {
-  "comment": "Real breath sources (critique item 1). BigSoundBank recordings by Joseph Sardin, each page states 'CC0 (public domain): Free and royalty-free' (licences page: CC0, without any restrictions, never licensed exclusively). CI downloads only these pinned URLs and checks sha256; a null sha256 is recorded by the first run and committed. No Freesound (its API is non-commercial and needs a login).",
+  "comment": "Real breath sources (critique item 1). BigSoundBank recordings by Joseph Sardin, each page states 'CC0 (public domain): Free and royalty-free' (licences page: CC0, without any restrictions, never licensed exclusively). CI downloads only these pinned URLs and checks sha256; a null sha256 is recorded only by a manual run with record=true (fix round 1, S5); on push it fails. No Freesound (its API is non-commercial and needs a login).",
   "sources": [
     {
       "id": "R1",
@@ -15,7 +15,9 @@
       "channels": 1,
       "bits": 24,
       "duration": "01:17",
-      "use": "calm nose in and nose out (Deeper)"
+      "use": "calm nose in and nose out (Deeper)",
+      "licenceQuote": "License CC0 (public domain): Free and royalty-free ( More information on licenses ) While this sound is free...",
+      "licenceFetched": "2026-12-24 by CI (breath-sounds run 51599104120, licence step); re-checked on every run, a publish fails without it"
     },
     {
       "id": "R2",
@@ -31,7 +33,9 @@
       "channels": 1,
       "bits": 24,
       "duration": "00:06",
-      "use": "mouth out (Deeper)"
+      "use": "mouth out (Deeper)",
+      "licenceQuote": "License CC0 (public domain): Free and royalty-free ( More information on licenses ) While this sound is free...",
+      "licenceFetched": "2026-12-24 by CI (breath-sounds run 51599104120, licence step); re-checked on every run, a publish fails without it"
     },
     {
       "id": "R3W",
@@ -47,7 +51,9 @@
       "channels": 1,
       "bits": 24,
       "duration": "01:10",
-      "use": "exertion exhale candidates (Lighter, debug only for now)"
+      "use": "exertion exhale candidates (Lighter, debug only for now)",
+      "licenceQuote": "License CC0 (public domain): Free and royalty-free ( More information on licenses ) While this sound is free...",
+      "licenceFetched": "2026-12-24 by CI (breath-sounds run 51599104120, licence step); re-checked on every run, a publish fails without it"
     },
     {
       "id": "R3M",
@@ -63,7 +69,9 @@
       "channels": 1,
       "bits": 16,
       "duration": "00:24",
-      "use": "exertion exhale for rep breath (Deeper)"
+      "use": "exertion exhale for rep breath (Deeper)",
+      "licenceQuote": "License CC0 (public domain): Free and royalty-free ( More information on licenses ) While this sound is free...",
+      "licenceFetched": "2026-12-24 by CI (breath-sounds run 51599104120, licence step); re-checked on every run, a publish fails without it"
     }
   ]
 }
