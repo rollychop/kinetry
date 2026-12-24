@@ -40,6 +40,8 @@ data class DietSettings(
     /** With Hide weight: show nothing about the trend, not even its direction in words (§2.8 "user choice"). */
     val hideTrendWords: Boolean = false,
     val lastManifestCheck: Long = 0,
+    /** Photo suggestions (Beta, D4b): off by default; the model is downloaded only on its own Download tap. */
+    val photoBeta: Boolean = false,
 ) {
     /** The Today card shows only after setup finished or diary mode was chosen, and only with the tab on. */
     val todayCard: Boolean get() = showFoodTab && setupState != SetupState.NONE
@@ -68,6 +70,7 @@ class DietSettingsStore(private val store: DataStore<Preferences>) {
                 akaShown = p[AKA] ?: false,
                 hideTrendWords = p[TREND_WORDS_OFF] ?: false,
                 lastManifestCheck = p[LAST_CHECK] ?: 0L,
+                photoBeta = p[PHOTO_BETA] ?: false,
             )
         }
 
@@ -87,6 +90,7 @@ class DietSettingsStore(private val store: DataStore<Preferences>) {
                 akaShown = p[AKA] ?: false,
                 hideTrendWords = p[TREND_WORDS_OFF] ?: false,
                 lastManifestCheck = p[LAST_CHECK] ?: 0L,
+                photoBeta = p[PHOTO_BETA] ?: false,
             )
             val n = change(old)
             p[SHOW_TAB] = n.showFoodTab
@@ -102,6 +106,7 @@ class DietSettingsStore(private val store: DataStore<Preferences>) {
             p[AKA] = n.akaShown
             p[TREND_WORDS_OFF] = n.hideTrendWords
             p[LAST_CHECK] = n.lastManifestCheck
+            p[PHOTO_BETA] = n.photoBeta
         }
     }
 
@@ -135,5 +140,6 @@ class DietSettingsStore(private val store: DataStore<Preferences>) {
         private val AKA = booleanPreferencesKey("aka_shown")
         private val TREND_WORDS_OFF = booleanPreferencesKey("hide_trend_words")
         private val LAST_CHECK = longPreferencesKey("last_manifest_check")
+        private val PHOTO_BETA = booleanPreferencesKey("photo_beta")
     }
 }

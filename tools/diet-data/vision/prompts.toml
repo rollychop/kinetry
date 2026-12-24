@@ -1,0 +1,39 @@
+# Text prompts for the food photo index (docs/diet-plan.md §9.2). Every Kinetry recipe in
+# tools/diet-data/recipes/ is a dish unless listed in `skip`; its English name, the words in its brackets and
+# its first Latin-script aliases fill the templates. The text tower embeds each prompt; a dish's vector is the
+# mean of its prompts, L2-normalised. Non-food prompts let the app say "This doesn't look like food".
+
+templates = [
+  "a photo of {name}, a type of Indian food.",
+  "a close-up photo of {name} on a plate.",
+  "a photo of {name} served in a bowl or on a plate.",
+]
+
+# Not photographed on their own, or not told apart from a nearby dish by a photo.
+skip = ["ghee", "butter", "khoya", "milk-full-cream"]
+
+# Most aliases a dish adds as extra names (each name gets every template).
+max_aliases = 2
+
+non_food = [
+  "a photo of a person.",
+  "a selfie.",
+  "a photo of a hand.",
+  "a page of printed text.",
+  "a screenshot of a phone screen.",
+  "a photo of a computer keyboard.",
+  "a photo of a dog.",
+  "a photo of a cat.",
+  "a photo of a car.",
+  "a photo of a room.",
+  "a photo of a wall.",
+  "a photo of the floor.",
+  "a photo of the sky.",
+  "a photo of a tree.",
+  "a photo of a shoe.",
+  "a photo of clothes.",
+  "a photo of an empty plate.",
+  "an empty bowl.",
+  "a dark, blurry photo.",
+  "a photo of a gym.",
+]

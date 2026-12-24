@@ -52,6 +52,7 @@ import app.klabs.kinetry.ui.kit.Hairline
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
 import app.klabs.kinetry.ui.kit.KtIconButton
+import app.klabs.kinetry.ui.kit.KtIcons
 import app.klabs.kinetry.ui.kit.KtScreen
 import app.klabs.kinetry.ui.kit.KtSearchField
 import app.klabs.kinetry.ui.kit.KtTabs
@@ -79,6 +80,8 @@ interface SearchActions {
     fun newCustom(name: String) {}
     /** Opens the barcode scan (D4) for the same slot. */
     fun scan() {}
+    /** Photo suggestions (Beta), shown only when its switch is on. */
+    fun photo() {}
     fun download() {}
     fun back() {}
 }
@@ -98,6 +101,8 @@ fun SearchScreen(
     toast: ToastState = rememberToast(),
     /** Protein on the rows; off in the diary without numbers. */
     showNutrients: Boolean = showKcal,
+    /** Photo suggestions (Beta) is switched on: a camera button next to the barcode. */
+    photo: Boolean = false,
 ) {
     val margin = screenMargin()
     Box(Modifier.fillMaxSize()) {
@@ -105,6 +110,7 @@ fun SearchScreen(
             topBar = {
                 Column {
                     KtTopBar(onBack = actions::back, annotation = stringResource(R.string.food_search_to, slotLabelIn(state.slot))) {
+                        if (photo) KtIconButton(KtIcons.Camera, stringResource(R.string.photo_entry), actions::photo)
                         KtIconButton(BarcodeIcon, stringResource(R.string.food_barcode), actions::scan)
                         KtIconButton(Icons.Filled.Edit, stringResource(R.string.food_quick_add), actions::quickAdd)
                     }

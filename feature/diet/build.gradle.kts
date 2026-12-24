@@ -98,6 +98,8 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
     implementation(libs.zxing.core)
+    // Photo suggestions (D4b, Beta): MediaPipe's ImageEmbedder, the same tasks-vision the app ships for the coach.
+    implementation(libs.mediapipe.tasks.vision)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)

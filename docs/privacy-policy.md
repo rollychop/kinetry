@@ -8,7 +8,7 @@ Kinetry is made by Kitewise. This policy explains what the app does with your in
 
 ## In short
 
-Kinetry has no account, no ads and no analytics. Kinetry itself uses the internet only when you tap: to download food data from GitHub, and, in copies installed from GitHub, to check GitHub for a newer version. Copies from Google Play ask the Play Store app about updates (see Updates below). Nothing you log is uploaded: workouts, meals, photos and camera frames stay on your phone (see the MediaPipe note below).
+Kinetry has no account, no ads and no analytics. Kinetry itself uses the internet only when you tap: to download food data from GitHub, and, in copies installed from GitHub, to check GitHub for a newer version. Copies from Google Play ask the Play Store app about updates (see Updates below). Nothing you log is uploaded: workouts, meals, food photos and camera frames stay on your phone (see the MediaPipe note below).
 
 ## What we collect
 
@@ -36,7 +36,7 @@ If you turn on Settings → Form videos, you can add a YouTube link of your own 
 
 ## Downloads (food data)
 
-The food and body features (in development) use food data that Kinetry downloads from GitHub (github.com and its download servers) only when you tap a Download button that shows the size. The request contains only the file's name and the normal details of any web request, such as your IP address, which Kinetry does not use or store; GitHub handles them under its own privacy policy. Nothing is uploaded. You can choose to download on Wi-Fi only. The data comes from USDA FoodData Central, UK CoFID, Open Food Facts and Kinetry's own recipes (Settings → About → Licences).
+The food and body features (in development) use food data (and, if you turn on Photo suggestions, the photo model) that Kinetry downloads from GitHub (github.com and its download servers) only when you tap a Download button that shows the size. The request contains only the file's name and the normal details of any web request, such as your IP address, which Kinetry does not use or store; GitHub handles them under its own privacy policy. Nothing is uploaded. You can choose to download on Wi-Fi only. The data comes from USDA FoodData Central, UK CoFID, Open Food Facts and Kinetry's own recipes (Settings → About → Licences).
 
 ## Updates
 
@@ -57,6 +57,10 @@ The Food tab keeps a food diary and, for adults who want them, estimated targets
 ## Barcode scan
 
 Food → Add food → the barcode button reads a pack's barcode with the camera. Each camera frame is read on your phone and dropped at once; no picture is saved or sent. The number is looked up only on your phone: in your own foods and, if you downloaded it, in the India barcode data from Open Food Facts. A food you add with "Add as my food" keeps the barcode, on your phone only. You can type the number instead of using the camera.
+
+## Food photos (Photo suggestions, Beta, off unless you turn it on)
+
+Settings → Food and body → Photo suggestions (Beta) lets you take a photo of your plate so Kinetry can suggest what it might be. The photo is looked at once on your phone and dropped: it is never saved, never sent, and never added to your gallery. Only the food you pick and confirm is added to your diary. The photo model (TinyCLIP, MIT licence, Microsoft) is downloaded from GitHub only when you tap its Download button, like the food data; you can delete it in the same place.
 
 ## What stays on your phone
 

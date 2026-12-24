@@ -1,0 +1,32 @@
+TinyCLIP ResNet-19M/Text-19M weights (food photo suggestions, Beta)
+
+Kinetry downloads only the image part of this model, and only after you turn on Photo suggestions and tap
+Download. It runs on your phone; photos are never saved or sent.
+
+Training data: the photo model's weights were trained by Microsoft on LAION-400M, a research dataset of web
+images. Kinetry uses only the published weights. LAION withdrew the dataset in December 2023 for safety review
+and describes its datasets as meant for research.
+
+Converted to TensorFlow Lite (int8 and float16 weights) by Kinetry's build; the dish text index is made with the model's text part.
+
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
