@@ -1,0 +1,7 @@
+total 2084
+-rw-r--r-- 1 runner runner     902 Dec 24 13:20 ATTRIBUTION.txt
+-rw-r--r-- 1 runner runner     959 Dec 24 13:20 BUILD.md
+-rw-r--r-- 1 runner runner 1687552 Dec 24 13:20 food-base-v3-s1.db
+-rw-r--r-- 1 runner runner  429398 Dec 24 13:20 food-base-v3-s1.db.gz
+-rw-r--r-- 1 runner runner     728 Dec 24 13:20 manifest.json
+-rw-r--r-- 1 runner runner    3718 Dec 24 13:20 report.md
