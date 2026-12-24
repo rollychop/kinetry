@@ -81,9 +81,13 @@ class BarcodeAnalyzer(
         }
     }
 
-    /** The screen is closing: no more reads, and the band's bytes are cleared. Call on the analysis thread or after it stops. */
+    /** The screen is closing: no more reads or hand-overs. Any thread; then [clearBand] on the analysis thread. */
     fun close() {
         closed = true
+    }
+
+    /** Zeroes the band's bytes. Call on the analysis thread (or after it stops), never while a read may run. */
+    fun clearBand() {
         reader.clear()
     }
 

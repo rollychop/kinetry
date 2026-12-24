@@ -75,24 +75,28 @@ fun BarcodeRoute(
     val ui by vm.ui.collectAsStateWithLifecycle()
     fun has() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var granted by remember { mutableStateOf(has()) }
-    // Denied for good on an earlier visit (asked before, and the phone won't show the reason again): Open settings
-    // from the start, instead of an Allow that returns at once with no dialog.
+    // Denied for good on an earlier visit (the last answer was a denial, and the phone won't show the reason again):
+    // Open settings from the start, instead of an Allow that returns at once with no dialog. Only the last result
+    // counts: after an expired "Only this time" grant or a revoke in Settings, the dialog works, so Allow is shown.
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     fun deniedForGood(): Boolean {
         val activity = context.findActivity() ?: return false
-        return prefs.getBoolean(ASKED, false) && !activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+        return prefs.getBoolean(DENIED, false) && !activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
     }
-    var asked by rememberSaveable { mutableStateOf(!granted && prefs.getBoolean(ASKED, false)) }
+    var asked by rememberSaveable { mutableStateOf(!granted && prefs.getBoolean(DENIED, false)) }
     var settingsOnly by rememberSaveable { mutableStateOf(!granted && deniedForGood()) }
     var typingOnly by rememberSaveable { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         granted = ok
-        asked = true
-        prefs.edit().putBoolean(ASKED, true).apply()
-        if (!ok) settingsOnly = deniedForGood()
+        asked = !ok
+        prefs.edit().putBoolean(DENIED, !ok).apply()
+        settingsOnly = !ok && deniedForGood()
     }
-    // Back from the phone's settings with the camera allowed.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { granted = has() }
+    // Back from the phone's settings with the camera allowed: the denial no longer holds.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        granted = has()
+        if (granted && prefs.getBoolean(DENIED, false)) prefs.edit().putBoolean(DENIED, false).apply()
+    }
 
     var found by remember { mutableStateOf<FoodChoice?>(null) }
     var notFound by remember { mutableStateOf<BarcodeLookup.NotFound?>(null) }
@@ -141,6 +145,8 @@ fun BarcodeRoute(
             camera?.cameraControl?.enableTorch(on)
         }
         override fun lookUp(code: String) {
+            // The number sheet closes with the look-up, so reading is no longer held for typing.
+            typingOpen = false
             analyzer.value?.paused = true
             vm.lookupBarcode(code, onResult)
         }
@@ -301,6 +307,8 @@ private fun CameraFeed(onCode: (String) -> Unit, onBound: (Camera, BarcodeAnalyz
             analyzer.close()
             analysis?.clearAnalyzer()
             runCatching { provider?.unbindAll() }
+            // The band's bytes are cleared on the analysis thread, after any read still running there.
+            runCatching { executor.execute { analyzer.clearBand() } }
             executor.shutdown()
         }
     }
@@ -308,7 +316,7 @@ private fun CameraFeed(onCode: (String) -> Unit, onBound: (Camera, BarcodeAnalyz
 }
 
 private const val PREFS = "diet_barcode"
-private const val ASKED = "camera_asked"
+private const val DENIED = "camera_denied"
 
 private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
     is ComponentActivity -> this
