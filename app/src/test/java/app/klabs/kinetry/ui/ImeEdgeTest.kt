@@ -57,7 +57,6 @@ import app.klabs.kinetry.ui.video.VideoLinkSheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -244,7 +243,6 @@ abstract class ImeEdgeBase(private val keyboardDp: Int = 320) {
         assertFieldClear("quick add, second field after Next")
     }
 
-    @Ignore("BUG: Next on the last field (DietField -> FocusManager.nextOrClose) leaves a text field focused, so the keyboard stays up; moveFocus(Next) seems to wrap round to another field instead of returning false (ImeEdgeTest, ImeEdgeTestBig, ImeEdgeTestHindiBig)")
     @Test fun nextOnTheLastFieldClosesTheKeyboard() {
         show { QuickAddScreen(MealSlot.SNACKS, app.klabs.kinetry.core.diet.Diary.DEFAULT_SLOTS, { _, _, _ -> }, {}) }
         type(last = true)
@@ -485,7 +483,6 @@ class ImeLandscapeTest {
             }
     }
 
-    @Ignore("BUG: landscape, keyboard 200dp: the waist field ends 21dp under the sticky Save bar (field 309-477px, bar top 414px at 3x); keepInViewWhenFocused asks for field + bar + gap (144dp), more than the 131dp left, so the field is not lifted clear")
     @Test fun measureWaist() = run("landscape waist", { MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}) })
     @Test fun videoLinkSheet() = run("landscape video link", { VideoLinkSheet("Tree pose", null, {}, {}) })
     @Test fun plateNameSheet() = run("landscape plate name", { PlateNameSheet({}, {}) })

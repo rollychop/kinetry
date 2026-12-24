@@ -235,6 +235,7 @@ fun KtSearchField(
 ) {
     val c = Kt.colors
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -242,8 +243,8 @@ fun KtSearchField(
         textStyle = Kt.type.body.copy(color = c.ink),
         cursorBrush = SolidColor(c.accent),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        // Results update as you type: the Search key closes the keyboard so the whole list shows.
-        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+        // Results update as you type: the Search key closes the keyboard (and drops the cursor) so the whole list shows.
+        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide(); focus.clearFocus() }),
         modifier = modifier.fillMaxWidth().focusRing(KtShape.control),
         decorationBox = { inner ->
             Row(

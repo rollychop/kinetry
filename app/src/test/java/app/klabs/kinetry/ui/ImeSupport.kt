@@ -71,13 +71,13 @@ object Ime {
      * Draws a stand-in keyboard over the bottom [KEYBOARD_DP] of a saved screenshot (Robolectric draws none), so a
      * picture shows what a phone would: the plate with a few key rows, and "KEYBOARD" on it.
      */
-    fun paintKeyboard(png: String, density: Float) {
+    fun paintKeyboard(png: String, density: Float, keyboardDp: Int = KEYBOARD_DP) {
         val f = File(png)
         val src = BitmapFactory.decodeFile(f.path) ?: return
         val img = src.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(img)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val h = KEYBOARD_DP * density
+        val h = keyboardDp * density
         val top = img.height - h
         paint.color = 0xFFE3E5E8.toInt()
         canvas.drawRect(0f, top, img.width.toFloat(), img.height.toFloat(), paint)

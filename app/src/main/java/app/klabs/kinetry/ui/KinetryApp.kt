@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
@@ -604,7 +605,8 @@ fun KinetryApp(
                 }
             }
     }
-    KtToastHost(toast, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 88.dp))
+    // Above the keyboard while it is up (88dp clears the bottom bar otherwise).
+    KtToastHost(toast, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).imePadding().padding(bottom = 88.dp))
     }
 }
 

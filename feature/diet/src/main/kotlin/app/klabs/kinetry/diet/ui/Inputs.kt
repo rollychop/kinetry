@@ -66,6 +66,11 @@ fun DietField(
     showLabel: Boolean = true,
     /** Room kept clear below the field while it has focus, for a button that follows it (its Save). */
     keepClearBelow: androidx.compose.ui.unit.Dp = 0.dp,
+    /**
+     * The form's last text field: its keyboard key is Done and closes the keyboard. Next can't do that by itself:
+     * in touch mode it skips buttons and chips and wraps round to the form's first field.
+     */
+    last: Boolean = false,
 ) {
     val c = Kt.colors
     val focus = LocalFocusManager.current
@@ -92,10 +97,14 @@ fun DietField(
                     number -> KeyboardType.Number
                     else -> KeyboardType.Text
                 },
-                imeAction = if (onDone != null) ImeAction.Done else ImeAction.Next,
+                imeAction = if (onDone != null || last) ImeAction.Done else ImeAction.Next,
             ),
-            // Next goes on to the next field; on the last one it closes the keyboard instead of doing nothing.
-            keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions(onNext = { focus.nextOrClose() }),
+            // Next goes on to the next field; the last one's Done closes the keyboard (or does [onDone]).
+            keyboardActions = when {
+                onDone != null -> KeyboardActions(onDone = { onDone() })
+                last -> KeyboardActions(onDone = { focus.clearFocus() })
+                else -> KeyboardActions(onNext = { focus.nextOrClose() })
+            },
             modifier = Modifier.fillMaxWidth().focusRing(KtShape.control).semantics {
                 contentDescription = label
                 error?.let { this.error(it) }

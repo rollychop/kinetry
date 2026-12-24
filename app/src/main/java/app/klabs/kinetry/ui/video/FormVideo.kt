@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -66,6 +68,7 @@ import app.klabs.kinetry.ui.kit.KtIconButton
 import app.klabs.kinetry.ui.kit.KtIcons
 import app.klabs.kinetry.ui.kit.KtRow
 import app.klabs.kinetry.ui.kit.KtSheet
+import app.klabs.kinetry.ui.kit.ImeViewport
 import app.klabs.kinetry.ui.kit.keepInViewWhenFocused
 import app.klabs.kinetry.ui.kit.SheetTitle
 import app.klabs.kinetry.ui.kit.focusRing
@@ -319,10 +322,13 @@ fun VideoLinkSheet(
         val id = YouTubeLink.parse(text)
         if (id == null) invalid = true else onSave(id)
     }
-    // Scrolls at large text, so Save is always reachable.
-    KtSheet(onDismiss) { Column(Modifier.verticalScroll(rememberScrollState())) {
+    // How tall the notes and Save under the field are: kept in view with the field while typing, as far as the
+    // sheet's height allows (at large text the field comes first; the sheet scrolls, so Save is always reachable).
+    var afterField by remember { mutableIntStateOf(0) }
+    val afterFieldDp = with(LocalDensity.current) { afterField.toDp() }
+    KtSheet(onDismiss) { ImeViewport { Column(Modifier.verticalScroll(rememberScrollState())) {
         SheetTitle(stringResource(R.string.video_sheet_title), stringResource(R.string.video_sheet_sub, exerciseName))
-        Column(Modifier.keepInViewWhenFocused(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.keepInViewWhenFocused(extraBelow = afterFieldDp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AnnotationText(label, color = if (invalid) c.accentInk else c.inkMuted)
             BasicTextField(
                 value = text,
@@ -354,15 +360,17 @@ fun VideoLinkSheet(
             if (invalid) Text(errorText, style = Kt.type.bodyS, color = c.accentInk)
             else if (current != null) AnnotationText(stringResource(R.string.video_saved_as, current))
         }
-        Spacer(Modifier.height(12.dp))
-        VideoTermsNote()
-        Spacer(Modifier.height(16.dp))
-        KtButton(stringResource(R.string.common_save), { save() }, Modifier.fillMaxWidth(), tall = true, enabled = text.isNotBlank())
+        Column(Modifier.onSizeChanged { afterField = it.height }) {
+            Spacer(Modifier.height(12.dp))
+            VideoTermsNote()
+            Spacer(Modifier.height(16.dp))
+            KtButton(stringResource(R.string.common_save), { save() }, Modifier.fillMaxWidth(), tall = true, enabled = text.isNotBlank())
+        }
         if (current != null) {
             Spacer(Modifier.height(8.dp))
             KtButton(stringResource(R.string.video_remove), { onSave(null) }, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost, tall = true)
         }
-    } }
+    } } }
 }
 
 /**

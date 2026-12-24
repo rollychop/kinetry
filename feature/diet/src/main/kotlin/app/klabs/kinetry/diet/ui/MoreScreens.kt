@@ -291,7 +291,8 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
             Headline(stringResource(R.string.diet_profile_title))
-            BirthYearFields(d, ui.today, { d = it })
+            // With Hide weight, Profile's weight field follows the birth year: Next goes on to it.
+            BirthYearFields(d, ui.today, { d = it }, last = !(ui.settings.hideWeight && !d.skipWeight))
             KtButton(stringResource(R.string.diet_health_question), onHealthQuestion, style = KtButtonStyle.Outlined)
             BodyFields(d, ui.pounds, hideWeight = ui.settings.hideWeight) { d = it }
             GoalFields(d, ui.today, showDisplay = false) { d = it }

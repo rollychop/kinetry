@@ -91,3 +91,33 @@ abstract class ImeShots(private val look: Look) {
     @Test fun planBuilder() = shot("ime-12-plan-builder-name") { PlanBuilderScreen(null, TestData.repo, 90, {}, {}) }
     @Test fun library() = shot("ime-13-library-search") { AppFrame(Routes.LIBRARY) { LibraryScreen(TestData.repo, LibraryQuery(), {}, {}) } }
 }
+
+/** Landscape (keyboard 200dp, as ImeLandscapeTest): the waist field must end above the Save bar (review C2/U2). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w891dp-h411dp-land-xxhdpi")
+class ScreenshotsTestImeLand {
+    @get:Rule val rule = createComposeRule()
+    private val f = DietFixtures
+
+    @Before fun onlyWhenAsked() {
+        assumeTrue(System.getProperty("kt.screens") == "true")
+    }
+
+    @Test fun measureWaist() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            KinetryTheme(darkTheme = false, reduceMotion = ReduceMotionChoice.OFF) {
+                CompositionLocalProvider(LocalFreezeGlyphs provides true) { MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}) }
+            }
+        }
+        rule.mainClock.advanceTimeBy(2_000)
+        rule.onAllNodes(hasSetTextAction(), useUnmergedTree = true)[0].focus()
+        rule.mainClock.advanceTimeBy(500)
+        KbEdge.dispatch(rule, 200)
+        rule.mainClock.advanceTimeBy(2_000)
+        val path = "build/screens/ime-14-body-measure-waist-landscape-light.png"
+        captureScreenRoboImage(path)
+        Ime.paintKeyboard(path, rule.density.density, keyboardDp = 200)
+    }
+}
