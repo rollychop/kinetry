@@ -1,0 +1,218 @@
+name: Food photo model
+
+# Builds the food photo suggestions model (docs/diet-plan.md §9, Beta): the TinyCLIP ResNet-19M image tower (MIT;
+# trained by Microsoft on LAION-400M) converted to an int8 TFLite image embedder that MediaPipe's ImageEmbedder
+# runs, and the text index of our dishes. The parity gate loads the model through MediaPipe's Python
+# ImageEmbedder (tasks 1.4.0, the version the app ships). A manual run with publish=true (off by default,
+# refused on main) publishes the release vision-v<M> (prerelease, never "latest") and commits the pins
+# (assets/diet/vision-manifest.json + VisionPins.kt) onto the same branch, reviewed and merged like any change.
+# Pushes run only the pipeline's own tests (and a dry-run build when the commit message holds "[vision-build]"). Never delete vision-* releases: app builds download the files pinned in
+# them.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish vision-v<M> and commit the pins (not on main)
+        type: boolean
+        default: false
+  push:
+    branches: [main, 'wip/**']
+    paths: ['tools/diet-data/vision/**', 'tools/diet-data/recipes/**', '.github/workflows/food-vision.yml']
+
+# Least privilege: the build job downloads and runs third-party code with a read-only token; only the publish and
+# report jobs can write, and they run nothing from outside.
+permissions:
+  contents: read
+
+concurrency:
+  group: food-vision-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Pipeline tests
+        run: python3 -I -m unittest discover -s tools/diet-data/vision/tests -v
+
+  # Manual runs, and pushes whose commit message holds "[vision-build]" (a dry run: nothing is published), so the
+  # conversion can be tried on a branch before this file is on main.
+  build:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[vision-build]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Version
+        id: v
+        run: echo "version=$(python3 -c 'import json; print(json.load(open("tools/diet-data/vision/model.lock.json"))["visionVersion"])')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: .vision-cache
+          key: vision-src-${{ hashFiles('tools/diet-data/vision/model.lock.json') }}
+
+      # The checkpoint and TinyCLIP's code, both pinned in model.lock.json; a changed upstream file fails the run.
+      - name: Fetch the pinned checkpoint and code
+        run: |
+          set -e
+          L=tools/diet-data/vision/model.lock.json
+          URL=$(python3 -c "import json; print(json.load(open('$L'))['model']['url'])")
+          SHA=$(python3 -c "import json; print(json.load(open('$L'))['model']['sha256'])")
+          REPO=$(python3 -c "import json; print(json.load(open('$L'))['code']['repo'])")
+          COMMIT=$(python3 -c "import json; print(json.load(open('$L'))['code']['commit'])")
+          mkdir -p .vision-cache
+          [ -f .vision-cache/ckpt.pt ] || curl -fsSL --retry 3 -o .vision-cache/ckpt.pt "$URL"
+          echo "$SHA  .vision-cache/ckpt.pt" | sha256sum -c -
+          git init -q /tmp/cream && cd /tmp/cream
+          git remote add origin "$REPO"
+          git sparse-checkout set TinyCLIP/src
+          git fetch -q --depth 1 origin "$COMMIT" && git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          ls TinyCLIP/src/open_clip/model_configs/TinyCLIP-ResNet-19M-Text-19M.json
+
+      - name: Convert (PyTorch → TFLite, int8) and embed the dish prompts
+        run: |
+          set -e -o pipefail
+          python -m venv /tmp/venv-convert
+          /tmp/venv-convert/bin/pip install -q --upgrade pip
+          /tmp/venv-convert/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu -r tools/diet-data/vision/requirements-convert.txt
+          mkdir -p dist
+          /tmp/venv-convert/bin/pip freeze > dist/freeze-convert.txt
+          /tmp/venv-convert/bin/python -I tools/diet-data/vision/convert.py --ckpt .vision-cache/ckpt.pt \
+            --cream-src /tmp/cream/TinyCLIP/src --out work 2>&1 | tee dist/convert.log
+          ls -l work
+
+      - name: Metadata and the ImageEmbedder parity gate
+        run: |
+          set -e -o pipefail
+          python -m venv /tmp/venv-check
+          /tmp/venv-check/bin/pip install -q --upgrade pip
+          /tmp/venv-check/bin/pip install -q -r tools/diet-data/vision/requirements-check.txt
+          /tmp/venv-check/bin/pip freeze > dist/freeze-check.txt
+          /tmp/venv-check/bin/python -I tools/diet-data/vision/check.py --work work --dist dist 2>&1 | tee dist/check.log
+
+      - name: Manifest
+        run: |
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          python3 -I tools/diet-data/vision/publish_vision.py dist --manifest-only
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vision-dist
+          path: dist/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then
+            echo "Publish runs on a wip/ branch; its pin commit is reviewed and merged like any change."; exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: vision-dist
+          path: dist
+
+      # Idempotent: a rerun that finds vision-v<M> with the same manifest goes on to the pins; anything else stops.
+      - name: Publish vision-v${{ needs.build.outputs.version }}
+        run: |
+          set -e
+          cd dist
+          if gh release view "vision-v$V" >/dev/null 2>&1; then
+            mkdir -p /tmp/published
+            gh release download "vision-v$V" -p vision-manifest.json -D /tmp/published --clobber
+            if cmp -s /tmp/published/vision-manifest.json vision-manifest.json; then
+              echo "vision-v$V already published with this manifest; committing the pins only."; exit 0
+            fi
+            echo "vision-v$V exists with a different manifest. Never change a vision-* release; bump visionVersion."; exit 1
+          fi
+          cp report.md BUILD.md
+          { echo "Kinetry food photo model v$V (built from ${GITHUB_SHA::7}). Beta: accuracy on food photos not yet measured."; echo;
+            echo "TinyCLIP ResNet-19M weights: MIT, Microsoft (trained on LAION-400M, a research dataset of web images; Kinetry uses only the published weights)."; echo;
+            cat report.md; } > notes.md
+          gh release create "vision-v$V" food-vision-v$V.tflite.gz food-vision-index-v$V.bin.gz vision-manifest.json BUILD.md \
+            --prerelease --latest=false --target "$GITHUB_SHA" --title "Food photo model v$V" --notes-file notes.md
+
+      # Downloads each published file the way the app does (github.com URL, redirects) and checks its hash.
+      - name: Verify the published files
+        run: |
+          set -e
+          for f in $(python3 -c "import json; print(' '.join(p['file']+'@'+p['sha256']+'@'+p['urls'][0] for p in json.load(open('dist/vision-manifest.json'))['packs']))"); do
+            name=${f%%@*}; rest=${f#*@}; sha=${rest%%@*}; url=${rest#*@}
+            curl -fsSL --retry 3 -o "/tmp/$name" "$url"
+            echo "$sha  /tmp/$name" | sha256sum -c -
+          done
+
+      - name: Commit the pins into the app
+        run: |
+          set -e
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          python3 -I tools/diet-data/vision/publish_vision.py dist
+          cmp dist/vision-manifest.json feature/diet/src/main/assets/diet/vision-manifest.json
+          git add feature/diet/src/main/assets/diet/vision-manifest.json feature/diet/src/main/kotlin/app/klabs/kinetry/diet/vision/VisionPins.kt
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -m "Food photo model v$V: pin manifest and file hashes"
+          for i in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git -c user.name=Rohit -c user.email=rollychop@gmail.com rebase "origin/$GITHUB_REF_NAME"
+            if git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 5
+          done
+          echo "Could not push the pins; rerun this job (the release is reused)."; exit 1
+
+  # The report and logs of every build, on a throwaway branch (ci-output-food-vision-<branch>).
+  report:
+    needs: build
+    if: always() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[vision-build]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: vision-dist
+          path: /tmp/in
+      - name: Keep the report
+        run: |
+          mkdir -p /tmp/out
+          cd /tmp/in 2>/dev/null && cp -f *.md *.json *.log *.txt /tmp/out/ 2>/dev/null || true
+          ls -l /tmp/in > /tmp/out/dist.txt 2>/dev/null || echo "no build output" > /tmp/out/dist.txt
+          cd /tmp/out
+          git init -q -b out
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "Food photo model output for ${GITHUB_SHA::7}" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:ci-output-food-vision-${GITHUB_REF_NAME//\//-}"

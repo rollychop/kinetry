@@ -1,0 +1,24 @@
+{
+  "comment": "Pinned inputs of the food photo model (docs/diet-plan.md §9.2). Changing any value needs a new vision-v<M>.",
+  "visionVersion": 1,
+  "model": {
+    "name": "TinyCLIP-ResNet-19M-Text-19M",
+    "pretrain": "LAION-400M",
+    "licence": "MIT (Microsoft, https://github.com/microsoft/Cream/blob/main/TinyCLIP/LICENSE)",
+    "url": "https://github.com/wkcn/TinyCLIP-model-zoo/releases/download/checkpoints/TinyCLIP-ResNet-19M-Text-19M-LAION400M.pt",
+    "sha256": "02f5c7170051cf122172a9f9d6332c9f57ceada0dc94e37193560628ad59ce6d",
+    "size": 126949695
+  },
+  "code": {
+    "comment": "TinyCLIP's own open_clip fork (MIT), used only in CI to load the checkpoint and run the text tower.",
+    "repo": "https://github.com/microsoft/Cream",
+    "commit": "4a13c4091e78f9abd2160e7e01c02e48c1cf8fb9",
+    "path": "TinyCLIP/src"
+  },
+  "gates": {
+    "cosineFloat": 0.99,
+    "cosineInt8": 0.98,
+    "maxModelBytes": 25000000,
+    "syntheticImages": 32
+  }
+}
