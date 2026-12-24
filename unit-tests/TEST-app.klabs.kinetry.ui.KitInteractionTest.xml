@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.KitInteractionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:16:17.216Z" hostname="ip-10-0-135-177" time="0.408">
+  <properties/>
+  <testcase name="aTapStepsOnceOnRelease" classname="app.klabs.kinetry.ui.KitInteractionTest" time="0.184"/>
+  <testcase name="aStepToTheLimitLeavesNoRepeatRunning" classname="app.klabs.kinetry.ui.KitInteractionTest" time="0.097"/>
+  <testcase name="moveActionsSitOnTheFocusableRow" classname="app.klabs.kinetry.ui.KitInteractionTest" time="0.064"/>
+  <testcase name="holdingRepeatsAfterTheDelayAndStopsOnRelease" classname="app.klabs.kinetry.ui.KitInteractionTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

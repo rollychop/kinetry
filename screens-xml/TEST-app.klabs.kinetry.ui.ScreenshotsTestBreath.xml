@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestBreath" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:24:03.780Z" hostname="ip-10-0-135-177" time="12.65">
+  <properties/>
+  <testcase name="developerRows[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="8.443"/>
+  <testcase name="breathSheetEnd[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.968"/>
+  <testcase name="licences[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.481"/>
+  <testcase name="breathSheet[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.501"/>
+  <testcase name="soundLab[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.306"/>
+  <testcase name="developerRows[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.409"/>
+  <testcase name="breathSheetEnd[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.566"/>
+  <testcase name="licences[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.386"/>
+  <testcase name="breathSheet[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.386"/>
+  <testcase name="soundLab[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBreath" time="0.197"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

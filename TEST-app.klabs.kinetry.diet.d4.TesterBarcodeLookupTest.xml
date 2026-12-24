@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:15:02.856Z" hostname="ip-10-0-135-177" time="2.914">
+  <properties/>
+  <testcase name="nonFoodNumbersAreSimplyNotFound" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.485"/>
+  <testcase name="typedSpacesAreCleanedInTheResult" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.184"/>
+  <testcase name="invalidNumbersNeverReachTheDatabases" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.176"/>
+  <testcase name="removingThePackWhileOnTheScanScreen" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.597"/>
+  <testcase name="ownFoodUnderAnotherSpellingWinsOverThePack" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.199"/>
+  <testcase name="ownFoodWithATypedUpcEIsFoundByTheScan" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.196"/>
+  <testcase name="addAsMyFoodThenRescanFindsItAndLogsIt" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.32"/>
+  <testcase name="deletingMyFoodGivesNotFoundOrThePack" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.201"/>
+  <testcase name="takingTheBarcodeOffMyFoodGivesThePackBack" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.194"/>
+  <testcase name="downloadingThePackThenLookingAgainFindsTheProduct" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.183"/>
+  <testcase name="ownFoodIsFoundWithoutThePack" classname="app.klabs.kinetry.diet.d4.TesterBarcodeLookupTest" time="0.179"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

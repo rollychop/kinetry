@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.replay.ReplayFuzzTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:12:04.053Z" hostname="ip-10-0-135-177" time="3.595">
+  <properties/>
+  <testcase name="cutAtEveryByteNeverThrowsAndNeverInventsFrames" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.264"/>
+  <testcase name="aZeroLengthChunkIsBadNotFatal" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.006"/>
+  <testcase name="tinyAndEmptyFiles" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.005"/>
+  <testcase name="absurdChunkLengthsEndTheReadThere" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.005"/>
+  <testcase name="everyVersionByteButOneIsRefused" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.005"/>
+  <testcase name="aChunkWithAValidCrcButBrokenRecordsIsRolledBackWhole" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.697"/>
+  <testcase name="randomBitFlipsNeverThrowAndNeverInventFrames" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="1.142"/>
+  <testcase name="randomBytesAnywhereIncludingTheHeaderNeverThrow" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="1.381"/>
+  <testcase name="outOfRangePointsInAValidChunkAreRefused" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.004"/>
+  <testcase name="aTinyFileCannotDecodeToMoreFramesThanTheSetCapAllows" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.02"/>
+  <testcase name="aRecordLongerThanItsChunkOrAHugeVarintIsABadChunk" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.029"/>
+  <testcase name="aHeaderMissingRequiredFieldsOrWithWrongTypesIsNotAReplay" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.0"/>
+  <testcase name="cutAtEveryChunkBoundaryReadsExactlyTheWholeChunksBefore" classname="app.klabs.kinetry.core.replay.ReplayFuzzTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

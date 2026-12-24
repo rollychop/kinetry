@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterKtTabsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:14:19.950Z" hostname="ip-10-0-135-177" time="0.23">
+  <properties/>
+  <testcase name="normalText" classname="app.klabs.kinetry.diet.d2.TesterKtTabsTest" time="0.078"/>
+  <testcase name="largestText" classname="app.klabs.kinetry.diet.d2.TesterKtTabsTest" time="0.067"/>
+  <testcase name="largeText" classname="app.klabs.kinetry.diet.d2.TesterKtTabsTest" time="0.085"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

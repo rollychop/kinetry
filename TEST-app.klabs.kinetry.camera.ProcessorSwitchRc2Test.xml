@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:16:10.225Z" hostname="ip-10-0-135-177" time="0.005">
+  <properties/>
+  <testcase name="aManualChoiceIgnoresMemoryAndIsNeverRemembered" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="theMedianOfAnEvenCountAveragesTheMiddleTwo" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="aRememberedSlowGpuIsNotTimedAgain" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.002"/>
+  <testcase name="aRememberedGpuThatNoLongerStartsMovesTheMemoryToTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="aGpuThatStopsStartingWhenSwitchedBackFallsToTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="aDeviceNameWithTheSeparatorStillRoundTrips" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.001"/>
+  <testcase name="aMedianExactlyAtFastIsKept" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="aMiddlingGpuThatBeatsTheCpuIsSwitchedBackToAndRemembered" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.001"/>
+  <testcase name="aMedianAtOrOverTheOldBudgetIsTimedAgainstTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="aTieBetweenGpuAndCpuKeepsTheGpu" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="fourFailuresThenAnAnswerKeepsTheGpu" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="aLateGpuAnswerIsNotCountedForTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.001"/>
+  <testcase name="aSlowGpuIsKeptWhenTheCpuIsSlowerStill" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <testcase name="twoSecondsWithTooFewAnswersIsNotEnough" classname="app.klabs.kinetry.camera.ProcessorSwitchRc2Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

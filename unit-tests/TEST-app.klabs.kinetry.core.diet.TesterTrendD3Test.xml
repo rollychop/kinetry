@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.TesterTrendD3Test" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:11:58.737Z" hostname="ip-10-0-135-177" time="0.007">
+  <properties/>
+  <testcase name="badValuesAreDroppedNotAveragedIn" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="lowIntakeIgnoresDuplicateDaysAndOldDays" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="aSudden5KgScaleErrorCanMoveTheShownEnergyUseBy150AtMost" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.001"/>
+  <testcase name="aLongGapLetsTheNextWeighInCountForNearlyAllOfIt" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="summaryAcrossAGapDoesNotCarryTheOldTrendIn" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="duplicateAndNonFiniteDaysCountOnce" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="sparseWeighInsOnlyAtTheStartStillGiveAFiniteBlendInsideTheBand" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.001"/>
+  <testcase name="aGoalStartedInTheFutureOrJustNowKeepsThePrior" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="throttleAtExactly14DaysAndWithTheClockGoingBack" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="gapMarkingAndStalenessAtExactly14Days" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="aSinglePointIsItsOwnTrendAndHasNoSummary" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="duplicateSameDayWeighInsCountOnceAndTheLastGivenWins" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="fastLossNeedsAStartingTrendThreeWeeksBack" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="dstAndTimeZoneChangesKeepOneWeighInPerLocalDay" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.004"/>
+  <testcase name="weighInsAfterTheWindowNeverLeakIn" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.001"/>
+  <testcase name="noisyDailyWeighInsAroundASteadyWeightKeepEnergyUseNearIntake" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <testcase name="aOneDayScaleErrorMovesTheTrendByAboutAlphaOnly" classname="app.klabs.kinetry.core.diet.TesterTrendD3Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

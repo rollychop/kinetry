@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.db.DbMigrationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:16:15.042Z" hostname="ip-10-0-135-177" time="0.123">
+  <properties/>
+  <testcase name="everyVersionHasItsSchemaFile" classname="app.klabs.kinetry.data.db.DbMigrationTest" time="0.012"/>
+  <testcase name="version1MigratesTo2WithNoReplayLinks" classname="app.klabs.kinetry.data.db.DbMigrationTest" time="0.061"/>
+  <testcase name="oldestStepsToNewestInOneGo" classname="app.klabs.kinetry.data.db.DbMigrationTest" time="0.021"/>
+  <testcase name="eachOldVersionOpensWithTheMigrations" classname="app.klabs.kinetry.data.db.DbMigrationTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.Cam2EdgesRc2Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:16:00.169Z" hostname="ip-10-0-135-177" time="0.482">
+  <properties/>
+  <testcase name="theSameEntryWithAnotherMoveIsMovedOn" classname="app.klabs.kinetry.camera.Cam2EdgesRc2Test" time="0.109"/>
+  <testcase name="retryAfterGivingUpTriesAgainAndClosesNothingTwice" classname="app.klabs.kinetry.camera.Cam2EdgesRc2Test" time="0.35"/>
+  <testcase name="aSetWithNoExerciseNameStillMatchesByEntry" classname="app.klabs.kinetry.camera.Cam2EdgesRc2Test" time="0.006"/>
+  <testcase name="anErrorForTheDetectionInFlightEndsTheSetAtOnce" classname="app.klabs.kinetry.camera.Cam2EdgesRc2Test" time="0.009"/>
+  <testcase name="noFramesAreTakenOnceEndIsTapped" classname="app.klabs.kinetry.camera.Cam2EdgesRc2Test" time="0.001"/>
+  <testcase name="endAfterTheBusyTimeoutDoesNotWait" classname="app.klabs.kinetry.camera.Cam2EdgesRc2Test" time="0.004"/>
+  <testcase name="aTooSmallDestinationOrStrideIsRefused" classname="app.klabs.kinetry.camera.Cam2EdgesRc2Test" time="0.001"/>
+  <testcase name="unpaddedRowsAndHeapBuffersPackToo" classname="app.klabs.kinetry.camera.Cam2EdgesRc2Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

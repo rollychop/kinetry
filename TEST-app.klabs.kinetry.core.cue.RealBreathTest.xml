@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.RealBreathTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:11:55.542Z" hostname="ip-10-0-135-177" time="2.344">
+  <properties/>
+  <testcase name="stretchKeepsTheNoiseSteadyAndTheLevel" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.056"/>
+  <testcase name="takePickingKeepsTheStretchInRangeWhenItCan" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.005"/>
+  <testcase name="rendersFastEnoughForALowEndPhone" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.599"/>
+  <testcase name="loopIsLevelledOnAirsWeightedLevel" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.391"/>
+  <testcase name="aWeightingIsZeroAtOneKilohertz" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.002"/>
+  <testcase name="aFixedRenderIsAlwaysTheSameAndSeedsDiffer" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.392"/>
+  <testcase name="oneShotIsResampledAndFadedOut" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.001"/>
+  <testcase name="cyclesUseDifferentTakes" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.097"/>
+  <testcase name="everyPhaseIsAudibleFromItsTurnToNearTheNext" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.428"/>
+  <testcase name="fourCycleMemoryStaysUnderSixMegabytes" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.001"/>
+  <testcase name="airWeightedLevelIsTheTarget" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.023"/>
+  <testcase name="aClickInTheMiddleIsNeverRepeated" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.027"/>
+  <testcase name="phaseIsExactlyTheLengthAndSilentAtItsEdges" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.035"/>
+  <testcase name="loopIsFourCyclesWithNoClickAtTurnsOrTheLoopPoint" classname="app.klabs.kinetry.core.cue.RealBreathTest" time="0.285"/>
+  <system-out><![CDATA[Real breath 4·6 ×4 at 48 kHz: 95 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

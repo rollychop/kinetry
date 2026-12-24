@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.FoodSearchRankingTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:13:37.573Z" hostname="ip-10-0-135-177" time="2.641">
+  <properties/>
+  <testcase name="riceAndChawalComeFirstInBothScripts" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.255"/>
+  <testcase name="wordsAreAndedAndTypedNumbersNarrowToNothing" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.147"/>
+  <testcase name="theRoomBuiltPackPassesTheSameChecksAsADownload" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.138"/>
+  <testcase name="moongPrefixVersusMoongphali" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.134"/>
+  <testcase name="limitIsRespected" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.104"/>
+  <testcase name="ftsSyntaxInTheQueryIsHarmless" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.17"/>
+  <testcase name="kinetryDishesOutrankSourceFoodsForTheSameWord" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.131"/>
+  <testcase name="rotiByAnyCommonNameComesFirst" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.241"/>
+  <testcase name="aTwoWordHinglishQueryFindsOnlyFoodsWithBothWords" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.166"/>
+  <testcase name="milkShowsMilkFirst" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.193"/>
+  <testcase name="veryLongAndOddQueriesDoNotCrash" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.229"/>
+  <testcase name="dalAndDaalPutDalTadkaFirst" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.2"/>
+  <testcase name="aHalfTypedWordStillFindsTheFood" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.191"/>
+  <testcase name="aTypedWordMatchOutranksAKeyOnlyMatchAndTheKinetryBoost" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.125"/>
+  <testcase name="daalAndDhalFindEveryDal" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.101"/>
+  <testcase name="wholeWordMatchesRankAbovePrefixOnlyMatches" classname="app.klabs.kinetry.diet.FoodSearchRankingTest" time="0.11"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
