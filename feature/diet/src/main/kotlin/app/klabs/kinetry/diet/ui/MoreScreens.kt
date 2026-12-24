@@ -388,6 +388,8 @@ fun DietSettingsScreen(
     healthRow: (@Composable () -> Unit)? = null,
     /** The first list item shown (screenshots of the lower sections). */
     initialFirstItem: Int = 0,
+    /** Photo suggestions is on and its model is on the phone (true), not yet (false), or unknown (null). */
+    photoReady: Boolean? = null,
 ) {
     val margin = screenMargin()
     val s = ui.settings
@@ -475,7 +477,14 @@ fun DietSettingsScreen(
                     RowDivider()
                     KtRow(
                         stringResource(R.string.photo_settings_row),
-                        subtitle = stringResource(if (s.photoBeta) R.string.photo_settings_row_on else R.string.photo_settings_row_off),
+                        subtitle = stringResource(
+                            when {
+                                !s.photoBeta -> R.string.photo_settings_row_off
+                                photoReady == true -> R.string.photo_settings_row_ready
+                                photoReady == false -> R.string.photo_settings_row_no_model
+                                else -> R.string.photo_settings_row_on
+                            },
+                        ),
                         chevron = true, onClick = actions::photo,
                     )
                     RowDivider()

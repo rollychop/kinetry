@@ -650,7 +650,7 @@
     <string name="photo_model_unavailable">The photo model isn’t ready for this version of Kinetry yet. Search and barcode scan still work.</string>
     <string name="photo_model_delete">Delete photo model</string>
     <string name="photo_model_paused">The download stopped. Tap Download to try again.</string>
-    <string name="photo_needs_food_data">Suggestions come from the food data. Download it first in Food and body → Downloads.</string>
+    <string name="photo_needs_food_data">Suggestions come from the food data, which isn’t on this phone yet.</string>
     <string name="photo_about_model">Model: TinyCLIP (MIT licence, Microsoft). Its weights were trained on LAION-400M, a research dataset of web images; Kinetry uses only the published weights.</string>
     <string name="photo_on_phone_label">PHOTO STAYS ON THIS PHONE</string>
     <string name="photo_hint">Fit your plate inside the square</string>
@@ -661,7 +661,7 @@
     <string name="photo_result_sub">Estimates. Pick one, then check the portion.</string>
     <string name="photo_match_close">Close match</string>
     <string name="photo_match_possible">Possible</string>
-    <string name="photo_match_unsure">Long shot</string>
+    <string name="photo_match_unsure">Unlikely</string>
     <string name="photo_not_food">This doesn’t look like food. Try again with the plate inside the square.</string>
     <string name="photo_none">No suggestions this time.</string>
     <string name="photo_search">Not here? Search</string>
@@ -669,9 +669,17 @@
     <string name="photo_failed">The photo model couldn’t run on this phone. Search still works.</string>
     <string name="photo_no_model">The photo model or the food data isn’t on this phone.</string>
     <string name="photo_open_settings">Photo suggestions settings</string>
-    <string name="photo_entry">Suggest from a photo</string>
+    <string name="photo_entry">Suggest from a photo (Beta)</string>
     <string name="photo_perm_title">Suggest food from a photo</string>
     <string name="photo_perm_body">Kinetry looks at one photo of your plate on this phone and then drops it: no photo is saved or sent.</string>
     <string name="photo_perm_denied">Camera access is off. You can search instead.</string>
     <string name="photo_no_camera">The camera couldn’t start. Search still works.</string>
+    <string name="photo_search_instead">Search instead</string>
+    <string name="photo_result_title_not_food">If it is food, maybe one of these:</string>
+    <string name="photo_try_again">Try again</string>
+    <string name="photo_estimates">Suggestions are guesses from one picture, and portions are estimates too. Always check before you add.</string>
+    <string name="photo_about_model_title">About the model</string>
+    <string name="photo_open_downloads">Open Downloads</string>
+    <string name="photo_settings_row_ready">On · ready. You always choose.</string>
+    <string name="photo_settings_row_no_model">On · model not downloaded yet.</string>
 </resources>

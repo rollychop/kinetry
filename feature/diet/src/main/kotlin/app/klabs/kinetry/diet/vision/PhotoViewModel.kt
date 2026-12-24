@@ -12,14 +12,20 @@ import app.klabs.kinetry.core.diet.VisionScoring
 import app.klabs.kinetry.diet.DietContainer
 import app.klabs.kinetry.diet.data.FoodChoice
 import app.klabs.kinetry.diet.data.pack.PackProgress
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Settings → Photo suggestions: what is on the phone and the download's state. Reading it makes no request. */
 data class PhotoModelUi(
@@ -136,12 +142,31 @@ class PhotoViewModel(
                 _shot.value = PhotoShot(PhotoShot.Phase.NO_MODEL)
                 return@launch
             }
-            val opened = runCatching { source.openEmbedder() }.getOrNull()
-            val keep = synchronized(lock) {
-                if (cleared || opened == null) false else { embedder = opened; index = idx; foods = found; true }
+            ensureActive() // the screen already left: don't open the model at all
+            // Opened and handed over (or closed) in one non-cancellable step: leaving the screen while a 0.5–2 s open
+            // runs must not drop the native model on the floor (withContext would throw on return and lose it).
+            val opened = withContext(NonCancellable + io) {
+                val e = try { source.openEmbedder() } catch (t: Throwable) { null }
+                val keep = synchronized(lock) {
+                    if (cleared || e == null) false else { embedder = e; index = idx; foods = found; true }
+                }
+                if (!keep) e?.let { runCatching { it.close() } }
+                e != null
             }
-            if (!keep) opened?.close()
-            _shot.value = PhotoShot(if (opened == null) PhotoShot.Phase.FAILED else PhotoShot.Phase.READY)
+            _shot.value = PhotoShot(if (opened) PhotoShot.Phase.READY else PhotoShot.Phase.FAILED)
+        }
+    }
+
+    /** After a failure: open the model again (Try again on the failed screen). */
+    fun retry() {
+        val reopen = synchronized(lock) {
+            if (cleared || busy || embedder != null) false else { prepared = false; true }
+        }
+        if (reopen) {
+            _shot.value = PhotoShot(PhotoShot.Phase.OPENING)
+            prepare()
+        } else {
+            _shot.update { if (it.phase == PhotoShot.Phase.FAILED) PhotoShot(PhotoShot.Phase.READY) else it }
         }
     }
 
@@ -149,6 +174,7 @@ class PhotoViewModel(
      * A photo was taken. [photo] is recycled here in every case (looked at, refused because a look is already
      * running, or the screen closed meanwhile); only the suggestions are kept.
      */
+    @OptIn(DelicateCoroutinesApi::class)
     fun captured(photo: Bitmap, rotationDegrees: Int) {
         val e: FoodEmbedder
         val idx: VisionIndex
@@ -165,26 +191,38 @@ class PhotoViewModel(
         }
         _shot.update { it.copy(phase = PhotoShot.Phase.LOOKING, suggestions = emptyList(), notFood = false) }
         val known = foods
-        viewModelScope.launch {
-            val result = withContext(work) {
-                try {
-                    runCatching { PhotoPipeline.embed(photo, rotationDegrees, e) }.getOrNull()
-                        ?.let { emb -> VisionScoring.score(emb, idx) { (REF + it) in known } }
-                } finally {
-                    synchronized(lock) {
-                        busy = false
-                        // The screen closed while this ran: close the model now that it is free.
-                        if (cleared) { embedder?.close(); embedder = null }
+        // ATOMIC: the body runs even when the screen closed between the tap and here (the scope is cancelled
+        // before onCleared), so the finally below always frees the photo, the busy flag and, if needed, the model.
+        viewModelScope.launch(start = CoroutineStart.ATOMIC) {
+            val taken = AtomicBoolean(false)
+            try {
+                val result = withContext(work) {
+                    taken.set(true)
+                    try {
+                        val emb = PhotoPipeline.embed(photo, rotationDegrees, e)
+                        VisionScoring.score(emb, idx) { (REF + it) in known }
+                    } catch (c: CancellationException) {
+                        throw c
+                    } catch (t: Throwable) {
+                        // A model that fails or runs out of memory, or a model and index out of step: FAILED.
+                        null
                     }
                 }
-            }
-            _shot.value = when (result) {
-                null -> PhotoShot(PhotoShot.Phase.FAILED)
-                else -> PhotoShot(
-                    PhotoShot.Phase.RESULT,
-                    result.suggestions.mapNotNull { s -> known[REF + s.id]?.let { PhotoSuggestion(it, s.match) } },
-                    result.notFood,
-                )
+                _shot.value = when (result) {
+                    null -> PhotoShot(PhotoShot.Phase.FAILED)
+                    else -> PhotoShot(
+                        PhotoShot.Phase.RESULT,
+                        result.suggestions.mapNotNull { s -> known[REF + s.id]?.let { PhotoSuggestion(it, s.match) } },
+                        result.notFood,
+                    )
+                }
+            } finally {
+                if (!taken.get()) photo.recycle()
+                synchronized(lock) {
+                    busy = false
+                    // The screen closed while this ran: close the model now that it is free.
+                    if (cleared) { embedder?.close(); embedder = null }
+                }
             }
         }
     }

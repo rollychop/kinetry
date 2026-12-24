@@ -65,7 +65,8 @@ enum class VisionFile(val id: String) { MODEL("food-vision"), INDEX("food-vision
  * The model files in `noBackupFilesDir/diet/vision` (never backed up), installed by [PackDownloader] with the same
  * checks as the food packs: the bundled manifest checked against [VisionPins], every file against its pinned
  * SHA-256 (downloaded and unpacked), Range resume, size caps, atomic rename. Installed means both files are there,
- * at the manifest's version, and the index names the installed model's SHA-256.
+ * with the manifest's unpacked SHA-256 (whatever their version number), and the index names the installed model's
+ * SHA-256. So a new index alone downloads only the index.
  */
 class VisionPacks(
     private val context: Context,
@@ -94,7 +95,9 @@ class VisionPacks(
     private fun installedFile(f: VisionFile): File? {
         val want = entry(f) ?: return null
         val e = installedPacks.entry(f.id) ?: return null
-        if (e.version != want.version || !e.sha256.equals(want.unpackedSha256 ?: want.sha256, ignoreCase = true)) return null
+        // By content, not version: a release that changes only the dish index keeps the model's entry, and even a
+        // renumbered file with the same bytes is not fetched again (docs/diet-plan.md §11 D4 acceptance 2).
+        if (!e.sha256.equals(want.unpackedSha256 ?: want.sha256, ignoreCase = true)) return null
         return File(dir, e.file).takeIf { it.isFile }
     }
 
@@ -217,7 +220,7 @@ class VisionWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 for ((f, e) in entries) {
                     if (packs.removals() != removalsAtStart) return@withLock Result.failure(workDataOf(KEY_ERROR to "removed"))
                     val have = packs.installedPacks.entry(e.id)
-                    if (have == null || have.version != e.version || !have.sha256.equals(e.unpackedSha256 ?: e.sha256, ignoreCase = true) || !File(packs.dir, have.file).isFile) {
+                    if (have == null || !have.sha256.equals(e.unpackedSha256 ?: e.sha256, ignoreCase = true) || !File(packs.dir, have.file).isFile) {
                         downloader.install(
                             e, manifest.dataVersion,
                             validate = { packs.validate(f, it) },

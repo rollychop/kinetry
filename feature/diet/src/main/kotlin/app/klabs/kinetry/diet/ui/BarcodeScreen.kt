@@ -409,7 +409,7 @@ private fun BarcodePlate() {
 }
 
 @Composable
-private fun ScanTicks(modifier: Modifier) {
+internal fun ScanTicks(modifier: Modifier) {
     val c = Kt.colors
     Canvas(modifier) {
         val tick = 16.dp.toPx()

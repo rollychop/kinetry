@@ -87,8 +87,11 @@ abstract class PhotoShots(private val look: Look, private val suffix: String = l
     private val f = DietFixtures
     private val settingsNone = object : PhotoSettingsActions {}
     private val none = object : PhotoActions {}
-    private val available = PhotoModelUi(available = true, downloadBytes = 17_912_334)
-    private val installed = available.copy(installed = true, installedBytes = 19_402_116, version = 1)
+    /** The sizes of the model this build pins (vision-manifest.json), so the screenshots never show a stale size. */
+    private val manifest = java.io.File("../feature/diet/src/main/assets/diet/vision-manifest.json").readText()
+    private fun sum(key: String) = Regex("\"$key\": (\\d+)").findAll(manifest).sumOf { it.groupValues[1].toLong() }
+    private val available = PhotoModelUi(available = true, downloadBytes = sum("size"))
+    private val installed = available.copy(installed = true, installedBytes = sum("unpackedSize"), version = 1)
 
     @Composable
     private fun FakePreview() = Box(Modifier.fillMaxSize().background(Color(0xFF2B2A27)))
@@ -107,17 +110,28 @@ abstract class PhotoShots(private val look: Look, private val suffix: String = l
     @Test fun settingsOff() = shot("81-food-photo-settings-off") { PhotoSettingsScreen(false, true, available, true, settingsNone) }
     @Test fun settingsDownload() = shot("81b-food-photo-settings-download") { PhotoSettingsScreen(true, true, available, true, settingsNone) }
     @Test fun settingsDownloading() = shot("81c-food-photo-settings-downloading") {
-        PhotoSettingsScreen(true, true, available.copy(progress = PackProgress(PackProgress.State.RUNNING, 7_400_000, 17_912_334)), true, settingsNone)
+        PhotoSettingsScreen(true, true, available.copy(progress = PackProgress(PackProgress.State.RUNNING, available.downloadBytes!! * 2 / 5, available.downloadBytes!!)), true, settingsNone)
     }
+    @Test fun settingsWaitingForWifi() = shot("81c2-food-photo-settings-waiting-for-wifi") {
+        PhotoSettingsScreen(true, true, available.copy(progress = PackProgress(PackProgress.State.WAITING), metered = true), true, settingsNone)
+    }
+    @Test fun settingsPaused() = shot("81c3-food-photo-settings-paused") {
+        PhotoSettingsScreen(true, true, available.copy(progress = PackProgress(PackProgress.State.FAILED)), true, settingsNone)
+    }
+    @Test fun settingsNoFoodData() = shot("81c4-food-photo-settings-no-food-data") { PhotoSettingsScreen(true, true, available, false, settingsNone) }
     @Test fun settingsInstalled() = shot("81d-food-photo-settings-installed") { PhotoSettingsScreen(true, true, installed, true, settingsNone) }
     @Test fun settingsUnavailable() = shot("81e-food-photo-settings-unavailable") { PhotoSettingsScreen(true, true, PhotoModelUi(), false, settingsNone) }
     @Test fun ready() = shot("81f-food-photo-ready") { Photo(PhotoShot(PhotoShot.Phase.READY)) }
     @Test fun looking() = shot("81g-food-photo-looking") { Photo(PhotoShot(PhotoShot.Phase.LOOKING)) }
     @Test fun result() = shot("81h-food-photo-suggestions") { Photo(PhotoShot(PhotoShot.Phase.RESULT, suggestions)) }
-    @Test fun notFood() = shot("81i-food-photo-not-food") { Photo(PhotoShot(PhotoShot.Phase.RESULT, suggestions.take(2), notFood = true)) }
+    @Test fun notFood() = shot("81i-food-photo-not-food") {
+        // Not food caps every row at Unlikely (VisionScoring).
+        Photo(PhotoShot(PhotoShot.Phase.RESULT, suggestions.take(2).map { it.copy(match = VisionScoring.Match.UNSURE) }, notFood = true))
+    }
     @Test fun failed() = shot("81j-food-photo-failed") { Photo(PhotoShot(PhotoShot.Phase.FAILED)) }
     @Test fun noCamera() = shot("81k-food-photo-camera-failed") { Photo(PhotoShot(PhotoShot.Phase.READY), failed = true) }
     @Test fun permission() = shot("81l-food-photo-permission") { PhotoPermissionScreen(denied = false, settingsOnly = false, {}, {}, {}) }
+    @Test fun permissionDenied() = shot("81l2-food-photo-permission-denied") { PhotoPermissionScreen(denied = true, settingsOnly = true, {}, {}, {}) }
     @Test fun picked() = shot("81m-food-photo-serving-sheet") {
         Photo(PhotoShot(PhotoShot.Phase.RESULT, suggestions))
         KinetryTheme(darkTheme = true, reduceMotion = ReduceMotionChoice.OFF) {
@@ -128,6 +142,6 @@ abstract class PhotoShots(private val look: Look, private val suffix: String = l
         SearchScreen(SearchUi(slot = MealSlot.LUNCH), true, 406_317, true, object : SearchActions {}, photo = true)
     }
     @Test fun dietSettingsRow() = shot("81o-diet-settings-photo-row") {
-        DietSettingsScreen(f.ui(settings = DietSettings(setupState = SetupState.DONE, photoBeta = true)), object : DietSettingsActions {}, initialFirstItem = 11)
+        DietSettingsScreen(f.ui(settings = DietSettings(setupState = SetupState.DONE, photoBeta = true)), object : DietSettingsActions {}, initialFirstItem = 11, photoReady = true)
     }
 }

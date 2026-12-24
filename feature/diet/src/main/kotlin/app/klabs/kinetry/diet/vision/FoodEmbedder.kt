@@ -11,6 +11,7 @@ import com.google.mediapipe.tasks.vision.imageembedder.ImageEmbedder
 import java.io.Closeable
 import java.io.File
 import java.io.RandomAccessFile
+import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 
 /** Turns a photo into an embedding. Opened on the photo screen and closed when it leaves (like the pose model). */
@@ -25,16 +26,24 @@ interface FoodEmbedder : Closeable {
 
 /**
  * MediaPipe's ImageEmbedder (tasks-vision, already in the app for the camera coach: no new native code) over the
- * downloaded int8 TinyCLIP image tower, IMAGE mode on the CPU (XNNPACK), L2-normalised float output. The model
- * file is memory-mapped, not copied.
+ * downloaded TinyCLIP image tower (int8 and float16 weights), IMAGE mode on the CPU (XNNPACK), L2-normalised float
+ * output. The model file is memory-mapped, not copied.
  */
 class MediaPipeFoodEmbedder(context: Context, model: File) : FoodEmbedder {
     private val embedder: ImageEmbedder
 
+    /**
+     * Held for as long as [embedder] is open. MediaPipe hands this direct buffer to native code as a raw pointer and
+     * keeps no Java reference to it; if it became unreachable, GC would unmap it under the running model (a crash
+     * on a later [embed], most likely on low-RAM phones). Dropped only in [close].
+     */
+    @Volatile private var buffer: MappedByteBuffer?
+
     init {
-        val buffer = RandomAccessFile(model, "r").use { raf -> raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, raf.length()) }
+        val mapped = RandomAccessFile(model, "r").use { raf -> raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, raf.length()) }
+        buffer = mapped
         val options = ImageEmbedder.ImageEmbedderOptions.builder()
-            .setBaseOptions(BaseOptions.builder().setModelAssetBuffer(buffer).setDelegate(Delegate.CPU).build())
+            .setBaseOptions(BaseOptions.builder().setModelAssetBuffer(mapped).setDelegate(Delegate.CPU).build())
             .setRunningMode(RunningMode.IMAGE)
             .setL2Normalize(true)
             .setQuantize(false)
@@ -43,6 +52,8 @@ class MediaPipeFoodEmbedder(context: Context, model: File) : FoodEmbedder {
     }
 
     override fun embed(square: Bitmap): FloatArray {
+        // Also a read of [buffer], so R8 can't drop the field as write-only.
+        checkNotNull(buffer) { "the photo model is closed" }
         val image = BitmapImageBuilder(square).build()
         try {
             return embedder.embed(image).embeddingResult().embeddings()[0].floatEmbedding()
@@ -51,7 +62,10 @@ class MediaPipeFoodEmbedder(context: Context, model: File) : FoodEmbedder {
         }
     }
 
-    override fun close() = embedder.close()
+    override fun close() {
+        embedder.close()
+        buffer = null
+    }
 }
 
 /**
@@ -71,26 +85,43 @@ object PhotoPipeline {
         }
     }
 
-    /** The centre square of [photo], turned by [rotationDegrees] and scaled to [size], in one bitmap copy. */
+    /**
+     * The centre square of [photo], turned by [rotationDegrees] and scaled to [size]. Big photos are first halved
+     * (each halving with the filter is a 2 × 2 average) until the last step is under 2×, so the final bilinear scale
+     * doesn't alias the way one 960 → 224 jump would; CLIP itself resizes with an antialiased filter.
+     */
     fun square(photo: Bitmap, rotationDegrees: Int, size: Int = FoodEmbedder.INPUT): Bitmap {
-        val side = minOf(photo.width, photo.height)
-        val x = (photo.width - side) / 2
-        val y = (photo.height - side) / 2
-        val m = Matrix().apply {
-            val s = size.toFloat() / side
-            postScale(s, s)
-            postRotate(rotationDegrees.toFloat())
+        var cur = photo
+        try {
+            while (minOf(cur.width, cur.height) >= 2 * size) {
+                val next = Bitmap.createScaledBitmap(cur, cur.width / 2, cur.height / 2, true)
+                if (cur !== photo && next !== cur) cur.recycle()
+                cur = next
+            }
+            val side = minOf(cur.width, cur.height)
+            val x = (cur.width - side) / 2
+            val y = (cur.height - side) / 2
+            val m = Matrix().apply {
+                val s = size.toFloat() / side
+                postScale(s, s)
+                postRotate(rotationDegrees.toFloat())
+            }
+            val out = Bitmap.createBitmap(cur, x, y, side, side, m, true)
+            if (cur !== photo && cur !== out) cur.recycle()
+            cur = photo // nothing of ours left to free on the way out
+            // A rotation can leave a pixel of rounding; the model needs exactly size × size.
+            if (out.width == size && out.height == size && out.config == Bitmap.Config.ARGB_8888) return out
+            var fixed = Bitmap.createScaledBitmap(out, size, size, true)
+            if (fixed.config != Bitmap.Config.ARGB_8888) {
+                val copy = fixed.copy(Bitmap.Config.ARGB_8888, false)
+                if (fixed !== out) fixed.recycle()
+                fixed = copy
+            }
+            if (fixed !== out && out !== photo) out.recycle()
+            return fixed
+        } finally {
+            // An error (out of memory) half way: free the halved copy; [photo] stays the caller's to recycle.
+            if (cur !== photo) cur.recycle()
         }
-        val out = Bitmap.createBitmap(photo, x, y, side, side, m, true)
-        // A rotation can leave a pixel of rounding; the model needs exactly size × size.
-        if (out.width == size && out.height == size && out.config == Bitmap.Config.ARGB_8888) return out
-        var fixed = Bitmap.createScaledBitmap(out, size, size, true)
-        if (fixed.config != Bitmap.Config.ARGB_8888) {
-            val copy = fixed.copy(Bitmap.Config.ARGB_8888, false)
-            if (fixed !== out) fixed.recycle()
-            fixed = copy
-        }
-        if (fixed !== out) out.recycle()
-        return fixed
     }
 }

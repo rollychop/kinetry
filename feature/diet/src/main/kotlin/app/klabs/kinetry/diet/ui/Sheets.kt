@@ -237,7 +237,7 @@ fun ServingContent(
         KtButton(stringResource(R.string.food_save), { onAdd(serving, target) }, Modifier.fillMaxWidth(), tall = true)
         KtButton(stringResource(R.string.food_delete), onDelete, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
     } else {
-        KtButton(stringResource(R.string.food_add_to, slotLabel(target)), { onAdd(serving, target) }, Modifier.fillMaxWidth(), tall = true)
+        KtButton(stringResource(R.string.food_add_to, slotLabelIn(target)), { onAdd(serving, target) }, Modifier.fillMaxWidth(), tall = true)
     }
     }
 }
@@ -297,7 +297,7 @@ fun PlateSheet(
                 Spacer(Modifier.height(8.dp))
                 KtButton(stringResource(R.string.food_save), { onRename(name); renaming = false }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, enabled = name.isNotBlank())
             } else {
-                KtButton(stringResource(R.string.food_add_to, slotLabel(slot)), onLog, Modifier.fillMaxWidth(), tall = true)
+                KtButton(stringResource(R.string.food_add_to, slotLabelIn(slot)), onLog, Modifier.fillMaxWidth(), tall = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     KtButton(stringResource(R.string.food_plate_rename), { renaming = true }, style = KtButtonStyle.Ghost)
                     KtButton(stringResource(R.string.food_delete), onDelete, style = KtButtonStyle.Ghost)

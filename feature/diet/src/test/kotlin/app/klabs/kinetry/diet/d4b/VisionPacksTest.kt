@@ -68,7 +68,7 @@ class VisionPacksTest {
         b.put("KVIX".encodeToByteArray()).putShort(1).putShort(dim.toShort()).putInt(ids.size).putInt(1)
         b.put(sha.chunked(2).map { it.toInt(16).toByte() }.toByteArray())
         for (i in idBytes) { b.putShort(i.size.toShort()); b.put(i) }
-        repeat(vectors) { b.putShort(0x3C00.toShort()) } // 1.0
+        repeat(ids.size + 1) { b.putShort(0x3C00.toShort()); repeat(dim - 1) { b.putShort(0) } } // unit rows (1, 0, …): the reader refuses non-unit rows
         return b.array()
     }
 
@@ -121,15 +121,44 @@ class VisionPacksTest {
         File(context.noBackupFilesDir, "diet").deleteRecursively()
     }
 
-    @Test fun thisBuildPinsNoModelYetSoNothingCanBeDownloaded() {
-        // Until a vision release is published and pinned, the bundled state is "not available".
-        if (VisionPins.MANIFEST_SHA256.isNotEmpty()) return
-        val p = VisionPacks(context)
+    @Test fun aBuildWithNoPinnedModelCanDownloadNothing() {
+        // A build made before any vision release (no manifest pinned): "not available", and no work at all.
+        val p = packs(null)
         assertFalse(p.available())
         assertNull(p.downloadBytes())
         assertFalse(p.installed())
         p.download(wifiOnly = true, mobileDataOnce = false)
         assertTrue(work().isEmpty(), "no work without a pinned model")
+        assertEquals(0, clients)
+    }
+
+    @Test fun aNewIndexAloneDoesNotDownloadTheModelAgain() = runBlocking {
+        // Plan §11 D4 acceptance 2: vision-v2 keeps v1's model entry (same file, hash and URL) and adds a new index.
+        val v1 = goodManifest()
+        packs(v1)
+        assertIs<ListenableWorker.Result.Success>(runWorker())
+        requests.clear()
+        val idx2 = index(modelSha, ids = listOf("kin:poha", "kin:roti", "kin:upma"))
+        val index2 = entry(VisionFile.INDEX.id, "food-vision-index-v2.bin.gz", idx2).copy(version = 2)
+        val p2 = packs(DataManifest(schema = 1, dataVersion = 2, compat = VisionPacks.COMPAT, release = "vision-v2", packs = listOf(v1.packs[0], index2)))
+        assertFalse(p2.installed(), "the new index isn't on the phone yet")
+        assertIs<ListenableWorker.Result.Success>(runWorker())
+        assertEquals(listOf("food-vision-index-v2.bin.gz"), requests.map { it.substringAfterLast('/') }, "only the index")
+        assertTrue(p2.installed())
+        assertEquals(listOf("kin:poha", "kin:roti", "kin:upma"), assertNotNull(p2.index()).ids)
+        // Even a renumbered model entry with the same bytes is not fetched again.
+        requests.clear()
+        val p3 = packs(DataManifest(schema = 1, dataVersion = 3, compat = VisionPacks.COMPAT, release = "vision-v3", packs = listOf(v1.packs[0].copy(version = 3), index2)))
+        assertTrue(p3.installed())
+        assertIs<ListenableWorker.Result.Success>(runWorker())
+        assertTrue(requests.isEmpty())
+    }
+
+    @Test fun theFoodEmbedderKeepsItsMappedModelAsAField() {
+        // reviews/d4b-code-review.md F1: MediaPipe keeps only a raw pointer to the mapped model; the Java buffer must
+        // stay reachable while the embedder is open, or GC unmaps it under the running model.
+        val fields = app.klabs.kinetry.diet.vision.MediaPipeFoodEmbedder::class.java.declaredFields
+        assertTrue(fields.any { java.nio.ByteBuffer::class.java.isAssignableFrom(it.type) }, fields.joinToString { "${it.name}: ${it.type}" })
     }
 
     @Test fun pinnedManifestMustMatch() {

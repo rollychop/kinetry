@@ -650,7 +650,7 @@
     <string name="photo_model_unavailable">Kinetry के इस वर्शन के लिए फ़ोटो मॉडल अभी तैयार नहीं है। खोज और बारकोड स्कैन चलते रहेंगे।</string>
     <string name="photo_model_delete">फ़ोटो मॉडल हटाएँ</string>
     <string name="photo_model_paused">डाउनलोड रुक गया। फिर से कोशिश के लिए डाउनलोड दबाएँ।</string>
-    <string name="photo_needs_food_data">सुझाव खाने के डेटा से आते हैं। पहले खाना और शरीर → डाउनलोड में उसे डाउनलोड करें।</string>
+    <string name="photo_needs_food_data">सुझाव खाने के डेटा से आते हैं, जो अभी इस फ़ोन पर नहीं है।</string>
     <string name="photo_about_model">मॉडल: TinyCLIP (MIT लाइसेंस, Microsoft)। इसके वेट LAION-400M पर ट्रेन हुए, जो वेब तस्वीरों का एक रिसर्च डेटासेट है; Kinetry सिर्फ़ प्रकाशित वेट इस्तेमाल करता है।</string>
     <string name="photo_on_phone_label">फ़ोटो इसी फ़ोन पर रहती है</string>
     <string name="photo_hint">थाली को चौकोर के अंदर रखें</string>
@@ -669,9 +669,17 @@
     <string name="photo_failed">फ़ोटो मॉडल इस फ़ोन पर नहीं चल पाया। खोज चलती रहेगी।</string>
     <string name="photo_no_model">फ़ोटो मॉडल या खाने का डेटा इस फ़ोन पर नहीं है।</string>
     <string name="photo_open_settings">फ़ोटो से सुझाव की सेटिंग</string>
-    <string name="photo_entry">फ़ोटो से सुझाव लें</string>
+    <string name="photo_entry">फ़ोटो से सुझाव लें (बीटा)</string>
     <string name="photo_perm_title">फ़ोटो से खाने का सुझाव</string>
     <string name="photo_perm_body">Kinetry आपकी थाली की एक फ़ोटो इसी फ़ोन पर देखता है और फिर हटा देता है: कोई फ़ोटो सेव या भेजी नहीं जाती।</string>
     <string name="photo_perm_denied">कैमरा की अनुमति बंद है। आप खोज सकते हैं।</string>
     <string name="photo_no_camera">कैमरा शुरू नहीं हो पाया। खोज चलती रहेगी।</string>
+    <string name="photo_search_instead">इसकी जगह खोजें</string>
+    <string name="photo_result_title_not_food">अगर यह खाना है, तो शायद इनमें से कोई:</string>
+    <string name="photo_try_again">फिर कोशिश करें</string>
+    <string name="photo_estimates">सुझाव एक तस्वीर से लगाए गए अंदाज़े हैं, और मात्रा भी अंदाज़ा है। जोड़ने से पहले हमेशा जाँच लें।</string>
+    <string name="photo_about_model_title">मॉडल के बारे में</string>
+    <string name="photo_open_downloads">डाउनलोड खोलें</string>
+    <string name="photo_settings_row_ready">चालू · तैयार। चुनते हमेशा आप हैं।</string>
+    <string name="photo_settings_row_no_model">चालू · मॉडल अभी डाउनलोड नहीं हुआ।</string>
 </resources>

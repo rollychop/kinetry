@@ -7,7 +7,7 @@ Training data: the photo model's weights were trained by Microsoft on LAION-400M
 images. Kinetry uses only the published weights. LAION withdrew the dataset in December 2023 for safety review
 and describes its datasets as meant for research.
 
-Converted to TensorFlow Lite (int8) by Kinetry's build; the dish text index is made with the model's text part.
+Converted to TensorFlow Lite (int8 and float16 weights) by Kinetry's build; the dish text index is made with the model's text part.
 
 MIT License
 

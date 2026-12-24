@@ -12,7 +12,14 @@ import app.klabs.kinetry.diet.vision.PhotoModelSource
 import app.klabs.kinetry.diet.vision.PhotoPipeline
 import app.klabs.kinetry.diet.vision.PhotoShot
 import app.klabs.kinetry.diet.vision.PhotoViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -220,6 +227,106 @@ class PhotoViewModelTest {
         val writes = Regex("""OutputFileOptions\.Builder|FileOutputStream\(|\.compress\(|MediaStore""")
         assertTrue(src.none { writes.containsMatchIn(it) })
         assertTrue(src.any { "OnImageCapturedCallback" in it })
+    }
+
+    // ---- reviews/d4b-code-review.md F2, F3: the screen closing at the wrong moment ---------------------------------
+
+    /** A view model owned by a store, so [ViewModelStore.clear] does what leaving the screen does (scope, then onCleared). */
+    private fun owned(src: PhotoModelSource, store: ViewModelStore): PhotoViewModel =
+        ViewModelProvider.create(store, viewModelFactory {
+            initializer { PhotoViewModel(src, choices = { refs -> refs.mapNotNull { r -> foods[r]?.let { r to it } }.toMap() }, work = main, io = main) }
+        })[PhotoViewModel::class]
+
+    @Test fun leavingWhileTheModelOpensClosesItWhenTheOpenEnds() = runTest(main) {
+        val e = FakeEmbedder(floatArrayOf(1f, 0f, 0f, 0f))
+        val gate = CompletableDeferred<Unit>()
+        val src = object : PhotoModelSource by FakeSource(e) {
+            override suspend fun openEmbedder(): FoodEmbedder { gate.await(); return e }
+        }
+        val store = ViewModelStore()
+        val m = owned(src, store)
+        m.prepare(); advanceUntilIdle()
+        assertEquals(PhotoShot.Phase.OPENING, m.shot.value.phase)
+        store.clear() // Back while the model opens
+        gate.complete(Unit); advanceUntilIdle()
+        assertTrue(e.closed, "the model that finished opening after the screen left is closed, not leaked")
+        assertFalse(m.embedderOpen())
+    }
+
+    @Test fun leavingBeforeTheOpenStartsNeverOpensTheModel() = runTest(main) {
+        val src = FakeSource(FakeEmbedder(floatArrayOf(1f, 0f, 0f, 0f)))
+        val store = ViewModelStore()
+        val m = owned(src, store)
+        m.prepare()
+        store.clear(); advanceUntilIdle()
+        assertEquals(0, src.opens)
+    }
+
+    @Test fun aPhotoThatLandsAsTheScreenClosesIsRecycledAndTheModelClosed() = runTest(main) {
+        val e = FakeEmbedder(floatArrayOf(1f, 0f, 0f, 0f))
+        val m = vm(FakeSource(e))
+        m.prepare(); advanceUntilIdle()
+        // ViewModel.clear cancels the scope first and calls onCleared after; the camera's callback lands in between.
+        m.viewModelScope.cancel()
+        val p = photo()
+        m.captured(p, 0)
+        callOnCleared(m)
+        advanceUntilIdle()
+        assertTrue(p.isRecycled, "the photo is freed even though the look never ran")
+        assertTrue(e.closed, "and the model is closed: busy was released")
+        assertFalse(m.embedderOpen())
+    }
+
+    @Test fun tryAgainReopensAModelThatFailedToOpen() = runTest(main) {
+        val e = FakeEmbedder(floatArrayOf(1f, 0f, 0f, 0f))
+        var fail = true
+        val src = object : PhotoModelSource by FakeSource(e) {
+            override suspend fun openEmbedder(): FoodEmbedder = if (fail) throw OutOfMemoryError("test") else e
+        }
+        val m = PhotoViewModel(src, choices = { foods }, work = main, io = main)
+        m.prepare(); advanceUntilIdle()
+        assertEquals(PhotoShot.Phase.FAILED, m.shot.value.phase, "even an OutOfMemoryError while opening is FAILED, not a crash")
+        fail = false
+        m.retry(); advanceUntilIdle()
+        assertEquals(PhotoShot.Phase.READY, m.shot.value.phase)
+        assertTrue(m.embedderOpen())
+    }
+
+    @Test fun tryAgainAfterAFailedPhotoGoesBackToTheCamera() = runTest(main) {
+        val bad = object : FoodEmbedder {
+            var n = 0
+            override fun embed(square: Bitmap): FloatArray { n++; throw OutOfMemoryError("test") }
+            override fun close() {}
+        }
+        val m = PhotoViewModel(object : PhotoModelSource by FakeSource(FakeEmbedder(floatArrayOf())) {
+            override suspend fun openEmbedder(): FoodEmbedder = bad
+        }, choices = { foods }, work = main, io = main)
+        m.prepare(); advanceUntilIdle()
+        val p = photo()
+        m.captured(p, 0); advanceUntilIdle()
+        assertTrue(p.isRecycled)
+        assertEquals(PhotoShot.Phase.FAILED, m.shot.value.phase)
+        m.retry(); advanceUntilIdle()
+        assertEquals(PhotoShot.Phase.READY, m.shot.value.phase)
+    }
+
+    @Test fun bigPhotosAreHalvedBeforeTheLastScale() {
+        // reviews/d4b-code-review.md F9: 1280×960 → 640×480 → 320×240, then 240 → 224 (under 2×).
+        val p = Bitmap.createBitmap(1280, 960, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
+        val sq = PhotoPipeline.square(p, 0)
+        assertEquals(FoodEmbedder.INPUT to FoodEmbedder.INPUT, sq.width to sq.height)
+        assertEquals(Color.BLUE, sq.getPixel(100, 100))
+        assertFalse(p.isRecycled, "the camera's bitmap is the caller's to recycle")
+    }
+
+    @Test fun switchingPhotoOffStopsTheDownloadFirst() {
+        // reviews/d4b-code-review.md F11: Settings' switch, as DietEntry wires it.
+        val calls = mutableListOf<String>()
+        app.klabs.kinetry.diet.photoToggle(false, cancel = { calls += "cancel" }) { calls += "save $it" }
+        assertEquals(listOf("cancel", "save false"), calls)
+        calls.clear()
+        app.klabs.kinetry.diet.photoToggle(true, cancel = { calls += "cancel" }) { calls += "save $it" }
+        assertEquals(listOf("save true"), calls, "switching on starts nothing")
     }
 
     private fun callOnCleared(vm: PhotoViewModel) {

@@ -34,6 +34,7 @@ import app.klabs.kinetry.diet.ui.PhotoSettingsActions
 import app.klabs.kinetry.diet.ui.PhotoSettingsScreen
 import app.klabs.kinetry.diet.vision.PhotoViewModel
 import app.klabs.kinetry.diet.vision.VisionPacks
+import kotlinx.coroutines.launch
 import app.klabs.kinetry.diet.ui.CustomFoodScreen
 import app.klabs.kinetry.diet.ui.DietSettingsActions
 import app.klabs.kinetry.diet.ui.DietSettingsScreen
@@ -216,11 +217,8 @@ fun NavGraphBuilder.dietGraph(
         PhotoSettingsScreen(
             on = ui.settings.photoBeta, wifiOnly = ui.settings.wifiOnly, model = model, foodDataInstalled = ui.pack.installed,
             actions = object : PhotoSettingsActions {
-                override fun toggle(on: Boolean) {
-                    // Off stops any download at once: no model work while the switch is off.
-                    if (!on) photoVm.cancelDownload()
-                    vm.updateSettings { it.copy(photoBeta = on) }
-                }
+                override fun toggle(on: Boolean) = photoToggle(on, cancel = photoVm::cancelDownload) { v -> vm.updateSettings { it.copy(photoBeta = v) } }
+                override fun downloads() { nav.navigate(DietRoutes.PACKS) { launchSingleTop = true } }
                 override fun wifiOnly(on: Boolean) { vm.updateSettings { it.copy(wifiOnly = on) } }
                 override fun download(mobileDataOnce: Boolean) = photoVm.download(ui.settings.wifiOnly, mobileDataOnce)
                 override fun cancelDownload() = photoVm.cancelDownload()
@@ -247,6 +245,14 @@ fun NavGraphBuilder.dietGraph(
     composable(DietRoutes.SUPPORT) { SupportScreen(onBack = { nav.popBackStack() }) }
     composable(DietRoutes.SETTINGS) {
         val ui by vm.ui.collectAsStateWithLifecycle()
+        val context = androidx.compose.ui.platform.LocalContext.current
+        // Whether the photo model is on the phone, for the row's "On · ready" (read off Main, again on each return).
+        var resumes by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { resumes++ }
+        val photoReady by androidx.compose.runtime.produceState<Boolean?>(null, ui.settings.photoBeta, resumes) {
+            value = if (!ui.settings.photoBeta) null
+            else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { VisionPacks.get(context).installed() }
+        }
         DietSettingsScreen(
             ui,
             object : DietSettingsActions {
@@ -260,6 +266,7 @@ fun NavGraphBuilder.dietGraph(
                 override fun back() { nav.popBackStack() }
             },
             healthRow = healthRow,
+            photoReady = photoReady,
         )
     }
     composable(DietRoutes.PACKS) {
@@ -387,12 +394,7 @@ private fun SearchRoute(nav: NavHostController, vm: DietViewModel) {
     val platesAdded = stringResource(R.string.food_plate_added)
     val context = androidx.compose.ui.platform.LocalContext.current
     val photoOn = ui.settings.photoBeta
-    // Read from disk off Main whenever the switch changes or the screen comes back (after a download).
-    var resumes by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { resumes++ }
-    val photoReady by androidx.compose.runtime.produceState(false, photoOn, resumes) {
-        value = photoOn && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { VisionPacks.get(context).installed() }
-    }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     SearchScreen(
         state, ui.pack.installed, ui.pack.downloadBytes, ui.showKcal,
         showNutrients = ui.showNutrients,
@@ -411,8 +413,12 @@ private fun SearchRoute(nav: NavHostController, vm: DietViewModel) {
             override fun scan() { nav.navigate(DietRoutes.barcode(state.slot)) { launchSingleTop = true } }
             override fun photo() {
                 // The camera only once the model is on the phone; before that, its settings (Download is there).
-                val to = if (photoReady) DietRoutes.photo(state.slot) else DietRoutes.PHOTO_SETTINGS
-                nav.navigate(to) { launchSingleTop = true }
+                // Read at the tap (off Main), so a quick tap never races an earlier read.
+                val slot = state.slot
+                scope.launch {
+                    val ready = photoOn && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { VisionPacks.get(context).installed() }
+                    nav.navigate(if (ready) DietRoutes.photo(slot) else DietRoutes.PHOTO_SETTINGS) { launchSingleTop = true }
+                }
             }
             override fun download() = vm.download(false)
             override fun back() { nav.popBackStack() }
@@ -493,4 +499,10 @@ suspend fun importDietData(context: android.content.Context, section: kotlinx.se
     val n = app.klabs.kinetry.diet.data.DietTransfer.import(c.repo, c.db, data, replace)
     if (data.profile != null && !n.profileSkipped) c.settings.update { if (it.setupState == SetupState.NONE) it.copy(setupState = SetupState.DONE) else it }
     return n
+}
+
+/** Settings → Photo suggestions' switch: off first stops any download, then saves (no model work while it is off). */
+internal fun photoToggle(on: Boolean, cancel: () -> Unit, save: (Boolean) -> Unit) {
+    if (!on) cancel()
+    save(on)
 }
