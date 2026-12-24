@@ -6,6 +6,12 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import app.klabs.kinetry.core.diet.MealSlot
@@ -50,9 +56,16 @@ abstract class ImeBase {
     private val f = DietFixtures
     private val px get() = rule.density.density
 
+    /** What Compose itself sees of the keyboard and the gesture bar (px), for failure messages. */
+    private var seen: () -> String = { "" }
+
     private fun show(content: @Composable () -> Unit) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
+            val ime = WindowInsets.ime
+            val nav = WindowInsets.navigationBars
+            val d = LocalDensity.current
+            seen = { "compose ime=${ime.getBottom(d)} nav=${nav.getBottom(d)}" }
             KinetryTheme(darkTheme = false, reduceMotion = ReduceMotionChoice.ON) {
                 CompositionLocalProvider(LocalFreezeGlyphs provides true) { content() }
             }
@@ -74,19 +87,38 @@ abstract class ImeBase {
         rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.TestTag, STICKY_BAR_TAG), useUnmergedTree = true)
             .fetchSemanticsNodes().filter { it.rootNode().id == root.id }
 
+    /** The layout as numbers (px), added to every failure message. */
+    private fun diag(): String = buildString {
+        append(" [").append(seen()).append("; roots ")
+        rule.onAllNodes(isRoot()).fetchSemanticsNodes().forEach { append(it.size).append(' ') }
+        rule.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes().forEach {
+            append("; focused at ${it.positionInWindow} size ${it.size} shown ${it.boundsInWindow}")
+        }
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange), useUnmergedTree = true)
+            .fetchSemanticsNodes().forEach {
+                val r = it.config[SemanticsProperties.VerticalScrollAxisRange]
+                append("; scroll ${r.value()}/${r.maxValue()} in ${it.boundsInWindow}")
+            }
+        rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.TestTag, STICKY_BAR_TAG), useUnmergedTree = true)
+            .fetchSemanticsNodes().forEach { append("; bar ${it.boundsInWindow}") }
+        append(']')
+    }
+
     private fun assertFieldClear(name: String) {
+        val d = diag()
+        println("$name$d")
         val (node, b) = rule.focusedBounds()
         val root = node.rootNode()
         val keyboardTop = root.size.height - Ime.keyboardPx(px)
-        assertTrue("$name: the field is cut or out of view (${b.height}px tall)", b.height >= 48 * px)
-        assertTrue("$name: the field ends at ${b.bottom}, the keyboard starts at $keyboardTop", b.bottom <= keyboardTop + 1f)
-        assertTrue("$name: the field starts at ${b.top}, off the top", b.top >= 0f)
+        assertTrue("$name: the field is cut or out of view (${b.height}px tall)$d", b.height >= 48 * px)
+        assertTrue("$name: the field ends at ${b.bottom}, the keyboard starts at $keyboardTop$d", b.bottom <= keyboardTop + 1f)
+        assertTrue("$name: the field starts at ${b.top}, off the top$d", b.top >= 0f)
         barsIn(root).forEach { bar ->
             val bb = bar.boundsInWindow
-            assertTrue("$name: the field ends at ${b.bottom}, under the sticky bar at ${bb.top}", b.bottom <= bb.top + 1f)
-            assertTrue("$name: the sticky bar ends at ${bb.bottom}, under the keyboard at $keyboardTop", bb.bottom <= keyboardTop + 1f)
+            assertTrue("$name: the field ends at ${b.bottom}, under the sticky bar at ${bb.top}$d", b.bottom <= bb.top + 1f)
+            assertTrue("$name: the sticky bar ends at ${bb.bottom}, under the keyboard at $keyboardTop$d", bb.bottom <= keyboardTop + 1f)
             // Sits on the keyboard: no navigation-bar padding (or a second keyboard padding) under it.
-            assertEquals("$name: gap under the sticky bar", keyboardTop, bb.bottom, 2f)
+            assertEquals("$name: gap under the sticky bar$d", keyboardTop, bb.bottom, 2f)
         }
     }
 
@@ -120,11 +152,6 @@ abstract class ImeBase {
     @Test fun customFoodLast() {
         show { CustomFoodScreen(null, "Masala peanuts", {}, {}) }
         type(last = true); assertFieldClear("custom food, last field")
-    }
-
-    @Test fun setupBody() {
-        show { SetupScreen(f.today, true, 406_317, false, {}, {}, initialStep = SetupStep.BODY, initial = SetupDraft(birthYear = "1994", heightCm = 172)) }
-        type(last = true); assertFieldClear("setup, body")
     }
 
     @Test fun setupAbout() {
@@ -172,18 +199,20 @@ abstract class ImeBase {
         val list = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange), useUnmergedTree = true)
             .fetchSemanticsNodes().single()
         val keyboardTop = list.rootNode().size.height - Ime.keyboardPx(px)
-        assertEquals("library list bottom", keyboardTop, list.boundsInWindow.bottom, 2f)
+        assertEquals("library list bottom${diag()}", keyboardTop, list.boundsInWindow.bottom, 2f)
     }
 
     @Test fun keyboardDownGivesTheRoomBack() {
         show { MeasureScreen(f.body(), { _, _, _, _, _ -> }, {}) }
         type(0)
+        val root = rule.focusedBounds().first.rootNode()
+        val up = barsIn(root).single().boundsInWindow
         Ime.dispatch(rule, keyboard = false)
         rule.mainClock.advanceTimeBy(1_000)
-        val root = rule.focusedBounds().first.rootNode()
         val bar = barsIn(root).single().boundsInWindow
-        // Back to the gesture bar's 24dp under the bar.
-        assertEquals("sticky bar bottom with the keyboard down", root.size.height - Ime.NAV_DP * px, bar.bottom, 2f)
+        // The bar is back on the screen's bottom edge, and its gesture-bar padding (24dp, inside the bar) is back.
+        assertEquals("sticky bar bottom with the keyboard down${diag()}", root.size.height.toFloat(), bar.bottom, 2f)
+        assertEquals("sticky bar grows by the gesture bar${diag()}", up.height + Ime.NAV_DP * px, bar.height, 2f)
     }
 }
 

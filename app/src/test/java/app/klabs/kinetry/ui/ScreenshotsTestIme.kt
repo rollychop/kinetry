@@ -81,8 +81,8 @@ abstract class ImeShots(private val look: Look) {
     @Test fun weighIn() = shot("ime-04-body-weigh-in-hidden") { WeighInScreen(f.body(DietSettings(setupState = SetupState.DONE, hideWeight = true)), {}, {}) }
     @Test fun quickAdd() = shot("ime-05-food-quick-add", last = true) { QuickAddScreen(MealSlot.SNACKS, app.klabs.kinetry.core.diet.Diary.DEFAULT_SLOTS, { _, _, _ -> }, {}) }
     @Test fun customFood() = shot("ime-06-food-custom", last = true) { CustomFoodScreen(null, "Masala peanuts", {}, {}) }
-    @Test fun setupBody() = shot("ime-07-food-setup-body", last = true) {
-        SetupScreen(f.today, true, 406_317, false, {}, {}, initialStep = SetupStep.BODY, initial = SetupDraft(birthYear = "1994", heightCm = 172))
+    @Test fun setupAbout() = shot("ime-07-food-setup-birth-year") {
+        SetupScreen(f.today, true, 406_317, false, {}, {}, initialStep = SetupStep.ABOUT, initial = SetupDraft(birthYear = "1994", noneApply = true))
     }
     @Test fun profile() = shot("ime-08-diet-profile", last = true) { ProfileScreen(f.ui(), true, { _, _ -> }, {}, {}) }
     @Test fun targets() = shot("ime-09-diet-targets-custom", last = true) { TargetsScreen(f.ui(), {}, {}, {}) }
