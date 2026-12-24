@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -245,6 +246,8 @@ fun Headline(text: String, modifier: Modifier = Modifier, style: TextStyle = Kt.
  * [navBarInset] adds the system navigation bar's height at the bottom when there is no [bottomBar]
  * (screens under the app's own bottom bar pass false, since the bar handles it).
  *
+ * The screen ends on the keyboard while it is up ([imePadding], consumed for everything inside).
+ *
  * [stickyBar] is a bar laid over the bottom of the content (it handles the navigation bar itself):
  * the content scrolls under it and fades into it, and must end with [stickyBarPadding] so its last
  * item can always scroll clear of the bar. [bottomBar] is the older form, stacked below the content.
@@ -263,7 +266,10 @@ fun KtScreen(
             .fillMaxSize()
             .background(Kt.colors.bg)
             .statusBarsPadding()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            // The keyboard: the whole screen ends on it, and consumes it, so the navigation-bar padding of a
+            // sticky bar or bottom bar drops to 0 and the bar sits on the keyboard (see Ime.kt).
+            .imePadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(Modifier.widthIn(max = KtSpace.maxContent).fillMaxSize()) {

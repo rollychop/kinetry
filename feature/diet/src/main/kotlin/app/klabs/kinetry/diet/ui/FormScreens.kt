@@ -108,7 +108,7 @@ fun QuickAddScreen(
             Text(stringResource(if (numbers) R.string.food_quick_add_sub else R.string.food_quick_add_sub_diary), style = Kt.type.bodyS, color = Kt.colors.inkMuted)
             DietField(
                 stringResource(if (numbers) R.string.food_field_name_optional else R.string.food_field_what),
-                name, { name = it }, hint = stringResource(R.string.food_quick_name_hint),
+                name, { name = it }, hint = stringResource(R.string.food_quick_name_hint), last = !numbers,
             )
             if (numbers) {
                 DietField(
@@ -121,7 +121,7 @@ fun QuickAddScreen(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     DietField(stringResource(R.string.food_field_fat), fat, { fat = it }, Modifier.weight(1f), decimal = true)
-                    DietField(stringResource(R.string.food_field_fibre), fibre, { fibre = it }, Modifier.weight(1f), decimal = true)
+                    DietField(stringResource(R.string.food_field_fibre), fibre, { fibre = it }, Modifier.weight(1f), decimal = true, last = true)
                 }
             }
             if (editing == null) ChoiceChips(slots.map { it to slotLabel(it) }, target, { target = it }, label = stringResource(R.string.food_sheet_slot))
@@ -223,6 +223,7 @@ fun CustomFoodScreen(
         ) {
             Headline(stringResource(if (initial != null) R.string.food_custom_edit else R.string.food_custom_title))
             // From a scan's Add as my food the barcode comes first, so it's seen; otherwise it's the last, optional field.
+            val barcodeFirst = initial == null && initialBarcode.isNotEmpty()
             val barcodeField: @Composable () -> Unit = {
                 val fromScan = initial == null && initialBarcode.isNotEmpty() && barcode == initialBarcode
                 DietField(
@@ -235,9 +236,9 @@ fun CustomFoodScreen(
                         else -> null
                     },
                     noteIcon = owner != null,
+                    last = !barcodeFirst,
                 )
             }
-            val barcodeFirst = initial == null && initialBarcode.isNotEmpty()
             if (barcodeFirst) barcodeField()
             DietField(stringResource(R.string.food_field_name), name, { name = it })
             DietField(stringResource(R.string.food_field_name_hi), nameHi, { nameHi = it })
@@ -259,11 +260,12 @@ fun CustomFoodScreen(
                     DietField(stringResource(R.string.food_field_fibre), fibre, { fibre = it }, Modifier.weight(1f), decimal = true)
                 }
             }
-            DietField(stringResource(R.string.food_field_serving_label), servingLabel, { servingLabel = it }, hint = stringResource(R.string.food_serving_label_hint))
+            DietField(stringResource(R.string.food_field_serving_label), servingLabel, { servingLabel = it }, hint = stringResource(R.string.food_serving_label_hint), last = barcodeFirst && !numbers)
             if (numbers) {
                 DietField(
                     stringResource(R.string.food_field_serving_g), servingG, { servingG = it }, decimal = true,
                     note = if (perServing) stringResource(R.string.food_serving_g_note) else null,
+                    last = barcodeFirst,
                 )
             }
             if (!barcodeFirst) barcodeField()

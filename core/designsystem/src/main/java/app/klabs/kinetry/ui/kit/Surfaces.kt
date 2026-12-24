@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -84,6 +85,8 @@ fun KtSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) 
                 Modifier
                     .fillMaxWidth()
                     .heightIn(max = (maxHeight - top).coerceAtLeast(0.dp))
+                    // The keyboard first (consumed), then the navigation bar's remainder: 0 while typing.
+                    .imePadding()
                     .navigationBarsPadding()
                     .padding(start = margin, end = margin, bottom = 16.dp),
                 content = content,

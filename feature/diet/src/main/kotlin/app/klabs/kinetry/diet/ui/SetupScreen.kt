@@ -335,8 +335,8 @@ fun AboutYou(d: SetupDraft, today: LocalDate, onChange: (SetupDraft) -> Unit) {
 
 /** The birth year field, its range note, and at exactly 18 "Have you had your birthday this year?" (setup and Profile). */
 @Composable
-fun BirthYearFields(d: SetupDraft, today: LocalDate, onChange: (SetupDraft) -> Unit, hint: String? = null) {
-    DietField(stringResource(R.string.diet_birth_year), d.birthYear, { onChange(d.copy(birthYear = it.take(4), birthdayPassed = null)) }, number = true, hint = hint)
+fun BirthYearFields(d: SetupDraft, today: LocalDate, onChange: (SetupDraft) -> Unit, hint: String? = null, last: Boolean = true) {
+    DietField(stringResource(R.string.diet_birth_year), d.birthYear, { onChange(d.copy(birthYear = it.take(4), birthdayPassed = null)) }, number = true, hint = hint, last = last)
     val y = d.year()
     if (y != null && d.birthYear.length == 4 && !Safety.validBirthYear(y, today.year)) {
         Text(stringResource(R.string.diet_birth_year_check), style = Kt.type.bodyS, color = Kt.colors.ink)
@@ -410,7 +410,7 @@ fun BodyFields(d: SetupDraft, pounds: Boolean, hideWeight: Boolean, onChange: (S
                 val kg = parseNumber(v)?.let { w -> if (pounds) w * 0.45359237 else w }
                 val ok = kg != null && kg in MIN_WEIGHT_KG..MAX_WEIGHT_KG
                 onChange(if (ok) d.copy(weightKg = kg!!, weightError = false) else d.copy(weightError = v.isNotBlank()))
-            }, decimal = true)
+            }, decimal = true, last = true)
             if (d.weightError) Text(stringResource(R.string.diet_weight_check), style = Kt.type.bodyS, color = c.ink)
         } else if (pounds) {
             val lb = (d.weightKg / 0.45359237).roundToInt().coerceIn(66, 440)

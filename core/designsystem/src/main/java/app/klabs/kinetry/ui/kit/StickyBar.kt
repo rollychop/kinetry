@@ -89,7 +89,9 @@ internal fun StickyBarLayout(bar: @Composable () -> Unit, modifier: Modifier, co
         val barHeight = barPlaceables.maxOfOrNull { it.height } ?: 0
         val solid = (barHeight - BarFade.roundToPx()).coerceAtLeast(0)
         val contentPlaceables = subcompose("content") {
-            CompositionLocalProvider(LocalStickyBar provides solid.toDp()) {
+            // The content's own height is the viewport a focused field is kept in (Ime.kt), above the keyboard.
+            val viewport = if (constraints.hasBoundedHeight) constraints.maxHeight.toDp() else 0.dp
+            CompositionLocalProvider(LocalStickyBar provides solid.toDp(), LocalImeViewport provides viewport) {
                 Box(Modifier.fillMaxSize(), content = content)
             }
         }.map { it.measure(constraints) }
