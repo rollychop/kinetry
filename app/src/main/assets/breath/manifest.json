@@ -1,0 +1,274 @@
+{
+ "takes": [
+  {
+   "id": "R1-in-00382",
+   "kind": "in",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    3820,
+    5300
+   ],
+   "lengthMs": 1480,
+   "levelA": -26.6,
+   "peakDb": -13.28,
+   "gainDb": -6.52,
+   "bytes": 9279,
+   "sha256": "4df524fa5fd4174e7cf0e6cbf311b907c946b45f426a5b9637b653e56f6483b9",
+   "shipped": true,
+   "note": "calm nose inhale"
+  },
+  {
+   "id": "R1-in-00758",
+   "kind": "in",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    7580,
+    9120
+   ],
+   "lengthMs": 1540,
+   "levelA": -26.6,
+   "peakDb": -14.0,
+   "gainDb": -5.42,
+   "bytes": 9545,
+   "sha256": "cde0e2ed5fb273929af86eb92fb7686898685ea0461a2d153c6c6fc86be7e5d1",
+   "shipped": true,
+   "note": "calm nose inhale"
+  },
+  {
+   "id": "R1-in-01492",
+   "kind": "in",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    14920,
+    16480
+   ],
+   "lengthMs": 1560,
+   "levelA": -26.6,
+   "peakDb": -14.44,
+   "gainDb": -3.68,
+   "bytes": 9679,
+   "sha256": "fa1643b112b5db14c000dc9efab2f174785dfb4a8d697705b2730ff1e34aa2d9",
+   "shipped": true,
+   "note": "calm nose inhale"
+  },
+  {
+   "id": "R1-in-04170",
+   "kind": "in",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    41700,
+    43215
+   ],
+   "lengthMs": 1515,
+   "levelA": -26.6,
+   "peakDb": -14.79,
+   "gainDb": -8.95,
+   "bytes": 9406,
+   "sha256": "c7ca848819fced5cfa3e0f19435044bc8174eda5f9ff89e51cb95c6c74d4b47d",
+   "shipped": true,
+   "note": "calm nose inhale"
+  },
+  {
+   "id": "R1-in-04991",
+   "kind": "in",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    49910,
+    51500
+   ],
+   "lengthMs": 1590,
+   "levelA": -26.6,
+   "peakDb": -13.55,
+   "gainDb": -6.47,
+   "bytes": 9752,
+   "sha256": "ca50703d14b6486bfca4de67d94695ef32e502bd62e837b6f7f19e1659eed436",
+   "shipped": true,
+   "note": "calm nose inhale"
+  },
+  {
+   "id": "R1-in-06918",
+   "kind": "in",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    69180,
+    70620
+   ],
+   "lengthMs": 1440,
+   "levelA": -26.6,
+   "peakDb": -14.3,
+   "gainDb": -7.23,
+   "bytes": 9119,
+   "sha256": "f22763cb446ad52f5bf8e6f5846dc0df9b3e8c69ae1d2fab1e0629baa650256a",
+   "shipped": true,
+   "note": "calm nose inhale"
+  },
+  {
+   "id": "R1-out-00499",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    4990,
+    7800
+   ],
+   "lengthMs": 2810,
+   "levelA": -26.6,
+   "peakDb": -12.58,
+   "gainDb": -3.16,
+   "bytes": 14659,
+   "sha256": "9719c8e3029e45106bc891dc73179d101ee70de6e3bc5c9d3385945eef965fa5",
+   "shipped": true,
+   "note": "calm nose exhale"
+  },
+  {
+   "id": "R1-out-00886",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    8860,
+    11620
+   ],
+   "lengthMs": 2760,
+   "levelA": -26.6,
+   "peakDb": -13.8,
+   "gainDb": -2.69,
+   "bytes": 14456,
+   "sha256": "c7a090963b82567cd5d14a4cc5b5ba3daf3136d9e88935994f8000327348bde1",
+   "shipped": true,
+   "note": "calm nose exhale"
+  },
+  {
+   "id": "R1-out-01623",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    16230,
+    19000
+   ],
+   "lengthMs": 2770,
+   "levelA": -26.6,
+   "peakDb": -14.96,
+   "gainDb": -4.56,
+   "bytes": 14467,
+   "sha256": "7d8d4c5a8300067c881052d2b00a8b904f4c79af8885c32b630d9105159585a8",
+   "shipped": true,
+   "note": "calm nose exhale"
+  },
+  {
+   "id": "R1-out-02759",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    27590,
+    30340
+   ],
+   "lengthMs": 2750,
+   "levelA": -26.6,
+   "peakDb": -14.46,
+   "gainDb": -5.33,
+   "bytes": 14408,
+   "sha256": "e436c29d546dd4f5dd502fa4f3f77313c02a5d286e6dcd0db9f0c38deb60e022",
+   "shipped": true,
+   "note": "calm nose exhale"
+  },
+  {
+   "id": "R1-out-04737",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    47370,
+    50120
+   ],
+   "lengthMs": 2750,
+   "levelA": -26.6,
+   "peakDb": -13.99,
+   "gainDb": -6.48,
+   "bytes": 14326,
+   "sha256": "eb366bb8a42e22e38c76922db13bb4ab649aa6bd03b67700a9695f0e6481cebb",
+   "shipped": true,
+   "note": "calm nose exhale"
+  },
+  {
+   "id": "R1-out-05927",
+   "kind": "out",
+   "voice": "deeper",
+   "source": "R1",
+   "cutMs": [
+    59270,
+    62000
+   ],
+   "lengthMs": 2730,
+   "levelA": -26.6,
+   "peakDb": -14.68,
+   "gainDb": -6.03,
+   "bytes": 14242,
+   "sha256": "d0d882ee596733cdfc7ce071ad82d3c0a89d924349de240f92dc9351526da8cc",
+   "shipped": true,
+   "note": "calm nose exhale"
+  },
+  {
+   "id": "R3M-exert-00557",
+   "kind": "exert",
+   "voice": "deeper",
+   "source": "R3M",
+   "cutMs": [
+    5570,
+    6340
+   ],
+   "lengthMs": 770,
+   "levelA": -26.6,
+   "peakDb": -13.27,
+   "gainDb": -0.24,
+   "bytes": 6469,
+   "sha256": "8fb0b760af39aa9be1b8c36ed0fa116755a7734b52125cbc491d31292be5f503",
+   "shipped": true,
+   "note": "exertion exhale (rep breath)"
+  },
+  {
+   "id": "R3M-exert-00836",
+   "kind": "exert",
+   "voice": "deeper",
+   "source": "R3M",
+   "cutMs": [
+    8360,
+    9120
+   ],
+   "lengthMs": 760,
+   "levelA": -26.6,
+   "peakDb": -12.88,
+   "gainDb": -2.04,
+   "bytes": 6429,
+   "sha256": "4ce828494416f3210359329e3cc47b74567851c9375af324698e25b8a0ea4820",
+   "shipped": true,
+   "note": "exertion exhale (rep breath)"
+  },
+  {
+   "id": "R3M-exert-01972",
+   "kind": "exert",
+   "voice": "deeper",
+   "source": "R3M",
+   "cutMs": [
+    19720,
+    20520
+   ],
+   "lengthMs": 800,
+   "levelA": -26.6,
+   "peakDb": -11.06,
+   "gainDb": 2.87,
+   "bytes": 6716,
+   "sha256": "ce0cbc62952e7b0d7255dfb960f36e639e4e0ac9941d39a780b4b4bc768a6e99",
+   "shipped": true,
+   "note": "exertion exhale (rep breath)"
+  }
+ ]
+}
