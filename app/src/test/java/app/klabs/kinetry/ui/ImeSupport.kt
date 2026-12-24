@@ -98,7 +98,7 @@ object Ime {
         paint.color = 0xFF5F6368.toInt()
         paint.textSize = 12 * density
         paint.isFakeBoldText = true
-        val label = "KEYBOARD (${KEYBOARD_DP}dp)"
+        val label = "KEYBOARD (${keyboardDp}dp)"
         canvas.drawText(label, (img.width - paint.measureText(label)) / 2, img.height - 14 * density, paint)
         FileOutputStream(f).use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

@@ -150,7 +150,9 @@ Built: Auto/Ask/Manual with a saved lead-in time (`Guide.startAt`, held after pr
 
 ## Keyboard (IME) fixes (branch `wip/ime`)
 - [x] Body tab waist and neck readings (Rohit, release-13 on his phone): the keyboard covered the fields. Now every screen and sheet pads by the keyboard once (`KtScreen`, `KtSheet`, the bottom bar's height consumed by `KtBarFrame`), a focused field scrolls clear of the keyboard and the sticky Save bar (`keepInViewWhenFocused`), Next on the last field closes the keyboard, Done saves on custom calories and plate names, Search closes the keyboard. Tests `ImeTest`/`ImeTestBig`, pictures `ime-*`, real-phone check 65. (5964f449)
-- [ ] Video link sheet at 1.6× text: while typing the link, Save sits below the fold (the sheet scrolls to it). Consider keeping Save in view (`keepClearBelow`) or a sticky Save in the sheet.
+- [x] Video link sheet at 1.6× text: Save now kept in view with the field while typing when the sheet's height allows (`ImeViewport` + measured `extraBelow`). (fix round 1)
+- [x] **Review fix round 1** (reviews/ime-review.md): C1 a form's last field has Done and closes the keyboard (Next wraps round in touch mode; DietField `last`); C2 landscape: room below a focused field capped to the viewport, never under the Save bar (`imeKeepRect`, `LocalImeViewport`); Search also drops focus; toast above the keyboard; both @Ignore tests on; landscape picture ime-14. (4c686d7b)
+- [ ] IME nits left: C3 KtBarFrame content lambda per measure (kept: a same-frame state handoff would risk the one-pass agreement); C4 `composed` → Modifier.Node; landscape on a ~411dp-tall phone shows only the text wells (labels scroll off, the bar's fade touches the wells' lower edge); `KtSheet` inherits `LocalStickyBar` from a screen with a sticky bar (extra room, harmless); Android 9/10 phone in check 65.
 
 ## Review nits after the d2 + sounds merge (none blocks)
 - [ ] Q1 (d2 review): `PackManager.foodDbLocked` keeps a retired read-only DB open until the process ends if a file goes unusable without `close`/`remove`. Negligible.
