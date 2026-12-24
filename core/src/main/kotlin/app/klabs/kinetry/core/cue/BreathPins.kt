@@ -3,21 +3,24 @@ package app.klabs.kinetry.core.cue
 
 /** The shipped Real breath takes (assets/breath/<id>.ogg, 24 kHz mono Vorbis) and their SHA-256 pins. */
 object BreathPins {
-    const val ENCODER = "oggenc from vorbis-tools 1.4.2"
+    const val ENCODER = "oggenc from vorbis-tools 1.4.2 (vorbis-tools=1.4.2-2 libvorbisenc2=1.3.7-1build3 libvorbis0a=1.3.7-1build3 libogg0=1.3.5-3build1)"
+
+    /** SHA-256 of what these bytes were built from (cuts, sources, process.py, encoder pins): CI's verify step. */
+    const val INPUTS = "a2c93e1c2e6162c85b52c81eee5ce6eec541dd6807bd73bbff12618937658753"
 
     val TAKES: List<BreathTake> = listOf(
-        BreathTake("R1-in-00382", BreathTake.Kind.IN, BreathVoice.DEEPER, 1480L, "4df524fa5fd4174e7cf0e6cbf311b907c946b45f426a5b9637b653e56f6483b9"),
-        BreathTake("R1-in-00758", BreathTake.Kind.IN, BreathVoice.DEEPER, 1540L, "cde0e2ed5fb273929af86eb92fb7686898685ea0461a2d153c6c6fc86be7e5d1"),
-        BreathTake("R1-in-01492", BreathTake.Kind.IN, BreathVoice.DEEPER, 1560L, "fa1643b112b5db14c000dc9efab2f174785dfb4a8d697705b2730ff1e34aa2d9"),
-        BreathTake("R1-in-04170", BreathTake.Kind.IN, BreathVoice.DEEPER, 1515L, "c7ca848819fced5cfa3e0f19435044bc8174eda5f9ff89e51cb95c6c74d4b47d"),
-        BreathTake("R1-in-04991", BreathTake.Kind.IN, BreathVoice.DEEPER, 1590L, "ca50703d14b6486bfca4de67d94695ef32e502bd62e837b6f7f19e1659eed436"),
-        BreathTake("R1-in-06918", BreathTake.Kind.IN, BreathVoice.DEEPER, 1440L, "f22763cb446ad52f5bf8e6f5846dc0df9b3e8c69ae1d2fab1e0629baa650256a"),
-        BreathTake("R1-out-00499", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2810L, "9719c8e3029e45106bc891dc73179d101ee70de6e3bc5c9d3385945eef965fa5"),
-        BreathTake("R1-out-00886", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2760L, "c7a090963b82567cd5d14a4cc5b5ba3daf3136d9e88935994f8000327348bde1"),
-        BreathTake("R1-out-01623", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2770L, "7d8d4c5a8300067c881052d2b00a8b904f4c79af8885c32b630d9105159585a8"),
-        BreathTake("R1-out-02759", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2750L, "e436c29d546dd4f5dd502fa4f3f77313c02a5d286e6dcd0db9f0c38deb60e022"),
-        BreathTake("R1-out-04737", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2750L, "eb366bb8a42e22e38c76922db13bb4ab649aa6bd03b67700a9695f0e6481cebb"),
-        BreathTake("R1-out-05927", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2730L, "d0d882ee596733cdfc7ce071ad82d3c0a89d924349de240f92dc9351526da8cc"),
+        BreathTake("R1-in-00382", BreathTake.Kind.IN, BreathVoice.DEEPER, 1320L, "7f4a9073c881257e078baf9d64581f5784e216adc04de95aeda60ab4b348672c"),
+        BreathTake("R1-in-00758", BreathTake.Kind.IN, BreathVoice.DEEPER, 1380L, "2235b5d88e5c2d5cf7d97b0925c7926611166e29d9da2098f29a292ffc5d928b"),
+        BreathTake("R1-in-01492", BreathTake.Kind.IN, BreathVoice.DEEPER, 1380L, "08bd09b7e2851ac1a12904ee53486f425175a8cb363b5f51afc57b975c2a2825"),
+        BreathTake("R1-in-04170", BreathTake.Kind.IN, BreathVoice.DEEPER, 1345L, "38a6ae99feabd1350160ab164a75d36ce3a7922f9b8de75b7fea3bdbd379be2a"),
+        BreathTake("R1-in-04991", BreathTake.Kind.IN, BreathVoice.DEEPER, 1430L, "cc2a8568e84a2520a5fd74b56e38a7bbba9c7cb3b741f7c5ad1391095209747d"),
+        BreathTake("R1-in-06918", BreathTake.Kind.IN, BreathVoice.DEEPER, 1280L, "9ff02667d305ed1ac5fc283ff20c851be32f22b8746e563dc7ff313e30d671d9"),
+        BreathTake("R1-out-00499", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2660L, "00e9c6a2a4a26ba99f5580818ebffebfbeb39cec301b0bee0bb58e0d843cce8d"),
+        BreathTake("R1-out-00886", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2630L, "352adaf4641fd08dd11c0a9eebabc64fc28b99b2322f94e7f956a3c74267a83c"),
+        BreathTake("R1-out-01623", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2600L, "aa6bc4d4595c852ef2ccec1565c91731525d335d926d4a100b57720db76666cd"),
+        BreathTake("R1-out-02759", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2580L, "847a448bb93710a611a0e026f9592575620a760d9b86ff7e0e81c46bcece7498"),
+        BreathTake("R1-out-04737", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2580L, "b3dfae3d2f666f1eb34225cb4c48adf5249ade41b5791d854f734e315d3fe96f"),
+        BreathTake("R1-out-05927", BreathTake.Kind.OUT, BreathVoice.DEEPER, 2570L, "f59c759da30b2d2303771a9a11b045dcabd8387994bcba5e2af6b20c28545b46"),
         BreathTake("R3M-exert-00557", BreathTake.Kind.EXERT, BreathVoice.DEEPER, 770L, "8fb0b760af39aa9be1b8c36ed0fa116755a7734b52125cbc491d31292be5f503"),
         BreathTake("R3M-exert-00836", BreathTake.Kind.EXERT, BreathVoice.DEEPER, 760L, "4ce828494416f3210359329e3cc47b74567851c9375af324698e25b8a0ea4820"),
         BreathTake("R3M-exert-01972", BreathTake.Kind.EXERT, BreathVoice.DEEPER, 800L, "ce0cbc62952e7b0d7255dfb960f36e639e4e0ac9941d39a780b4b4bc768a6e99"),
