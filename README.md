@@ -31,7 +31,7 @@ Debug APKs: see [Releases](../../releases) (prereleases named "Debug build N"). 
 
 ## Screens
 
-Light and dark theme for each screen, from the screenshot tests in CI. The camera coach is always dark, so its light and dark pictures are the same.
+Light and dark theme for each screen, from the screenshot tests in CI. The camera coach, barcode scan and hands-free screen are always dark, so their light and dark pictures are the same.
 
 | Screen | Light | Dark |
 |---|---|---|
@@ -45,6 +45,7 @@ Light and dark theme for each screen, from the screenshot tests in CI. The camer
 | **Rest timer**<br>Countdown with -15, +15 and skip. | <img src="docs/screens/rest-light.png" width="200" alt="Rest timer, light theme"> | <img src="docs/screens/rest-dark.png" width="200" alt="Rest timer, dark theme"> |
 | **Hold**<br>Timed hold for yoga and mobility. | <img src="docs/screens/hold-light.png" width="200" alt="Hold, light theme"> | <img src="docs/screens/hold-dark.png" width="200" alt="Hold, dark theme"> |
 | **Spoken yoga timer**<br>Pose, hold time and breath cues read aloud, with captions. | <img src="docs/screens/spoken-hold-light.png" width="200" alt="Spoken yoga timer, light theme"> | <img src="docs/screens/spoken-hold-dark.png" width="200" alt="Spoken yoga timer, dark theme"> |
+| **Hands-free**<br>Double-tap anywhere when a set is done; the voice and breath sound guide the rest. Always dark. | <img src="docs/screens/hands-free-light.png" width="200" alt="Hands-free screen"> | <img src="docs/screens/hands-free-dark.png" width="200" alt="Hands-free screen"> |
 | **Interval**<br>Work and rest rounds for cardio. | <img src="docs/screens/interval-light.png" width="200" alt="Interval, light theme"> | <img src="docs/screens/interval-dark.png" width="200" alt="Interval, dark theme"> |
 | **Finish**<br>Session summary with personal records. | <img src="docs/screens/finish-light.png" width="200" alt="Finish, light theme"> | <img src="docs/screens/finish-dark.png" width="200" alt="Finish, dark theme"> |
 | **Progress**<br>Calendar, lift and volume charts, each with a one-line summary. | <img src="docs/screens/progress-light.png" width="200" alt="Progress, light theme"> | <img src="docs/screens/progress-dark.png" width="200" alt="Progress, dark theme"> |
@@ -52,6 +53,7 @@ Light and dark theme for each screen, from the screenshot tests in CI. The camer
 | **Plan builder**<br>Build your own plan day by day. | <img src="docs/screens/plan-builder-light.png" width="200" alt="Plan builder, light theme"> | <img src="docs/screens/plan-builder-dark.png" width="200" alt="Plan builder, dark theme"> |
 | **Settings**<br>Units, timers, voice, haptics, theme, language and data. | <img src="docs/screens/settings-light.png" width="200" alt="Settings, light theme"> | <img src="docs/screens/settings-dark.png" width="200" alt="Settings, dark theme"> |
 | **Food log**<br>Calories and protein as estimates, meal by meal. | <img src="docs/screens/food-log-light.png" width="200" alt="Food log, light theme"> | <img src="docs/screens/food-log-dark.png" width="200" alt="Food log, dark theme"> |
+| **Barcode scan**<br>Read on the phone and looked up offline; type the number instead if you like. Always dark. | <img src="docs/screens/barcode-scan-light.png" width="200" alt="Barcode scan"> | <img src="docs/screens/barcode-scan-dark.png" width="200" alt="Barcode scan"> |
 | **Body**<br>Waist-to-height, BMI and body fat estimates with gentle notes. | <img src="docs/screens/body-light.png" width="200" alt="Body, light theme"> | <img src="docs/screens/body-dark.png" width="200" alt="Body, dark theme"> |
 | **Camera setup**<br>Where to put the phone, before the coach starts. | <img src="docs/screens/camera-setup-light.png" width="200" alt="Camera setup, light theme"> | <img src="docs/screens/camera-setup-dark.png" width="200" alt="Camera setup, dark theme"> |
 | **Camera coach**<br>Live skeleton and rep count. | <img src="docs/screens/camera-live-light.png" width="200" alt="Camera coach, light theme"> | <img src="docs/screens/camera-live-dark.png" width="200" alt="Camera coach, dark theme"> |

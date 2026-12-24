@@ -1,6 +1,6 @@
 # Kinetry — handoff (read this first)
 
-Updated: 2026-12-23 21:30 UTC. Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
+Updated: 2026-12-24 UTC. Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
 
 ## Fixed rules (never change without Rohit's yes)
 - Repo: https://github.com/rollychop/kinetry (PUBLIC). Android, Kotlin 2.2.20, AGP 8.13, Compose, Room, minSdk 28, target 36. App id `in.klabs.kinetry`, namespace `app.klabs.kinetry`.
@@ -21,25 +21,19 @@ Start every agent prompt with this shared prefix, then the job:
 - Size gate: ≤ 600 KB per change over the latest release-N from another commit; hard cap 3 MB over release-6.
 
 ## State
-- main = release-12 (f74388c, versionName 0.1.12) / debug-210: release-11 plus M-V spoken yoga timer and M-Y form videos (Partial Custom Tab, user links, off by default), merge 0772a4a. Code + UI recheck 1 PASS; leftovers (code R1–R4, UI N1–N3) in docs/TODO.md; reviews copied to docs/reviews/mv-my-*.md.
-- Sizes (CI gate vs release-11): APK 91,124,010 B (+100,995), AAB 48,971,961 B (+88,874); vs release-6 +1.70 MB APK / +1.74 MB AAB of the 3 MB cap. release-12 assets: APK 91,124,006, AAB 49,002,436 (signed).
-- Size gate fixed (f74388c): skips drafts and releases whose target_commitish is the build's own commit, so on main it compares with the previous release-N (verified: main run compared with release-11, not release-12).
-- Real-phone numbering on main: 26 traffic, 27–35 sounds, 36–39 in-app updates, 40–48 voice and form videos, 49–51 reserved for D4 (diet-plan.md updated).
-- README screenshots refreshed from ci-screens-main (debug-210 era), plus rows for Form video, Spoken yoga timer, Food log, Body.
-- D3 review minors (R1–R5 code, U1–U6 UI) are in docs/TODO.md.
-- Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck, wip/d3, wip/updates, wip/voice-video (all merged).
-- wip/d4 (D4a barcode only; D4b photo Beta NOT started, scoped in docs/TODO.md "Diet module, D4"): ZXing core 3.5.3 on CameraX YUV, offline lookup (own custom food first, then the OFF India pack, every GTIN spelling via core/diet/Gtin.kt), Not found → Add as my food with the barcode, Type the number, barcode pack download only on tap + its own Remove, EN+HI, licences, privacy policy. Real-phone checks 49–52. Review loop: code review + UI critic + tester done (reviews/d4a-*.md); wip/d4-tests merged; **fix round 1 done** (all 2 must-fix, 3 UI major, 8 tester bugs un-ignored, every should-fix and minor; band-only copy from the camera buffer ~0.7 ms/77 KB per miss frame; diet-plan.md §9.5 rewritten; owner-confirm item for own-foods-first in TODO). CI green on 2db9a44; screenshots in screens/d4/ (80–80r, refreshed from ci-screens-wip-d4, checked). Size vs release-12 (unsigned CI build): APK +117,628 B, AAB +78,620 B. Next: recheck (code + UI) on 2db9a44+, then merge.
-
-- wip/guided (G-A built, from main 0ebf8e6): Auto/Ask/Manual (default Manual + one-time "Try hands-free?" chip) with saved lead-in time (Guide.startAt, held after process death/Home), hands-free Done → sets marked `guided` and listed on the finish sheet before Save, Full's session lines EN/HI (core/cue/GuidePlan.kt, voice_guide_*), Air breath sound (core/cue/BreathSynth.kt, app/audio/SessionAudio.kt: one streaming AudioTrack, mixed, ducked 8 dB under speech, silence while guided), Breath guide + Pace, hands-free screen Floor/Pocket (ui/player/HandsFree.kt), earphone buttons opt-in (framework MediaSession). Owner items D1–D6 + deferred G-B/G-C in docs/TODO.md "Guided mode G-A". Real-phone checks 57–64 (53–56 kept for the D4b photo Beta). Size vs release-12: APK +132,284 B, AAB +82,042 B (critique wanted ≤ 60 KB APK: over, within the 600 KB gate). CI green on 9bd0eda; screenshots in screens/guided/ (95–98, light/dark/big-text/Hindi, checked). Needs: code review + UI critic + tester, then merge.
-
-- wip/guided (G-A + fix round 1, from main 0ebf8e6; tests branch merged): all code F1–F16 and UI S1–S5/U1–U15 and tester B1–B9 fixed (F17 partly, F13 logged), tables in reviews/ga-*.md "Fix round 1". BreathSynth re-pinned (08ec479de1df1168); new core/cue/BedMixer; SessionAudio pre-renders off the audio thread; Air bed Off for pre-G-A non-Guided users. Size vs release-12: APK +135,088 B, AAB +86,733 B. CI green on affb774 (run 51469892189); screens/guided/ refreshed (95–98). Needs: recheck (code + UI), then merge.
+- main = release-13 (ba052c1, versionName 0.1.13) / debug-236: release-12 plus D4a barcode scan (merge e11e57e) and G-A hands-free guided mode + Air breath sound (merge ba052c1). Both passed code + UI recheck 1; the recheck should-fix and small items were fixed on the branches before the merge (wip/d4 71534b2: camera denial saved from the last result, typingOpen reset, band cleared on the analysis thread; wip/guided 1437ae1: close fade drained before release, Hindi "सेकंड में शुरू", fixed-time ~1.2 s inhale swell, BreathSynth re-pinned 203bb0510e2a0e67). Branch CI green on both; main Debug + Release green.
+- Sizes, release-13 assets (signed): APK 91,360,334 B, AAB 49,235,361 B; vs release-12 +236,328 APK / +232,925 AAB; vs release-6 +1.94 MB APK / +2.01 MB AAB of the 3 MB cap (about 1 MB left for D4b).
+- Leftovers in docs/TODO.md: D4a UI M1–M3; G-A code R2 (Back tests), UI N1 (guide strip padding); earlier D3, voice-video, G-A owner D1–D6 items. Reviews copied to docs/reviews/d4a-*.md, ga-*.md.
+- Real-phone numbering on main: 26 traffic, 27–35 sounds, 36–39 in-app updates, 40–48 voice and form videos, 49–52 barcode, 53–56 reserved for the D4b photo Beta, 57–64 guided mode.
+- README screenshots refreshed from ci-screens-main (ba052c1), plus rows for Barcode scan and Hands-free.
+- Size gate: skips releases whose target_commitish is the build's own commit (compares with the previous release-N).
+- Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck, wip/d3, wip/updates, wip/voice-video, wip/d4, wip/d4-tests, wip/guided, wip/guided-tests (all merged).
 
 ## Next (in order)
-1. (Done: release-11.) 
-2. (Done: voice-video merged, release-12.)
-3. Guided mode G-A built on wip/guided (review loop next; see reviews/guided-mode-critique.md: R1–R17; blockers: auto-start holds with saved readyAt, GUIDED sets listed on finish sheet before Save, double-tap screen as main "done", Air breath sound via streaming AudioTrack off main thread, keep Minimal/Standard/Full levels, Hindi fixes). G-B screen-off and G-C spoken "done" deferred (R18 stays). Owner decisions D1–D6 in that file: use critic's leanings as defaults.
-4. D4a barcode on wip/d4: fix round 1 done, recheck next, then merge; D4b photo Beta (TinyCLIP int8, off by default, LAION note) not started, scope in docs/TODO.md. Real-phone checks 49–52 (barcode); photo checks take the next free numbers.
-5. Each merge: update README screenshots, TODO, this file.
+1. D4b food photo suggestions (Beta, off by default): TinyCLIP int8 via a manual CI workflow, parity gate, LAION note; full scope in docs/TODO.md "Diet module, D4". Size budget about 1 MB of the 3 MB cap left; if ImageEmbedder refuses the model, stop and ask (LiteRT runtime needs the owner's yes). Real-phone checks 53–56.
+2. Small leftovers from the D4a/G-A rechecks when convenient (TODO).
+3. Each merge: update README screenshots, TODO, this file.
+4. Owner items below (his, not ours).
 
 ## Rohit's decisions so far
 - Form videos: Chrome bottom sheet (Partial Custom Tab), user-added links, off by default (Dec 23).
@@ -49,4 +43,4 @@ Start every agent prompt with this shared prefix, then the job:
 - Repo public; test key public.
 
 ## Owner items (his, not ours)
-Real-phone checks (docs/real-phone-tests.md incl. 26 no-traffic, sound listening 27–35, updates 36–39, voice and videos 40–48, D4 49–51); real signing key; Play Console + Data safety answers; Hindi read-through; recipe licence choice; delete data-v1?; Health Connect weight writes (built, off); eating-disorder answer → Hide weight by default?; MediaPipe metrics; optional NIN permission for IFCT; Play upload secret (optional).
+Real-phone checks (docs/real-phone-tests.md incl. 26 no-traffic, sound listening 27–35, updates 36–39, voice and videos 40–48, barcode 49–52, guided 57–64); real signing key; Play Console + Data safety answers; Hindi read-through; recipe licence choice; delete data-v1?; Health Connect weight writes (built, off); eating-disorder answer → Hide weight by default?; D4a own-foods-first confirm; G-A owner decisions D1–D6 (TODO); MediaPipe metrics; optional NIN permission for IFCT; Play upload secret (optional).
