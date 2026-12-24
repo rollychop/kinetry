@@ -223,6 +223,15 @@ data class PlayerState(
 
     fun setsOf(key: Int): List<DraftSet> = sets.filter { it.entryKey == key }.sortedBy { it.setIndex }
 
+    /**
+     * The sets logged hands-free ([SetSource.GUIDED]), in the workout's order: by move, then set number (an
+     * Undo puts a set back at the end of [sets]; the finish sheet lists them in order: tester note).
+     */
+    fun guidedSets(): List<DraftSet> {
+        val order = entries.withIndex().associate { (i, e) -> e.key to i }
+        return sets.filter { it.source == SetSource.GUIDED }.sortedWith(compareBy({ order[it.entryKey] ?: Int.MAX_VALUE }, { it.setIndex }))
+    }
+
     fun doneCount(key: Int): Int = sets.count { it.entryKey == key }
 
     fun isComplete(e: PlayerEntry): Boolean = doneCount(e.key) >= e.sets

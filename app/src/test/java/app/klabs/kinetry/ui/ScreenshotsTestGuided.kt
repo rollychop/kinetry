@@ -133,7 +133,7 @@ abstract class GuidedShots(private val look: Look, private val suffix: String = 
         SettingsScreen(guidedSettings.copy(breathStyle = BreathStyle.AIR, breathPace = BreathPace(5_500, 7_000).encode()), "0.1.13-debug", {}, {}, {}, {}, soundSheetOpen = SoundSheet.BREATH)
     }
     @Test fun moreSheet() = shot("95d-guided-sound-more") {
-        SettingsScreen(guidedSettings.copy(earphoneButtons = true, handsFreeMode = HANDS_FREE_FLOOR), "0.1.13-debug", {}, {}, {}, {}, soundSheetOpen = SoundSheet.MORE)
+        SettingsScreen(guidedSettings.copy(handsFreeMode = HANDS_FREE_FLOOR), "0.1.13-debug", {}, {}, {}, {}, soundSheetOpen = SoundSheet.MORE)
     }
 
     // The player: a lead-in counting down, a rep set waiting for Done, the guide held, the one-time chip.
@@ -152,7 +152,10 @@ abstract class GuidedShots(private val look: Look, private val suffix: String = 
     }
     @Test fun handsFreeLeadIn() = shot("97c-hands-free-lead-in") {
         HandsFreeScreen(leadIn.first, { leadIn.second }, HANDS_FREE_FLOOR, PlayerActions.None, {}, {}, still = true,
-            caption = "Morning flow. 5 exercises.", nameOf = { repo.exercise(it)?.name.orEmpty() })
+            // The intro line as the voice says it: the session's own title and move count (UI critique U14).
+            caption = androidx.compose.ui.res.stringResource(
+                app.klabs.kinetry.R.string.voice_guide_intro, leadIn.first.source.title, leadIn.first.entries.count { !it.skipped },
+            ), nameOf = { repo.exercise(it)?.name.orEmpty() })
     }
     @Test fun handsFreePocket() = shot("97d-hands-free-pocket") {
         HandsFreeScreen(repReady.first, { repReady.second }, HANDS_FREE_POCKET, PlayerActions.None, {}, {}, still = true,

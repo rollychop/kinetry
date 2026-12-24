@@ -85,6 +85,8 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.flow.first
 import app.klabs.kinetry.ui.kit.PillStepper
 import app.klabs.kinetry.core.cue.BreathPace
 import app.klabs.kinetry.core.cue.BreathStyle
@@ -1066,6 +1068,13 @@ private fun BreathSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSe
     var custom by remember { mutableStateOf(pace !in BreathPace.PRESETS) }
     KtSheet(onDismiss) {
         val scroll = rememberScrollState()
+        // A custom pace opens at its steppers (at big text they sit below the styles).
+        LaunchedEffect(Unit) {
+            if (custom) {
+                val max = androidx.compose.runtime.snapshotFlow { scroll.maxValue }.first { it in 1 until Int.MAX_VALUE }
+                scroll.scrollTo(max)
+            }
+        }
         Column(Modifier.weight(1f, fill = false).verticalScroll(scroll)) {
             SheetTitle(stringResource(R.string.settings_breath), stringResource(R.string.settings_breath_sub))
             for (option in BreathStyle.entries) {

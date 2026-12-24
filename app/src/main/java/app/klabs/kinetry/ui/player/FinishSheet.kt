@@ -343,9 +343,7 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
 @Composable
 private fun GuidedReview(state: PlayerState, env: PlayerEnv, onEdit: (Long) -> Unit, enabled: Boolean) {
     // In the workout's order (an Undo puts a set back at the end of the list: tester note).
-    val order = state.entries.withIndex().associate { (i, e) -> e.key to i }
-    val guided = state.sets.filter { it.source == app.klabs.kinetry.core.log.SetSource.GUIDED }
-        .sortedWith(compareBy({ order[it.entryKey] ?: Int.MAX_VALUE }, { it.setIndex }))
+    val guided = state.guidedSets()
     if (guided.isEmpty()) return
     val c = Kt.colors
     Column(

@@ -214,4 +214,33 @@ class GuidedFixRoundOneTest {
             assertTrue("${pace.label()}: tone ${"%.1f".format(db)} dB re the noise", db <= -8.0)
         }
     }
+
+    // ---- Tester notes and minors ----
+
+    @Test fun theFinishSheetListsHandsFreeSetsInOrderAfterDeleteAndUndo() {
+        var s = Player.start(src, listOf(pushUps(sets = 3, rest = 0)), t0, advance = SetAdvance.AUTO)
+        var now = s.readyAt!!
+        repeat(3) { now += 30_000; s = Player.done(s, now) }
+        assertEquals(3, s.guidedSets().size)
+        val second = s.sets.first { it.setIndex == 1 }
+        s = Player.restoreSet(Player.deleteSet(s, second.id), second)
+        assertEquals("set 2 sits at the end of the list", second.id, s.sets.last().id)
+        assertEquals(listOf(0, 1, 2), s.guidedSets().map { it.setIndex })
+    }
+
+    @Test fun switchingAutoToAskDuringALeadInDropsThePendingStart() {
+        val s = Player.start(src, listOf(pose(1), pose(2)), t0, advance = SetAdvance.AUTO)
+        val ask = Player.withAdvance(s, SetAdvance.ASK)
+        assertEquals(null, ask.readyAt)
+        assertEquals(Phase.Ready, readies(ask, t0 + 5 * 60_000L).last().phase)
+    }
+
+    @Test fun minusFifteenToZeroOnARestBeforeAHoldInAutoGivesALeadIn() {
+        var s = Player.start(src, listOf(pose(1, rest = 10), pose(2)), t0, advance = SetAdvance.AUTO)
+        var now = t0
+        while (s.phase !is Phase.Resting) { now += 100; s = Player.tick(s, now) }
+        val cut = Player.adjustRest(s, -15, now + 1_000)
+        assertEquals(Phase.Ready, cut.phase)
+        assertEquals(now + 1_000 + Player.LEAD_IN_MS, cut.readyAt)
+    }
 }
