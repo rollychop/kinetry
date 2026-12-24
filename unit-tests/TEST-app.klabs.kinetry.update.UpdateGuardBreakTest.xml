@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.UpdateGuardBreakTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:04:05.288Z" hostname="runnervmee2he" time="0.893">
+  <properties/>
+  <testcase name="everySessionTypeHoldsTheForcedRestartAndLetsGo" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.257"/>
+  <testcase name="aPlayCopyNeverShowsTheBuildAgeOrGitHubRows" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.076"/>
+  <testcase name="aDebugCopyShowsNoUpdateRows" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.057"/>
+  <testcase name="holdingReleasesEvenWhenTheWorkThrows" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.047"/>
+  <testcase name="buildAgeRowGoesOnceTheUserHasChecked" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.066"/>
+  <testcase name="holdsSessionFollowsItsActiveFlag" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.057"/>
+  <testcase name="twoSessionsAtOnceHoldUntilBothEnd" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.146"/>
+  <testcase name="aNewProcessStartsWithNothingHeld" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.041"/>
+  <testcase name="buildAgeRowAt29Days" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.044"/>
+  <testcase name="buildAgeRowAt30Days" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.05"/>
+  <testcase name="buildAgeRowAt31Days" classname="app.klabs.kinetry.update.UpdateGuardBreakTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

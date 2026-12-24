@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.PackWorkerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:00:04.547Z" hostname="runnervmee2he" time="0.335">
+  <properties/>
+  <testcase name="manifestForAnotherSchemaInstallsNothing" classname="app.klabs.kinetry.diet.PackWorkerTest" time="0.077"/>
+  <testcase name="refusesWithoutTheGuardAndFetchesNothing" classname="app.klabs.kinetry.diet.PackWorkerTest" time="0.071"/>
+  <testcase name="downloadsInstallsAndSearchWorksOffline" classname="app.klabs.kinetry.diet.PackWorkerTest" time="0.1"/>
+  <testcase name="wrongHashIsNotInstalled" classname="app.klabs.kinetry.diet.PackWorkerTest" time="0.085"/>
+  <system-out><![CDATA[PackWorker: Failure {mOutputData=Data {error : no entry for this app}}
+PackWorker: Failure {mOutputData=Data {error : refused: URL guard not installed: NOT_INSTALLED}}
+PackWorker: Failure {mOutputData=Data {error : refused: URL guard not installed: FAILED}}
+PackWorker: Success {mOutputData=Data {}}
+PackWorker: Retry
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

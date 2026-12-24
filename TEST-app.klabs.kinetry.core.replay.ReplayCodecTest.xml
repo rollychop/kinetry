@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.replay.ReplayCodecTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-24T12:57:38.424Z" hostname="runnervmee2he" time="0.307">
+  <properties/>
+  <testcase name="chunksCoverTwoSecondsAndEachDecodesAlone" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.047"/>
+  <testcase name="aCorruptLengthEndsTheReadThere" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.006"/>
+  <testcase name="cuesAreRecordedOnChangeAndWhenSpoken" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.011"/>
+  <testcase name="thresholdsAndHeaderRoundTrip" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.001"/>
+  <testcase name="holdTimeAndPhaseArePerFrame" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.001"/>
+  <testcase name="roundTripKeepsPositionsProbabilitiesAndBits" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.028"/>
+  <testcase name="everyNonStaleFrameIsWrittenInOrderAndAClockResetSurvives" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.001"/>
+  <testcase name="aChunkThatInflatesTooFarIsRefused" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.008"/>
+  <testcase name="aMinuteOfSquatsAtThirtyFpsStaysUnderTheBudget" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.105"/>
+  <testcase name="outOfRangeAndNanCoordinatesClamp" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.001"/>
+  <testcase name="probabilitiesKeepEveryHundredthGate" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.002"/>
+  <testcase name="tenSecondsWithNobodyInFrameIsTiny" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.001"/>
+  <testcase name="aFlippedByteInsideAChunkLosesOnlyThatChunk" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.011"/>
+  <testcase name="repsKeepTheirFeatureValuesAsFloats" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.001"/>
+  <testcase name="aFileCutMidChunkReadsItsWholeChunks" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.007"/>
+  <testcase name="anglesSurviveTheRoundTrip" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.008"/>
+  <testcase name="anUnknownRecordIsSkippedByItsLength" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.001"/>
+  <testcase name="recordingStopsAtTheCapWithATruncatedRecord" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.042"/>
+  <testcase name="notAReplayNewerEmptyAndTooLarge" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.024"/>
+  <testcase name="theEncoderNeverSeesAPicture" classname="app.klabs.kinetry.core.replay.ReplayCodecTest" time="0.0"/>
+  <system-out><![CDATA[motion replay size: 60 s of squats at 30 fps, noise 0.002: 95.8 KB
+motion replay size: 60 s of squats at 30 fps, noise 0.003: 101.5 KB
+motion replay size: 60 s of squats at 30 fps, noise 0.006: 116.0 KB
+motion replay size: 60 s of squats at 15 fps, noise 0.003: 58.7 KB
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

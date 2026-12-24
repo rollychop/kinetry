@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.log.PlayerEdgeTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-24T12:57:35.261Z" hostname="runnervmee2he" time="0.02">
+  <properties/>
+  <testcase name="intervalFollowedByAnotherIntervalStartsItAfterTheRest" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="intervalWithNoRestRunsRoundsBackToBack" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="oneSidedIntervalAddsBothSides" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="jumpMidRestStopsTheRest" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="logSetIsIgnoredWhileRestingSoADoubleTapLogsOnce" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="logSetDuringTheSideSwitchIsIgnored" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.001"/>
+  <testcase name="buildCoercesZeroSetsAndNegativeRest" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.001"/>
+  <testcase name="pausedIntervalDoesNotRunInTheBackground" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="skippingEveryMoveEndsWithNothingToSave" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="restoreAfterJsonWithUnknownFieldsAndRejectsGarbage" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.002"/>
+  <testcase name="reorderMidRestKeepsTheRestAndTheCurrentMove" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="backgroundCatchUpStopsAtTheSideInProgress" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="emptyQueueIsDoneAndSavesNoSets" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="aSwitchSeenOnTimeStillStartsSideTwoByItself" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="aPausedSwitchIsNotCaughtUp" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="oneSidedHoldDoneEarlyOnSideTwoLogsTheShorterSide" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="skipExerciseMidRestEndsTheRestAndGoesOn" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="deletingTheLastSetMidRestReopensThatMoveLater" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="fiftyIntervalsCatchUpAcrossSeveralTicksToTheSameEnd" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.002"/>
+  <testcase name="finishingDuringRestEndsAtThatTimeAndResumeComesBackReady" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="pausingSideTwoKeepsSideOneAndTheBankedTime" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="minusFifteenOnASideSwitchStartsTheSecondSide" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <testcase name="fiftyExerciseSessionRunsToTheEndInOrder" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.013"/>
+  <testcase name="addSetMidRestAddsToTheCurrentMoveAndKeepsResting" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.001"/>
+  <testcase name="moveAndAddSetOnFinishedSessionReopenOnlyWithAddSet" classname="app.klabs.kinetry.core.log.PlayerEdgeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

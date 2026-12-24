@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.M2DataFixesTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:03:39.598Z" hostname="runnervmee2he" time="0.965">
+  <properties/>
+  <testcase name="deletingASetRenumbersTheRestAndUndoPutsItBack" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.15"/>
+  <testcase name="cameraResultsGoOutAndComeBackWithTheirSets" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.111"/>
+  <testcase name="savingTheSameUidTwiceKeepsOneSession" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.06"/>
+  <testcase name="importAndDeleteAllRunToTheEndAndFixTheActivePlan" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.091"/>
+  <testcase name="aLinkToACustomPlanThatDidNotComeAlongIsDropped" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.08"/>
+  <testcase name="exportStreamsTheSameJsonAndCsv" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.118"/>
+  <testcase name="activePlanAfterImportFollowsTheFileAndDropsWhatIsGone" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.027"/>
+  <testcase name="aSessionWithNoSetsLeftLeavesTheHistory" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.067"/>
+  <testcase name="mergeIntoAPhoneWithOtherPlansRemapsSessionsAndTheActivePlan" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.093"/>
+  <testcase name="fileDraftWritesReadsClearsAndTakesOverAnOldTableDraft" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.047"/>
+  <testcase name="nextDayIsJustAfterMidnightInTheZone" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.029"/>
+  <testcase name="monotonicClockIgnoresWallClockChanges" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.028"/>
+  <testcase name="dayNamesAreStoredBlankAndShownInTheAppLanguage" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.062"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
