@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:38:29.054Z" hostname="runnervmee2he" time="6.07">
+  <properties/>
+  <testcase name="replaceKeepsTheFlagThrottle" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.279"/>
+  <testcase name="noFastLossFlagOnMaintain" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.588"/>
+  <testcase name="oneTypoDoesNotSwitchLoseToMaintain" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.639"/>
+  <testcase name="duplicateMeasurementsInAFileImportOnce" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.27"/>
+  <testcase name="noTargetsReasonsShowNoBodyVerdicts" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.268"/>
+  <testcase name="noFlagsWithAHealthConditionOrPregnancy" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="1.137"/>
+  <testcase name="aFailedReplaceImportKeepsTheOldData" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.274"/>
+  <testcase name="fastLossAndLowIntakeShowWithALoseTarget" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.608"/>
+  <testcase name="anActivityChangeResetsAdaptiveAndAGoalOrPaceChangeKeepsIt" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.501"/>
+  <testcase name="anOldNeckIsNotCombinedAndOldReadingsNeverFeedKatch" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.272"/>
+  <testcase name="anInvalidProfileIsLeftOutAndTheRestImports" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.269"/>
+  <testcase name="hideWeightLeavesOutTheBmiOnlyEstimate" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.266"/>
+  <testcase name="noFlagsInJustTrack" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.697"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

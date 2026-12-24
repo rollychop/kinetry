@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" tests="13" skipped="1" failures="0" errors="0" timestamp="2026-12-24T04:39:32.485Z" hostname="runnervmee2he" time="0.585">
+  <properties/>
+  <testcase name="theScreenshotsShowTheRealDownloadSize" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="noManifestMeansNothingToDownload" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.045"/>
+  <testcase name="aNewModelVersionMakesTheOldFilesNotInstalled" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.072"/>
+  <testcase name="useMobileDataOnceReplacesTheWaitingDownload" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.065"/>
+  <testcase name="aTruncatedInstalledIndexMeansNoModelNotACrash" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.075"/>
+  <testcase name="theBundledManifestFailsAnyOtherPin" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.034"/>
+  <testcase name="wifiOnlyOffUsesAnyNetwork" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.035"/>
+  <testcase name="aBrokenDownloadResumesWithRange" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.05"/>
+  <testcase name="cancelStopsAQueuedDownload" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.044"/>
+  <testcase name="deleteDuringADownloadLeavesNothingInstalled" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.045"/>
+  <testcase name="wifiOnlyWaitsForAnUnmeteredNetwork" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.036"/>
+  <testcase name="anIndexForAnotherModelOnDiskIsNotUsed" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.04"/>
+  <testcase name="aSecondTapDoesNotQueueASecondDownload" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.ReplayDataTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:40:59.439Z" hostname="runnervmee2he" time="0.289">
+  <properties/>
+  <testcase name="theExportCarriesNoReplay" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.032"/>
+  <testcase name="sweepRemovesStalePartsAndOrphansButKeepsWhatIsReferenced" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.018"/>
+  <testcase name="replaceImportAndDeleteAllDeleteEveryReplay" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.031"/>
+  <testcase name="aSavedSetLinksItsReplay" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.028"/>
+  <testcase name="deletingAllReplaysKeepsTheSets" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.026"/>
+  <testcase name="replaysLiveOutsideBackup" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.027"/>
+  <testcase name="commitAndOpenFindTheFileBeforeAndAfterSave" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.019"/>
+  <testcase name="deletingASessionOrASetDeletesItsReplay" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.031"/>
+  <testcase name="aWorkoutsCameraSetKeepsItsReplayThroughTheHandBackAndTheDraft" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.03"/>
+  <testcase name="pruneKeepsTheNewestUnderTheCapAndTheSetsForgetTheRest" classname="app.klabs.kinetry.data.ReplayDataTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

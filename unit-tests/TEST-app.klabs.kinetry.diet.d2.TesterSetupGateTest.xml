@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterSetupGateTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:38:23.552Z" hostname="runnervmee2he" time="1.103">
+  <properties/>
+  <testcase name="eighteenByYearWithoutAnAnswerShowsNoTargets" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.036"/>
+  <testcase name="nineteenByYearIsNotAsked" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.081"/>
+  <testcase name="skipBeforeABirthYearShowsNoNumbers" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.076"/>
+  <testcase name="hideWeightFieldRejectsAnImpossibleWeight" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.123"/>
+  <testcase name="aYearIsFourDigitsAtMost" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.079"/>
+  <testcase name="underEighteenNeverSeesTheHealthQuestion" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.084"/>
+  <testcase name="setupAnswersSurviveRecreation" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.113"/>
+  <testcase name="birthdayQuestionOnlyAtExactlyEighteen" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.105"/>
+  <testcase name="aFutureYearIsRefused" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.073"/>
+  <testcase name="anAncientYearIsRefused" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.086"/>
+  <testcase name="hideWeightFieldStartsEmptyAndConvertsPounds" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.113"/>
+  <testcase name="eighteenWithABirthdayGoesOnToBodyAndActivity" classname="app.klabs.kinetry.diet.d2.TesterSetupGateTest" time="0.132"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

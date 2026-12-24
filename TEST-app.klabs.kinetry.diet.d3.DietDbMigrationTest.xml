@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.DietDbMigrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:38:47.313Z" hostname="runnervmee2he" time="0.347">
+  <properties/>
+  <testcase name="everyVersionHasItsSchemaFile" classname="app.klabs.kinetry.diet.d3.DietDbMigrationTest" time="0.056"/>
+  <testcase name="eachOldVersionOpensWithTheMigrations" classname="app.klabs.kinetry.diet.d3.DietDbMigrationTest" time="0.197"/>
+  <testcase name="version1MigratesTo2KeepingEverything" classname="app.klabs.kinetry.diet.d3.DietDbMigrationTest" time="0.094"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

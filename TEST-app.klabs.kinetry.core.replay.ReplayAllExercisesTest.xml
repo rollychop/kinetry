@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.replay.ReplayAllExercisesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:35:05.498Z" hostname="runnervmee2he" time="1.41">
+  <properties/>
+  <testcase name="aSymmetricHoldPicksTheSameSideOnReRun" classname="app.klabs.kinetry.core.replay.ReplayAllExercisesTest" time="0.053"/>
+  <testcase name="everyRepExerciseReRunsTheSameFacingEitherWayAndWithGaps" classname="app.klabs.kinetry.core.replay.ReplayAllExercisesTest" time="0.876"/>
+  <testcase name="thereAreThirtySevenCameraExercisesAndEveryCoachIsBuiltFromItsHeader" classname="app.klabs.kinetry.core.replay.ReplayAllExercisesTest" time="0.01"/>
+  <testcase name="oneSidedHoldsReRunTheSameOnBothSidesWithTheSwitch" classname="app.klabs.kinetry.core.replay.ReplayAllExercisesTest" time="0.126"/>
+  <testcase name="everyHoldReRunsTheSameFacingEitherWayAndWithGaps" classname="app.klabs.kinetry.core.replay.ReplayAllExercisesTest" time="0.19"/>
+  <testcase name="aCameraFlipMidSetIsKeptAndDoesNotChangeTheCoaching" classname="app.klabs.kinetry.core.replay.ReplayAllExercisesTest" time="0.015"/>
+  <testcase name="twoSidedRepExercisesKeepTheirSidesThroughTheReplay" classname="app.klabs.kinetry.core.replay.ReplayAllExercisesTest" time="0.139"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.EnergyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:34:59.536Z" hostname="runnervmee2he" time="0.001">
+  <properties/>
+  <testcase name="mifflinNotSaidAveragesTheConstants" classname="app.klabs.kinetry.core.diet.EnergyTest" time="0.0"/>
+  <testcase name="mifflinFemale" classname="app.klabs.kinetry.core.diet.EnergyTest" time="0.0"/>
+  <testcase name="katch" classname="app.klabs.kinetry.core.diet.EnergyTest" time="0.0"/>
+  <testcase name="mifflinMale" classname="app.klabs.kinetry.core.diet.EnergyTest" time="0.0"/>
+  <testcase name="tdeeUsesThePal" classname="app.klabs.kinetry.core.diet.EnergyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.BodyDataTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:38:28.468Z" hostname="runnervmee2he" time="0.573">
+  <properties/>
+  <testcase name="badRowsAreSkipped" classname="app.klabs.kinetry.diet.d3.BodyDataTest" time="0.047"/>
+  <testcase name="measurementsKeepEachSitesLatest" classname="app.klabs.kinetry.diet.d3.BodyDataTest" time="0.04"/>
+  <testcase name="exportImportRoundTrip" classname="app.klabs.kinetry.diet.d3.BodyDataTest" time="0.341"/>
+  <testcase name="oneWeighInPerDayLastWins" classname="app.klabs.kinetry.diet.d3.BodyDataTest" time="0.043"/>
+  <testcase name="intakesCountLoggedDaysAndMarkComplete" classname="app.klabs.kinetry.diet.d3.BodyDataTest" time="0.035"/>
+  <testcase name="noDietDataExportsNothing" classname="app.klabs.kinetry.diet.d3.BodyDataTest" time="0.032"/>
+  <testcase name="flagsAndTargetEdits" classname="app.klabs.kinetry.diet.d3.BodyDataTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

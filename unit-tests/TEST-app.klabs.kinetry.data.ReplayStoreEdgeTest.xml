@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.ReplayStoreEdgeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:40:59.981Z" hostname="runnervmee2he" time="0.155">
+  <properties/>
+  <testcase name="aMissingFolderIsEmptyEverywhere" classname="app.klabs.kinetry.data.ReplayStoreEdgeTest" time="0.002"/>
+  <testcase name="sweepAgeLimitsAreExact" classname="app.klabs.kinetry.data.ReplayStoreEdgeTest" time="0.002"/>
+  <testcase name="pruneAtTheRealFiftyMegabyteCapRemovesTheOldestFirst" classname="app.klabs.kinetry.data.ReplayStoreEdgeTest" time="0.058"/>
+  <testcase name="aDayOldPartThatASetRefersToIsSavedNotDeleted" classname="app.klabs.kinetry.data.ReplayStoreEdgeTest" time="0.002"/>
+  <testcase name="usageCountsOnlySavedReplaysAndIdsListsBoth" classname="app.klabs.kinetry.data.ReplayStoreEdgeTest" time="0.001"/>
+  <testcase name="sweepKeepsWhatAWorkoutDraftRefersToHoweverOldAndLeavesOtherFilesAlone" classname="app.klabs.kinetry.data.ReplayStoreEdgeTest" time="0.002"/>
+  <testcase name="commitReplacesAnOldSavedCopyAndBadIdsNeverTouchAFile" classname="app.klabs.kinetry.data.ReplayStoreEdgeTest" time="0.002"/>
+  <testcase name="pruneNeverRemovesTheKeptOneEvenWhenItIsTheOldestOrAloneOverTheCap" classname="app.klabs.kinetry.data.ReplayStoreEdgeTest" time="0.086"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

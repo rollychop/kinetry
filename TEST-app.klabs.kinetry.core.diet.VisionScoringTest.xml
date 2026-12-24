@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.VisionScoringTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:35:00.946Z" hostname="runnervmee2he" time="0.005">
+  <properties/>
+  <testcase name="rejectsCutAndWrongFiles" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.001"/>
+  <testcase name="wrongLengthIsRefused" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.001"/>
+  <testcase name="temperatureMakesAClearWinnerClose" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.0"/>
+  <testcase name="onlyAllowedDishesAndAtMostTop" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.001"/>
+  <testcase name="halfFloats" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.0"/>
+  <testcase name="nonFoodNeedsTheMargin" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.001"/>
+  <testcase name="anyLengthEmbeddingIsNormalised" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.0"/>
+  <testcase name="topKRanksByCosine" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.001"/>
+  <testcase name="parsesThePythonWritersFile" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.0"/>
+  <testcase name="matchWords" classname="app.klabs.kinetry.core.diet.VisionScoringTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

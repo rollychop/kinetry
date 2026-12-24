@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.DataManifestTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:34:13.935Z" hostname="runnervmee2he" time="0.133">
+  <properties/>
+  <testcase name="pinnedManifestParses" classname="app.klabs.kinetry.net.DataManifestTest" time="0.094"/>
+  <testcase name="newerManifestFormatIsIgnored" classname="app.klabs.kinetry.net.DataManifestTest" time="0.006"/>
+  <testcase name="packHashMustMatchItsPin" classname="app.klabs.kinetry.net.DataManifestTest" time="0.01"/>
+  <testcase name="picksTheEntryWithTheAppsIdentityHash" classname="app.klabs.kinetry.net.DataManifestTest" time="0.007"/>
+  <testcase name="oneChangedByteFails" classname="app.klabs.kinetry.net.DataManifestTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

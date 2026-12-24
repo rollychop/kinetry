@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.TesterTransferD3Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:38:58.365Z" hostname="runnervmee2he" time="0.709">
+  <properties/>
+  <testcase name="malformedSectionsAreRefusedWithoutThrowing" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.036"/>
+  <testcase name="overlongNamesInFavouritesAndPlatesAreSkipped" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.045"/>
+  <testcase name="aMinorsProfileFromAFileShowsNoNumbers" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.047"/>
+  <testcase name="duplicateBarcodesInAFileNeitherThrowNorLoseData" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.039"/>
+  <testcase name="replaceKeepsThisPhonesSafetyAnswerAndTakesTheFilesProfile" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.032"/>
+  <testcase name="anImportedProfileWithAnImpossibleHeightIsNotTakenAsIs" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.034"/>
+  <testcase name="realisticRoundTripRemapsCustomRefsKeepsNullSitesAndReimportsNothing" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.079"/>
+  <testcase name="aLargeSectionImportsInOneGo" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.354"/>
+  <testcase name="hostileRowsAreSkippedAndTheRestImports" classname="app.klabs.kinetry.diet.d3.TesterTransferD3Test" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

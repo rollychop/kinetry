@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.VisionPacksTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:39:33.078Z" hostname="runnervmee2he" time="0.554">
+  <properties/>
+  <testcase name="nothingTouchesTheNetworkBeforeTheTapAndOffMeansNoWork" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.046"/>
+  <testcase name="thisBuildPinsNoModelYetSoNothingCanBeDownloaded" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.032"/>
+  <testcase name="aModelThatIsNotTfliteIsRefused" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.069"/>
+  <testcase name="pinnedManifestMustMatch" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.033"/>
+  <testcase name="aWrongHashInstallsNothing" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.031"/>
+  <testcase name="deleteRemovesEverything" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.04"/>
+  <testcase name="anIndexForAnotherModelIsRefused" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.03"/>
+  <testcase name="downloadsIndexThenModelAndInstalls" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

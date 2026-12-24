@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.InstalledPacksConcurrencyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T04:34:27.940Z" hostname="runnervmee2he" time="1.439">
+  <properties/>
+  <testcase name="oneInstanceIsSafeAcrossThreads" classname="app.klabs.kinetry.net.InstalledPacksConcurrencyTest" time="0.547"/>
+  <testcase name="highestDataVersionNeverGoesDown" classname="app.klabs.kinetry.net.InstalledPacksConcurrencyTest" time="0.005"/>
+  <testcase name="twoInstancesWritingAtOnceKeepBothPacks" classname="app.klabs.kinetry.net.InstalledPacksConcurrencyTest" time="0.886"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
