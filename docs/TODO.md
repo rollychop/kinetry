@@ -127,6 +127,9 @@ Built: Auto/Ask/Manual with a saved lead-in time (`Guide.startAt`, held after pr
 - [ ] **Measure the guide's lines** like the yoga lines (R13): today they use the estimate; add `GuidePlan.sessionLines` to the measurer queue.
 - [ ] **Breath haptic tick** (R11, View `CLOCK_TICK`, screen-on only) and **"Breath cue in long rests"** (research §1.3): options not built.
 - [ ] **Hindi read-through** of `voice_guide_*` and the hands-free strings, with the pending one (check 63).
+- [ ] **G-A size** (code review F13): +135,088 B APK / +86,733 B AAB vs release-12, over the critique's 60 KB, inside the 600 KB gate; no cheap cut (code + EN/HI strings). Owner or critic to accept.
+- [ ] **Previous on earphones** (code review F17): repeats only a line ≤ 5 s old; an older one says nothing instead of re-planning the state's last line.
+- [ ] **Back on the hands-free screen**: add a Robolectric Back test per mode (fixed in code, covered by check 62).
 - [ ] **TalkBack note** "Kinetry will speak the workout; TalkBack still reads buttons" (research §2.5): Full with TalkBack is honoured only when picked (R21); the one-time note isn't shown yet.
 
 ## Review nits after the d2 + sounds merge (none blocks)
