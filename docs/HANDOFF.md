@@ -1,6 +1,6 @@
 # Kinetry — handoff (read this first)
 
-Updated: 2026-12-24 UTC. Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
+Updated: 2026-12-24 UTC (D4b implementer pass). Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
 
 ## Fixed rules (never change without Rohit's yes)
 - Repo: https://github.com/rollychop/kinetry (PUBLIC). Android, Kotlin 2.2.20, AGP 8.13, Compose, Room, minSdk 28, target 36. App id `in.klabs.kinetry`, namespace `app.klabs.kinetry`.
@@ -24,13 +24,14 @@ Start every agent prompt with this shared prefix, then the job:
 - main = release-13 (ba052c1, versionName 0.1.13) / debug-236: release-12 plus D4a barcode scan (merge e11e57e) and G-A hands-free guided mode + Air breath sound (merge ba052c1). Both passed code + UI recheck 1; the recheck should-fix and small items were fixed on the branches before the merge (wip/d4 71534b2: camera denial saved from the last result, typingOpen reset, band cleared on the analysis thread; wip/guided 1437ae1: close fade drained before release, Hindi "सेकंड में शुरू", fixed-time ~1.2 s inhale swell, BreathSynth re-pinned 203bb0510e2a0e67). Branch CI green on both; main Debug + Release green.
 - Sizes, release-13 assets (signed): APK 91,360,334 B, AAB 49,235,361 B; vs release-12 +236,328 APK / +232,925 AAB; vs release-6 +1.94 MB APK / +2.01 MB AAB of the 3 MB cap (about 1 MB left for D4b).
 - Leftovers in docs/TODO.md: D4a UI M1–M3; G-A code R2 (Back tests), UI N1 (guide strip padding); earlier D3, voice-video, G-A owner D1–D6 items. Reviews copied to docs/reviews/d4a-*.md, ga-*.md.
-- Real-phone numbering on main: 26 traffic, 27–35 sounds, 36–39 in-app updates, 40–48 voice and form videos, 49–52 barcode, 53–56 reserved for the D4b photo Beta, 57–64 guided mode.
+- Real-phone numbering on main: 26 traffic, 27–35 sounds, 36–39 in-app updates, 40–48 voice and form videos, 49–52 barcode, 53–56 the D4b photo Beta (on wip/d4b), 57–64 guided mode.
 - README screenshots refreshed from ci-screens-main (ba052c1), plus rows for Barcode scan and Hands-free.
 - Size gate: skips releases whose target_commitish is the build's own commit (compares with the previous release-N).
+- **D4b photo suggestions (Beta) on `wip/d4b`** (not merged; implementer done, review loop next). Pipeline `.github/workflows/food-vision.yml` + `tools/diet-data/vision/` (manual dispatch, publish=false by default and refused on main; a push with `[vision-build]` in the message does a dry build; the per-layer search makes a build take ~40 min). **Published `vision-v1` (prerelease)**: model 19.2 MB gz / 22.6 MB (12 sensitive conv/FC layers fp16, rest int8; plain int8 failed parity at 0.74–0.76), ImageEmbedder (MediaPipe 1.4.0) parity min 0.9895; index 177 dishes + 20 non-food, 1024-d. Pins committed by CI (03538f6): `feature/diet/src/main/assets/diet/vision-manifest.json`, `VisionPins.kt`. Debug build green before the pin commit (b559094); APK +170 KB over release-13. Screens in screens/d4b (60). Not built: kNN memory/Forget, Downloads row, eval set, hash-locked vision pip. Real-phone 53–56 written.
 - Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck, wip/d3, wip/updates, wip/voice-video, wip/d4, wip/d4-tests, wip/guided, wip/guided-tests (all merged).
 
 ## Next (in order)
-1. D4b food photo suggestions (Beta, off by default): TinyCLIP int8 via a manual CI workflow, parity gate, LAION note; full scope in docs/TODO.md "Diet module, D4". Size budget about 1 MB of the 3 MB cap left; if ImageEmbedder refuses the model, stop and ask (LiteRT runtime needs the owner's yes). Real-phone checks 53–56.
+1. D4b review loop on `wip/d4b` (code + UI critic + tester `wip/d4b-tests`), then merge. State below; TODO.md "Diet module, D4" lists what is built and not built.
 2. Small leftovers from the D4a/G-A rechecks when convenient (TODO).
 3. Each merge: update README screenshots, TODO, this file.
 4. Owner items below (his, not ours).
