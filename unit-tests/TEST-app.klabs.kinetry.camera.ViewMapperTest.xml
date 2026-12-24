@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.ViewMapperTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:20:46.459Z" hostname="runnervmee2he" time="0.0">
+  <properties/>
+  <testcase name="quarterTurnsSwapTheUprightSize" classname="app.klabs.kinetry.camera.ViewMapperTest" time="0.0"/>
+  <testcase name="rotationIsSnappedToRightAngles" classname="app.klabs.kinetry.camera.ViewMapperTest" time="0.0"/>
+  <testcase name="tallViewCropsTheSidesEqually" classname="app.klabs.kinetry.camera.ViewMapperTest" time="0.0"/>
+  <testcase name="frontCameraMirrorsOnlyLeftAndRight" classname="app.klabs.kinetry.camera.ViewMapperTest" time="0.0"/>
+  <testcase name="mirroringAppliesAfterRotation" classname="app.klabs.kinetry.camera.ViewMapperTest" time="0.0"/>
+  <testcase name="rotationsTurnTheSensorImageUpright" classname="app.klabs.kinetry.camera.ViewMapperTest" time="0.0"/>
+  <testcase name="wideViewCropsTopAndBottom" classname="app.klabs.kinetry.camera.ViewMapperTest" time="0.0"/>
+  <testcase name="sameAspectMapsCornersToCorners" classname="app.klabs.kinetry.camera.ViewMapperTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

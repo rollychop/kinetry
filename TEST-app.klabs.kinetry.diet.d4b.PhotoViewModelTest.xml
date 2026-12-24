@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:18:43.475Z" hostname="runnervmee2he" time="2.954">
+  <properties/>
+  <testcase name="captureUsesTheInMemoryCallbackOnly" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="2.351"/>
+  <testcase name="aDoubleTapOnTryAgainOpensTheModelOnce" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.066"/>
+  <testcase name="bigPhotosAreHalvedBeforeTheLastScale" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.059"/>
+  <testcase name="tryAgainReopensAModelThatFailedToOpen" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.022"/>
+  <testcase name="photoRecycledEvenWhenRefusedOrFailing" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.028"/>
+  <testcase name="retakeGoesBackToReady" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.044"/>
+  <testcase name="leavingWhileTheModelOpensClosesItWhenTheOpenEnds" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.031"/>
+  <testcase name="leavingBeforeTheOpenStartsNeverOpensTheModel" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.025"/>
+  <testcase name="nonFoodLine" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.024"/>
+  <testcase name="nothingIsDownloadedWithoutTheTap" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.021"/>
+  <testcase name="modelOpenedOnceAndClosedWhenTheScreenGoes" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.028"/>
+  <testcase name="switchingPhotoOffStopsTheDownloadFirst" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.027"/>
+  <testcase name="squareIsTheCentreTurnedUpright" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.061"/>
+  <testcase name="aPhotoThatLandsAsTheScreenClosesIsRecycledAndTheModelClosed" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.023"/>
+  <testcase name="noModelOrNoFoodData" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.021"/>
+  <testcase name="tryAgainAfterAFailedPhotoGoesBackToTheCamera" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.023"/>
+  <testcase name="topSuggestionsRankedAndNamedInWords" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.02"/>
+  <testcase name="photoIsDiscardedAndNoFileWritten" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.052"/>
+  <testcase name="dishesMissingFromThePackAreNeverSuggested" classname="app.klabs.kinetry.diet.d4b.PhotoViewModelTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestPhoto" tests="38" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:33:01.309Z" hostname="runnervmee2he" time="13.492">
+  <properties/>
+  <testcase name="settingsPaused[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="6.77"/>
+  <testcase name="settingsInstalled[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.263"/>
+  <testcase name="settingsDownload[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.206"/>
+  <testcase name="settingsWaitingForWifi[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.192"/>
+  <testcase name="dietSettingsRow[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.325"/>
+  <testcase name="failed[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.209"/>
+  <testcase name="picked[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.664"/>
+  <testcase name="result[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.185"/>
+  <testcase name="permission[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.188"/>
+  <testcase name="settingsOff[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.165"/>
+  <testcase name="settingsNoFoodData[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.161"/>
+  <testcase name="ready[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.142"/>
+  <testcase name="noCamera[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.154"/>
+  <testcase name="looking[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.21"/>
+  <testcase name="permissionDenied[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.16"/>
+  <testcase name="settingsDownloading[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.161"/>
+  <testcase name="settingsUnavailable[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.135"/>
+  <testcase name="searchBar[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.273"/>
+  <testcase name="notFood[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.154"/>
+  <testcase name="settingsPaused[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.135"/>
+  <testcase name="settingsInstalled[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.14"/>
+  <testcase name="settingsDownload[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.142"/>
+  <testcase name="settingsWaitingForWifi[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.145"/>
+  <testcase name="dietSettingsRow[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.217"/>
+  <testcase name="failed[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.137"/>
+  <testcase name="picked[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.264"/>
+  <testcase name="result[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.13"/>
+  <testcase name="permission[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.115"/>
+  <testcase name="settingsOff[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.134"/>
+  <testcase name="settingsNoFoodData[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.143"/>
+  <testcase name="ready[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.122"/>
+  <testcase name="noCamera[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.131"/>
+  <testcase name="looking[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.18"/>
+  <testcase name="permissionDenied[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.123"/>
+  <testcase name="settingsDownloading[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.138"/>
+  <testcase name="settingsUnavailable[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.115"/>
+  <testcase name="searchBar[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.132"/>
+  <testcase name="notFood[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestPhoto" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

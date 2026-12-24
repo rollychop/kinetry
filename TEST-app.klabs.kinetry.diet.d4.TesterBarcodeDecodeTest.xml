@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:18:28.450Z" hostname="runnervmee2he" time="0.24">
+  <properties/>
+  <testcase name="consensusAcceptsACodeReadTwiceAroundAMisread" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.004"/>
+  <testcase name="consensusIsNotFooledByTwoDifferentMisreads" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.0"/>
+  <testcase name="consensusDoesNotStallOnAlternatingMisreads" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.0"/>
+  <testcase name="lowContrastWithNoiseNeverGivesAWrongNumber" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.121"/>
+  <testcase name="twoCodesInTheFrameGiveOneOfThemWhole" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.009"/>
+  <testcase name="consensusWindowEdges" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.001"/>
+  <testcase name="ean8IsNotReadAsAnotherLength" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.021"/>
+  <testcase name="upcEInBothNumberSystemsIsExpanded" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.004"/>
+  <testcase name="aCodeCutOffIsNotRead" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.029"/>
+  <testcase name="veryLowContrastNeverGivesAWrongNumber" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.009"/>
+  <testcase name="ean13WithALeadingZeroIsFoundUnderItsOwnSpelling" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.002"/>
+  <testcase name="invertedCodeNeverGivesAWrongNumber" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.015"/>
+  <testcase name="isbnIsReadAsItsNumber" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.0"/>
+  <testcase name="oddFrameSizesDoNotCrash" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.001"/>
+  <testcase name="qrCodesAreIgnored" classname="app.klabs.kinetry.diet.d4.TesterBarcodeDecodeTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

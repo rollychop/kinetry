@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CoachViewModelSaveTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:20:37.782Z" hostname="runnervmee2he" time="0.651">
+  <properties/>
+  <testcase name="aHoldIsSavedAsSecondsNotReps" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.089"/>
+  <testcase name="aSecondSaveAfterTheFirstAddsNothing" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.08"/>
+  <testcase name="aModelThatCannotStartIsReportedSoTheScreenOffersManualLogging" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.091"/>
+  <testcase name="doubleTapOnSaveSavesOneSessionWithTheCameraResult" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.096"/>
+  <testcase name="endTwiceGivesOneSummary" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.068"/>
+  <testcase name="oldHandBackJsonStillReads" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.035"/>
+  <testcase name="fromAWorkoutTheSetIsHandedBackNotSaved" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.062"/>
+  <testcase name="aSecondSaveAfterTheFirstDoesNotCloseAgain" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.058"/>
+  <testcase name="nothingToSaveBeforeEndOrForAnEmptySet" classname="app.klabs.kinetry.camera.CoachViewModelSaveTest" time="0.06"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestBreathBig" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:29:29.424Z" hostname="runnervmee2he" time="12.916">
+  <properties/>
+  <testcase name="developerRows" classname="app.klabs.kinetry.ui.ScreenshotsTestBreathBig" time="10.126"/>
+  <testcase name="soundLabCustom" classname="app.klabs.kinetry.ui.ScreenshotsTestBreathBig" time="0.644"/>
+  <testcase name="breathSheetEnd" classname="app.klabs.kinetry.ui.ScreenshotsTestBreathBig" time="0.995"/>
+  <testcase name="licences" classname="app.klabs.kinetry.ui.ScreenshotsTestBreathBig" time="0.318"/>
+  <testcase name="breathSheet" classname="app.klabs.kinetry.ui.ScreenshotsTestBreathBig" time="0.613"/>
+  <testcase name="soundLab" classname="app.klabs.kinetry.ui.ScreenshotsTestBreathBig" time="0.219"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

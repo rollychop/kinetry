@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:15:17.963Z" hostname="runnervmee2he" time="0.007">
+  <properties/>
+  <testcase name="ignoresTheFirstWeekAfterADeficitStarts" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.002"/>
+  <testcase name="floorsAreReappliedAfterAnUpdate" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.003"/>
+  <testcase name="staysAtThePriorWithFewerThan14CompleteDays" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.0"/>
+  <testcase name="todayIsNeverInTheWindow" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.0"/>
+  <testcase name="dueOncePerWeek" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.0"/>
+  <testcase name="eachRecomputeMovesAtMost150" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.001"/>
+  <testcase name="partialDaysDoNotCount" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.0"/>
+  <testcase name="clampedToThePriorsBand" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.0"/>
+  <testcase name="needsSixWeighIns" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.0"/>
+  <testcase name="stableWeightMeansIntakeIsEnergyUse" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.0"/>
+  <testcase name="losingWeightMeansEnergyUseAboveIntake" classname="app.klabs.kinetry.core.diet.AdaptiveTdeeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

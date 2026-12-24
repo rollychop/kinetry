@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CoachJointsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:20:34.358Z" hostname="runnervmee2he" time="0.006">
+  <properties/>
+  <testcase name="squatKeyAngleIsTheKneeOnTheMatchingSide" classname="app.klabs.kinetry.camera.CoachJointsTest" time="0.004"/>
+  <testcase name="repTargetMeasuresDepthBothWays" classname="app.klabs.kinetry.camera.CoachJointsTest" time="0.001"/>
+  <testcase name="frontViewYogaUsesItsFirstTargetOnTheWorkingSide" classname="app.klabs.kinetry.camera.CoachJointsTest" time="0.0"/>
+  <testcase name="yogaCueKeysNameTheirJoint" classname="app.klabs.kinetry.camera.CoachJointsTest" time="0.0"/>
+  <testcase name="cuesPointAtTheirJoint" classname="app.klabs.kinetry.camera.CoachJointsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

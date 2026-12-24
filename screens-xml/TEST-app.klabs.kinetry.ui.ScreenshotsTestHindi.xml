@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestHindi" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:32:20.021Z" hostname="runnervmee2he" time="21.652">
+  <properties/>
+  <testcase name="todayRest" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="9.244"/>
+  <testcase name="playerStrength" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.968"/>
+  <testcase name="settingsVideos" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.433"/>
+  <testcase name="detail" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.427"/>
+  <testcase name="finish" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.896"/>
+  <testcase name="cameraPermission" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.289"/>
+  <testcase name="progress" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.572"/>
+  <testcase name="settingsCueVolume" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.498"/>
+  <testcase name="playerReleaseCaption" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.313"/>
+  <testcase name="settingsSound" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.216"/>
+  <testcase name="playerVoiceEnglish" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.246"/>
+  <testcase name="plans" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.317"/>
+  <testcase name="today" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.326"/>
+  <testcase name="library" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.339"/>
+  <testcase name="unfinishedPrompt" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.314"/>
+  <testcase name="healthPrivacy" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.224"/>
+  <testcase name="settingsSoundMore" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.501"/>
+  <testcase name="detailVideoLinkError" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.399"/>
+  <testcase name="replayExplainer" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.523"/>
+  <testcase name="progressForm" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.343"/>
+  <testcase name="progressTable" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.247"/>
+  <testcase name="playerHoldCaption" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.216"/>
+  <testcase name="plansCustom" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.301"/>
+  <testcase name="detailVideoAdd" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.162"/>
+  <testcase name="detailVideoSet" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.188"/>
+  <testcase name="settingsVoiceSpeed" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.514"/>
+  <testcase name="playerInterval" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.252"/>
+  <testcase name="settings" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.286"/>
+  <testcase name="detailVideoConsent" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.511"/>
+  <testcase name="progressCharts" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.283"/>
+  <testcase name="planBuilder" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.215"/>
+  <testcase name="settingsHealth" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.295"/>
+  <testcase name="planWeeks" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.262"/>
+  <testcase name="playerHold" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.234"/>
+  <testcase name="playerRest" classname="app.klabs.kinetry.ui.ScreenshotsTestHindi" time="0.293"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

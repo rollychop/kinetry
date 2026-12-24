@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:15:19.193Z" hostname="runnervmee2he" time="0.035">
+  <properties/>
+  <testcase name="aZeroEmbeddingSuggestsNothing" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.001"/>
+  <testcase name="clearlyNotFoodIsFlagged" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.001"/>
+  <testcase name="notFoodNeverComesWithACloseMatch" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="topZeroAndTopLargerThanTheIndex" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="onlyNonFoodPromptsGivesNoSuggestionsAndNoCrash" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="allZeroDishVectorsAreRefused" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.001"/>
+  <testcase name="wrongDimsInTheFileAreRefused" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.002"/>
+  <testcase name="versionAndMagicMismatchesAreRefused" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="anInfiniteEmbeddingSuggestsNothing" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="noNonFoodPromptsMeansNeverNotFood" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="wrongDimsAreRefused" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="tiesKeepTheIndexOrderEveryTime" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="normalisedLeavesZeroAndNaNAlone" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.001"/>
+  <testcase name="aGoodHandBuiltIndexParses" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="duplicateIdsAreRefused" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="halfFloatRoundTripOfEveryNormalValue" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.023"/>
+  <testcase name="hugeOrNegativeCountsAreRefusedWithoutAllocating" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.001"/>
+  <testcase name="aNaNEmbeddingSuggestsNothing" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="everyTruncationIsRefusedNeverACrash" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.003"/>
+  <testcase name="anIdLongerThanTheFileIsRefused" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="aTwoWayTieIsNotTwoCloseMatches" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="probabilitiesSumToOneAndAreFinite" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="softmaxOfAnEmptyOrSingleArray" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="nanOrInfiniteVectorsInTheFileAreRefused" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.0"/>
+  <testcase name="nothingAllowedGivesNoSuggestions" classname="app.klabs.kinetry.core.diet.VisionScoringEdgeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.NavigationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:21:44.152Z" hostname="runnervmee2he" time="6.63">
+  <properties/>
+  <testcase name="startSessionOpensThePlayerAndBackAsksToFinish" classname="app.klabs.kinetry.ui.NavigationTest" time="2.845"/>
+  <testcase name="bottomBarSwitchesDestinations" classname="app.klabs.kinetry.ui.NavigationTest" time="0.705"/>
+  <testcase name="filtersSheetCountsAndApplies" classname="app.klabs.kinetry.ui.NavigationTest" time="0.178"/>
+  <testcase name="formCheckOpensTheCameraSetup" classname="app.klabs.kinetry.ui.NavigationTest" time="0.347"/>
+  <testcase name="quickStartFiltersLibrary" classname="app.klabs.kinetry.ui.NavigationTest" time="0.37"/>
+  <testcase name="addedMovesShowOnToday" classname="app.klabs.kinetry.ui.NavigationTest" time="1.064"/>
+  <testcase name="todayGearOpensSettings" classname="app.klabs.kinetry.ui.NavigationTest" time="0.389"/>
+  <testcase name="firstRunSkipsToFinish" classname="app.klabs.kinetry.ui.NavigationTest" time="0.266"/>
+  <testcase name="libraryOpensExerciseDetailAndBack" classname="app.klabs.kinetry.ui.NavigationTest" time="0.463"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

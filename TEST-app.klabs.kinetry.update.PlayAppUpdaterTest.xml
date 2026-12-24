@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.PlayAppUpdaterTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:15:48.239Z" hostname="runnervmee2he" time="1.575">
+  <properties/>
+  <testcase name="twoClosedPlayScreensOnTheForcedDayLetTheUserGo" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.105"/>
+  <testcase name="homeChecksAreThrottledToSixHours" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.035"/>
+  <testcase name="aFailedPlayScreenCountsToo" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.041"/>
+  <testcase name="flexibleHappyPath" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.061"/>
+  <testcase name="noOpNeverChecks" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.036"/>
+  <testcase name="firstSeenIsClearedOnceTheUpdateIsInstalled" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.041"/>
+  <testcase name="userRejectsTheFlexibleFlowPutsTheCardAwayForToday" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.066"/>
+  <testcase name="aRestNotificationBlocksTheRestartToo" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.048"/>
+  <testcase name="notOwnedHidesEverything" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.036"/>
+  <testcase name="downloadFailsGivesTryAgain" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.049"/>
+  <testcase name="installErrorCodes" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.023"/>
+  <testcase name="aFreshInstallGetsNoWhatsNew" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.029"/>
+  <testcase name="aTimeoutGivesTheOfflineMode" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.357"/>
+  <testcase name="installFailsGoesBackToTryAgain" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.032"/>
+  <testcase name="updateNowThatOpensNoPlayScreenCountsAndSaysSo" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.063"/>
+  <testcase name="noSilentInstallWhileAnotherAppsScreenIsOpen" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.056"/>
+  <testcase name="overlayAndFirstLaunchAfterOnboardingHoldTheForcedScreen" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.064"/>
+  <testcase name="theSoftCardsUpdateThatOpensNoPlayScreenIsNotCounted" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.04"/>
+  <testcase name="anImmediateFlowLeftOpenIsReopenedOnceByItself" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.035"/>
+  <testcase name="immediateFlowAndRejectBringsTheForcedScreenBack" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.047"/>
+  <testcase name="twoVisitsToThePlayStoreLetTheUserGo" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.039"/>
+  <testcase name="laterSnoozesButNeverPastTheCountdown" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.035"/>
+  <testcase name="aSoftCardDownloadIsNeverReadAsAnImmediateFlow" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.03"/>
+  <testcase name="firstSeenIsStoredAndClearedByTheRules" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.04"/>
+  <testcase name="userCancelsDownloadGivesTryAgain" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.039"/>
+  <testcase name="stalenessAndPriorityAreReadFromPlay" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.047"/>
+  <testcase name="theGuardBlocksCompleteUpdate" classname="app.klabs.kinetry.update.PlayAppUpdaterTest" time="0.075"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

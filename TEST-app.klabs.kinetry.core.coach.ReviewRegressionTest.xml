@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.ReviewRegressionTest" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:15:11.425Z" hostname="runnervmee2he" time="0.226">
+  <properties/>
+  <testcase name="standingUpDuringABridgeSetIsNotReady" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="aFrameStallNeverCountsAsHoldTime" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.0"/>
+  <testcase name="counterAbandonsAfterAStallEvenWhenTheNextFrameIsValid" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.0"/>
+  <testcase name="lungeLabelsTheFrontLegWhenTurnedRound" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.004"/>
+  <testcase name="sessionIgnoresDuplicateAndLateFrames" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="lungeBackKneeCueFiresWhenTheBackLegIsTheNearOne" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="graceIsOneSecond" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.0"/>
+  <testcase name="setupGateReengagesOnlyAfterLeavingFrameFor1500ms" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="wristsOutOfTheFrameAreAFramingProblemForJacks" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.0"/>
+  <testcase name="looksGoodIsNotSpokenAfterEveryCorrection" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.004"/>
+  <testcase name="realPhoneSideSquatWithFarLegDimCountsEveryRepAt15And30Fps" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.022"/>
+  <testcase name="builtInCoachesCheckKindViewAndVariant" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="noisyKneeDipsWhileWalkingNeverSayGoLower" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.011"/>
+  <testcase name="highKneeMarchingNeverCountsAsSquats" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.013"/>
+  <testcase name="pushUpGateStaysOnAfterTheSetWhenStandingAndBendingArms" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.004"/>
+  <testcase name="hiddenWristsNeverShowLooksGoodAndSayKeepInView" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="aFrameStallMidRepAbandonsIt" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="walkingPastTheCameraNeverCountsNoRepsOrSpeaks" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.057"/>
+  <testcase name="lungeCountsBothLegsWithTheFarSideBarelyVisible" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.021"/>
+  <testcase name="forearmPlankWithStraightArmsAsksForForearms" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="repsBySideIsStableBetweenCounts" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.003"/>
+  <testcase name="deepSquatsWithFlatHeelsNeverSayKeepHeelsDown" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.011"/>
+  <testcase name="squatSideLockUsesLegVisibilityAndHoldsOneSecond" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="brieflyBetterMirrorDoesNotFlipTheSide" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.002"/>
+  <testcase name="yogaHoldSplitsTimePerWorkingSide" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.003"/>
+  <testcase name="bendingTheArmsWhileStandingIsNotAPushUp" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.003"/>
+  <testcase name="squatCountsWhenFarAnkleDriftsAtBottomWithoutGetReadyCue" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.003"/>
+  <testcase name="jumpingJacksCountAt65To80RepsPerMinute" classname="app.klabs.kinetry.core.coach.ReviewRegressionTest" time="0.047"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

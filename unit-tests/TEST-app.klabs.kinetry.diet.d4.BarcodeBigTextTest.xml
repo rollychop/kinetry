@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.BarcodeBigTextTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:18:18.274Z" hostname="runnervmee2he" time="0.301">
+  <properties/>
+  <testcase name="noDataShowsDownloadAndTypeTheNumber" classname="app.klabs.kinetry.diet.d4.BarcodeBigTextTest" time="0.088"/>
+  <testcase name="bigTextDropsTheSecondParagraph" classname="app.klabs.kinetry.diet.d4.BarcodeBigTextTest" time="0.069"/>
+  <testcase name="notFoundWithoutDataShowsAllThreeActions" classname="app.klabs.kinetry.diet.d4.BarcodeBigTextTest" time="0.067"/>
+  <testcase name="downloadingShowsCancelAndTypeTheNumber" classname="app.klabs.kinetry.diet.d4.BarcodeBigTextTest" time="0.077"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

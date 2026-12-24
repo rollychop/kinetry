@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.GuidedSettingsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:20:47.358Z" hostname="runnervmee2he" time="0.168">
+  <properties/>
+  <testcase name="guidedBeforeGaKeepsTheBell" classname="app.klabs.kinetry.data.GuidedSettingsTest" time="0.007"/>
+  <testcase name="choicesSurviveARestartAndBadValuesReadSafely" classname="app.klabs.kinetry.data.GuidedSettingsTest" time="0.147"/>
+  <testcase name="defaults" classname="app.klabs.kinetry.data.GuidedSettingsTest" time="0.004"/>
+  <testcase name="aFreshInstallStartsOnAutoAndKeepsItOnceSaved" classname="app.klabs.kinetry.data.GuidedSettingsTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
