@@ -265,6 +265,32 @@ class RealBreathTest {
         }
     }
 
+    @Test fun aTakeWithALongQuietEndStillFillsThePhase() {
+        // Fix round 1 (item 9 with every take in rotation): like the shipped exhales, a 1.1 s breath and then 1.4 s
+        // hovering at −21 dB. The weighted time map gives the quiet end little of the phase, so every phase from 3 s
+        // to 10 s stays within 20 dB of its peak to ≥ 85 % (a plain linear map fails at 3–4 s: ~0.8).
+        val t = breathTake(2_600, BreathTake.Kind.OUT, 91)
+        val q = Math.pow(10.0, -21.0 / 20).toFloat()
+        for (i in SRC * 1_100 / 1000 until t.pcm.size - SRC * 300 / 1000) t.pcm[i] *= q
+        val rate = 48_000
+        for (ms in listOf(3_000L, 4_000L, 6_000L, 10_000L)) {
+            val n = (ms * rate / 1000).toInt()
+            val y = RealBreath.phase(t, n, rate)
+            val w = rate / 20; val h = rate / 100
+            val env = ArrayList<Pair<Int, Double>>()
+            var s = 0
+            while (s + w <= n) {
+                var e = 0.0
+                for (i in s until s + w) e += y[i].toDouble() * y[i]
+                env += (s + w / 2) to 10 * kotlin.math.log10(e / w + 1e-30)
+                s += h
+            }
+            val peak = env.maxOf { it.second }
+            val last = env.last { it.second >= peak - 20 }.first.toDouble() / n
+            assertTrue("$ms ms: sustain $last", last >= 0.85)
+        }
+    }
+
     @Test fun aSlowStartIsSkippedSoTheTurnIsHeardEarly() {
         // Fix round 1 (S1): a take whose breath rises late loses its quiet lead-in (up to LEAD_KEEP_MS before the onset).
         val t = breathTake(1_500, BreathTake.Kind.IN, 77)

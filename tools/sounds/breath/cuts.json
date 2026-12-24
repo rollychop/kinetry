@@ -81,6 +81,19 @@
    "leadTrimMs": 160
   },
   {
+   "id": "R1-out-00119",
+   "source": "R1",
+   "kind": "out",
+   "voice": "deeper",
+   "startMs": 1360,
+   "endMs": 4020,
+   "fadeInMs": 10,
+   "fadeOutMs": 150,
+   "ship": true,
+   "note": "calm nose exhale (fix round 1: replaces R1-out-05927)",
+   "leadTrimMs": 170
+  },
+  {
    "id": "R1-out-00499",
    "source": "R1",
    "kind": "out",
@@ -146,20 +159,6 @@
    "leadTrimMs": 170
   },
   {
-   "id": "R1-out-05927",
-   "source": "R1",
-   "kind": "out",
-   "voice": "deeper",
-   "startMs": 59430,
-   "endMs": 62000,
-   "fadeInMs": 10,
-   "fadeOutMs": 150,
-   "ship": true,
-   "note": "calm nose exhale; low shelf -1.5 dB (its tail is mostly under 300 Hz: -3 dB drops it under -20 dB)",
-   "leadTrimMs": 160,
-   "lowShelfDb": -1.5
-  },
-  {
    "id": "R3M-exert-00557",
    "source": "R3M",
    "kind": "exert",
@@ -194,6 +193,20 @@
    "fadeOutMs": 150,
    "ship": true,
    "note": "exertion exhale (rep breath)"
+  },
+  {
+   "id": "R1-out-05927",
+   "source": "R1",
+   "kind": "out",
+   "voice": "deeper",
+   "startMs": 59430,
+   "endMs": 62000,
+   "fadeInMs": 10,
+   "fadeOutMs": 150,
+   "ship": false,
+   "note": "candidate (fix round 1: its long quiet end drops a 3-4 s exhale under -20 dB before 85 %, item 9)",
+   "leadTrimMs": 160,
+   "lowShelfDb": -1.5
   },
   {
    "id": "R1-in-00008",
@@ -273,19 +286,6 @@
    "ship": false,
    "note": "candidate",
    "leadTrimMs": 130
-  },
-  {
-   "id": "R1-out-00119",
-   "source": "R1",
-   "kind": "out",
-   "voice": "deeper",
-   "startMs": 1360,
-   "endMs": 4020,
-   "fadeInMs": 10,
-   "fadeOutMs": 150,
-   "ship": false,
-   "note": "candidate",
-   "leadTrimMs": 170
   },
   {
    "id": "R1-out-01251",

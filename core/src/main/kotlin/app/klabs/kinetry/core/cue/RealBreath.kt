@@ -34,6 +34,9 @@ class TakePcm(val take: BreathTake, val rate: Int, val pcm: FloatArray) {
      */
     val lead: Int by lazy { RealBreath.leadIn(pcm, rate) }
 
+    /** The middle's time-map weights per 10 ms after [lead] ([RealBreath.weights]). */
+    val weights: DoubleArray by lazy { RealBreath.weights(pcm, rate, lead) }
+
     /** The length the renderer uses (after [lead]). */
     val usedMs: Long get() = (pcm.size - lead) * 1000L / rate
 }
@@ -53,7 +56,8 @@ data class BreathCycle(val inhale: TakePcm, val exhale: TakePcm)
  *   (resampled); the middle is a granular noise stretch: sqrt-Hann grains at 50 % overlap (power-complementary, so
  *   uncorrelated grains keep the level: item 4), [GRAIN_MS] (±[JITTER_MS]) up to a middle stretch of ×1.8 and
  *   [LONG_GRAIN_MS] (±[LONG_JITTER_MS]) above it (code review S8: longer grains smear a slowed breath less), read
- *   around a pointer that follows the time map, with a 4-tap Catmull-Rom interpolator at srcRate/outRate (resample +
+ *   around a pointer that follows the time map (weighted: stretches of the take under [QUIET_DB] get [QUIET_WEIGHT] of
+ *   the time a loud stretch gets, so a take's quiet end never eats the phase: item 9 with every take), with a 4-tap Catmull-Rom interpolator at srcRate/outRate (resample +
  *   stretch in one pass: item 8). No new envelope on top of the take's own, only the edges' 10 ms fades.
  * - [render] makes [cyclesFor] cycles (4 normally) as one loop; [seed] shuffles the pools, so each seed (each hold,
  *   in SessionAudio) plays another set and order of takes, and every take gets played; ±1 dB and ±2 % rate per cycle
@@ -89,6 +93,10 @@ object RealBreath {
 
     /** A take's breath should reach −10 dB re its peak this soon (CI's take check); quieter lead-in before that is skipped (S1). */
     const val LEAD_KEEP_MS = 150
+
+    /** The weighted time map (item 9): a take's stretches quieter than this re its loudest 50 ms get [QUIET_WEIGHT]. */
+    const val QUIET_DB = -18.0
+    const val QUIET_WEIGHT = 0.1
 
     /** The stretch range a take should stay in (item 6). */
     const val MIN_FACTOR = 0.75
@@ -214,9 +222,16 @@ object RealBreath {
         val midSrc = srcLen - (a + b) * step
         val slope = midSrc / midOut // source samples per output sample in the middle
         val stretch = step / max(1e-9, slope)
+        // The middle's time map is weighted (fix round 1, item 9): quiet stretches of the take (under −18 dB re its
+        // loudest 50 ms) get [QUIET_WEIGHT] of the output time a loud stretch gets, so the breath's body fills the
+        // phase and the turn stays audible to ≥ 85 % with every shipped take, not only the loudest ones.
+        val w = t.weights
+        val wStep = t.rate / 100.0 // the weights' 10 ms frames, in source samples
+        val m0 = a * step; val m1 = srcLen - b * step
+        val c0 = cum(w, m0 / wStep); val c1 = cum(w, m1 / wStep)
         fun map(j: Double): Double = when {
             j < a -> j * step
-            j < n - b -> a * step + (j - a) * slope
+            j < n - b -> if (c1 - c0 <= 1e-9) m0 + (j - a) * slope else uncum(w, c0 + (j - a) / midOut * (c1 - c0)) * wStep
             else -> srcLen - (n - j) * step
         }
         val cross = CROSS_MS * rate / 1000.0
@@ -285,6 +300,41 @@ object RealBreath {
         val f = (pos - i).toFloat()
         val p0 = x[i - 1]; val p1 = x[i]; val p2 = x[i + 1]; val p3 = x[i + 2]
         return p1 + 0.5f * f * (p2 - p0 + f * (2f * p0 - 5f * p1 + 4f * p2 - p3 + f * (3f * (p1 - p2) + p3 - p0)))
+    }
+
+    /** Cumulative weight of [w] (per-frame weights) up to fractional frame [f]. */
+    private fun cum(w: DoubleArray, f: Double): Double {
+        if (f <= 0) return 0.0
+        val i = f.toInt().coerceAtMost(w.size - 1)
+        var s = 0.0
+        for (k in 0 until i) s += w[k]
+        return s + w[i] * (f - i).coerceAtMost(1.0) + (if (f > w.size) f - w.size else 0.0)
+    }
+
+    /** The fractional frame where the cumulative weight of [w] reaches [c] (inverse of [cum]). */
+    private fun uncum(w: DoubleArray, c: Double): Double {
+        var s = 0.0
+        for (k in w.indices) {
+            if (s + w[k] >= c) return k + (c - s) / w[k]
+            s += w[k]
+        }
+        return w.size + (c - s)
+    }
+
+    /**
+     * The middle's time-map weights per 10 ms frame (after the lead): 1 where the take is within [QUIET_DB] of its
+     * loudest 50 ms, [QUIET_WEIGHT] where it is quieter.
+     */
+    fun weights(x: FloatArray, rate: Int, lead: Int): DoubleArray {
+        val f = max(1, rate / 100)
+        val frames = max(1, (x.size - lead) / f)
+        val e = DoubleArray(frames) { k -> var sum = 0.0; for (i in lead + k * f until min(x.size, lead + (k + 1) * f)) sum += x[i].toDouble() * x[i]; sum }
+        // 50 ms windows (5 frames) for the level, as the checks measure it.
+        val lv = DoubleArray(frames) { k -> var sum = 0.0; for (i in max(0, k - 2)..min(frames - 1, k + 2)) sum += e[i]; sum }
+        val peak = lv.max()
+        if (peak <= 0) return DoubleArray(frames) { 1.0 }
+        val floor = peak * 10.0.pow(QUIET_DB / 10)
+        return DoubleArray(frames) { k -> if (lv[k] >= floor) 1.0 else QUIET_WEIGHT }
     }
 
     /**
