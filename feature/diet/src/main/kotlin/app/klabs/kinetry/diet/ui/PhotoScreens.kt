@@ -184,7 +184,9 @@ fun PhotoScreen(
     val margin = screenMargin()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize().background(c.bg)) {
-        val side = minOf(maxWidth * 0.78f, maxHeight * 0.42f, 400.dp)
+        // Once a photo is taken the square only frames the next one: it gives the suggestions the room.
+        val result = shot.phase == PhotoShot.Phase.RESULT
+        val side = minOf(maxWidth * if (result) 0.5f else 0.78f, maxHeight * if (result) 0.24f else 0.42f, 400.dp)
         if (!cameraFailed) preview()
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().background(c.bg.copy(alpha = 0.72f)).windowInsetsPadding(WindowInsets.statusBars)) {
@@ -200,7 +202,7 @@ fun PhotoScreen(
                 }
             }
             val area = Modifier.fillMaxWidth().height(side + 32.dp)
-            if (!cameraFailed) ScanGuide(side, side, area) else Spacer(area)
+            if (!cameraFailed) ScanGuide(side, side, area, plumb = false) else Spacer(area)
             Box(Modifier.fillMaxWidth().weight(1f).background(if (cameraFailed) Color.Transparent else Color.Black.copy(alpha = 0.45f))) {
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(c.bg.copy(alpha = 0.9f)).navigationBarsPadding()) {
                     val scroll = rememberScrollState()

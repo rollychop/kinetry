@@ -99,7 +99,6 @@ def text_vectors(model, tokenizer, prompts_per_item):
 # int8 variants, in the order check.py prefers them (first one that passes the gate ships). "cf" quantizes only the
 # convolution and fully connected weights (channelwise) and leaves the attention pool's other constants in float.
 INT8_VARIANTS = {
-    "wo-int8-mse": ("weight_only_mse", ("CONV_2D", "FULLY_CONNECTED")),
     "dyn-int8-cf": ("dynamic", ("CONV_2D", "FULLY_CONNECTED")),
     "wo-int8-cf": ("weight_only", ("CONV_2D", "FULLY_CONNECTED")),
     "dyn-int8": ("dynamic", ("ALL_SUPPORTED",)),
@@ -130,8 +129,7 @@ def _recipe(kind, ops, scopes=None):
                 rm.add_weight_only_config(regex=re.escape(scope), operation_name=name, num_bits=16,
                                           algorithm_key=am.AlgorithmName.FLOAT_CASTING)
             else:
-                rm.add_weight_only_config(regex=re.escape(scope), operation_name=name, num_bits=8, granularity=ch,
-                                          algorithm_key=am.AlgorithmName.MSE)
+                rm.add_weight_only_config(regex=re.escape(scope), operation_name=name, num_bits=8, granularity=ch)
         return rm.get_quantization_recipe()
     for op in ops:
         name = getattr(qt.TFLOperationName, op)
@@ -183,7 +181,7 @@ def litert_embed(path, imgs):
 
 
 def mixed_search(float_path, out_dir, imgs, ref, target=0.985):
-    """Per-layer sensitivity: quantize one conv/FC weight at a time (int8, channelwise, MSE ranges) and measure the
+    """Per-layer sensitivity: quantize one conv/FC weight at a time (int8, channelwise, min-max) and measure the
     embedding's drop; then keep the most sensitive layers in fp16 and the rest in int8, adding layers to the fp16
     set until every gate image reaches [target]. Writes model-mixed.tflite and returns its report."""
     from litert_quantizer.utils import tfl_flatbuffer_utils as tu
@@ -192,7 +190,10 @@ def mixed_search(float_path, out_dir, imgs, ref, target=0.985):
     sg = model.subgraphs[0]
     layers = []
     for idx, op in enumerate(sg.operators):
-        name = tu.get_op_name_by_index(model, 0, idx)
+        try:
+            name = tu.get_op_name_by_index(model, 0, idx)
+        except KeyError:  # an op the quantizer has no name for (never a conv or FC)
+            continue
         if name not in ("CONV_2D", "FULLY_CONNECTED", "DEPTHWISE_CONV_2D") or len(op.inputs) < 2:
             continue
         w = sg.tensors[op.inputs[1]]
