@@ -9,7 +9,11 @@ import kotlin.math.sqrt
  * chooses; these are estimates, and the probability is never shown as a number, only as a plain word ([Match]).
  */
 object VisionScoring {
-    const val TEMPERATURE = 0.01
+    /**
+     * 1 / TinyCLIP's logit scale (50.0, recorded by the pipeline in report.md and model.lock.json; CLIP's own is 100).
+     * check.py fails a model run whose scale doesn't match this.
+     */
+    const val TEMPERATURE = 0.02
     /** "Doesn't look like food" when the best non-food prompt beats the best dish by more than this cosine. */
     const val NON_FOOD_MARGIN = 0.02
     const val TOP = 3

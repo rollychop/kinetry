@@ -151,6 +151,20 @@ class PublishTest(unittest.TestCase):
         self.assertFalse(ns["passes"](dict(ok, bytes=101), g, True))
         self.assertFalse(ns["passes"]({"error": "x"}, g, True))
 
+    def test_the_app_softmax_matches_the_model_logit_scale(self):
+        # reviews/d4b-code-review.md F10: T must be 1 / the checkpoint's logit scale (TinyCLIP's is 50, not CLIP's 100).
+        src = open(os.path.join(VISION, "check.py"), encoding="utf-8").read()
+        ns = {"os": os}
+        for name in ("def app_temperature(", "def scale_matches("):
+            start = src.index(name)
+            exec(src[start:src.index("\n\n\n", start)], ns)
+        t = ns["app_temperature"](publish.ROOT)
+        lock = json.load(open(os.path.join(VISION, "model.lock.json")))
+        self.assertTrue(ns["scale_matches"](lock["model"]["logitScale"], t), f"T={t}, scale={lock['model']['logitScale']}")
+        self.assertFalse(ns["scale_matches"](100.0, 0.02))
+        self.assertFalse(ns["scale_matches"](None, 0.02))
+        self.assertTrue(ns["scale_matches"](50.004, 0.02))
+
     def test_requirements_are_pinned_and_hash_locked(self):
         for name in ("requirements-convert.txt", "requirements-check.txt", "requirements-meta.txt", "constraints-convert.txt"):
             for line in open(os.path.join(VISION, name), encoding="utf-8"):

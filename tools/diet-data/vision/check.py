@@ -93,6 +93,19 @@ VARIANTS = ("float", "dyn-int8-cf", "wo-int8-cf", "dyn-int8", "wo-int8", "mixed"
 PINNED = "pinned"
 
 
+def app_temperature(root):
+    """VisionScoring.TEMPERATURE from the app's Kotlin source: the softmax temperature the phone uses."""
+    import re
+    src = open(os.path.join(root, "core", "src", "main", "kotlin", "app", "klabs", "kinetry", "core", "diet",
+                            "VisionScoring.kt"), encoding="utf-8").read()
+    return float(re.search(r"const val TEMPERATURE = ([0-9.]+)", src).group(1))
+
+
+def scale_matches(logit_scale, temperature, tolerance=0.05):
+    """The app's softmax is CLIP's only when 1 / T is the model's logit scale (within 5 %)."""
+    return logit_scale is not None and abs(logit_scale * temperature - 1.0) <= tolerance
+
+
 def passes(r, g, held_out):
     """A candidate ships only when it reaches the int8 gate on the search's set and, when there is one, the held-out set."""
     if "error" in r or r["bytes"] > g["maxModelBytes"] or r["minCos"] < g["cosineInt8"]:
@@ -175,6 +188,10 @@ def main():
         what = "the pinned model (reuseModel)" if reuse else "no int8 model"
         failures.append(f"{what} did not reach cosine {g['cosineInt8']} on {sets} within {g['maxModelBytes']} bytes")
 
+    app_t = app_temperature(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
+    scale = json.load(open(os.path.join(args.work, "convert.json"))).get("logitScale")
+    if not scale_matches(scale, app_t):
+        failures.append(f"logit scale {scale} doesn't match the app's VisionScoring.TEMPERATURE {app_t} (1 / T must be the scale)")
     report = {"visionVersion": v, "results": results, "chosen": chosen, "failures": failures,
               "convert": json.load(open(os.path.join(args.work, "convert.json")))}
     if chosen:
@@ -212,7 +229,7 @@ def main():
         lines.append(f"- {k}: {r['minCos']:.4f} / {r['meanCos']:.4f}{held_txt}, {r['bytes']:,} bytes")
     conv = report["convert"]
     if conv.get("logitScale"):
-        lines += ["", f"TinyCLIP logit scale {conv['logitScale']:.2f} (the app's softmax assumes 100, T = 0.01)."]
+        lines += ["", f"TinyCLIP logit scale {conv['logitScale']:.2f} (the app's softmax uses T = {app_t}, scale {1 / app_t:.0f})."]
     lines += ["", f"Shipped: {chosen or 'nothing'}.", "Accuracy on food photos: not yet measured (Beta)."]
     if failures:
         lines += ["", "Failures:"] + [f"- {x}" for x in failures]

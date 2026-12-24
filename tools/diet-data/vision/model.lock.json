@@ -8,6 +8,8 @@
     "url": "https://github.com/wkcn/TinyCLIP-model-zoo/releases/download/checkpoints/TinyCLIP-ResNet-19M-Text-19M-LAION400M.pt",
     "sha256": "02f5c7170051cf122172a9f9d6332c9f57ceada0dc94e37193560628ad59ce6d",
     "size": 126949695,
+    "logitScale": 50.0,
+    "logitScaleComment": "exp(logit_scale) of this checkpoint (vision-v1 report); the app's VisionScoring.TEMPERATURE must be 1 / this.",
     "licenceSource": "The checkpoint URL is the one linked from Microsoft's MIT-licensed TinyCLIP README at the pinned commit (https://github.com/microsoft/Cream/blob/4a13c4091e78f9abd2160e7e01c02e48c1cf8fb9/TinyCLIP/README.md, model zoo table, 'TinyCLIP ResNet-19M Text-19M ... LAION-400M ... [Model]'); wkcn's model-zoo repo is the TinyCLIP author's release of those weights."
   },
   "code": {
