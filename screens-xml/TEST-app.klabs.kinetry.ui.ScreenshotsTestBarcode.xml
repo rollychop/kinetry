@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestBarcode" tests="36" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:06:01.796Z" hostname="runnervmee2he" time="19.199">
+  <properties/>
+  <testcase name="scanNoPack[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="8.893"/>
+  <testcase name="typing[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.989"/>
+  <testcase name="typingError[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.454"/>
+  <testcase name="permission[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.299"/>
+  <testcase name="scan[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.226"/>
+  <testcase name="found[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.662"/>
+  <testcase name="noCamera[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.294"/>
+  <testcase name="permissionDenied[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.208"/>
+  <testcase name="customWithBarcode[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.323"/>
+  <testcase name="notFoundNoPack[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.183"/>
+  <testcase name="customBarcodeOnAnotherFood[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.255"/>
+  <testcase name="notFoundWaitingForWifi[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.211"/>
+  <testcase name="downloadsNoBarcode[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.232"/>
+  <testcase name="downloads[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.194"/>
+  <testcase name="notFound[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.222"/>
+  <testcase name="foundHideCalories[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.375"/>
+  <testcase name="searchBar[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.386"/>
+  <testcase name="scanDownloading[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.217"/>
+  <testcase name="scanNoPack[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.248"/>
+  <testcase name="typing[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.513"/>
+  <testcase name="typingError[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.422"/>
+  <testcase name="permission[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.231"/>
+  <testcase name="scan[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.199"/>
+  <testcase name="found[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.381"/>
+  <testcase name="noCamera[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.17"/>
+  <testcase name="permissionDenied[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.21"/>
+  <testcase name="customWithBarcode[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.261"/>
+  <testcase name="notFoundNoPack[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.225"/>
+  <testcase name="customBarcodeOnAnotherFood[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.228"/>
+  <testcase name="notFoundWaitingForWifi[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.179"/>
+  <testcase name="downloadsNoBarcode[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.243"/>
+  <testcase name="downloads[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.248"/>
+  <testcase name="notFound[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.174"/>
+  <testcase name="foundHideCalories[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.271"/>
+  <testcase name="searchBar[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.159"/>
+  <testcase name="scanDownloading[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestBarcode" time="0.2"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

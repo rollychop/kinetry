@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.ReplayRecorderStressTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:00:16.246Z" hostname="runnervmee2he" time="0.573">
+  <properties/>
+  <testcase name="anAbortDuringStartLeavesNoFile" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.005"/>
+  <testcase name="everyOrderOfCommitAndDiscardEndsAsTheLastOneSays" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.033"/>
+  <testcase name="finishAndAbortRacingFromTwoThreadsLeaveNoFileAndCallBackOnce" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.15"/>
+  <testcase name="aShutDownIoThreadNeverThrowsOnTheCoachThread" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.007"/>
+  <testcase name="nothingIsRecordedBeforeStartOrAfterAbort" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.023"/>
+  <testcase name="aTightQueueCutsTheReplayShortButStillWritesTheTruncatedRecordAndEnd" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.011"/>
+  <testcase name="aFolderThatCannotBeWrittenIsAWriteErrorNotACrash" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.005"/>
+  <testcase name="aSlowDiskWithinTheBoundLosesNothing" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.33"/>
+  <testcase name="aReplayThatHitAWriteErrorMidSetIsNeverSavedAndItsFileGoes" classname="app.klabs.kinetry.camera.ReplayRecorderStressTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

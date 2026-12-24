@@ -1,0 +1,43 @@
+Compared 998 screenshots (998 base, 1022 new): 42 differences
+  added    97-breath-sheet-big-text.png
+  added    97-breath-sheet-dark.png
+  added    97-breath-sheet-hindi.png
+  added    97-breath-sheet-light.png
+  added    97b-breath-sheet-end-big-text.png
+  added    97b-breath-sheet-end-dark.png
+  added    97b-breath-sheet-end-hindi.png
+  added    97b-breath-sheet-end-light.png
+  added    97c-breath-developer-big-text.png
+  added    97c-breath-developer-dark.png
+  added    97c-breath-developer-hindi.png
+  added    97c-breath-developer-light.png
+  added    97d-breath-sound-lab-big-text.png
+  added    97d-breath-sound-lab-dark.png
+  added    97d-breath-sound-lab-hindi.png
+  added    97d-breath-sound-lab-light.png
+  added    97e-breath-licences-big-text.png
+  added    97e-breath-licences-dark.png
+  added    97e-breath-licences-hindi.png
+  added    97e-breath-licences-light.png
+  added    97e-breath-sound-lab-custom-big-text.png
+  added    97e-breath-sound-lab-custom-dark.png
+  added    97e-breath-sound-lab-custom-hindi.png
+  added    97e-breath-sound-lab-custom-light.png
+  changed  29f-settings-sound-voice-dark.png: 17687 pixels changed, box x120-935 y2301-2399
+  changed  29f-settings-sound-voice-hindi.png: 16401 pixels changed, box x120-690 y2118-2281
+  changed  29f-settings-sound-voice-light.png: 17773 pixels changed, box x120-935 y2301-2399
+  changed  30-settings-about-dark.png: 405160 pixels changed, box x60-1019 y168-2091
+  changed  30-settings-about-light.png: 406152 pixels changed, box x60-1019 y168-2091
+  changed  30b-settings-food-and-body-dark.png: 22548 pixels changed, box x60-1019 y2171-2399
+  changed  30b-settings-food-and-body-light.png: 22600 pixels changed, box x60-1019 y2171-2399
+  changed  95-guided-settings-sound-dark.png: 17687 pixels changed, box x120-935 y2301-2399
+  changed  95-guided-settings-sound-hindi.png: 16401 pixels changed, box x120-690 y2118-2281
+  changed  95-guided-settings-sound-light.png: 17773 pixels changed, box x120-935 y2301-2399
+  changed  95b-guided-breath-sheet-big-text.png: 267277 pixels changed, box x61-1013 y217-2135
+  changed  95b-guided-breath-sheet-dark.png: 684702 pixels changed, box x0-1079 y0-2135
+  changed  95b-guided-breath-sheet-hindi.png: 647878 pixels changed, box x0-1079 y0-2135
+  changed  95b-guided-breath-sheet-light.png: 685917 pixels changed, box x0-1079 y0-2135
+  changed  95c-guided-breath-custom-big-text.png: 699648 pixels changed, box x60-1019 y98-2133
+  changed  95c-guided-breath-custom-dark.png: 467277 pixels changed, box x60-1019 y72-2133
+  changed  95c-guided-breath-custom-hindi.png: 788126 pixels changed, box x60-1019 y72-2124
+  changed  95c-guided-breath-custom-light.png: 786624 pixels changed, box x60-1019 y72-2133

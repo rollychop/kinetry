@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.BodyCompTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:55:55.438Z" hostname="runnervmee2he" time="0.002">
+  <properties/>
+  <testcase name="navyFemale" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="navyGuards" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.001"/>
+  <testcase name="lowBodyFatThresholds" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="deurenbergMale" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="aboveTypicalByAgeAndSex" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="onlyTapeAndDeviceValuesFeedKatch" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="whtrBands" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="insightTruthTable" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.001"/>
+  <testcase name="deurenbergFemale" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="combineRulePrefersDeviceThenTapeThenBmi" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="implausibleNavyFallsBackToRfmAndAsksToRemeasure" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="waistCutOffsBySex" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="notSaidWidensTheRange" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="bmiClassesBothSets" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="rfmMale" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="notSaidAveragesTheFormulas" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="rfmFemale" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <testcase name="navyMale" classname="app.klabs.kinetry.core.diet.BodyCompTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

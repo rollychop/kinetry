@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.TesterPhotoScreensHindiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:59:21.908Z" hostname="runnervmee2he" time="0.115">
+  <properties/>
+  <testcase name="switchedOffShowsNoModelCardOrDownload" classname="app.klabs.kinetry.diet.d4b.TesterPhotoScreensHindiTest" time="0.064"/>
+  <testcase name="thePhotoScreenShowsNoNumbersOrCalories" classname="app.klabs.kinetry.diet.d4b.TesterPhotoScreensHindiTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

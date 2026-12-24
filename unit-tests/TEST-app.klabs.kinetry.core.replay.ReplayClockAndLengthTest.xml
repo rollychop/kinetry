@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T17:55:59.911Z" hostname="runnervmee2he" time="0.767">
+  <properties/>
+  <testcase name="aLongHoldWithNoAttemptsKeepsItsWindowBounded" classname="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" time="0.041"/>
+  <testcase name="duplicateAndLateFramesAreSkippedExactlyAsTheCoachSkipsThem" classname="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" time="0.006"/>
+  <testcase name="aLongPauseCountsTwoSecondsAndNeverTriggersTheCap" classname="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" time="0.011"/>
+  <testcase name="aThirtyFiveMinuteSetStopsAtThirtyMinutesUnderTheSizeAndMemoryBudgets" classname="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" time="0.68"/>
+  <testcase name="bigUptimeAndEpochTimestampsSurviveExactly" classname="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" time="0.011"/>
+  <testcase name="aRepThatSpansAClockRestartStaysInsideTheTimeline" classname="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" time="0.006"/>
+  <testcase name="theStaleLimitIsExactlyTenSeconds" classname="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" time="0.003"/>
+  <testcase name="aClockRestartMidSetIsKeptAndReRunsTheSame" classname="app.klabs.kinetry.core.replay.ReplayClockAndLengthTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
