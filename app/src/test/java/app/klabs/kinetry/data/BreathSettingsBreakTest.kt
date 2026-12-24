@@ -94,7 +94,7 @@ class BreathSettingsBreakTest {
         assertEquals(BreathStyle.OFF, SettingsStore(o).settings.first().breathStyle)
     }
 
-    @Ignore("BUG (owner decision D-B2): a release-13 user on Auto (stored \"AUTO\") hears Real breath after updating, without choosing it; the plan kept Auto on Air until Rohit approves the takes (UI/sound critique M2)")
+    // Fix round 1: was @Ignore (tester bug); fixed.
     @Test fun anAutoUserFromRelease13StillHearsAirUntilRealBreathIsApproved() = runBlocking {
         val st = store("r13-auto")
         release13(st, "AUTO")

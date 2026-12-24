@@ -183,17 +183,43 @@ class RealBreathTest {
         assertEquals(2, RealBreath.fitting(listOf(flatTake(2_600, seed = 3), flatTake(2_700, seed = 4)), 3_000).size)
     }
 
-    @Test fun loopIsLevelledOnAirsWeightedLevel() {
+    @Test fun loopIsLevelledOnAirsWeightedLeq() {
+        // Fix round 1 (UI S2): matched on the A-weighted Leq over the cycle, not only the loudest 400 ms, so Real breath
+        // and Air sound equally loud over a whole breath on earphones (within 1 dB at every preset).
         val rate = 48_000
         for (pace in BreathPace.PRESETS) {
-            val real = RealBreath.loudestADb(RealBreath.toFloat(RealBreath.render(pace, INS, OUTS, rate)), rate)
-            assertEquals(pace.label(), RealBreath.TARGET_A_DB, real, 0.3)
-            // Item 10: style switch Air ↔ Real within 1 dB weighted, on both Air styles.
-            for (style in listOf(BreathStyle.AIR, BreathStyle.AIR_TONE)) {
-                val air = RealBreath.loudestADb(RealBreath.toFloat(BreathSynth.render(pace, style, rate)), rate)
-                assertTrue("$style ${pace.label()}: Air ${"%.2f".format(air)} vs Real ${"%.2f".format(real)}", abs(air - real) <= 1.0)
-            }
+            val x = RealBreath.toFloat(RealBreath.render(pace, INS, OUTS, rate))
+            val real = RealBreath.leqADb(x, 0, x.size, rate)
+            assertEquals(pace.label(), RealBreath.TARGET_LEQ_A_DB, real, 1.0)
+            val n = BreathSynth.samples(pace.cycleMs, rate)
+            val air = RealBreath.toFloat(BreathSynth.render(pace, BreathStyle.AIR, rate))
+            val airDb = RealBreath.leqADb(air, 0, n, rate)
+            assertTrue("${pace.label()}: Air ${"%.2f".format(airDb)} vs Real ${"%.2f".format(real)}", abs(airDb - real) <= 1.0)
         }
+    }
+
+    @Test fun theTargetsAreAirsOwnLevels() {
+        // TARGET_LEQ_A_DB is Air's cycle Leq at 4·6; SPEAKER_GAIN_DB lifts Real breath on the phone speaker to Air + tone's
+        // speaker-weighted Leq (measured on the shipped takes' WAVs in fix round 1: within 1 dB at every preset).
+        val rate = 48_000
+        val n = BreathSynth.samples(BreathPace.DEFAULT.cycleMs, rate)
+        val air = RealBreath.toFloat(BreathSynth.render(BreathPace.DEFAULT, BreathStyle.AIR, rate))
+        assertEquals(RealBreath.TARGET_LEQ_A_DB, RealBreath.leqADb(air, 0, n, rate), 0.1)
+        val tone = RealBreath.toFloat(BreathSynth.render(BreathPace.DEFAULT, BreathStyle.AIR_TONE, rate))
+        val toneSpk = RealBreath.leqSpeakerDb(tone, 0, n, rate)
+        assertTrue("Air + tone on the speaker ${"%.2f".format(toneSpk)}", toneSpk in -30.6..-29.8)
+        assertTrue(RealBreath.SPEAKER_GAIN_DB in 0.0..3.0)
+    }
+
+    @Test fun streamedLeqMatchesTheArrayFilters() {
+        val rate = 48_000
+        val x = flatTake(3_000, seed = 9).pcm
+        val y = RealBreath.aWeighted(x, 24_000)
+        val ref = 10 * kotlin.math.log10(y.sumOf { it * it } / y.size)
+        assertEquals(ref, RealBreath.leqADb(x, 0, x.size, 24_000), 0.01)
+        // The speaker weighting only takes away (lows), never adds.
+        assertTrue(RealBreath.leqSpeakerDb(x, 0, x.size, 24_000) <= RealBreath.leqADb(x, 0, x.size, 24_000))
+        assertEquals(rate, 48_000)
     }
 
     @Test fun aFixedRenderIsAlwaysTheSameAndSeedsDiffer() {
@@ -219,6 +245,34 @@ class RealBreathTest {
         }
     }
 
+    /** Six takes per kind with the shipped lengths (BreathPins.TAKES), so the pools are today's. */
+    private fun shipped(kind: BreathTake.Kind) = BreathPins.TAKES.filter { it.kind == kind }.mapIndexed { i, t -> breathTake(t.lengthMs, kind, 300L + 10 * kind.ordinal + i) }
+
+    @Test fun theLoopRotatesTheShippedTakesAtEveryPreset() {
+        // Code review M2t: the take ids per cycle, with the shipped lengths: ≥ 3 different inhales and exhales in a loop
+        // at 4·6, 4·4 and 5·5, and across seeds (holds) every shipped take plays.
+        val ins = shipped(BreathTake.Kind.IN)
+        val outs = shipped(BreathTake.Kind.OUT)
+        assertEquals(6, ins.size)
+        assertEquals(6, outs.size)
+        for (pace in listOf(BreathPace.DEFAULT, BreathPace.of(4_000, 4_000), BreathPace.of(5_000, 5_000), BreathPace.of(3_000, 3_000), BreathPace.of(8_000, 10_000))) {
+            val plan = RealBreath.plan(pace, ins, outs, seed = 7L, cycles = 4)
+            assertTrue("${pace.label()} inhales ${plan.map { it.inhale.take.id }}", plan.map { it.inhale.take.id }.toSet().size >= 3)
+            assertTrue("${pace.label()} exhales ${plan.map { it.exhale.take.id }}", plan.map { it.exhale.take.id }.toSet().size >= 3)
+            val heard = (1L..12L).flatMap { seed -> RealBreath.plan(pace, ins, outs, seed, 4).flatMap { listOf(it.inhale, it.exhale) } }
+            val missing = (ins + outs).map { it.take.id }.toSet() - heard.map { it.take.id }.toSet()
+            assertTrue("${pace.label()} never played: $missing", missing.isEmpty())
+        }
+    }
+
+    @Test fun aSlowStartIsSkippedSoTheTurnIsHeardEarly() {
+        // Fix round 1 (S1): a take whose breath rises late loses its quiet lead-in (up to LEAD_KEEP_MS before the onset).
+        val t = breathTake(1_500, BreathTake.Kind.IN, 77)
+        for (i in 0 until SRC * 400 / 1000) t.pcm[i] *= 0.1f
+        assertTrue("lead ${t.lead}", t.lead in SRC * 200 / 1000..SRC * 300 / 1000)
+        assertEquals(0, breathTake(1_500, BreathTake.Kind.IN, 78).lead)
+    }
+
     @Test fun rendersFastEnoughForALowEndPhone() {
         val rate = 48_000
         repeat(3) { RealBreath.render(BreathPace.DEFAULT, INS, OUTS, rate) } // warm up
@@ -229,7 +283,8 @@ class RealBreathTest {
             best = min(best, (System.nanoTime() - t0) / 1_000_000)
         }
         println("Real breath 4·6 ×4 at 48 kHz: $best ms")
-        assertTrue("render $best ms", best < 250)
+        // B2's target is < 100 ms on a JVM box (fix round 1: ~50 ms here); 150 leaves room for a busy CI runner.
+        assertTrue("render $best ms", best < 150)
     }
 
     @Test fun oneShotIsResampledAndFadedOut() {
@@ -239,8 +294,8 @@ class RealBreathTest {
         assertEquals(0, y.last().toInt())
     }
 
-    @Test fun airWeightedLevelIsTheTarget() {
-        // The target sits between Air (earphones) and Air + tone (speaker), so both are within 1 dB of it.
+    @Test fun airWeightedLevelIsTheTakeTarget() {
+        // process.py levels each take's loudest 400 ms to TARGET_A_DB, between Air (earphones) and Air + tone (speaker).
         for (style in listOf(BreathStyle.AIR, BreathStyle.AIR_TONE)) {
             val air = RealBreath.loudestADb(RealBreath.toFloat(BreathSynth.render(BreathPace.DEFAULT, style, 48_000)), 48_000)
             assertEquals("$style", RealBreath.TARGET_A_DB, air, 0.8)
@@ -255,5 +310,5 @@ class RealBreathTest {
     }
 }
 
-const val PIN_4_6_S3_48K = "6373a7c05cbea86d"
-const val PIN_3_3_S1_44K = "c9f4b3c6f69e0e5b"
+const val PIN_4_6_S3_48K = "05d6db4eb87e3316"
+const val PIN_3_3_S1_44K = "604913b7a5886f6b"

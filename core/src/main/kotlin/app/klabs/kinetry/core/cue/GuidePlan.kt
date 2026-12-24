@@ -49,11 +49,17 @@ object GuidePlan {
     /** Rep breath: only the first this many reps of the first set of a move, then silence. */
     const val REP_BREATH_REPS = 3
 
-    /** Rep breath: never on a lift shorter than this (the exhale wouldn't fit). */
+    /** Rep breath: never on a lift shorter than this (the exhale wouldn't fit). Today's lift is always 1 s; the guard is for future tempos. */
     const val REP_BREATH_MIN_PHASE_MS = 600L
 
     /**
-     * When the rep exhales sound (heard times on the player's clock), for [s] now: one at each lift ("1", "2", "3")
+     * Rep breath: the exhale starts this long after the count's number (fix round 1, UI S3 / tester T3), so the word
+     * is heard first; speech also ducks it 12 dB (ShotMixer), and it fits the rest of the 1 s lift (≤ 780 ms).
+     */
+    const val REP_BREATH_DELAY_MS = 200L
+
+    /**
+     * When the rep exhales sound (heard times on the player's clock), for [s] now: one at each lift, [REP_BREATH_DELAY_MS] after its number ("1", "2", "3")
      * of the tempo count's first [REP_BREATH_REPS] reps, first set of a move only, sets of [REP_BREATH_MIN_TARGET]
      * reps or more, never planks, holds, weighted sets or the camera (none have the tempo count). Empty when
      * [GuideOptions.repBreath] is off.
@@ -181,7 +187,7 @@ object GuidePlan {
                 // The exhale on effort: on the lift (the count's number), early reps of the first set only.
                 if (breaths != null && setNo == 1 && target >= REP_BREATH_MIN_TARGET && k <= REP_BREATH_REPS &&
                     rep - down >= REP_BREATH_MIN_PHASE_MS
-                ) breaths += top
+                ) breaths += top + REP_BREATH_DELAY_MS
                 val text = if (target >= MORE_MIN_TARGET && k == target - 3) lines!!.moreN.format(Locale.ROOT, 3) else k.toString()
                 out += line("g:n:$id:$k", top, text, CueLevel.P1, voice!!)
             }

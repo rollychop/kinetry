@@ -62,7 +62,8 @@ data class AppSettings(
      */
     val setAdvance: SetAdvance = SetAdvance.MANUAL,
     /**
-     * Settings → Sound & voice → Breath guide: Auto (Real breath, Air for a hold whose takes can't play) for new
+     * Settings → Sound & voice → Breath guide: Auto (Air on earphones, Air + tone on the speaker, until Rohit's D-B2 yes
+     * makes it Real breath; Real breath is its own choice meanwhile) for new
      * installs; someone who had Guided before G-A gets Bell and everyone else from before G-A Off, so nothing
      * changes for them until they pick one (critique R13, code review F5).
      */
@@ -71,7 +72,7 @@ data class AppSettings(
     val breathPace: String = BreathPace.DEFAULT.encode(),
     /** Settings → Sound & voice → Breath guide → Real breath's voice (Deeper; Lighter once it ships: item 12). */
     val breathVoice: BreathVoice = BreathVoice.DEEPER,
-    /** Settings → Sound & voice → Breath guide → Guide the first minute, then fade (off: guide the whole hold). */
+    /** Settings → Sound & voice → Breath guide → Guide the first six breaths only, then quiet (off: guide the whole hold). */
     val breathFirstMinute: Boolean = false,
     /** Settings → Sound & voice → Breath guide → Breath on reps: an exhale on each lift of the tempo count (off). */
     val repBreath: Boolean = false,

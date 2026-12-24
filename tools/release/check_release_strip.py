@@ -18,6 +18,8 @@ CLASSES = (
     # Real breath's Sound lab (debug only, real-breath critique B5).
     "app.klabs.kinetry.audio.SoundLab",
     "app.klabs.kinetry.audio.SoundLabKt",
+    "app.klabs.kinetry.audio.LabPlayer",
+    "app.klabs.kinetry.audio.ComposableSingletons$SoundLabKt",
 )
 # Text that only the simulator's screen holds (UpdateSimulator.kt).
 STRINGS = (b"Accept the flow and start the download", b"The update simulator is for debug builds", b"The Sound lab is for debug builds")

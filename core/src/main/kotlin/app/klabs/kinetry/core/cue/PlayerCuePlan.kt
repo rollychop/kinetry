@@ -79,7 +79,7 @@ object PlayerCuePlan {
         val stop = doneAt - COUNTDOWN * 1000L
         val breathAt = breathStartMs(spoken)
         val firstStop = if (firstMinute) zero + breathAt + FIRST_MINUTE_CYCLES * pace.cycleMs else Long.MAX_VALUE
-        return BreathBed(pace, style, zero, breathAt, minOf(stop, firstStop))
+        return BreathBed(pace, style, zero, breathAt, minOf(stop, firstStop), hold = "${s.uid}|${s.cursor}|${s.sets.size}|${p.side}")
     }
 
     /** A re-plan keeps cues this far in the past, so one due right now isn't lost. */

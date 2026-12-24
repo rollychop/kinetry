@@ -18,6 +18,7 @@ import app.klabs.kinetry.core.cue.BreathPace
 import app.klabs.kinetry.core.cue.BreathStyle
 import app.klabs.kinetry.core.cue.BreathSynth
 import app.klabs.kinetry.core.cue.BreathVoice
+import app.klabs.kinetry.core.cue.LoopRenders
 import app.klabs.kinetry.core.cue.RealBreath
 import app.klabs.kinetry.core.cue.ShotMixer
 
@@ -29,22 +30,32 @@ import app.klabs.kinetry.core.cue.ShotMixer
  * screen, so Bluetooth earphones don't fall asleep and clip the next line's first syllable.
  *
  * The bed plays mixed, with no audio focus (music never ducks for it); speech ducks it by 8 dB (Air) or 12 dB (Real
- * breath, which sits in the speech band), ramped. Every start, stop, jump, bed change and close fades over 30 ms
- * ([BedMixer]), so nothing clicks. Real breath's takes are decoded once and its 4-cycle loop rendered ahead on a
- * background thread when the track opens or the pace changes (code review F7); the audio thread never renders or
- * decodes. A hold whose Real breath isn't ready by its first breath, or takes that can't be decoded, play Air
- * instead ([BedChoice]), never silence. No new permission.
+ * breath, which sits in the speech band), ramped, and ducks the rep exhales 12 dB too. Every start, stop, jump, bed
+ * change and close fades over 30 ms ([BedMixer], [ShotMixer]), so nothing clicks; a rep exhale still sounding when the
+ * track closes fades with it (fix round 1, code M1). Real breath's takes are decoded once and its 4-cycle loop
+ * rendered ahead on a background thread ([LoopRenders]) when the track opens or the pace changes (code review F7);
+ * each hold plays the loop rendered for it at the previous hold, with its own seed, so the takes rotate from hold to
+ * hold (M2), and starts the next one. The audio thread never renders or decodes. A hold whose Real breath isn't ready
+ * by its first breath, or takes that can't be decoded or rendered (never tried again: S1), play Air instead
+ * ([BedChoice]), never silence. The track runs at the phone's rate up to 48 kHz ([RealBreath.rateFor]: memory). On the
+ * phone speaker Real breath plays [RealBreath.SPEAKER_GAIN_DB] louder, matching Air + tone there (UI S2). No new
+ * permission.
  */
 class SessionAudio(context: Context) {
     private val audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val main = Handler(Looper.getMainLooper())
 
-    /** The phone's own output rate (resampling loses the fast path), else 48 kHz. */
-    val rate: Int = runCatching { audio.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toInt() }.getOrNull()
-        ?.takeIf { it in 8_000..192_000 } ?: BreathSynth.DEFAULT_RATE
+    /**
+     * The phone's own output rate (resampling loses the fast path) up to 48 kHz (a 96 kHz phone's loops would pass the
+     * memory budget: fix round 1, N1/N3), else 48 kHz.
+     */
+    val rate: Int = RealBreath.rateFor(
+        runCatching { audio.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toInt() }.getOrNull()
+            ?.takeIf { it in 8_000..192_000 } ?: BreathSynth.DEFAULT_RATE,
+    )
 
-    /** The bed to play, its loop (of [cycles] cycles), cache key and duck depth (worked out once per change: F15). */
-    private class Want(val bed: BreathBed, val pcm: ShortArray, val key: String, val cycles: Int, val duckDb: Double)
+    /** The bed to play, its loop (of [cycles] cycles), cache key, duck depth and gain (worked out once per change: F15). */
+    private class Want(val bed: BreathBed, val pcm: ShortArray, val key: String, val cycles: Int, val duckDb: Double, val gain: Double = 1.0)
 
     @Volatile private var bed: BreathBed? = null
     @Volatile private var want: Want? = null
@@ -57,22 +68,27 @@ class SessionAudio(context: Context) {
         set(v) {
             if (field == v) return
             field = v
-            synchronized(this) { takes = null; takesFailed = false }
+            synchronized(this) { takes = null; takesFailed = false; exhales = emptyList() }
         }
 
     /** Earphones (wired, Bluetooth, USB) or the phone's speaker: Air's Auto fallback follows it. */
     @Volatile var route: AudioRoute = AudioRoute.SPEAKER
         private set
 
-    /** The last rendered loops (Real breath and Air), by "pace|style|voice|rate". */
-    private val cycles = object : LinkedHashMap<String, ShortArray>(4, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ShortArray>?) = size > MAX_CYCLES
-    }
     private val renderer = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
         Thread(r, "kinetry-breath-render").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
     }
-    private val pending = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /**
+     * The rendered loops (Real breath and Air), by "pace|style|voice|rate[|generation]": at most two Real loops (this
+     * hold's and the next one's) and an Air, in [LOOP_BUDGET] bytes. A render that throws is never tried again (S1).
+     */
+    private val loops = LoopRenders(renderer, LOOP_BUDGET) { main.post { setBed(bed) } }
     private val app = context.applicationContext
+
+    /** The Real breath loop generation this hold plays (its seed is SEED + generation), and the hold it belongs to. */
+    @Volatile private var realGen = 0L
+    private var genHold: String? = null
 
     /** Real breath's decoded takes (renderer thread only writes it), or null until loaded. */
     @Volatile private var takes: BreathTakes.Set? = null
@@ -138,30 +154,23 @@ class SessionAudio(context: Context) {
             BreathStyle.AIR, BreathStyle.AIR_TONE -> listOf(resolved)
             else -> emptyList()
         }
-        for (air in airs) render(airKey(pace, air)) { BreathSynth.render(pace, air, rate) }
+        for (air in airs) loops.render(airKey(pace, air)) { BreathSynth.render(pace, air, rate) }
         if (resolved == BreathStyle.REAL) {
-            render(realKey(pace)) {
-                val t = loadTakes() ?: return@render null
-                RealBreath.render(pace, t.ins, t.outs, rate, seed = SEED)
-            }
+            renderReal(pace, realGen)
+            // Another pace's Real loops won't play again soon (N2).
+            val keep = "${pace.encode()}|REAL|"
+            loops.evict { "|REAL|" in it && !it.startsWith(keep) }
         }
     }
 
-    private fun render(key: String, make: () -> ShortArray?) {
-        if (synchronized(cycles) { cycles.containsKey(key) } || !pending.add(key)) return
-        renderer.execute {
-            try {
-                val pcm = runCatching { make() }.getOrNull()
-                if (pcm != null) synchronized(cycles) { cycles[key] = pcm }
-            } finally {
-                pending.remove(key)
-            }
-            // The bed may be waiting for this loop.
-            main.post { setBed(bed) }
+    private fun renderReal(pace: BreathPace, gen: Long) {
+        loops.render(realKey(pace, gen)) {
+            val t = loadTakes() ?: return@render null
+            RealBreath.render(pace, t.ins, t.outs, rate, seed = SEED + gen)
         }
     }
 
-    /** Decodes the takes once (renderer thread); null, and Air from then on, when they can't be. */
+    /** Decodes the takes once (renderer thread); null, and Air from then on, when they can't be (any Throwable: S1). */
     private fun loadTakes(): BreathTakes.Set? {
         takes?.let { return it }
         if (takesFailed) return null
@@ -170,7 +179,7 @@ class SessionAudio(context: Context) {
             exhales = t.exerts.map { RealBreath.oneShot(it, rate, maxMs = REP_EXHALE_MAX_MS) }
             takes = t
             t
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             takesFailed = true
             null
         }
@@ -189,22 +198,44 @@ class SessionAudio(context: Context) {
     }
 
     private fun resolveWant(b: BreathBed): Want? {
-        val real = synchronized(cycles) { cycles[realKey(b.pace)] }
-        val style = choice.choose(b, route, realReady = real != null, realFailed = takesFailed, now = clock())
+        if (b.style.resolve(route) == BreathStyle.REAL) bindGeneration(b)
+        val realKey = realKey(b.pace, realGen)
+        val real = loops.get(realKey)
+        val failed = takesFailed || loops.failed(realKey)
+        val style = choice.choose(b, route, realReady = real != null, realFailed = failed, now = clock())
         if (style == null) {
             prepare(b.pace)
             return null
         }
         if (style == BreathStyle.REAL && real != null) {
-            return Want(b, real, "${realKey(b.pace)}|${b.zeroMs}", RealBreath.cyclesFor(b.pace, rate), RealBreath.DUCK_DB)
+            val speaker = route == AudioRoute.SPEAKER
+            val gain = if (speaker) Math.pow(10.0, RealBreath.SPEAKER_GAIN_DB / 20) else 1.0
+            return Want(b, real, "$realKey|$route|${b.zeroMs}", RealBreath.cyclesFor(b.pace, rate), RealBreath.DUCK_DB, gain)
         }
         val key = airKey(b.pace, style)
-        val pcm = synchronized(cycles) { cycles[key] }
+        val pcm = loops.get(key)
         if (pcm == null) {
-            render(key) { BreathSynth.render(b.pace, style, rate) }
+            loops.render(key) { BreathSynth.render(b.pace, style, rate) }
             return null
         }
         return Want(b, pcm, "$key|${b.zeroMs}", 1, BedMixer.DUCK_DB)
+    }
+
+    /**
+     * A new hold plays the newest Real breath loop that is ready (each generation has its own seed, so another set and
+     * order of takes: code review M2), and starts rendering the next one for the hold after; older ones go (N2).
+     * A resumed hold keeps its loop (the hold is known by [BreathBed.holdKey], not by its clock).
+     */
+    private fun bindGeneration(b: BreathBed) {
+        if (genHold == b.holdKey) return
+        val next = realGen + 1
+        if (genHold != null && loops.get(realKey(b.pace, next)) != null) realGen = next
+        genHold = b.holdKey
+        val gen = realGen
+        val keep = setOf(realKey(b.pace, gen), realKey(b.pace, gen + 1))
+        loops.evict { "|REAL|" in it && it !in keep }
+        renderReal(b.pace, gen)
+        renderReal(b.pace, gen + 1)
     }
 
     /** A spoken line is playing until [until] (the player's clock): the bed sits 8 dB (Real breath 12 dB) lower meanwhile. */
@@ -227,7 +258,7 @@ class SessionAudio(context: Context) {
     }
 
     private fun airKey(pace: BreathPace, style: BreathStyle) = "${pace.encode()}|$style|$rate"
-    private fun realKey(pace: BreathPace) = "${pace.encode()}|REAL|$voice|$rate"
+    private fun realKey(pace: BreathPace, gen: Long) = "${pace.encode()}|REAL|$voice|$rate|$gen"
 
     private fun loop(me: Worker) {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
@@ -277,16 +308,20 @@ class SessionAudio(context: Context) {
                 }
                 val phase = w?.bed?.loopPhaseAt(at, w.cycles)
                 val pcm = if (phase != null) w!!.pcm else null
+                val ducked = now < duckUntil
                 mixer.mix(
-                    buf, pcm, w?.key, if (phase != null) phase * rate / 1000 else 0L, ducked = now < duckUntil,
-                    volume = volume.toDouble(), closing = closing, duckDb = w?.duckDb ?: BedMixer.DUCK_DB,
+                    buf, pcm, w?.key, if (phase != null) phase * rate / 1000 else 0L, ducked = ducked,
+                    volume = volume.toDouble() * (w?.gain ?: 1.0), closing = closing, duckDb = w?.duckDb ?: BedMixer.DUCK_DB,
                 )
-                // The rep exhales, at their heard time (lead-compensated by the timestamp, as the bed is).
+                // The rep exhales, at their heard time (lead-compensated by the timestamp, as the bed is), ducked under
+                // speech; while closing nothing new starts and a sounding one fades out (code review M1).
                 val times = shotTimes
                 if (times !== planned) { shotMixer.plan(times); planned = times }
                 val ex = exhales
-                if (!closing && ex.isNotEmpty()) {
-                    shotMixer.mix(buf, at, volume.toDouble()) { t -> ex[Math.floorMod(times.indexOf(t), ex.size)] }
+                if (ex.isNotEmpty() || shotMixer.audible) {
+                    shotMixer.mix(buf, at, volume.toDouble(), ducked = ducked, stopping = closing) { t ->
+                        if (ex.isEmpty()) null else ex[Math.floorMod(times.indexOf(t), ex.size)]
+                    }
                 }
                 val n = track.write(buf, 0, buf.size, AudioTrack.WRITE_BLOCKING)
                 if (n < 0) break
@@ -320,14 +355,14 @@ class SessionAudio(context: Context) {
     }
 
     private companion object {
-        /** Real breath's loop, its Air stand-in and one more. */
-        const val MAX_CYCLES = 3
+        /** This hold's Real breath loop, the next hold's, and an Air (≤ 6 MB each at ≤ 48 kHz; typically ≈ 8.6 MB at 4·6). */
+        const val LOOP_BUDGET = 2 * RealBreath.MAX_LOOP_BYTES + 2_000_000L
 
-        /** One seed for every session: the same pace sounds the same (takes still rotate within the loop). */
+        /** Generation 0's seed; each later hold's loop has SEED + its generation, so the takes rotate across holds. */
         const val SEED = 7L
 
-        /** A rep exhale fits the 1 s lift of the tempo count. */
-        const val REP_EXHALE_MAX_MS = 900L
+        /** A rep exhale fits the rest of the 1 s lift after its 200 ms delay (GuidePlan.REP_BREATH_DELAY_MS). */
+        const val REP_EXHALE_MAX_MS = 780L
         const val BUFFER_MS = 180
         const val DRAIN_MARGIN_MS = 120
     }

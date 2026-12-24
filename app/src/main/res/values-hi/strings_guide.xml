@@ -9,9 +9,9 @@
     <string name="settings_breath">साँस गाइड</string>
     <string name="settings_breath_sub">योग और मोबिलिटी होल्ड में साथ चलने वाली साँस की आवाज़, स्क्रीन के बिंदु के साथ।</string>
     <string name="breath_auto">ऑटो</string>
-    <string name="breath_auto_sub">असली साँस। अगर इस फ़ोन पर न चले, तो हवा।</string>
+    <string name="breath_auto_sub">ईयरफ़ोन पर हवा, फ़ोन के स्पीकर पर हवा + टोन।</string>
     <string name="breath_real">असली साँस</string>
-    <string name="breath_real_sub">किसी इंसान की रिकॉर्ड की गई साँस: नाक से अंदर, फिर बाहर। ईयरफ़ोन और स्पीकर दोनों पर।</string>
+    <string name="breath_real_sub">किसी इंसान की रिकॉर्ड की गई साँस: नाक से अंदर, फिर बाहर। ईयरफ़ोन और स्पीकर दोनों पर। इस फ़ोन पर न चले, तो हवा।</string>
     <string name="breath_air">हवा</string>
     <string name="breath_air_sub">हवा जैसी हल्की आवाज़। ईयरफ़ोन पर सबसे अच्छी।</string>
     <string name="breath_air_tone">हवा + टोन</string>
@@ -31,10 +31,10 @@
     <string name="breath_voice">आवाज़</string>
     <string name="breath_voice_deeper">गहरी</string>
     <string name="breath_voice_lighter">हल्की</string>
-    <string name="breath_first_minute">सिर्फ़ पहला मिनट गाइड करें</string>
-    <string name="breath_first_minute_sub">छह साँसें, फिर शांति। बंद: पूरे होल्ड में आवाज़ साथ देती है।</string>
+    <string name="breath_first_minute">सिर्फ़ पहली छह साँसें गाइड करें</string>
+    <string name="breath_first_minute_sub">फिर शांति; बिंदु रफ़्तार दिखाता रहता है। बंद: पूरे होल्ड में आवाज़ साथ देती है।</string>
     <string name="rep_breath">रेप पर साँस</string>
-    <string name="rep_breath_sub">पूरी गाइड की रेप गिनती में: किसी एक्सरसाइज़ के पहले सेट (6 या ज़्यादा रेप) के पहले 3 रेप में, हर बार ऊपर उठते समय साँस छोड़ने की आवाज़। जैसे ठीक लगे, वैसे साँस लें।</string>
+    <string name="rep_breath_sub">स्ट्रेंथ सेट में, जब आवाज़ रेप गिनती है (पूरी): ऊपर उठते समय साँस छोड़ने की आवाज़, किसी एक्सरसाइज़ के पहले सेट (6+ रेप) के पहले 3 रेप में। जैसे ठीक लगे, वैसे साँस लें।</string>
     <string name="settings_tempo">रेप गिनती की गति</string>
     <string name="settings_tempo_sub">पूरी गाइड में, वज़न और कैमरे के बिना रेप सेट के लिए। सामान्य: 2 सेकंड नीचे, 1 ऊपर। धीमी: 3 सेकंड नीचे, 1 ऊपर। अपनी रफ़्तार बेहतर लगे तो वैसे करें।</string>
     <string name="tempo_normal">सामान्य</string>

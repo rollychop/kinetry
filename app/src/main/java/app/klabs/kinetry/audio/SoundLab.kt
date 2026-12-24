@@ -105,6 +105,32 @@ object SoundLab {
         val phase = when (t.kind) { BreathTake.Kind.IN -> pace.inMs; BreathTake.Kind.OUT -> pace.outMs; BreathTake.Kind.EXERT -> t.lengthMs }
         return phase.toDouble() / t.lengthMs.coerceAtLeast(1)
     }
+
+    /**
+     * The stretch the middle carries (UI critique N1b): the attack and tail are copied as they are, so the middle
+     * stretches more than [factor] (4·6: about ×4 on today's inhales).
+     */
+    fun middleFactor(t: BreathTake, pace: BreathPace): Double {
+        if (t.kind == BreathTake.Kind.EXERT) return 1.0
+        val phase = if (t.kind == BreathTake.Kind.IN) pace.inMs else pace.outMs
+        val ends = (RealBreath.ATTACK_MS + RealBreath.TAIL_MS).toDouble()
+        return (phase - ends).coerceAtLeast(1.0) / (t.lengthMs - ends).coerceAtLeast(1.0)
+    }
+
+    /** A pace label that never wraps inside ("4 · 6" with no-break spaces: N1c). */
+    fun paceText(p: BreathPace): String = p.label().replace(' ', '\u00A0')
+
+    /** Air's stand-in for this output (UI critique N7): Air on earphones, Air + tone on the speaker. */
+    fun airFor(context: Context): BreathStyle {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        val ear = setOf(
+            android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES, android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_USB_HEADSET,
+            android.media.AudioDeviceInfo.TYPE_BLE_HEADSET,
+        )
+        val outs = runCatching { audio.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS).toList() }.getOrDefault(emptyList())
+        return if (outs.any { it.type in ear }) BreathStyle.AIR else BreathStyle.AIR_TONE
+    }
 }
 
 /** Plays one sound at a time on a static track (looped or once). Main thread calls; renders on a worker. */
@@ -168,7 +194,7 @@ fun SoundLabScreen(onBack: () -> Unit, pace0: BreathPace = BreathPace.DEFAULT, t
     val shippedOuts = rows.filter { it.shipped && it.take.kind == BreathTake.Kind.OUT }
 
     fun playLoop(row: SoundLab.LabTake) {
-        status = "Loop ${row.take.id} at ${pace.label()}"
+        status = "Loop ${row.take.id} at ${SoundLab.paceText(pace)}"
         player.play(loop = true, onError = { status = "Can't play ${row.take.id}: $it" }) {
             val t = player.take(row)
             when (row.take.kind) {
@@ -186,8 +212,9 @@ fun SoundLabScreen(onBack: () -> Unit, pace0: BreathPace = BreathPace.DEFAULT, t
     }
 
     fun playAir() {
-        status = "Air at ${pace.label()}"
-        player.play(loop = true, onError = { status = it }) { BreathSynth.render(pace, BreathStyle.AIR_TONE, player.rate) }
+        val air = SoundLab.airFor(context)
+        status = "${if (air == BreathStyle.AIR) "Air" else "Air + tone"} at ${SoundLab.paceText(pace)}"
+        player.play(loop = true, onError = { status = it }) { BreathSynth.render(pace, air, player.rate) }
     }
 
     if (eyesClosed && rows.isNotEmpty()) {
@@ -209,13 +236,26 @@ fun SoundLabScreen(onBack: () -> Unit, pace0: BreathPace = BreathPace.DEFAULT, t
             }
             item {
                 FlowRow(Modifier.padding(horizontal = margin), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val paces = (BreathPace.PRESETS + pace0).distinct()
-                    for (p in paces) KtChip(p.label(), { pace = p }, selected = pace == p)
+                    for (p in BreathPace.PRESETS) KtChip(SoundLab.paceText(p), { pace = p }, selected = pace == p)
+                    // Custom (N1a): the setting's own pace, or 6 · 10, then the steppers below.
+                    val custom = pace !in BreathPace.PRESETS
+                    KtChip(if (custom) "Custom ${SoundLab.paceText(pace)}" else "Custom", {
+                        if (!custom) pace = if (pace0 !in BreathPace.PRESETS) pace0 else BreathPace.of(6_000, 10_000)
+                    }, selected = custom)
+                }
+            }
+            if (pace !in BreathPace.PRESETS) item {
+                FlowRow(Modifier.padding(horizontal = margin, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val s = BreathPace.STEP_MS
+                    KtButton("In −", { pace = BreathPace.of(pace.inMs - s, pace.outMs) }, style = KtButtonStyle.Outlined)
+                    KtButton("In +", { pace = BreathPace.of(pace.inMs + s, pace.outMs) }, style = KtButtonStyle.Outlined)
+                    KtButton("Out −", { pace = BreathPace.of(pace.inMs, pace.outMs - s) }, style = KtButtonStyle.Outlined)
+                    KtButton("Out +", { pace = BreathPace.of(pace.inMs, pace.outMs + s) }, style = KtButtonStyle.Outlined)
                 }
             }
             item {
                 FlowRow(Modifier.padding(horizontal = margin, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KtButton("A/B: Air", { playAir() }, style = KtButtonStyle.Outlined)
+                    KtButton(if (SoundLab.airFor(context) == BreathStyle.AIR) "A/B: Air" else "A/B: Air + tone", { playAir() }, style = KtButtonStyle.Outlined)
                     KtButton("Stop", { player.stop(); status = "" }, style = KtButtonStyle.Outlined)
                     KtButton("Eyes closed", {
                         eyesClosed = true
@@ -234,7 +274,9 @@ fun SoundLabScreen(onBack: () -> Unit, pace0: BreathPace = BreathPace.DEFAULT, t
                         if (i > 0) RowDivider()
                         val t = row.take
                         val f = SoundLab.factor(t, pace)
-                        val sub = "${t.kind.name.lowercase()} · ${t.lengthMs} ms · ×${"%.1f".format(f)} at ${pace.label()}" +
+                        val mid = SoundLab.middleFactor(t, pace)
+                        val stretch = if (t.kind == BreathTake.Kind.EXERT) "as is" else "×${"%.1f".format(f)} (middle ×${"%.1f".format(mid)}) at ${SoundLab.paceText(pace)}"
+                        val sub = "${t.kind.name.lowercase()} · ${t.lengthMs} ms · $stretch" +
                             (if (row.shipped) " · shipped" else "") + (if (row.note.isNotEmpty()) " · ${row.note}" else "")
                         KtRow(
                             t.id, subtitle = sub, checked = t.id in keep,
@@ -243,8 +285,8 @@ fun SoundLabScreen(onBack: () -> Unit, pace0: BreathPace = BreathPace.DEFAULT, t
                         )
                         if (selected == t.id) {
                             Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                KtButton("Alone", { playAlone(row) }, style = KtButtonStyle.Ghost)
-                                KtButton("Loop", { playLoop(row) }, style = KtButtonStyle.Ghost)
+                                KtButton("Alone", { playAlone(row) }, style = KtButtonStyle.Outlined)
+                                KtButton("Loop", { playLoop(row) }, style = KtButtonStyle.Outlined)
                             }
                         }
                     }

@@ -1077,7 +1077,7 @@ fun breathStyleLabel(style: BreathStyle): String = stringResource(
  * Settings → Sound & voice → Breath guide (critique R11–R13; real-breath critique B4): the sound (Auto, Real breath,
  * Air, Air + tone, Bell, Off), Real breath's voice (only once a second voice ships: item 12), the pace (4 · 6, 4 · 4, 5 · 5 or your own, 3–8 s in, 3–10 s out, a cycle of 16 s at most). No names for
  * the presets and nothing about what a pace does: only "follow your own breath" if it doesn't suit you. Then
- * "Guide the first minute only" (off) and "Breath on reps" (off: the tempo count's exhale on each lift, item 13).
+ * "Guide the first six breaths only" (off) and "Breath on reps" (off: the tempo count's exhale on each lift, item 13).
  */
 @Composable
 private fun BreathSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSettings) -> Unit, onDismiss: () -> Unit) {
@@ -1158,7 +1158,7 @@ private fun BreathSheet(settings: AppSettings, onChange: ((AppSettings) -> AppSe
             Text(stringResource(R.string.breath_pace_note), style = Kt.type.bodyS, color = c.inkMuted)
             // Real breath's voice: only when more than one ships (v1 ships Deeper only; never Male/Female).
             val voices = app.klabs.kinetry.core.cue.BreathPins.TAKES.map { it.voice }.distinct()
-            if (voices.size > 1 && (style == BreathStyle.REAL || style == BreathStyle.AUTO)) {
+            if (voices.size > 1 && (style == BreathStyle.REAL || (style == BreathStyle.AUTO && BreathStyle.AUTO_IS_REAL))) {
                 Hairline()
                 SheetChoice(
                     stringResource(R.string.breath_voice), null,

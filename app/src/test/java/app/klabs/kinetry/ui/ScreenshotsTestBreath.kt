@@ -107,6 +107,9 @@ abstract class BreathShots(private val look: Look, private val suffix: String = 
 
     @Test fun soundLab() = shot("97d-breath-sound-lab") { SoundLabScreen(onBack = {}, takes = lab) }
 
+    // Fix round 1 (UI N1a): a Custom pace with its steppers; the stretch shows whole and middle.
+    @Test fun soundLabCustom() = shot("97e-breath-sound-lab-custom") { SoundLabScreen(onBack = {}, pace0 = BreathPace.of(6_000, 10_000), takes = lab) }
+
     @Test fun licences() = shot("97e-breath-licences", before = { rule.onNode(hasScrollAction()).performScrollToIndex(9) }) {
         LicencesScreen(onBack = {}, onRead = {})
     }

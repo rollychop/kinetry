@@ -52,7 +52,11 @@ data class BreathPace(val inMs: Long, val outMs: Long) {
 
 /** Settings → Sound & voice → Breath guide (critique R11, R13; Real breath: real-breath critique item 12). */
 enum class BreathStyle {
-    /** Real breath on earphones and on the speaker (the default); Air for a hold whose takes can't play in time. */
+    /**
+     * The default: Air on earphones, Air + tone on the speaker, as in release 13. Real breath is an explicit choice
+     * until Rohit has picked its takes and said yes to it as Auto (owner decision D-B2; code review S2, UI M2):
+     * then [resolve] flips, for new and existing Auto users alike.
+     */
     AUTO,
 
     /** Recorded CC0 breaths (a person breathing in through the nose and out), fitted to the pace on the phone. */
@@ -70,8 +74,8 @@ enum class BreathStyle {
     OFF,
     ;
 
-    /** What plays on [route]: [AUTO] is Real breath on both outputs (it plays on a phone speaker, unlike Air's low band). */
-    fun resolve(route: AudioRoute): BreathStyle = if (this == AUTO) REAL else this
+    /** What plays on [route]: [AUTO] is the route's Air until D-B2 (see [AUTO]). */
+    fun resolve(route: AudioRoute): BreathStyle = if (this == AUTO) (if (AUTO_IS_REAL) REAL else airFor(route)) else this
 
     /** True for the sounds that play as a bed under the cues (Real breath and the two Airs), not tones on the plan. */
     val isBed: Boolean get() = this == AIR || this == AIR_TONE || this == AUTO || this == REAL
@@ -79,6 +83,9 @@ enum class BreathStyle {
     companion object {
         /** The Air that stands in for Real breath on [route] when its takes can't play (never silence). */
         fun airFor(route: AudioRoute): BreathStyle = if (route == AudioRoute.SPEAKER) AIR_TONE else AIR
+
+        /** Owner decision D-B2: false until Rohit says yes to Real breath as Auto. */
+        const val AUTO_IS_REAL = false
     }
 }
 

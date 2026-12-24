@@ -8,6 +8,7 @@ import app.klabs.kinetry.core.log.PlayerState
 import app.klabs.kinetry.core.log.SetAdvance
 import app.klabs.kinetry.core.log.WorkKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,7 +41,7 @@ class RealBreathPlayTest {
 
     // ---- B3: which bed plays ----
 
-    private val bed = BreathBed(BreathPace.DEFAULT, BreathStyle.AUTO, zeroMs = 10_000, startMs = 5_000, stopMs = 60_000)
+    private val bed = BreathBed(BreathPace.DEFAULT, BreathStyle.REAL, zeroMs = 10_000, startMs = 5_000, stopMs = 60_000)
 
     @Test fun realBreathPlaysWhenReadyAndAirStandsInOtherwiseNeverSilence() {
         val c = BedChoice()
@@ -69,8 +70,10 @@ class RealBreathPlayTest {
         assertEquals(BreathStyle.AIR_TONE, c.choose(bed.copy(style = BreathStyle.AIR_TONE), AudioRoute.HEADPHONES, true, false, 15_000))
     }
 
-    @Test fun autoIsRealBreathAndABed() {
-        assertEquals(BreathStyle.REAL, BreathStyle.AUTO.resolve(AudioRoute.SPEAKER))
+    @Test fun autoIsAirUntilRohitSaysYesAndRealBreathIsABed() {
+        assertEquals(BreathStyle.AIR_TONE, BreathStyle.AUTO.resolve(AudioRoute.SPEAKER))
+        assertEquals(BreathStyle.AIR, BreathStyle.AUTO.resolve(AudioRoute.HEADPHONES))
+        assertFalse(BreathStyle.AUTO_IS_REAL)
         assertTrue(BreathStyle.REAL.isBed && BreathStyle.AUTO.isBed && BreathStyle.AIR.isBed)
         assertTrue(!BreathStyle.BELL.isBed && !BreathStyle.OFF.isBed)
     }
@@ -139,8 +142,9 @@ class RealBreathPlayTest {
         val cues = PlayerCuePlan.plan(s, t0, VoiceDetail.GUIDED, voice = strengthVoice, guide = on)
         val lifts = cues.filter { it.id.startsWith("g:n:") }.map { it.atMs }
         val breaths = GuidePlan.repBreaths(s, VoiceDetail.GUIDED, strengthVoice, on)
-        // Exactly the count's first three numbers: "1", "2", "3", the start of each lift.
-        assertEquals(lifts.take(3), breaths)
+        // The count's first three numbers ("1", "2", "3", the start of each lift), each REP_BREATH_DELAY_MS later, so
+        // the word is heard first (fix round 1, UI S3).
+        assertEquals(lifts.take(3).map { it + GuidePlan.REP_BREATH_DELAY_MS }, breaths)
         // Off by default.
         assertEquals(emptyList<Long>(), GuidePlan.repBreaths(s, VoiceDetail.GUIDED, strengthVoice, GuideOptions(setOf(DoneSignal.SCREEN))))
         // Set 2: none.

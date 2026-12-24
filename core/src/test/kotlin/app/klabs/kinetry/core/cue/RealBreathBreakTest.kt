@@ -64,7 +64,8 @@ class RealBreathBreakTest {
                 assertEquals("${pace.label()} c$c out", 0f, x[c * cycle + nIn], 1e-4f)
             }
             assertEquals(0f, x.last(), 1e-4f)
-            assertEquals(pace.label(), RealBreath.TARGET_A_DB, RealBreath.loudestADb(x, rate), 0.3)
+            // Levelled on cycle 0's A-weighted Leq (fix round 1, UI S2); the loop is within the cycles' ±1 dB of it.
+            assertEquals(pace.label(), RealBreath.TARGET_LEQ_A_DB, RealBreath.leqADb(x, 0, x.size, rate), 1.0)
             val peak = x.maxOf { abs(it) }
             assertTrue("${pace.label()} peak $peak", db(peak.toDouble()) <= RealBreath.PEAK_DB + 0.05)
         }
@@ -107,7 +108,7 @@ class RealBreathBreakTest {
         return t
     }
 
-    @Ignore("BUG: takes with the shipped ~200 ms lead-in reach −10 dB re peak later than 350 ms at 4·6 (item 9); critique S1: cut the takes 120–150 ms later")
+    // Fix round 1: was @Ignore (tester bug); fixed.
     @Test fun aTakeWithTheShippedLeadInStillTurnsWithin350Ms() {
         val ins = (0 until 3).map { slowStart(1_550, BreathTake.Kind.IN, 60L + it) }
         val outs = (0 until 3).map { slowStart(2_780, BreathTake.Kind.OUT, 70L + it) }
@@ -127,7 +128,7 @@ class RealBreathBreakTest {
         }
     }
 
-    @Ignore("BUG: with the shipped take lengths every pace from 3·3 up plays ONE inhale (and 4·6/5·5/8·8 one exhale) in all 4 cycles; fitting() returns only the closest take when none is in 0.75–1.8 (critique M1)")
+    // Fix round 1: was @Ignore (tester bug); fixed.
     @Test fun theDefaultPaceRotatesSeveralShippedTakes() {
         for (pace in listOf(BreathPace.DEFAULT, BreathPace.of(5_000, 5_000), BreathPace.of(3_000, 3_000))) {
             assertTrue("${pace.label()} inhales ${RealBreath.fitting(shippedIns, pace.inMs).size}", RealBreath.fitting(shippedIns, pace.inMs).size >= 3)
@@ -314,7 +315,7 @@ class RealBreathBreakTest {
     }
 
     @Test fun theFallbackDecisionIsMadeAtTheGraceEdge() {
-        val bed = BreathBed(BreathPace.DEFAULT, BreathStyle.AUTO, zeroMs = 10_000, startMs = 5_000, stopMs = 60_000)
+        val bed = BreathBed(BreathPace.DEFAULT, BreathStyle.REAL, zeroMs = 10_000, startMs = 5_000, stopMs = 60_000)
         val edge = bed.zeroMs + bed.startMs - BedChoice.GRACE_MS
         assertNull(BedChoice().choose(bed, AudioRoute.HEADPHONES, false, false, edge - 1))
         assertEquals(BreathStyle.AIR, BedChoice().choose(bed, AudioRoute.HEADPHONES, false, false, edge))
@@ -322,18 +323,18 @@ class RealBreathBreakTest {
         assertEquals(BreathStyle.AIR_TONE, BedChoice().choose(bed, AudioRoute.SPEAKER, false, false, 40_000))
     }
 
-    @Ignore("BUG: a hold that fell back to Air plays Real breath after a pause/resume, because the bed's zeroMs moves by the pause; BedChoice keys the hold by zeroMs (doc: never a switch mid-hold)")
+    // Fix round 1: was @Ignore (tester bug); fixed.
     @Test fun aHoldOnAirStaysOnAirAfterAPause() {
         val s0 = Player.start(src, listOf(pose(sec = 120)), t0, advance = SetAdvance.AUTO)
         var s = run(s0, s0.readyAt!! + 100)
         assertTrue(s.phase is Phase.Timing)
         val c = BedChoice()
-        val b1 = PlayerCuePlan.bed(s, BreathStyle.AUTO, BreathPace.DEFAULT, spoken = true)!!
+        val b1 = PlayerCuePlan.bed(s, BreathStyle.REAL, BreathPace.DEFAULT, spoken = true)!!
         val firstBreath = b1.zeroMs + b1.startMs
         assertEquals(BreathStyle.AIR, c.choose(b1, AudioRoute.HEADPHONES, realReady = false, realFailed = false, now = firstBreath))
         s = Player.togglePause(s, firstBreath + 20_000)
         s = Player.togglePause(s, firstBreath + 30_000)
-        val b2 = PlayerCuePlan.bed(s, BreathStyle.AUTO, BreathPace.DEFAULT, spoken = true)!!
+        val b2 = PlayerCuePlan.bed(s, BreathStyle.REAL, BreathPace.DEFAULT, spoken = true)!!
         assertEquals(BreathStyle.AIR, c.choose(b2, AudioRoute.HEADPHONES, realReady = true, realFailed = false, now = firstBreath + 30_100))
     }
 
@@ -422,7 +423,7 @@ class RealBreathBreakTest {
         assertTrue(next.all { it.toInt() == 1_000 })
     }
 
-    @Ignore("BUG: ShotMixer.plan forgets a started shot when a re-plan drops it (an empty list for a moment, or another tempo), so planning it again within LATE_MS starts it a second time on top of itself")
+    // Fix round 1: was @Ignore (tester bug); fixed.
     @Test fun aShotIsNeverStartedTwiceAcrossReplans() {
         val m = ShotMixer(rate)
         val times = listOf(10_000L, 13_000L)
@@ -436,7 +437,7 @@ class RealBreathBreakTest {
         assertTrue("doubled: ${again.maxOf { it }}", again.all { it.toInt() == 1_000 })
     }
 
-    @Ignore("BUG: the rep exhale starts on the same ms as the spoken count number and is not ducked, so the breath masks '1, 2, 3' (critique S3)")
+    // Fix round 1: was @Ignore (tester bug); fixed.
     @Test fun theRepExhaleDoesNotSitOnTheSpokenNumber() {
         val s = Player.start(src, listOf(squats()), t0, advance = SetAdvance.AUTO)
         val cues = PlayerCuePlan.plan(s, t0, VoiceDetail.GUIDED, voice = strengthVoice, guide = on)
@@ -444,6 +445,43 @@ class RealBreathBreakTest {
         for (b in GuidePlan.repBreaths(s, VoiceDetail.GUIDED, strengthVoice, on)) {
             assertTrue("exhale at $b sits on a line", spoken.none { abs(it - b) < 150 })
         }
+    }
+
+    @Test fun closingWithAShotSoundingFadesItAndLetsTheTrackClose() {
+        // Code review M1: the track closes within 0.9 s of a lift: the exhale fades over 30 ms (no cut, no click),
+        // nothing new starts, and the mixer goes quiet so the worker can release the track.
+        val m = ShotMixer(rate)
+        m.plan(listOf(1_000L, 1_100L))
+        val shot = ShortArray(rate) { 10_000 }
+        val first = ShortArray(960); m.mix(first, 1_000, 1.0) { shot }
+        assertTrue(m.audible)
+        var last = first.last().toInt()
+        var chunks = 0
+        while (m.audible) {
+            val buf = ShortArray(960)
+            m.mix(buf, 1_020L + chunks * 20, 1.0, stopping = true) { shot }
+            for (v in buf) { assertTrue("step ${v - last}", abs(v - last) <= 330); last = v.toInt() }
+            chunks++
+            assertTrue("still audible after $chunks chunks", chunks <= 3)
+        }
+        assertEquals(0, last)
+    }
+
+    @Test fun speechDucksARepExhale12Db() {
+        val m = ShotMixer(rate)
+        m.plan(listOf(0L))
+        val shot = ShortArray(rate) { 10_000 }
+        val buf = ShortArray(960)
+        m.mix(buf, 0, 1.0, ducked = true) { shot }
+        // Ducked from the first sample when the line was already playing.
+        assertEquals(10_000 * Math.pow(10.0, -RealBreath.DUCK_DB / 20), buf[10].toDouble(), 2.0)
+        // Ramps back up (no step) when the line ends.
+        var last = buf.last().toInt()
+        repeat(6) {
+            val b = ShortArray(960); m.mix(b, 20L * (it + 1), 1.0) { shot }
+            for (v in b) { assertTrue(abs(v - last) <= 20); last = v.toInt() }
+        }
+        assertEquals(10_000, last)
     }
 
     @Test fun shotsAtChunkEdgesPlayWholeAndOverlapsClipSafely() {
@@ -494,11 +532,21 @@ class RealBreathBreakTest {
         }
     }
 
-    @Ignore("BUG: cyclesFor never goes below 2, so at a 96 kHz output a 16 s cycle loop is 6.1 MB (192 kHz: 12.3 MB), over the 6 MB budget (critique N3)")
+    // Fix round 1: was @Ignore (tester bug); fixed.
     @Test fun loopsStayUnderSixMegabytesAtHighOutputRates() {
+        // Fix round 1: the session track (and so the render) runs at most at 48 kHz (RealBreath.rateFor), and a loop
+        // may hold a single cycle when two don't fit.
+        for (device in listOf(44_100, 48_000, 96_000, 192_000)) {
+            val r = RealBreath.rateFor(device)
+            assertTrue(r <= 48_000)
+            for (pace in listOf(BreathPace.of(8_000, 8_000), BreathPace.of(8_000, 10_000), BreathPace.of(3_000, 10_000))) {
+                val bytes = 2L * RealBreath.cyclesFor(pace, r) * BreathSynth.samples(pace.cycleMs, r)
+                assertTrue("$device ${pace.label()} $bytes", bytes <= RealBreath.MAX_LOOP_BYTES)
+            }
+        }
         for (r in listOf(96_000, 192_000)) {
             val pace = BreathPace.of(8_000, 8_000)
-            val bytes = 2L * RealBreath.cyclesFor(pace, r) * BreathSynth.samples(pace.cycleMs, r)
+            val bytes = 2L * RealBreath.cyclesFor(pace, RealBreath.rateFor(r)) * BreathSynth.samples(pace.cycleMs, RealBreath.rateFor(r))
             assertTrue("$r ${pace.label()} $bytes", bytes <= RealBreath.MAX_LOOP_BYTES)
         }
     }

@@ -9,9 +9,9 @@
     <string name="settings_breath">Breath guide</string>
     <string name="settings_breath_sub">A breath sound to follow in yoga and mobility holds, in time with the dot on screen.</string>
     <string name="breath_auto">Auto</string>
-    <string name="breath_auto_sub">Real breath. Air if Real breath can\'t play on this phone.</string>
+    <string name="breath_auto_sub">Air on earphones, Air + tone on the phone\'s speaker.</string>
     <string name="breath_real">Real breath</string>
-    <string name="breath_real_sub">A person breathing in through the nose, then out. Recorded; plays on earphones and the speaker.</string>
+    <string name="breath_real_sub">A person breathing in through the nose, then out. Recorded; plays on earphones and the speaker. Air if it can\'t play on this phone.</string>
     <string name="breath_air">Air</string>
     <string name="breath_air_sub">A soft rush of air. Best on earphones.</string>
     <string name="breath_air_tone">Air + tone</string>
@@ -31,10 +31,10 @@
     <string name="breath_voice">Voice</string>
     <string name="breath_voice_deeper">Deeper</string>
     <string name="breath_voice_lighter">Lighter</string>
-    <string name="breath_first_minute">Guide the first minute only</string>
-    <string name="breath_first_minute_sub">Six breaths, then quiet. Off: the sound guides the whole hold.</string>
+    <string name="breath_first_minute">Guide the first six breaths only</string>
+    <string name="breath_first_minute_sub">Then quiet; the dot keeps the pace. Off: the sound guides the whole hold.</string>
     <string name="rep_breath">Breath on reps</string>
-    <string name="rep_breath_sub">Full guide\'s rep count: an exhale sound on each lift, first 3 reps of a move\'s first set (sets of 6 reps or more). Breathe however suits you.</string>
+    <string name="rep_breath_sub">Strength sets, when the voice counts reps (Full): a breath-out sound as you lift, on the first 3 reps of a move\'s first set (6+ reps). Breathe however suits you.</string>
     <string name="settings_tempo">Rep count pace</string>
     <string name="settings_tempo_sub">Full guide, rep sets without weights or the camera. Normal: 2 s down, 1 s up. Slow: 3 s down, 1 s up. Go at your own speed if it suits you better.</string>
     <string name="tempo_normal">Normal</string>
