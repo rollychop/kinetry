@@ -100,6 +100,74 @@ class PublishTest(unittest.TestCase):
             self.assertIn('MANIFEST_SHA256 = "' + "c" * 64 + '"', kt)
             self.assertIn(f'"food-vision-v{v}.tflite.gz" to', kt)
 
+    def test_an_index_only_release_keeps_the_pinned_model(self):
+        # Plan §11 D4 acceptance 2: a new dish index must not make phones download the model again.
+        lock = dict(json.load(open(os.path.join(VISION, "model.lock.json"))), visionVersion=7)
+        pinned = {"id": "food-vision", "version": 1, "file": "food-vision-v1.tflite.gz", "size": 9, "sha256": "d" * 64,
+                  "unpackedSize": 11, "unpackedSha256": "a" * 64, "licence": "MIT", "rows": 0,
+                  "urls": ["https://github.com/rollychop/kinetry/releases/download/vision-v1/food-vision-v1.tflite.gz"]}
+        with tempfile.TemporaryDirectory() as d:
+            with gzip.open(os.path.join(d, "food-vision-index-v7.bin.gz"), "wb") as f:
+                f.write(b"index")
+            check = {"chosen": "pinned", "failures": [], "convert": {"dishes": 180},
+                     "files": {"model": {"unpackedSize": 11, "unpackedSha256": "a" * 64, "reused": True},
+                               "index": {"unpackedSize": 5, "unpackedSha256": "b" * 64}}}
+            m = publish.manifest(d, lock, check, "1970-01-01T00:00:00Z", pinned=pinned)
+            self.assertEqual(m["release"], "vision-v7")
+            self.assertEqual(m["packs"][0], pinned, "the model entry is copied unchanged")
+            self.assertEqual(m["packs"][1]["version"], 7)
+            self.assertEqual(publish.release_files(m), ["food-vision-index-v7.bin.gz"])
+            with self.assertRaises(SystemExit):
+                publish.manifest(d, lock, dict(check, files=dict(check["files"], model={"unpackedSha256": "e" * 64})),
+                                 "1970-01-01T00:00:00Z", pinned=pinned)
+            with self.assertRaises(SystemExit):
+                publish.manifest(d, lock, check, "1970-01-01T00:00:00Z", pinned=None)
+
+    def test_a_new_model_release_uploads_both_files(self):
+        lock = json.load(open(os.path.join(VISION, "model.lock.json")))
+        v = lock["visionVersion"]
+        with tempfile.TemporaryDirectory() as d:
+            for name in (f"food-vision-v{v}.tflite.gz", f"food-vision-index-v{v}.bin.gz"):
+                with gzip.open(os.path.join(d, name), "wb") as f:
+                    f.write(b"x")
+            check = {"chosen": "mixed", "failures": [], "convert": {"dishes": 1},
+                     "files": {"model": {"unpackedSize": 1, "unpackedSha256": "a" * 64},
+                               "index": {"unpackedSize": 1, "unpackedSha256": "b" * 64}}}
+            m = publish.manifest(d, lock, check, "1970-01-01T00:00:00Z")
+            self.assertEqual(publish.release_files(m), [f"food-vision-v{v}.tflite.gz", f"food-vision-index-v{v}.bin.gz"])
+
+    def test_check_needs_both_image_sets(self):
+        src = open(os.path.join(VISION, "check.py"), encoding="utf-8").read()
+        # check.py imports numpy at the top (CI venv only); test its gate rule from the source text.
+        ns = {}
+        start = src.index("def passes(")
+        exec(src[start:src.index("\n\n\n", start)], ns)
+        g = {"cosineInt8": 0.98, "maxModelBytes": 100}
+        ok = {"bytes": 10, "minCos": 0.99, "heldOutMinCos": 0.985}
+        self.assertTrue(ns["passes"](ok, g, True))
+        self.assertFalse(ns["passes"](dict(ok, heldOutMinCos=0.9), g, True), "tuned on its own images only")
+        self.assertFalse(ns["passes"]({"bytes": 10, "minCos": 0.99}, g, True), "held-out not measured")
+        self.assertTrue(ns["passes"]({"bytes": 10, "minCos": 0.99}, g, False))
+        self.assertFalse(ns["passes"](dict(ok, bytes=101), g, True))
+        self.assertFalse(ns["passes"]({"error": "x"}, g, True))
+
+    def test_requirements_are_pinned_and_hash_locked(self):
+        for name in ("requirements-convert.txt", "requirements-check.txt", "requirements-meta.txt", "constraints-convert.txt"):
+            for line in open(os.path.join(VISION, name), encoding="utf-8"):
+                line = line.strip()
+                if line and not line.startswith("#"):
+                    self.assertRegex(line, r"^[A-Za-z0-9_.\-]+==\S+$", f"{name}: {line}")
+        for name in ("requirements-check.lock", "requirements-meta.lock", "requirements-pip.lock"):
+            text = open(os.path.join(VISION, name), encoding="utf-8").read()
+            reqs = [l for l in text.splitlines() if "==" in l]
+            self.assertTrue(reqs, name)
+            self.assertEqual(text.count("==") <= text.count("--hash=sha256:"), True, name)
+        wf = open(os.path.join(publish.ROOT, ".github", "workflows", "food-vision.yml"), encoding="utf-8").read()
+        self.assertNotIn("--upgrade pip", wf)
+        self.assertIn("--require-hashes -r tools/diet-data/vision/requirements-check.lock", wf)
+        self.assertIn("--require-hashes -r tools/diet-data/vision/requirements-meta.lock", wf)
+        self.assertIn("-c tools/diet-data/vision/constraints-convert.txt", wf)
+
     def test_lock_is_pinned(self):
         lock = json.load(open(os.path.join(VISION, "model.lock.json")))
         self.assertRegex(lock["model"]["sha256"], "^[0-9a-f]{64}$")

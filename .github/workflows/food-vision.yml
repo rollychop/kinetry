@@ -1,7 +1,7 @@
 name: Food photo model
 
 # Builds the food photo suggestions model (docs/diet-plan.md §9, Beta): the TinyCLIP ResNet-19M image tower (MIT;
-# trained by Microsoft on LAION-400M) converted to an int8 TFLite image embedder that MediaPipe's ImageEmbedder
+# trained by Microsoft on LAION-400M) converted to an int8 and float16 TFLite image embedder that MediaPipe's ImageEmbedder
 # runs, and the text index of our dishes. The parity gate loads the model through MediaPipe's Python
 # ImageEmbedder (tasks 1.4.0, the version the app ships). A manual run with publish=true (off by default,
 # refused on main) publishes the release vision-v<M> (prerelease, never "latest") and commits the pins
@@ -85,31 +85,50 @@ jobs:
           test "$(git rev-parse HEAD)" = "$COMMIT"
           ls TinyCLIP/src/open_clip/model_configs/TinyCLIP-ResNet-19M-Text-19M.json
 
+      # Every venv starts from the same pinned, hash-checked pip; check and meta install hash-locked files
+      # (lock_hashes.py); convert pins every package by version (constraints-convert.txt), since the +cpu torch
+      # builds come from PyTorch's own index.
       - name: Convert (PyTorch → TFLite, int8) and embed the dish prompts
         run: |
           set -e -o pipefail
           python -m venv /tmp/venv-convert
-          /tmp/venv-convert/bin/pip install -q --upgrade pip
-          /tmp/venv-convert/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu -r tools/diet-data/vision/requirements-convert.txt
+          /tmp/venv-convert/bin/pip install -q --require-hashes -r tools/diet-data/vision/requirements-pip.lock
+          /tmp/venv-convert/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu \
+            -r tools/diet-data/vision/requirements-convert.txt -c tools/diet-data/vision/constraints-convert.txt
           mkdir -p dist
           /tmp/venv-convert/bin/pip freeze > dist/freeze-convert.txt
+          SKIP=$(python3 -I -c "import json; print('--skip-quant' if json.load(open('tools/diet-data/vision/model.lock.json')).get('reuseModel') else '')")
           /tmp/venv-convert/bin/python -I tools/diet-data/vision/convert.py --ckpt .vision-cache/ckpt.pt \
-            --cream-src /tmp/cream/TinyCLIP/src --out work 2>&1 | tee dist/convert.log
+            --cream-src /tmp/cream/TinyCLIP/src --out work $SKIP 2>&1 | tee dist/convert.log
           ls -l work
+
+      # The model the app pins now (bundled vision-manifest.json), checked against its pinned hashes: the gate
+      # measures it on both image sets every run, and reuses it when model.lock says "reuseModel": true.
+      - name: The pinned model
+        run: |
+          set -e
+          M=feature/diet/src/main/assets/diet/vision-manifest.json
+          if [ ! -f "$M" ]; then echo "No model pinned yet."; exit 0; fi
+          read -r URL SHA USHA < <(python3 -I -c "import json,sys; p=[x for x in json.load(open(sys.argv[1]))['packs'] if x['id']=='food-vision'][0]; print(p['urls'][0], p['sha256'], p['unpackedSha256'])" "$M")
+          case "$URL" in https://github.com/rollychop/kinetry/releases/download/vision-v*) ;; *) echo "Unexpected URL $URL"; exit 1;; esac
+          curl -fsSL --retry 3 -o /tmp/pinned.tflite.gz "$URL"
+          echo "$SHA  /tmp/pinned.tflite.gz" | sha256sum -c -
+          gunzip -c /tmp/pinned.tflite.gz > work/meta-pinned.tflite
+          echo "$USHA  work/meta-pinned.tflite" | sha256sum -c -
 
       - name: Metadata and the ImageEmbedder parity gate
         run: |
           set -e -o pipefail
           python -m venv /tmp/venv-meta
-          /tmp/venv-meta/bin/pip install -q --upgrade pip
-          /tmp/venv-meta/bin/pip install -q -r tools/diet-data/vision/requirements-meta.txt
+          /tmp/venv-meta/bin/pip install -q --require-hashes -r tools/diet-data/vision/requirements-pip.lock
+          /tmp/venv-meta/bin/pip install -q --require-hashes -r tools/diet-data/vision/requirements-meta.lock
           /tmp/venv-meta/bin/pip freeze > dist/freeze-meta.txt
           /tmp/venv-meta/bin/python -I tools/diet-data/vision/check.py --phase meta --work work 2>&1 | tee dist/meta.log
           # MediaPipe's 1.x native library links EGL/GLES even for CPU tasks.
           sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgles2 libgl1
           python -m venv /tmp/venv-check
-          /tmp/venv-check/bin/pip install -q --upgrade pip
-          /tmp/venv-check/bin/pip install -q -r tools/diet-data/vision/requirements-check.txt
+          /tmp/venv-check/bin/pip install -q --require-hashes -r tools/diet-data/vision/requirements-pip.lock
+          /tmp/venv-check/bin/pip install -q --require-hashes -r tools/diet-data/vision/requirements-check.lock
           /tmp/venv-check/bin/pip freeze > dist/freeze-check.txt
           /tmp/venv-check/bin/python -I tools/diet-data/vision/check.py --phase gate --work work --dist dist 2>&1 | tee dist/check.log
 
@@ -170,7 +189,9 @@ jobs:
           { echo "Kinetry food photo model v$V (built from ${GITHUB_SHA::7}). Beta: accuracy on food photos not yet measured."; echo;
             echo "TinyCLIP ResNet-19M weights: MIT, Microsoft (trained on LAION-400M, a research dataset of web images; Kinetry uses only the published weights)."; echo;
             cat report.md; } > notes.md
-          gh release create "vision-v$V" food-vision-v$V.tflite.gz food-vision-index-v$V.bin.gz vision-manifest.json BUILD.md \
+          # A release that reuses the pinned model uploads only the new index (the manifest points at the old model).
+          FILES=$(python3 -I ../tools/diet-data/vision/publish_vision.py . --release-files)
+          gh release create "vision-v$V" $FILES vision-manifest.json BUILD.md \
             --prerelease --latest=false --target "$GITHUB_SHA" --title "Food photo model v$V" --notes-file notes.md
 
       # Downloads each published file the way the app does (github.com URL, redirects) and checks its hash.

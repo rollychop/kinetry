@@ -4,8 +4,10 @@ Runs in the "convert" virtualenv (requirements-convert.txt: CPU torch, litert-to
 --out:
     model-float.tflite             image tower, float32, input [1,224,224,3] RGB 0..1, output [1,D] L2-normalised
     model-<variant>.tflite         int8 variants (INT8_VARIANTS): dynamic-range or weight-only int8 weights
-    synthetic.npy                  the gate's images, uint8 [K,224,224,3]
+    synthetic.npy                  the gate's images, uint8 [K,224,224,3] (also used by the per-layer search)
     reference.npy                  PyTorch embeddings of those images, float32 [K,D]
+    heldout.npy, reference-heldout.npy   a second set from another seed, never seen by the search: the gate's
+                                   held-out check, so a mixed model can't pass by being tuned on its own test images
     text-dishes.npy, text-nonfood.npy, ids.json   the index's vectors (float32) and food ids
     convert.json                   versions and shapes, for the report
 check.py (mediapipe virtualenv) adds the metadata, runs the parity gate through ImageEmbedder and writes the
@@ -29,6 +31,8 @@ import dishes  # noqa: E402
 CLIP_MEAN = (0.48145466, 0.4578275, 0.40821073)
 CLIP_STD = (0.26862954, 0.26130258, 0.27577711)
 SIZE = 224
+# The held-out set's seed: different from synthetic_images' default, and never passed to mixed_search.
+HELD_OUT_SEED = 1_000_003
 
 
 class Tower(torch.nn.Module):
@@ -235,6 +239,8 @@ def main():
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--cream-src", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--skip-quant", action="store_true",
+                    help="float model and text vectors only (a release that reuses the pinned model: model.lock reuseModel)")
     args = ap.parse_args()
     with open(os.path.join(HERE, "model.lock.json")) as f:
         lock = json.load(f)
@@ -256,6 +262,11 @@ def main():
     if agree < 0.9999:
         sys.exit("The wrapper does not match TinyCLIP's encode_image")
     np.save(os.path.join(args.out, "reference.npy"), ref)
+    held = synthetic_images(lock["gates"].get("heldOutImages", 32), seed=HELD_OUT_SEED)
+    with torch.no_grad():
+        held_ref = tower(torch.from_numpy(held.astype(np.float32) / 255.0)).numpy().astype(np.float32)
+    np.save(os.path.join(args.out, "heldout.npy"), held)
+    np.save(os.path.join(args.out, "reference-heldout.npy"), held_ref)
 
     import litert_torch
 
@@ -267,7 +278,7 @@ def main():
     print(f"litert-torch float vs torch: cosine {float((got[0] * ref[0]).sum()):.6f}")
 
     variants = {}
-    for name, (kind, ops) in INT8_VARIANTS.items():
+    for name, (kind, ops) in ({} if args.skip_quant else INT8_VARIANTS).items():
         dst = os.path.join(args.out, f"model-{name}.tflite")
         try:
             quantize(float_path, dst, kind, ops)
@@ -276,8 +287,9 @@ def main():
             print(f"quantize {name} failed: {type(e).__name__}: {e}")
     mixed = None
     try:
-        mixed = mixed_search(float_path, args.out, imgs, ref)
-        variants["mixed"] = mixed["bytes"]
+        if not args.skip_quant:
+            mixed = mixed_search(float_path, args.out, imgs, ref)
+            variants["mixed"] = mixed["bytes"]
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -300,8 +312,16 @@ def main():
 
     import importlib.metadata as md
 
+    # The temperature the app's softmax assumes (VisionScoring.TEMPERATURE = 0.01) is 1 / CLIP's logit scale of
+    # 100; record TinyCLIP's own so the two can be compared.
+    logit_scale = float(model.logit_scale.exp()) if hasattr(model, "logit_scale") else None
+    print(f"logit scale: {logit_scale}")
+
     info = {
         "dim": int(ref.shape[1]),
+        "logitScale": logit_scale,
+        "heldOutSeed": HELD_OUT_SEED,
+        "skipQuant": args.skip_quant,
         "dishes": len(ids),
         "nonFood": int(non_food.shape[0]),
         "floatBytes": os.path.getsize(float_path),

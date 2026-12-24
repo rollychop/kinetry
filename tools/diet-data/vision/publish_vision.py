@@ -30,14 +30,34 @@ def sha(path):
     return h.hexdigest()
 
 
-def manifest(dist, lock, check, built_at):
+def pinned_model_entry(path=ASSET):
+    """The model entry of the manifest the app pins now, or None."""
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        packs = json.load(f)["packs"]
+    return next((p for p in packs if p["id"] == "food-vision"), None)
+
+
+def manifest(dist, lock, check, built_at, pinned=None):
+    """[pinned]: the app's current model entry; when check.py reused that model ("chosen": "pinned"), the entry is
+    copied unchanged (same version, file, URL and hashes), so phones that have it download only the new index."""
     v = lock["visionVersion"]
     release = f"vision-v{v}"
     entries = []
+    reused = check.get("chosen") == "pinned"
+    if reused:
+        if pinned is None:
+            raise SystemExit("reuseModel: no pinned model entry to keep")
+        if pinned["unpackedSha256"] != check["files"]["model"]["unpackedSha256"]:
+            raise SystemExit("reuseModel: the checked model is not the pinned one")
+        entries.append(dict(pinned))
     for pid, fname, key, licence in (
         ("food-vision", f"food-vision-v{v}.tflite.gz", "model", "MIT (TinyCLIP weights, Microsoft; trained on LAION-400M)"),
         ("food-vision-index", f"food-vision-index-v{v}.bin.gz", "index", "Kinetry text index (c) Kitewise, built with TinyCLIP (MIT)"),
     ):
+        if reused and key == "model":
+            continue
         path = os.path.join(dist, fname)
         entries.append({
             "id": pid,
@@ -52,6 +72,11 @@ def manifest(dist, lock, check, built_at):
             "urls": [f"https://github.com/{REPO}/releases/download/{release}/{fname}"],
         })
     return {"schema": 1, "dataVersion": v, "compat": COMPAT, "builtAt": built_at, "release": release, "packs": entries}
+
+
+def release_files(m):
+    """The files a release uploads: those whose URL is in this release (a reused model stays in its own)."""
+    return [p["file"] for p in m["packs"] if f"/releases/download/{m['release']}/" in p["urls"][0]]
 
 
 def pins_kt(m, manifest_sha):
@@ -80,14 +105,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dist")
     ap.add_argument("--manifest-only", action="store_true")
+    ap.add_argument("--release-files", action="store_true", help="print the files the release uploads and stop")
     args = ap.parse_args()
+    if args.release_files:
+        with open(os.path.join(args.dist, "vision-manifest.json"), encoding="utf-8") as f:
+            print(" ".join(release_files(json.load(f))))
+        return
     lock = json.load(open(os.path.join(HERE, "model.lock.json")))
     check = json.load(open(os.path.join(args.dist, "check.json")))
     if check.get("failures") or not check.get("chosen"):
         raise SystemExit("check.py did not pass; nothing to publish")
     epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
     built = datetime.datetime.fromtimestamp(epoch, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    m = manifest(args.dist, lock, check, built)
+    m = manifest(args.dist, lock, check, built, pinned=pinned_model_entry())
     out = os.path.join(args.dist, "vision-manifest.json")
     with open(out, "w", newline="\n") as f:
         json.dump(m, f, indent=1, ensure_ascii=False)

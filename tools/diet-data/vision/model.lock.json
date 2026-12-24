@@ -7,7 +7,8 @@
     "licence": "MIT (Microsoft, https://github.com/microsoft/Cream/blob/main/TinyCLIP/LICENSE)",
     "url": "https://github.com/wkcn/TinyCLIP-model-zoo/releases/download/checkpoints/TinyCLIP-ResNet-19M-Text-19M-LAION400M.pt",
     "sha256": "02f5c7170051cf122172a9f9d6332c9f57ceada0dc94e37193560628ad59ce6d",
-    "size": 126949695
+    "size": 126949695,
+    "licenceSource": "The checkpoint URL is the one linked from Microsoft's MIT-licensed TinyCLIP README at the pinned commit (https://github.com/microsoft/Cream/blob/4a13c4091e78f9abd2160e7e01c02e48c1cf8fb9/TinyCLIP/README.md, model zoo table, 'TinyCLIP ResNet-19M Text-19M ... LAION-400M ... [Model]'); wkcn's model-zoo repo is the TinyCLIP author's release of those weights."
   },
   "code": {
     "comment": "TinyCLIP's own open_clip fork (MIT), used only in CI to load the checkpoint and run the text tower.",
@@ -19,6 +20,9 @@
     "cosineFloat": 0.99,
     "cosineInt8": 0.98,
     "maxModelBytes": 25000000,
-    "syntheticImages": 32
-  }
+    "syntheticImages": 32,
+    "heldOutImages": 32
+  },
+  "reuseModel": false,
+  "reuseModelComment": "true: keep the pinned model (vision-manifest.json) and publish only a new dish index; phones then download only the index (docs/diet-plan.md §11 D4 acceptance 2)."
 }

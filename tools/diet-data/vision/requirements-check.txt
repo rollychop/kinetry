@@ -1,4 +1,4 @@
 # The "check" virtualenv (CI only): MediaPipe's Python package at the version the app ships (tasks-vision 1.4.0),
 # for the metadata writer and the ImageEmbedder parity gate. Apache-2.0.
 mediapipe==1.4.0
-numpy
+numpy==2.4.6

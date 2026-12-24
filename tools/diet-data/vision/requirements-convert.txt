@@ -1,11 +1,12 @@
 # The "convert" virtualenv (CI only). torch and torchvision come from the CPU wheel index
 # (--extra-index-url https://download.pytorch.org/whl/cpu), not the CUDA builds PyPI would pull.
+# Installed with -c constraints-convert.txt, which pins every dependency too.
 # Licences: torch/torchvision BSD-3, litert-torch / litert-quantizer Apache-2.0, ftfy Apache-2.0, regex Apache-2.0.
 torch==2.15.0
 torchvision==0.29.2
 litert-torch==0.12.0
 litert-quantizer==0.13.0
-numpy<2.6
+numpy==2.4.6
 ftfy==6.3.1
-regex
-tqdm
+regex==2026.12.23
+tqdm==4.70.2

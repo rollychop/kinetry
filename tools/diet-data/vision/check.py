@@ -8,7 +8,12 @@ Two phases, two virtualenvs:
   the files. The gate loads each model with mediapipe.tasks.python.vision.ImageEmbedder, the same C++ graph as on Android,
 not a bare TFLite interpreter. Fails the run when ImageEmbedder refuses the model (then the app would need the
 LiteRT runtime: the owner's call, docs/diet-plan.md §9.2), when float parity < gates.cosineFloat, when no int8
-model reaches gates.cosineInt8, or when the chosen model is over gates.maxModelBytes.
+model reaches gates.cosineInt8 on BOTH image sets (the search's own set and the held-out set convert.py makes
+from another seed, which the per-layer search never sees), or when the chosen model is over gates.maxModelBytes.
+"pinned" is the model the app pins now (assets/diet/vision-manifest.json), downloaded by the workflow into
+work/meta-pinned.tflite: it is always measured on both sets (so a published model's held-out parity is on record
+without a rebuild), and with model.lock "reuseModel": true it is the only candidate, so a release that changes
+only the dish index keeps the installed model (publish_vision.py copies its manifest entry unchanged).
 Writes into --dist:
     food-vision-v<M>.tflite.gz          the chosen model (gzip, no timestamp)
     food-vision-index-v<M>.bin.gz       dish and non-food text vectors, tied to the model's SHA-256
@@ -85,6 +90,14 @@ def sha(path):
 
 # The float model, then the int8 variants in the order of preference (convert.py INT8_VARIANTS).
 VARIANTS = ("float", "dyn-int8-cf", "wo-int8-cf", "dyn-int8", "wo-int8", "mixed")
+PINNED = "pinned"
+
+
+def passes(r, g, held_out):
+    """A candidate ships only when it reaches the int8 gate on the search's set and, when there is one, the held-out set."""
+    if "error" in r or r["bytes"] > g["maxModelBytes"] or r["minCos"] < g["cosineInt8"]:
+        return False
+    return not held_out or r.get("heldOutMinCos", -1.0) >= g["cosineInt8"]
 
 
 def phase_meta(work):
@@ -118,19 +131,27 @@ def main():
     os.makedirs(args.dist, exist_ok=True)
     imgs = np.load(os.path.join(args.work, "synthetic.npy"))
     ref = np.load(os.path.join(args.work, "reference.npy"))
+    held_path = os.path.join(args.work, "heldout.npy")
+    held = np.load(held_path) if os.path.exists(held_path) else None
+    held_ref = np.load(os.path.join(args.work, "reference-heldout.npy")) if held is not None else None
+    reuse = bool(lock.get("reuseModel"))
     meta_errors = {}
     if os.path.exists(os.path.join(args.work, "meta-errors.json")):
         meta_errors = json.load(open(os.path.join(args.work, "meta-errors.json")))
 
     results, failures = {}, []
-    for name in VARIANTS:
+    for name in VARIANTS + (PINNED,):
         dst = os.path.join(args.work, f"meta-{name}.tflite")
         if name in meta_errors or not os.path.exists(dst):
-            results[name] = {"error": meta_errors.get(name, "not built")}
+            if name != PINNED or reuse:
+                results[name] = {"error": meta_errors.get(name, "not built")}
             continue
         try:
             c = cosines(embed_all(dst, imgs), ref)
             results[name] = {"bytes": os.path.getsize(dst), "minCos": float(c.min()), "meanCos": float(c.mean())}
+            if held is not None:
+                h = cosines(embed_all(dst, held), held_ref)
+                results[name].update(heldOutMinCos=float(h.min()), heldOutMeanCos=float(h.mean()))
         except Exception as e:
             results[name] = {"error": f"{type(e).__name__}: {e}"}
         print(name, results[name])
@@ -145,13 +166,14 @@ def main():
     elif fl["minCos"] < g["cosineFloat"]:
         failures.append(f"float parity {fl['minCos']:.4f} < {g['cosineFloat']}")
     chosen = None
-    for name in VARIANTS[1:]:
-        r = results.get(name, {})
-        if "error" not in r and r["minCos"] >= g["cosineInt8"] and r["bytes"] <= g["maxModelBytes"]:
+    for name in ((PINNED,) if reuse else VARIANTS[1:]):
+        if passes(results.get(name, {"error": "not built"}), g, held is not None):
             chosen = name
             break
     if chosen is None:
-        failures.append(f"no int8 model reached cosine {g['cosineInt8']} within {g['maxModelBytes']} bytes")
+        sets = "both image sets" if held is not None else "the gate images"
+        what = "the pinned model (reuseModel)" if reuse else "no int8 model"
+        failures.append(f"{what} did not reach cosine {g['cosineInt8']} on {sets} within {g['maxModelBytes']} bytes")
 
     report = {"visionVersion": v, "results": results, "chosen": chosen, "failures": failures,
               "convert": json.load(open(os.path.join(args.work, "convert.json")))}
@@ -168,10 +190,11 @@ def main():
             failures.append("index did not read back")
         model_out = os.path.join(args.work, f"food-vision-v{v}.tflite")
         shutil.copyfile(model, model_out)
-        gz(model_out, os.path.join(args.dist, f"food-vision-v{v}.tflite.gz"))
+        if chosen != PINNED:  # a reused model stays in its own release; nothing new to upload
+            gz(model_out, os.path.join(args.dist, f"food-vision-v{v}.tflite.gz"))
         gz(index_path, os.path.join(args.dist, f"food-vision-index-v{v}.bin.gz"))
         report["files"] = {
-            "model": {"unpackedSize": os.path.getsize(model_out), "unpackedSha256": model_sha},
+            "model": {"unpackedSize": os.path.getsize(model_out), "unpackedSha256": model_sha, "reused": chosen == PINNED},
             "index": {"unpackedSize": os.path.getsize(index_path), "unpackedSha256": sha(index_path)},
         }
 
@@ -179,9 +202,17 @@ def main():
         json.dump(report, f, indent=1)
     lines = [f"# Food photo model vision-v{v}", "",
              f"Model: {lock['model']['name']} ({lock['model']['pretrain']}), {lock['model']['licence']}.",
-             "Parity through MediaPipe ImageEmbedder on synthetic images (min / mean cosine vs PyTorch):", ""]
+             "Parity through MediaPipe ImageEmbedder on synthetic images (min / mean cosine vs PyTorch), on the set the",
+             "per-layer search used and on a held-out set from another seed it never saw:", ""]
     for k, r in results.items():
-        lines.append(f"- {k}: " + (r["error"] if "error" in r else f"{r['minCos']:.4f} / {r['meanCos']:.4f}, {r['bytes']:,} bytes"))
+        if "error" in r:
+            lines.append(f"- {k}: {r['error']}")
+            continue
+        held_txt = f"; held-out {r['heldOutMinCos']:.4f} / {r['heldOutMeanCos']:.4f}" if "heldOutMinCos" in r else ""
+        lines.append(f"- {k}: {r['minCos']:.4f} / {r['meanCos']:.4f}{held_txt}, {r['bytes']:,} bytes")
+    conv = report["convert"]
+    if conv.get("logitScale"):
+        lines += ["", f"TinyCLIP logit scale {conv['logitScale']:.2f} (the app's softmax assumes 100, T = 0.01)."]
     lines += ["", f"Shipped: {chosen or 'nothing'}.", "Accuracy on food photos: not yet measured (Beta)."]
     if failures:
         lines += ["", "Failures:"] + [f"- {x}" for x in failures]
