@@ -81,7 +81,7 @@ fun QuickAddScreen(
                 Hairline()
                 Column(Modifier.navigationBarsPadding().padding(horizontal = margin, vertical = 8.dp)) {
                     KtButton(
-                        if (editing != null) stringResource(R.string.food_save) else stringResource(R.string.food_add_to, slotLabel(target)),
+                        if (editing != null) stringResource(R.string.food_save) else stringResource(R.string.food_add_to, slotLabelIn(target)),
                         {
                             val n = when {
                                 // The diary without numbers keeps whatever an entry already had (nothing for a new one).

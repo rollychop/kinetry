@@ -370,6 +370,8 @@ interface DietSettingsActions {
     fun settings(change: (DietSettings) -> DietSettings) {}
     fun profile(change: (DietProfile) -> DietProfile) {}
     fun packs() {}
+    /** Settings → Photo suggestions (Beta). */
+    fun photo() {}
     fun support() {}
     fun licences() {}
     fun deleteAll() {}
@@ -384,11 +386,15 @@ fun DietSettingsScreen(
     confirmOpen: Boolean = false,
     /** The app's "Save weigh-ins to Health Connect" row (shown only when Health Connect is on in the app). */
     healthRow: (@Composable () -> Unit)? = null,
+    /** The first list item shown (screenshots of the lower sections). */
+    initialFirstItem: Int = 0,
+    /** Photo suggestions is on and its model is on the phone (true), not yet (false), or unknown (null). */
+    photoReady: Boolean? = null,
 ) {
     val margin = screenMargin()
     val s = ui.settings
     var confirm by remember { mutableStateOf(confirmOpen) }
-    val list = rememberLazyListState()
+    val list = rememberLazyListState(initialFirstItem)
     KtScreen(
         topBar = {
             Column {
@@ -468,6 +474,19 @@ fun DietSettingsScreen(
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
                     KtRow(stringResource(R.string.diet_downloads), subtitle = stringResource(R.string.diet_downloads_sub), chevron = true, onClick = actions::packs)
+                    RowDivider()
+                    KtRow(
+                        stringResource(R.string.photo_settings_row),
+                        subtitle = stringResource(
+                            when {
+                                !s.photoBeta -> R.string.photo_settings_row_off
+                                photoReady == true -> R.string.photo_settings_row_ready
+                                photoReady == false -> R.string.photo_settings_row_no_model
+                                else -> R.string.photo_settings_row_on
+                            },
+                        ),
+                        chevron = true, onClick = actions::photo,
+                    )
                     RowDivider()
                     KtRow(stringResource(R.string.diet_support_title), subtitle = stringResource(R.string.diet_support_sub), chevron = true, onClick = actions::support)
                     RowDivider()

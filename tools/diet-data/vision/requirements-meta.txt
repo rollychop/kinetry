@@ -1,0 +1,3 @@
+# The "meta" virtualenv (CI only): MediaPipe 0.10.21's metadata writer (Apache-2.0). Its 1.x wheels lack the
+# compiled helper the writer imports; 0.10.21 is the last with it. Used only to write TFLite metadata.
+mediapipe==0.10.21

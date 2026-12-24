@@ -331,7 +331,7 @@ private fun problemText(p: Gtin.Problem): Int = when (p) {
  * heavier corner ticks. Decorative only (the hint says what to do).
  */
 @Composable
-fun ScanGuide(boxW: Dp, boxH: Dp, modifier: Modifier = Modifier) {
+fun ScanGuide(boxW: Dp, boxH: Dp, modifier: Modifier = Modifier, plumb: Boolean = true) {
     val c = Kt.colors
     Canvas(modifier.clearAndSetSemantics {}) {
         val bw = boxW.toPx()
@@ -351,8 +351,8 @@ fun ScanGuide(boxW: Dp, boxH: Dp, modifier: Modifier = Modifier) {
             drawLine(c.ink, Offset(x, y), Offset(x + dx * tick, y), heavy, StrokeCap.Round)
             drawLine(c.ink, Offset(x, y), Offset(x, y + dy * tick), heavy, StrokeCap.Round)
         }
-        // A plumb line across the middle, the ruler idiom's one accent.
-        drawLine(c.accent.copy(alpha = 0.9f), Offset(left + 12.dp.toPx(), top + bh / 2), Offset(left + bw - 12.dp.toPx(), top + bh / 2), hair * 1.5f)
+        // A plumb line across the middle, the ruler idiom's one accent (the barcode's; a plate needs none).
+        if (plumb) drawLine(c.accent.copy(alpha = 0.9f), Offset(left + 12.dp.toPx(), top + bh / 2), Offset(left + bw - 12.dp.toPx(), top + bh / 2), hair * 1.5f)
     }
 }
 
@@ -409,7 +409,7 @@ private fun BarcodePlate() {
 }
 
 @Composable
-private fun ScanTicks(modifier: Modifier) {
+internal fun ScanTicks(modifier: Modifier) {
     val c = Kt.colors
     Canvas(modifier) {
         val tick = 16.dp.toPx()
