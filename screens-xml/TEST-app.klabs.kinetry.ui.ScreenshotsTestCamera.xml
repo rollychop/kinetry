@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestCamera" tests="34" skipped="0" failures="0" errors="0" timestamp="2026-12-24T01:00:40.896Z" hostname="runnervmee2he" time="26.991">
+  <properties/>
+  <testcase name="replayPausedNoRep" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="12.428"/>
+  <testcase name="setupNotFramed" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.847"/>
+  <testcase name="permissionTree" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.854"/>
+  <testcase name="denied" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.335"/>
+  <testcase name="replayHold" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.501"/>
+  <testcase name="replayReps" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.934"/>
+  <testcase name="summaryHold" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.532"/>
+  <testcase name="summaryReps" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.599"/>
+  <testcase name="setupCountdown" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.335"/>
+  <testcase name="replayPartial" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.342"/>
+  <testcase name="jackFront" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.249"/>
+  <testcase name="landscapePersonRight" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.327"/>
+  <testcase name="replayPlaying" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.421"/>
+  <testcase name="tree" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.372"/>
+  <testcase name="error" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.221"/>
+  <testcase name="plank" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.302"/>
+  <testcase name="summaryPlayer" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.466"/>
+  <testcase name="summaryReplay" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="1.002"/>
+  <testcase name="summaryReplayHint" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.482"/>
+  <testcase name="brightRoom" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.384"/>
+  <testcase name="treeSwitch" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.386"/>
+  <testcase name="liveMidRep" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.318"/>
+  <testcase name="livePaused" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.374"/>
+  <testcase name="liveFault" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.28"/>
+  <testcase name="liveNoRep" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.321"/>
+  <testcase name="brightRoomSetup" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.282"/>
+  <testcase name="setupSavingMotion" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.306"/>
+  <testcase name="livePerf" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.322"/>
+  <testcase name="landscape" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.257"/>
+  <testcase name="errorRetry" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.285"/>
+  <testcase name="landscapeFault" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.338"/>
+  <testcase name="landscapeSetup" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.38"/>
+  <testcase name="replayLandscape" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.551"/>
+  <testcase name="replayExport" classname="app.klabs.kinetry.ui.ScreenshotsTestCamera" time="0.65"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

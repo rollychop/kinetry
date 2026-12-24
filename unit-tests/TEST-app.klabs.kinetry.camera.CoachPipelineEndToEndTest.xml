@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:51:07.839Z" hostname="runnervmee2he" time="1.058">
+  <properties/>
+  <testcase name="everyYogaHoldThroughThePipeline" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.534"/>
+  <testcase name="forearmPlank" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.078"/>
+  <testcase name="pushUp" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.052"/>
+  <testcase name="highPlank" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.031"/>
+  <testcase name="squat" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.035"/>
+  <testcase name="oneSidedYogaDoneBothSidesLogsTheShorterSide" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.054"/>
+  <testcase name="shallowSquatsAreFlaggedNotCounted" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.04"/>
+  <testcase name="pipelineAnglesMatchTheSyntheticGeometry" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.003"/>
+  <testcase name="gluteBridge" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.037"/>
+  <testcase name="lowImpactJack" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.05"/>
+  <testcase name="kneePushUp" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.034"/>
+  <testcase name="jumpingJack" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.037"/>
+  <testcase name="lungeBothLegs" classname="app.klabs.kinetry.camera.CoachPipelineEndToEndTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

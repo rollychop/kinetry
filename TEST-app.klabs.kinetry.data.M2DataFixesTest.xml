@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.M2DataFixesTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:51:21.726Z" hostname="runnervmee2he" time="0.576">
+  <properties/>
+  <testcase name="deletingASetRenumbersTheRestAndUndoPutsItBack" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.083"/>
+  <testcase name="cameraResultsGoOutAndComeBackWithTheirSets" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.074"/>
+  <testcase name="savingTheSameUidTwiceKeepsOneSession" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.034"/>
+  <testcase name="importAndDeleteAllRunToTheEndAndFixTheActivePlan" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.043"/>
+  <testcase name="aLinkToACustomPlanThatDidNotComeAlongIsDropped" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.031"/>
+  <testcase name="exportStreamsTheSameJsonAndCsv" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.051"/>
+  <testcase name="activePlanAfterImportFollowsTheFileAndDropsWhatIsGone" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.023"/>
+  <testcase name="aSessionWithNoSetsLeftLeavesTheHistory" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.045"/>
+  <testcase name="mergeIntoAPhoneWithOtherPlansRemapsSessionsAndTheActivePlan" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.053"/>
+  <testcase name="fileDraftWritesReadsClearsAndTakesOverAnOldTableDraft" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.042"/>
+  <testcase name="nextDayIsJustAfterMidnightInTheZone" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.024"/>
+  <testcase name="monotonicClockIgnoresWallClockChanges" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.022"/>
+  <testcase name="dayNamesAreStoredBlankAndShownInTheAppLanguage" classname="app.klabs.kinetry.data.M2DataFixesTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

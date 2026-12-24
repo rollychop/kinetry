@@ -1,0 +1,67 @@
+Compared 771 screenshots (771 base, 823 new): 66 differences
+  added    95-guided-settings-sound-big-text.png
+  added    95-guided-settings-sound-dark.png
+  added    95-guided-settings-sound-hindi.png
+  added    95-guided-settings-sound-light.png
+  added    95b-guided-breath-sheet-big-text.png
+  added    95b-guided-breath-sheet-dark.png
+  added    95b-guided-breath-sheet-hindi.png
+  added    95b-guided-breath-sheet-light.png
+  added    95c-guided-breath-custom-big-text.png
+  added    95c-guided-breath-custom-dark.png
+  added    95c-guided-breath-custom-hindi.png
+  added    95c-guided-breath-custom-light.png
+  added    95d-guided-sound-more-big-text.png
+  added    95d-guided-sound-more-dark.png
+  added    95d-guided-sound-more-hindi.png
+  added    95d-guided-sound-more-light.png
+  added    96-guided-player-lead-in-big-text.png
+  added    96-guided-player-lead-in-dark.png
+  added    96-guided-player-lead-in-hindi.png
+  added    96-guided-player-lead-in-light.png
+  added    96b-guided-player-rep-big-text.png
+  added    96b-guided-player-rep-dark.png
+  added    96b-guided-player-rep-hindi.png
+  added    96b-guided-player-rep-light.png
+  added    96c-guided-player-held-big-text.png
+  added    96c-guided-player-held-dark.png
+  added    96c-guided-player-held-hindi.png
+  added    96c-guided-player-held-light.png
+  added    96d-guided-chip-big-text.png
+  added    96d-guided-chip-dark.png
+  added    96d-guided-chip-hindi.png
+  added    96d-guided-chip-light.png
+  added    97-hands-free-picker-big-text.png
+  added    97-hands-free-picker-dark.png
+  added    97-hands-free-picker-hindi.png
+  added    97-hands-free-picker-light.png
+  added    97b-hands-free-floor-big-text.png
+  added    97b-hands-free-floor-dark.png
+  added    97b-hands-free-floor-hindi.png
+  added    97b-hands-free-floor-light.png
+  added    97c-hands-free-lead-in-big-text.png
+  added    97c-hands-free-lead-in-dark.png
+  added    97c-hands-free-lead-in-hindi.png
+  added    97c-hands-free-lead-in-light.png
+  added    97d-hands-free-pocket-big-text.png
+  added    97d-hands-free-pocket-dark.png
+  added    97d-hands-free-pocket-hindi.png
+  added    97d-hands-free-pocket-light.png
+  added    98-guided-finish-review-big-text.png
+  added    98-guided-finish-review-dark.png
+  added    98-guided-finish-review-hindi.png
+  added    98-guided-finish-review-light.png
+  changed  29-settings-hindi.png: 22 pixels changed, box x827-938 y2399-2399
+  changed  29f-settings-sound-voice-big-text.png: 10150 pixels changed, box x125-904 y2282-2399
+  changed  29f-settings-sound-voice-dark.png: 364357 pixels changed, box x60-1019 y411-2399
+  changed  29f-settings-sound-voice-hindi.png: 396727 pixels changed, box x60-1019 y411-2399
+  changed  29f-settings-sound-voice-light.png: 364848 pixels changed, box x60-1019 y411-2399
+  changed  29g-settings-sound-off-guided-dark.png: 266189 pixels changed, box x60-1019 y411-2399
+  changed  29g-settings-sound-off-guided-light.png: 266651 pixels changed, box x60-1019 y411-2399
+  changed  29i-settings-sound-more-sheet-big-text.png: 628393 pixels changed, box x0-1079 y0-2351
+  changed  29i-settings-sound-more-sheet-dark.png: 1435826 pixels changed, box x0-1079 y0-2351
+  changed  29i-settings-sound-more-sheet-hindi.png: 1373247 pixels changed, box x0-1079 y0-2351
+  changed  29i-settings-sound-more-sheet-light.png: 1436468 pixels changed, box x0-1079 y0-2351
+  changed  29j-settings-voice-detail-control-big-text.png: 4653 pixels changed, box x754-943 y122-165
+  changed  29j-settings-voice-detail-control-dark.png: 2935 pixels changed, box x773-922 y128-161
+  changed  29j-settings-voice-detail-control-light.png: 2948 pixels changed, box x773-922 y128-161

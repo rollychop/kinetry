@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.audio.EarphoneButtonsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:51:01.587Z" hostname="runnervmee2he" time="0.272">
+  <properties/>
+  <testcase name="keysMapAndTheSessionIsReleased" classname="app.klabs.kinetry.audio.EarphoneButtonsTest" time="0.272"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

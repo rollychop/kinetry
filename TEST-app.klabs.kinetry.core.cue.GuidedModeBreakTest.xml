@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.GuidedModeBreakTest" tests="40" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:45:54.161Z" hostname="runnervmee2he" time="1.405">
+  <properties/>
+  <testcase name="everyRateAndExtremePaceRendersCleanly" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="1.118"/>
+  <testcase name="hindiPaceSecondsAreSpelledOut" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.002"/>
+  <testcase name="doneLogsWhatTheStepperShowsNotThePlan" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="aDraftRestoredDuringARestNeverStartsTheNextHold" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.053"/>
+  <testcase name="guidedSetsSurviveTheSessionAndTheBackupRoundTrip" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.024"/>
+  <testcase name="plusFifteenOnARestMovesTheAutoStartWithIt" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="everyGuidedModeStringHasAHindiTwinWithTheSameArguments" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.002"/>
+  <testcase name="editedAndDeletedGuidedSetsKeepTheirPlaceAndSource" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="hindiGuidedModeStringsUseNoFirstPersonVerbs" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.002"/>
+  <testcase name="skippingARestBeforeAHoldInAutoStillGivesALeadIn" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="eachBlockAfterTheFirstGetsItsOwnLeadInWhenThereIsNoRest" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="aHoldAfterARepSetWithNoRestGetsALeadInAndItsTimerStartsExactlyAtItsEnd" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <testcase name="homeMidLeadInStartsNothingEvenHoursLaterAndSurvivesTheDraft" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.009"/>
+  <testcase name="bodyweightRepSetsWaitForDoneInEveryModeAndNeverLogByTimeout" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.005"/>
+  <testcase name="aDraftRestoredDuringAHoldFinishesThatHoldButStartsNothingAfter" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <testcase name="theLongestCycleRendersWithinALowEndPhoneBudget" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.118"/>
+  <testcase name="theFinishSheetRepCountIsAPlural" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="plankAndRepSetsNeverGetABed" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="aVeryShortHoldGetsNoBedAndALongOneStopsThreeSecondsBeforeTheEnd" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <testcase name="aPausedHoldGetsNoBedAndTheBedComesBackOnResume" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="theFirstDoneAfterARestoreResumesAndLogsNothing" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="aPausedRestDoesNotRunOutAndTheHoldStartsAfterItResumes" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <testcase name="thePickerPointsToTheSettingsAsTheyAreNamed" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.012"/>
+  <testcase name="aCameraSetHandedBackResumesTheGuide" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.003"/>
+  <testcase name="noLeadInIsShorterThanTheCountdown" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="inAskALongPressOnAWaitingHoldDoesNotStartIt" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="aPaceChangeMidHoldGivesANewBedOnTheSameHoldClock" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="manualIsTodaysPlayerForEveryKind" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <testcase name="customPacesClampSnapAndNeverPassTheCycleCap" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.003"/>
+  <testcase name="aSeedChangesTheNoiseButNotTheLevel" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.033"/>
+  <testcase name="aMixedWorkoutInAutoNeedsADoneOnlyForTheRepSet" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <testcase name="pauseDuringALeadInHoldsAndResumeGivesAFullFreshLeadIn" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <testcase name="intervalBlocksWithNoRestAutoStartInAutoOnlyAndRunToTheEnd" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <testcase name="doneDuringARunningHoldOrInAutoRestIsIgnored" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="switchingToManualMidLeadInStopsTheCountdownAndAutoAgainWaitsForResume" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="airPlusToneHasTheToneWellUnderTheAir" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.008"/>
+  <testcase name="askNeedsOneDonePerPoseAndEachDoneGivesALeadIn" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="inAskDoneInASideSwitchIsNotASkip" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="theEarlyTapGuardIsExactlyTwoSecondsAfterTheAnchor" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.0"/>
+  <testcase name="aCameraSetIsLoggedAsCameraNotGuidedInAutoAndTheNextMoveStillGetsItsLeadIn" classname="app.klabs.kinetry.core.cue.GuidedModeBreakTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

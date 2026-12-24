@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.TrainingRepositoryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:51:24.295Z" hostname="runnervmee2he" time="0.379">
+  <properties/>
+  <testcase name="customPlansAndDraft" classname="app.klabs.kinetry.data.TrainingRepositoryTest" time="0.039"/>
+  <testcase name="savesAndReadsSessionsNewestFirst" classname="app.klabs.kinetry.data.TrainingRepositoryTest" time="0.093"/>
+  <testcase name="deletingASessionTakesItsSetsAndCameraResults" classname="app.klabs.kinetry.data.TrainingRepositoryTest" time="0.038"/>
+  <testcase name="exportImportRoundTrip" classname="app.klabs.kinetry.data.TrainingRepositoryTest" time="0.108"/>
+  <testcase name="deleteAllEmptiesTheLog" classname="app.klabs.kinetry.data.TrainingRepositoryTest" time="0.058"/>
+  <testcase name="editsDeletesAndRestoresSets" classname="app.klabs.kinetry.data.TrainingRepositoryTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

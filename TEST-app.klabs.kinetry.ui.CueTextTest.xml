@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.CueTextTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:51:27.961Z" hostname="runnervmee2he" time="0.063">
+  <properties/>
+  <testcase name="englishResourcesMatchTheCoreTexts" classname="app.klabs.kinetry.ui.CueTextTest" time="0.02"/>
+  <testcase name="badOrMissingCueFilesGiveNoTranslations" classname="app.klabs.kinetry.ui.CueTextTest" time="0.021"/>
+  <testcase name="hindiCoversEveryFixedCueAndYogaHold" classname="app.klabs.kinetry.ui.CueTextTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

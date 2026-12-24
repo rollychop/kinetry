@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.GuidedModeTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:45:55.569Z" hostname="runnervmee2he" time="0.026">
+  <properties/>
+  <testcase name="weightedSetsGetNoCountAndOneReminderAt45s" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.002"/>
+  <testcase name="nothingNewInStandardWithoutTheGuide" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.0"/>
+  <testcase name="guidedSetsExportAndImportButAnUnknownSourceIsRefused" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.002"/>
+  <testcase name="doneInARestSkipsItOnlyInAsk" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.0"/>
+  <testcase name="manualDraftsAreTheSameAsBefore" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <testcase name="englishLinesMatchTheResourcesAndHindiHasEveryLineWithTheSameArguments" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.006"/>
+  <testcase name="yogaFlowWithNoRestRunsStartToFinishInAutoWithNoTouch" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <testcase name="askWaitsForDoneBeforeTheLeadInAndManualIsToday" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.0"/>
+  <testcase name="theSummaryIsSaidOnceWithOneWellDone" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <testcase name="readyAtSurvivesTheDraftAndARestoredDraftNeverStartsByItself" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.004"/>
+  <testcase name="holdAfterARestStartsWhenTheRestEndsInAutoOnly" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <testcase name="guidedSetsEditedDownGiveNoLoadIncrease" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <testcase name="pauseAndResumeAreSaid" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <testcase name="guidedSetsSurviveTheDraftAndUnknownSourcesReadAsManual" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.0"/>
+  <testcase name="weightedSetsNeverLogByThemselvesAndDoneLogsThemAsGuided" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.003"/>
+  <testcase name="changingTheModeMidWorkoutHoldsUntilResumed" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <testcase name="firstLeadInIsLongerThanTheNext" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.0"/>
+  <testcase name="aHoldSideSaysAtMostFourLinesBesidesBreathWords" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.0"/>
+  <testcase name="theLeadInRingsThreeTwoOneAndGoOnce" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.0"/>
+  <testcase name="aRepSetSaysAtMostSixLinesInFull" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <testcase name="hindiLinesUseNoFirstPersonOrGenderedVerbs" classname="app.klabs.kinetry.core.cue.GuidedModeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

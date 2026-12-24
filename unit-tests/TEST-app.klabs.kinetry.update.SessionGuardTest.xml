@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.SessionGuardTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:51:44.540Z" hostname="runnervmee2he" time="1.013">
+  <properties/>
+  <testcase name="workoutPlayer" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.14"/>
+  <testcase name="twoHoldersOfTheSameKindCountSeparately" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.044"/>
+  <testcase name="anAbandonedDraftHoldsNothing" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.197"/>
+  <testcase name="dietSetup" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.193"/>
+  <testcase name="deleteAllHoldsItUntilItEnds" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.062"/>
+  <testcase name="dietQuickAdd" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.094"/>
+  <testcase name="healthConnectPermissionFlow" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.102"/>
+  <testcase name="cameraCoach" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.179"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.NetGuardOkHttpTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:44:53.845Z" hostname="runnervmee2he" time="1.348">
+  <properties/>
+  <testcase name="guardBlocksUrlConnectionsButNotOurClient" classname="app.klabs.kinetry.net.NetGuardOkHttpTest" time="1.348"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

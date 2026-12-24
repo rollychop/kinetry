@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.GitHubVersionCheckTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:45:10.365Z" hostname="runnervmee2he" time="8.031">
+  <properties/>
+  <testcase name="theProductionUrlIsOnTheAllowList" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.001"/>
+  <testcase name="aRedirectOffTheAllowListIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.166"/>
+  <testcase name="noRequestWithoutATap" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.166"/>
+  <testcase name="newerSameAndOlder" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.331"/>
+  <testcase name="aCertMismatchNeedsAReinstall" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.267"/>
+  <testcase name="theLinkIsBuiltOnlyFromTheTag" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.001"/>
+  <testcase name="aBodyOver4KbIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="0.359"/>
+  <testcase name="notFoundAndTimeoutAreCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="5.349"/>
+  <testcase name="badJsonAndBadTagAreRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckTest" time="1.387"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 24, 2026 12:45:16 AM okhttp3.internal.platform.Platform log
+INFO: Http2Connection.Listener failure for MockWebServer localhost
+java.io.IOException: closed
+	at okhttp3.internal.http2.Http2Writer.headers(Http2Writer.kt:295)
+	at okhttp3.internal.http2.Http2Connection.writeHeaders$okhttp(Http2Connection.kt:280)
+	at okhttp3.internal.http2.Http2Stream.writeHeaders(Http2Stream.kt:194)
+	at okhttp3.mockwebserver.MockWebServer$Http2SocketHandler.writeResponse(MockWebServer.kt:1090)
+	at okhttp3.mockwebserver.MockWebServer$Http2SocketHandler.onStream(MockWebServer.kt:977)
+	at okhttp3.internal.http2.Http2Connection$ReaderRunnable$headers$lambda$2$$inlined$execute$default$1.runOnce(TaskQueue.kt:220)
+	at okhttp3.internal.concurrent.TaskRunner.runTask(TaskRunner.kt:116)
+	at okhttp3.internal.concurrent.TaskRunner.access$runTask(TaskRunner.kt:42)
+	at okhttp3.internal.concurrent.TaskRunner$runnable$1.run(TaskRunner.kt:65)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+]]></system-err>
+</testsuite>

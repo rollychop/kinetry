@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.LoggingTapCountTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:48:53.865Z" hostname="runnervmee2he" time="2.847">
+  <properties/>
+  <testcase name="fromRecentInFiveTaps" classname="app.klabs.kinetry.diet.d2.LoggingTapCountTest" time="1.326"/>
+  <testcase name="withTypingInSevenTaps" classname="app.klabs.kinetry.diet.d2.LoggingTapCountTest" time="1.521"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
