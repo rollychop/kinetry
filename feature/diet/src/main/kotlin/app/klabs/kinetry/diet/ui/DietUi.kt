@@ -74,6 +74,8 @@ data class DietUi(
     val waterMl: Int = 0,
     val day: DayStatus? = null,
     val pack: PackUi = PackUi(),
+    /** The India barcode pack (D4), downloaded on its own from the barcode screen or Downloads. */
+    val barcodePack: PackUi = PackUi(),
     val loaded: Boolean = true,
     /** The app's weight unit is pounds (weight follows the app's kg/lb). */
     val pounds: Boolean = false,

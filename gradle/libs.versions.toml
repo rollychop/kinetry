@@ -25,6 +25,8 @@ work = "2.10.1"
 browser = "1.9.0"
 # In-app updates for Play installs (Play Core SDK Terms of Service, not open source; :core:update only).
 playAppUpdate = "2.1.0"
+# Barcode scan (diet D4): ZXing's Java core, 1D readers only (Apache-2.0; R8 drops the rest).
+zxing = "3.5.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -69,6 +71,7 @@ androidx-browser = { group = "androidx.browser", name = "browser", version.ref =
 play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }
 play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 
 [plugins]

@@ -1,6 +1,6 @@
 # Kinetry — handoff (read this first)
 
-Updated: 2026-12-23 15:09 UTC. Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
+Updated: 2026-12-23 21:30 UTC. Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
 
 ## Fixed rules (never change without Rohit's yes)
 - Repo: https://github.com/rollychop/kinetry (PUBLIC). Android, Kotlin 2.2.20, AGP 8.13, Compose, Room, minSdk 28, target 36. App id `in.klabs.kinetry`, namespace `app.klabs.kinetry`.
@@ -28,12 +28,15 @@ Start every agent prompt with this shared prefix, then the job:
 - README screenshots refreshed from ci-screens-main (debug-210 era), plus rows for Form video, Spoken yoga timer, Food log, Body.
 - D3 review minors (R1–R5 code, U1–U6 UI) are in docs/TODO.md.
 - Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck, wip/d3, wip/updates, wip/voice-video (all merged).
+- wip/d4 (D4a barcode only; D4b photo Beta NOT started, scoped in docs/TODO.md "Diet module, D4"): ZXing core 3.5.3 on CameraX YUV, offline lookup (own custom food first, then the OFF India pack, every GTIN spelling via core/diet/Gtin.kt), Not found → Add as my food with the barcode, Type the number, barcode pack download only on tap + its own Remove, EN+HI, licences, privacy policy. Real-phone checks 49–52. Review loop: code review + UI critic + tester done (reviews/d4a-*.md); wip/d4-tests merged; **fix round 1 done** (all 2 must-fix, 3 UI major, 8 tester bugs un-ignored, every should-fix and minor; band-only copy from the camera buffer ~0.7 ms/77 KB per miss frame; diet-plan.md §9.5 rewritten; owner-confirm item for own-foods-first in TODO). CI green on 2db9a44; screenshots in screens/d4/ (80–80r, refreshed from ci-screens-wip-d4, checked). Size vs release-12 (unsigned CI build): APK +117,628 B, AAB +78,620 B. Next: recheck (code + UI) on 2db9a44+, then merge.
+
+- wip/guided (G-A built, from main 0ebf8e6): Auto/Ask/Manual (default Manual + one-time "Try hands-free?" chip) with saved lead-in time (Guide.startAt, held after process death/Home), hands-free Done → sets marked `guided` and listed on the finish sheet before Save, Full's session lines EN/HI (core/cue/GuidePlan.kt, voice_guide_*), Air breath sound (core/cue/BreathSynth.kt, app/audio/SessionAudio.kt: one streaming AudioTrack, mixed, ducked 8 dB under speech, silence while guided), Breath guide + Pace, hands-free screen Floor/Pocket (ui/player/HandsFree.kt), earphone buttons opt-in (framework MediaSession). Owner items D1–D6 + deferred G-B/G-C in docs/TODO.md "Guided mode G-A". Real-phone checks 57–64 (53–56 kept for the D4b photo Beta). Size vs release-12: APK +132,284 B, AAB +82,042 B (critique wanted ≤ 60 KB APK: over, within the 600 KB gate). CI green on 9bd0eda; screenshots in screens/guided/ (95–98, light/dark/big-text/Hindi, checked). Needs: code review + UI critic + tester, then merge.
 
 ## Next (in order)
 1. (Done: release-11.) 
 2. (Done: voice-video merged, release-12.)
-3. Guided mode G-A (see reviews/guided-mode-critique.md: R1–R17; blockers: auto-start holds with saved readyAt, GUIDED sets listed on finish sheet before Save, double-tap screen as main "done", Air breath sound via streaming AudioTrack off main thread, keep Minimal/Standard/Full levels, Hindi fixes). G-B screen-off and G-C spoken "done" deferred (R18 stays). Owner decisions D1–D6 in that file: use critic's leanings as defaults.
-4. D4 barcode (ZXing core, Open Food Facts pack) + photo Beta (TinyCLIP int8, off by default, LAION note). Real-phone checks 49–51 (reserved).
+3. Guided mode G-A built on wip/guided (review loop next; see reviews/guided-mode-critique.md: R1–R17; blockers: auto-start holds with saved readyAt, GUIDED sets listed on finish sheet before Save, double-tap screen as main "done", Air breath sound via streaming AudioTrack off main thread, keep Minimal/Standard/Full levels, Hindi fixes). G-B screen-off and G-C spoken "done" deferred (R18 stays). Owner decisions D1–D6 in that file: use critic's leanings as defaults.
+4. D4a barcode on wip/d4: fix round 1 done, recheck next, then merge; D4b photo Beta (TinyCLIP int8, off by default, LAION note) not started, scope in docs/TODO.md. Real-phone checks 49–52 (barcode); photo checks take the next free numbers.
 5. Each merge: update README screenshots, TODO, this file.
 
 ## Rohit's decisions so far

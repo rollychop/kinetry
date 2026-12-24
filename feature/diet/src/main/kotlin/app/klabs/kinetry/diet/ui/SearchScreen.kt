@@ -77,6 +77,8 @@ interface SearchActions {
     fun openCustom(food: CustomFood) {}
     fun quickAdd() {}
     fun newCustom(name: String) {}
+    /** Opens the barcode scan (D4) for the same slot. */
+    fun scan() {}
     fun download() {}
     fun back() {}
 }
@@ -103,6 +105,7 @@ fun SearchScreen(
             topBar = {
                 Column {
                     KtTopBar(onBack = actions::back, annotation = stringResource(R.string.food_search_to, slotLabelIn(state.slot))) {
+                        KtIconButton(BarcodeIcon, stringResource(R.string.food_barcode), actions::scan)
                         KtIconButton(Icons.Filled.Edit, stringResource(R.string.food_quick_add), actions::quickAdd)
                     }
                     KtSearchField(state.query, actions::query, stringResource(R.string.food_search_hint), Modifier.padding(horizontal = margin))

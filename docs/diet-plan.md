@@ -515,7 +515,7 @@ Python 3.11, pinned with hashes (`tools/diet/vision/requirements.txt`):
 - If CI can't gather such a set (labels need a human check, so v1 likely can't): the feature ships **Beta, off by default, "Accuracy not yet measured"**. This is the expected v1 state.
 
 ### 9.5 Barcode
-`BarcodeAnalyzer`: CameraX `ImageAnalysis` (`STRATEGY_KEEP_ONLY_LATEST`, YUV_420_888, 1280×720 target), Y plane → `PlanarYUVLuminanceSource` cropped to the guide box → `MultiFormatUPCEANReader` (hints: EAN_13, EAN_8, UPC_A, UPC_E, `TRY_HARDER`), retried rotated 90° for portrait-held packs; two identical reads in a row before accepting. Lookup: barcode pack, then `custom_food.barcode`. ZXing's QR/2D classes are stripped by R8 (we reference only the 1D readers).
+`BarcodeAnalyzer`: CameraX `ImageAnalysis` (`STRATEGY_KEEP_ONLY_LATEST`, YUV_420_888, 1280×720 target, a background-priority thread). Only the guide box's band is copied out of the Y plane, read row by row from the camera buffer with its row stride; the band is the on-screen guide box mapped through the PreviewView's FILL_CENTER transform and the frame's rotation (a centred 0.9 × 0.6 band until the screen reports the box), so the frame is never turned or copied whole. `MultiFormatUPCEANReader` (EAN_13, EAN_8, UPC_A, UPC_E; no `TRY_HARDER`) reads 80 lines across the band from the middle out, forwards and backwards, through one `GlobalHistogramBinarizer`; each frame's lines sit a third of a step on from the last. Along the box (bars upright) and across it (the pack turned 90°): the way that last read a code is tried every frame, the other every other frame. **Double read:** a code is accepted once it was read twice within 1.5 s; frames with no read and misreads of other numbers in between don't reset it (A, –, A and A, B, A both count; two different misreads never do). After a result (Add or Dismiss) reading resumes, but the code just handled is ignored until it has been out of view for 1 s, so the pack still in front of the camera doesn't reopen. Reading pauses while the Type the number sheet is open. **Lookup order (changed in D4a; owner to confirm, docs/TODO.md):** the user's own custom food saved with that number first (a correction wins), then the India barcode pack. Every spelling is tried (8/12/13/14 digits, and a UPC-E as printed ↔ its UPC-A, `core/diet/Gtin.kt`); an 8-digit number that is a valid GTIN-8 is taken as GTIN-8. ZXing's QR/2D classes are stripped by R8 (we reference only the 1D readers).
 
 ---
 
@@ -614,7 +614,9 @@ Acceptance:
 Tests: `BodyCompTest` (BN §6 Navy/RFM/Deurenberg vectors, BMI classes both sets, WHtR bands, combine rule, insight truth table incl. Hide body fat, low-BF thresholds), `TrendTest` (time-aware α, gaps), `AdaptiveTdeeTest` (blend, clamps, ±150 per recompute, first-7-days exclusion via `goalStartedEpochDay`, partial days excluded, floors re-applied), `FlagsTest`, `HideWeightScreenshotTextTest`, export round-trip test, screenshot tests.
 
 ### D4: Barcode and photo suggestions (beta)
-Build: barcode screen + ZXing analyzer + OFF India pack (ODbL files, attribution on results) + not-found → custom food with barcode; `food-vision.yml` (CPU torch wheels, current `ai-edge-torch`/`litert-torch` name, MediaPipe parity gate, matching metadata) publishing `vision-v1`; `vision-index` job and the index in the next data release; photo screen (Beta, **off by default**, top-5, S/M/L, search fallback, non-food line); `diet_vision.db` memories + Forget; Settings eval line; LAION training-data note on the Licences screen; remaining recipes to 150; real-phone check 26 plus the new D4 checks 49–51 (27–35 are the sound checks, 36–39 in-app updates, 40–48 the spoken yoga timer and form video checks of M-V and M-Y).
+**Status (23 Dec 2026):** split. **D4a barcode** built on `wip/d4` (lookup order changed: the user's own food with that barcode first, then the pack, so a correction wins; typed numbers and every 8/12/13/14-digit spelling via `core/diet/Gtin.kt`; real-phone checks 49–52). **D4b photo suggestions** not started; its scope is in [TODO.md](TODO.md) under D4.
+
+Build: barcode screen + ZXing analyzer + OFF India pack (ODbL files, attribution on results) + not-found → custom food with barcode; `food-vision.yml` (CPU torch wheels, current `ai-edge-torch`/`litert-torch` name, MediaPipe parity gate, matching metadata) publishing `vision-v1`; `vision-index` job and the index in the next data release; photo screen (Beta, **off by default**, top-5, S/M/L, search fallback, non-food line); `diet_vision.db` memories + Forget; Settings eval line; LAION training-data note on the Licences screen; remaining recipes to 150; real-phone check 26 plus the new D4 checks (numbered from 36; 27–35 are the sound checks).
 
 Acceptance:
 1. A printed EAN-13 from the pack is read in ≤ 2 s on the low-end phone; unknown code → custom food → next scan finds it.
@@ -625,7 +627,7 @@ Acceptance:
 
 Tests: `BarcodeDecodeTest` (ZXing writers in test scope encode EAN-13/UPC-A, decoded through `BarcodeAnalyzer`'s luminance path, rotated too), `GtinTest`, `BarcodeLookupTest` (fixture barcode pack), `VisionScoringTest` (top-k, temperature, kNN blend, model-version filter, non-food rejection), `PhotoMemoryTest` (cap, forget), `VisionModelFileTest` and `VisionIndexFileTest` (parse, parts join, hash, model-version match), CI parity gate.
 
-### New real-phone checks (add to real-phone-tests.md as 49–51; 27–35 are the sound checks, 36–39 in-app updates and 40–48 the voice and video checks)
+### New real-phone checks (D4a barcode took 49–52 in real-phone-tests.md; D4b photo checks take the next free numbers; 27–35 are the sound checks, 36–39 in-app updates and 40–48 the voice and video checks)
 26 No traffic but downloads (§7e): zero connections before the first Download tap, then only allow-listed hosts during downloads; no repeating MediaPipe upload exceptions in logcat; 10-minute battery use within 2% of release-6. 36 Pack download on a slow / flaky connection, Wi-Fi only on mobile data (waits; Use mobile data this time works), resume after reboot. 37 Barcode on 10 Indian packs in normal light and dim light. 38 Photo suggestions on 20 home meals: note how often the right dish is in the top 5 (feeds the Beta decision; not a substitute for the CI gate); embedding time on the low-end phone for **int8 and fp16** builds of the model (target < 400 ms; XNNPACK's dynamic-range int8 path varies by TFLite version, so ship whichever is faster at equal parity).
 
 ---
@@ -645,7 +647,7 @@ Defaults are what the implementers build. Each is marked **owner can change**; a
 
 Owner actions (not decisions, nothing blocks D0):
 - Set the Actions secret `DIET_MANIFEST_SIGNING_KEY` with `tools/diet/make_signing_key.sh` if the implementer's token can't (D1).
-- Real-phone check 26 and the D4 checks (49–51). The privacy policy's "Kinetry blocks these connections" and Data safety's "No data collected" are written only after check 26 passes and is logged.
+- Real-phone check 26 and the D4 checks (49–52 for the barcode; photo checks later). The privacy policy's "Kinetry blocks these connections" and Data safety's "No data collected" are written only after check 26 passes and is logged.
 - Optional: write to ICMR-NIN for permission to use IFCT 2017 (would improve Indian accuracy). Nothing is sent without his yes.
 - Optional: photos of his own meals for the vision eval set (he owns those rights).
 - Hindi read-through of the diet strings and Hindi food names.

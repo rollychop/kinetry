@@ -10,6 +10,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
@@ -19,7 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -42,16 +51,26 @@ fun DietField(
     number: Boolean = false,
     decimal: Boolean = false,
     note: String? = null,
+    /** Digits a whole-number field keeps (a barcode needs 14). */
+    maxDigits: Int = 5,
+    /** What's wrong with the value: shown in the error colour with an icon, the edge turns red, TalkBack reads it once. */
+    error: String? = null,
+    /** The keyboard's action key does this (Done), instead of moving on to the next field. */
+    onDone: (() -> Unit)? = null,
+    /** The note carries the info icon (a fact to notice, not help text). */
+    noteIcon: Boolean = false,
+    /** False: no visible label (a sheet's title already says it); TalkBack still reads [label]. */
+    showLabel: Boolean = true,
 ) {
     val c = Kt.colors
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        AnnotationText(label)
+        if (showLabel) AnnotationText(label)
         BasicTextField(
             value = value,
             onValueChange = { v ->
                 val clean = when {
                     decimal -> cleanDecimal(v)
-                    number -> cleanWhole(v)
+                    number -> cleanWhole(v, maxDigits)
                     else -> v.take(80)
                 }
                 onChange(clean)
@@ -66,13 +85,18 @@ fun DietField(
                     number -> KeyboardType.Number
                     else -> KeyboardType.Text
                 },
-                imeAction = ImeAction.Next,
+                imeAction = if (onDone != null) ImeAction.Done else ImeAction.Next,
             ),
-            modifier = Modifier.fillMaxWidth().focusRing(KtShape.control).semantics { contentDescription = label },
+            keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
+            modifier = Modifier.fillMaxWidth().focusRing(KtShape.control).semantics {
+                contentDescription = label
+                error?.let { this.error(it) }
+            },
             decorationBox = { inner ->
                 Box(
                     Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(KtShape.control).background(c.surfaceSunk)
-                        .border(1.dp, c.outline, KtShape.control).padding(horizontal = 14.dp, vertical = 12.dp),
+                        .border(if (error != null) 2.dp else 1.dp, if (error != null) c.error else c.outline, KtShape.control)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (value.isEmpty() && hint != null) Text(hint, style = Kt.type.body, color = c.inkMuted)
@@ -80,7 +104,26 @@ fun DietField(
                 }
             },
         )
-        if (note != null) Text(note, style = Kt.type.bodyS, color = c.inkMuted)
+        if (error != null) {
+            Row(
+                Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Icon(Icons.Outlined.Info, null, tint = c.error, modifier = Modifier.size(20.dp))
+                Text(error, style = Kt.type.bodyS, color = c.error)
+            }
+        }
+        if (note != null) {
+            if (noteIcon) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
+                    Icon(Icons.Outlined.Info, null, tint = c.inkMuted, modifier = Modifier.size(20.dp))
+                    Text(note, style = Kt.type.bodyS, color = c.inkMuted)
+                }
+            } else {
+                Text(note, style = Kt.type.bodyS, color = c.inkMuted)
+            }
+        }
     }
 }
 
@@ -116,8 +159,8 @@ private fun asciiDigits(s: String): String = buildString(s.length) {
 internal fun cleanDecimal(v: String): String = asciiDigits(v).map { if (it == ',' || it == '٫') '.' else it }
     .filter { it.isDigit() || it == '.' }.joinToString("").take(7)
 
-/** A whole-number field's text: digits only (any script, shown as ASCII), up to 5. */
-internal fun cleanWhole(v: String): String = asciiDigits(v).filter { it in '0'..'9' }.take(5)
+/** A whole-number field's text: digits only (any script, shown as ASCII), up to [max] (5 by default). */
+internal fun cleanWhole(v: String, max: Int = 5): String = asciiDigits(v).filter { it in '0'..'9' }.take(max)
 
 /** Parses a typed decimal ("62.5", "62,5", "६२.५"), or null when it isn't one number ("1.2.3"). */
 fun parseNumber(s: String): Double? {

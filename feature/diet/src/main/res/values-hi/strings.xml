@@ -83,7 +83,7 @@
     <string name="food_per_unit">प्रति %1$s</string>
     <string name="food_source_usda">USDA</string>
     <string name="food_source_cofid">UK CoFID</string>
-    <string name="food_source_off">कम्युनिटी · OFF</string>
+    <string name="food_source_off">कम्युनिटी डेटा</string>
     <string name="food_source_mine">मेरा खाना</string>
     <string name="food_tag_veg">शाकाहारी</string>
     <string name="food_tag_egg">अंडा</string>
@@ -596,4 +596,42 @@
     <string name="body_table_delete_body">%1$s का वज़न हट जाएगा, और रुझान इसके बिना फिर से निकाला जाएगा।</string>
     <string name="body_delete">हटाएँ</string>
     <string name="body_trend_gap">टूटी रेखा: कुछ समय तक वज़न नहीं लिया गया</string>
+
+    <!-- Barcode scan (D4) -->
+    <string name="food_barcode">बारकोड स्कैन करें</string>
+    <string name="barcode_on_phone">इसी फ़ोन पर खोजा गया</string>
+    <string name="barcode_hint">बारकोड को बॉक्स के अंदर रखें</string>
+    <string name="barcode_torch_on">टॉर्च चालू करें</string>
+    <string name="barcode_torch_off">टॉर्च बंद करें</string>
+    <string name="barcode_type">नंबर टाइप करें</string>
+    <string name="barcode_type_title">बारकोड नंबर</string>
+    <string name="barcode_type_hint">लाइनों के नीचे लिखे 8, 12 या 13 अंक</string>
+    <string name="barcode_look_up">खोजें</string>
+    <string name="barcode_err_digits">सिर्फ़ अंक लिखें।</string>
+    <string name="barcode_err_length">बारकोड नंबर में 8, 12 या 13 अंक होते हैं।</string>
+    <string name="barcode_err_check">नंबर जाँचें: आख़िरी अंक बाक़ी अंकों से मेल नहीं खाता।</string>
+    <string name="barcode_not_found">यह बारकोड अभी ऑफ़लाइन डेटा में नहीं है।</string>
+    <string name="barcode_not_found_nopack">आपके खानों में नहीं है, और बारकोड डेटा अभी डाउनलोड नहीं हुआ।</string>
+    <string name="barcode_add_mine">अपने खाने में जोड़ें</string>
+    <string name="barcode_add_mine_sub">इस बारकोड के साथ सेव होगा, ताकि अगली बार स्कैन करने पर मिल जाए।</string>
+    <string name="barcode_scan_again">फिर से स्कैन करें</string>
+    <string name="barcode_code">बारकोड %1$s</string>
+    <string name="barcode_data_title">बारकोड डेटा (भारत) डाउनलोड करें</string>
+    <string name="barcode_data_button">बारकोड डेटा डाउनलोड करें · %1$s MB</string>
+    <string name="barcode_data_body">Open Food Facts से पैक किए खाने, ऑफ़लाइन खोजे जाते हैं। इसके बिना सिर्फ़ आपके अपने खानों में सेव किए बारकोड मिलते हैं।</string>
+    <string name="barcode_perm_title">पैक किया खाना स्कैन करें</string>
+    <string name="barcode_perm_body">Kinetry कैमरे से बारकोड पढ़ता है। हर फ़्रेम इसी फ़ोन पर पढ़ा जाता है और तुरंत हटा दिया जाता है: कोई फ़ोटो सेव या भेजी नहीं जाती।</string>
+    <string name="barcode_perm_allow">कैमरा चालू करने दें</string>
+    <string name="barcode_perm_denied">कैमरे की अनुमति बंद है। आप फिर भी नंबर टाइप कर सकते हैं।</string>
+    <string name="barcode_perm_settings">सेटिंग्स खोलें</string>
+    <string name="barcode_no_camera">कैमरा शुरू नहीं हो सका। आप नंबर टाइप कर सकते हैं।</string>
+    <string name="food_off_attribution">डेटा: Open Food Facts, ODbL</string>
+    <string name="food_field_barcode">बारकोड (ज़रूरी नहीं)</string>
+    <string name="food_barcode_bad">यह सही बारकोड नंबर नहीं है</string>
+    <string name="food_barcode_from_scan">आपके स्कैन से। अगला स्कैन यही खाना ढूँढेगा।</string>
+    <string name="food_barcode_moves">अभी “%1$s” पर है। सेव करने पर यहाँ आ जाएगा।</string>
+    <string name="barcode_type_sheet">बारकोड नंबर लिखें</string>
+    <string name="barcode_data_private">कुछ भी अपलोड नहीं होता।</string>
+    <string name="diet_pack_barcode">बारकोड डेटा (भारत)</string>
+    <string name="diet_pack_barcode_sources">Open Food Facts India, Open Database License (ODbL 1.0) के तहत। Kinetry हर प्रोडक्ट के आँकड़े जोड़ने से पहले जाँचता है।</string>
 </resources>

@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -27,6 +28,7 @@ import app.klabs.kinetry.diet.data.user.FoodLogEntry
 import app.klabs.kinetry.diet.data.user.PlateWithItems
 import app.klabs.kinetry.diet.settings.DietSettings
 import app.klabs.kinetry.diet.settings.SetupState
+import app.klabs.kinetry.diet.ui.BarcodeRoute
 import app.klabs.kinetry.diet.ui.CustomFoodScreen
 import app.klabs.kinetry.diet.ui.DietSettingsActions
 import app.klabs.kinetry.diet.ui.DietSettingsScreen
@@ -59,7 +61,9 @@ object DietRoutes {
     /** Search for a slot; the slot is in the route so it comes back with the back stack after process death. */
     const val SEARCH = "food/search?slot={slot}"
     const val QUICK = "food/quick?entry={entry}"
-    const val CUSTOM = "food/custom?id={id}&name={name}"
+    const val CUSTOM = "food/custom?id={id}&name={name}&barcode={barcode}"
+    /** The barcode scan (D4) for a slot. */
+    const val BARCODE = "food/barcode?slot={slot}"
     const val TARGETS = "diet/targets"
     const val PROFILE = "body/profile"
     const val SAFETY = "diet/safety"
@@ -72,7 +76,9 @@ object DietRoutes {
 
     fun search(slot: MealSlot) = "food/search?slot=${slot.name}"
     fun quick(entry: Long = 0) = "food/quick?entry=$entry"
-    fun custom(id: Long = 0, name: String = "") = "food/custom?id=$id&name=" + android.net.Uri.encode(name)
+    fun custom(id: Long = 0, name: String = "", barcode: String = "") =
+        "food/custom?id=$id&name=" + android.net.Uri.encode(name) + "&barcode=" + android.net.Uri.encode(barcode)
+    fun barcode(slot: MealSlot) = "food/barcode?slot=${slot.name}"
 }
 
 /**
@@ -157,6 +163,7 @@ fun NavGraphBuilder.dietGraph(
         arguments = listOf(
             navArgument("id") { type = NavType.LongType; defaultValue = 0L },
             navArgument("name") { type = NavType.StringType; defaultValue = "" },
+            navArgument("barcode") { type = NavType.StringType; defaultValue = "" },
         ),
     ) { e ->
         val id = e.arguments?.getLong("id") ?: 0L
@@ -166,13 +173,23 @@ fun NavGraphBuilder.dietGraph(
             CustomFoodScreen(
                 initial = initial,
                 initialName = e.arguments?.getString("name").orEmpty(),
+                initialBarcode = e.arguments?.getString("barcode").orEmpty(),
                 onSave = { f -> vm.saveCustom(f); nav.popBackStack() },
                 onBack = { nav.popBackStack() },
                 onDelete = initial?.let { f -> { vm.deleteCustom(f.id); nav.popBackStack(); Unit } },
                 showKcal = ui.showKcal,
                 numbers = ui.showNutrients,
+                barcodeOwner = { code -> vm.barcodeOwner(code, id) },
             )
         }
+    }
+    composable(DietRoutes.BARCODE, arguments = listOf(navArgument("slot") { type = NavType.StringType; defaultValue = "" })) { e ->
+        val slot = remember { MealSlot.entries.firstOrNull { it.name == e.arguments?.getString("slot") } ?: vm.searchSlot() }
+        BarcodeRoute(
+            vm, slot,
+            onBack = dropUnlessResumed { nav.popBackStack() },
+            onAddAsMine = { code -> nav.navigate(DietRoutes.custom(barcode = code)) { launchSingleTop = true } },
+        )
     }
     composable(DietRoutes.TARGETS) {
         val ui by vm.ui.collectAsStateWithLifecycle()
@@ -216,6 +233,11 @@ fun NavGraphBuilder.dietGraph(
             },
             onRemove = { vm.removePack() },
             onBack = { nav.popBackStack() },
+            barcodeActions = object : FoodActions {
+                override fun download(mobileDataOnce: Boolean) = vm.downloadBarcode(mobileDataOnce)
+                override fun cancelDownload() = vm.cancelBarcode()
+            },
+            onRemoveBarcode = { vm.removeBarcodePack() },
         )
     }
 }
@@ -337,6 +359,7 @@ private fun SearchRoute(nav: NavHostController, vm: DietViewModel) {
             override fun openCustom(food: CustomFood) { open = FoodChoice.fromCustom(food) }
             override fun quickAdd() { nav.navigate(DietRoutes.quick()) }
             override fun newCustom(name: String) { nav.navigate(DietRoutes.custom(name = name)) }
+            override fun scan() { nav.navigate(DietRoutes.barcode(state.slot)) { launchSingleTop = true } }
             override fun download() = vm.download(false)
             override fun back() { nav.popBackStack() }
         },

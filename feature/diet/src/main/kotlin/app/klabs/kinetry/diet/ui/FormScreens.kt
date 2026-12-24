@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -144,6 +145,10 @@ fun CustomFoodScreen(
     showKcal: Boolean = true,
     /** The diary without numbers: name and serving only (saved per serving with 0 kcal). */
     numbers: Boolean = true,
+    /** A scanned number that wasn't found (Add as my food): saved with the food, so the next scan finds it. */
+    initialBarcode: String = "",
+    /** The name of another of the user's foods already saved with a number (saving moves it here); null if none. */
+    barcodeOwner: suspend (String) -> String? = { null },
 ) {
     app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.DIET_EDIT)
     val margin = screenMargin()
@@ -158,10 +163,15 @@ fun CustomFoodScreen(
     var fibre by rememberSaveable { mutableStateOf(if (numbers) fmt(initial?.fibreG?.takeIf { it > 0 }) else "") }
     var servingLabel by rememberSaveable { mutableStateOf(initial?.servingLabel ?: "") }
     var servingG by rememberSaveable { mutableStateOf(fmt(initial?.servingG)) }
+    var barcode by rememberSaveable { mutableStateOf(initial?.barcode ?: initialBarcode) }
+    val barcodeOk = barcode.isBlank() || app.klabs.kinetry.core.diet.Gtin.accepts(app.klabs.kinetry.core.diet.Gtin.clean(barcode))
+    val owner by produceState<String?>(null, barcode, barcodeOk) {
+        value = if (barcode.isNotBlank() && barcodeOk) barcodeOwner(app.klabs.kinetry.core.diet.Gtin.clean(barcode)) else null
+    }
     val kcalValue = parseNumber(kcal)
     val defaultLabel = stringResource(R.string.food_custom_default_serving)
     val keepSaved = initial != null && !echoKcal && kcal.isBlank()
-    val ok = name.isNotBlank() && (!numbers || keepSaved || (kcalValue != null && kcalValue in 0.0..9999.0))
+    val ok = name.isNotBlank() && barcodeOk && (!numbers || keepSaved || (kcalValue != null && kcalValue in 0.0..9999.0))
     KtScreen(
         topBar = { KtTopBar(onBack = onBack) },
         stickyBar = {
@@ -194,7 +204,7 @@ fun CustomFoodScreen(
                                     fibreG = if (numbers) parseNumber(fibre) ?: 0.0 else initial?.fibreG ?: 0.0,
                                     servingLabel = servingLabel.trim().ifEmpty { defaultLabel },
                                     servingG = parseNumber(servingG)?.takeIf { it > 0 },
-                                    barcode = initial?.barcode,
+                                    barcode = barcode.trim().ifEmpty { null },
                                     createdAt = initial?.createdAt ?: now,
                                     updatedAt = now,
                                 ),
@@ -212,6 +222,23 @@ fun CustomFoodScreen(
             verticalArrangement = Arrangement.spacedBy(FormGap),
         ) {
             Headline(stringResource(if (initial != null) R.string.food_custom_edit else R.string.food_custom_title))
+            // From a scan's Add as my food the barcode comes first, so it's seen; otherwise it's the last, optional field.
+            val barcodeField: @Composable () -> Unit = {
+                val fromScan = initial == null && initialBarcode.isNotEmpty() && barcode == initialBarcode
+                DietField(
+                    stringResource(R.string.food_field_barcode), barcode, { barcode = it }, number = true, maxDigits = 14,
+                    error = if (!barcodeOk) stringResource(R.string.food_barcode_bad) else null,
+                    note = when {
+                        !barcodeOk -> null
+                        owner != null -> stringResource(R.string.food_barcode_moves, owner!!)
+                        fromScan -> stringResource(R.string.food_barcode_from_scan)
+                        else -> null
+                    },
+                    noteIcon = owner != null,
+                )
+            }
+            val barcodeFirst = initial == null && initialBarcode.isNotEmpty()
+            if (barcodeFirst) barcodeField()
             DietField(stringResource(R.string.food_field_name), name, { name = it })
             DietField(stringResource(R.string.food_field_name_hi), nameHi, { nameHi = it })
             if (numbers) {
@@ -239,6 +266,7 @@ fun CustomFoodScreen(
                     note = if (perServing) stringResource(R.string.food_serving_g_note) else null,
                 )
             }
+            if (!barcodeFirst) barcodeField()
             Spacer(Modifier.height(8.dp))
         }
     }

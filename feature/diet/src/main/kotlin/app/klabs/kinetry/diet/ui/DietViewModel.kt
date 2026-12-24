@@ -97,6 +97,19 @@ class DietViewModel(
         )
     }.flowOn(Dispatchers.IO)
 
+    private val barcodePackUi = combine(c.barcodeProgress(), packTick) { p, _ ->
+        val installed = c.barcodeInstalled()
+        PackUi(
+            installed = installed,
+            downloadBytes = c.barcodeDownloadBytes(),
+            installedBytes = if (installed) c.barcodeInstalledBytes() else null,
+            version = if (installed) c.barcodeVersion() else null,
+            progress = p,
+            metered = c.metered(),
+            latestVersion = c.barcodeLatestVersion(),
+        )
+    }.flowOn(Dispatchers.IO)
+
     // The safety file is first read on IO, not on the thread that builds the container.
     private val safetyReason = flow { emitAll(c.safety.reason) }.flowOn(Dispatchers.IO)
 
@@ -108,6 +121,7 @@ class DietViewModel(
             weighIns = weighIns, measurements = measurements, snapshot = snapshot,
         )
     }.combine(packUi) { u, pack -> u.copy(pack = pack) }
+        .combine(barcodePackUi) { u, pack -> u.copy(barcodePack = pack) }
         .combine(flags) { u, f -> u.copy(flags = f) }
         .combine(adaptive) { u, a -> u.copy(adaptive = a) }
         .combine(day) { u, d -> u.copy(today = d) }
@@ -528,6 +542,26 @@ class DietViewModel(
     fun cancelDownload() { c.cancelDownload(); refreshPacks() }
 
     fun removePack() = viewModelScope.launch { c.removePack(); refreshPacks() }
+
+    // ---- Barcode (D4) ----
+
+    /** The barcode pack's download, from a tap on a button that shows its size. */
+    fun downloadBarcode(mobileDataOnce: Boolean = false) {
+        c.downloadBarcode(ui.value.settings.wifiOnly, mobileDataOnce)
+        refreshPacks()
+    }
+
+    fun cancelBarcode() { c.cancelBarcode(); refreshPacks() }
+
+    fun removeBarcodePack() = viewModelScope.launch { c.removeBarcode(); refreshPacks() }
+
+    /** Looks [code] up offline (diet.db, then the barcode pack); [onResult] runs on the main thread. */
+    fun lookupBarcode(code: String, onResult: (app.klabs.kinetry.diet.data.BarcodeLookup) -> Unit) = viewModelScope.launch {
+        onResult(repo.lookupBarcode(code))
+    }
+
+    /** The name of another of the user's foods already saved with [code] (the custom food form's note). */
+    suspend fun barcodeOwner(code: String, exceptId: Long): String? = repo.barcodeOwner(code, exceptId)
 
     /** Settings → Diet → Delete diet data (and Settings → Data → Delete all data). Packs stay. */
     fun deleteAll(onDone: () -> Unit = {}) = viewModelScope.launch {

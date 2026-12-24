@@ -492,27 +492,58 @@ private fun DayStatusCard(ui: DietUi, actions: FoodActions) {
 
 /** Until the base pack is installed (§2.2 item 5): size from the bundled manifest, Wi-Fi only, Download. */
 @Composable
-fun DataCard(pack: PackUi, wifiOnly: Boolean, actions: FoodActions, wifiNote: Boolean = true) {
+fun DataCard(
+    pack: PackUi,
+    wifiOnly: Boolean,
+    actions: FoodActions,
+    wifiNote: Boolean = true,
+    /** Another pack's title (the barcode data); null: the base food data. */
+    title: String? = null,
+    /** A line about what the pack is for, above "Nothing is uploaded". */
+    about: String? = null,
+    /** In place of "Nothing is uploaded, and nothing is checked automatically"; empty: no such line. */
+    privacy: String? = null,
+    /** False: the Download or Cancel row is placed elsewhere ([DataCardActions], pinned under a scrolling panel). */
+    withActions: Boolean = true,
+) {
     val c = Kt.colors
     val mb = pack.downloadBytes?.let { DietFormat.mb(it) }
     KtCard {
         Text(
-            stringResource(if (mb != null) R.string.food_data_title else R.string.food_data_title_nosize),
+            title?.takeIf { mb != null } ?: stringResource(if (mb != null) R.string.food_data_title else R.string.food_data_title_nosize),
             style = Kt.type.title, color = c.ink,
         )
         if (mb != null) {
             Spacer(Modifier.height(4.dp))
             AnnotationText(stringResource(R.string.food_data_size, mb))
         }
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.food_data_body), style = Kt.type.bodyS, color = c.inkMuted)
+        if (about != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(about, style = Kt.type.bodyS, color = c.ink)
+        }
+        val privacyLine = privacy ?: stringResource(R.string.food_data_body)
+        if (privacyLine.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Text(privacyLine, style = Kt.type.bodyS, color = c.inkMuted)
+        }
         // On Downloads the Wi-Fi only switch sits right under this card, so the note would repeat it; and once the
         // download is running, "Waits for Wi-Fi" is no longer true.
         if (wifiNote && pack.progress.state != PackProgress.State.RUNNING) {
             Spacer(Modifier.height(4.dp))
             Text(stringResource(if (wifiOnly) R.string.food_data_wifi else R.string.food_data_any), style = Kt.type.bodyS, color = c.inkMuted)
         }
-        Spacer(Modifier.height(12.dp))
+        if (withActions) {
+            Spacer(Modifier.height(12.dp))
+            DataCardActions(pack, wifiOnly, actions)
+        }
+    }
+}
+
+/** The data card's progress and Cancel while it downloads, else Download (and Use mobile data this time). */
+@Composable
+fun DataCardActions(pack: PackUi, wifiOnly: Boolean, actions: FoodActions) {
+    val c = Kt.colors
+    Column {
         when (pack.progress.state) {
             PackProgress.State.RUNNING, PackProgress.State.WAITING -> {
                 val pct = (pack.progress.fraction * 100).toInt()

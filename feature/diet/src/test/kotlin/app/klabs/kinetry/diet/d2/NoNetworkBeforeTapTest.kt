@@ -3,6 +3,7 @@ package app.klabs.kinetry.diet.d2
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -97,8 +98,10 @@ class NoNetworkBeforeTapTest {
         // One tap on the Downloads screen's button that shows the size starts exactly one download.
         rule.runOnUiThread { nav!!.popBackStack() }
         rule.waitForIdle()
-        rule.onNodeWithText("Download").performClick()
+        // The food data card comes first; the barcode data (D4) has its own card and Download below it.
+        rule.onAllNodesWithText("Download")[0].performClick()
         assertEquals(1, c.downloads)
+        assertEquals(0, c.barcodeDownloads, "the barcode data needs its own tap")
         assert(size > 0)
     }
 }
