@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.replay.ReplayScreenTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:48:16.480Z" hostname="ip-10-0-130-82" time="0.413">
+  <properties/>
+  <testcase name="summaryScrubberAndRepJumps" classname="app.klabs.kinetry.ui.replay.ReplayScreenTest" time="0.32"/>
+  <testcase name="aPartialReplaySaysWhatIsMissingAndTalkBackHearsIt" classname="app.klabs.kinetry.ui.replay.ReplayScreenTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

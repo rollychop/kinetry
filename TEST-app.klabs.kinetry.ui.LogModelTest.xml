@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.LogModelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:48:06.469Z" hostname="ip-10-0-130-82" time="0.009">
+  <properties/>
+  <testcase name="lastSessionSentence" classname="app.klabs.kinetry.ui.LogModelTest" time="0.008"/>
+  <testcase name="weekStripShowsWhatWasDone" classname="app.klabs.kinetry.ui.LogModelTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

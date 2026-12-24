@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.VoicePickerTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:47:59.307Z" hostname="ip-10-0-130-82" time="0.078">
+  <properties/>
+  <testcase name="prefersLowerLatencyAtEqualQuality" classname="app.klabs.kinetry.camera.VoicePickerTest" time="0.027"/>
+  <testcase name="picksTheHighestQualityOfflineVoiceForTheRegion" classname="app.klabs.kinetry.camera.VoicePickerTest" time="0.019"/>
+  <testcase name="skipsNetworkAndNotInstalledVoices" classname="app.klabs.kinetry.camera.VoicePickerTest" time="0.016"/>
+  <testcase name="fallsBackToOtherRegionsThenNothing" classname="app.klabs.kinetry.camera.VoicePickerTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CameraSaveTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:47:49.717Z" hostname="ip-10-0-130-82" time="0.822">
+  <properties/>
+  <testcase name="standaloneSetSavesOneCameraSetWithItsResult" classname="app.klabs.kinetry.camera.CameraSaveTest" time="0.497"/>
+  <testcase name="cameraResultsGoWithExportAndDeleteWithTheirSet" classname="app.klabs.kinetry.camera.CameraSaveTest" time="0.138"/>
+  <testcase name="aBrokenHandBackIsIgnored" classname="app.klabs.kinetry.camera.CameraSaveTest" time="0.056"/>
+  <testcase name="aSetFromThePlayerIsSavedWithTheWorkout" classname="app.klabs.kinetry.camera.CameraSaveTest" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

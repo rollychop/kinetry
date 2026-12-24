@@ -1,0 +1,1597 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon JVM discovery is an incubating feature.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :core:net:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:net:processResources NO-SOURCE
+> Task :core:net:processTestResources NO-SOURCE
+> Task :core:update:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:update:preBuild UP-TO-DATE
+> Task :core:update:preDebugBuild UP-TO-DATE
+> Task :core:update:generateDebugResValues
+> Task :core:update:generateDebugResources
+> Task :core:update:packageDebugResources
+> Task :core:update:processDebugNavigationResources
+> Task :core:update:javaPreCompileDebug
+> Task :core:update:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:update:writeDebugAarMetadata
+> Task :core:update:parseDebugLocalResources
+> Task :core:update:checkDebugUnitTestAarMetadata
+> Task :core:update:generateDebugRFile
+> Task :core:update:generateDebugUnitTestResValues
+> Task :core:update:compileDebugLibraryResources
+> Task :core:update:mapDebugUnitTestSourceSetPaths
+> Task :core:update:generateDebugUnitTestResources
+> Task :core:update:extractDeepLinksDebug
+> Task :core:update:processDebugManifest
+> Task :core:update:mergeDebugUnitTestResources
+> Task :core:update:processDebugUnitTestManifest
+> Task :core:update:javaPreCompileDebugUnitTest
+> Task :core:update:generateDebugUnitTestAssets UP-TO-DATE
+> Task :core:update:mergeDebugShaders
+> Task :core:update:compileDebugShaders NO-SOURCE
+> Task :core:update:generateDebugAssets UP-TO-DATE
+> Task :core:update:mergeDebugAssets
+> Task :core:update:mergeDebugUnitTestAssets
+> Task :core:designsystem:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preDebugBuild UP-TO-DATE
+> Task :core:designsystem:generateDebugResValues
+> Task :core:designsystem:generateDebugResources
+> Task :core:update:processDebugUnitTestResources
+> Task :core:designsystem:packageDebugResources
+> Task :core:update:packageDebugUnitTestForUnitTest
+> Task :core:designsystem:processDebugNavigationResources
+> Task :core:update:generateDebugUnitTestConfig
+> Task :core:designsystem:javaPreCompileDebug
+> Task :feature:diet:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:diet:preBuild UP-TO-DATE
+> Task :feature:diet:preDebugBuild UP-TO-DATE
+> Task :feature:diet:generateDebugBuildConfig
+> Task :feature:diet:generateDebugResValues
+> Task :feature:diet:generateDebugResources
+> Task :feature:diet:packageDebugResources
+> Task :feature:diet:processDebugNavigationResources
+> Task :core:designsystem:parseDebugLocalResources
+> Task :feature:diet:parseDebugLocalResources
+> Task :core:designsystem:generateDebugRFile
+> Task :feature:diet:generateDebugRFile
+> Task :feature:diet:javaPreCompileDebug
+> Task :core:designsystem:writeDebugAarMetadata
+> Task :feature:diet:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:designsystem:compileDebugLibraryResources
+> Task :feature:diet:writeDebugAarMetadata
+> Task :feature:diet:compileDebugLibraryResources
+> Task :feature:diet:generateDebugUnitTestResValues
+> Task :feature:diet:checkDebugUnitTestAarMetadata
+> Task :feature:diet:mapDebugUnitTestSourceSetPaths
+> Task :feature:diet:generateDebugUnitTestResources
+> Task :core:designsystem:extractDeepLinksDebug
+> Task :core:designsystem:processDebugManifest
+> Task :feature:diet:extractDeepLinksDebug
+> Task :feature:diet:processDebugManifest
+> Task :feature:diet:mergeDebugUnitTestResources
+> Task :feature:diet:processDebugUnitTestManifest
+> Task :feature:diet:javaPreCompileDebugUnitTest
+> Task :core:designsystem:mergeDebugShaders
+> Task :core:designsystem:compileDebugShaders NO-SOURCE
+> Task :core:designsystem:generateDebugAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugAssets
+> Task :feature:diet:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:diet:mergeDebugShaders
+> Task :feature:diet:compileDebugShaders NO-SOURCE
+> Task :feature:diet:generateDebugAssets UP-TO-DATE
+> Task :feature:diet:mergeDebugAssets
+> Task :feature:diet:mergeDebugUnitTestAssets
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :feature:diet:processDebugUnitTestResources
+> Task :app:checkDebugAarMetadata
+> Task :feature:diet:packageDebugUnitTestForUnitTest
+> Task :feature:diet:generateDebugUnitTestConfig
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:compileDebugNavigationResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :core:net:compileKotlin
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :core:net:compileJava NO-SOURCE
+> Task :core:net:classes UP-TO-DATE
+> Task :core:net:jar
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:processDebugUnitTestManifest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeDebugJniLibFolders
+> Task :core:designsystem:mergeDebugJniLibFolders
+> Task :core:designsystem:mergeDebugNativeLibs NO-SOURCE
+> Task :core:designsystem:copyDebugJniLibsProjectOnly
+> Task :app:checkDebugDuplicateClasses
+> Task :core:update:mergeDebugJniLibFolders
+> Task :core:compileKotlin
+
+> Task :core:net:compileTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardHandlerTest.kt:35:17 'constructor(p0: URL!, p1: String!, p2: URLStreamHandler!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:22:48 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:24:40 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:25:40 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:29:21 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:35:40 'constructor(p0: URL!, p1: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:35:44 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:36:40 'constructor(p0: String!, p1: String!, p2: Int, p3: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:48:22 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:51:44 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:57:59 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+
+> Task :app:mergeExtDexDebug
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:net:compileTestJava NO-SOURCE
+> Task :core:net:testClasses UP-TO-DATE
+> Task :core:net:netGuardTest
+> Task :core:compileTestKotlin
+> Task :core:net:test
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :core:test
+> Task :core:update:mergeDebugNativeLibs NO-SOURCE
+> Task :core:update:copyDebugJniLibsProjectOnly
+> Task :feature:diet:mergeDebugJniLibFolders
+> Task :feature:diet:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:diet:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild
+> Task :core:update:compileDebugKotlin
+> Task :app:extractReleaseVersionControlInfo
+> Task :core:update:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:mergeDebugNativeLibs
+> Task :core:update:bundleLibRuntimeToJarDebug
+> Task :core:update:bundleLibCompileToJarDebug
+> Task :core:update:processDebugJavaRes
+> Task :core:update:bundleLibRuntimeToDirDebug
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:preReleaseBuild UP-TO-DATE
+> Task :core:designsystem:mergeReleaseShaders
+> Task :core:designsystem:compileReleaseShaders NO-SOURCE
+> Task :core:designsystem:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseAssets
+> Task :core:update:preReleaseBuild UP-TO-DATE
+> Task :core:update:mergeReleaseShaders
+> Task :core:update:compileReleaseShaders NO-SOURCE
+> Task :core:update:generateReleaseAssets UP-TO-DATE
+> Task :core:update:mergeReleaseAssets
+> Task :feature:diet:preReleaseBuild UP-TO-DATE
+> Task :feature:diet:mergeReleaseShaders
+> Task :feature:diet:compileReleaseShaders NO-SOURCE
+> Task :feature:diet:generateReleaseAssets UP-TO-DATE
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libmediapipe_tasks_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :feature:diet:mergeReleaseAssets
+> Task :app:mergeReleaseAssets
+> Task :core:designsystem:generateReleaseResValues
+> Task :core:designsystem:generateReleaseResources
+> Task :core:designsystem:packageReleaseResources
+> Task :core:designsystem:processReleaseNavigationResources
+> Task :core:designsystem:javaPreCompileRelease
+> Task :feature:diet:generateReleaseBuildConfig
+> Task :feature:diet:generateReleaseResValues
+> Task :feature:diet:generateReleaseResources
+> Task :core:designsystem:parseReleaseLocalResources
+> Task :feature:diet:packageReleaseResources
+> Task :feature:diet:processReleaseNavigationResources
+> Task :core:designsystem:generateReleaseRFile
+> Task :feature:diet:parseReleaseLocalResources
+> Task :feature:diet:generateReleaseRFile
+> Task :feature:diet:javaPreCompileRelease
+> Task :core:update:generateReleaseResValues
+> Task :core:update:generateReleaseResources
+> Task :core:update:packageReleaseResources
+> Task :core:update:processReleaseNavigationResources
+> Task :core:update:parseReleaseLocalResources
+> Task :core:update:generateReleaseRFile
+> Task :core:update:compileDebugUnitTestKotlin
+> Task :core:update:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:update:processDebugUnitTestJavaRes
+> Task :core:update:compileReleaseKotlin
+> Task :core:designsystem:compileDebugKotlin
+> Task :core:designsystem:compileReleaseKotlin
+> Task :core:update:testDebugUnitTest
+> Task :core:designsystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibRuntimeToJarDebug
+> Task :core:designsystem:processDebugJavaRes
+> Task :core:designsystem:bundleLibCompileToJarDebug
+> Task :core:designsystem:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibRuntimeToDirDebug
+> Task :core:designsystem:bundleLibCompileToJarRelease
+> Task :core:designsystem:mergeReleaseGeneratedProguardFiles
+> Task :core:designsystem:exportReleaseConsumerProguardFiles
+> Task :core:update:javaPreCompileRelease
+> Task :core:update:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:update:mergeReleaseGeneratedProguardFiles
+> Task :core:update:exportReleaseConsumerProguardFiles
+> Task :app:buildKotlinToolingMetadata
+> Task :app:generateReleaseBuildConfig
+> Task :core:designsystem:writeReleaseAarMetadata
+> Task :core:update:writeReleaseAarMetadata
+> Task :feature:diet:writeReleaseAarMetadata
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:processReleaseNavigationResources
+> Task :app:checkReleaseAarMetadata
+> Task :app:compileReleaseNavigationResources
+> Task :app:generateReleaseResValues
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:parseReleaseLocalResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :core:designsystem:extractDeepLinksRelease
+> Task :core:designsystem:processReleaseManifest
+> Task :core:update:extractDeepLinksRelease
+> Task :core:update:processReleaseManifest
+> Task :feature:diet:extractDeepLinksRelease
+> Task :feature:diet:processReleaseManifest
+> Task :app:processReleaseMainManifest
+> Task :app:mergeReleaseResources
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :core:update:bundleLibCompileToJarRelease
+> Task :app:javaPreCompileRelease
+> Task :core:designsystem:prepareReleaseArtProfile
+> Task :core:update:prepareReleaseArtProfile
+> Task :feature:diet:prepareReleaseArtProfile
+> Task :app:mergeReleaseArtProfile
+> Task :core:designsystem:bundleLibRuntimeToJarRelease
+> Task :core:update:bundleLibRuntimeToJarRelease
+> Task :app:extractProguardFiles
+> Task :core:designsystem:processReleaseJavaRes
+> Task :core:update:processReleaseJavaRes
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseJniLibFolders
+> Task :core:designsystem:mergeReleaseJniLibFolders
+> Task :core:designsystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectOnly
+> Task :core:update:mergeReleaseJniLibFolders
+> Task :core:update:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:update:copyReleaseJniLibsProjectOnly
+> Task :feature:diet:mergeReleaseJniLibFolders
+> Task :app:processReleaseResources
+> Task :feature:diet:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:diet:copyReleaseJniLibsProjectOnly
+> Task :app:writeReleaseAppMetadata
+> Task :app:mergeReleaseNativeLibs
+> Task :app:collectReleaseDependencies
+> Task :app:configureReleaseDependencies
+> Task :core:designsystem:createFullJarRelease
+> Task :core:designsystem:extractProguardFiles
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libmediapipe_tasks_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :core:designsystem:generateReleaseLintModel
+> Task :core:designsystem:prepareLintJarForPublish
+> Task :app:extractReleaseNativeSymbolTables
+> Task :core:update:createFullJarRelease
+> Task :core:update:extractProguardFiles
+> Task :core:update:generateReleaseLintModel
+> Task :core:update:prepareLintJarForPublish
+> Task :feature:diet:extractProguardFiles
+> Task :feature:diet:prepareLintJarForPublish
+> Task :feature:diet:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:diet:checkReleaseAarMetadata
+> Task :feature:diet:copyReleaseJniLibsProjectAndLocalJars
+> Task :feature:diet:extractDeepLinksForAarRelease
+> Task :core:designsystem:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:designsystem:checkReleaseAarMetadata
+> Task :core:designsystem:copyReleaseJniLibsProjectAndLocalJars
+> Task :core:designsystem:extractDeepLinksForAarRelease
+> Task :core:designsystem:extractReleaseAnnotations
+> Task :core:designsystem:mergeReleaseConsumerProguardFiles
+> Task :core:update:checkReleaseAarMetadata
+> Task :core:update:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:update:copyReleaseJniLibsProjectAndLocalJars
+> Task :core:update:extractDeepLinksForAarRelease
+> Task :core:designsystem:mergeReleaseJavaResource
+> Task :core:update:extractReleaseAnnotations
+> Task :core:designsystem:syncReleaseLibJars
+> Task :core:designsystem:bundleReleaseLocalLintAar
+> Task :core:update:mergeReleaseConsumerProguardFiles
+> Task :core:update:mergeReleaseJavaResource
+> Task :core:update:syncReleaseLibJars
+> Task :core:update:bundleReleaseLocalLintAar
+> Task :core:designsystem:writeReleaseLintModelMetadata
+> Task :core:update:lintVitalAnalyzeRelease
+> Task :core:update:writeReleaseLintModelMetadata
+> Task :feature:diet:writeReleaseLintModelMetadata
+> Task :core:designsystem:generateReleaseLintVitalModel
+> Task :core:update:generateReleaseLintVitalModel
+> Task :app:parseReleaseIntegrityConfig
+> Task :feature:diet:kspReleaseKotlin
+> Task :feature:diet:kspDebugKotlin
+> Task :core:designsystem:lintVitalAnalyzeRelease
+> Task :feature:diet:compileDebugKotlin
+> Task :feature:diet:compileReleaseKotlin
+> Task :feature:diet:compileDebugJavaWithJavac
+> Task :feature:diet:processDebugJavaRes
+> Task :feature:diet:bundleLibRuntimeToJarDebug
+> Task :feature:diet:bundleLibCompileToJarDebug
+> Task :feature:diet:bundleLibRuntimeToDirDebug
+> Task :feature:diet:kspDebugUnitTestKotlin
+> Task :app:kspDebugKotlin
+
+> Task :feature:diet:compileDebugUnitTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/feature/diet/src/test/kotlin/app/klabs/kinetry/diet/d2/DietDbSchemaTest.kt:21:71 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/kinetry/kinetry/feature/diet/src/test/kotlin/app/klabs/kinetry/diet/d2/TesterSchemaTest.kt:29:71 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'File?'.
+w: file:///home/runner/work/kinetry/kinetry/feature/diet/src/test/kotlin/app/klabs/kinetry/diet/d4/pure/BarcodeFrameCostTest.kt:48:45 'val id: Long' is deprecated. Deprecated in Java.
+
+> Task :feature:diet:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:diet:processDebugUnitTestJavaRes
+
+> Task :feature:diet:testDebugUnitTest
+
+DataPinsTest > bundledManifestMatchesThePins STARTED
+
+FoodPackOpenTest > validateAcceptsOnlyAGoodPackWithThisAppsHash STARTED
+
+FoodPackOpenTest > noPackMeansNoDatabase STARTED
+
+FoodPackOpenTest > everyFoodDaoMethodRunsOnTheReadOnlyPack STARTED
+
+FoodPackOpenTest > everyBarcodeDaoMethodRuns STARTED
+
+FoodPackOpenTest > writesAreRefused STARTED
+
+FoodPackOpenTest > packWithAnotherIdentityHashIsNotOpened STARTED
+
+FoodSearchHindiTest > anusvaraFindsCandrabindu STARTED
+
+FoodSearchHindiTest > prefixOfAHindiWordDoesNotMatchOtherWords STARTED
+
+FoodSearchHindiTest > dalInBothScriptsFindsDalTadka STARTED
+
+FoodSearchHindiTest > riceInHindiAndEnglishPutsCookedRiceInTheTopThree STARTED
+
+FoodSearchHindiTest > tadkaMatchesWithEitherNuktaEncoding STARTED
+
+FoodSearchHindiTest > portionsComeWithTheHits STARTED
+
+FoodSearchRankingTest > riceAndChawalComeFirstInBothScripts STARTED
+
+FoodSearchRankingTest > wordsAreAndedAndTypedNumbersNarrowToNothing STARTED
+
+FoodSearchRankingTest > theRoomBuiltPackPassesTheSameChecksAsADownload STARTED
+
+FoodSearchRankingTest > moongPrefixVersusMoongphali STARTED
+
+FoodSearchRankingTest > limitIsRespected STARTED
+
+FoodSearchRankingTest > ftsSyntaxInTheQueryIsHarmless STARTED
+
+FoodSearchRankingTest > kinetryDishesOutrankSourceFoodsForTheSameWord STARTED
+
+FoodSearchRankingTest > rotiByAnyCommonNameComesFirst STARTED
+
+FoodSearchRankingTest > aTwoWordHinglishQueryFindsOnlyFoodsWithBothWords STARTED
+
+FoodSearchRankingTest > milkShowsMilkFirst STARTED
+
+FoodSearchRankingTest > veryLongAndOddQueriesDoNotCrash STARTED
+
+FoodSearchRankingTest > dalAndDaalPutDalTadkaFirst STARTED
+
+FoodSearchRankingTest > aHalfTypedWordStillFindsTheFood STARTED
+
+FoodSearchRankingTest > aTypedWordMatchOutranksAKeyOnlyMatchAndTheKinetryBoost STARTED
+
+FoodSearchRankingTest > daalAndDhalFindEveryDal STARTED
+
+FoodSearchRankingTest > wholeWordMatchesRankAbovePrefixOnlyMatches STARTED
+
+PackDaoSuspendOnlyTest > everyPackDaoMethodSuspends STARTED
+
+PackFixRoundTest > removeDuringAnInstallEndsWithNothingInstalledAndNothingInTmp STARTED
+
+PackFixRoundTest > aWorkerThatStartsAfterARemoveInstallsNothing STARTED
+
+PackFixRoundTest > closeWaitsForARunningQuery STARTED
+
+PackFixRoundTest > removeDeletesThatPacksTempFilesAndStaleOnesGoAtTheNextStart STARTED
+
+PackFixRoundTest > nothingIsRequestedBeforeDownloadIsTapped STARTED
+
+PackFixRoundTest > openingAPackOnAHindiPhoneDoesNotChangeTheFile STARTED
+
+PackFixRoundTest > aDownloadThatKeepsFailingPausesAfterMaxAttemptsAndDropsItsPart STARTED
+
+PackReaderRobustnessTest > removeWhileOpenClosesTheDatabaseAndSearchGoesEmpty STARTED
+
+PackReaderRobustnessTest > wrongUserVersionIsRefused STARTED
+
+PackReaderRobustnessTest > aCorruptHeaderIsRefused STARTED
+
+PackReaderRobustnessTest > aPackCorruptedAfterInstallDoesNotCrashSearch STARTED
+
+PackReaderRobustnessTest > anEmptyDatabaseADirectoryAndAMissingFileAreRefused STARTED
+
+PackReaderRobustnessTest > theBarcodePackIsNotAFoodPackAndViceVersa STARTED
+
+PackReaderRobustnessTest > validateLeavesTheFileUnchanged STARTED
+
+PackReaderRobustnessTest > aNewFileIsOpenedAfterReinstall STARTED
+
+PackReaderRobustnessTest > wrongOrMissingIdentityIsRefused STARTED
+
+PackReaderRobustnessTest > theFixtureIsGood STARTED
+
+PackReaderRobustnessTest > aCorruptedPageIsEitherRefusedOrHarmless STARTED
+
+PackReaderRobustnessTest > truncatedFilesAreRefusedWithoutThrowing STARTED
+
+PackSchemaTest > buildConfigHashesMatchTheSchemas STARTED
+
+PackWorkerEdgeTest > cancelShowsIdleAndKeepsThePart STARTED
+
+PackWorkerEdgeTest > mobileDataOnceReplacesTheWaitingRequestWithAnyNetwork STARTED
+
+PackWorkerEdgeTest > mobileDataOnceReplacesTheWaitingRequestWithAnyNetwork STANDARD_ERROR
+    System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+    java.lang.Throwable: Explicit termination method 'close' not called
+    	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:288)
+    	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+    	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+    	at org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector41.open(Unknown Source)
+    	at org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)
+    	at dalvik.system.CloseGuard.open(CloseGuard.java)
+    	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1164)
+    	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+    	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1143)
+    	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+    	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1034)
+    	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+    	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:981)
+    	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+    	at app.klabs.kinetry.diet.data.pack.PackOpenHelper.open(PackManager.kt:271)
+    	at app.klabs.kinetry.diet.data.pack.PackOpenHelper.getWritableDatabase(PackManager.kt:264)
+    	at androidx.room.driver.SupportSQLiteDriver.open(SupportSQLiteDriver.android.kt:26)
+    	at androidx.room.driver.SupportSQLiteConnectionPool.getSupportConnection(SupportSQLiteConnectionPool.android.kt:35)
+    	at androidx.room.driver.SupportSQLiteConnectionPool.useConnection(SupportSQLiteConnectionPool.android.kt:42)
+    	at androidx.room.RoomConnectionManager.useConnection(RoomConnectionManager.android.kt:126)
+    	at androidx.room.RoomDatabase.useConnection$room_runtime_release(RoomDatabase.android.kt:593)
+    	at androidx.room.util.DBUtil__DBUtil_androidKt$performSuspending$$inlined$compatCoroutineExecute$DBUtil__DBUtil_androidKt$1.invokeSuspend(DBUtil.android.kt:113)
+    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+    System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+    java.lang.Throwable: Explicit termination method 'close' not called
+    	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:288)
+    	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+    	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+    	at org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector41.open(Unknown Source)
+    	at org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)
+    	at dalvik.system.CloseGuard.open(CloseGuard.java)
+    	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1164)
+    	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+    	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1143)
+    	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+    	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1007)
+    	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+    	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$createInMemory(SQLiteDatabase.java:1203)
+    	at android.database.sqlite.SQLiteDatabase.createInMemory(SQLiteDatabase.java)
+    	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:368)
+    	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
+    	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:316)
+    	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
+    	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.android.kt:224)
+    	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.android.kt:167)
+    	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.android.kt:141)
+    	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.android.kt:96)
+    	at androidx.room.RoomDatabase.query(RoomDatabase.android.kt:638)
+    	at androidx.room.util.DBUtil__DBUtil_androidKt.query(DBUtil.android.kt:170)
+    	at androidx.room.util.DBUtil.query(Unknown Source)
+    	at androidx.work.impl.model.SystemIdInfoDao_Impl.getWorkSpecIds(SystemIdInfoDao_Impl.java:157)
+    	at androidx.work.impl.background.systemjob.SystemJobScheduler.reconcileJobs(SystemJobScheduler.java:313)
+    	at androidx.work.impl.utils.ForceStopRunnable.cleanUp(ForceStopRunnable.java:291)
+    	at androidx.work.impl.utils.ForceStopRunnable.forceStopRunnable(ForceStopRunnable.java:254)
+    	at androidx.work.impl.utils.ForceStopRunnable.run(ForceStopRunnable.java:136)
+    	at androidx.work.testing.SynchronousSerialExecutor.execute(SynchronousSerialExecutor.kt:38)
+    	at androidx.work.impl.utils.taskexecutor.TaskExecutor.executeOnTaskThread(TaskExecutor.java:46)
+    	at androidx.work.impl.WorkManagerImpl.<init>(WorkManagerImpl.java:260)
+    	at androidx.work.impl.WorkManagerImplExtKt.createWorkManager(WorkManagerImplExt.kt:58)
+    	at androidx.work.impl.WorkManagerImplExtKt.createWorkManager$default(WorkManagerImplExt.kt:33)
+    	at androidx.work.testing.TestWorkManagerImplKt.createTestWorkManagerImpl(TestWorkManagerImpl.kt:47)
+    	at androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(WorkManagerTestInitHelper.java:130)
+    	at androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(WorkManagerTestInitHelper.java:63)
+    	at app.klabs.kinetry.diet.PackFixRoundTest$nothingIsRequestedBeforeDownloadIsTapped$1.invokeSuspend(PackFixRoundTest.kt:227)
+    	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+    	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+    	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+    	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+    	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+    	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+    	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+    	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+    	at app.klabs.kinetry.diet.PackFixRoundTest.nothingIsRequestedBeforeDownloadIsTapped(PackFixRoundTest.kt:220)
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+    	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+    	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+    	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+    	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+    	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
+    	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+    	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+    	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+    	at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+    	at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+    	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+    	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+    	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+    	at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+    	at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+    	at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+    	at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+    	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+    	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+    	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+    	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+
+PackWorkerEdgeTest > aCutConnectionRetriesAndTheNextRunResumes STARTED
+
+PackWorkerEdgeTest > aFileThatFailsTheSqliteChecksIsNeverInstalled STARTED
+
+PackWorkerEdgeTest > wifiOffUsesAnyNetwork STARTED
+
+PackWorkerEdgeTest > aRefusedHostFailsAtOnceWithAHostError STARTED
+
+PackWorkerEdgeTest > aServerThatIgnoresRangeStillInstalls STARTED
+
+PackWorkerEdgeTest > aHashMismatchRetriesOnceThenFailsWithAnErrorAndLeavesNoFile STARTED
+
+PackWorkerEdgeTest > nothingIsEnqueuedUntilDownloadIsCalled STARTED
+
+PackWorkerEdgeTest > reinstallingTheSamePackReopensTheNewFile STARTED
+
+PackWorkerEdgeTest > unknownPackOrNoManifestFailsWithoutFetching STARTED
+
+PackWorkerEdgeTest > aCorruptGzipStopsRetryingAfterAFewAttempts STARTED
+
+PackWorkerEdgeTest > progressFractionIsClamped STARTED
+
+PackWorkerEdgeTest > wifiOnlyWaitsForAnUnmeteredNetworkAndRepeatedTapsKeepOneDownload STARTED
+
+PackWorkerEdgeTest > anOtherwiseUnexpectedErrorIsNotSwallowed STARTED
+
+PackWorkerTest > manifestForAnotherSchemaInstallsNothing STARTED
+
+PackWorkerTest > refusesWithoutTheGuardAndFetchesNothing STARTED
+
+PackWorkerTest > downloadsInstallsAndSearchWorksOffline STARTED
+
+PackWorkerTest > wrongHashIsNotInstalled STARTED
+
+DietCopyTest > hindiStrings STARTED
+
+DietCopyTest > everyEnglishStringHasAHindiOne STARTED
+
+DietCopyTest > englishStrings STARTED
+
+DietDataTest > anEditThatKeepsTheServingKeepsTheTotals STARTED
+
+DietDataTest > repeatFromYesterdayCopiesThatSlot STARTED
+
+DietDataTest > customFoodsPer100gAndPerServing STARTED
+
+DietDataTest > plateSavesTheSlotAndLogsEveryItem STARTED
+
+DietDataTest > deleteAllEmptiesTheDiary STARTED
+
+DietDataTest > dietPreferenceRanksFirstAndHidesNothing STARTED
+
+DietDataTest > recentLeavesOutQuickAddsAndKeepsTheLatestPerFood STARTED
+
+DietDataTest > removingThePackLeavesHistoryAndOilEditsStillRecompute STARTED
+
+DietDataTest > dalAndHindiDalBothFindDalTadka STARTED
+
+DietDbSchemaTest > latestSchemaMatchesTheCompiledDatabase STARTED
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/audio/SpeechMeasurer.kt:113:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/camera/CueSpeaker.kt:432:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/camera/VoicePicker.kt:36:54 'static field KEY_FEATURE_NETWORK_SYNTHESIS: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:189:42 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:308:39 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:392:43 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/update/UpdateRoot.kt:142:95 'var enter: (FocusDirection) -> FocusRequester' is deprecated. Use onEnter instead.
+
+> Task :feature:diet:testDebugUnitTest
+
+DietViewModelTest > underEighteenDiaryHasNoNumbers STARTED
+
+DietViewModelTest > deleteDietDataKeepsTheTab STARTED
+
+DietViewModelTest > quickAddAndCustomTarget STARTED
+
+DietViewModelTest > downloadAndFinishStartsOneDownload STARTED
+
+DietViewModelTest > waterAndDayStatus STARTED
+
+DietViewModelTest > skippedWeightIsJustTrack STARTED
+
+DietViewModelTest > logEditDeleteAndUndo STARTED
+
+DietViewModelTest > setupGivesTargetsAndTheTodayCard STARTED
+
+FixRoundOneTest > numbersParseInAnyScriptAndWithADecimalComma STARTED
+
+FixRoundOneTest > theBirthdayCardIsDueAtEighteenUntilAnswered STARTED
+
+FixRoundOneTest > quickAddCopiesEditAsQuickAdds STARTED
+
+FixRoundOneTest > noValidBirthYearShowsNoNumbers STARTED
+
+FixRoundOneTest > underEighteenCustomFoodAsksForNoNumbers STARTED
+
+FixRoundOneTest > skipOnBodyKeepsNoUntouchedHeight STARTED
+
+FixRoundOneTest > skipOnGoalWithoutAGoalIsJustTrack STARTED
+
+FixRoundOneTest > setupSavesNoBirthYearWhenNoneWasTyped STARTED
+
+GlassRowTest > tapRules STARTED
+
+GlassRowTest > oneAdjustableNode STARTED
+
+HideCaloriesTextHindiTest > targets STARTED
+
+HideCaloriesTextHindiTest > search STARTED
+
+HideCaloriesTextHindiTest > log STARTED
+
+HideCaloriesTextHindiTest > body STARTED
+
+HideCaloriesTextHindiTest > sheet STARTED
+
+HideCaloriesTextHindiTest > today STARTED
+
+HideCaloriesTextHindiTest > shownWhenNotHidden STARTED
+
+HideCaloriesTextHindiTest > settings STARTED
+
+HideCaloriesTextTest > targets STARTED
+
+HideCaloriesTextTest > search STARTED
+
+HideCaloriesTextTest > log STARTED
+
+HideCaloriesTextTest > body STARTED
+
+HideCaloriesTextTest > sheet STARTED
+
+HideCaloriesTextTest > today STARTED
+
+HideCaloriesTextTest > shownWhenNotHidden STARTED
+
+HideCaloriesTextTest > settings STARTED
+
+LoggingTapCountTest > fromRecentInFiveTaps STARTED
+
+LoggingTapCountTest > withTypingInSevenTaps STARTED
+
+NoNetworkBeforeTapTest > everyDietScreenOpensWithoutTouchingTheNetwork STARTED
+
+SafetyRestoreTest > underEighteenNeverSeesNumbersWhateverTheAnswer STARTED
+
+SafetyRestoreTest > clearRemovesTheFile STARTED
+
+SafetyRestoreTest > answerIsKeptInNoBackupAsTheOutcomeOnly STARTED
+
+SafetyRestoreTest > afterARestoreTheQuestionIsAskedAgainBeforeTargets STARTED
+
+TesterDataEdgeTest > aDamagedSafetyFileReadsAsUnanswered STARTED
+
+TesterDataEdgeTest > entriesStayOnTheirDay STARTED
+
+TesterDataEdgeTest > deleteLeavesNoSettingsInTheDataStoreFile STARTED
+
+TesterDataEdgeTest > searchWithNoPackFindsOnlyMyFoodsAndPlates STARTED
+
+TesterDataEdgeTest > plateQuickAddKeepsItsEnergyWhenEdited STARTED
+
+TesterDataEdgeTest > deleteLeavesNoTextOfTheDiaryOnDisk STARTED
+
+TesterDataEdgeTest > theSafetyAnswerIsNeverWrittenToDietDbOrDataStore STARTED
+
+TesterDataEdgeTest > searchTakesOddInputAsText STARTED
+
+TesterDataEdgeTest > customFoodsWithZeroAndHugeValues STARTED
+
+TesterDataEdgeTest > recentKeepsTheTwentyNewestDistinctFoods STARTED
+
+TesterDataEdgeTest > undoAfterDeletePutsTheSameRowBack STARTED
+
+TesterDataEdgeTest > gramEditsRecomputeFromPer100BeforeAndAfterPackRemoval STARTED
+
+TesterDataEdgeTest > deletingAPlateDeletesItsItems STARTED
+
+TesterDataEdgeTest > repeatedQuickAddKeepsItsEnergyWhenEdited STARTED
+
+TesterDataEdgeTest > deleteDietDataEmptiesEveryTableTheSafetyAnswerAndTheSettings STARTED
+
+TesterDataEdgeTest > theTableListMatchesWhatTheDeleteTestFills STARTED
+
+TesterDataEdgeTest > editingACustomFoodKeepsItsIdAndOldEntries STARTED
+
+TesterDataEdgeTest > aDeletedCustomFoodKeepsItsLogAndStillEdits STARTED
+
+TesterDataEdgeTest > editingNeverRescalesAlreadyEditedTotals STARTED
+
+TesterDataEdgeTest > aPlateLogsItsItemsInOrderEachTime STARTED
+
+TesterDietCopyTest > english STARTED
+
+TesterDietCopyTest > noRedAlarmWordsInTheOverTargetCopy STARTED
+
+TesterDietCopyTest > everyModuleStringHasAHindiOneAndTheSamePlaceholders STARTED
+
+TesterDietCopyTest > hindi STARTED
+
+TesterHideNumbersHindiTest > hiddenPlateSheetAndPlateResult STARTED
+
+TesterHideNumbersHindiTest > minorLog STARTED
+
+TesterHideNumbersHindiTest > hiddenSearchResultWithPlate STARTED
+
+TesterHideNumbersHindiTest > hideWeightNeverShowsTheWeight STARTED
+
+TesterHideNumbersHindiTest > hiddenTargetsHasNoKcalFigures STARTED
+
+TesterHideNumbersHindiTest > hiddenBodyHasNoKcalFigures STARTED
+
+TesterHideNumbersHindiTest > hiddenTodayHasNoKcalFigures STARTED
+
+TesterHideNumbersHindiTest > hiddenRecentAndMyFoodsTabs STARTED
+
+TesterHideNumbersHindiTest > minorServingSheet STARTED
+
+TesterHideNumbersHindiTest > hiddenLogHasNoKcalFigures STARTED
+
+TesterHideNumbersHindiTest > minorPlate STARTED
+
+TesterHideNumbersHindiTest > minorToday STARTED
+
+TesterHideNumbersHindiTest > justTrackTargets STARTED
+
+TesterHideNumbersHindiTest > justTrackToday STARTED
+
+TesterHideNumbersHindiTest > minorSearchRows STARTED
+
+TesterHideNumbersHindiTest > justTrackLog STARTED
+
+TesterHideNumbersHindiTest > justTrackBody STARTED
+
+TesterHideNumbersTest > hiddenPlateSheetAndPlateResult STARTED
+
+TesterHideNumbersTest > minorLog STARTED
+
+TesterHideNumbersTest > hiddenSearchResultWithPlate STARTED
+
+TesterHideNumbersTest > hideWeightNeverShowsTheWeight STARTED
+
+TesterHideNumbersTest > hiddenTargetsHasNoKcalFigures STARTED
+
+TesterHideNumbersTest > hiddenBodyHasNoKcalFigures STARTED
+
+TesterHideNumbersTest > hiddenTodayHasNoKcalFigures STARTED
+
+TesterHideNumbersTest > hiddenRecentAndMyFoodsTabs STARTED
+
+TesterHideNumbersTest > minorServingSheet STARTED
+
+TesterHideNumbersTest > hiddenLogHasNoKcalFigures STARTED
+
+TesterHideNumbersTest > minorPlate STARTED
+
+TesterHideNumbersTest > minorToday STARTED
+
+TesterHideNumbersTest > justTrackTargets STARTED
+
+TesterHideNumbersTest > justTrackToday STARTED
+
+TesterHideNumbersTest > minorSearchRows STARTED
+
+TesterHideNumbersTest > justTrackLog STARTED
+
+TesterHideNumbersTest > justTrackBody STARTED
+
+TesterInputValidationTest > editingKeepsTheIdAndCreatedTime STARTED
+
+TesterInputValidationTest > quickAddMacrosKeepDecimalsAndDropMinus STARTED
+
+TesterInputValidationTest > perServingWithoutGramsIsServingsOnly STARTED
+
+TesterInputValidationTest > aDecimalCommaIsNotTenTimesTheValue STARTED
+
+TesterInputValidationTest > devanagariDigitsAreReadOrRefused STARTED
+
+TesterInputValidationTest > quickAddEnergyLimits STARTED
+
+TesterInputValidationTest > customFoodNeedsANameAndAllowsZeroEnergy STARTED
+
+TesterKtTabsHindiTest > normalText STARTED
+
+TesterKtTabsHindiTest > largestText STARTED
+
+TesterKtTabsHindiTest > largeText STARTED
+
+TesterKtTabsTest > normalText STARTED
+
+TesterKtTabsTest > largestText STARTED
+
+TesterKtTabsTest > largeText STARTED
+
+TesterKtTabsTwoWordTest > normalText STARTED
+
+TesterKtTabsTwoWordTest > largestText STARTED
+
+TesterKtTabsTwoWordTest > largeText STARTED
+
+TesterQuickAddNumbersTest > underEighteenQuickAddAsksForNoKcal STARTED
+
+TesterQuickAddNumbersTest > hideCaloriesNewQuickAddIsReachable STARTED
+
+TesterQuickAddNumbersTest > hideCaloriesQuickAddEditShowsNoKcal STARTED
+
+TesterSchemaTest > foreignKeysAreEnforced STARTED
+
+TesterSchemaTest > committedSchemaMatchesTheCreatedDatabase STARTED
+
+TesterSetupGateTest > eighteenByYearWithoutAnAnswerShowsNoTargets STARTED
+
+TesterSetupGateTest > nineteenByYearIsNotAsked STARTED
+
+TesterSetupGateTest > skipBeforeABirthYearShowsNoNumbers STARTED
+
+TesterSetupGateTest > hideWeightFieldRejectsAnImpossibleWeight STARTED
+
+TesterSetupGateTest > aYearIsFourDigitsAtMost STARTED
+
+TesterSetupGateTest > underEighteenNeverSeesTheHealthQuestion STARTED
+
+TesterSetupGateTest > setupAnswersSurviveRecreation STARTED
+
+TesterSetupGateTest > birthdayQuestionOnlyAtExactlyEighteen STARTED
+
+TesterSetupGateTest > aFutureYearIsRefused STARTED
+
+TesterSetupGateTest > anAncientYearIsRefused STARTED
+
+TesterSetupGateTest > hideWeightFieldStartsEmptyAndConvertsPounds STARTED
+
+TesterSetupGateTest > eighteenWithABirthdayGoesOnToBodyAndActivity STARTED
+
+TesterViewModelEdgeTest > theDayMovesOnAtMidnight STARTED
+
+TesterViewModelEdgeTest > seniorsGetTargetsAndSetupDefaultsToMaintain STARTED
+
+TesterViewModelEdgeTest > waterNeverGoesBelowZeroOrPastTheRow STARTED
+
+TesterViewModelEdgeTest > aCustomTargetTypedInJustTrackIsStillClampedWhenTargetsShow STARTED
+
+TesterViewModelEdgeTest > notForMeHidesTheTabAndTheTodayCardAndSettingsBringBackOnlyTheTab STARTED
+
+TesterViewModelEdgeTest > theDayIsTheDevicesLocalDate STARTED
+
+TesterViewModelEdgeTest > searchSlotSurvivesProcessDeath STARTED
+
+TesterViewModelEdgeTest > theSafetyAnswerAskedAgainUnlocksTargets STARTED
+
+BodyDataTest > badRowsAreSkipped STARTED
+
+BodyDataTest > measurementsKeepEachSitesLatest STARTED
+
+BodyDataTest > exportImportRoundTrip STARTED
+
+BodyDataTest > oneWeighInPerDayLastWins STARTED
+
+BodyDataTest > intakesCountLoggedDaysAndMarkComplete STARTED
+
+BodyDataTest > noDietDataExportsNothing STARTED
+
+BodyDataTest > flagsAndTargetEdits STARTED
+
+BodyFixRound1VmTest > replaceKeepsTheFlagThrottle STARTED
+
+BodyFixRound1VmTest > noFastLossFlagOnMaintain STARTED
+
+BodyFixRound1VmTest > oneTypoDoesNotSwitchLoseToMaintain STARTED
+
+BodyFixRound1VmTest > duplicateMeasurementsInAFileImportOnce STARTED
+
+BodyFixRound1VmTest > noTargetsReasonsShowNoBodyVerdicts STARTED
+
+BodyFixRound1VmTest > noFlagsWithAHealthConditionOrPregnancy STARTED
+
+BodyFixRound1VmTest > aFailedReplaceImportKeepsTheOldData STARTED
+
+BodyFixRound1VmTest > fastLossAndLowIntakeShowWithALoseTarget STARTED
+
+BodyFixRound1VmTest > anActivityChangeResetsAdaptiveAndAGoalOrPaceChangeKeepsIt STARTED
+
+BodyFixRound1VmTest > anOldNeckIsNotCombinedAndOldReadingsNeverFeedKatch STARTED
+
+BodyFixRound1VmTest > anInvalidProfileIsLeftOutAndTheRestImports STARTED
+
+BodyFixRound1VmTest > hideWeightLeavesOutTheBmiOnlyEstimate STARTED
+
+BodyFixRound1VmTest > noFlagsInJustTrack STARTED
+
+BodyScreensTest > hideWeightBodyTab STARTED
+
+BodyScreensTest > insightWithoutAkaOnceShown STARTED
+
+BodyScreensTest > hideWeightAndTrendWordsShowsNothingAboutTheTrend STARTED
+
+BodyScreensTest > hiddenWeighInFieldNeverShowsAValue STARTED
+
+BodyScreensTest > noInsightWithoutAWaist STARTED
+
+BodyScreensTest > insightShowsAkaOnlyTheFirstTime STARTED
+
+BodyScreensTest > hideBodyFatKeepsTheWaistWording STARTED
+
+BodyScreensTest > hideWeightTodayAndTargets STARTED
+
+BodyScreensTest > trendNeedsTwoWeighIns STARTED
+
+BodyViewModelTest > bodyFatForBmrOnlyWhenChosenAndFromTape STARTED
+
+BodyViewModelTest > adaptiveWaitsForEnoughData STARTED
+
+BodyViewModelTest > loseGoalSwitchesToMaintainUnderBmi185 STARTED
+
+BodyViewModelTest > akaIsMarkedShownOnce STARTED
+
+BodyViewModelTest > adaptiveMovesAtMost150 STARTED
+
+BodyViewModelTest > fastLossFlagThrottle STARTED
+
+BodyViewModelTest > belowFloorTwiceShowsSupportOnce STARTED
+
+BodyViewModelTest > weighInSavesForTodayAndReachesTheSink STARTED
+
+DietDbMigrationTest > everyVersionHasItsSchemaFile STARTED
+
+DietDbMigrationTest > eachOldVersionOpensWithTheMigrations STARTED
+
+DietDbMigrationTest > version1MigratesTo2KeepingEverything STARTED
+
+TesterBodyFormatD3Test > theShownWaistToHeightAndItsWordsAgree STARTED
+
+TesterBodyFormatD3Test > theShownBmiAndItsRangeWordsAgree STARTED
+
+TesterBodyFormatD3Test > hindiFormatsWithAsciiDigitsAndADot STARTED
+
+TesterBodyScreensD3Test > hideWeightTodayCardInPoundsLeavesNoWeight STARTED
+
+TesterBodyScreensD3Test > hideBodyFatLeavesNoPercentOnTheBodyTab STARTED
+
+TesterBodyScreensD3Test > hideWeightInPoundsWithEveryFlagLeavesNoWeight STARTED
+
+TesterBodyScreensD3Test > hiddenWeighInAfterSaveSurvivesProcessDeathWithoutTheValue STARTED
+
+TesterBodyScreensD3Test > aMinorAskingForTheBodyTabSeesNoNumbers STARTED
+
+TesterBodyScreensHindiD3Test > withoutHideWeightHindiShowsKiloNotKg STARTED
+
+TesterBodyScreensHindiD3Test > hideWeightInHindiLeavesNoWeightOnBodyOrToday STARTED
+
+TesterBodyVmD3Test > aWeightFromTheProfileScreenReachesTheSinkLikeAWeighIn STARTED
+
+TesterBodyVmD3Test > theAdaptiveFactorSurvivesARestartAndIsNotRecomputedTheSameWeek STARTED
+
+TesterBodyVmD3Test > anUndismissedFlagKeepsItsFirstShowingAcrossRestarts STARTED
+
+TesterBodyVmD3Test > aDismissedFlagStaysAwayAcrossProcessRestarts STARTED
+
+TesterBodyVmD3Test > aMinorGetsNoFlagsNoAdaptiveAndNoBodyNumbers STARTED
+
+TesterBodyVmD3Test > anImportNeverReachesTheHealthSink STARTED
+
+TesterTransferD3Test > malformedSectionsAreRefusedWithoutThrowing STARTED
+
+TesterTransferD3Test > overlongNamesInFavouritesAndPlatesAreSkipped STARTED
+
+TesterTransferD3Test > aMinorsProfileFromAFileShowsNoNumbers STARTED
+
+TesterTransferD3Test > duplicateBarcodesInAFileNeitherThrowNorLoseData STARTED
+
+TesterTransferD3Test > replaceKeepsThisPhonesSafetyAnswerAndTakesTheFilesProfile STARTED
+
+TesterTransferD3Test > anImportedProfileWithAnImpossibleHeightIsNotTakenAsIs STARTED
+
+TesterTransferD3Test > realisticRoundTripRemapsCustomRefsKeepsNullSitesAndReimportsNothing STARTED
+
+TesterTransferD3Test > aLargeSectionImportsInOneGo STARTED
+
+TesterTransferD3Test > hostileRowsAreSkippedAndTheRestImports STARTED
+
+BarcodeBigTextTest > noDataShowsDownloadAndTypeTheNumber STARTED
+
+BarcodeBigTextTest > bigTextDropsTheSecondParagraph STARTED
+
+BarcodeBigTextTest > notFoundWithoutDataShowsAllThreeActions STARTED
+
+BarcodeBigTextTest > downloadingShowsCancelAndTypeTheNumber STARTED
+
+BarcodeDecodeTest > blurredAndNoisy STARTED
+
+BarcodeDecodeTest > upcEIsExpanded STARTED
+
+BarcodeDecodeTest > wrongCheckDigitIsRefused STARTED
+
+BarcodeDecodeTest > ean13Upright STARTED
+
+BarcodeDecodeTest > slightTilt STARTED
+
+BarcodeDecodeTest > sensorRotationsAreTurnedUpright STARTED
+
+BarcodeDecodeTest > packHeldAcrossTheBox STARTED
+
+BarcodeDecodeTest > ean8 STARTED
+
+BarcodeDecodeTest > upcA STARTED
+
+BarcodeDecodeTest > lumaRotateAndCrop STARTED
+
+BarcodeDecodeTest > blankFrameReadsNothing STARTED
+
+BarcodeDecodeTest > rowStridePaddingIsSkipped STARTED
+
+BarcodeDecodeTest > dimLowContrast STARTED
+
+BarcodeDecodeTest > consensusNeedsTwoReads STARTED
+
+BarcodeFlowTest > notFoundOffersAddAsMineAndScanAgain STARTED
+
+BarcodeFlowTest > typedNumberIsCheckedBeforeLookup STARTED
+
+BarcodeFlowTest > routeWithoutCameraTypesLooksUpAndLogsOnlyOnAdd STARTED
+
+BarcodeFlowTest > notFoundWithoutDataOffersOneOutlinedDownload STARTED
+
+BarcodeFlowTest > hideCaloriesShowsNoKcalOnTheProduct STARTED
+
+BarcodeFlowTest > barcodeDataIsOfferedAndFetchedOnlyOnTap STARTED
+
+BarcodeFlowTest > routeNotFoundGoesToMyFoodWithTheNumber STARTED
+
+BarcodeFrameCostTest > aMissFrameAllocatesNoFullFrameCopy STARTED
+
+BarcodeFrameCostTest > packHeldAcrossTheProductionGuideBand STARTED
+
+BarcodeFrameCostTest > bandFromTheGuideBoxOnScreen STARTED
+
+BarcodeFrameCostTest > aMissFrameStaysUnderFortyMilliseconds STARTED
+
+BarcodeFrameCostTest > theBandMapsThroughEveryRotation STARTED
+
+BarcodeFrameCostTest > alternatingReadsAPackHeldAcrossOnEveryOtherFrameAndThenEveryFrame STARTED
+
+BarcodeFrameCostTest > aCodeOutsideTheBandIsNotRead STARTED
+
+BarcodeLookupTest > aBarcodeMovesToTheNewestFood STARTED
+
+BarcodeLookupTest > notFoundWithThePack STARTED
+
+BarcodeLookupTest > removeBarcodePackLeavesTheBasePack STARTED
+
+BarcodeLookupTest > productFoundUnderEverySpelling STARTED
+
+BarcodeLookupTest > notFoundWithoutThePack STARTED
+
+BarcodeLookupTest > barcodeDownloadOnlyOnTap STARTED
+
+BarcodeLookupTest > loggingAProductKeepsItsBarcodeAndSource STARTED
+
+BarcodeLookupTest > addAsMyFoodIsFoundByTheNextScanAndWinsOverThePack STARTED
+
+BarcodeLookupTest > anInvalidBarcodeIsNotSaved STARTED
+
+TesterBarcodeAnalyzerTest > theGuideBoxLimitsWhatIsRead STARTED
+
+TesterBarcodeAnalyzerTest > anotherPackAfterResumeIsReadAtOnce STARTED
+
+TesterBarcodeAnalyzerTest > afterThePackLeavesTheViewItCanBeScannedAgain STARTED
+
+TesterBarcodeAnalyzerTest > eachFrameReportsItsReadTime STARTED
+
+TesterBarcodeAnalyzerTest > theSamePackStillInViewAfterResumeDoesNotReopen STARTED
+
+TesterBarcodeAnalyzerTest > afterCloseNoFrameIsReadAndNothingIsHandedOver STARTED
+
+TesterBarcodeAnalyzerTest > framesWithoutPlanesOrWithStridePaddingAreClosedAndSafe STARTED
+
+TesterBarcodeAnalyzerTest > aPauseWhileTheConfirmingFrameIsReadHandsNothingOver STARTED
+
+TesterBarcodeAnalyzerTest > aCodeIsHandedOverOnceAndReadingPauses STARTED
+
+TesterBarcodeAnalyzerTest > oneReadBeforeThePauseAndOneAfterResumeDoNotConfirm STARTED
+
+TesterBarcodeAnalyzerTest > pausedBeforeTheFirstFrameReadsNothing STARTED
+
+TesterBarcodeDecodeTest > consensusAcceptsACodeReadTwiceAroundAMisread STARTED
+
+TesterBarcodeDecodeTest > consensusIsNotFooledByTwoDifferentMisreads STARTED
+
+TesterBarcodeDecodeTest > consensusDoesNotStallOnAlternatingMisreads STARTED
+
+TesterBarcodeDecodeTest > lowContrastWithNoiseNeverGivesAWrongNumber STARTED
+
+TesterBarcodeDecodeTest > twoCodesInTheFrameGiveOneOfThemWhole STARTED
+
+TesterBarcodeDecodeTest > consensusWindowEdges STARTED
+
+TesterBarcodeDecodeTest > ean8IsNotReadAsAnotherLength STARTED
+
+TesterBarcodeDecodeTest > upcEInBothNumberSystemsIsExpanded STARTED
+
+TesterBarcodeDecodeTest > aCodeCutOffIsNotRead STARTED
+
+TesterBarcodeDecodeTest > veryLowContrastNeverGivesAWrongNumber STARTED
+
+TesterBarcodeDecodeTest > ean13WithALeadingZeroIsFoundUnderItsOwnSpelling STARTED
+
+TesterBarcodeDecodeTest > invertedCodeNeverGivesAWrongNumber STARTED
+
+TesterBarcodeDecodeTest > isbnIsReadAsItsNumber STARTED
+
+TesterBarcodeDecodeTest > oddFrameSizesDoNotCrash STARTED
+
+TesterBarcodeDecodeTest > qrCodesAreIgnored STARTED
+
+TesterBarcodeLookupTest > nonFoodNumbersAreSimplyNotFound STARTED
+
+TesterBarcodeLookupTest > typedSpacesAreCleanedInTheResult STARTED
+
+TesterBarcodeLookupTest > invalidNumbersNeverReachTheDatabases STARTED
+
+TesterBarcodeLookupTest > removingThePackWhileOnTheScanScreen STARTED
+
+TesterBarcodeLookupTest > ownFoodUnderAnotherSpellingWinsOverThePack STARTED
+
+TesterBarcodeLookupTest > ownFoodWithATypedUpcEIsFoundByTheScan STARTED
+
+TesterBarcodeLookupTest > addAsMyFoodThenRescanFindsItAndLogsIt STARTED
+
+TesterBarcodeLookupTest > deletingMyFoodGivesNotFoundOrThePack STARTED
+
+TesterBarcodeLookupTest > takingTheBarcodeOffMyFoodGivesThePackBack STARTED
+
+TesterBarcodeLookupTest > downloadingThePackThenLookingAgainFindsTheProduct STARTED
+
+TesterBarcodeLookupTest > ownFoodIsFoundWithoutThePack STARTED
+
+TesterBarcodeNoNetworkTest > permissionScreenTouchesNoNetwork STARTED
+
+TesterBarcodeNoNetworkTest > scanTypeAndNotFoundTouchNoNetworkUntilDownloadIsTapped STARTED
+
+TesterBarcodeScreenTest > readingPausesWhileTheNumberSheetIsOpen STARTED
+
+TesterBarcodeScreenTest > customFoodSaysWhenTheBarcodeIsOnAnotherFood STARTED
+
+TesterBarcodeScreenTest > notFoundWithoutCameraOffersTypingAgain STARTED
+
+TesterBarcodeScreenTest > cameraThatCannotStartOffersTyping STARTED
+
+TesterBarcodeScreenTest > typedUpcEIsLookedUp STARTED
+
+TesterBarcodeScreenTest > theGuideBoxIsReportedInsideTheScreen STARTED
+
+TesterBarcodeScreenTest > eightAndFourteenDigitNumbersAreLookedUp STARTED
+
+TesterBarcodeScreenTest > notFoundDoesNotSayTheDataIsMissingOnceItIsThere STARTED
+
+TesterBarcodeScreenTest > routeWithoutPermissionNeverStartsTheCameraOrADownload STARTED
+
+TesterBarcodeScreenTest > theGuideBoxDoesNotMoveBetweenStates STARTED
+
+TesterBarcodeScreenTest > dontAskAgainOffersSettingsAndTyping STARTED
+
+TesterBarcodeScreenTest > aWrongNumberIsAnnouncedAsAnError STARTED
+
+TesterBarcodeScreenTest > tooManyDigitsAreCutAt14 STARTED
+
+TesterBarcodeScreenTest > underEighteenSeesNoNumbersOnAScannedProduct STARTED
+
+TesterBarcodeScreenTest > notFoundIsLookedUpAgainOnceTheDataArrives STARTED
+
+TesterBarcodeScreenTest > firstAskShowsAllowAndNoDeniedLine STARTED
+
+TesterBarcodeScreenTest > deniedOnceStillOffersAllow STARTED
+
+TesterBarcodeScreenTest > packRemovedThenTypedNumberOffersTheDownloadAgain STARTED
+
+TesterBarcodeScreenTest > keyboardActionLooksUp STARTED
+
+TesterBarcodeScreenTest > customFoodWithAWrongBarcodeShowsAnError STARTED
+
+TesterBarcodeScreenTest > customFoodFromAScanSaysWhyTheNumberIsThere STARTED
+
+TesterBarcodeScreenTest > lookUpIsOffUntilSomethingIsTypedAndFieldKeepsDigitsOnly STARTED
+
+TesterBarcodeScreenTest > addAsMyFoodThenLookUpAgainFindsIt STARTED
+
+TesterBarcodeScreenTest > notFoundWhileDownloadingShowsProgressNotASecondButton STARTED
+
+DietDbMigrationTest > everyVersionHasItsSchemaFile STARTED
+
+DietDbMigrationTest > everyVersionHasAMigrationToTheNext STARTED
+
+DietDbMigrationTest > oldestStepsToNewestInOneGo STARTED
+
+DietDbMigrationTest > noDestructiveFallbackAnywhere STARTED
+
+DietDbMigrationTest > eachOldVersionOpensWithTheMigrations STARTED
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeLibDexDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+> Task :feature:diet:compileReleaseJavaWithJavac
+> Task :feature:diet:mergeReleaseGeneratedProguardFiles
+> Task :feature:diet:exportReleaseConsumerProguardFiles
+> Task :feature:diet:bundleLibCompileToJarRelease
+> Task :feature:diet:bundleLibRuntimeToJarRelease
+> Task :feature:diet:processReleaseJavaRes
+> Task :feature:diet:createFullJarRelease
+> Task :feature:diet:generateReleaseLintModel
+> Task :feature:diet:extractReleaseAnnotations
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :feature:diet:mergeReleaseConsumerProguardFiles
+> Task :feature:diet:mergeReleaseJavaResource
+> Task :feature:diet:syncReleaseLibJars
+> Task :feature:diet:bundleReleaseLocalLintAar
+> Task :feature:diet:generateReleaseLintVitalModel
+> Task :app:kspDebugUnitTestKotlin
+> Task :app:kspReleaseKotlin
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CameraVoiceHapticsTest.kt:83:34 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CameraVoiceHapticsTest.kt:93:52 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CameraVoiceHapticsTest.kt:94:34 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CoachPipelineRobustnessTest.kt:259:36 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Runnable?'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CueTextHindiTest.kt:32:55 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/CueTextHindiTest.kt:141:39 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/ProcessorSwitchRc2Test.kt:165:50 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Runnable?'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoiceEngineRc2Test.kt:21:22 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoiceEngineRc2Test.kt:37:79 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoiceEngineRc2Test.kt:66:74 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:26:24 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:27:24 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:28:24 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:46:109 'static field KEY_FEATURE_NETWORK_SYNTHESIS: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:61:40 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/camera/VoicePickerTest.kt:61:76 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/CueTextTest.kt:40:42 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTest.kt:101:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestBarcode.kt:84:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestBody.kt:73:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestCamera.kt:55:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestDiet.kt:91:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestHindi.kt:43:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/ScreenshotsTestUpdate.kt:83:9 This declaration needs opt-in. Its usage should be marked with '@com.github.takahirom.roborazzi.ExperimentalRoborazziApi' or '@OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/VoiceVideoBreakTest.kt:122:21 Check for instance is always 'false'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/VoiceVideoTest.kt:58:52 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/VoiceVideoTest.kt:59:25 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/VoiceVideoTest.kt:67:25 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/test/java/app/klabs/kinetry/ui/VoiceVideoTest.kt:75:25 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :feature:diet:lintVitalAnalyzeRelease
+
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/audio/SpeechMeasurer.kt:113:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/camera/CueSpeaker.kt:432:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/camera/VoicePicker.kt:36:54 'static field KEY_FEATURE_NETWORK_SYNTHESIS: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:189:42 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:308:39 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/ui/screens/PlansScreens.kt:392:43 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/app/src/main/java/app/klabs/kinetry/update/UpdateRoot.kt:142:95 'var enter: (FocusDirection) -> FocusRequester' is deprecated. Use onEnter instead.
+
+> Task :app:testDebugUnitTest
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:buildReleasePreBundle
+> Task :app:compileReleaseArtProfile
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+> Task :app:bundleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_7-1798072880119.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/kinetry/kinetry/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 9m 31s
+315 actionable tasks: 315 executed
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon JVM discovery is an incubating feature.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileKotlin UP-TO-DATE
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :core:net:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:net:compileKotlin UP-TO-DATE
+> Task :core:net:compileJava NO-SOURCE
+> Task :core:net:processResources NO-SOURCE
+> Task :core:net:classes UP-TO-DATE
+> Task :core:net:jar UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preReleaseBuild UP-TO-DATE
+> Task :core:designsystem:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:designsystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :core:update:preBuild UP-TO-DATE
+> Task :core:update:preReleaseBuild UP-TO-DATE
+> Task :core:update:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:update:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:update:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :feature:diet:preBuild UP-TO-DATE
+> Task :feature:diet:preReleaseBuild UP-TO-DATE
+> Task :feature:diet:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :feature:diet:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:diet:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs UP-TO-DATE
+> Task :app:stripReleaseDebugSymbols UP-TO-DATE
+> Task :app:extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :core:designsystem:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:designsystem:generateReleaseResValues UP-TO-DATE
+> Task :core:designsystem:generateReleaseResources UP-TO-DATE
+> Task :core:designsystem:packageReleaseResources UP-TO-DATE
+> Task :core:designsystem:processReleaseNavigationResources UP-TO-DATE
+> Task :core:designsystem:parseReleaseLocalResources UP-TO-DATE
+> Task :core:designsystem:generateReleaseRFile UP-TO-DATE
+> Task :core:designsystem:compileReleaseKotlin UP-TO-DATE
+> Task :core:designsystem:javaPreCompileRelease UP-TO-DATE
+> Task :core:designsystem:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :feature:diet:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:diet:generateReleaseBuildConfig UP-TO-DATE
+> Task :feature:diet:generateReleaseResValues UP-TO-DATE
+> Task :feature:diet:generateReleaseResources UP-TO-DATE
+> Task :feature:diet:packageReleaseResources UP-TO-DATE
+> Task :feature:diet:processReleaseNavigationResources UP-TO-DATE
+> Task :feature:diet:parseReleaseLocalResources UP-TO-DATE
+> Task :feature:diet:generateReleaseRFile UP-TO-DATE
+> Task :feature:diet:kspReleaseKotlin UP-TO-DATE
+> Task :feature:diet:compileReleaseKotlin UP-TO-DATE
+> Task :feature:diet:javaPreCompileRelease UP-TO-DATE
+> Task :feature:diet:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :feature:diet:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :feature:diet:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:designsystem:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:designsystem:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:update:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:update:generateReleaseResValues UP-TO-DATE
+> Task :core:update:generateReleaseResources UP-TO-DATE
+> Task :core:update:packageReleaseResources UP-TO-DATE
+> Task :core:update:processReleaseNavigationResources UP-TO-DATE
+> Task :core:update:parseReleaseLocalResources UP-TO-DATE
+> Task :core:update:generateReleaseRFile UP-TO-DATE
+> Task :core:update:compileReleaseKotlin UP-TO-DATE
+> Task :core:update:javaPreCompileRelease UP-TO-DATE
+> Task :core:update:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:update:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:update:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :app:buildKotlinToolingMetadata UP-TO-DATE
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :core:designsystem:writeReleaseAarMetadata UP-TO-DATE
+> Task :core:update:writeReleaseAarMetadata UP-TO-DATE
+> Task :feature:diet:writeReleaseAarMetadata UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:processReleaseNavigationResources UP-TO-DATE
+> Task :app:compileReleaseNavigationResources UP-TO-DATE
+> Task :app:generateReleaseResValues UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksRelease UP-TO-DATE
+> Task :core:designsystem:processReleaseManifest UP-TO-DATE
+> Task :core:update:extractDeepLinksRelease UP-TO-DATE
+> Task :core:update:processReleaseManifest UP-TO-DATE
+> Task :feature:diet:extractDeepLinksRelease UP-TO-DATE
+> Task :feature:diet:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :core:update:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :feature:diet:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :core:designsystem:prepareReleaseArtProfile UP-TO-DATE
+> Task :core:update:prepareReleaseArtProfile UP-TO-DATE
+> Task :feature:diet:prepareReleaseArtProfile UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :core:designsystem:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :core:update:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :feature:diet:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :core:designsystem:processReleaseJavaRes UP-TO-DATE
+> Task :core:update:processReleaseJavaRes UP-TO-DATE
+> Task :feature:diet:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:mergeReleaseShaders UP-TO-DATE
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseShaders UP-TO-DATE
+> Task :core:designsystem:compileReleaseShaders NO-SOURCE
+> Task :core:designsystem:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseAssets UP-TO-DATE
+> Task :core:update:mergeReleaseShaders UP-TO-DATE
+> Task :core:update:compileReleaseShaders NO-SOURCE
+> Task :core:update:generateReleaseAssets UP-TO-DATE
+> Task :core:update:mergeReleaseAssets UP-TO-DATE
+> Task :feature:diet:mergeReleaseShaders UP-TO-DATE
+> Task :feature:diet:compileReleaseShaders NO-SOURCE
+> Task :feature:diet:generateReleaseAssets UP-TO-DATE
+> Task :feature:diet:mergeReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :core:designsystem:createFullJarRelease UP-TO-DATE
+> Task :core:designsystem:extractProguardFiles UP-TO-DATE
+> Task :app:compressReleaseAssets
+> Task :core:designsystem:generateReleaseLintModel UP-TO-DATE
+> Task :core:designsystem:prepareLintJarForPublish UP-TO-DATE
+> Task :core:update:createFullJarRelease UP-TO-DATE
+> Task :core:update:extractProguardFiles UP-TO-DATE
+> Task :core:update:generateReleaseLintModel UP-TO-DATE
+> Task :core:update:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:diet:createFullJarRelease UP-TO-DATE
+> Task :feature:diet:extractProguardFiles UP-TO-DATE
+> Task :feature:diet:generateReleaseLintModel UP-TO-DATE
+> Task :feature:diet:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:diet:checkReleaseAarMetadata UP-TO-DATE
+> Task :feature:diet:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:diet:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:diet:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :feature:diet:extractReleaseAnnotations UP-TO-DATE
+> Task :feature:diet:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :feature:diet:mergeReleaseJavaResource UP-TO-DATE
+> Task :feature:diet:syncReleaseLibJars UP-TO-DATE
+> Task :feature:diet:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :core:designsystem:checkReleaseAarMetadata UP-TO-DATE
+> Task :core:designsystem:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :core:designsystem:extractReleaseAnnotations UP-TO-DATE
+> Task :core:designsystem:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:designsystem:mergeReleaseJavaResource UP-TO-DATE
+> Task :core:designsystem:syncReleaseLibJars UP-TO-DATE
+> Task :core:designsystem:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :core:update:checkReleaseAarMetadata UP-TO-DATE
+> Task :core:update:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:update:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:update:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :core:update:extractReleaseAnnotations UP-TO-DATE
+> Task :core:update:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:update:mergeReleaseJavaResource UP-TO-DATE
+> Task :core:update:syncReleaseLibJars UP-TO-DATE
+> Task :core:update:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :core:designsystem:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :core:designsystem:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :core:update:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :core:update:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :feature:diet:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :feature:diet:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :core:designsystem:generateReleaseLintVitalModel UP-TO-DATE
+> Task :core:update:generateReleaseLintVitalModel UP-TO-DATE
+> Task :feature:diet:generateReleaseLintVitalModel UP-TO-DATE
+> Task :app:collectReleaseDependencies UP-TO-DATE
+> Task :app:processReleaseResources
+> Task :app:sdkReleaseDependencyData
+> Task :app:kspReleaseKotlin UP-TO-DATE
+> Task :app:compileReleaseKotlin UP-TO-DATE
+> Task :app:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :app:expandReleaseArtProfileWildcards UP-TO-DATE
+> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel UP-TO-DATE
+> Task :app:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :app:lintVitalReportRelease UP-TO-DATE
+> Task :app:lintVitalRelease
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:minifyReleaseWithR8
+> Task :app:compileReleaseArtProfile UP-TO-DATE
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_10-1798073449001.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/kinetry/kinetry/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 12s
+168 actionable tasks: 14 executed, 154 up-to-date

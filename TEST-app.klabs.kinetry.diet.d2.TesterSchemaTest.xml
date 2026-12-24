@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterSchemaTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:46:06.744Z" hostname="ip-10-0-130-82" time="0.072">
+  <properties/>
+  <testcase name="foreignKeysAreEnforced" classname="app.klabs.kinetry.diet.d2.TesterSchemaTest" time="0.023"/>
+  <testcase name="committedSchemaMatchesTheCreatedDatabase" classname="app.klabs.kinetry.diet.d2.TesterSchemaTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

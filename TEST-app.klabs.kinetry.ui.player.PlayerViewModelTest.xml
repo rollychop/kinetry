@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.PlayerViewModelTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-24T00:48:16.324Z" hostname="ip-10-0-130-82" time="0.139">
+  <properties/>
+  <testcase name="resumesTheDraftAfterTheAppWasClosed" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.014"/>
+  <testcase name="discardSavesNothing" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.014"/>
+  <testcase name="previousValuesAndProgressionComeFromHistory" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.031"/>
+  <testcase name="survivesProcessDeathThroughSavedState" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.014"/>
+  <testcase name="logSetRestNextSetFinishAndSave" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.017"/>
+  <testcase name="editAndDeleteWithUndo" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.031"/>
+  <testcase name="nextSessionListIsClearedOnceSaved" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
