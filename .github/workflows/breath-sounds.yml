@@ -123,10 +123,24 @@ jobs:
           path: /tmp/pins
 
       - uses: actions/download-artifact@v4
-        if: needs.takes.outputs.has_cuts == 'true'
         with:
           name: breath-listen
           path: /tmp/listen
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: breath-sources
+          path: /tmp/listen/sources
+
+      # For picking cuts away from CI (artefact downloads are out of reach there): the CC0 sources, proposals and
+      # build output on a throwaway branch ci-breath-<branch> (force-pushed, never merged; safe to delete).
+      - name: Push listen files to ci-breath-<branch>
+        run: |
+          cd /tmp/listen
+          git init -q -b ci-breath
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "Breath listen files for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-breath:ci-breath-${GITHUB_REF_NAME//\//-}"
 
       - name: Commit pins, and the takes when publishing
         env:
