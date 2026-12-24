@@ -51,7 +51,15 @@ class GuidedSettingsTest {
         assertEquals(BreathStyle.BELL, SettingsStore(store).settings.first().breathStyle)
         val std = dataStore(file("std"))
         std.edit { it[stringPreferencesKey("voice_detail")] = VoiceDetail.STANDARD.name }
-        assertEquals(BreathStyle.AUTO, SettingsStore(std).settings.first().breathStyle)
+        assertEquals("no new sound for someone who never picked one (code review F5)", BreathStyle.OFF, SettingsStore(std).settings.first().breathStyle)
+    }
+
+    @Test fun aFreshInstallStartsOnAutoAndKeepsItOnceSaved() = runBlocking {
+        val store = dataStore(file("fresh"))
+        assertEquals(BreathStyle.AUTO, SettingsStore(store).settings.first().breathStyle)
+        // The first save (onboarding, any setting) writes the style, so it stays Auto afterwards.
+        SettingsStore(store).update { it.copy(cueVolume = 70) }
+        assertEquals(BreathStyle.AUTO, SettingsStore(store).settings.first().breathStyle)
     }
 
     @Test fun choicesSurviveARestartAndBadValuesReadSafely() = runBlocking {

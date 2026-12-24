@@ -42,7 +42,7 @@ class GuidedSettingsBreakTest {
             assertEquals(d, s.voiceDetail)
             assertTrue(s.voiceDetailPicked)
             assertEquals("$d: nothing starts by itself after the update", SetAdvance.MANUAL, s.setAdvance)
-            assertEquals(if (d == VoiceDetail.GUIDED) BreathStyle.BELL else BreathStyle.AUTO, s.breathStyle)
+            assertEquals(if (d == VoiceDetail.GUIDED) BreathStyle.BELL else BreathStyle.OFF, s.breathStyle)
         }
     }
 

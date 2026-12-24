@@ -206,7 +206,11 @@ fun PlayerRoute(
         cues.guideOptions = cues.guideOptions.copy(signals = signals)
         earphones.onDone = vm::done
         earphones.onToggle = vm::toggleGuide
-        earphones.onRepeat = { cues.caption.value?.text?.let { cues.say(it, app.klabs.kinetry.core.cue.CueLevel.P1) } }
+        // Previous says the last line again only while it is fresh (code review F17): never a line minutes old.
+        earphones.onRepeat = {
+            cues.caption.value?.takeIf { vm.now() < it.untilMs + REPEAT_FRESH_MS }?.text
+                ?.let { cues.say(it, app.klabs.kinetry.core.cue.CueLevel.P1) }
+        }
     }
     val airChosen = settings.breathStyle.isAir && s.entries.any { it.breathe }
     val trackOpen = (guided || airChosen) && s.phase !is Phase.Done
@@ -233,7 +237,8 @@ fun PlayerRoute(
     }
     // Settings → More → Hands-free screen after 20 s without a touch (off by default: owner decision D6).
     var lastTouch by remember { mutableLongStateOf(vm.now()) }
-    if (settings.handsFreeAutoOn && guided && !handsFree && s.phase !is Phase.Done) {
+    // Only once a mode is picked: the "Where's your phone?" picker never opens by itself over a set (UI critique U15).
+    if (settings.handsFreeAutoOn && settings.handsFreeMode != null && guided && !handsFree && s.phase !is Phase.Done) {
         LaunchedEffect(lastTouch) {
             delay(HANDS_FREE_AUTO_MS)
             handsFree = true
@@ -355,3 +360,6 @@ private fun changingConfiguration(context: android.content.Context): Boolean {
     }
     return false
 }
+
+/** Previous on the earphones repeats the last line for this long after its caption ends. */
+private const val REPEAT_FRESH_MS = 5_000L

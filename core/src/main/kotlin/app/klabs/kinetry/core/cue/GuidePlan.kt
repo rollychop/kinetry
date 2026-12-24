@@ -45,6 +45,9 @@ object GuidePlan {
     fun plan(
         s: PlayerState, detail: VoiceDetail, voice: HoldVoice?, opts: GuideOptions, out: MutableList<PlannedCue>,
     ) {
+        // A Manual workout (no guide) plans nothing here, at every level: Full's session lines are hands-free
+        // lines, and the M-S/M-V timelines stay as they were (code review F4).
+        if (s.guide == null) return
         val full = detail == VoiceDetail.GUIDED && voice?.guide != null
         when (val p = s.phase) {
             Phase.Ready -> ready(s, full, voice, opts, out)
@@ -64,22 +67,49 @@ object GuidePlan {
         val id = PlayerCuePlan.changeId(s)
         val firstSet = s.doneCount(e.key) == 0
         // The lead-in's spoken part: the intro (first set of the session) and the next move, then "Get into position".
-        var lineAt = since + READY_LINE_MS
+        // One owner of the transition (code review F1): the lines start after the timer's own "And release",
+        // never overlap, and all end GAP_MS before the 3-2-1. When the guide names the next move (with its
+        // target), the release is cut to "And release."; when that doesn't fit, the release keeps its "Next up"
+        // and the guide doesn't say the move again. The intro goes first, then "Get into position".
+        val burst = if (at != null && g.leadIn) at - PlayerCuePlan.COUNTDOWN * 1000L else Long.MAX_VALUE
+        val rel = out.firstOrNull { it.text != null && it.id.startsWith("v:release:") }
+        var lineAt = maxOf(since + READY_LINE_MS, rel?.let { it.atMs + it.spanMs + CueScheduler.GAP_MS } ?: 0L)
         if (full && !g.afterRest) {
-            val texts = ArrayList<String>()
-            if (s.sets.isEmpty() && s.cursor == s.entries.indexOfFirst { !it.skipped }) intro(s, voice!!)?.let(texts::add)
-            if (firstSet) nextLine(e, s, voice!!)?.let(texts::add)
-            if (firstSet) texts += lines!!.getInPosition
+            val v = voice!!
+            val intro = if (s.sets.isEmpty() && s.cursor == s.entries.indexOfFirst { !it.skipped }) intro(s, v) else null
+            val next = if (firstSet) nextLine(e, s, v) else null
+            val pos = if (firstSet) lines!!.getInPosition else null
+            val short = v.lines.release
+            var texts: List<String> = emptyList()
+            if (rel != null && rel.text != short && next != null) {
+                val from = maxOf(since + READY_LINE_MS, rel.atMs + v.lengthMs(short) + CueScheduler.GAP_MS)
+                texts = fittingLines(listOf(listOfNotNull(next, pos), listOf(next)), from, burst, v)
+                if (texts.isNotEmpty()) {
+                    out.remove(rel)
+                    out += line(rel.id, rel.atMs, short, rel.level, v)
+                    lineAt = from
+                }
+            }
+            if (texts.isEmpty()) {
+                val named = rel != null && rel.text != short
+                val opts = if (named) listOf(listOfNotNull(pos), emptyList())
+                else listOf(listOfNotNull(intro, next, pos), listOfNotNull(next, pos), listOfNotNull(next), emptyList())
+                texts = fittingLines(opts, lineAt, burst, v)
+            }
             for ((n, t) in texts.withIndex()) {
-                out += line("g:lead$n:$id", lineAt, t, CueLevel.P1, voice!!)
-                lineAt += voice.lengthMs(t) + CueScheduler.GAP_MS
+                out += line("g:lead$n:$id", lineAt, t, CueLevel.P1, v)
+                lineAt += v.lengthMs(t) + CueScheduler.GAP_MS
             }
         }
         if (e.kind != WorkKind.STRENGTH) {
             if (at != null && g.leadIn) {
                 // 3-2-1 and go, the hold's timer starting at the end (a planned change, so go rings once).
-                if (full && at - PlayerCuePlan.COUNTDOWN * 1000L - since > 2_500L) {
-                    out += line("g:ready:$id", at - PlayerCuePlan.COUNTDOWN * 1000L - 1_500L, lines!!.getReady, CueLevel.P2, voice!!)
+                // "Get ready" only when it fits after the lead-in's lines and ends before the 3-2-1.
+                if (full) {
+                    val readyAt = maxOf(lineAt, burst - 1_500L)
+                    if (readyAt + voice!!.lengthMs(lines!!.getReady) + CueScheduler.GAP_MS <= burst) {
+                        out += line("g:ready:$id", readyAt, lines.getReady, CueLevel.P2, voice)
+                    }
                 }
                 countdown(s, since, at, out)
             } else if (at == null && g.advance == SetAdvance.ASK && lines != null && voice != null) {
@@ -131,6 +161,10 @@ object GuidePlan {
             if (counted) out += line("g:ask2:$id", promptAt + ASK_REMIND_MS, lines.askDone(opts.signals), CueLevel.P1, voice)
         }
     }
+
+    /** The first of [options] whose lines, said one after another from [from], all end GAP_MS before [by]. */
+    private fun fittingLines(options: List<List<String>>, from: Long, by: Long, voice: HoldVoice): List<String> =
+        options.firstOrNull { o -> from + o.sumOf { voice.lengthMs(it) + CueScheduler.GAP_MS } <= by } ?: emptyList()
 
     /** A rest after a rep set: "Set done, 10 reps. Rest 60 seconds.", the next move if it changes, "Get ready". */
     private fun rest(s: PlayerState, p: Phase.Resting, voice: HoldVoice, out: MutableList<PlannedCue>) {

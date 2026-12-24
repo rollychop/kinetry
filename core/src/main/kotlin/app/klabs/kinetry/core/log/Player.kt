@@ -372,8 +372,10 @@ object Player {
         is Phase.Resting -> if (p.pausedLeftMs == null) pauseRest(s, now) else resumeRest(s, now)
         Phase.Ready -> when {
             s.guide == null -> s
-            s.guide.held || s.readyAt == null -> resumeGuide(s, now)
-            else -> hold(s)
+            s.guide.held -> resumeGuide(s, now)
+            s.readyAt != null -> hold(s)
+            // Ask, waiting for Done: Pause has nothing to pause and never starts the hold (code review F6).
+            else -> s
         }
         Phase.Done -> s
     }
@@ -401,6 +403,9 @@ object Player {
         advance == s.advance -> s
         advance == SetAdvance.MANUAL -> s.copy(guide = null)
         s.guide == null -> s.copy(guide = Guide(advance, held = true))
+        // Auto → Ask during a hold's lead-in: Ask waits for Done, so the pending start goes (code review F8).
+        advance == SetAdvance.ASK && s.phase == Phase.Ready && s.current?.kind != WorkKind.STRENGTH ->
+            s.copy(guide = s.guide.copy(advance = advance, startAt = null))
         else -> s.copy(guide = s.guide.copy(advance = advance))
     }
 
@@ -520,7 +525,9 @@ object Player {
     fun logCameraSet(s: PlayerState, now: Long, set: CameraSet): PlayerState {
         val e = s.current ?: return s
         if (s.phase is Phase.Done || !CameraLog.hasWork(set)) return s
-        val clean = s.copy(firstSideSec = null)
+        // The user just finished a set at the phone (the coach's own screen held the guide): like Log set,
+        // the guide is theirs again (tester B1).
+        val clean = s.copy(firstSideSec = null, guide = s.guide?.let { if (it.held) it.copy(held = false) else it })
         return leftReady(when (e.kind) {
             WorkKind.STRENGTH -> record(clean, e, now, weightKg = if (e.weighted) s.input(e).weightKg else null, reps = set.reps, camera = set)
             WorkKind.HOLD -> record(clean, e, now, holdSec = set.holdSec ?: set.activeSec, camera = set)
@@ -599,18 +606,25 @@ object Player {
         val p = s.phase as? Phase.Resting ?: return s
         p.pausedLeftMs?.let { left ->
             val l = (left + deltaSec * 1000L).coerceAtMost(MAX_REST_SEC * 1000L)
-            if (l <= 0) return endRest(s, p, now)
+            if (l <= 0) return endRestEarly(s, p, now)
             return s.copy(phase = p.copy(pausedLeftMs = l, endsAt = p.endsAt + (l - left)))
         }
         val ends = (p.endsAt + deltaSec * 1000L).coerceAtMost(now + MAX_REST_SEC * 1000L)
-        if (ends <= now) return endRest(s, p, now)
+        if (ends <= now) return endRestEarly(s, p, now)
         return s.copy(phase = p.copy(endsAt = ends))
     }
 
     fun skipRest(s: PlayerState, now: Long): PlayerState {
         val p = s.phase as? Phase.Resting ?: return s
-        return endRest(s, p, now)
+        return endRestEarly(s, p, now)
     }
+
+    /**
+     * The user ended a rest early (Skip, or −15 s to zero): no 3-2-1 was heard, so in Auto a hold or block
+     * gets a full lead-in instead of starting at once (tester B3, design rule 9).
+     */
+    private fun endRestEarly(s: PlayerState, p: Phase.Resting, at: Long): PlayerState =
+        if (!p.switchSide && startsAfterRest(s)) enterReady(s, at, afterRest = false) else endRest(s, p, at)
 
     private fun endRest(s: PlayerState, p: Phase.Resting, at: Long): PlayerState =
         when {

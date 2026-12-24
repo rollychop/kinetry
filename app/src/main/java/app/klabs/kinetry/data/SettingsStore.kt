@@ -62,7 +62,8 @@ data class AppSettings(
     val setAdvance: SetAdvance = SetAdvance.MANUAL,
     /**
      * Settings → Sound & voice → Breath guide: Auto (Air on earphones, Air + tone on the speaker) for new
-     * installs; someone who had Guided before G-A gets Bell, so nothing changes for them (critique R13).
+     * installs; someone who had Guided before G-A gets Bell and everyone else from before G-A Off, so nothing
+     * changes for them until they pick one (critique R13, code review F5).
      */
     val breathStyle: BreathStyle = BreathStyle.AUTO,
     /** Settings → Sound & voice → Breath guide → Pace ([BreathPace.encode]). */
@@ -322,9 +323,15 @@ class SettingsStore(private val store: DataStore<Preferences>, private val marks
             voiceDetailPicked = p[K.detailPicked] ?: d.voiceDetailPicked,
             voiceRate = (p[K.voiceRate] ?: d.voiceRate).coerceIn(VoiceRules.MIN_RATE, VoiceRules.MAX_RATE),
             setAdvance = SetAdvance.of(p[K.setAdvance]),
-            // Saved before G-A (no breath_style yet): Guided had the bowl tones, so it keeps them (critique R13).
+            // Saved before G-A (settings saved, no breath_style yet: every save writes it): Guided had the bowl
+            // tones, so it keeps them (critique R13); everyone else had no breath sound, so it stays off until
+            // they pick one (code review F5). Only a fresh install (nothing saved yet) starts on Auto.
             breathStyle = p[K.breathStyle]?.let { enumOr(it, d.breathStyle) }
-                ?: if (p[K.detail] == VoiceDetail.GUIDED.name) BreathStyle.BELL else d.breathStyle,
+                ?: when {
+                    p[K.detail] == VoiceDetail.GUIDED.name -> BreathStyle.BELL
+                    p.asMap().isNotEmpty() -> BreathStyle.OFF
+                    else -> d.breathStyle
+                },
             breathPace = BreathPace.decode(p[K.breathPace]).encode(),
             tempo = enumOr(p[K.tempo], d.tempo),
             earphoneButtons = p[K.earphoneButtons] ?: d.earphoneButtons,

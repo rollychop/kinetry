@@ -4,12 +4,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,11 +100,18 @@ fun HandsFreeScreen(
     still: Boolean = false,
     /** A move's name as shown. */
     nameOf: (String) -> String = { "" },
+    /** Settings → Earphone buttons is on: in a pocket a rep set can be logged from the earphones. */
+    earphones: Boolean = false,
 ) {
     if (mode == null) {
-        ModePicker(onPickMode, onExit)
+        BackHandler { onExit() }
+        ModePicker(onPickMode, onExit, earphones)
         return
     }
+    val pocket = mode == HANDS_FREE_POCKET
+    // Back never ends the workout from here (code review F3): on the floor it closes this screen; in a pocket
+    // it is swallowed (an edge swipe from fabric, a key press), like every other touch.
+    BackHandler { if (!pocket) onExit() }
     if (!still) LowBrightness()
     var t by remember { mutableLongStateOf(now()) }
     LaunchedEffect(Unit) {
@@ -122,14 +128,14 @@ fun HandsFreeScreen(
             shift = (shift + 1) % SHIFTS.size
         }
     }
-    val pocket = mode == HANDS_FREE_POCKET
+    val openedAt = remember { now() }
     val done by rememberUpdatedState(actions::done)
     val toggle by rememberUpdatedState(actions::toggleGuide)
     val exit by rememberUpdatedState(onExit)
     val doneLabel = stringResource(R.string.hf_a11y_done)
     val pauseLabel = stringResource(R.string.hf_a11y_pause)
     val unlockLabel = stringResource(R.string.hf_unlock)
-    val status = status(state, t, pocket, nameOf)
+    val status = status(state, t, pocket, nameOf, earphones)
     val gestures = if (pocket) {
         Modifier
             .pointerInput(Unit) {
@@ -157,19 +163,11 @@ fun HandsFreeScreen(
             }
     } else {
         Modifier
-            .pointerInput(Unit) { detectTapGestures(onDoubleTap = { done() }) }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    val up = withTimeoutOrNull(LONG_PRESS_MS) { waitForUpOrCancellation() }
-                    if (up == null) {
-                        toggle()
-                        waitForUpOrCancellation()
-                    }
-                }
-            }
+            .pointerInput(Unit) { floorGestures(onDone = { done() }, onToggle = { toggle() }) }
             .semantics {
                 contentDescription = status.joinToString(". ")
+                // TalkBack's double tap is Done, as a sighted double tap is (code review F12, UI critique U9).
+                onClick(doneLabel) { done(); true }
                 customActions = listOf(
                     CustomAccessibilityAction(doneLabel) { done(); true },
                     CustomAccessibilityAction(pauseLabel) { toggle(); true },
@@ -210,6 +208,7 @@ fun HandsFreeScreen(
                 stringResource(R.string.hf_exit),
                 Modifier
                     .align(Alignment.TopEnd)
+                    .offset(x = off.first.dp, y = off.second.dp)
                     .statusBarsPadding()
                     .padding(8.dp)
                     .heightIn(min = 48.dp)
@@ -220,9 +219,13 @@ fun HandsFreeScreen(
                 style = Kt.type.label, color = HfInk,
             )
         }
-        Text(
+        // The how-to line: always in a pocket (how to unlock); on the floor for the first 10 s, then only on a
+        // rep set, so it doesn't repeat or contradict the line above it (UI critique U11). It moves too (U10).
+        val e = state.current
+        val hint = pocket || still || t - openedAt < HINT_MS || (state.phase == Phase.Ready && e?.kind == WorkKind.STRENGTH)
+        if (hint) Text(
             stringResource(if (pocket) R.string.hf_locked else R.string.hf_floor_sub),
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(24.dp),
+            Modifier.align(Alignment.BottomCenter).offset(x = off.first.dp, y = off.second.dp).navigationBarsPadding().padding(24.dp),
             textAlign = TextAlign.Center, style = Kt.type.bodyS, color = HfInk,
         )
     }
@@ -230,13 +233,15 @@ fun HandsFreeScreen(
 
 /** What the hands-free screen says now: the move, the figure that matters, and what to do. */
 @Composable
-private fun status(state: PlayerState, now: Long, pocket: Boolean, nameOf: (String) -> String): List<String> {
+private fun status(state: PlayerState, now: Long, pocket: Boolean, nameOf: (String) -> String, earphones: Boolean): List<String> {
     val e = state.current ?: return listOf(stringResource(R.string.player_finish))
     val name = nameOf(e.exerciseId).takeIf { it.isNotBlank() }
     val held = state.guide?.held == true
     // What a double tap or a hold does now: Done only where it does something (a rep set, a hold waiting to start).
     val third = when {
-        held -> stringResource(R.string.hf_paused)
+        held -> stringResource(if (pocket) R.string.hf_paused_pocket else R.string.hf_paused)
+        // In a pocket with no earphone buttons a rep set can't be logged hands-free: say how (UI critique U3).
+        pocket && !earphones && state.phase == Phase.Ready && e.kind == WorkKind.STRENGTH -> stringResource(R.string.hf_pocket_reps)
         pocket -> null
         state.phase == Phase.Ready && e.kind == WorkKind.STRENGTH -> stringResource(R.string.hf_double_tap)
         state.phase == Phase.Ready && state.readyAt == null -> stringResource(R.string.hf_double_tap_start)
@@ -259,7 +264,7 @@ private fun status(state: PlayerState, now: Long, pocket: Boolean, nameOf: (Stri
 }
 
 @Composable
-private fun ModePicker(onPick: (String) -> Unit, onCancel: () -> Unit) {
+private fun ModePicker(onPick: (String) -> Unit, onCancel: () -> Unit, earphones: Boolean) {
     val c = Kt.colors
     Column(
         Modifier
@@ -273,7 +278,8 @@ private fun ModePicker(onPick: (String) -> Unit, onCancel: () -> Unit) {
     ) {
         SheetTitle(stringResource(R.string.hf_pick_title), stringResource(R.string.hf_pick_sub))
         PickOption(stringResource(R.string.hands_free_floor), stringResource(R.string.hf_floor_sub)) { onPick(HANDS_FREE_FLOOR) }
-        PickOption(stringResource(R.string.hands_free_pocket), stringResource(R.string.hf_pocket_sub)) { onPick(HANDS_FREE_POCKET) }
+        val pocketSub = stringResource(R.string.hf_pocket_sub) + if (earphones) "" else " " + stringResource(R.string.hf_pocket_reps)
+        PickOption(stringResource(R.string.hands_free_pocket), pocketSub) { onPick(HANDS_FREE_POCKET) }
         KtButton(stringResource(R.string.guide_chip_no), onCancel, Modifier.fillMaxWidth(), style = KtButtonStyle.Ghost)
     }
 }
@@ -317,5 +323,67 @@ private tailrec fun Context.activity(): Activity? = when (this) {
     else -> null
 }
 
+/**
+ * The floor's one gesture detector (code review F11, UI critique U13): a double tap is Done; a touch held
+ * 1 s without moving past the touch slop pauses or resumes. A sliding palm is neither, and taps right after a
+ * long press are ignored for the double-tap timeout, so resuming and then tapping never logs a set.
+ */
+internal suspend fun androidx.compose.ui.input.pointer.PointerInputScope.floorGestures(onDone: () -> Unit, onToggle: () -> Unit) {
+    val slop = viewConfiguration.touchSlop
+    val doubleTapMs = viewConfiguration.doubleTapTimeoutMillis
+    var lastTapUp = -1L
+    var quietUntil = -1L
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        var moved = false
+        var lastTime = down.uptimeMillis
+        var lost = false
+        val up: androidx.compose.ui.input.pointer.PointerInputChange? = withTimeoutOrNull(LONG_PRESS_MS) {
+            var result: androidx.compose.ui.input.pointer.PointerInputChange? = null
+            while (result == null && !lost) {
+                val ev = awaitPointerEvent()
+                if (ev.changes.count { it.pressed } > 1) moved = true
+                val ch = ev.changes.firstOrNull { it.id == down.id }
+                if (ch == null) {
+                    lost = true
+                } else {
+                    lastTime = ch.uptimeMillis
+                    if ((ch.position - down.position).getDistance() > slop) moved = true
+                    if (!ch.pressed) result = ch
+                }
+            }
+            result
+        }
+        if (lost) {
+            lastTapUp = -1L
+            return@awaitEachGesture
+        }
+        if (up == null) {
+            // Held past 1 s: a pause only when it stayed still.
+            if (!moved) {
+                onToggle()
+                lastTapUp = -1L
+            }
+            while (currentEvent.changes.any { it.pressed }) {
+                val ev = awaitPointerEvent()
+                lastTime = ev.changes.maxOf { it.uptimeMillis }
+            }
+            if (!moved) quietUntil = lastTime + doubleTapMs
+            return@awaitEachGesture
+        }
+        if (moved || up.uptimeMillis < quietUntil) {
+            lastTapUp = -1L
+            return@awaitEachGesture
+        }
+        if (lastTapUp >= 0 && down.uptimeMillis - lastTapUp <= doubleTapMs) {
+            onDone()
+            lastTapUp = -1L
+        } else {
+            lastTapUp = up.uptimeMillis
+        }
+    }
+}
+
 private const val LONG_PRESS_MS = 1_000L
+private const val HINT_MS = 10_000L
 private val SHIFTS = listOf(0 to 0, 4 to 3, -3 to 5, 5 to -4, -4 to -3, 2 to 6)

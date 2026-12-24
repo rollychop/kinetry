@@ -102,6 +102,6 @@ class BreathSynthTest {
     }
 
     companion object {
-        private const val PINNED_AIR_48K = "d834dff62f6d55db"
+        private const val PINNED_AIR_48K = "08ec479de1df1168"
     }
 }

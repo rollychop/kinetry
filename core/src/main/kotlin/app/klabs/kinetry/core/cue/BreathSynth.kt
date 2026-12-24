@@ -42,63 +42,133 @@ object BreathSynth {
     /** A phone speaker: moved up to about 600 → 1,600 Hz, where small speakers still play. */
     val SPEAKER_BAND = Band(600.0, 1_600.0)
 
+    /**
+     * The tone's level next to the noise in [BreathStyle.AIR_TONE]: about 12 dB under it (UI critique S1, the
+     * tone at +1 dB over the noise read as a whistle). A test splits the two and checks the ratio.
+     */
+    const val TONE_GAIN = 0.056f
+
+    /** The breath bed's low cut (UI critique S4): earbuds barely play below it, phones not at all. */
+    const val HIGH_PASS_HZ = 200.0
+
+    /** Filter coefficients and the envelope are worked out once per block of this many samples (UI critique S2). */
+    private const val BLOCK = 32
+
     /** One breath cycle at [rate] Hz: exactly [samples] long, inhale first. [style] AIR or AIR_TONE (else AIR). */
-    fun render(pace: BreathPace, style: BreathStyle, rate: Int = DEFAULT_RATE, seed: Long = 1L): ShortArray {
-        val tone = style == BreathStyle.AIR_TONE
-        val band = if (tone) SPEAKER_BAND else AIR_BAND
+    fun render(pace: BreathPace, style: BreathStyle, rate: Int = DEFAULT_RATE, seed: Long = 1L): ShortArray =
+        toPcm(normalise(raw(pace, style, rate, seed), rate))
+
+    /**
+     * The cycle before normalising. [noise] and [tone] switch the two parts (a test measures them apart).
+     * Cheap enough for a low-end phone (UI critique S2): the sweep is a per-sample multiplicative step, the
+     * filter coefficient and the envelope are worked out per [BLOCK] samples (the envelope interpolated in
+     * between), and the tone is a rotating phasor, so the loop has no pow, sin or exp per sample.
+     */
+    internal fun raw(
+        pace: BreathPace, style: BreathStyle, rate: Int, seed: Long = 1L, noise: Boolean = true, tone: Boolean = true,
+    ): FloatArray {
+        val withTone = style == BreathStyle.AIR_TONE && tone
+        val band = if (style == BreathStyle.AIR_TONE) SPEAKER_BAND else AIR_BAND
         val n = samples(pace.cycleMs, rate)
         val nIn = samples(pace.inMs, rate).coerceAtMost(n)
-        val out = DoubleArray(n)
+        val out = FloatArray(n)
         var rng = if (seed == 0L) 0x2545F4914F6CDD1DL else seed
         // Pink filter state (Paul Kellet, economy version).
         var b0 = 0.0; var b1 = 0.0; var b2 = 0.0
         // State-variable filter state.
         var low = 0.0; var bp = 0.0
-        var tonePhase = 0.0
-        val toneLow = if (tone) 659.26 else 329.63 // E5 on a speaker (E4 for reference)
-        val toneHigh = toneLow * 4.0 / 3.0 // up a fourth (A)
-        for (i in 0 until n) {
-            rng = rng xor (rng shl 13); rng = rng xor (rng ushr 7); rng = rng xor (rng shl 17)
-            val white = ((rng ushr 11).toDouble() / (1L shl 53).toDouble()) * 2.0 - 1.0
-            b0 = 0.99765 * b0 + white * 0.0990460
-            b1 = 0.96300 * b1 + white * 0.2965164
-            b2 = 0.57000 * b2 + white * 1.0526913
-            val pink = (b0 + b1 + b2 + white * 0.1848) * 0.2
+        // One-pole high-pass state.
+        val hpA = kotlin.math.exp(-2.0 * PI * HIGH_PASS_HZ / rate)
+        var hpIn = 0.0; var hpOut = 0.0
+        val toneLow = 659.26 // E5 (Air + tone is the speaker style)
+        val ratio = 4.0 / 3.0 // up a fourth (A) on the inhale
+        // The tone: a phasor (c, s) turned by (dc, ds) each sample; re-normalised per block.
+        var tc = 1.0; var ts = 0.0
+        val q = 0.9
+        val fMax = 2.0 * sin(PI / 6.0)
+        var i = 0
+        while (i < n) {
             val inhale = i < nIn
-            val t = if (inhale) i.toDouble() / nIn else (i - nIn).toDouble() / max(1, n - nIn)
-            // The centre glides on a log scale: up on the inhale, down on the exhale.
-            val sweep = if (inhale) t else 1.0 - t
-            val fc = band.lowHz * (band.highHz / band.lowHz).pow(sweep)
-            val f = 2.0 * sin(PI * min(fc, rate / 6.0) / rate)
-            val q = 0.9
-            val high = pink - low - q * bp
-            bp += f * high
-            low += f * bp
-            var v = bp + 0.25 * low
-            if (tone) {
-                val hz = toneLow * (toneHigh / toneLow).pow(sweep)
-                tonePhase += 2.0 * PI * hz / rate
-                if (tonePhase > 2.0 * PI) tonePhase -= 2.0 * PI
-                v += 0.25 * sin(tonePhase) // about −12 dB under the noise's level
+            val len = if (inhale) nIn else max(1, n - nIn)
+            val i0 = if (inhale) i else i - nIn
+            // This block stays inside one phase.
+            val end = min(i + BLOCK, if (inhale) nIn else n)
+            val m = end - i
+            val t0 = i0.toDouble() / len
+            val t1 = (i0 + m).toDouble() / len
+            val sweep0 = if (inhale) t0 else 1.0 - t0
+            val sweep1 = if (inhale) t1 else 1.0 - t1
+            // The centre at the block's middle (log scale, up on the inhale, down on the exhale).
+            val mid = (sweep0 + sweep1) / 2
+            val fc = band.lowHz * (band.highHz / band.lowHz).pow(mid)
+            val f = min(fMax, 2.0 * sin(PI * min(fc, rate / 6.0) / rate))
+            val e0 = envelope(inhale, t0)
+            val e1 = envelope(inhale, t1.coerceAtMost(1.0))
+            val de = (e1 - e0) / m
+            var env = e0
+            var dc = 1.0; var ds = 0.0
+            if (withTone) {
+                val hz = toneLow * ratio.pow(mid)
+                val w = 2.0 * PI * hz / rate
+                dc = kotlin.math.cos(w); ds = sin(w)
+                val r = 1.0 / sqrt(tc * tc + ts * ts)
+                tc *= r; ts *= r
             }
-            out[i] = v * envelope(inhale, t)
+            for (j in 0 until m) {
+                rng = rng xor (rng shl 13); rng = rng xor (rng ushr 7); rng = rng xor (rng shl 17)
+                val white = ((rng ushr 11).toDouble() * INV_2_53) * 2.0 - 1.0
+                b0 = 0.99765 * b0 + white * 0.0990460
+                b1 = 0.96300 * b1 + white * 0.2965164
+                b2 = 0.57000 * b2 + white * 1.0526913
+                val pink = (b0 + b1 + b2 + white * 0.1848) * 0.2
+                val high = pink - low - q * bp
+                bp += f * high
+                low += f * bp
+                val air = bp + 0.25 * low
+                // High-pass the air (S4).
+                hpOut = hpA * (hpOut + air - hpIn)
+                hpIn = air
+                var v = if (noise) hpOut else 0.0
+                if (withTone) {
+                    val nc = tc * dc - ts * ds
+                    ts = tc * ds + ts * dc
+                    tc = nc
+                    v += TONE_GAIN * ts
+                }
+                out[i + j] = (v * env).toFloat()
+                env += de
+            }
+            i = end
         }
-        return toPcm(normalise(out, rate))
+        // The turns and the loop point are exact zeros (the envelope's floor), so nothing clicks.
+        out[0] = 0f
+        if (nIn in 1 until n) { out[nIn - 1] = 0f; out[nIn] = 0f }
+        out[n - 1] = 0f
+        return out
     }
 
-    /** The level shape: the inhale swells (sin² to 80 %), holds, eases off over its last 15 %; the exhale rises fast (8 %), then decays. */
+    private const val INV_2_53 = 1.0 / (1L shl 53).toDouble()
+
+    /**
+     * The level shape (UI critique S3: the turn was mushy on a speaker). The inhale swells (sin² to 35 %), holds,
+     * eases off over its last 15 %; the exhale rises fast (8 %), decays (power 1.1) and fades out over its last 10 %.
+     * Both phases are at least −12 dB re the peak half a second in, and near silence at the turns.
+     */
     fun envelope(inhale: Boolean, t: Double): Double {
         val floor = 10.0.pow(TURN_DB / 20.0) * 0.5
         val e = if (inhale) {
             when {
-                t < 0.80 -> sin(PI / 2 * t / 0.80).let { it * it }
+                t < 0.35 -> sin(PI / 2 * t / 0.35).let { it * it }
                 t < 0.85 -> 1.0
-                else -> cos(PI / 2 * (t - 0.85) / 0.15).let { it * it }
+                else -> cos(PI / 2 * ((t - 0.85) / 0.15).coerceAtMost(1.0)).let { it * it }
             }
         } else {
             when {
                 t < 0.08 -> sin(PI / 2 * t / 0.08).let { it * it }
-                else -> (1.0 - (t - 0.08) / 0.92).coerceAtLeast(0.0).pow(1.6)
+                else -> {
+                    val d = (1.0 - (t - 0.08) / 0.92).coerceAtLeast(0.0).pow(1.1)
+                    if (t > 0.90) d * cos(PI / 2 * ((t - 0.90) / 0.10).coerceAtMost(1.0)).let { it * it } else d
+                }
             }
         }
         return if (e < floor) 0.0 else e
@@ -106,33 +176,43 @@ object BreathSynth {
 
     fun samples(ms: Long, rate: Int): Int = (ms * rate / 1000.0).roundToInt()
 
-    /** Scales [x] so its loudest 400 ms is [TARGET_DB] RMS, and its peak no more than [PEAK_DB]. */
-    private fun normalise(x: DoubleArray, rate: Int): DoubleArray {
+    /** Scales [x] in place so its loudest 400 ms is [TARGET_DB] RMS, and its peak no more than [PEAK_DB]. */
+    private fun normalise(x: FloatArray, rate: Int): FloatArray {
         val loud = loudestRms(x, rate)
         if (loud <= 0.0) return x
         var gain = 10.0.pow(TARGET_DB / 20.0) / loud
-        val peak = x.maxOf { abs(it) } * gain
+        var peak = 0f
+        for (v in x) { val a = abs(v); if (a > peak) peak = a }
         val cap = 10.0.pow(PEAK_DB / 20.0)
-        if (peak > cap) gain *= cap / peak
-        return DoubleArray(x.size) { x[it] * gain }
+        if (peak * gain > cap) gain *= cap / (peak * gain)
+        val g = gain.toFloat()
+        for (k in x.indices) x[k] *= g
+        return x
     }
 
     /** The RMS of the loudest 400 ms window of [x] (full scale = 1.0). */
-    fun loudestRms(x: DoubleArray, rate: Int): Double {
+    fun loudestRms(x: DoubleArray, rate: Int): Double = loudestRms(FloatArray(x.size) { x[it].toFloat() }, rate)
+
+    /** The RMS of the loudest 400 ms window of [x] (full scale = 1.0). */
+    fun loudestRms(x: FloatArray, rate: Int): Double {
         val w = max(1, rate * 400 / 1000)
-        if (x.size <= w) return sqrt(x.sumOf { it * it } / max(1, x.size))
+        if (x.size <= w) {
+            var all = 0.0
+            for (v in x) all += v.toDouble() * v
+            return sqrt(all / max(1, x.size))
+        }
         var sum = 0.0
-        for (i in 0 until w) sum += x[i] * x[i]
+        for (i in 0 until w) sum += x[i].toDouble() * x[i]
         var best = sum
         for (i in w until x.size) {
-            sum += x[i] * x[i] - x[i - w] * x[i - w]
+            sum += x[i].toDouble() * x[i] - x[i - w].toDouble() * x[i - w]
             if (sum > best) best = sum
         }
         return sqrt(max(0.0, best) / w)
     }
 
-    private fun toPcm(x: DoubleArray): ShortArray =
-        ShortArray(x.size) { (x[it] * 32767.0).roundToInt().coerceIn(-32768, 32767).toShort() }
+    private fun toPcm(x: FloatArray): ShortArray =
+        ShortArray(x.size) { (x[it] * 32767f).roundToInt().coerceIn(-32768, 32767).toShort() }
 
     /** [pcm] as doubles in −1..1 (for tests and the level check). */
     fun toDouble(pcm: ShortArray): DoubleArray = DoubleArray(pcm.size) { pcm[it] / 32768.0 }

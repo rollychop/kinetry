@@ -29,7 +29,6 @@ import app.klabs.kinetry.ui.theme.KinetryTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,7 +101,6 @@ class HandsFreeBreakTest {
         assertEquals(0, a.done)
     }
 
-    @Ignore("BUG: on the floor a palm sliding across the screen for 1 s counts as the hold-to-pause (no touch-slop check)")
     @Test fun floorASlidingPalmIsNotAPause() {
         val a = Counts()
         show(askReps, HANDS_FREE_FLOOR, a)

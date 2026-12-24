@@ -342,7 +342,10 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
 /** "Logged hands-free: check before saving": every [SetSource.GUIDED] set, each a tap to edit. */
 @Composable
 private fun GuidedReview(state: PlayerState, env: PlayerEnv, onEdit: (Long) -> Unit, enabled: Boolean) {
+    // In the workout's order (an Undo puts a set back at the end of the list: tester note).
+    val order = state.entries.withIndex().associate { (i, e) -> e.key to i }
     val guided = state.sets.filter { it.source == app.klabs.kinetry.core.log.SetSource.GUIDED }
+        .sortedWith(compareBy({ order[it.entryKey] ?: Int.MAX_VALUE }, { it.setIndex }))
     if (guided.isEmpty()) return
     val c = Kt.colors
     Column(
@@ -354,10 +357,14 @@ private fun GuidedReview(state: PlayerState, env: PlayerEnv, onEdit: (Long) -> U
         }
         for (set in guided) {
             val name = env.content.exercise(set.exerciseId)?.name.orEmpty()
-            val value = listOfNotNull(
-                set.reps?.let { stringResource(R.string.finish_guided_reps, it) },
-                set.weightKg?.let { weightText(it, env.settings.unit) },
-            ).joinToString(" × ")
+            // The player's order, "20 kg × 5" (UI critique U7); bodyweight "1 rep", "10 reps" (U6).
+            val reps = set.reps
+            val kg = set.weightKg?.let { weightText(it, env.settings.unit) }
+            val value = when {
+                kg != null && reps != null -> "$kg × $reps"
+                reps != null -> androidx.compose.ui.res.pluralStringResource(R.plurals.finish_guided_reps, reps, reps)
+                else -> kg.orEmpty()
+            }
             app.klabs.kinetry.ui.kit.KtRow(
                 stringResource(R.string.finish_guided_row, name, set.setIndex + 1),
                 subtitle = value, chevron = true, enabled = enabled, horizontalPadding = 12.dp,

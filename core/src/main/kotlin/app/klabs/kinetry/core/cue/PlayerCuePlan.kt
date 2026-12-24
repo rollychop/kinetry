@@ -119,7 +119,7 @@ object PlayerCuePlan {
                 if (voice != null) restLines(s, p, detail, voice, out)
             }
             Phase.Ready -> if (voice != null) afterHold(s, s.sets.maxByOrNull { it.completedAt }?.completedAt, null, voice, out)
-            Phase.Done -> if (voice != null) doneLine(s, voice, detail, out)
+            Phase.Done -> if (voice != null) doneLine(s, voice, detail, out, guided = guide != null && s.guide != null)
             is Phase.Timing -> {
                 val start = p.startedAt
                 val e = s.current
@@ -304,13 +304,14 @@ object PlayerCuePlan {
     }
 
     /** The session ended by finishing a hold: "And release. Well done…" once the finish chord has rung. */
-    private fun doneLine(s: PlayerState, voice: HoldVoice, detail: VoiceDetail, out: MutableList<PlannedCue>) {
+    private fun doneLine(s: PlayerState, voice: HoldVoice, detail: VoiceDetail, out: MutableList<PlannedCue>, guided: Boolean) {
         val end = s.endedAt ?: return
         val last = s.sets.maxByOrNull { it.completedAt } ?: return
         if (last.completedAt != end) return
         if (s.entries.firstOrNull { it.key == last.entryKey }?.kind != WorkKind.HOLD) return
         // Full with the guide's lines says its own summary after the release, so "Well done" is said once.
-        val text = if (voice.guide != null && detail == VoiceDetail.GUIDED) voice.lines.release else voice.lines.release + " " + voice.lines.done
+        // Only in a hands-free workout (code review F4): a Manual one keeps the M-V line.
+        val text = if (guided && voice.guide != null && detail == VoiceDetail.GUIDED) voice.lines.release else voice.lines.release + " " + voice.lines.done
         out += line("v:done:${s.startedAt}", end + DONE_LINE_AFTER_MS, text, CueLevel.P1, voice)
     }
 

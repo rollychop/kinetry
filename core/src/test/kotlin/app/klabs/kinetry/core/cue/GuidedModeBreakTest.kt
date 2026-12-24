@@ -28,7 +28,6 @@ import kotlin.math.sin
 /**
  * Tester pass on guided mode G-A (wip/guided-tests): tries to break Auto/Ask/Manual across every kind of set,
  * the lead-in after process death or Home, pause/skip/+15 s, hands-free Done and GUIDED sets, the breath
- * pace and sound, and the EN/HI strings. A known bug is `@Ignore("BUG: …")`; each was run once un-ignored
  * and failed.
  */
 class GuidedModeBreakTest {
@@ -153,7 +152,6 @@ class GuidedModeBreakTest {
         assertEquals(at + Player.LEAD_IN_MS, s.readyAt)
     }
 
-    @Ignore("BUG: a camera set logged after the coach closes (ON_STOP held the guide) leaves it held, so in Auto the next move never starts by itself")
     @Test fun aCameraSetHandedBackResumesTheGuide() {
         val w = listOf(reps(1, sets = 1, rest = 0), pose(2))
         var s = Player.start(src, w, t0, advance = SetAdvance.AUTO)
@@ -249,7 +247,6 @@ class GuidedModeBreakTest {
         assertEquals(t0 + 60_000 + Player.LEAD_IN_MS, resumed.readyAt)
     }
 
-    @Ignore("BUG: in Ask, the 1 s hold meant as Pause starts the waiting hold's lead-in (togglePause calls resumeGuide when readyAt is null)")
     @Test fun inAskALongPressOnAWaitingHoldDoesNotStartIt() {
         val s = Player.start(src, listOf(pose(1)), t0, advance = SetAdvance.ASK)
         assertNull(s.readyAt)
@@ -258,7 +255,6 @@ class GuidedModeBreakTest {
         assertEquals(Phase.Ready, run(pressed, t0 + 5 * 60_000L).phase)
     }
 
-    @Ignore("BUG: in Auto, Skip rest before a hold starts the hold's timer at once, with no 3-2-1 lead-in to get into the pose")
     @Test fun skippingARestBeforeAHoldInAutoStillGivesALeadIn() {
         var s = Player.start(src, listOf(pose(1, rest = 60), pose(2)), t0, advance = SetAdvance.AUTO)
         s = run(s, t0 + Player.FIRST_LEAD_IN_MS + 30_000 + 100)
@@ -495,7 +491,6 @@ class GuidedModeBreakTest {
         return band / total
     }
 
-    @Ignore("BUG: Air + tone's tone is about +1 dB above the noise, not the documented −12 dB under it (a whistle on every phone speaker)")
     @Test fun airPlusToneHasTheToneWellUnderTheAir() {
         val rate = 8_000 // the tone (≈ 830 Hz at 80 % of the inhale) and the noise both sit well under 4 kHz
         val pace = BreathPace.DEFAULT
@@ -506,7 +501,6 @@ class GuidedModeBreakTest {
         assertTrue("tone band holds ${"%.0f".format(share * 100)} % of the power", share < 0.15)
     }
 
-    @Ignore("BUG: one 16 s cycle takes ~75–110 ms on a desktop JVM, ~0.4–1 s on a low-end phone, and it is rendered on the audio thread")
     @Test fun theLongestCycleRendersWithinALowEndPhoneBudget() {
         repeat(3) { BreathSynth.render(BreathPace.DEFAULT, BreathStyle.AIR_TONE, 48_000, seed = it.toLong() + 2) }
         val best = (1..3).minOf {
@@ -550,13 +544,11 @@ class GuidedModeBreakTest {
         for ((k, v) in guideStrings("values-hi")) for (w in bad) assertFalse("$k has $w: $v", v.contains(w))
     }
 
-    @Ignore("BUG: finish_guided_reps is a plain \"%d reps\" string: a 1-rep set reads \"1 reps\" on the finish sheet")
     @Test fun theFinishSheetRepCountIsAPlural() {
         val xml = File(System.getProperty("kinetry.res"), "values/strings_guide.xml").readText()
         assertTrue(Regex("""<plurals name="finish_guided_reps"""").containsMatchIn(xml))
     }
 
-    @Ignore("BUG: the picker's \"Change it in Settings…\" path doesn't name the real screens (HI reads \"सेटिंग्स, आवाज़, और\" = \"settings, voice, and\")")
     @Test fun thePickerPointsToTheSettingsAsTheyAreNamed() {
         for (dir in listOf("values", "values-hi")) {
             val s = allStrings(dir)
@@ -567,7 +559,6 @@ class GuidedModeBreakTest {
         }
     }
 
-    @Ignore("BUG: Hindi pace steppers show \"%s से.\", an abbreviation that reads as \"from\"; use सेकंड")
     @Test fun hindiPaceSecondsAreSpelledOut() {
         assertFalse(guideStrings("values-hi").getValue("breath_pace_secs").contains("से."))
     }

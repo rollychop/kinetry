@@ -220,7 +220,10 @@ fun PlayerScreen(
                 // A hold's figure, timer, breath and next pose fit above the bar at 1.0x (tighter rhythm there).
                 verticalArrangement = Arrangement.spacedBy(if (entry?.kind == WorkKind.HOLD && !largeText()) 12.dp else 16.dp),
             ) {
-                if (guideChip && state.guide == null && state.sets.isEmpty() && !finished) GuideChip(onGuideChip)
+                // Only where hands-free changes something: a workout with holds or blocks (UI critique U8).
+                if (guideChip && state.guide == null && state.sets.isEmpty() && !finished && state.entries.any { it.kind != WorkKind.STRENGTH }) {
+                    GuideChip(onGuideChip)
+                }
                 if (entry != null) {
                     ExerciseHeader(state, entry, env, onCamera)
                     when (entry.kind) {
@@ -278,6 +281,7 @@ fun PlayerScreen(
             onPickMode = onHandsFreeMode, onExit = { onHandsFree(false) },
             caption = LocalVoiceUi.current.caption?.takeIf { now() < it.untilMs }?.text,
             nameOf = { id -> env.content.exercise(id)?.name.orEmpty() },
+            earphones = env.settings.earphoneButtons,
         )
     }
 }
@@ -295,7 +299,8 @@ private fun GuideStrip(state: PlayerState, now: () -> Long, actions: PlayerActio
     val leadIn = state.phase == Phase.Ready && at != null && e.kind != WorkKind.STRENGTH
     val text = when {
         g.held -> stringResource(R.string.guide_held)
-        leadIn -> stringResource(R.string.guide_starts_in, ((at!! - now() + 999) / 1000).coerceAtLeast(0).toInt())
+        // The lead-in's countdown is the hero's line above the timer (UI critique U1): not repeated here.
+        leadIn -> null
         state.phase == Phase.Ready && e.kind == WorkKind.STRENGTH -> stringResource(R.string.guide_rep_hint)
         state.phase == Phase.Ready -> stringResource(R.string.guide_ask_hint)
         else -> null
@@ -303,7 +308,8 @@ private fun GuideStrip(state: PlayerState, now: () -> Long, actions: PlayerActio
     val a11y = stringResource(R.string.guide_hands_free_a11y)
     val buttons: @Composable () -> Unit = {
         when {
-            g.held -> KtButton(stringResource(R.string.player_resume), { actions.resumeGuide() }, style = KtButtonStyle.Outlined)
+            // One start path (UI critique U2): the primary is the only "start now"; these only switch the auto-start.
+            g.held -> KtButton(stringResource(R.string.guide_auto_start), { actions.resumeGuide() }, style = KtButtonStyle.Outlined)
             leadIn -> KtButton(stringResource(R.string.guide_wait), { actions.holdGuide() }, style = KtButtonStyle.Ghost)
         }
         KtButton(
@@ -631,6 +637,7 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: P
             add(stringResource(R.string.player_hold))
             if (e.sides == 2) add(stringResource(R.string.player_side_of, side + 1, 2))
         }.joinToString(ANNOTATION_SEP)
+        LeadInLine(state, now)
         AnnotationText(label, color = c.ink)
         // During the side switch the rest card counts down; the figure keeps the next side's full time.
         if (state.phase is Phase.Resting) TimerNumeral(target, null, running) else HoldNumeral(state, target, now, running)
@@ -653,6 +660,23 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: P
         val nx = env.exercise(next)
         if (nx != null) NextPose(nx, stringResource(R.string.player_next_pose))
     }
+}
+
+/**
+ * A hands-free lead-in's countdown (UI critique U1, design rule 9): large, in the accent ink, above the timer.
+ * TalkBack hears it once, as the lead-in starts (a polite live region), not every second.
+ */
+@Composable
+private fun LeadInLine(state: PlayerState, now: () -> Long) {
+    val at = state.readyAt ?: return
+    if (state.phase != Phase.Ready || state.current?.kind == WorkKind.STRENGTH) return
+    val secs = ((at - now() + 999) / 1000).coerceAtLeast(0).toInt()
+    val once = stringResource(R.string.guide_starts_in_a11y, remember(at) { ((at - now() + 999) / 1000).coerceAtLeast(0).toInt() })
+    Text(
+        stringResource(R.string.guide_starts_in_big, secs), Modifier.fillMaxWidth().clearAndSetSemantics { },
+        style = Kt.type.title, color = Kt.colors.accentInk, textAlign = TextAlign.Center,
+    )
+    Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = once })
 }
 
 /**
@@ -821,6 +845,7 @@ private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: () -> Long, en
         val round = (done + 1).coerceAtMost(e.sets)
         val label = if (resting) stringResource(R.string.player_rest) + ANNOTATION_SEP + stringResource(R.string.player_round_next, round, e.sets)
         else stringResource(R.string.player_work) + ANNOTATION_SEP + stringResource(R.string.player_round_of, round, e.sets)
+        LeadInLine(state, now)
         AnnotationText(label, color = c.ink)
         IntervalNumeral(state, e, now)
     }
@@ -912,8 +937,12 @@ private fun BottomPanel(state: PlayerState, now: () -> Long, env: PlayerEnv, act
         )
         phase is Phase.Timing -> TimerActions(e, running = phase.startedAt != null, actions)
         else -> {
-            val label = if (e.kind == WorkKind.HOLD) stringResource(R.string.player_start_hold, clock((e.holdSec ?: Player.DEFAULT_HOLD_SEC) * 1000L))
-            else stringResource(R.string.player_start_round)
+            // During a hands-free lead-in the primary starts it now (UI critique U1, U2): the countdown is above the timer.
+            val label = when {
+                state.readyAt != null -> stringResource(R.string.player_start_now)
+                e.kind == WorkKind.HOLD -> stringResource(R.string.player_start_hold, clock((e.holdSec ?: Player.DEFAULT_HOLD_SEC) * 1000L))
+                else -> stringResource(R.string.player_start_round)
+            }
             if (largeText()) {
                 // Big text: Start takes the full width (its label never breaks inside "Start · 0:30") and
                 // Skip sits under it as a text button (UI critique #6).

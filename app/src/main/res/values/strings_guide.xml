@@ -31,7 +31,7 @@
     <string name="tempo_normal">Normal</string>
     <string name="tempo_slow">Slow</string>
     <string name="settings_earphones">Earphone buttons</string>
-    <string name="settings_earphones_sub">Earphone buttons control Kinetry during a workout: next is Done, play or pause pauses, previous repeats the last line. If music is playing, they may control your music instead.</string>
+    <string name="settings_earphones_sub">During a workout: Next = Done, Play/Pause = pause, Previous = say the last line again. If music is playing, they may control your music instead.</string>
     <string name="settings_hands_free_mode">Hands-free screen</string>
     <string name="settings_hands_free_mode_sub">On the floor: double-tap anywhere when a set is done. In a pocket: touches are ignored.</string>
     <string name="hands_free_floor">On the floor</string>
@@ -39,18 +39,18 @@
     <string name="settings_hands_free_auto">Hands-free screen after 20 s</string>
     <string name="settings_hands_free_auto_sub">Opens by itself when the screen isn\'t touched for 20 seconds. Never over the camera.</string>
     <string name="guide_starts_in">Starts in %d s</string>
-    <string name="guide_wait">Wait</string>
-    <string name="guide_held">Hands-free paused</string>
-    <string name="guide_rep_hint">Tap Log set when done, or double-tap the hands-free screen.</string>
+    <string name="guide_wait">Not yet</string>
+    <string name="guide_held">Won\'t start by itself</string>
+    <string name="guide_rep_hint">Tap ‘Log set’ when done, or double-tap the hands-free screen.</string>
     <string name="guide_ask_hint">Start when you\'re ready.</string>
     <string name="guide_hands_free">Hands-free</string>
     <string name="guide_hands_free_a11y">Open the hands-free screen</string>
     <string name="guide_chip_title">Try hands-free?</string>
-    <string name="guide_chip_body">The voice talks you through each move and holds start by themselves, so you needn\'t look at the screen.</string>
+    <string name="guide_chip_body">The voice talks you through each move and holds start by themselves, so you needn\'t look at the screen. Turns on Auto and the Full voice; change it in Settings.</string>
     <string name="guide_chip_yes">Try it</string>
     <string name="guide_chip_no">Not now</string>
     <string name="hf_pick_title">Where\'s your phone?</string>
-    <string name="hf_pick_sub">Asked once. Change it in Settings, Sound and voice, More.</string>
+    <string name="hf_pick_sub">Asked once. Change it in Settings › Sound &amp; voice › More sound options.</string>
     <string name="hf_floor_sub">Double-tap anywhere when a set is done. Hold 1 second to pause.</string>
     <string name="hf_pocket_sub">Touches are ignored. To unlock, swipe up with two fingers.</string>
     <string name="hf_double_tap">Double-tap when done</string>
@@ -68,5 +68,14 @@
     <string name="finish_guided_title">Logged hands-free: check before saving</string>
     <string name="finish_guided_sub">These sets were logged as planned, without counting. Tap one to change it.</string>
     <string name="finish_guided_row">%1$s · set %2$d</string>
-    <string name="finish_guided_reps">%d reps</string>
+    <string name="guide_auto_start">Auto-start</string>
+    <string name="guide_starts_in_big">Starts in %d</string>
+    <string name="guide_starts_in_a11y">Starts in %d seconds</string>
+    <string name="player_start_now">Start now</string>
+    <string name="hf_paused_pocket">Paused · unlock to resume</string>
+    <string name="hf_pocket_reps">Rep sets: unlock to log, or turn on Earphone buttons.</string>
+    <plurals name="finish_guided_reps">
+        <item quantity="one">%d rep</item>
+        <item quantity="other">%d reps</item>
+    </plurals>
 </resources>

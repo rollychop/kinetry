@@ -125,12 +125,13 @@ class CueEngine(context: Context) : CueSink {
         if (owner !== o && open) return
         if (open == sessionOpen) return
         sessionOpen = open
-        if (open) session.start(o.clock) else session.stop()
+        if (open) session.start(o.clock, pace.takeIf { breathStyle.isAir }) else session.stop()
     }
 
     /** The bed the running hold plays now, for the dot too (one source: R12). */
     fun bedFor(state: PlayerState, spoken: Boolean): BreathBed? =
-        PlayerCuePlan.bed(state, session.resolve(breathStyle), pace, spoken)
+        // The chosen style (Auto too): the session track resolves it by the output, also when that changes.
+        PlayerCuePlan.bed(state, breathStyle, pace, spoken)
 
     /** The breath pace in use (the dot follows it). */
     fun pace(): BreathPace = pace
@@ -264,6 +265,8 @@ class CueEngine(context: Context) : CueSink {
         detailPicked = settings.voiceDetailPicked
         breathStyle = settings.breathStyle
         pace = BreathPace.decode(settings.breathPace)
+        // A new pace or style: its cycles are rendered ahead, off the audio thread (code review F7).
+        if (sessionOpen && breathStyle.isAir) session.prepare(pace)
         session.volume = volume
         guideOptions = guideOptions.copy(tempo = settings.tempo)
     }

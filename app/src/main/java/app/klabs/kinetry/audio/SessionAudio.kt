@@ -11,13 +11,11 @@ import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
 import app.klabs.kinetry.core.cue.AudioRoute
+import app.klabs.kinetry.core.cue.BedMixer
 import app.klabs.kinetry.core.cue.BreathBed
 import app.klabs.kinetry.core.cue.BreathPace
 import app.klabs.kinetry.core.cue.BreathStyle
 import app.klabs.kinetry.core.cue.BreathSynth
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.abs
-import kotlin.math.pow
 
 /**
  * The guided session's own sound track (guided-mode critique R10, R11): one streaming [AudioTrack], 16-bit
@@ -27,8 +25,10 @@ import kotlin.math.pow
  * and clip the next line's first syllable.
  *
  * The bed plays mixed, with no audio focus (music never ducks for it); speech ducks the bed by 8 dB, ramped.
- * Every start, stop and jump fades over 30 ms, so nothing clicks. One breath cycle per (pace, style, rate) is
- * rendered on the worker and kept in memory; nothing is rendered on the main thread. No new permission.
+ * Every start, stop, jump, bed change and close fades over 30 ms ([BedMixer]), so nothing clicks. The cycles
+ * (the pace × both Air styles) are rendered ahead on a background thread when the track opens or the pace
+ * changes (code review F7); the audio thread never renders: until a cycle is ready it writes silence. Auto
+ * follows the output as it changes, mid-hold too (F9). No new permission.
  */
 class SessionAudio(context: Context) {
     private val audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -38,7 +38,11 @@ class SessionAudio(context: Context) {
     val rate: Int = runCatching { audio.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toInt() }.getOrNull()
         ?.takeIf { it in 8_000..192_000 } ?: BreathSynth.DEFAULT_RATE
 
+    /** The bed to play and its cycle's cache key (worked out once per change, not per chunk: F15). */
+    private class Want(val bed: BreathBed, val pcm: ShortArray, val key: String)
+
     @Volatile private var bed: BreathBed? = null
+    @Volatile private var want: Want? = null
     @Volatile private var clock: () -> Long = System::currentTimeMillis
     @Volatile private var duckUntil = 0L
     @Volatile var volume: Float = 0.8f
@@ -47,9 +51,21 @@ class SessionAudio(context: Context) {
     @Volatile var route: AudioRoute = AudioRoute.SPEAKER
         private set
 
-    private val cycles = ConcurrentHashMap<String, ShortArray>()
-    private var worker: Thread? = null
-    @Volatile private var running = false
+    /** The last two rendered cycles (the pace × both Air styles), by "pace|style|rate". */
+    private val cycles = object : LinkedHashMap<String, ShortArray>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ShortArray>?) = size > MAX_CYCLES
+    }
+    private val renderer = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "kinetry-breath-render").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }
+    }
+    private val pending = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** One open track; [stop] asks it to fade out and close, and a new [start] gets a new worker. */
+    private class Worker(val thread: Thread) {
+        @Volatile var closing = false
+    }
+
+    private var worker: Worker? = null
 
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) = readRoute()
@@ -57,28 +73,63 @@ class SessionAudio(context: Context) {
     }
 
     /** Opens the track (silence until a bed is set); [now] is the player's clock. Main thread. */
-    fun start(now: () -> Long) {
+    fun start(now: () -> Long, pace: BreathPace? = null) {
         clock = now
-        if (running) return
+        pace?.let(::prepare)
+        val w = worker
+        // A track that failed to open (its thread ended) is opened again (F16).
+        if (w != null && !w.closing && w.thread.isAlive) return
         readRoute()
         runCatching { audio.registerAudioDeviceCallback(devices, main) }
-        running = true
-        worker = Thread(::loop, "kinetry-session-audio").apply { priority = Thread.MAX_PRIORITY; isDaemon = true; start() }
+        lateinit var me: Worker
+        me = Worker(Thread({ loop(me) }, "kinetry-session-audio").apply { isDaemon = true })
+        worker = me
+        me.thread.start()
     }
 
-    /** Closes the track (the player left the screen, or the guide is off). Main thread. */
+    /** Closes the track after a 30 ms fade (the player left the screen, or the guide is off). Main thread. */
     fun stop() {
-        if (!running) return
-        running = false
-        runCatching { audio.unregisterAudioDeviceCallback(devices) }
-        worker?.interrupt()
+        val w = worker ?: return
         worker = null
+        w.closing = true
+        runCatching { audio.unregisterAudioDeviceCallback(devices) }
         bed = null
+        want = null
     }
 
-    /** What breathes now (null: silence). Rendering the cycle happens on the worker. */
+    /** Renders [pace]'s two Air cycles ahead, off the main and audio threads (F7). Any thread. */
+    fun prepare(pace: BreathPace) {
+        for (style in listOf(BreathStyle.AIR, BreathStyle.AIR_TONE)) {
+            val key = keyOf(pace, style)
+            if (synchronized(cycles) { cycles.containsKey(key) } || !pending.add(key)) continue
+            renderer.execute {
+                try {
+                    val pcm = BreathSynth.render(pace, style, rate)
+                    synchronized(cycles) { cycles[key] = pcm }
+                } finally {
+                    pending.remove(key)
+                }
+                // The bed may be waiting for this cycle.
+                main.post { setBed(bed) }
+            }
+        }
+    }
+
+    /** What breathes now (null: silence). Its style may be Auto: the output decides, now and when it changes. */
     fun setBed(b: BreathBed?) {
         bed = b
+        want = b?.let { resolveWant(it) }
+    }
+
+    private fun resolveWant(b: BreathBed): Want? {
+        val style = b.style.resolve(route)
+        val key = keyOf(b.pace, style)
+        val pcm = synchronized(cycles) { cycles[key] }
+        if (pcm == null) {
+            prepare(b.pace)
+            return null
+        }
+        return Want(b, pcm, "$key|${b.zeroMs}")
     }
 
     /** A spoken line is playing until [until] (the player's clock): the bed sits 8 dB lower meanwhile. */
@@ -96,12 +147,14 @@ class SessionAudio(context: Context) {
             AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLE_HEADSET,
         )
         route = if (outs.any { it.type in ear }) AudioRoute.HEADPHONES else AudioRoute.SPEAKER
+        // Auto follows a route change mid-hold (F9, UI critique S5).
+        bed?.let { setBed(it) }
     }
 
-    private fun cycle(pace: BreathPace, style: BreathStyle): ShortArray =
-        cycles.getOrPut("${pace.encode()}|$style|$rate") { BreathSynth.render(pace, style, rate) }
+    private fun keyOf(pace: BreathPace, style: BreathStyle) = "${pace.encode()}|$style|$rate"
 
-    private fun loop() {
+    private fun loop(me: Worker) {
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO)
         val chunk = rate / 50 // 20 ms
         val min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val track = runCatching {
@@ -116,76 +169,42 @@ class SessionAudio(context: Context) {
                     AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
                 )
-                .setBufferSizeInBytes(maxOf(min, chunk * 2 * 4))
+                // About 180 ms: room for a slow phone's scheduling; latency is compensated by the timestamp.
+                .setBufferSizeInBytes(maxOf(min, rate * 2 * BUFFER_MS / 1000))
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
         }.getOrNull() ?: return
         val buf = ShortArray(chunk)
         val ts = AudioTimestamp()
+        val mixer = BedMixer(rate)
         var written = 0L
-        var pos = -1L // where in the current cycle the next sample comes from
-        var key: String? = null
-        var gain = 0.0 // the bed's level now (0..1), ramped per sample
-        val fade = 1.0 / (rate * 0.030) // 30 ms
-        val duckGain = 10.0.pow(-8.0 / 20.0)
-        val duckStep = (1.0 - duckGain) / (rate * 0.080) // 80 ms
-        var duckNow = 1.0
         try {
             track.play()
-            while (running && !Thread.currentThread().isInterrupted) {
+            while (true) {
+                val closing = me.closing
+                if (closing && !mixer.audible) break
                 // When the first sample of this chunk will be heard, on the player's clock.
                 val queued = if (track.getTimestamp(ts)) written - ts.framePosition else (min / 2).toLong()
-                val at = clock() + queued.coerceAtLeast(0) * 1000 / rate
-                val b = bed
-                val phase = b?.phaseAt(at)
-                val pcm = if (b != null && phase != null) cycle(b.pace, b.style) else null
-                val k = b?.let { "${it.pace.encode()}|${it.style}|${it.zeroMs}" }
-                if (pcm != null) {
-                    val want = phase!! * rate / 1000
-                    // A new bed, or the clock moved more than 100 ms away (pause, +15 s): jump with a fade.
-                    if (k != key || pos < 0 || abs(want - pos).let { minOf(it, pcm.size - it) } > rate / 10) {
-                        if (gain > 0.001 && k == key) {
-                            fadeOut(buf, pcm, pos, gain, fade, duckNow).also { gain = 0.0 }
-                            written += write(track, buf)
-                        }
-                        pos = want
-                        key = k
-                    }
-                }
-                val duckTarget = if (clock() < duckUntil) duckGain else 1.0
-                val vol = volume.toDouble()
-                for (i in 0 until chunk) {
-                    val target = if (pcm != null) 1.0 else 0.0
-                    gain = if (gain < target) minOf(target, gain + fade) else maxOf(target, gain - fade)
-                    duckNow = if (duckNow < duckTarget) minOf(duckTarget, duckNow + duckStep) else maxOf(duckTarget, duckNow - duckStep)
-                    val src = if (pcm != null && pos >= 0) {
-                        val s = pcm[(pos % pcm.size).toInt()]
-                        pos = (pos + 1) % pcm.size
-                        s.toDouble()
-                    } else 0.0
-                    buf[i] = (src * gain * duckNow * vol).toInt().coerceIn(-32768, 32767).toShort()
-                }
-                if (pcm == null) { pos = -1; key = null }
-                written += write(track, buf)
+                val now = clock()
+                val at = now + queued.coerceAtLeast(0) * 1000 / rate
+                val w = want
+                val phase = w?.bed?.phaseAt(at)
+                val pcm = if (phase != null) w!!.pcm else null
+                mixer.mix(
+                    buf, pcm, w?.key, if (phase != null) phase * rate / 1000 else 0L, ducked = now < duckUntil,
+                    volume = volume.toDouble(), closing = closing,
+                )
+                val n = track.write(buf, 0, buf.size, AudioTrack.WRITE_BLOCKING)
+                if (n < 0) break
+                written += n
             }
-        } catch (_: InterruptedException) {
         } finally {
             runCatching { track.pause(); track.flush(); track.release() }
         }
     }
 
-    private fun fadeOut(buf: ShortArray, pcm: ShortArray, from: Long, start: Double, step: Double, duck: Double) {
-        var g = start
-        var p = from
-        for (i in buf.indices) {
-            g = maxOf(0.0, g - step)
-            buf[i] = (pcm[(p % pcm.size).toInt()] * g * duck * volume).toInt().coerceIn(-32768, 32767).toShort()
-            p++
-        }
-    }
-
-    private fun write(track: AudioTrack, buf: ShortArray): Int {
-        val n = track.write(buf, 0, buf.size, AudioTrack.WRITE_BLOCKING)
-        return if (n > 0) n else 0
+    private companion object {
+        const val MAX_CYCLES = 2
+        const val BUFFER_MS = 180
     }
 }
