@@ -105,6 +105,35 @@ class Wav(unittest.TestCase):
         self.assertGreater(last, length - 100)
 
 
+class FixRound1(unittest.TestCase):
+    def test_low_shelf_cuts_100_hz_by_3_db_and_leaves_2_khz(self):
+        r = P.OUT_RATE
+        for hz, want in ((100, -3.0), (2_000, 0.0)):
+            x = sine(hz, r, r)
+            y = P.low_shelf(x, r, P.LOW_SHELF_HZ, P.LOW_SHELF_DB)
+            got = P.loudest_db(y[r // 2:], r) - P.loudest_db(x[r // 2:], r)
+            self.assertAlmostEqual(got, want, delta=0.6, msg=hz)
+
+    def test_hf_share_sees_hiss_and_not_breath_band(self):
+        r = P.OUT_RATE
+        self.assertLess(P.hf_share(sine(1_500, r, r), r), 0.01)
+        self.assertGreater(P.hf_share(sine(9_000, r, r), r), 0.9)
+
+    def test_page_text_finds_the_licence_across_tags(self):
+        html = '<html><script>var x="CC0";</script><p>Licence: <b>CC0 (public domain)</b>:&nbsp;Free and\n royalty-free</p></html>'
+        t = P.page_text(html)
+        self.assertIn("CC0 (public domain) : Free and royalty-free", t)
+        self.assertNotIn("var x", t)
+
+    def test_exertion_takes_are_shelved_never_low_cut(self):
+        for c in json.load(open(P.CUTS, encoding="utf-8"))["takes"]:
+            if c["kind"] == "exert":
+                self.assertNotIn("lowShelfDb", c)
+
+    def test_inputs_hash_is_stable(self):
+        self.assertEqual(P.inputs_hash(), P.inputs_hash())
+
+
 class Files(unittest.TestCase):
     def test_sources_are_pinned_bigsoundbank_cc0_only(self):
         doc = json.load(open(P.SOURCES, encoding="utf-8"))

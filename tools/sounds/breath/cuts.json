@@ -1,149 +1,163 @@
 {
- "comment": "Hand-pinned cuts (critique B1). Proposed by auto segmentation (process.py propose), picked by the measured checks (onset, sustain, no transients, no voicing: autocorrelation < 0.4) and the in/out pattern of R1 (inhale, short gap, exhale, pause). Rohit picks by ear in the Sound lab (D-B1); ship = in the release APK, the rest are debug-only candidates.",
+ "comment": "Hand-pinned cuts (critique B1). Proposed by auto segmentation (process.py propose), picked by the measured checks (onset, sustain, no transients, no voicing: autocorrelation < 0.4) and the in/out pattern of R1 (inhale, short gap, exhale, pause). Rohit picks by ear in the Sound lab (D-B1); ship = in the release APK, the rest are debug-only candidates. Fix round 1 (S1): each R1 calm cut starts 10 ms-rounded (onset - 100 ms) later, so the breath reaches -10 dB re its peak about 100 ms in (leadTrimMs records the shift; ids keep the original start).",
  "takes": [
   {
    "id": "R1-in-00382",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 3820,
+   "startMs": 3980,
    "endMs": 5300,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose inhale"
+   "note": "calm nose inhale",
+   "leadTrimMs": 160
   },
   {
    "id": "R1-in-00758",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 7580,
+   "startMs": 7740,
    "endMs": 9120,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose inhale"
+   "note": "calm nose inhale; low shelf -1.5 dB (its tail is mostly under 300 Hz: -3 dB drops it under -20 dB)",
+   "leadTrimMs": 160,
+   "lowShelfDb": -1.5
   },
   {
    "id": "R1-in-01492",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 14920,
+   "startMs": 15100,
    "endMs": 16480,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose inhale"
+   "note": "calm nose inhale",
+   "leadTrimMs": 180
   },
   {
    "id": "R1-in-04170",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 41700,
+   "startMs": 41870,
    "endMs": 43215,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose inhale"
+   "note": "calm nose inhale",
+   "leadTrimMs": 170
   },
   {
    "id": "R1-in-04991",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 49910,
+   "startMs": 50070,
    "endMs": 51500,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose inhale"
+   "note": "calm nose inhale",
+   "leadTrimMs": 160
   },
   {
    "id": "R1-in-06918",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 69180,
+   "startMs": 69340,
    "endMs": 70620,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose inhale"
+   "note": "calm nose inhale",
+   "leadTrimMs": 160
   },
   {
    "id": "R1-out-00499",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 4990,
+   "startMs": 5140,
    "endMs": 7800,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose exhale"
+   "note": "calm nose exhale",
+   "leadTrimMs": 150
   },
   {
    "id": "R1-out-00886",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 8860,
+   "startMs": 8990,
    "endMs": 11620,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose exhale"
+   "note": "calm nose exhale",
+   "leadTrimMs": 130
   },
   {
    "id": "R1-out-01623",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 16230,
+   "startMs": 16400,
    "endMs": 19000,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose exhale"
+   "note": "calm nose exhale",
+   "leadTrimMs": 170
   },
   {
    "id": "R1-out-02759",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 27590,
+   "startMs": 27760,
    "endMs": 30340,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose exhale"
+   "note": "calm nose exhale",
+   "leadTrimMs": 170
   },
   {
    "id": "R1-out-04737",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 47370,
+   "startMs": 47540,
    "endMs": 50120,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose exhale"
+   "note": "calm nose exhale",
+   "leadTrimMs": 170
   },
   {
    "id": "R1-out-05927",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 59270,
+   "startMs": 59430,
    "endMs": 62000,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": true,
-   "note": "calm nose exhale"
+   "note": "calm nose exhale; low shelf -1.5 dB (its tail is mostly under 300 Hz: -3 dB drops it under -20 dB)",
+   "leadTrimMs": 160,
+   "lowShelfDb": -1.5
   },
   {
    "id": "R3M-exert-00557",
@@ -186,108 +200,118 @@
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 80,
+   "startMs": 250,
    "endMs": 1420,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate",
+   "leadTrimMs": 170
   },
   {
    "id": "R1-in-01141",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 11410,
+   "startMs": 11580,
    "endMs": 12780,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate",
+   "leadTrimMs": 170
   },
   {
    "id": "R1-in-02265",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 22650,
+   "startMs": 22720,
    "endMs": 23965,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate",
+   "leadTrimMs": 70
   },
   {
    "id": "R1-in-02638",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 26380,
+   "startMs": 26510,
    "endMs": 27820,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate",
+   "leadTrimMs": 130
   },
   {
    "id": "R1-in-03032",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 30320,
+   "startMs": 30350,
    "endMs": 31680,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate; low shelf -1 dB (its tail is mostly under 300 Hz: -3 dB drops it under -20 dB)",
+   "leadTrimMs": 30,
+   "lowShelfDb": -1.0
   },
   {
    "id": "R1-in-05394",
    "source": "R1",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 53940,
+   "startMs": 54070,
    "endMs": 55300,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate",
+   "leadTrimMs": 130
   },
   {
    "id": "R1-out-00119",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 1190,
+   "startMs": 1360,
    "endMs": 4020,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate",
+   "leadTrimMs": 170
   },
   {
    "id": "R1-out-01251",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 12510,
+   "startMs": 12680,
    "endMs": 15180,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate",
+   "leadTrimMs": 170
   },
   {
    "id": "R1-out-07435",
    "source": "R1",
    "kind": "out",
    "voice": "deeper",
-   "startMs": 74350,
+   "startMs": 74530,
    "endMs": 76185,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "candidate"
+   "note": "candidate",
+   "leadTrimMs": 180
   },
   {
    "id": "R3M-exert-00137",
@@ -330,12 +354,13 @@
    "source": "R2",
    "kind": "in",
    "voice": "deeper",
-   "startMs": 450,
+   "startMs": 540,
    "endMs": 1750,
    "fadeInMs": 10,
    "fadeOutMs": 150,
    "ship": false,
-   "note": "mouth inhale before the sigh"
+   "note": "mouth inhale before the sigh",
+   "leadTrimMs": 90
   },
   {
    "id": "R2-out-00196",

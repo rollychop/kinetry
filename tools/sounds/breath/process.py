@@ -46,14 +46,25 @@ FADE_MS = 10
 # The renderer keeps these ends of a take untouched and stretches only the middle (RealBreath.ATTACK_MS/TAIL_MS).
 ATTACK_MS = 250
 TAIL_MS = 350
-# Item 9 on a take: -10 dB re its peak within this, and above -20 dB until its tail.
-ONSET_MS = 300
+# Item 9 on a take: -10 dB re its peak within this, and above -20 dB until its tail. Fix round 1 (S1): 150 ms
+# (was 300), so a rendered turn is heard within 350 ms at every preset.
+ONSET_MS = 150
 SUSTAIN_DB = -20.0
 ONSET_DB = -10.0
 # Item 5.
 CLICK_RATIO = 3.0
 CLICK_GUARD_MS = 20
 SIZE_CAP = 200_000
+# Fix round 1 (S2): calm takes get a -3 dB low shelf below 300 Hz (inside item 4's +-3 dB tilt): their 100-500 Hz
+# rumble is lost on a phone speaker and reads as wind on earphones.
+LOW_SHELF_HZ = 300.0
+LOW_SHELF_DB = -3.0
+# Fix round 1 (S6, item 13): the energy share above 5 kHz ("shh/hiss") is reported for every take; an exertion
+# take over this fails.
+HF_HZ = 5_000.0
+HF_MAX_EXERT = 0.25
+ENCODER_PINS = os.path.join(HERE, "encoder-pins.txt")
+MANIFEST = os.path.join(HERE, "manifest.json")
 
 APP_ASSETS = os.path.join(ROOT, "app", "src", "main", "assets", "breath")
 DEBUG_ASSETS = os.path.join(ROOT, "app", "src", "debug", "assets", "breath-candidates")
@@ -257,6 +268,33 @@ def high_shelf(x, rate, hz, gain_db):
     return biquad(x, (b0 / a0, b1 / a0, b2 / a0), (1.0, a1 / a0, a2 / a0))
 
 
+def low_shelf(x, rate, hz, gain_db):
+    """RBJ low shelf (S = 1): [gain_db] below [hz] (fix round 1, S2)."""
+    if gain_db == 0:
+        return list(x)
+    A = 10 ** (gain_db / 40)
+    w = 2 * math.pi * hz / rate
+    c, s = math.cos(w), math.sin(w)
+    al = s / 2 * math.sqrt(2)
+    sa = 2 * math.sqrt(A) * al
+    b0 = A * ((A + 1) - (A - 1) * c + sa)
+    b1 = 2 * A * ((A - 1) - (A + 1) * c)
+    b2 = A * ((A + 1) - (A - 1) * c - sa)
+    a0 = (A + 1) + (A - 1) * c + sa
+    a1 = -2 * ((A - 1) + (A + 1) * c)
+    a2 = (A + 1) + (A - 1) * c - sa
+    return biquad(x, (b0 / a0, b1 / a0, b2 / a0), (1.0, a1 / a0, a2 / a0))
+
+
+def hf_share(x, rate, hz=HF_HZ):
+    """The share of [x]'s energy above [hz] (two 2nd-order high-passes): item 13's hiss check."""
+    total = sum(v * v for v in x)
+    if total <= 0:
+        return 0.0
+    y = highpass(highpass(x, rate, hz), rate, hz)
+    return sum(v * v for v in y) / total
+
+
 # A-weighting (IEC 61672 poles), bilinear transform without prewarp, 0 dB at 1 kHz. RealBreath.aWeighting is
 # the same design, so Python and Kotlin measure the same number.
 A_POLES_HZ = (20.598997, 107.65265, 737.86223, 12194.217)
@@ -413,6 +451,47 @@ def fetch(src_dir, record):
             f.write("\n")
 
 
+def page_text(html):
+    """A page's visible text: tags and scripts dropped, entities decoded, spaces collapsed (stdlib only)."""
+    import html as h
+    import re
+    html = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html)
+    text = h.unescape(re.sub(r"(?s)<[^>]+>", " ", html))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def licence_check(strict):
+    """Fix round 1 (L2): every source page must still state its pinned licence string, word for word (spaces and
+    tags aside). Prints the matching line; a page without it warns, or fails with [strict] (publish)."""
+    missing = []
+    for s in load_sources()["sources"]:
+        try:
+            req = urllib.request.Request(s["page"], headers={"User-Agent": "kinetry-ci-breath/1"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                text = page_text(r.read().decode("utf-8", "replace"))
+        except OSError as e:
+            print(f"{s['id']}: {s['page']} unreachable: {e}")
+            missing.append(s["id"])
+            continue
+        want = " ".join(s["licence"].split())
+        at = text.find(want)
+        if at < 0:
+            # The page may split the string over two elements: both halves, in order, within 200 characters.
+            head, _, tail = want.partition(": ")
+            i = text.find(head)
+            j = text.find(tail, i + len(head)) if i >= 0 and tail else -1
+            if i >= 0 and 0 <= j - i <= 200:
+                at = i
+        if at < 0:
+            print(f"{s['id']}: licence string NOT found on {s['page']}: {want!r}")
+            missing.append(s["id"])
+        else:
+            print(f"{s['id']}: licence ok on {s['page']} ({time.strftime('%Y-%m-%d', time.gmtime())}): "
+                  f"...{text[max(0, at - 60):at + len(want) + 60]}...")
+    if missing and strict:
+        raise SystemExit(f"licence check failed for {missing}")
+
+
 def source_mono(src_dir, sid):
     rate, ch = read_wav(os.path.join(src_dir, f"{sid}.wav"))
     if rate != SRC_RATE:
@@ -497,6 +576,7 @@ def make_take(x48, cut):
     skip = (a - lo) // 2
     y = y[skip:skip + (b - a) // 2]
     y = high_shelf(y, OUT_RATE, 5000.0, cut.get("shelfDb", 0.0))
+    y = low_shelf(y, OUT_RATE, LOW_SHELF_HZ, cut.get("lowShelfDb", 0.0 if cut["kind"] == "exert" else LOW_SHELF_DB))
     y = fade(y, OUT_RATE, cut.get("fadeInMs", FADE_MS), cut.get("fadeOutMs", FADE_MS))
     gain_db = TARGET_A_DB - loudest_a_db(y, OUT_RATE)
     pk = max(abs(v) for v in y)
@@ -518,11 +598,15 @@ def check_take(y, cut):
             problems.append(f"below {SUSTAIN_DB} dB from {last:.0f} ms (< {length - TAIL_MS:.0f})")
     if middle:
         problems.append(f"transients in the middle at {[round(m) for m in middle]} ms")
+    hf = hf_share(y, OUT_RATE)
+    if cut["kind"] == "exert" and hf > HF_MAX_EXERT:
+        problems.append(f"{hf:.0%} of the energy above {HF_HZ:.0f} Hz (> {HF_MAX_EXERT:.0%}: hiss)")
     level = loudest_a_db(y, OUT_RATE)
     if abs(level - TARGET_A_DB) > 0.2 and db(max(abs(v) for v in y)) < PEAK_DB - 0.01:
         problems.append(f"level {level:.2f} dB(A) != {TARGET_A_DB}")
     facts = {"lengthMs": round(length), "onsetMs": None if onset is None else round(onset), "sustainMs": round(last),
-             "levelA": round(level, 2), "peakDb": round(db(max(abs(v) for v in y)), 2), "transients": len(middle)}
+             "levelA": round(level, 2), "peakDb": round(db(max(abs(v) for v in y)), 2), "transients": len(middle),
+             "hf5k": round(hf, 4)}
     return problems, facts
 
 
@@ -561,8 +645,9 @@ def encode(out_dir, oggenc="oggenc"):
         subprocess.run([oggenc, "-Q", "-q", "0", "--serial", "1", "-o", dst, src], check=True)
         if cut.get("ship"):
             total += os.path.getsize(dst)
+    libs = " ".join(l.strip() for l in open(ENCODER_PINS, encoding="utf-8") if l.strip() and not l.startswith("#"))
     with open(os.path.join(out_dir, "encoder.txt"), "w", encoding="utf-8") as f:
-        f.write(ver + "\n")
+        f.write(f"{ver} ({libs})\n")
     print(f"{ver}; shipped OGGs {total} B (cap {SIZE_CAP})")
     if total > SIZE_CAP:
         raise SystemExit(f"shipped OGGs {total} B > {SIZE_CAP}")
@@ -576,6 +661,44 @@ def hashes(out_dir):
             for name in sorted(os.listdir(d)):
                 res[f"{sub}/{name}"] = sha256_of(os.path.join(d, name))
     return res
+
+
+def inputs_hash():
+    """What the shipped bytes are built from (cuts, sources, this script, the encoder pins): fix round 1 (S3)."""
+    h = hashlib.sha256()
+    for path in (CUTS, SOURCES, os.path.abspath(__file__), ENCODER_PINS):
+        with open(path, "rb") as f:
+            h.update(os.path.basename(path).encode() + b"\0" + f.read() + b"\0")
+    return h.hexdigest()
+
+
+def pinned():
+    """(INPUTS, {id: sha256}) from BreathPins.kt as last published."""
+    import re
+    kt = open(PINS_KT, encoding="utf-8").read()
+    m = re.search(r'const val INPUTS = "([0-9a-f]*)"', kt)
+    pins = dict(re.findall(r'BreathTake\("([^"]+)", [^)]*?"([0-9a-f]{64})"\)', kt))
+    return (m.group(1) if m else None), pins
+
+
+def verify(out_dir):
+    """Fix round 1 (S3): with the inputs last published (BreathPins.INPUTS), the rebuilt shipped OGGs must be
+    byte-identical to the pins; else fail (only a publish may re-pin). Changed inputs just say so."""
+    inputs, pins = pinned()
+    now = inputs_hash()
+    if inputs != now:
+        print(f"inputs changed since the last publish ({inputs} -> {now}): publish re-pins")
+        return
+    bad = []
+    for cut in load_cuts()["takes"]:
+        if not cut.get("ship"):
+            continue
+        got = sha256_of(os.path.join(out_dir, "ogg", f"{cut['id']}.ogg"))
+        if pins.get(cut["id"]) != got:
+            bad.append(f"{cut['id']}: {got} != pinned {pins.get(cut['id'])}")
+    if bad:
+        raise SystemExit("the build no longer reproduces the shipped takes:\n" + "\n".join(bad))
+    print(f"reproduces the {len(pins)} shipped pins")
 
 
 # ---------------------------------------------------------------- publish (into the app)
@@ -604,7 +727,8 @@ def publish(out_dir):
                  "peakDb": r["peakDb"], "gainDb": r["gainDb"], "bytes": os.path.getsize(dst), "sha256": sha256_of(dst),
                  "shipped": bool(cut.get("ship")), "note": cut.get("note", "")}
         (shipped if cut.get("ship") else candidates).append(entry)
-    with open(os.path.join(APP_ASSETS, "manifest.json"), "w", encoding="utf-8") as f:
+    # Fix round 1 (N4): the manifest is read by nothing on the phone (BreathPins has it all), so it stays here.
+    with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump({"takes": shipped}, f, indent=1)
         f.write("\n")
     with open(os.path.join(DEBUG_ASSETS, "candidates.json"), "w", encoding="utf-8") as f:
@@ -617,6 +741,9 @@ def publish(out_dir):
         "/** The shipped Real breath takes (assets/breath/<id>.ogg, 24 kHz mono Vorbis) and their SHA-256 pins. */",
         "object BreathPins {",
         f"    const val ENCODER = {kt_str(open(os.path.join(out_dir, 'encoder.txt'), encoding='utf-8').read().strip())}",
+        "",
+        "    /** SHA-256 of what these bytes were built from (cuts, sources, process.py, encoder pins): CI's verify step. */",
+        f"    const val INPUTS = {kt_str(inputs_hash())}",
         "",
         "    val TAKES: List<BreathTake> = listOf(",
     ]
@@ -642,13 +769,18 @@ def publish(out_dir):
 
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("cmd", choices=["fetch", "propose", "build", "encode", "hashes", "publish"])
+    p.add_argument("cmd", choices=["fetch", "licence", "propose", "build", "encode", "hashes", "verify", "publish"])
     p.add_argument("--dir", default=os.path.join(HERE, ".src"))
     p.add_argument("--out", default=os.path.join(HERE, "out"))
     p.add_argument("--record", action="store_true")
+    p.add_argument("--strict", action="store_true")
     a = p.parse_args(argv)
     if a.cmd == "fetch":
         fetch(a.dir, a.record)
+    elif a.cmd == "licence":
+        licence_check(a.strict)
+    elif a.cmd == "verify":
+        verify(a.out)
     elif a.cmd == "propose":
         propose(a.dir, a.out)
     elif a.cmd == "build":
