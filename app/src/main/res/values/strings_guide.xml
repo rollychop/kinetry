@@ -7,7 +7,7 @@
     <string name="set_advance_ask">Ask</string>
     <string name="set_advance_manual">Manual</string>
     <string name="settings_breath">Breath guide</string>
-    <string name="settings_breath_sub">A soft sound that rises as you breathe in and falls as you breathe out, in yoga and mobility holds.</string>
+    <string name="settings_breath_sub">A breath sound to follow in yoga and mobility holds, in time with the dot on screen.</string>
     <string name="breath_auto">Auto</string>
     <string name="breath_auto_sub">Real breath. Air if Real breath can\'t play on this phone.</string>
     <string name="breath_real">Real breath</string>

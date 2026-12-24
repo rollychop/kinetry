@@ -7,7 +7,7 @@
     <string name="set_advance_ask">पूछें</string>
     <string name="set_advance_manual">ख़ुद</string>
     <string name="settings_breath">साँस गाइड</string>
-    <string name="settings_breath_sub">योग और मोबिलिटी होल्ड में हल्की आवाज़: साँस लेते समय उठती है, छोड़ते समय धीमी होती है।</string>
+    <string name="settings_breath_sub">योग और मोबिलिटी होल्ड में साथ चलने वाली साँस की आवाज़, स्क्रीन के बिंदु के साथ।</string>
     <string name="breath_auto">ऑटो</string>
     <string name="breath_auto_sub">असली साँस। अगर इस फ़ोन पर न चले, तो हवा।</string>
     <string name="breath_real">असली साँस</string>
