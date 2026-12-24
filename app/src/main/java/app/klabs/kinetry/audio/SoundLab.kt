@@ -69,8 +69,8 @@ import java.util.concurrent.Executors
 /**
  * Debug builds only: Settings → Developer → Sound lab (real-breath critique B5, "How Rohit picks takes by ear").
  * Every Real breath candidate (the shipped takes in assets/breath and the debug-only ones in
- * src/debug/assets/breath-candidates) as a row: play it alone or as a loop at a pace (4·6, 4·4, 5·5 or the
- * setting's own), A/B against Air, its stretch factor at that pace, a tick to keep it; "Eyes closed" plays one take
+ * src/debug/assets/breath-candidates) as a row: play it alone or as a loop at a pace (4·6, 4·4, 5·5 or Custom,
+ * with In/Out steppers), A/B against this output's Air, its stretch at that pace (whole and middle), a tick to keep it; "Eyes closed" plays one take
  * after another on a dark screen (tap or Volume down: next, Volume up: back, a Keep button); "Copy picks" puts
  * "breath-picks: …" on the clipboard to paste to us. The release APK has neither this screen nor the candidates.
  */
