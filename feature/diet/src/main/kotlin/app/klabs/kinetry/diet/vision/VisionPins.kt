@@ -8,9 +8,11 @@ package app.klabs.kinetry.diet.vision
  * "not available yet" and nothing can be downloaded.
  */
 object VisionPins {
-    const val VISION_VERSION = 0
-    const val RELEASE = ""
-    const val MANIFEST_SHA256 = ""
+    const val VISION_VERSION = 1
+    const val RELEASE = "vision-v1"
+    const val MANIFEST_SHA256 = "484a5eafec4ed3db7eceb9eafce650f58a544c59e52c9e4537ce6fbe817019a1"
     val FILE_SHA256: Map<String, String> = mapOf(
+        "food-vision-v1.tflite.gz" to "7ef02b397efbf142d4afd5c73801aecdb89f31c35deb1624a7da1fe927c6dfb8",
+        "food-vision-index-v1.bin.gz" to "2ad29a10dcf31465715380666085dbcfe5575dc4129147be66193ce4ebfcfb4e",
     )
 }
