@@ -217,7 +217,8 @@ class PhotoViewModelTest {
         val root = File(System.getProperty("kinetry.root") ?: "../..")
         val src = listOf("PhotoRoute.kt", "PhotoScreens.kt").map { File(root, "feature/diet/src/main/kotlin/app/klabs/kinetry/diet/ui/$it").readText() } +
             File(root, "feature/diet/src/main/kotlin/app/klabs/kinetry/diet/vision").listFiles()!!.map { it.readText() }
-        assertTrue(src.none { "OutputFileOptions" in it || "FileOutputStream" in it || ".compress(" in it })
+        val writes = Regex("""OutputFileOptions\.Builder|FileOutputStream\(|\.compress\(|MediaStore""")
+        assertTrue(src.none { writes.containsMatchIn(it) })
         assertTrue(src.any { "OnImageCapturedCallback" in it })
     }
 

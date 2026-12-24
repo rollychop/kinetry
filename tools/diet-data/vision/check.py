@@ -83,7 +83,8 @@ def sha(path):
     return h.hexdigest()
 
 
-VARIANTS = ("float", "dyn-int8", "wo-int8")
+# The float model, then the int8 variants in the order of preference (convert.py INT8_VARIANTS).
+VARIANTS = ("float", "dyn-int8-cf", "wo-int8-cf", "dyn-int8", "wo-int8")
 
 
 def phase_meta(work):
@@ -144,7 +145,7 @@ def main():
     elif fl["minCos"] < g["cosineFloat"]:
         failures.append(f"float parity {fl['minCos']:.4f} < {g['cosineFloat']}")
     chosen = None
-    for name in ("dyn-int8", "wo-int8"):
+    for name in VARIANTS[1:]:
         r = results.get(name, {})
         if "error" not in r and r["minCos"] >= g["cosineInt8"] and r["bytes"] <= g["maxModelBytes"]:
             chosen = name

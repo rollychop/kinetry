@@ -3,8 +3,7 @@
 Runs in the "convert" virtualenv (requirements-convert.txt: CPU torch, litert-torch, litert-quantizer). Writes into
 --out:
     model-float.tflite             image tower, float32, input [1,224,224,3] RGB 0..1, output [1,D] L2-normalised
-    model-dyn-int8.tflite          dynamic-range int8 weights (float activations)
-    model-wo-int8.tflite           weight-only int8 (dequantised at load), the fallback if dynamic misses parity
+    model-<variant>.tflite         int8 variants (INT8_VARIANTS): dynamic-range or weight-only int8 weights
     synthetic.npy                  the gate's images, uint8 [K,224,224,3]
     reference.npy                  PyTorch embeddings of those images, float32 [K,D]
     text-dishes.npy, text-nonfood.npy, ids.json   the index's vectors (float32) and food ids
@@ -97,13 +96,36 @@ def text_vectors(model, tokenizer, prompts_per_item):
     return np.stack(out).astype(np.float32)
 
 
-def quantize(src, dst, recipe_name):
+# int8 variants, in the order check.py prefers them (first one that passes the gate ships). "cf" quantizes only the
+# convolution and fully connected weights (channelwise) and leaves the attention pool's other constants in float.
+INT8_VARIANTS = {
+    "dyn-int8-cf": ("dynamic", ("CONV_2D", "FULLY_CONNECTED")),
+    "wo-int8-cf": ("weight_only", ("CONV_2D", "FULLY_CONNECTED")),
+    "dyn-int8": ("dynamic", ("ALL_SUPPORTED",)),
+    "wo-int8": ("weight_only", ("ALL_SUPPORTED",)),
+}
+
+
+def _recipe(kind, ops):
     try:
-        from litert_quantizer import quantizer, recipe
+        from litert_quantizer import qtyping, recipe_manager
     except ImportError:  # the package's former name
-        from ai_edge_quantizer import quantizer, recipe
+        from ai_edge_quantizer import qtyping, recipe_manager
+    rm = recipe_manager.RecipeManager()
+    add = rm.add_dynamic_config if kind == "dynamic" else rm.add_weight_only_config
+    for op in ops:
+        add(regex=".*", operation_name=getattr(qtyping.TFLOperationName, op), num_bits=8,
+            granularity=qtyping.QuantGranularity.CHANNELWISE)
+    return rm.get_quantization_recipe()
+
+
+def quantize(src, dst, kind, ops):
+    try:
+        from litert_quantizer import quantizer
+    except ImportError:  # the package's former name
+        from ai_edge_quantizer import quantizer
     qt = quantizer.Quantizer(src)
-    qt.load_quantization_recipe(getattr(recipe, recipe_name)())
+    qt.load_quantization_recipe(_recipe(kind, ops))
     if os.path.exists(dst):
         os.remove(dst)
     qt.quantize().export_model(dst)
@@ -159,10 +181,10 @@ def main():
     print(f"litert-torch float vs torch: cosine {float((got[0] * ref[0]).sum()):.6f}")
 
     variants = {}
-    for name, recipe_name in (("dyn-int8", "dynamic_wi8_afp32"), ("wo-int8", "weight_only_wi8_afp32")):
+    for name, (kind, ops) in INT8_VARIANTS.items():
         dst = os.path.join(args.out, f"model-{name}.tflite")
         try:
-            quantize(float_path, dst, recipe_name)
+            quantize(float_path, dst, kind, ops)
             variants[name] = os.path.getsize(dst)
         except Exception as e:  # reported; check.py fails the run if no int8 model passes
             print(f"quantize {name} failed: {type(e).__name__}: {e}")
