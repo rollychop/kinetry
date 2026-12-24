@@ -50,6 +50,8 @@ data class PlayerEntry(
     val startWeightKg: Double? = null,
     val startReps: Int? = null,
     val skipped: Boolean = false,
+    /** A yoga or mobility hold: the Air breath sound plays while it runs (guided-mode research §1.3). */
+    val breathe: Boolean = false,
 ) {
     val repRange: RepRange? get() = if (repsMin != null && repsMax != null && repsMin in 1..repsMax) RepRange(repsMin, repsMax) else null
 
@@ -111,6 +113,68 @@ sealed interface Phase {
     data object Done : Phase
 }
 
+/**
+ * What finishes a set in a workout (Settings → Sound & voice → When a set is done; guided-mode critique R1, R4, R5).
+ * Rep sets never log by themselves in any mode: a rep set the camera isn't counting waits for Done (owner
+ * decision D2, the critic's leaning: the app doesn't write reps it didn't see).
+ */
+@Serializable(with = SetAdvanceSerializer::class)
+enum class SetAdvance(val wire: String) {
+    /** Holds and work blocks start by themselves after a lead-in (or the rest's own countdown). */
+    AUTO("auto"),
+
+    /** Holds and blocks wait for Done before their lead-in; Done during a rest skips the rest. */
+    ASK("ask"),
+
+    /** Today's player: nothing starts by itself. */
+    MANUAL("manual"),
+    ;
+
+    companion object {
+        fun of(wire: String?): SetAdvance = entries.firstOrNull { it.wire == wire } ?: MANUAL
+    }
+}
+
+/** Unknown values read as [SetAdvance.MANUAL], so a draft from a newer build still opens. */
+object SetAdvanceSerializer : kotlinx.serialization.KSerializer<SetAdvance> {
+    override val descriptor = kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
+        "app.klabs.kinetry.SetAdvance", kotlinx.serialization.descriptors.PrimitiveKind.STRING,
+    )
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: SetAdvance) = encoder.encodeString(value.wire)
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): SetAdvance = SetAdvance.of(decoder.decodeString())
+}
+
+/**
+ * The hands-free guide's part of the player state (guided-mode critique R1, R2), null in a Manual workout so
+ * its saved state is the same as before. [since], [startAt] and [afterRest] describe the Ready phase only.
+ */
+@Serializable
+data class Guide(
+    val advance: SetAdvance,
+    /**
+     * Nothing starts by itself until the user resumes: set when a draft is restored (process death, the app
+     * reopened), when the player goes to the background, and by Pause on the hands-free screen.
+     */
+    val held: Boolean = false,
+    /** When the current Ready phase began; null when unknown. */
+    val since: Long? = null,
+    /**
+     * When the coming set's work starts. A hold or block: its timer starts then (the end of a lead-in). A rep
+     * set: the anchor of its tempo count, "3 more", the 2 s early-tap guard and the Ask prompt. Null: waits.
+     */
+    val startAt: Long? = null,
+    /** The Ready phase began at a rest's end: the rest's countdown was the lead-in, and its lines were said. */
+    val afterRest: Boolean = false,
+) {
+    /** True when [startAt] ends a lead-in countdown that the player plans (3-2-1, go). */
+    val leadIn: Boolean get() = startAt != null && since != null && !afterRest && startAt - since >= Player.COUNTDOWN_MS
+
+    /** The guide outside Ready: nothing pending. */
+    fun cleared(): Guide = if (since == null && startAt == null && !afterRest) this else copy(since = null, startAt = null, afterRest = false)
+}
+
 /** Where a session came from, so it can be saved against a plan day. */
 @Serializable
 data class PlayerSource(
@@ -146,10 +210,27 @@ data class PlayerState(
      * workout twice (a double tap, a retry) finds it already there instead of adding it again.
      */
     val uid: String = "",
+    /** The hands-free guide (Auto or Ask); null: Manual, today's player. */
+    val guide: Guide? = null,
 ) {
     val current: PlayerEntry? get() = entries.getOrNull(cursor)
 
+    /** How sets finish in this workout. */
+    val advance: SetAdvance get() = guide?.advance ?: SetAdvance.MANUAL
+
+    /** When the current Ready phase's work starts (null: waits for the user, or not in Ready). */
+    val readyAt: Long? get() = if (phase == Phase.Ready && guide?.held != true) guide?.startAt else null
+
     fun setsOf(key: Int): List<DraftSet> = sets.filter { it.entryKey == key }.sortedBy { it.setIndex }
+
+    /**
+     * The sets logged hands-free ([SetSource.GUIDED]), in the workout's order: by move, then set number (an
+     * Undo puts a set back at the end of [sets]; the finish sheet lists them in order: tester note).
+     */
+    fun guidedSets(): List<DraftSet> {
+        val order = entries.withIndex().associate { (i, e) -> e.key to i }
+        return sets.filter { it.source == SetSource.GUIDED }.sortedWith(compareBy({ order[it.entryKey] ?: Int.MAX_VALUE }, { it.setIndex }))
+    }
 
     fun doneCount(key: Int): Int = sets.count { it.entryKey == key }
 
@@ -207,8 +288,135 @@ object Player {
      */
     const val CATCH_UP_GRACE_MS = 2_000L
 
-    fun start(source: PlayerSource, entries: List<PlayerEntry>, now: Long, uid: String = ""): PlayerState =
-        PlayerState(source, now, entries, cursor = 0, phase = if (entries.isEmpty()) Phase.Done else Phase.Ready, uid = uid)
+    /** A hands-free lead-in: the next line, "Get ready", 3-2-1 and go (critique R1; 5 s left too little room for the lines). */
+    const val LEAD_IN_MS = 8_000L
+
+    /** The session's first lead-in also has the intro and "Get into position" to say. */
+    const val FIRST_LEAD_IN_MS = 12_000L
+
+    /** The 3-2-1 before a lead-in ends. */
+    const val COUNTDOWN_MS = 3_000L
+
+    /** A Done this soon after a rep set's start is a stray tap, not a finished set (critique R5). */
+    const val EARLY_DONE_MS = 2_000L
+
+    fun start(source: PlayerSource, entries: List<PlayerEntry>, now: Long, uid: String = "", advance: SetAdvance = SetAdvance.MANUAL): PlayerState {
+        val s = PlayerState(
+            source, now, entries, cursor = 0, phase = if (entries.isEmpty()) Phase.Done else Phase.Ready, uid = uid,
+            guide = if (advance == SetAdvance.MANUAL) null else Guide(advance),
+        )
+        return if (s.phase == Phase.Ready) enterReady(s, now, afterRest = false) else s
+    }
+
+    // ---- the hands-free guide (guided-mode critique R1, R2, R5) ----
+
+    /** How long the coming lead-in runs. */
+    fun leadInMs(s: PlayerState): Long = if (s.sets.isEmpty()) FIRST_LEAD_IN_MS else LEAD_IN_MS
+
+    /**
+     * [s] (already at its new cursor) goes to Ready at [at]: in Auto a hold or block gets a lead-in, in Auto and
+     * Ask a rep set gets its count anchor (at once after a rest, else after a lead-in); in Ask a hold or block
+     * waits for Done. Held, Manual, or [at] unknown: nothing pending.
+     */
+    private fun enterReady(s: PlayerState, at: Long?, afterRest: Boolean): PlayerState {
+        val g = s.guide ?: return s.copy(phase = Phase.Ready)
+        val e = s.current
+        val startAt = when {
+            g.held || at == null || e == null -> null
+            e.kind == WorkKind.STRENGTH -> if (afterRest) at else at + leadInMs(s)
+            g.advance == SetAdvance.AUTO -> at + leadInMs(s)
+            else -> null
+        }
+        return s.copy(phase = Phase.Ready, guide = g.copy(since = at, startAt = startAt, afterRest = afterRest && at != null))
+    }
+
+    /** True when a hold or block should start the moment its rest ends (Auto, not held). */
+    private fun startsAfterRest(s: PlayerState): Boolean {
+        val g = s.guide ?: return false
+        val e = s.current ?: return false
+        return !g.held && g.advance == SetAdvance.AUTO && e.kind != WorkKind.STRENGTH
+    }
+
+    /** The phase left Ready: the guide's Ready fields are cleared. */
+    private fun leftReady(s: PlayerState): PlayerState =
+        if (s.phase != Phase.Ready && s.guide != null) s.copy(guide = s.guide.cleared()) else s
+
+    /**
+     * Done, from the hands-free screen's double tap or an earphone button (critique R4, R5):
+     * - a rep set logs as planned, marked [SetSource.GUIDED] (not within [EARLY_DONE_MS] of its start);
+     * - a hold or block waiting in Ready starts its lead-in (Manual: starts at once);
+     * - in Ask, a rest is skipped; in Auto and Manual a Done during a rest is ignored;
+     * - while held, the first Done resumes the guide instead.
+     * The caller drops a second Done within [LOG_DEBOUNCE_MS].
+     */
+    fun done(s: PlayerState, now: Long): PlayerState {
+        val e = s.current ?: return s
+        val g = s.guide
+        if (g?.held == true) return resumeGuide(s, now)
+        return when (val p = s.phase) {
+            is Phase.Resting -> if (!p.switchSide && s.advance == SetAdvance.ASK) skipRest(s, now) else s
+            Phase.Ready -> when {
+                e.kind == WorkKind.STRENGTH -> {
+                    val anchor = s.readyAt
+                    if (anchor != null && now < anchor + EARLY_DONE_MS) s
+                    else {
+                        val input = s.input(e)
+                        leftReady(record(s, e, now, weightKg = input.weightKg, reps = input.reps, source = SetSource.GUIDED))
+                    }
+                }
+                g == null -> startTimer(s, now)
+                s.readyAt != null -> s
+                else -> s.copy(guide = g.copy(since = now, startAt = now + LEAD_IN_MS, afterRest = false))
+            }
+            else -> s
+        }
+    }
+
+    /**
+     * Long-press on the hands-free screen: pauses or resumes what runs (a hold, block or rest), and in Ready
+     * holds the guide (a lead-in or a count stops) or resumes it.
+     */
+    fun togglePause(s: PlayerState, now: Long): PlayerState = when (val p = s.phase) {
+        is Phase.Timing -> if (p.startedAt != null) pauseTimer(s, now) else startTimer(s, now)
+        is Phase.Resting -> if (p.pausedLeftMs == null) pauseRest(s, now) else resumeRest(s, now)
+        Phase.Ready -> when {
+            s.guide == null -> s
+            s.guide.held -> resumeGuide(s, now)
+            s.readyAt != null -> hold(s)
+            // Ask, waiting for Done: Pause has nothing to pause and never starts the hold (code review F6).
+            else -> s
+        }
+        Phase.Done -> s
+    }
+
+    /** Stops the guide: nothing starts by itself until [resumeGuide] (a restored draft, the app left, Pause). */
+    fun hold(s: PlayerState): PlayerState {
+        val g = s.guide ?: return s
+        if (g.held) return s
+        return s.copy(guide = g.copy(held = true, startAt = null))
+    }
+
+    /** Takes the guide up again: in Ready, the coming set starts after a fresh lead-in from [now]. */
+    fun resumeGuide(s: PlayerState, now: Long): PlayerState {
+        val g = s.guide ?: return s
+        val free = g.copy(held = false)
+        if (s.phase != Phase.Ready) return s.copy(guide = free)
+        return s.copy(guide = free.copy(since = now, startAt = now + LEAD_IN_MS, afterRest = false))
+    }
+
+    /** A draft read back after process death or a restart: the guide waits for the user (critique R1, R2). */
+    fun restored(s: PlayerState): PlayerState = hold(s)
+
+    /** Settings → When a set is done changed mid-workout: the next phase follows it. */
+    fun withAdvance(s: PlayerState, advance: SetAdvance): PlayerState = when {
+        advance == s.advance -> s
+        advance == SetAdvance.MANUAL -> s.copy(guide = null)
+        s.guide == null -> s.copy(guide = Guide(advance, held = true))
+        // Auto → Ask during a hold's lead-in: Ask waits for Done, so the pending start goes (code review F8).
+        advance == SetAdvance.ASK && s.phase == Phase.Ready && s.current?.kind != WorkKind.STRENGTH ->
+            s.copy(guide = s.guide.copy(advance = advance, startAt = null))
+        else -> s.copy(guide = s.guide.copy(advance = advance))
+    }
 
     // ---- inputs ----
 
@@ -275,8 +483,8 @@ object Player {
         val e = s.current ?: return s
         if (e.kind == WorkKind.STRENGTH) return s
         return when (val p = s.phase) {
-            Phase.Ready -> s.copy(phase = Phase.Timing(side = 0, startedAt = now))
-            is Phase.Timing -> if (p.startedAt == null) s.copy(phase = p.copy(startedAt = now)) else s
+            Phase.Ready -> leftReady(s.copy(phase = Phase.Timing(side = 0, startedAt = now), guide = s.guide?.copy(held = false)))
+            is Phase.Timing -> if (p.startedAt == null) s.copy(phase = p.copy(startedAt = now), guide = s.guide?.copy(held = false)) else s
             else -> s
         }
     }
@@ -297,6 +505,12 @@ object Player {
         // A second tap right after a set (no rest to absorb it, or a hold that just logged itself).
         val last = s.sets.maxOfOrNull { it.completedAt }
         if (debounceMs > 0 && last != null && now - last in 0 until debounceMs) return s
+        // A tap on Log set is the user at the screen: the guide is theirs again.
+        val st = if (s.guide?.held == true) s.copy(guide = s.guide.copy(held = false)) else s
+        return leftReady(logSetNow(st, e, now))
+    }
+
+    private fun logSetNow(s: PlayerState, e: PlayerEntry, now: Long): PlayerState {
         return when (e.kind) {
             WorkKind.STRENGTH -> {
                 val input = s.input(e)
@@ -320,14 +534,16 @@ object Player {
     fun logCameraSet(s: PlayerState, now: Long, set: CameraSet): PlayerState {
         val e = s.current ?: return s
         if (s.phase is Phase.Done || !CameraLog.hasWork(set)) return s
-        val clean = s.copy(firstSideSec = null)
-        return when (e.kind) {
+        // The user just finished a set at the phone (the coach's own screen held the guide): like Log set,
+        // the guide is theirs again (tester B1).
+        val clean = s.copy(firstSideSec = null, guide = s.guide?.let { if (it.held) it.copy(held = false) else it })
+        return leftReady(when (e.kind) {
             WorkKind.STRENGTH -> record(clean, e, now, weightKg = if (e.weighted) s.input(e).weightKg else null, reps = set.reps, camera = set)
             WorkKind.HOLD -> record(clean, e, now, holdSec = set.holdSec ?: set.activeSec, camera = set)
             WorkKind.INTERVAL -> record(
                 clean, e, now, reps = set.reps.takeIf { set.holdSec == null }, durationSec = set.holdSec ?: set.activeSec, camera = set,
             )
-        }
+        })
     }
 
     /** Camera results of the sets in [s], placed as [toSession] places their sets, for session [uid]. */
@@ -357,10 +573,11 @@ object Player {
         s: PlayerState, e: PlayerEntry, at: Long,
         weightKg: Double? = null, reps: Int? = null, holdSec: Int? = null, durationSec: Int? = null,
         camera: CameraSet? = null,
+        source: SetSource = if (camera != null) SetSource.CAMERA else SetSource.MANUAL,
     ): PlayerState {
         val set = DraftSet(
             s.nextId, e.key, e.exerciseId, s.doneCount(e.key), weightKg, reps, holdSec, durationSec, at,
-            source = if (camera != null) SetSource.CAMERA else SetSource.MANUAL, camera = camera,
+            source = source, camera = camera,
         )
         val logged = s.copy(sets = s.sets + set, nextId = s.nextId + 1)
         return advanceAfterSet(logged, e, at)
@@ -378,7 +595,7 @@ object Player {
                 phase = Phase.Resting(at, at + rest * 1000L, autoStart = nextEntry.kind == WorkKind.INTERVAL),
             )
         } else {
-            s.copy(cursor = nextCursor, phase = Phase.Ready)
+            enterReady(s.copy(cursor = nextCursor), at, afterRest = false)
         }
     }
 
@@ -398,24 +615,33 @@ object Player {
         val p = s.phase as? Phase.Resting ?: return s
         p.pausedLeftMs?.let { left ->
             val l = (left + deltaSec * 1000L).coerceAtMost(MAX_REST_SEC * 1000L)
-            if (l <= 0) return endRest(s, p, now)
+            if (l <= 0) return endRestEarly(s, p, now)
             return s.copy(phase = p.copy(pausedLeftMs = l, endsAt = p.endsAt + (l - left)))
         }
         val ends = (p.endsAt + deltaSec * 1000L).coerceAtMost(now + MAX_REST_SEC * 1000L)
-        if (ends <= now) return endRest(s, p, now)
+        if (ends <= now) return endRestEarly(s, p, now)
         return s.copy(phase = p.copy(endsAt = ends))
     }
 
     fun skipRest(s: PlayerState, now: Long): PlayerState {
         val p = s.phase as? Phase.Resting ?: return s
-        return endRest(s, p, now)
+        return endRestEarly(s, p, now)
     }
+
+    /**
+     * The user ended a rest early (Skip, or −15 s to zero): no 3-2-1 was heard, so in Auto a hold or block
+     * gets a full lead-in instead of starting at once (tester B3, design rule 9).
+     */
+    private fun endRestEarly(s: PlayerState, p: Phase.Resting, at: Long): PlayerState =
+        if (!p.switchSide && startsAfterRest(s)) enterReady(s, at, afterRest = false) else endRest(s, p, at)
 
     private fun endRest(s: PlayerState, p: Phase.Resting, at: Long): PlayerState =
         when {
             p.switchSide -> s.copy(phase = Phase.Timing(side = 1, startedAt = at))
             p.autoStart && s.current?.kind == WorkKind.INTERVAL -> s.copy(phase = Phase.Timing(side = 0, startedAt = at))
-            else -> s.copy(phase = Phase.Ready)
+            // Hands-free (Auto): the rest's own 3-2-1 was the hold's lead-in.
+            startsAfterRest(s) -> s.copy(phase = Phase.Timing(side = 0, startedAt = at))
+            else -> enterReady(s, at, afterRest = true)
         }
 
     /**
@@ -453,6 +679,13 @@ object Player {
                 val doneAt = start + (target - p.bankedMs)
                 if (now >= doneAt) completeSide(s, e, p.side, (target / 1000).toInt(), doneAt) else s
             }
+            // A hands-free lead-in ran out: the hold or block starts at its end, on the clock.
+            Phase.Ready -> {
+                val at = s.readyAt ?: return s
+                val e = s.current ?: return s
+                if (e.kind == WorkKind.STRENGTH || now < at) s
+                else leftReady(s.copy(phase = Phase.Timing(side = 0, startedAt = at)))
+            }
             else -> s
         }
     }
@@ -464,14 +697,14 @@ object Player {
         val e = s.current ?: return s
         val marked = s.copy(entries = s.entries.map { if (it.key == e.key) it.copy(skipped = true) else it }, firstSideSec = null)
         val next = nextOpen(marked, marked.cursor)
-        return if (next == null) marked.copy(phase = Phase.Done, endedAt = now) else marked.copy(cursor = next, phase = Phase.Ready)
+        return if (next == null) leftReady(marked.copy(phase = Phase.Done, endedAt = now)) else enterReady(marked.copy(cursor = next), now, afterRest = false)
     }
 
     /** Goes to entry [index] (a skipped one is taken up again). Any rest or timer stops. */
     fun jumpTo(s: PlayerState, index: Int): PlayerState {
         if (index !in s.entries.indices) return s
         val entries = s.entries.mapIndexed { i, e -> if (i == index) e.copy(skipped = false) else e }
-        return s.copy(entries = entries, cursor = index, phase = Phase.Ready, firstSideSec = null, endedAt = null)
+        return enterReady(s.copy(entries = entries, cursor = index, firstSideSec = null, endedAt = null), null, afterRest = false)
     }
 
     /** Moves an entry; the current one stays current. */
@@ -495,6 +728,7 @@ object Player {
             cursor = if (reopened) idx else s.cursor,
             phase = if (reopened) Phase.Ready else s.phase,
             endedAt = if (reopened) null else s.endedAt,
+            guide = if (reopened) s.guide?.cleared() else s.guide,
         )
     }
 
@@ -531,18 +765,18 @@ object Player {
     private fun reopenIfNeeded(s: PlayerState, key: Int): PlayerState {
         if (s.phase !is Phase.Done) return s
         val idx = s.entries.indexOfFirst { it.key == key && s.isOpen(it) }
-        return if (idx >= 0) s.copy(cursor = idx, phase = Phase.Ready, endedAt = null) else s
+        return if (idx >= 0) s.copy(cursor = idx, phase = Phase.Ready, endedAt = null, guide = s.guide?.cleared()) else s
     }
 
     /** Ends the session now, whatever is left. */
     fun finish(s: PlayerState, now: Long): PlayerState =
-        if (s.phase is Phase.Done && s.endedAt != null) s else s.copy(phase = Phase.Done, endedAt = now, firstSideSec = null)
+        if (s.phase is Phase.Done && s.endedAt != null) s else leftReady(s.copy(phase = Phase.Done, endedAt = now, firstSideSec = null))
 
     /** Back to the player from the finish summary (Done that was chosen, not reached). */
     fun resume(s: PlayerState): PlayerState {
         if (s.phase !is Phase.Done) return s
         val idx = if (s.current?.let { s.isOpen(it) } == true) s.cursor else s.entries.indexOfFirst { s.isOpen(it) }
-        return if (idx < 0) s else s.copy(cursor = idx, phase = Phase.Ready, endedAt = null)
+        return if (idx < 0) s else s.copy(cursor = idx, phase = Phase.Ready, endedAt = null, guide = s.guide?.cleared())
     }
 
     /** The session to save: sets ordered by the final queue, empty moves dropped. */
@@ -638,6 +872,7 @@ object PlayerEntries {
             weighted = weighted,
             startWeightKg = startWeight,
             startReps = startReps,
+            breathe = kind == WorkKind.HOLD && (e.discipline == Discipline.YOGA || e.discipline == Discipline.MOBILITY),
         )
     }
 }

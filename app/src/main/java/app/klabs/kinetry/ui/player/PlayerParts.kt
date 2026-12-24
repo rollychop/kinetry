@@ -235,10 +235,11 @@ fun BlockBar(
     }
 }
 
-/** Breath position 0 (empty) to 1 (full) at [ms] into a 4 s in, 6 s out cycle. */
-fun breathAt(ms: Float): Float {
-    val t = ((ms % 10_000f) + 10_000f) % 10_000f
-    return if (t < 4_000f) (0.5f - 0.5f * cos(PI.toFloat() * t / 4_000f)) else (0.5f + 0.5f * cos(PI.toFloat() * (t - 4_000f) / 6_000f))
+/** Breath position 0 (empty) to 1 (full) at [ms] into a cycle of [inMs] in, [outMs] out (4 s, 6 s by default). */
+fun breathAt(ms: Float, inMs: Float = 4_000f, outMs: Float = 6_000f): Float {
+    val cycle = inMs + outMs
+    val t = ((ms % cycle) + cycle) % cycle
+    return if (t < inMs) (0.5f - 0.5f * cos(PI.toFloat() * t / inMs)) else (0.5f + 0.5f * cos(PI.toFloat() * (t - inMs) / outMs))
 }
 
 /**
@@ -253,20 +254,25 @@ fun BreathGuide(
     timerMs: (() -> Long)? = null,
     /** The voice is on: the cycle starts after the opening line, as the breath cues do. */
     spoken: Boolean = false,
+    /** Settings → Breath guide → Pace: the dot, the bed and the bell follow the same pace (R12). */
+    pace: app.klabs.kinetry.core.cue.BreathPace = app.klabs.kinetry.core.cue.BreathPace.DEFAULT,
 ) {
+    val inMs = pace.inMs.toFloat()
+    val outMs = pace.outMs.toFloat()
     val c = Kt.colors
     val still = Kt.reduceMotion || LocalFreezeGlyphs.current
     val t = when {
-        still -> 4_000f
+        still -> inMs
         timerMs != null -> {
             // Redrawn every frame, read from the timer (not from when the guide was first drawn).
             val frame by produceState(0L) { while (true) withFrameMillis { value = it } }
             // The cycle starts once go has rung (the first breath heard is an inhale), as the tones do.
-            frame.let { app.klabs.kinetry.core.cue.PlayerCuePlan.breathPhaseMs(timerMs(), spoken).toFloat() }
+            frame.let { app.klabs.kinetry.core.cue.PlayerCuePlan.breathPhaseMs(timerMs(), spoken, pace).toFloat() }
         }
         else -> {
             val inf = rememberInfiniteTransition(label = "breath")
-            val v by inf.animateFloat(0f, 10_000f, infiniteRepeatable(tween(10_000, easing = LinearEasing), RepeatMode.Restart), label = "breath-t")
+            val cycle = pace.cycleMs.toInt()
+            val v by inf.animateFloat(0f, cycle.toFloat(), infiniteRepeatable(tween(cycle, easing = LinearEasing), RepeatMode.Restart), label = "breath-t")
             v
         }
     }
@@ -281,14 +287,14 @@ fun BreathGuide(
         val step = 2.dp.toPx()
         while (px <= size.width) {
             val ms = t + (px - mid) / pxPerSec * 1000f
-            val yy = y(breathAt(ms))
+            val yy = y(breathAt(ms, inMs, outMs))
             if (px == 0f) path.moveTo(px, yy) else path.lineTo(px, yy)
             px += step
         }
         drawLine(c.hairline, Offset(0f, y(0f)), Offset(size.width, y(0f)), strokeWidth = 1.dp.toPx())
         drawPath(path, c.outline, style = Stroke(1.dp.toPx()))
         drawLine(c.hairline, Offset(mid, 0f), Offset(mid, size.height), strokeWidth = 1.dp.toPx())
-        drawCircle(color, 5.dp.toPx(), Offset(mid, y(breathAt(t))))
+        drawCircle(color, 5.dp.toPx(), Offset(mid, y(breathAt(t, inMs, outMs))))
     }
 }
 

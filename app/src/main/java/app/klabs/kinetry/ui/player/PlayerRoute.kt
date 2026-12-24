@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.awaitCancellation
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.res.stringResource
 import app.klabs.kinetry.audio.CueEvents
@@ -145,6 +148,8 @@ fun PlayerRoute(
     val timed = when (val p = s.phase) {
         is Phase.Resting -> p.pausedLeftMs == null
         is Phase.Timing -> p.startedAt != null
+        // A hands-free lead-in ("Starts in 5 s").
+        Phase.Ready -> s.readyAt != null
         else -> false
     }
     // The timers are drawn on the player's own (monotonic) clock, and only while the screen is shown:
@@ -182,7 +187,63 @@ fun PlayerRoute(
     // The spoken yoga timer (M-V): its own voice while the session has holds and the voice is on.
     val voice = rememberPlayerVoice(s.entries, s.cursor, content, settings, cues)
     val latest by rememberUpdatedState(s)
-    LaunchedEffect(s, settings.voiceDetail, settings.voiceDetailPicked, voice.holdVoice) { cues.player(owner, s) }
+    // The hands-free screen is up (guided mode G-A); kept across rotation and process death.
+    var handsFree by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(
+        s, settings.voiceDetail, settings.voiceDetailPicked, voice.holdVoice, settings.breathStyle, settings.breathPace,
+        settings.tempo, settings.earphoneButtons, settings.handsFreeMode, handsFree,
+    ) { cues.player(owner, s) }
+    // Guided mode G-A: the hands-free screen, the session track (Air bed, silence for earphones), the
+    // earphone buttons, and the guide held whenever the player leaves the screen.
+    val guided = s.guide != null
+    val earphones = remember { app.klabs.kinetry.audio.EarphoneButtons(context) }
+    SideEffect {
+        val signals = buildSet {
+            if (handsFree && settings.handsFreeMode == app.klabs.kinetry.data.HANDS_FREE_FLOOR) add(app.klabs.kinetry.core.cue.DoneSignal.SCREEN)
+            if (settings.earphoneButtons) add(app.klabs.kinetry.core.cue.DoneSignal.BUTTON)
+            if (isEmpty()) add(app.klabs.kinetry.core.cue.DoneSignal.TAP)
+        }
+        cues.guideOptions = cues.guideOptions.copy(signals = signals)
+        earphones.onDone = vm::done
+        earphones.onToggle = vm::toggleGuide
+        // Previous says the last line again only while it is fresh (code review F17): never a line minutes old.
+        earphones.onRepeat = {
+            cues.caption.value?.takeIf { vm.now() < it.untilMs + REPEAT_FRESH_MS }?.text
+                ?.let { cues.say(it, app.klabs.kinetry.core.cue.CueLevel.P1) }
+        }
+    }
+    val airChosen = settings.breathStyle.isAir && s.entries.any { it.breathe }
+    val trackOpen = (guided || airChosen) && s.phase !is Phase.Done
+    val buttonsOn = guided && settings.earphoneButtons && s.phase !is Phase.Done
+    LaunchedEffect(lifecycle, trackOpen, buttonsOn) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            cues.sessionTrack(owner, trackOpen)
+            if (buttonsOn) earphones.start(s.source.title)
+            try {
+                awaitCancellation()
+            } finally {
+                cues.sessionTrack(owner, false)
+                earphones.stop()
+            }
+        }
+    }
+    DisposableEffect(lifecycle) {
+        // Not on a rotation or a language switch (the same workout goes on in the new activity).
+        val obs = LifecycleEventObserver { _, ev ->
+            if (ev == Lifecycle.Event.ON_STOP && !changingConfiguration(context)) vm.background()
+        }
+        lifecycle.lifecycle.addObserver(obs)
+        onDispose { lifecycle.lifecycle.removeObserver(obs) }
+    }
+    // Settings → More → Hands-free screen after 20 s without a touch (off by default: owner decision D6).
+    var lastTouch by remember { mutableLongStateOf(vm.now()) }
+    // Only once a mode is picked: the "Where's your phone?" picker never opens by itself over a set (UI critique U15).
+    if (settings.handsFreeAutoOn && settings.handsFreeMode != null && guided && !handsFree && s.phase !is Phase.Done) {
+        LaunchedEffect(lastTouch) {
+            delay(HANDS_FREE_AUTO_MS)
+            handsFree = true
+        }
+    }
     LaunchedEffect(lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             cues.player(owner, latest)
@@ -224,6 +285,17 @@ fun PlayerRoute(
     }
     val env = remember(content, settings) { PlayerEnv(content, settings, liveClock = vm::now, previous = vm::previous) }
     CompositionLocalProvider(LocalCueEvents provides cueEvents, LocalVoiceUi provides voice.ui) {
+    // Any touch (seen, never taken) restarts the 20 s before the hands-free screen opens by itself.
+    Box(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    lastTouch = vm.now()
+                }
+            }
+        },
+    ) {
     PlayerScreen(
         state = s,
         toast = toast,
@@ -247,11 +319,18 @@ fun PlayerRoute(
             }
         },
         askNotifications = needsAsk,
+        handsFree = handsFree,
+        handsFreeMode = settings.handsFreeMode,
+        onHandsFree = { handsFree = it },
+        onHandsFreeMode = { m -> change { it.copy(handsFreeMode = m) } },
+        guideChip = !settings.guideChipSeen,
+        onGuideChip = { yes -> if (yes) vm.tryHandsFree() else vm.dismissGuideChip() },
         onNotifications = { allow ->
             if (allow && Build.VERSION.SDK_INT >= 33) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
             else change { it.copy(notificationsAsked = true) }
         },
     )
+    }
     }
     unfinished?.let { other -> UnfinishedPrompt(other, onResume = vm::resumeUnfinished, onDiscard = vm::discardUnfinished) }
 }
@@ -268,3 +347,19 @@ internal fun nextRedrawMs(dueAt: Long?, now: Long): Long {
     val untilFlip = Math.floorMod(dueAt - now, 1000L)
     return if (untilFlip in 1..100) untilFlip else 100
 }
+
+/** The hands-free screen opens by itself after this long without a touch (when the setting is on). */
+private const val HANDS_FREE_AUTO_MS = 20_000L
+
+/** True while the activity behind [context] is being recreated for a configuration change. */
+private fun changingConfiguration(context: android.content.Context): Boolean {
+    var c: android.content.Context? = context
+    while (c is android.content.ContextWrapper) {
+        if (c is android.app.Activity) return c.isChangingConfigurations
+        c = c.baseContext
+    }
+    return false
+}
+
+/** Previous on the earphones repeats the last line for this long after its caption ends. */
+private const val REPEAT_FRESH_MS = 5_000L

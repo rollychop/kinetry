@@ -27,6 +27,7 @@ import app.klabs.kinetry.camera.CueSpeaker
 import app.klabs.kinetry.core.content.ContentRepository
 import app.klabs.kinetry.core.content.SpokenNames
 import app.klabs.kinetry.core.cue.HoldLines
+import app.klabs.kinetry.core.cue.GuideLines
 import app.klabs.kinetry.core.cue.HoldVoice
 import app.klabs.kinetry.core.cue.sessionLines
 import app.klabs.kinetry.core.content.Discipline
@@ -75,6 +76,35 @@ private val LINE_IDS = intArrayOf(
 
 fun holdLines(context: Context): HoldLines = HoldLines.of(LINE_IDS.map { context.getString(it) })
 
+/** The hands-free guide's lines in the app's language (the `voice_guide_*` strings, [GuideLines.KEYS] order). */
+fun guideLines(context: Context): GuideLines = GuideLines.of(GUIDE_IDS.map { context.getString(it) })
+
+private val GUIDE_IDS = listOf(
+    R.string.voice_guide_intro,
+    R.string.voice_guide_next_reps,
+    R.string.voice_guide_next_reps_one,
+    R.string.voice_guide_next_time,
+    R.string.voice_guide_get_in_position,
+    R.string.voice_guide_set_of,
+    R.string.voice_guide_begin,
+    R.string.voice_guide_more_n,
+    R.string.voice_guide_last_one,
+    R.string.voice_guide_set_done_rest,
+    R.string.voice_guide_set_done,
+    R.string.voice_guide_get_ready,
+    R.string.voice_guide_ask_done,
+    R.string.voice_guide_ask_start,
+    R.string.voice_guide_signal_screen,
+    R.string.voice_guide_signal_button,
+    R.string.voice_guide_signal_tap,
+    R.string.voice_guide_or,
+    R.string.voice_guide_paused,
+    R.string.voice_guide_resumed,
+    R.string.voice_guide_summary,
+    R.string.voice_guide_reps,
+    R.string.voice_guide_one_rep,
+)
+
 /**
  * The player's voice for holds: its own speech engine at the calm yoga rate (R17; the rate of the language
  * actually spoken, so an English fallback speaks at the English rate) while the voice is on and the
@@ -94,7 +124,10 @@ fun rememberPlayerVoice(
     val context = LocalContext.current
     val locale: Locale = LocalConfiguration.current.locales[0]
     val hasHolds = entries.any { it.kind == WorkKind.HOLD }
-    val on = settings.voiceCues && settings.cueVolume > 0 && hasHolds
+    // The hands-free guide speaks in any session (G-A): Full, or Auto/Ask with their prompts.
+    val guided = settings.voiceDetail == app.klabs.kinetry.core.cue.VoiceDetail.GUIDED ||
+        settings.setAdvance != app.klabs.kinetry.core.log.SetAdvance.MANUAL
+    val on = settings.voiceCues && settings.cueVolume > 0 && (hasHolds || guided)
     val userRate = settings.voiceRate
     val rateFor: (String) -> Float = { lang -> VoiceRules.yogaRate(lang, userRate) }
     val speech = remember(locale, on) {
@@ -148,12 +181,13 @@ fun rememberPlayerVoice(
     }
 
     val ownLines = remember(context, locale) { holdLines(context) }
+    val ownGuide = remember(context, locale) { guideLines(context) }
     val english = mode == VoiceMode.ENGLISH && locale.language != "en"
     // English words need English names: the app's content is in its own language.
     val englishContent by produceState<ContentRepository?>(null, english) {
         if (english) value = withContext(Dispatchers.Default) { runCatching { ContentLoader.load(context, Locale.ENGLISH) }.getOrNull() }
     }
-    val holdVoice = remember(on, english, ownLines, englishContent, content) {
+    val holdVoice = remember(on, english, ownLines, englishContent, content, guided) {
         if (!on) {
             null
         } else {
@@ -164,6 +198,7 @@ fun rememberPlayerVoice(
                 { id -> repo?.exercise(id)?.let { SpokenNames.of(id, it.name, lang) } },
                 cues.lengths::lengthMs,
                 { id -> content.exercise(id)?.discipline == Discipline.YOGA },
+                guide = if (guided) (if (english) GuideLines.English else ownGuide) else null,
             )
         }
     }

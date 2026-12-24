@@ -166,6 +166,14 @@ fun PlayerScreen(
     scroll: ScrollState = rememberScrollState(),
     saving: Boolean = false,
     saveFailed: Boolean = false,
+    /** The hands-free screen is up (guided mode G-A), in [handsFreeMode] (null: ask Floor or Pocket first). */
+    handsFree: Boolean = false,
+    handsFreeMode: String? = null,
+    onHandsFree: (Boolean) -> Unit = {},
+    onHandsFreeMode: (String) -> Unit = {},
+    /** The one-time "Try hands-free?" chip (owner decision D1): shown before the first set when true. */
+    guideChip: Boolean = false,
+    onGuideChip: (accept: Boolean) -> Unit = {},
 ) {
     app.klabs.kinetry.ui.session.HoldsSession(app.klabs.kinetry.ui.session.ActiveSessionGuard.Holder.PLAYER)
     val c = Kt.colors
@@ -195,6 +203,7 @@ fun PlayerScreen(
                     // Design rule 11 (what is heard is shown): a line said while no hold is on screen (the release
                     // and next move before a strength or interval move) shows here; a hold shows it under its timer.
                     if (entry?.kind != WorkKind.HOLD || finished) CaptionStrip(now)
+                    if (!finished) GuideStrip(state, now, actions, onHandsFree = { onHandsFree(true) })
                     Hairline()
                     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = margin, vertical = 10.dp)) {
                         BottomPanel(state, now, env, actions, onSummary = { summaryHidden = false; actions.finish() })
@@ -211,6 +220,10 @@ fun PlayerScreen(
                 // A hold's figure, timer, breath and next pose fit above the bar at 1.0x (tighter rhythm there).
                 verticalArrangement = Arrangement.spacedBy(if (entry?.kind == WorkKind.HOLD && !largeText()) 12.dp else 16.dp),
             ) {
+                // Only where hands-free changes something: a workout with holds or blocks (UI critique U8).
+                if (guideChip && state.guide == null && state.sets.isEmpty() && !finished && state.entries.any { it.kind != WorkKind.STRENGTH }) {
+                    GuideChip(onGuideChip)
+                }
                 if (entry != null) {
                     ExerciseHeader(state, entry, env, onCamera)
                     when (entry.kind) {
@@ -225,6 +238,19 @@ fun PlayerScreen(
     }
 
     if (queue) QueueSheet(state, env, actions, onDismiss = { queue = false })
+    if (finished && summary != null && !summaryHidden) {
+        FinishSheet(
+            state, summary, env,
+            now = now,
+            onSave = onSave,
+            onBack = { summaryHidden = true; actions.resume() },
+            onDiscard = onDiscard,
+            saving = saving,
+            saveFailed = saveFailed,
+            onEdit = { editing = it },
+        )
+    }
+    // After the finish sheet, so a set opened from its hands-free review shows over it.
     val editSet = editing?.let { id -> state.sets.firstOrNull { it.id == id } }
     if (editSet != null) {
         val setNo = editSet.setIndex + 1
@@ -249,16 +275,76 @@ fun PlayerScreen(
             onDismiss = { editing = null },
         )
     }
-    if (finished && summary != null && !summaryHidden) {
-        FinishSheet(
-            state, summary, env,
-            now = now,
-            onSave = onSave,
-            onBack = { summaryHidden = true; actions.resume() },
-            onDiscard = onDiscard,
-            saving = saving,
-            saveFailed = saveFailed,
+    if (handsFree && !finished) {
+        HandsFreeScreen(
+            state, now, handsFreeMode, actions,
+            onPickMode = onHandsFreeMode, onExit = { onHandsFree(false) },
+            caption = LocalVoiceUi.current.caption?.takeIf { now() < it.untilMs }?.text,
+            nameOf = { id -> env.content.exercise(id)?.name.orEmpty() },
+            earphones = env.settings.earphoneButtons,
         )
+    }
+}
+
+/**
+ * The hands-free guide's line above the bar (G-A): what it waits for or when the next hold starts, Wait or
+ * Resume, and the way into the hands-free screen. Nothing in a Manual workout.
+ */
+@Composable
+private fun GuideStrip(state: PlayerState, now: () -> Long, actions: PlayerActions, onHandsFree: () -> Unit) {
+    val g = state.guide ?: return
+    val e = state.current ?: return
+    val c = Kt.colors
+    val at = state.readyAt
+    val leadIn = state.phase == Phase.Ready && at != null && e.kind != WorkKind.STRENGTH
+    val text = when {
+        g.held -> stringResource(R.string.guide_held)
+        // The lead-in's countdown is the hero's line above the timer (UI critique U1): not repeated here.
+        leadIn -> null
+        state.phase == Phase.Ready && e.kind == WorkKind.STRENGTH -> stringResource(R.string.guide_rep_hint)
+        state.phase == Phase.Ready -> stringResource(R.string.guide_ask_hint)
+        else -> null
+    }
+    val a11y = stringResource(R.string.guide_hands_free_a11y)
+    val buttons: @Composable () -> Unit = {
+        when {
+            // One start path (UI critique U2): the primary is the only "start now"; these only switch the auto-start.
+            g.held -> KtButton(stringResource(R.string.guide_auto_start), { actions.resumeGuide() }, style = KtButtonStyle.Outlined)
+            leadIn -> KtButton(stringResource(R.string.guide_wait), { actions.holdGuide() }, style = KtButtonStyle.Ghost)
+        }
+        KtButton(
+            stringResource(R.string.guide_hands_free), onHandsFree,
+            Modifier.semantics { contentDescription = a11y }, style = KtButtonStyle.Outlined,
+        )
+    }
+    val pad = Modifier.fillMaxWidth().padding(horizontal = screenMargin(), vertical = 6.dp)
+    if (largeText()) {
+        Column(pad, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (text != null) Text(text, style = Kt.type.bodyS, color = c.inkMuted)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons() }
+        }
+    } else {
+        Row(pad, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text.orEmpty(), Modifier.weight(1f), style = Kt.type.bodyS, color = c.inkMuted)
+            buttons()
+        }
+    }
+}
+
+/** "Try hands-free?" once, before the first set of a Manual workout (owner decision D1). */
+@Composable
+private fun GuideChip(onAnswer: (Boolean) -> Unit) {
+    val c = Kt.colors
+    Column(
+        Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(R.string.guide_chip_title), style = Kt.type.titleS, color = c.ink)
+        Text(stringResource(R.string.guide_chip_body), style = Kt.type.bodyS, color = c.inkMuted)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            KtButton(stringResource(R.string.guide_chip_yes), { onAnswer(true) }, style = KtButtonStyle.Outlined)
+            KtButton(stringResource(R.string.guide_chip_no), { onAnswer(false) }, style = KtButtonStyle.Ghost)
+        }
     }
 }
 
@@ -551,6 +637,7 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: P
             add(stringResource(R.string.player_hold))
             if (e.sides == 2) add(stringResource(R.string.player_side_of, side + 1, 2))
         }.joinToString(ANNOTATION_SEP)
+        LeadInLine(state, now)
         AnnotationText(label, color = c.ink)
         // During the side switch the rest card counts down; the figure keeps the next side's full time.
         if (state.phase is Phase.Resting) TimerNumeral(target, null, running) else HoldNumeral(state, target, now, running)
@@ -564,12 +651,32 @@ private fun HoldBody(state: PlayerState, e: PlayerEntry, now: () -> Long, env: P
     if (voice.notice != null && state.phase is Phase.Ready) VoiceNotice(voice.notice, voice.onDismissNotice)
     // The breath dot runs on the hold's own timer (R14): it stops when the timer pauses, in step with the
     // breath tones and words (which start after the opening line when the voice is on).
-    BreathBlock(env.liveClock?.let { clock -> { Player.timerElapsed(state, clock()) } }, spoken = voice.spoken)
+    BreathBlock(
+        env.liveClock?.let { clock -> { Player.timerElapsed(state, clock()) } }, spoken = voice.spoken,
+        pace = app.klabs.kinetry.core.cue.BreathPace.decode(env.settings.breathPace),
+    )
     val next = state.entries.drop(state.cursor + 1).firstOrNull { state.isOpen(it) }
     if (next != null) {
         val nx = env.exercise(next)
         if (nx != null) NextPose(nx, stringResource(R.string.player_next_pose))
     }
+}
+
+/**
+ * A hands-free lead-in's countdown (UI critique U1, design rule 9): large, in the accent ink, above the timer.
+ * TalkBack hears it once, as the lead-in starts (a polite live region), not every second.
+ */
+@Composable
+private fun LeadInLine(state: PlayerState, now: () -> Long) {
+    val at = state.readyAt ?: return
+    if (state.phase != Phase.Ready || state.current?.kind == WorkKind.STRENGTH) return
+    val secs = ((at - now() + 999) / 1000).coerceAtLeast(0).toInt()
+    val once = stringResource(R.string.guide_starts_in_a11y, remember(at) { ((at - now() + 999) / 1000).coerceAtLeast(0).toInt() })
+    Text(
+        stringResource(R.string.guide_starts_in_big, secs), Modifier.fillMaxWidth().clearAndSetSemantics { },
+        style = Kt.type.title, color = Kt.colors.accentInk, textAlign = TextAlign.Center,
+    )
+    Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = once })
 }
 
 /**
@@ -669,14 +776,19 @@ private fun HoldNumeral(state: PlayerState, target: Long, now: () -> Long, runni
 
 /** The breathing guide with its mono rhythm and the word for now (not announced: it would never stop). */
 @Composable
-private fun BreathBlock(timerMs: (() -> Long)? = null, spoken: Boolean = false) {
+private fun BreathBlock(
+    timerMs: (() -> Long)? = null, spoken: Boolean = false,
+    pace: app.klabs.kinetry.core.cue.BreathPace = app.klabs.kinetry.core.cue.BreathPace.DEFAULT,
+) {
     val c = Kt.colors
     Column(
         Modifier.fillMaxWidth().clip(KtShape.control).background(c.surface).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        AnnotationText(stringResource(R.string.player_breath))
-        BreathGuide(Modifier.clearAndSetSemantics { }, timerMs = timerMs, spoken = spoken)
+        // The pace in use (one source with the dot and the breath sound: R12), "4 · 6" as whole or half seconds.
+        val secs = pace.label().split(" · ")
+        AnnotationText(stringResource(R.string.player_breath, secs.getOrElse(0) { "4" }, secs.getOrElse(1) { "6" }))
+        BreathGuide(Modifier.clearAndSetSemantics { }, timerMs = timerMs, spoken = spoken, pace = pace)
     }
 }
 
@@ -733,6 +845,7 @@ private fun IntervalBody(state: PlayerState, e: PlayerEntry, now: () -> Long, en
         val round = (done + 1).coerceAtMost(e.sets)
         val label = if (resting) stringResource(R.string.player_rest) + ANNOTATION_SEP + stringResource(R.string.player_round_next, round, e.sets)
         else stringResource(R.string.player_work) + ANNOTATION_SEP + stringResource(R.string.player_round_of, round, e.sets)
+        LeadInLine(state, now)
         AnnotationText(label, color = c.ink)
         IntervalNumeral(state, e, now)
     }
@@ -824,8 +937,12 @@ private fun BottomPanel(state: PlayerState, now: () -> Long, env: PlayerEnv, act
         )
         phase is Phase.Timing -> TimerActions(e, running = phase.startedAt != null, actions)
         else -> {
-            val label = if (e.kind == WorkKind.HOLD) stringResource(R.string.player_start_hold, clock((e.holdSec ?: Player.DEFAULT_HOLD_SEC) * 1000L))
-            else stringResource(R.string.player_start_round)
+            // During a hands-free lead-in the primary starts it now (UI critique U1, U2): the countdown is above the timer.
+            val label = when {
+                state.readyAt != null -> stringResource(R.string.player_start_now)
+                e.kind == WorkKind.HOLD -> stringResource(R.string.player_start_hold, clock((e.holdSec ?: Player.DEFAULT_HOLD_SEC) * 1000L))
+                else -> stringResource(R.string.player_start_round)
+            }
             if (largeText()) {
                 // Big text: Start takes the full width (its label never breaks inside "Start · 0:30") and
                 // Skip sits under it as a text button (UI critique #6).

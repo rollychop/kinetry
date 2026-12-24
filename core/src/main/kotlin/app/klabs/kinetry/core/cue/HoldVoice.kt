@@ -109,6 +109,8 @@ class HoldVoice(
     val lengthMs: (String) -> Long = { SpeechEstimate.ms(it) },
     /** True when the exercise is a yoga pose (Hindi says "अगला आसन" only for one). */
     val isPose: (exerciseId: String) -> Boolean = { false },
+    /** The hands-free guide's session lines (Guide level Full, or Ask prompts); null: none (today's voice). */
+    val guide: GuideLines? = null,
 )
 
 /**
