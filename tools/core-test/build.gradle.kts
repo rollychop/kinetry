@@ -22,6 +22,8 @@ dependencies {
 tasks.test {
     systemProperty("kinetry.content", file("../../app/src/main/assets/content").absolutePath)
     systemProperty("kinetry.raw", file("../../app/src/main/res/raw").absolutePath)
+    // The shipped Real breath takes (assets/breath), checked against BreathPins.
+    systemProperty("kinetry.breath", file("../../app/src/main/assets/breath").absolutePath)
     systemProperty("kinetry.cueGolden", file("../../core/src/test/resources/cue-golden").absolutePath)
     // The app's strings, for the spoken yoga timer's EN/HI parity test.
     systemProperty("kinetry.res", file("../../app/src/main/res").absolutePath)

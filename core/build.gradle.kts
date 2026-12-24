@@ -27,6 +27,8 @@ tasks.test {
     systemProperty("kinetry.content", rootProject.file("app/src/main/assets/content").absolutePath)
     // The cue sounds (res/raw) and the golden cue timelines, for the cue tests.
     systemProperty("kinetry.raw", rootProject.file("app/src/main/res/raw").absolutePath)
+    // The shipped Real breath takes (assets/breath), checked against BreathPins.
+    systemProperty("kinetry.breath", rootProject.file("app/src/main/assets/breath").absolutePath)
     systemProperty("kinetry.cueGolden", rootProject.file("core/src/test/resources/cue-golden").absolutePath)
     // The app's strings, for the spoken yoga timer's EN/HI parity test.
     systemProperty("kinetry.res", rootProject.file("app/src/main/res").absolutePath)
