@@ -105,6 +105,8 @@ jobs:
           /tmp/venv-meta/bin/pip install -q -r tools/diet-data/vision/requirements-meta.txt
           /tmp/venv-meta/bin/pip freeze > dist/freeze-meta.txt
           /tmp/venv-meta/bin/python -I tools/diet-data/vision/check.py --phase meta --work work 2>&1 | tee dist/meta.log
+          # MediaPipe's 1.x native library links EGL/GLES even for CPU tasks.
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgles2 libgl1
           python -m venv /tmp/venv-check
           /tmp/venv-check/bin/pip install -q --upgrade pip
           /tmp/venv-check/bin/pip install -q -r tools/diet-data/vision/requirements-check.txt

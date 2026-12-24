@@ -137,6 +137,8 @@ def main():
     fl = results["float"]
     if "error" in fl and fl["error"].startswith("metadata:"):
         failures.append(f"Metadata could not be written: {fl['error']}")
+    elif "error" in fl and fl["error"].startswith("OSError"):
+        failures.append(f"MediaPipe could not start on the runner: {fl['error']}")
     elif "error" in fl:
         failures.append(f"ImageEmbedder refused the float model: {fl['error']}. Stop and ask the owner (LiteRT runtime).")
     elif fl["minCos"] < g["cosineFloat"]:
