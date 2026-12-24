@@ -218,7 +218,7 @@ class TesterVisionPacksTest {
 
     // ---- resume, cancel, delete -------------------------------------------------------------------------------
 
-    @Test fun aBrokenDownloadResumesWithRange() = runBlocking {
+    @Test fun aBrokenDownloadResumesWithRange() = runBlocking<Unit> {
         val m = good()
         val modelUrl = m.packs.first { it.id == VisionFile.MODEL.id }.urls[0]
         breakAfter[modelUrl] = 20_000
@@ -242,7 +242,7 @@ class TesterVisionPacksTest {
         assertFalse(p.installed())
     }
 
-    @Test fun deleteDuringADownloadLeavesNothingInstalled() = runBlocking {
+    @Test fun deleteDuringADownloadLeavesNothingInstalled() = runBlocking<Unit> {
         val m = good()
         val p = packs(m)
         var remover: Thread? = null
@@ -266,7 +266,7 @@ class TesterVisionPacksTest {
 
     // ---- installed files going bad or out of date ---------------------------------------------------------------
 
-    @Test fun aTruncatedInstalledIndexMeansNoModelNotACrash() = runBlocking {
+    @Test fun aTruncatedInstalledIndexMeansNoModelNotACrash() = runBlocking<Unit> {
         val p = packs(good())
         assertIs<ListenableWorker.Result.Success>(runWorker())
         val f = File(p.dir, p.installedPacks.entry(VisionFile.INDEX.id)!!.file)
@@ -281,7 +281,7 @@ class TesterVisionPacksTest {
         assertEquals(PhotoShot.Phase.NO_MODEL, vm.shot.value.phase)
     }
 
-    @Test fun aNewModelVersionMakesTheOldFilesNotInstalled() = runBlocking {
+    @Test fun aNewModelVersionMakesTheOldFilesNotInstalled() = runBlocking<Unit> {
         val p1 = packs(good())
         assertIs<ListenableWorker.Result.Success>(runWorker())
         assertTrue(p1.installed())
@@ -299,7 +299,7 @@ class TesterVisionPacksTest {
         assertEquals(2, p2.installedVersion())
     }
 
-    @Test fun anIndexForAnotherModelOnDiskIsNotUsed() = runBlocking {
+    @Test fun anIndexForAnotherModelOnDiskIsNotUsed() = runBlocking<Unit> {
         val p = packs(good())
         assertIs<ListenableWorker.Result.Success>(runWorker())
         // Swap the installed index for one naming another model (same name, so installed.json still points at it).

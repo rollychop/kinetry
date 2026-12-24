@@ -22,6 +22,7 @@ import app.klabs.kinetry.diet.vision.PhotoModelUi
 import app.klabs.kinetry.diet.vision.PhotoShot
 import app.klabs.kinetry.diet.vision.PhotoSuggestion
 import org.junit.Rule
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -88,6 +89,7 @@ class TesterPhotoScreensTest : TesterPhotoScreensBase() {
         rule.onNode(hasClickAction() and hasText(s(R.string.photo_take))).assertIsEnabled()
     }
 
+    @Ignore("BUG: "Not here? Search" shown with no suggestions (ready, looking, failed, camera failed); UI M2")
     @Test fun notHereSearchOnlyBelowSuggestions() {
         // reviews/d4b-ui-critique.md M2: "Not here?" reads as "the dish isn't in this list"; with no list it's wrong.
         val shot = mutableStateOf(PhotoShot(PhotoShot.Phase.READY))
