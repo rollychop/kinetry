@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:35:59.722Z" hostname="runnervmee2he" time="0.137">
+  <properties/>
+  <testcase name="blurredAndNoisy" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.039"/>
+  <testcase name="upcEIsExpanded" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.006"/>
+  <testcase name="wrongCheckDigitIsRefused" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.0"/>
+  <testcase name="ean13Upright" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.003"/>
+  <testcase name="slightTilt" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.036"/>
+  <testcase name="sensorRotationsAreTurnedUpright" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.013"/>
+  <testcase name="packHeldAcrossTheBox" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.005"/>
+  <testcase name="ean8" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.001"/>
+  <testcase name="upcA" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.003"/>
+  <testcase name="lumaRotateAndCrop" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.0"/>
+  <testcase name="blankFrameReadsNothing" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.018"/>
+  <testcase name="rowStridePaddingIsSkipped" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.003"/>
+  <testcase name="dimLowContrast" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.009"/>
+  <testcase name="consensusNeedsTwoReads" classname="app.klabs.kinetry.diet.d4.BarcodeDecodeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

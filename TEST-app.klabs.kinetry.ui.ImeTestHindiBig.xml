@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ImeTestHindiBig" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:37:27.124Z" hostname="runnervmee2he" time="0.932">
+  <properties/>
+  <testcase name="measureNeckThirdReading" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.075"/>
+  <testcase name="quickAddLast" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.069"/>
+  <testcase name="videoLinkSheet" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.069"/>
+  <testcase name="measureScaleLabel" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.071"/>
+  <testcase name="libraryTabPadsOnlyOnce" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.073"/>
+  <testcase name="plateNameSheet" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.072"/>
+  <testcase name="profileLast" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.057"/>
+  <testcase name="setupAbout" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.046"/>
+  <testcase name="measureWaistReading" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.075"/>
+  <testcase name="planBuilderName" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.051"/>
+  <testcase name="keyboardDownGivesTheRoomBack" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.094"/>
+  <testcase name="weighInHidden" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.048"/>
+  <testcase name="customFoodLast" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.068"/>
+  <testcase name="targetsCustomKcal" classname="app.klabs.kinetry.ui.ImeTestHindiBig" time="0.062"/>
+  <system-out><![CDATA[neck reading 3 [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 1002.0) size 960 x 171 shown Rect.fromLTRB(60.0, 1002.0, 1020.0, 1173.0); scroll 2112.0/3415.0 in Rect.fromLTRB(0.0, 243.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 1221.0, 1080.0, 1440.0)]
+quick add, last field [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(558.0, 1002.0) size 462 x 171 shown Rect.fromLTRB(558.0, 1002.0, 1020.0, 1173.0); scroll 727.0/1240.0 in Rect.fromLTRB(0.0, 240.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 1221.0, 1080.0, 1440.0)]
+video link sheet [compose ime=960 nav=72; roots 0 x 0 1080 x 2400 ; focused at Offset(60.0, 825.0) size 960 x 171 shown Rect.fromLTRB(60.0, 825.0, 1020.0, 996.0); scroll 0.0/458.0 in Rect.fromLTRB(60.0, 144.0, 1020.0, 1392.0)]
+scale label [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 1002.0) size 960 x 171 shown Rect.fromLTRB(60.0, 1002.0, 1020.0, 1173.0); scroll 3307.0/3307.0 in Rect.fromLTRB(0.0, 243.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 1221.0, 1080.0, 1440.0)]
+library search [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 268.0) size 960 x 168 shown Rect.fromLTRB(60.0, 268.0, 1020.0, 436.0); scroll 0.0/100.0 in Rect.fromLTRB(0.0, 592.0, 1080.0, 1440.0)]
+plate name sheet [compose ime=960 nav=72; roots 0 x 0 1080 x 2400 ; focused at Offset(60.0, 981.0) size 960 x 171 shown Rect.fromLTRB(60.0, 981.0, 1020.0, 1152.0)]
+profile, last field [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 517.0) size 960 x 168 shown Rect.fromLTRB(60.0, 517.0, 1020.0, 685.0); scroll 0.0/6248.0 in Rect.fromLTRB(0.0, 240.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 1221.0, 1080.0, 1440.0)]
+setup, birth year [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 613.0) size 960 x 168 shown Rect.fromLTRB(60.0, 613.0, 1020.0, 781.0); scroll 0.0/1488.0 in Rect.fromLTRB(0.0, 240.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 1221.0, 1080.0, 1440.0)]
+waist reading 1 [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 1002.0) size 960 x 171 shown Rect.fromLTRB(60.0, 1002.0, 1020.0, 1173.0); scroll 1356.0/3307.0 in Rect.fromLTRB(0.0, 243.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 1221.0, 1080.0, 1440.0)]
+plan builder, name [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 511.0) size 960 x 182 shown Rect.fromLTRB(60.0, 511.0, 1020.0, 693.0); scroll 0.0/1000.0 in Rect.fromLTRB(0.0, 240.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 819.0, 1080.0, 1440.0)]
+weigh-in [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 517.0) size 960 x 171 shown Rect.fromLTRB(60.0, 517.0, 1020.0, 688.0); scroll 0.0/9.0 in Rect.fromLTRB(0.0, 240.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 1221.0, 1080.0, 1440.0)]
+custom food, last field [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 1002.0) size 960 x 171 shown Rect.fromLTRB(60.0, 1002.0, 1020.0, 1173.0); scroll 2077.0/2149.0 in Rect.fromLTRB(0.0, 240.0, 1080.0, 1440.0); bar Rect.fromLTRB(0.0, 1221.0, 1080.0, 1440.0)]
+targets, custom kcal [compose ime=960 nav=72; roots 1080 x 2400 ; focused at Offset(60.0, 795.0) size 960 x 171 shown Rect.fromLTRB(60.0, 795.0, 1020.0, 966.0); scroll 3383.0/3420.0 in Rect.fromLTRB(0.0, 240.0, 1080.0, 1440.0)]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

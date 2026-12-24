@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.SafeHttpAttackTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:32:55.663Z" hostname="runnervmee2he" time="1.317">
+  <properties/>
+  <testcase name="theProductionClientRefusesOffListUrlsWithoutTouchingTheNetwork" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.019"/>
+  <testcase name="noRequestEverCarriesABodyOrAnotherMethod" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.053"/>
+  <testcase name="theGuardInterceptorRefusesOtherMethods" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.054"/>
+  <testcase name="exactlyFiveRedirectsStillSucceed" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.057"/>
+  <testcase name="protocolRelativeRedirectToAnotherHostIsRefused" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.055"/>
+  <testcase name="redirectCarryingUserinfoOrAFragmentIsRefused" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.162"/>
+  <testcase name="aRedirectWithoutLocationOrWithGarbageFailsWithoutAnotherRequest" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.055"/>
+  <testcase name="everyRedirectCodeIsCheckedBeforeItIsFollowed" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.267"/>
+  <testcase name="rangeFromZeroOrNegativeSendsNoRange" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.098"/>
+  <testcase name="theRangeHeaderSurvivesARedirectSoAResumeStaysAResume" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.053"/>
+  <testcase name="redirectToAnIpLiteralOfTheSameMachineIsRefused" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.054"/>
+  <testcase name="cookiesSetDuringARedirectAreNeverSentBack" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.136"/>
+  <testcase name="aGzipEncodedResponseIsNotSilentlyDecoded" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.093"/>
+  <testcase name="aFirstUrlWithAQueryIsRefusedBeforeAnyRequest" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.008"/>
+  <testcase name="aChainThatLeavesTheListLaterIsStoppedAtThatHop" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.054"/>
+  <testcase name="redirectToCleartextIsRefused" classname="app.klabs.kinetry.net.SafeHttpAttackTest" time="0.096"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

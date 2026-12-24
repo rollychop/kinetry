@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:33:14.015Z" hostname="runnervmee2he" time="0.008">
+  <properties/>
+  <testcase name="unicodeAndInvisibleCharacters" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.002"/>
+  <testcase name="idsMustBeExactlyElevenSafeCharacters" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.0"/>
+  <testcase name="lookAlikeIpAndUserInfoHosts" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.001"/>
+  <testcase name="everyExerciseIdCanHoldAVideo" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.002"/>
+  <testcase name="storedJunkIsDroppedAndGoodPairsSurvive" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.0"/>
+  <testcase name="playlistsAndTimestampsKeepOnlyTheVideo" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.001"/>
+  <testcase name="manyVideosRoundTrip" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.001"/>
+  <testcase name="liveLinksAreAccepted" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.0"/>
+  <testcase name="lengthLimitIsExact" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.0"/>
+  <testcase name="hostileSchemesAndWrappers" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.001"/>
+  <testcase name="anAcceptedIdIsAlwaysTakenFromTheInputAndRoundTrips" classname="app.klabs.kinetry.core.video.YouTubeLinkHostileTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

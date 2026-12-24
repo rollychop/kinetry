@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.CueStressTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:33:04.452Z" hostname="runnervmee2he" time="0.097">
+  <properties/>
+  <testcase name="aTransientFocusLossStillEndsWithTheRequestAbandoned" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="repsWhileACountdownBurstRunsAreDroppedNotQueued" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="voiceOffMidSessionCutsNothingPlannedAndSpeaksNothingMore" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.0"/>
+  <testcase name="minimalMidHoldDropsTheHalfwayBellAndGuidedAddsBreathFromNowOn" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.012"/>
+  <testcase name="aLineDoesNotStartOverAP0SoundStillPlaying" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.0"/>
+  <testcase name="plusFifteenMidCountdownCancelsTheRestOfIt" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.002"/>
+  <testcase name="aLongHindiLineIsHeldBackFromTheCountdownWhereAShortEnglishOneFits" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.0"/>
+  <testcase name="veryShortRestsHaveTheirTicksAndRestEndOnTime" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.002"/>
+  <testcase name="intervalBlocksStartAndEndOnTheBeat" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.002"/>
+  <testcase name="logSideOneEarlySwitchesAtOnce" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="speechThatWouldRunIntoTheCountdownIsNotStarted" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="aTenMinuteGuidedHoldKeepsBreathTonesClearAndDucksOnlyForBursts" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.05"/>
+  <testcase name="oneSidedHoldsSwitchSidesOnTimeAndEachSideHasItsOwnCountdownAndHalfway" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.002"/>
+  <testcase name="anHourLongWorkoutHasNoDriftAndNoDuplicates" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.012"/>
+  <testcase name="refusedFocusForAP1LineGivesNoToneEitherButTheNextLineAsksAgain" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="pauseInsideTheCountdownStopsItAndSkipPlaysTheEndOnce" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="manyRapidRepsNeverBuildABacklog" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.003"/>
+  <testcase name="overlappingP0CuesAtTheSameMillisecondEachPlayOnce" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.0"/>
+  <testcase name="aCountdownCollidingWithACameraFaultAndARepCountStaysOnTime" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.0"/>
+  <testcase name="soundsOffMidCountdownMutesTheRestButKeepsHaptics" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="backInTheMiddleOfACountdownPlaysOnlyWhatIsLeftOnTime" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.0"/>
+  <testcase name="hindiAndEnglishLinesGetSensibleEstimates" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.0"/>
+  <testcase name="plusFifteenAfterHalfwayDoesNotRingHalfwayAgain" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="aCallDuringTheCountdownSilencesItAndCuesComeBackAfter" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="resumeAfterAPauseRestartsTheCountdownFromTheClock" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <testcase name="aLateFrameAtTheRestEndStillGivesTheRestEndHaptic" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.0"/>
+  <testcase name="resumingRightAfterATickDoesNotReplayIt" classname="app.klabs.kinetry.core.cue.CueStressTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

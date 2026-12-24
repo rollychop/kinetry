@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.VoiceVideoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:37:31.818Z" hostname="runnervmee2he" time="1.434">
+  <properties/>
+  <testcase name="withTalkBackAndOurVoiceTheRestTimerHasNoLiveRegion" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="1.055"/>
+  <testcase name="noVoiceAtAllIsTonesOnly" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.035"/>
+  <testcase name="theRateChangesFromTheNextLine" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.046"/>
+  <testcase name="withoutACustomTabsBrowserOnlyTheLinkIsTried" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.033"/>
+  <testcase name="noHindiVoiceFallsToEnglish" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.031"/>
+  <testcase name="theSheetIsTriedFirst" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.038"/>
+  <testcase name="hindiVoiceSpeaksHindi" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.033"/>
+  <testcase name="partialTabCarriesHeightReferrerAndPackage" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.033"/>
+  <testcase name="restTimerAnnouncesItselfWithoutOurVoice" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.099"/>
+  <testcase name="aSheetThatWontStartFallsToAFullTabThenToTheLink" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

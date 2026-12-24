@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:33:13.992Z" hostname="runnervmee2he" time="0.019">
+  <properties/>
+  <testcase name="onlyRealBlockersOfferContinueForNow" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.001"/>
+  <testcase name="absurdDaysDontOverflow" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="laterNeverHidesPastTheCountdownForAnyN" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.011"/>
+  <testcase name="theSameGridThroughPlayStalenessAlone" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.001"/>
+  <testcase name="countdownSaysOneToThreeDaysAndNeverZero" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.002"/>
+  <testcase name="aSnoozeSetWhileTheClockWasAheadStillLetsTheCountdownThrough" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="aSessionHidesEverySurfaceIncludingTheDot" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.002"/>
+  <testcase name="everyPriorityOnEveryDay" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="noPriorityEverGivesMoreDaysThanTheDefault" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="noUpdateMeansNothingWhateverElseIsSet" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.001"/>
+  <testcase name="aDismissalOnAFutureDayDoesntSilenceToday" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="clockMovedBackBeforeFirstSeenCountsZeroNotNegative" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="clockMovedForwardForcesAndMovingItBackUndoesIt" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="anImmediateFlowInProgressOfflineLetsTheUserContinue" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="continueForNowLastsOnlyUntilTheNextCheck" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="theForcedDayIsExactlyN" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="beforeDayNNothingIsForcedWhateverTheBlockers" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="aHighPriorityReleaseFirstSeenTodayForcesNow" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="aSurfaceNeverGetsSofterAsDaysPass" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.001"/>
+  <testcase name="offlineDuringAForcedDownloadLetsTheUserContinue" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="anImmediateFlowInProgressComesBackEvenBeforeDayN" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="aPlayErrorOnTheCheckSaysPlayNotOffline" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="priorityTableForEveryDefault" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <testcase name="daysBehindCarryOverWhenTheReportedPriorityDrops" classname="app.klabs.kinetry.core.update.UpdatePolicyBreakTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

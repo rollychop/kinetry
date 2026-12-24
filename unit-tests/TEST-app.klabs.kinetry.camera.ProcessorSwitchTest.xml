@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.ProcessorSwitchTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:37:10.659Z" hostname="runnervmee2he" time="0.006">
+  <properties/>
+  <testcase name="automaticKeepsAFastGraphicsChip" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.001"/>
+  <testcase name="automaticComparesAMiddlingGraphicsChipWithTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="aRememberedChoiceIsUsedWithoutTimingAgain" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="automaticDropsASlowGraphicsChipForAFasterCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="oneSlowSpikeDoesNotDecide" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="switchGivesUpWhenNothingCanRunTheDetector" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.001"/>
+  <testcase name="noSwitchingAfterTheSetEnded" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.001"/>
+  <testcase name="cpuChoiceIsAlwaysTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="aGraphicsChipWhoseFirstAnswersAllFailFallsBackToTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="theChoiceIsRememberedPerPhone" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="automaticWaitsForTwoSecondsAndEnoughAnswers" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="startingAgainClosesTheFirstDetectorFirst" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.001"/>
+  <testcase name="switchMovesASlowGraphicsChipToTheCpuAndClosesIt" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="aGraphicsChipThatCannotStartFallsBackToTheCpu" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="attachingASecondDetectorClosesTheFirst" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="switchKeepsAFastGraphicsChipAndShowsIt" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <testcase name="switchMovesToTheCpuWhenTheGraphicsChipOnlyFails" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.001"/>
+  <testcase name="switchFallsBackToTheCpuWhenTheGraphicsChipCannotStart" classname="app.klabs.kinetry.camera.ProcessorSwitchTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-24T08:37:06.102Z" hostname="runnervmee2he" time="0.085">
+  <properties/>
+  <testcase name="aLongDetectorStallThenResumeKeepsTheCount" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.017"/>
+  <testcase name="duplicateResultsAreCountedOnce" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.003"/>
+  <testcase name="aBystanderPickedUpForSingleFramesAddsNoReps" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.006"/>
+  <testcase name="aFrameConversionThatThrowsIsAnErrorNotACrash" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.001"/>
+  <testcase name="twoPeopleSwappingEveryFewFramesNeverOvercount" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.005"/>
+  <testcase name="resultsAfterEndOrCloseAreIgnoredQuietly" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.005"/>
+  <testcase name="noDetectorMeansNoFramesAndNoConversion" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.001"/>
+  <testcase name="anErrorReleasesTheBusyGateAndCountingGoesOn" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.004"/>
+  <testcase name="startNowDuringTheCountdownStartsOnceAndStopsTheCountdown" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.004"/>
+  <testcase name="aDetectorThatRefusesATimestampIsAnErrorNotACrash" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.001"/>
+  <testcase name="aResultAfterTheCoachThreadStoppedDoesNotThrow" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.0"/>
+  <testcase name="malformedResultsAreDroppedNotThrown" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.001"/>
+  <testcase name="flippingTheCameraMidSetKeepsTheCountAndDoesNotRestart" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.013"/>
+  <testcase name="lateResultsWhileLiveDoNotChangeTheCount" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.007"/>
+  <testcase name="nobodyThenSomebodyStartsTheCountdownAndCounts" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.009"/>
+  <testcase name="aResultFarOlderThanTheLastIsNotTakenAsANewSet" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.005"/>
+  <testcase name="lateResultsDuringTheCountdownNeverCountItBackUp" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.001"/>
+  <testcase name="framesQueuedBeforeEndStillCountButNotAfter" classname="app.klabs.kinetry.camera.CoachPipelineRobustnessTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

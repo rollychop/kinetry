@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ImeLandscapeTest" tests="3" skipped="1" failures="0" errors="0" timestamp="2026-12-24T08:37:24.802Z" hostname="runnervmee2he" time="0.154">
+  <properties/>
+  <testcase name="measureWaist" classname="app.klabs.kinetry.ui.ImeLandscapeTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="videoLinkSheet" classname="app.klabs.kinetry.ui.ImeLandscapeTest" time="0.084"/>
+  <testcase name="plateNameSheet" classname="app.klabs.kinetry.ui.ImeLandscapeTest" time="0.068"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
