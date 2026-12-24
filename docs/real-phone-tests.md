@@ -84,3 +84,18 @@ Numbers 49–52 are D4 barcode's, 53–56 are reserved for the D4b photo Beta; G
 | 62 | **Hands-free screen** | On the floor: double-tap and a 1 s hold. In a pocket: 10 s walking with the phone in a trouser pocket, then a two-finger swipe up. TalkBack on: open it in each mode. Kill the app (`adb shell am kill`) while it shows, reopen. Leave it up for 3 minutes. | Floor: double tap = Done, 1 s hold = pause/resume. Pocket: nothing happens in the pocket; the swipe unlocks. TalkBack: on the floor a TalkBack double tap is Done and Pause is an action; the two-finger double tap reaches Kinetry only with Earphone buttons on (it goes through the media session); Pocket is one "Unlock" node. Back on the floor closes the screen; in a pocket Back (and an edge swipe) does nothing and the workout goes on. Brightness is the phone's own again after leaving and after the kill. The text moves a little each minute. |
 | 63 | **Guide lines in Hindi** | App in Hindi, Full + Ask, a strength day and a yoga day. | The lines sound natural to a native reader ("सेट 2, कुल 3।", "आख़िरी रेप।", "रोक दिया।"); no line uses a gendered first-person verb; pose and move names are said in Hindi. Record with the pending Hindi read-through. |
 | 64 | **Process death and Home during a lead-in** | Auto, a hold's lead-in counting down: press Home for 30 s, come back; then kill the app during a lead-in and reopen the workout. | Nothing started while away; the player says "Won't start by itself" with Auto-start, and Auto-start gives a fresh lead-in (Start now starts at once). Nothing old is replayed. |
+
+### Real breath (recorded CC0 breathing, rep exhales)
+
+65 is the keyboard check (on `wip/ime`); Real breath takes 66–73. Settings → Developer → Sound lab (debug builds) plays every take alone or as a loop, A/B against Air, and copies your picks.
+
+| # | Check | How | Pass when |
+|---|---|---|---|
+| 66 | **Follow it with your eyes closed** | Phone speaker, then wired and Bluetooth earphones. A 3-minute yoga hold at 4 · 6 with Breath guide Real breath, then Air, then Bell. Eyes closed. | You can follow in and out without looking; Real breath sounds like a person breathing (nose in, then out), not wind or hiss; each in and each out is heard nearly to its end. |
+| 67 | **Custom paces don't warble** | Custom 3 · 3, then 8 · 8 and 6 · 10. | No warble, flutter, "phasing" or repeated click inside a breath; the long breaths sound slow, not frozen or robotic. |
+| 68 | **Ten minutes never sound like a loop** | A 10-minute hold at 4 · 6. | No breath stands out as the same one coming back every few cycles. |
+| 69 | **Every word over the breath** | Full voice, a 2-minute hold with breath words and "10 seconds left". | Every spoken word is clear over Real breath (it dips 12 dB under speech, Air 8 dB). |
+| 70 | **Switching sounds mid-hold** | During a hold: Settings → Breath guide, Air ↔ Real breath and back (or plug earphones in and out with Auto). | Same loudness both ways; no click; the breath stays with the dot. |
+| 71 | **Low-end phone** | A 2 GB phone: start a yoga workout from a cold start; first hold at once. | The hold starts with a breath sound at once (Air for that hold if Real breath isn't ready, then Real breath from the next); no stutter. |
+| 72 | **Breath on reps** | Breath guide → Breath on reps on, Full voice, Ask, squats 3 × 10 with the tempo count (Normal, then Slow). Speaker, wired, Bluetooth. | An exhale sound on "1", "2" and "3" of the first set only, starting with the number (within about a beat on Bluetooth); none later or in set 2. Helpful, or annoying? |
+| 73 | **Music keeps playing** | Spotify playing; a yoga hold with Real breath. | The breath mixes under the music; the music never ducks or pauses for it. |

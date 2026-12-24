@@ -77,13 +77,13 @@ class RealBreathTest {
     }
 
     @Test fun stretchKeepsTheNoiseSteadyAndTheLevel() {
-        // Items 4/B2: ripple sd ≤ source + 0.2 dB and level within ±0.3 dB, at ×0.75, ×1.0, ×1.8 (and the ×3 the
-        // shipped takes need at 4·6, see the report).
+        // Items 4/B2: ripple sd ≤ source + 0.2 dB and level within ±0.3 dB, at ×0.75, ×1.0, ×1.8, and the ×3 and
+        // ×5.5 the shipped takes (~1.5 s in, ~2.75 s out) need at 4·6 and 8·8.
         val take = flatTake(2_000)
         val srcMid = levels(take.pcm, SRC, SRC * 3 / 10, take.pcm.size - SRC * 4 / 10)
         val srcSd = sd(srcMid)
         val srcLevel = rmsDb(take.pcm, SRC * 3 / 10, take.pcm.size - SRC * 4 / 10)
-        for (factor in listOf(0.75, 1.0, 1.8, 3.0)) {
+        for (factor in listOf(0.75, 1.0, 1.8, 3.0, 5.5)) {
             val rate = 48_000
             val n = (2.0 * factor * rate).toInt()
             val y = RealBreath.phase(take, n, rate)

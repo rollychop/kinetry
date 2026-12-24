@@ -148,6 +148,21 @@ Built: Auto/Ask/Manual with a saved lead-in time (`Guide.startAt`, held after pr
 - [x] **G-A recheck 1 fixes** (merge commit): R1 the close fade is played out (track drained to the written end, then paused) before release, check 59 line added; N2 Hindi player hero "%d सेकंड में शुरू"; N3 the inhale swell is a fixed ~1.2 s (`BreathSynth.swellOf`), every preset and the 8 s maximum ≥ −12 dB 0.5 s into each phase (test), hash re-pinned 203bb0510e2a0e67.
 - [ ] **G-A recheck 1 leftovers** ([code](reviews/ga-code-review.md) R2, [UI](reviews/ga-ui-critique.md) N1): R2 Robolectric Back tests for the hands-free screen (Floor exits, Pocket swallows, picker = Not now), today only check 62; N1 at 1.6× and in Hindi (96, 96b, 96c) the guide strip slices the breath card or Next pose card: give the column bottom padding equal to the strip, or put the strip in the bottom panel.
 
+## Real breath (branch `wip/breath`, [critique](reviews/real-breath-critique.md) items 1–14, B0–B7)
+Built: CI pipeline `.github/workflows/breath-sounds.yml` + `tools/sounds/breath/` (pinned CC0 BigSoundBank WAVs by SHA-256, hand-pinned cuts, transient/audibility/A-weighted loudness checks, pinned oggenc 1.4.2-2 `-q 0 --serial 1`, two runs byte-identical, publish only on wip/), 15 shipped takes (162,952 B: 6 nose inhales, 6 nose exhales, 3 exertion exhales, "Deeper") + 18 debug-only candidates, `RealBreath` renderer (sqrt-Hann granular stretch, Catmull-Rom resample, 4-cycle round-robin loop, A-weighted level = Air's), Real breath style (Auto default; Air for a hold whose loop isn't ready, never silence), 12 dB duck, rep exhales on the tempo count (off), "Guide the first minute only" (off), Sound lab (debug), licences row. Real-phone 66–73.
+
+**Owner decisions:**
+- [ ] **D-B1 pick takes by ear:** Settings → Developer → Sound lab (debug build) → tick → Copy picks → paste to us. Until then the shipped set is the measured pick (cleanest onset/sustain, no clicks or voicing).
+- [ ] **D-B2 Real breath as the default:** built as Auto = Real breath (your ask after release-13). Say if Auto should stay Air until you've picked.
+- [ ] **D-B3 Lighter voice (~+145 KB):** no calm lighter CC0 source yet (BigSoundBank's breathless woman is in the Sound lab as a candidate only).
+- [ ] **Optionally upload Freesound originals to `breath-src-v1`** (owner): Freesound's API is non-commercial and needs a login, so CI never calls it. If you download R4–R6 originals by hand (logged in), upload them to a `breath-src-v1` prerelease; the pipeline can then pin and cut them (longer takes, smaller stretch).
+
+**Leftovers:**
+- [ ] **Stretch range:** BigSoundBank's calm takes are ~1.5 s in / ~2.75 s out, so 4 · 6 needs about ×2.7 / ×2.2 (the critique wanted 0.75–1.8 with 2.5 s and 4.5 s takes). Fitting still prefers the closest take; longer takes need new sources (item above).
+- [ ] **Listen WAVs from the real code** (item 14): the Sound lab plays the real renderer on the phone; a JVM dump needs a Vorbis decoder in tests (not added). Delete `research/breathproto/air_current_4_6.ogg` as an A/B reference (stale envelope).
+- [ ] **B7 synth upgrade** (formant inhale for Air): optional, after listening.
+- [ ] **Camera-triggered rep breath:** deferred until real-phone lag numbers (item 13).
+
 ## Review nits after the d2 + sounds merge (none blocks)
 - [ ] Q1 (d2 review): `PackManager.foodDbLocked` keeps a retired read-only DB open until the process ends if a file goes unusable without `close`/`remove`. Negligible.
 - [ ] Q2 (d2 review): `DietContainer` test base still creates the unused process-wide `diet_settings` DataStore; test DataStore scopes are never cancelled. Test-only.
