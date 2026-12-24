@@ -101,3 +101,18 @@ Numbers 49–52 are D4 barcode's, 53–56 the D4b photo Beta's; G-A takes 57–6
 | # | Check | How | Pass when |
 |---|---|---|---|
 | 65 | **Keyboard never covers the field** | Gboard (and Samsung Keyboard if you have it), 3-button and gesture navigation, normal and largest font size. Food → Body → Measure: tap waist reading 1, Next through reading 3, then neck and hip readings, the scale % and its label. Also: Weigh in with Hide weight on, Quick add (tap Fibre), My food (tap the last field), Diet setup birth year, Profile, Targets → custom calories, Save as plate sheet, a move's video link sheet, Plan builder name, Library search, barcode Type the number sheet. Rotate once with the keyboard up; in landscape, Measure waist stays above Save. | The field being typed in is always fully visible above the keyboard, with its label; the Save bar sits right on top of the keyboard (no gap, not hidden); Next moves to the next field and the last field's key is Done (✓) and closes the keyboard; Done on custom calories and the plate name saves; Search closes the keyboard and the list ends on it; on the Library tab there is no empty band above the keyboard. With the keyboard closed, everything is back where it was. |
+
+### Real breath (recorded CC0 breathing, rep exhales)
+
+65 is the keyboard check above; Real breath takes 66–73. Settings → Developer → Sound lab (debug builds) plays every take alone or as a loop, A/B against Air, and copies your picks.
+
+| # | Check | How | Pass when |
+|---|---|---|---|
+| 66 | **Follow it with your eyes closed** | Phone speaker, then wired and Bluetooth earphones. A 3-minute yoga hold at 4 · 6 with Breath guide Real breath, then Air, then Bell. Eyes closed. | You can follow in and out without looking; Real breath sounds like a person breathing (nose in, then out), not wind or hiss; each in and each out is heard nearly to its end. |
+| 67 | **Custom paces don't warble** | Custom 3 · 3, then 8 · 8 and 6 · 10. | No warble, flutter, "phasing" or repeated click inside a breath; the long breaths sound slow, not frozen or robotic. |
+| 68 | **Ten minutes never sound like a loop** | A 10-minute hold at 4 · 6. | No breath stands out as the same one coming back every few cycles (each hold plays a new set of takes: try two holds back to back too). |
+| 69 | **Every word over the breath** | Full voice, a 2-minute hold with breath words and "10 seconds left". | Every spoken word is clear over Real breath (it dips 12 dB under speech, Air 8 dB). |
+| 70 | **Switching sounds mid-hold** | During a hold: Settings → Breath guide, Air ↔ Real breath and back (or plug earphones in and out with Real breath). | Same loudness both ways (on the speaker Real breath vs Air + tone, on earphones vs Air); no click; the breath stays with the dot. |
+| 71 | **Low-end phone** | A 2 GB phone: start a yoga workout from a cold start; first hold at once. | The hold starts with a breath sound at once (Air for that hold if Real breath isn't ready, then Real breath from the next); no stutter. |
+| 72 | **Breath on reps** | Breath guide → Breath on reps on, Full voice, Ask, squats 3 × 10 with the tempo count (Normal, then Slow). Speaker, wired, Bluetooth. | An exhale sound just after "1", "2" and "3" of the first set only (the number first, then the breath, softer while the word is said; within about a beat on Bluetooth); none later or in set 2. Leave the player mid-exhale: it fades, no click, earphones go quiet. Helpful, or annoying? |
+| 73 | **Music keeps playing** | Spotify playing; a yoga hold with Real breath. | The breath mixes under the music; the music never ducks or pauses for it. |

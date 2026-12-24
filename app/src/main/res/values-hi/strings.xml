@@ -275,7 +275,7 @@
     <string name="privacy_line">कैमरे की तस्वीरें इसी फ़ोन पर प्रोसेस होती हैं; Kinetry इन्हें न सहेजता है, न कहीं भेजता है। मोशन रीप्ले, अगर आप चालू करें, तो शरीर के बिंदु रखते हैं, तस्वीरें नहीं। Kinetry इंटरनेट का इस्तेमाल सिर्फ़ तब करता है जब आप खाने का डेटा डाउनलोड करने के लिए डाउनलोड दबाते हैं, और GitHub वाले बिल्ड में नया वर्ज़न देखने के लिए जाँच दबाते हैं; आपका डेटा फ़ोन पर ही रहता है।</string>
     <string name="settings_safety_title">सुरक्षा के बारे में</string>
     <string name="safety_note">Kinetry व्यायाम की सामान्य जानकारी देता है, यह डॉक्टरी सलाह नहीं है। अगर आपको कोई चोट या बीमारी है तो शुरू करने से पहले डॉक्टर या फ़िज़ियो से पूछ लें। दर्द, चक्कर या साँस फूलने पर तुरंत रुक जाएँ।</string>
-    <string name="settings_licences_sub">फ़ॉन्ट, पोज़ मॉडल और लाइब्रेरी</string>
+    <string name="settings_licences_sub">फ़ॉन्ट, आवाज़ें, पोज़ मॉडल और लाइब्रेरी</string>
     <string name="settings_more_apps_sub">Quilt Tally और Lumber Tally</string>
 
     <string name="licences_title">ओपन-सोर्स लाइसेंस</string>
@@ -284,6 +284,7 @@
     <string name="licences_ofl">SIL Open Font License 1.1</string>
     <string name="licences_software">सॉफ़्टवेयर और मॉडल</string>
     <string name="licences_data">खाने के डेटा के स्रोत</string>
+    <string name="licences_sounds">आवाज़ें</string>
 
     <string name="more_apps_title">और ऐप</string>
     <string name="more_apps_intro">Kitewise के दूसरे ऐप। हर ऐप Play Store में खुलता है।</string>
@@ -1000,6 +1001,8 @@
     <string name="settings_developer">डेवलपर</string>
     <string name="settings_update_sim">अपडेट सिम्युलेटर</string>
     <string name="settings_update_sim_sub">सिर्फ़ डीबग बिल्ड: नकली Play अपडेट स्थितियाँ</string>
+    <string name="settings_sound_lab">साउंड लैब</string>
+    <string name="settings_sound_lab_sub">सिर्फ़ डीबग बिल्ड: असली साँस के टेक सुनें और चुनें</string>
     <string name="forced_play_not_opened">Google Play ने अपडेट स्क्रीन नहीं खोली। फिर कोशिश करने के लिए \'अभी अपडेट करें\' पर टैप करें।</string>
     <string name="github_reinstall_body">यह वर्ज़न अलग कुंजी से साइन किया गया है। इसे इंस्टॉल करने के लिए Android को यह कॉपी हटानी होगी, और इसके साथ आपके वर्कआउट और हिस्ट्री भी। पहले अपना डेटा एक्सपोर्ट करें, फिर बाद में इम्पोर्ट करें।</string>
     <string name="forced_annotation_waiting">अपडेट · बाकी</string>

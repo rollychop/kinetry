@@ -14,6 +14,8 @@ data class GuideOptions(
     val signals: Set<DoneSignal> = setOf(DoneSignal.TAP),
     /** The tempo count for rep sets without the camera (Full only). */
     val tempo: Tempo = Tempo.NORMAL,
+    /** Settings → Breath guide → Breath on reps: an exhale on each lift of the tempo count (item 13). Off by default. */
+    val repBreath: Boolean = false,
 )
 
 /**
@@ -41,23 +43,54 @@ object GuidePlan {
     /** "3 more" only for targets this high (critique §19). */
     const val MORE_MIN_TARGET = 8
 
+    /** Rep breath (real-breath critique item 13): only sets of more than this many reps. */
+    const val REP_BREATH_MIN_TARGET = 6
+
+    /** Rep breath: only the first this many reps of the first set of a move, then silence. */
+    const val REP_BREATH_REPS = 3
+
+    /** Rep breath: never on a lift shorter than this (the exhale wouldn't fit). Today's lift is always 1 s; the guard is for future tempos. */
+    const val REP_BREATH_MIN_PHASE_MS = 600L
+
+    /**
+     * Rep breath: the exhale starts this long after the count's number (fix round 1, UI S3 / tester T3), so the word
+     * is heard first; speech also ducks it 12 dB (ShotMixer), and it fits the rest of the 1 s lift (≤ 780 ms).
+     */
+    const val REP_BREATH_DELAY_MS = 200L
+
+    /**
+     * When the rep exhales sound (heard times on the player's clock), for [s] now: one at each lift, [REP_BREATH_DELAY_MS] after its number ("1", "2", "3")
+     * of the tempo count's first [REP_BREATH_REPS] reps, first set of a move only, sets of [REP_BREATH_MIN_TARGET]
+     * reps or more, never planks, holds, weighted sets or the camera (none have the tempo count). Empty when
+     * [GuideOptions.repBreath] is off.
+     */
+    fun repBreaths(s: PlayerState, detail: VoiceDetail, voice: HoldVoice?, opts: GuideOptions): List<Long> {
+        if (!opts.repBreath) return emptyList()
+        val out = ArrayList<Long>()
+        plan(s, detail, voice, opts, ArrayList(), out)
+        return out
+    }
+
     /** Lines the guide adds while [s] runs, appended to [out] (which already holds the timer's own cues). */
     fun plan(
         s: PlayerState, detail: VoiceDetail, voice: HoldVoice?, opts: GuideOptions, out: MutableList<PlannedCue>,
+        breaths: MutableList<Long>? = null,
     ) {
         // A Manual workout (no guide) plans nothing here, at every level: Full's session lines are hands-free
         // lines, and the M-S/M-V timelines stay as they were (code review F4).
         if (s.guide == null) return
         val full = detail == VoiceDetail.GUIDED && voice?.guide != null
         when (val p = s.phase) {
-            Phase.Ready -> ready(s, full, voice, opts, out)
+            Phase.Ready -> ready(s, full, voice, opts, out, breaths)
             is Phase.Resting -> if (full && p.pausedLeftMs == null && !p.switchSide) rest(s, p, voice!!, out)
             Phase.Done -> if (full) summary(s, voice!!, out)
             is Phase.Timing -> Unit
         }
     }
 
-    private fun ready(s: PlayerState, full: Boolean, voice: HoldVoice?, opts: GuideOptions, out: MutableList<PlannedCue>) {
+    private fun ready(
+        s: PlayerState, full: Boolean, voice: HoldVoice?, opts: GuideOptions, out: MutableList<PlannedCue>, breaths: MutableList<Long>? = null,
+    ) {
         val g = s.guide ?: return
         if (g.held) return
         val e = s.current ?: return
@@ -151,6 +184,10 @@ object GuidePlan {
                     k > 1 -> out += PlannedCue("g:tick:$id:$k", start, sound = CueSound.TICK)
                 }
                 val top = start + down
+                // The exhale on effort: on the lift (the count's number), early reps of the first set only.
+                if (breaths != null && setNo == 1 && target >= REP_BREATH_MIN_TARGET && k <= REP_BREATH_REPS &&
+                    rep - down >= REP_BREATH_MIN_PHASE_MS
+                ) breaths += top + REP_BREATH_DELAY_MS
                 val text = if (target >= MORE_MIN_TARGET && k == target - 3) lines!!.moreN.format(Locale.ROOT, 3) else k.toString()
                 out += line("g:n:$id:$k", top, text, CueLevel.P1, voice!!)
             }

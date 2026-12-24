@@ -105,8 +105,10 @@ class BreathSynthTest {
         assertEquals(0L, bed.phaseAt(6_000))
         assertEquals(4_000L, bed.phaseAt(20_000))
         assertNull(bed.phaseAt(58_000))
+        // Auto stays the route's Air until Rohit's D-B2 yes (fix round 1, code S2 / UI M2).
         assertEquals(BreathStyle.AIR, BreathStyle.AUTO.resolve(AudioRoute.HEADPHONES))
         assertEquals(BreathStyle.AIR_TONE, BreathStyle.AUTO.resolve(AudioRoute.SPEAKER))
+        assertEquals(BreathStyle.REAL, BreathStyle.REAL.resolve(AudioRoute.SPEAKER))
     }
 
     @Test fun renderIsFastEnough() {

@@ -279,7 +279,7 @@
     <string name="privacy_line">Camera frames are processed on this phone and never stored or sent by Kinetry. Motion replays, if you turn them on, keep body points, not pictures. Kinetry uses the internet only to download food data when you tap Download, and, in builds from GitHub, to check for a newer version when you tap Check; your data stays on the phone.</string>
     <string name="settings_safety_title">A note on safety</string>
     <string name="safety_note">Kinetry gives general exercise guidance, not medical advice. Check with a doctor or physio before starting if you have an injury or health condition. Stop if you feel pain, dizziness or shortness of breath.</string>
-    <string name="settings_licences_sub">Fonts, the pose model and libraries</string>
+    <string name="settings_licences_sub">Fonts, sounds, the pose model and libraries</string>
     <string name="settings_more_apps_sub">Quilt Tally and Lumber Tally</string>
 
     <string name="licences_title">Open-source licences</string>
@@ -288,6 +288,7 @@
     <string name="licences_ofl">SIL Open Font License 1.1</string>
     <string name="licences_software">Software and models</string>
     <string name="licences_data">Food data sources</string>
+    <string name="licences_sounds">Sounds</string>
 
     <string name="more_apps_title">More apps</string>
     <string name="more_apps_intro">Other apps from Kitewise. Each opens in the Play Store.</string>
@@ -1016,6 +1017,8 @@
     <string name="settings_developer">Developer</string>
     <string name="settings_update_sim">Update simulator</string>
     <string name="settings_update_sim_sub">Debug builds only: fake Play update states</string>
+    <string name="settings_sound_lab">Sound lab</string>
+    <string name="settings_sound_lab_sub">Debug builds only: hear and pick Real breath takes</string>
     <string name="forced_play_not_opened">Google Play didn\'t open its update screen. Tap Update now to try again.</string>
     <string name="github_reinstall_body">This version is signed differently. To install it, Android must remove this copy, and with it your workouts and history. Export your data first, then import it after.</string>
     <string name="forced_annotation_waiting">Update · waiting</string>

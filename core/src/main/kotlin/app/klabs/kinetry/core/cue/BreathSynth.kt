@@ -237,11 +237,29 @@ data class BreathBed(
     val zeroMs: Long,
     val startMs: Long,
     val stopMs: Long,
+    /**
+     * Which hold this is, stable across a pause and resume (whose [zeroMs] moves): the move, its logged sets and the
+     * side. Empty: the hold is known by [zeroMs] only. [BedChoice] keeps a hold's fallback by it (tester T5).
+     */
+    val hold: String = "",
 ) {
+    /** The hold's identity for choices that last the whole hold. */
+    val holdKey: String get() = hold.ifEmpty { "z$zeroMs" }
+
     /** Position in the cycle at clock time [at], or null when the bed is silent then. */
     fun phaseAt(at: Long): Long? {
         val into = at - zeroMs - startMs
         if (into < 0 || at >= stopMs) return null
         return into % pace.cycleMs
+    }
+
+    /**
+     * Position in a loop of [cycles] cycles at clock time [at] (Real breath's 4-cycle round-robin loop: item 7),
+     * or null when the bed is silent then. The dot keeps [phaseAt]; only the mixer reads the loop.
+     */
+    fun loopPhaseAt(at: Long, cycles: Int): Long? {
+        val into = at - zeroMs - startMs
+        if (into < 0 || at >= stopMs) return null
+        return into % (pace.cycleMs * cycles.coerceAtLeast(1))
     }
 }

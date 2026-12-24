@@ -1,0 +1,6 @@
+# The Vorbis encoder, pinned (fix round 1, S3): CI installs exactly these (Ubuntu 24.04) and fails if dpkg reports
+# anything else. The bytes come from libvorbisenc2/libvorbis0a, not only from vorbis-tools.
+vorbis-tools=1.4.2-2
+libvorbisenc2=1.3.7-1build3
+libvorbis0a=1.3.7-1build3
+libogg0=1.3.5-3build1

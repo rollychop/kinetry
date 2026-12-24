@@ -212,7 +212,7 @@ fun PlayerRoute(
                 ?.let { cues.say(it, app.klabs.kinetry.core.cue.CueLevel.P1) }
         }
     }
-    val airChosen = settings.breathStyle.isAir && s.entries.any { it.breathe }
+    val airChosen = settings.breathStyle.isBed && s.entries.any { it.breathe }
     val trackOpen = (guided || airChosen) && s.phase !is Phase.Done
     val buttonsOn = guided && settings.earphoneButtons && s.phase !is Phase.Done
     LaunchedEffect(lifecycle, trackOpen, buttonsOn) {

@@ -1,0 +1,180 @@
+name: Breath sounds
+
+# Real breath takes (reviews/real-breath-critique.md, step B1). Downloads the pinned CC0 BigSoundBank recordings
+# (tools/sounds/breath/sources.json; SHA-256 must match; a missing pin is recorded only by a manual run with
+# record=true, never on push), checks each page still states its CC0 licence, cuts them at the
+# hand-pinned points in cuts.json, checks every take (transients, audibility, A-weighted loudness, size), encodes
+# with the pinned encoder (encoder-pins.txt: vorbis-tools and the libvorbis/libogg it links, -q 0 --serial 1) twice
+# and fails unless both runs give the same bytes, and unless an unchanged input set reproduces the shipped pins.
+# Commits (pins; with publish, the OGGs + manifest + BreathPins.kt + NOTICE) go only to a wip/ branch, never main,
+# author Rohit. Publish: a manual run with publish=true, or "[breath-publish]" in the pushed commit's message.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Commit the takes into the app (wip/ branches only)
+        type: boolean
+        default: false
+      record:
+        description: Record missing source SHA-256 pins (trust on first download; never on push)
+        type: boolean
+        default: false
+  push:
+    branches: ['wip/**']
+    paths: ['tools/sounds/breath/**', '.github/workflows/breath-sounds.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: breath-sounds-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  takes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      has_cuts: ${{ steps.cuts.outputs.has }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pipeline tests
+        run: python3 -I -m unittest discover -s tools/sounds/breath -v
+
+      # Each source page must still say its pinned licence string (warn on push; a publish fails without it).
+      - name: Licence on every source page
+        env:
+          STRICT: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) || contains(github.event.head_commit.message, '[breath-publish]') }}
+        run: python3 -I tools/sounds/breath/process.py licence $([ "$STRICT" = "true" ] && echo --strict)
+
+      - name: Fetch sources (SHA-256 pinned; missing pins recorded only on a manual record=true run)
+        env:
+          RECORD: ${{ github.event_name == 'workflow_dispatch' && inputs.record }}
+        run: |
+          python3 -I tools/sounds/breath/process.py fetch --dir /tmp/breath-src $([ "$RECORD" = "true" ] && echo --record)
+          git diff --stat -- tools/sounds/breath/sources.json
+
+      - name: Proposals (auto segmentation, for picking cuts)
+        run: python3 -I tools/sounds/breath/process.py propose --dir /tmp/breath-src --out /tmp/breath-prop
+
+      - id: cuts
+        run: echo "has=$([ -f tools/sounds/breath/cuts.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Pinned encoder (vorbis-tools, libvorbisenc2, libvorbis0a, libogg0)
+        if: steps.cuts.outputs.has == 'true'
+        run: |
+          PINS=$(grep -v '^#' tools/sounds/breath/encoder-pins.txt | xargs)
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends --allow-downgrades $PINS || { for p in $PINS; do apt-cache madison "${p%%=*}"; done; exit 1; }
+          for p in $PINS; do
+            GOT="${p%%=*}=$(dpkg-query -W -f='${Version}' "${p%%=*}")"
+            if [ "$GOT" != "$p" ]; then echo "encoder pin $p, installed $GOT"; exit 1; fi
+            echo "ok $GOT"
+          done
+          oggenc --version
+
+      - name: Build and encode twice (must be identical)
+        if: steps.cuts.outputs.has == 'true'
+        run: |
+          for r in 1 2; do
+            python3 -I tools/sounds/breath/process.py build --dir /tmp/breath-src --out /tmp/breath-out$r
+            python3 -I tools/sounds/breath/process.py encode --out /tmp/breath-out$r
+            python3 -I tools/sounds/breath/process.py hashes --out /tmp/breath-out$r > /tmp/hashes$r.json
+          done
+          diff /tmp/hashes1.json /tmp/hashes2.json && echo "deterministic: $(wc -l < /tmp/hashes1.json) lines identical"
+          # Unchanged inputs must give the shipped bytes (else the runner's encoder drifted: only a publish re-pins).
+          python3 -I tools/sounds/breath/process.py verify --out /tmp/breath-out1
+          cat /tmp/breath-out1/build-report.json
+          ls -l /tmp/breath-out1/ogg
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breath-pins
+          path: tools/sounds/breath/sources.json
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breath-listen
+          path: |
+            /tmp/breath-prop/
+            /tmp/breath-out1/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breath-sources
+          path: /tmp/breath-src/*.wav
+          retention-days: 14
+          if-no-files-found: ignore
+
+  commit:
+    needs: takes
+    if: startsWith(github.ref_name, 'wip/') && github.ref_type == 'branch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then echo "Never on main"; exit 1; fi
+
+      # The commit that was built (fix round 1, S4): if the branch moved meanwhile, the push is refused
+      # (non-fast-forward), so takes built from older cuts never land on newer code.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: breath-pins
+          path: /tmp/pins
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: breath-listen
+          path: /tmp/listen
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: breath-sources
+          path: /tmp/listen/sources
+
+      # For picking cuts away from CI (artefact downloads are out of reach there): the CC0 sources, proposals and
+      # build output on a throwaway branch ci-breath-<branch> (force-pushed, never merged; safe to delete).
+      - name: Push listen files to ci-breath-<branch>
+        run: |
+          cd /tmp/listen
+          git init -q -b ci-breath
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "Breath listen files for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-breath:ci-breath-${GITHUB_REF_NAME//\//-}"
+
+      - name: Commit pins, and the takes when publishing
+        env:
+          PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) || contains(github.event.head_commit.message, '[breath-publish]') }}
+          HAS_CUTS: ${{ needs.takes.outputs.has_cuts }}
+        run: |
+          git config user.name Rohit
+          git config user.email rollychop@gmail.com
+          cp /tmp/pins/sources.json tools/sounds/breath/sources.json
+          MSG="Breath sources: SHA-256 pins recorded by CI"
+          if [ "$PUBLISH" = "true" ] && [ "$HAS_CUTS" = "true" ]; then
+            OUT=$(dirname "$(find /tmp/listen -name build-report.json | head -1)")
+            python3 -I tools/sounds/breath/process.py publish --out "$OUT"
+            MSG="Breath takes from CI (pinned oggenc, deterministic): assets, manifest, BreathPins, NOTICE"
+          fi
+          for f in tools/sounds/breath/sources.json tools/sounds/breath/NOTICE.md tools/sounds/breath/manifest.json app/src/main/assets/breath app/src/debug/assets/breath-candidates core/src/main/kotlin/app/klabs/kinetry/core/cue/BreathPins.kt; do
+            if [ -e "$f" ]; then git add -A "$f"; fi
+          done
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -q -m "$MSG"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

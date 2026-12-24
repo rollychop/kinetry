@@ -160,6 +160,22 @@ Built: Auto/Ask/Manual with a saved lead-in time (`Guide.startAt`, held after pr
 - [x] **Recheck 2 (independent): PASS** (reviews/ime-review.md); merged to main 8d6df104 after merging release-14 into wip/ime (9d23d340, CI green).
 - [ ] IME nits left: C3 KtBarFrame content lambda per measure (kept: a same-frame state handoff would risk the one-pass agreement); C4 `composed` → Modifier.Node; landscape on a ~411dp-tall phone shows only the text wells (labels scroll off, the bar's fade touches the wells' lower edge); `KtSheet` inherits `LocalStickyBar` from a screen with a sticky bar (extra room, harmless); Android 9/10 phone in check 65.
 
+## Real breath (branch `wip/breath`, [critique](reviews/real-breath-critique.md) items 1–14, B0–B7)
+Built: CI pipeline `.github/workflows/breath-sounds.yml` + `tools/sounds/breath/` (pinned CC0 BigSoundBank WAVs by SHA-256, hand-pinned cuts, transient/audibility/A-weighted loudness checks, pinned oggenc 1.4.2-2 `-q 0 --serial 1`, two runs byte-identical, publish only on wip/), 15 shipped takes (162,952 B: 6 nose inhales, 6 nose exhales, 3 exertion exhales, "Deeper") + 18 debug-only candidates, `RealBreath` renderer (sqrt-Hann granular stretch, Catmull-Rom resample, 4-cycle round-robin loop, A-weighted level = Air's), Real breath style (an explicit choice; Air for a hold whose loop isn't ready, never silence), 12 dB duck, rep exhales on the tempo count (off), "Guide the first six breaths only" (off), Sound lab (debug), licences row. Real-phone 66–73.
+Fix round 1 (reviews/breath-*.md): every shipped take rotates at every pace and a new seed each hold (M2); weighted time map so a take's quiet end never eats the phase (item 9); lead-in trimmed in CI (onset ~100 ms, ≤ 165 ms in the render); −3 dB low shelf under 300 Hz; level matched on the Leq over a breath (earphones vs Air, speaker +1.6 dB vs Air + tone, ≤ 1 dB at every preset); rep exhale 200 ms after the count's number, ducked 12 dB under speech, fades when the track closes (M1); render failures never retried (S1); render ~50 ms; ≤ 48 kHz track; Auto stays Air until D-B2; R1-out-05927 swapped for R1-out-00119 (its quiet end); pipeline: encoder libs pinned, licence gate, pins recorded only on request, verify step, built commit pushed.
+
+**Owner decisions:**
+- [ ] **D-B1 pick takes by ear:** Settings → Developer → Sound lab (debug build) → tick → Copy picks → paste to us. Until then the shipped set is the measured pick (cleanest onset/sustain, no clicks or voicing).
+- [ ] **D-B2 Real breath as the default:** Auto stays Air / Air + tone (fix round 1, reviewers' call: no silent change for release-13 Auto users). Say yes after D-B1 and `BreathStyle.AUTO_IS_REAL` flips to true (for new and existing Auto users).
+- [ ] **D-B3 Lighter voice (~+145 KB):** no calm lighter CC0 source yet (BigSoundBank's breathless woman is in the Sound lab as a candidate only).
+- [ ] **Optionally upload Freesound originals to `breath-src-v1`** (owner): Freesound's API is non-commercial and needs a login, so CI never calls it. If you download R4–R6 originals by hand (logged in), upload them to a `breath-src-v1` prerelease; the pipeline can then pin and cut them (longer takes, smaller stretch).
+
+**Leftovers:**
+- [ ] **Stretch range:** R1's calm breaths are only ~0.8 s in / ~1.1 s out above the noise, so the takes (1.28–1.43 s in, 2.58–2.66 s out after the lead-in trim) can't be cut longer from these sources. 4 · 6 stretches the whole inhale ×2.8–3.1 (middle ×4.1–5.0) and exhale ×2.3 (middle ×2.6–2.7), over the critique's 0.75–1.8; grains are 90 ms (±45) above ×1.8. Longer takes need new sources (R4–R6 via the item above). Listening item (Sound lab, D-B1).
+- [ ] **Listen WAVs from the real code** (item 14): the Sound lab plays the real renderer on the phone; a JVM dump needs a Vorbis decoder in tests (not added). Delete `research/breathproto/air_current_4_6.ogg` as an A/B reference (stale envelope).
+- [ ] **B7 synth upgrade** (formant inhale for Air): optional, after listening.
+- [ ] **Camera-triggered rep breath:** deferred until real-phone lag numbers (item 13).
+
 ## Review nits after the d2 + sounds merge (none blocks)
 - [ ] Q1 (d2 review): `PackManager.foodDbLocked` keeps a retired read-only DB open until the process ends if a file goes unusable without `close`/`remove`. Negligible.
 - [ ] Q2 (d2 review): `DietContainer` test base still creates the unused process-wide `diet_settings` DataStore; test DataStore scopes are never cancelled. Test-only.

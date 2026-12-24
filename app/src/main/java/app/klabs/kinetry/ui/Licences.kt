@@ -91,6 +91,14 @@ object Licences {
         Component("TinyCLIP ResNet-19M (food photo model)", "vision-v1", Kind.MIT, "github.com/microsoft/Cream (TinyCLIP)", "licenses/model-TinyCLIP-MIT.txt"),
     )
 
-    /** Fonts, software, then data sources: the index the licence reader route takes. */
-    val all: List<Component> get() = fonts + software + data
+    /**
+     * Recorded sounds: Real breath's takes, cut from CC0 recordings (tools/sounds/breath/NOTICE.md lists every take
+     * and its source page). CC0 asks for no credit; this is provenance.
+     */
+    val sounds = listOf(
+        Component("Breath recordings by Joseph Sardin (BigSoundBank)", null, Kind.CC0, "bigsoundbank.com", "licenses/sounds-BigSoundBank-CC0.txt"),
+    )
+
+    /** Fonts, software, data sources, then sounds: the index the licence reader route takes. */
+    val all: List<Component> get() = fonts + software + data + sounds
 }

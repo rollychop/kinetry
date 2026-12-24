@@ -121,6 +121,9 @@ object Routes {
     /** Debug builds only: Settings → Developer → Update simulator. */
     const val DEV_UPDATES = "dev_updates"
 
+    /** Debug builds only: Settings → Developer → Sound lab (Real breath takes). */
+    const val DEV_SOUND_LAB = "dev_sound_lab"
+
     val TOP = listOf(TODAY, DietRoutes.FOOD, LIBRARY, PROGRESS, PLANS)
 
     fun exercise(id: String) = "exercise/$id"
@@ -542,11 +545,18 @@ fun KinetryApp(
                         data = data,
                         onDiet = { nav.navigate(DietRoutes.SETTINGS) },
                         onUpdateSimulator = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DEV_UPDATES) }) else null,
+                        onSoundLab = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DEV_SOUND_LAB) }) else null,
                         cueSampler = cueSampler,
                     )
                 }
                 if (BuildConfig.DEBUG) {
                     composable(Routes.DEV_UPDATES) { app.klabs.kinetry.update.UpdateSimulatorScreen(onBack = { nav.popBackStack() }) }
+                    composable(Routes.DEV_SOUND_LAB) {
+                        app.klabs.kinetry.audio.SoundLabScreen(
+                            onBack = { nav.popBackStack() },
+                            pace0 = app.klabs.kinetry.core.cue.BreathPace.decode(settings.breathPace),
+                        )
+                    }
                 }
                 composable(Routes.LICENCES) {
                     LicencesScreen(onBack = { nav.popBackStack() }, onRead = { nav.navigate(Routes.licence(it)) })
