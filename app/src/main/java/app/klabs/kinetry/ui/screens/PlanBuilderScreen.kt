@@ -83,6 +83,7 @@ import app.klabs.kinetry.ui.kit.KtIconButton
 import app.klabs.kinetry.ui.kit.KtRow
 import app.klabs.kinetry.ui.kit.KtScreen
 import app.klabs.kinetry.ui.kit.KtSearchField
+import app.klabs.kinetry.ui.kit.keepInViewWhenFocused
 import app.klabs.kinetry.ui.kit.KtSheet
 import app.klabs.kinetry.ui.kit.ChipRow
 import app.klabs.kinetry.ui.kit.KtToastHost
@@ -321,7 +322,7 @@ fun PlanBuilderScreen(
 private fun NameField(value: String, onChange: (String) -> Unit) {
     val c = Kt.colors
     val label = stringResource(R.string.builder_name)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.keepInViewWhenFocused(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         AnnotationText(label)
         BasicTextField(
             value = value, onValueChange = onChange, singleLine = true,

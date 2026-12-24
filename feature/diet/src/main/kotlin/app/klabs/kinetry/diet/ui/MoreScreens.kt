@@ -173,12 +173,18 @@ fun TargetsScreen(
             }
             if (ui.showKcal && t.kcal != null) {
                 SectionHeader(stringResource(R.string.diet_custom_target))
-                DietField(stringResource(R.string.diet_custom_kcal), typed, { typed = it }, number = true, note = stringResource(R.string.diet_custom_note))
+                val saveCustom = {
+                    val v = parseWholeNumber(typed)
+                    if (v != null && TargetMath.needsConfirm(v)) confirm = v else onSetCustom(v)
+                }
+                val focus = androidx.compose.ui.platform.LocalFocusManager.current
+                // The keyboard's Done saves (as the button does); its Save button stays in view above the keyboard.
+                DietField(
+                    stringResource(R.string.diet_custom_kcal), typed, { typed = it }, number = true, note = stringResource(R.string.diet_custom_note),
+                    onDone = { focus.clearFocus(); if (parseWholeNumber(typed) != null) saveCustom() }, keepClearBelow = 72.dp,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    KtButton(stringResource(R.string.food_save), {
-                        val v = parseWholeNumber(typed)
-                        if (v != null && TargetMath.needsConfirm(v)) confirm = v else onSetCustom(v)
-                    }, style = KtButtonStyle.Outlined, enabled = parseWholeNumber(typed) != null)
+                    KtButton(stringResource(R.string.food_save), { saveCustom() }, style = KtButtonStyle.Outlined, enabled = parseWholeNumber(typed) != null)
                     if (ui.profile?.customKcal != null) KtButton(stringResource(R.string.diet_custom_clear), { typed = ""; onSetCustom(null) }, style = KtButtonStyle.Ghost)
                 }
             }

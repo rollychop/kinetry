@@ -246,8 +246,9 @@ fun KinetryApp(
         BottomItem(Routes.PLANS, stringResource(R.string.nav_plans), KtIcons.Plans),
     )
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().background(Kt.colors.bg)) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+    // The bar's height is consumed as an inset, so a tab's keyboard padding counts only the keyboard above it.
+    val bar: (@Composable () -> Unit)? = if (route in Routes.TOP) ({ KtBottomBar(items, route) { goTop(it) } }) else null
+    app.klabs.kinetry.ui.kit.KtBarFrame(bar, Modifier.background(Kt.colors.bg)) {
             NavHost(
                 nav,
                 startDestination = Routes.TODAY,
@@ -602,10 +603,6 @@ fun KinetryApp(
                     MoreAppsScreen(onBack = { nav.popBackStack() }, onOpen = { openStore(context, it) })
                 }
             }
-        }
-        if (route in Routes.TOP) {
-            KtBottomBar(items, route) { goTop(it) }
-        }
     }
     KtToastHost(toast, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 88.dp))
     }

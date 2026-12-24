@@ -257,7 +257,7 @@ fun PlateNameSheet(onSave: (String) -> Unit, onDismiss: () -> Unit, items: List<
             AnnotationText(items.joinToString(ANNOTATION_SEP), color = Kt.colors.ink)
             Spacer(Modifier.height(12.dp))
         }
-        DietField(stringResource(R.string.food_plate_name), name, { name = it }, hint = suggested)
+        DietField(stringResource(R.string.food_plate_name), name, { name = it }, hint = suggested, onDone = { if (name.isNotBlank()) onSave(name) })
         Spacer(Modifier.height(16.dp))
         KtButton(stringResource(R.string.food_save), { onSave(name) }, Modifier.fillMaxWidth(), enabled = name.isNotBlank(), tall = true)
         Spacer(Modifier.height(8.dp))
@@ -293,7 +293,11 @@ fun PlateSheet(
             }
             Spacer(Modifier.height(16.dp))
             if (renaming) {
-                DietField(stringResource(R.string.food_plate_name), name, { name = it })
+                // Done renames; the Save button below stays in view above the keyboard.
+                DietField(
+                    stringResource(R.string.food_plate_name), name, { name = it },
+                    onDone = { if (name.isNotBlank()) { onRename(name); renaming = false } }, keepClearBelow = 64.dp,
+                )
                 Spacer(Modifier.height(8.dp))
                 KtButton(stringResource(R.string.food_save), { onRename(name); renaming = false }, Modifier.fillMaxWidth(), style = KtButtonStyle.Outlined, enabled = name.isNotBlank())
             } else {

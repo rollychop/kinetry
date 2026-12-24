@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import app.klabs.kinetry.ui.kit.AnnotationText
 import app.klabs.kinetry.ui.kit.KtChip
 import app.klabs.kinetry.ui.kit.focusRing
+import app.klabs.kinetry.ui.kit.keepInViewWhenFocused
+import app.klabs.kinetry.ui.kit.nextOrClose
 import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtShape
 
@@ -61,9 +64,13 @@ fun DietField(
     noteIcon: Boolean = false,
     /** False: no visible label (a sheet's title already says it); TalkBack still reads [label]. */
     showLabel: Boolean = true,
+    /** Room kept clear below the field while it has focus, for a button that follows it (its Save). */
+    keepClearBelow: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     val c = Kt.colors
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val focus = LocalFocusManager.current
+    // The whole field (label, well, error and note) stays above the keyboard and the sticky bar while focused.
+    Column(modifier.fillMaxWidth().keepInViewWhenFocused(keepClearBelow), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (showLabel) AnnotationText(label)
         BasicTextField(
             value = value,
@@ -87,7 +94,8 @@ fun DietField(
                 },
                 imeAction = if (onDone != null) ImeAction.Done else ImeAction.Next,
             ),
-            keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
+            // Next goes on to the next field; on the last one it closes the keyboard instead of doing nothing.
+            keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions(onNext = { focus.nextOrClose() }),
             modifier = Modifier.fillMaxWidth().focusRing(KtShape.control).semantics {
                 contentDescription = label
                 error?.let { this.error(it) }

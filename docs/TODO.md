@@ -148,6 +148,9 @@ Built: Auto/Ask/Manual with a saved lead-in time (`Guide.startAt`, held after pr
 - [x] **G-A recheck 1 fixes** (merge commit): R1 the close fade is played out (track drained to the written end, then paused) before release, check 59 line added; N2 Hindi player hero "%d सेकंड में शुरू"; N3 the inhale swell is a fixed ~1.2 s (`BreathSynth.swellOf`), every preset and the 8 s maximum ≥ −12 dB 0.5 s into each phase (test), hash re-pinned 203bb0510e2a0e67.
 - [ ] **G-A recheck 1 leftovers** ([code](reviews/ga-code-review.md) R2, [UI](reviews/ga-ui-critique.md) N1): R2 Robolectric Back tests for the hands-free screen (Floor exits, Pocket swallows, picker = Not now), today only check 62; N1 at 1.6× and in Hindi (96, 96b, 96c) the guide strip slices the breath card or Next pose card: give the column bottom padding equal to the strip, or put the strip in the bottom panel.
 
+## Keyboard (IME) fixes (branch `wip/ime`)
+- [x] Body tab waist and neck readings (Rohit, release-13 on his phone): the keyboard covered the fields. Now every screen and sheet pads by the keyboard once (`KtScreen`, `KtSheet`, the bottom bar's height consumed by `KtBarFrame`), a focused field scrolls clear of the keyboard and the sticky Save bar (`keepInViewWhenFocused`), Next on the last field closes the keyboard, Done saves on custom calories and plate names, Search closes the keyboard. Tests `ImeTest`/`ImeTestBig`, pictures `ime-*`, real-phone check 65. (FIXCOMMIT)
+
 ## Review nits after the d2 + sounds merge (none blocks)
 - [ ] Q1 (d2 review): `PackManager.foodDbLocked` keeps a retired read-only DB open until the process ends if a file goes unusable without `close`/`remove`. Negligible.
 - [ ] Q2 (d2 review): `DietContainer` test base still creates the unused process-wide `diet_settings` DataStore; test DataStore scopes are never cancelled. Test-only.

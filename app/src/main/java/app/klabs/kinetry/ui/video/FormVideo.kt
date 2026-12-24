@@ -66,6 +66,7 @@ import app.klabs.kinetry.ui.kit.KtIconButton
 import app.klabs.kinetry.ui.kit.KtIcons
 import app.klabs.kinetry.ui.kit.KtRow
 import app.klabs.kinetry.ui.kit.KtSheet
+import app.klabs.kinetry.ui.kit.keepInViewWhenFocused
 import app.klabs.kinetry.ui.kit.SheetTitle
 import app.klabs.kinetry.ui.kit.focusRing
 import app.klabs.kinetry.ui.theme.Kt
@@ -321,7 +322,7 @@ fun VideoLinkSheet(
     // Scrolls at large text, so Save is always reachable.
     KtSheet(onDismiss) { Column(Modifier.verticalScroll(rememberScrollState())) {
         SheetTitle(stringResource(R.string.video_sheet_title), stringResource(R.string.video_sheet_sub, exerciseName))
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.keepInViewWhenFocused(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AnnotationText(label, color = if (invalid) c.accentInk else c.inkMuted)
             BasicTextField(
                 value = text,
