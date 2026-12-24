@@ -1,5 +1,10 @@
 package app.klabs.kinetry.ui
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.geometry.Rect
@@ -12,12 +17,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import java.awt.BasicStroke
-import java.awt.Color
-import java.awt.Font
-import java.awt.RenderingHints
 import java.io.File
-import javax.imageio.ImageIO
+import java.io.FileOutputStream
 
 /**
  * A software keyboard for Robolectric, which has none: the window insets a phone sends when the keyboard is up
@@ -72,33 +73,34 @@ object Ime {
      */
     fun paintKeyboard(png: String, density: Float) {
         val f = File(png)
-        val img = ImageIO.read(f) ?: return
-        val g = img.createGraphics()
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        val h = (KEYBOARD_DP * density).toInt()
+        val src = BitmapFactory.decodeFile(f.path) ?: return
+        val img = src.copy(Bitmap.Config.ARGB_8888, true)
+        val canvas = Canvas(img)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val h = KEYBOARD_DP * density
         val top = img.height - h
-        g.color = Color(0xE3, 0xE5, 0xE8)
-        g.fillRect(0, top, img.width, h)
-        g.color = Color(0xC4, 0xC7, 0xCC)
-        g.stroke = BasicStroke(density)
-        g.drawLine(0, top, img.width, top)
-        val rowH = (44 * density).toInt()
-        val gap = (8 * density).toInt()
-        val keys = listOf(10, 9, 9, 5)
-        keys.forEachIndexed { r, n ->
+        paint.color = 0xFFE3E5E8.toInt()
+        canvas.drawRect(0f, top, img.width.toFloat(), img.height.toFloat(), paint)
+        paint.color = 0xFFC4C7CC.toInt()
+        paint.strokeWidth = density
+        canvas.drawLine(0f, top, img.width.toFloat(), top, paint)
+        val rowH = 44 * density
+        val gap = 8 * density
+        listOf(10, 9, 9, 5).forEachIndexed { r, n ->
             val y = top + gap * 2 + r * (rowH + gap)
             val w = (img.width - gap * (n + 1)) / n
+            paint.color = 0xFFFFFFFF.toInt()
             for (i in 0 until n) {
-                g.color = Color.WHITE
-                g.fillRoundRect(gap + i * (w + gap), y, w, rowH, (6 * density).toInt(), (6 * density).toInt())
+                val x = gap + i * (w + gap)
+                canvas.drawRoundRect(RectF(x, y, x + w, y + rowH), 6 * density, 6 * density, paint)
             }
         }
-        g.color = Color(0x5F, 0x63, 0x68)
-        g.font = Font(Font.SANS_SERIF, Font.BOLD, (12 * density).toInt())
+        paint.color = 0xFF5F6368.toInt()
+        paint.textSize = 12 * density
+        paint.isFakeBoldText = true
         val label = "KEYBOARD (${KEYBOARD_DP}dp)"
-        runCatching { g.drawString(label, (img.width - g.fontMetrics.stringWidth(label)) / 2, img.height - (14 * density).toInt()) }
-        g.dispose()
-        ImageIO.write(img, "png", f)
+        canvas.drawText(label, (img.width - paint.measureText(label)) / 2, img.height - 14 * density, paint)
+        FileOutputStream(f).use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }
 
