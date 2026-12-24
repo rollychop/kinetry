@@ -1,6 +1,6 @@
 # Kinetry — handoff (read this first)
 
-Updated: 2026-12-24 UTC (D4b implementer pass). Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
+Updated: 2026-12-24 UTC (D4b fix round 1). Keep this file current at every milestone (also copied to docs/HANDOFF.md in the repo).
 
 ## Fixed rules (never change without Rohit's yes)
 - Repo: https://github.com/rollychop/kinetry (PUBLIC). Android, Kotlin 2.2.20, AGP 8.13, Compose, Room, minSdk 28, target 36. App id `in.klabs.kinetry`, namespace `app.klabs.kinetry`.
@@ -27,11 +27,11 @@ Start every agent prompt with this shared prefix, then the job:
 - Real-phone numbering on main: 26 traffic, 27–35 sounds, 36–39 in-app updates, 40–48 voice and form videos, 49–52 barcode, 53–56 the D4b photo Beta (on wip/d4b), 57–64 guided mode.
 - README screenshots refreshed from ci-screens-main (ba052c1), plus rows for Barcode scan and Hands-free.
 - Size gate: skips releases whose target_commitish is the build's own commit (compares with the previous release-N).
-- **D4b photo suggestions (Beta) on `wip/d4b`** (not merged; implementer done, review loop next). Pipeline `.github/workflows/food-vision.yml` + `tools/diet-data/vision/` (manual dispatch, publish=false by default and refused on main; a push with `[vision-build]` in the message does a dry build; the per-layer search makes a build take ~40 min). **Published `vision-v1` (prerelease)**: model 19.2 MB gz / 22.6 MB (12 sensitive conv/FC layers fp16, rest int8; plain int8 failed parity at 0.74–0.76), ImageEmbedder (MediaPipe 1.4.0) parity min 0.9895; index 177 dishes + 20 non-food, 1024-d. Pins committed by CI (03538f6): `feature/diet/src/main/assets/diet/vision-manifest.json`, `VisionPins.kt`. Debug build green with the pins (179c91f, run 51500871725); APK +170 KB over release-13. Screens in screens/d4b (60). Not built: kNN memory/Forget, Downloads row, eval set, hash-locked vision pip. Real-phone 53–56 written.
+- **D4b photo suggestions (Beta) on `wip/d4b`** (not merged; implementer, review and tester done; **fix round 1 done** at 9df9243, recheck next). Tests branch merged, every D4b @Ignore removed. Fix round 1 tables appended to reviews/d4b-code-review.md, d4b-ui-critique.md, d4b-tests.md; screens/d4b refreshed (76, from ci-screens-wip-d4b 3ce900a). Key changes: mapped model kept as a field, non-cancellable open, atomic capture cleanup, 640×480 capture, halving downscale, softmax T = 0.02 (TinyCLIP logit scale is 50, gated in check.py), index-only releases via `"reuseModel": true` (installed decided by SHA), held-out parity set (pinned model 0.9899 min, no republish), hash-locked check/meta venvs. UI: not-food heading + error rows, Search instead, Wi-Fi only before Download, waiting/paused/no-food-data/permission-denied shots, Hindi "दोपहर के खाने में जोड़ें", Unlikely, Try again. Pipeline `.github/workflows/food-vision.yml` + `tools/diet-data/vision/` (manual dispatch, publish=false by default and refused on main; `[vision-build]` in a push message does a ~40 min dry build). **Published `vision-v1` (prerelease)**: model 19.2 MB gz / 22.6 MB (12 conv/FC layers fp16, rest int8), index 177 dishes + 20 non-food, 1024-d; pins in `feature/diet/src/main/assets/diet/vision-manifest.json`, `VisionPins.kt`. APK about +170 KB over release-13 (check the release size gate after merge). Left (TODO): kNN memory/Forget, Downloads row, eval set, non-food ensemble/margin, low-RAM hide if check 54 says so, torch (D4c). Real-phone 53–56.
 - Branches safe to delete (proxy refuses deletes): wip/d2-tests-bugcheck, ci-output-wip-d2-tests-bugcheck, wip/d3, wip/updates, wip/voice-video, wip/d4, wip/d4-tests, wip/guided, wip/guided-tests (all merged).
 
 ## Next (in order)
-1. D4b review loop on `wip/d4b` (code + UI critic + tester `wip/d4b-tests`), then merge. State below; TODO.md "Diet module, D4" lists what is built and not built.
+1. D4b recheck 1 on `wip/d4b` (code + UI critic against the Fix round 1 tables), then merge. State below; TODO.md "Diet module, D4" lists what is built and not built.
 2. Small leftovers from the D4a/G-A rechecks when convenient (TODO).
 3. Each merge: update README screenshots, TODO, this file.
 4. Owner items below (his, not ours).
