@@ -1,0 +1,160 @@
+{
+ "visionVersion": 1,
+ "results": {
+  "float": {
+   "bytes": 74454278,
+   "minCos": 1.0,
+   "meanCos": 1.0,
+   "heldOutMinCos": 1.0,
+   "heldOutMeanCos": 1.0
+  },
+  "dyn-int8-cf": {
+   "bytes": 19283326,
+   "minCos": 0.7438184022903442,
+   "meanCos": 0.9030361175537109,
+   "heldOutMinCos": 0.6926381587982178,
+   "heldOutMeanCos": 0.9077311158180237
+  },
+  "wo-int8-cf": {
+   "bytes": 19312294,
+   "minCos": 0.7648122906684875,
+   "meanCos": 0.9269102811813354,
+   "heldOutMinCos": 0.7492998242378235,
+   "heldOutMeanCos": 0.9332064390182495
+  },
+  "dyn-int8": {
+   "bytes": 19283326,
+   "minCos": 0.7438184022903442,
+   "meanCos": 0.9030361175537109,
+   "heldOutMinCos": 0.6926381587982178,
+   "heldOutMeanCos": 0.9077311158180237
+  },
+  "wo-int8": {
+   "bytes": 19312294,
+   "minCos": 0.7648122906684875,
+   "meanCos": 0.9269102811813354,
+   "heldOutMinCos": 0.7492998242378235,
+   "heldOutMeanCos": 0.9332064390182495
+  },
+  "mixed": {
+   "bytes": 22629974,
+   "minCos": 0.9895090460777283,
+   "meanCos": 0.9963570833206177,
+   "heldOutMinCos": 0.9899060726165771,
+   "heldOutMeanCos": 0.9962503910064697
+  },
+  "pinned": {
+   "bytes": 22629974,
+   "minCos": 0.9895090460777283,
+   "meanCos": 0.9963570833206177,
+   "heldOutMinCos": 0.9899060726165771,
+   "heldOutMeanCos": 0.9962503910064697
+  }
+ },
+ "chosen": "mixed",
+ "failures": [],
+ "convert": {
+  "dim": 1024,
+  "logitScale": 50.00431823730469,
+  "heldOutSeed": 1000003,
+  "skipQuant": false,
+  "dishes": 177,
+  "nonFood": 20,
+  "floatBytes": 74453600,
+  "int8Bytes": {
+   "dyn-int8-cf": 19282576,
+   "wo-int8-cf": 19311544,
+   "dyn-int8": 19282576,
+   "wo-int8": 19311544,
+   "mixed": 22629224
+  },
+  "mixed": {
+   "fp16Layers": 12,
+   "layers": 59,
+   "fp16Weights": 3370686,
+   "minCos": 0.9895090460777283,
+   "meanCos": 0.9963570833206177,
+   "bytes": 22629224,
+   "top": [
+    {
+     "drop": 0.05738,
+     "op": "CONV_2D",
+     "weights": 4356
+    },
+    {
+     "drop": 0.0394,
+     "op": "CONV_2D",
+     "weights": 7744
+    },
+    {
+     "drop": 0.03875,
+     "op": "CONV_2D",
+     "weights": 8712
+    },
+    {
+     "drop": 0.01237,
+     "op": "CONV_2D",
+     "weights": 1936
+    },
+    {
+     "drop": 0.0103,
+     "op": "CONV_2D",
+     "weights": 991232
+    },
+    {
+     "drop": 0.00772,
+     "op": "CONV_2D",
+     "weights": 247808
+    },
+    {
+     "drop": 0.00685,
+     "op": "CONV_2D",
+     "weights": 15488
+    },
+    {
+     "drop": 0.00636,
+     "op": "CONV_2D",
+     "weights": 61952
+    },
+    {
+     "drop": 0.00271,
+     "op": "FULLY_CONNECTED",
+     "weights": 1982464
+    },
+    {
+     "drop": 0.00156,
+     "op": "CONV_2D",
+     "weights": 30976
+    },
+    {
+     "drop": 0.00121,
+     "op": "CONV_2D",
+     "weights": 594
+    },
+    {
+     "drop": 0.00106,
+     "op": "CONV_2D",
+     "weights": 17424
+    }
+   ]
+  },
+  "textSelfTop1": 0.9717514124293786,
+  "checkpointSha256": "02f5c7170051cf122172a9f9d6332c9f57ceada0dc94e37193560628ad59ce6d",
+  "versions": {
+   "torch": "2.15.0+cpu",
+   "litert-torch": "0.12.0",
+   "numpy": "2.4.6"
+  }
+ },
+ "files": {
+  "model": {
+   "unpackedSize": 22629974,
+   "unpackedSha256": "5c40ab999831f3e5c8b2de5aaf81612b2f2bf857a752aa4b5e4e3c91af84fdd9",
+   "reused": false
+  },
+  "index": {
+   "unpackedSize": 406395,
+   "unpackedSha256": "18538355559c82fbbf40571b9af45d0be1594288624fa6f6c07ed6f3f1de5113"
+  }
+ }
+}

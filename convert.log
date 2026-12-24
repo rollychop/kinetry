@@ -1,0 +1,661 @@
+WARNING:torchao.kernel.intmm:Warning: Detected no triton, on systems without Triton certain kernels will not work
+W1224 05:04:57.477000 3071 torch/utils/_pytree.py:646] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+wrapper vs encode_image: min cosine 1.000000
+(00:00) [START] LiteRT-Torch Convert
+(00:00) [START] LiteRT-Torch Convert > Torch Export: serving_default
+(00:01) [START] LiteRT-Torch Convert > Torch Export: serving_default > 
+ExportedProgram Run Decompositions
+(00:02) [ DONE] LiteRT-Torch Convert > Torch Export: serving_default > 
+ExportedProgram Run Decompositions (+00:01)
+(00:02) [ DONE] LiteRT-Torch Convert > Torch Export: serving_default (+00:02)
+(00:02) [START] LiteRT-Torch Convert > Run FX Passes
+(00:02) [START] LiteRT-Torch Convert > Run FX Passes > ExportedProgram Run 
+Decompositions
+(00:05) [ DONE] LiteRT-Torch Convert > Run FX Passes > ExportedProgram Run 
+Decompositions (+00:02)
+(00:05) [ DONE] LiteRT-Torch Convert > Run FX Passes (+00:02)
+(00:05) [START] LiteRT-Torch Convert > Lower to MLIR: serving_default
+(00:05) [START] LiteRT-Torch Convert > Lower to MLIR: serving_default > 
+ExportedProgram Run Decompositions
+(00:08) [ DONE] LiteRT-Torch Convert > Lower to MLIR: serving_default > 
+ExportedProgram Run Decompositions (+00:02)
+(00:08) [START] LiteRT-Torch Convert > Lower to MLIR: serving_default > 
+ExportedProgram Run Decompositions
+(00:08) [ DONE] LiteRT-Torch Convert > Lower to MLIR: serving_default > 
+ExportedProgram Run Decompositions (+00:00)
+(00:08) [START] LiteRT-Torch Convert > Lower to MLIR: serving_default > Create 
+MLIR Module
+(00:09) [ DONE] LiteRT-Torch Convert > Lower to MLIR: serving_default > Create 
+MLIR Module (+00:01)
+(00:09) [ DONE] LiteRT-Torch Convert > Lower to MLIR: serving_default (+00:04)
+(00:09) [START] LiteRT-Torch Convert > Merge MLIR Modules
+(00:09) [ DONE] LiteRT-Torch Convert > Merge MLIR Modules (+00:00)
+(00:09) [START] LiteRT-Torch Convert > Run LiteRT Converter Passes
+(00:10) [ DONE] LiteRT-Torch Convert > Run LiteRT Converter Passes (+00:01)
+(00:10) [ DONE] LiteRT-Torch Convert (+00:10)
+(00:00) [START] Write Model to work/model-float.tflite
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798088708.870865    3071 flatbuffer_export.cc:4457] Estimated count of arithmetic ops: 5.836 G  ops, equivalently 2.918 G  MACs
+(00:00) [ DONE] Write Model to work/model-float.tflite (+00:00)
+(00:00) [START] Write Model to Bytes
+I0000 00:00:1798088709.028990    3071 flatbuffer_export.cc:4457] Estimated count of arithmetic ops: 5.836 G  ops, equivalently 2.918 G  MACs
+(00:00) [ DONE] Write Model to Bytes (+00:00)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+ERROR: Subgraph reshaping is enabled by default, TFLITE_XNNPACK_DELEGATE_FLAG_ENABLE_SUBGRAPH_RESHAPING is deprecated and will be removed in the future.
+litert-torch float vs torch: cosine 1.000000
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2514.61it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 162909.93it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.39 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 76.88 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2618.07it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 119548.24it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.42 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 76.55 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2438.68it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 184927.77it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.39 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 75.99 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2493.09it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 122557.77it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.42 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 79.49 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 31267.44it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 629266.61it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 71.00 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 64.63 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29878.61it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 519542.18it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.99 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 302.46 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 31805.40it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 645659.59it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.98 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 65.35 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30686.88it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 624581.35it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 71.00 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 67.86 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 28360.83it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 599845.46it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.96 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 67.32 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30044.07it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 471066.54it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.98 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.73 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30317.81it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 566503.40it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.98 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 67.48 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 26644.01it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 687157.56it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.98 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 74.90 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29236.30it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 592351.46it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.96 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 67.02 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 32854.28it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 642615.82it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.98 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.32 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30486.33it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 577911.52it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.98 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 65.59 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 28407.64it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 594612.34it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.96 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.63 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 33122.45it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 691514.93it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.98 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.03 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30281.03it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 635500.61it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.96 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.69 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29017.04it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 618909.78it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.81 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 67.19 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29970.11it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 575471.79it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.92 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.29 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29823.27it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 663332.75it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.83 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 67.31 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 31290.96it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 682427.43it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.92 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.32 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 28094.23it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 603496.98it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.81 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.11 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 31620.03it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 564450.85it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.92 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 65.99 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29462.38it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 609909.98it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.92 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 70.71 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 27200.12it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 577605.42it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.81 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.53 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 31316.49it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 654966.39it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.92 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.22 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 28227.70it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 542816.84it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.92 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 67.74 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30015.16it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 617507.95it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.81 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 65.18 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30974.44it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 595912.04it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.92 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 70.98 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 24448.80it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 525298.19it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.83 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 78.06 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 25462.82it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 539593.79it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.21 MiB
+Quantization Ratio: 0.99 (1.0x smaller)
+Total time: 66.67 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 28364.05it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 506041.32it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.66 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 65.94 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 26908.31it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 551602.95it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.30 MiB
+Quantization Ratio: 0.99 (1.0x smaller)
+Total time: 66.54 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29396.44it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 504169.69it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.65 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 67.02 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 26110.18it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 544442.86it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.21 MiB
+Quantization Ratio: 0.99 (1.0x smaller)
+Total time: 66.36 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29342.87it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 571550.86it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.66 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.09 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 28774.48it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 587247.73it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.65 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.48 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 22800.34it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 569461.64it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.21 MiB
+Quantization Ratio: 0.99 (1.0x smaller)
+Total time: 66.43 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 31492.35it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 660520.31it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.66 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 64.86 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 28781.12it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 660920.63it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.65 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 64.64 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 26870.64it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 658525.99it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.21 MiB
+Quantization Ratio: 0.99 (1.0x smaller)
+Total time: 65.14 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30058.55it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 575168.27it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.66 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 65.96 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29268.88it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 654966.39it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.65 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 66.84 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 26699.59it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 635130.48it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.21 MiB
+Quantization Ratio: 0.99 (1.0x smaller)
+Total time: 67.08 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29785.89it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 573052.57it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.66 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 65.55 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 29096.55it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 631452.83it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.65 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 65.98 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 26235.07it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 559527.47it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.21 MiB
+Quantization Ratio: 0.99 (1.0x smaller)
+Total time: 66.51 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 30428.71it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 658128.57it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.66 MiB
+Quantization Ratio: 1.00 (1.0x smaller)
+Total time: 64.71 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 28221.31it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 593318.30it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 70.30 MiB
+Quantization Ratio: 0.99 (1.0x smaller)
+Total time: 65.05 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 20292.82it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 598200.24it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 67.82 MiB
+Quantization Ratio: 0.96 (1.0x smaller)
+Total time: 66.45 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 27123.26it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 661722.72it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 69.60 MiB
+Quantization Ratio: 0.98 (1.0x smaller)
+Total time: 65.39 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 21478.71it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 578524.69it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 68.18 MiB
+Quantization Ratio: 0.96 (1.0x smaller)
+Total time: 65.24 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 23303.86it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 542816.84it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 69.59 MiB
+Quantization Ratio: 0.98 (1.0x smaller)
+Total time: 65.75 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 17925.66it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 599515.69it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 67.82 MiB
+Quantization Ratio: 0.96 (1.0x smaller)
+Total time: 67.03 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 23045.63it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 581610.15it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 69.60 MiB
+Quantization Ratio: 0.98 (1.0x smaller)
+Total time: 67.15 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 23103.23it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 499779.58it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 69.59 MiB
+Quantization Ratio: 0.98 (1.0x smaller)
+Total time: 68.06 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 19446.07it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 578524.69it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 67.82 MiB
+Quantization Ratio: 0.96 (1.0x smaller)
+Total time: 66.64 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 25302.76it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 615069.96it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 69.60 MiB
+Quantization Ratio: 0.98 (1.0x smaller)
+Total time: 66.29 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 16898.20it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 564450.85it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 65.35 MiB
+Quantization Ratio: 0.92 (1.1x smaller)
+Total time: 66.50 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 16872.50it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 647961.40it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 65.35 MiB
+Quantization Ratio: 0.92 (1.1x smaller)
+Total time: 66.84 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 15778.53it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 595586.59it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 65.35 MiB
+Quantization Ratio: 0.92 (1.1x smaller)
+Total time: 67.04 ms
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 19865.56it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 554971.52it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 66.89 MiB
+Quantization Ratio: 0.94 (1.1x smaller)
+Total time: 65.37 ms
+most sensitive layers (drop, op, weights):
+  0.0574 TFLOperationName.CONV_2D 4,356 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0394 TFLOperationName.CONV_2D 7,744 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0388 TFLOperationName.CONV_2D 8,712 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0124 TFLOperationName.CONV_2D 1,936 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0103 TFLOperationName.CONV_2D 991,232 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0077 TFLOperationName.CONV_2D 247,808 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0069 TFLOperationName.CONV_2D 15,488 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0064 TFLOperationName.CONV_2D 61,952 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0027 TFLOperationName.FULLY_CONNECTED 1,982,464 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0016 TFLOperationName.CONV_2D 30,976 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0012 TFLOperationName.CONV_2D 594 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+  0.0011 TFLOperationName.CONV_2D 17,424 __main__.Tower/open_clip.model.ImageEncoder_encoder/open_clip.resnet.ModifiedResNet_visual
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2314.35it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 123180.73it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.42 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 86.79 ms
+fp16 layers 0: min 0.7648 mean 0.9269 bytes 19,311,544
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2437.76it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 127203.90it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.42 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 83.68 ms
+fp16 layers 1: min 0.8570 mean 0.9587 bytes 19,315,624
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 1928.77it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 114538.29it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.43 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 98.23 ms
+fp16 layers 2: min 0.9288 mean 0.9723 bytes 19,321,240
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2417.06it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 123627.60it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.43 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 84.51 ms
+fp16 layers 3: min 0.9451 mean 0.9803 bytes 19,329,408
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2395.24it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 123627.60it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 18.44 MiB
+Quantization Ratio: 0.26 (3.9x smaller)
+Total time: 84.91 ms
+fp16 layers 4: min 0.9445 mean 0.9803 bytes 19,330,800
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2142.89it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 127100.12it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 19.59 MiB
+Quantization Ratio: 0.28 (3.6x smaller)
+Total time: 90.72 ms
+fp16 layers 6: min 0.9633 mean 0.9869 bytes 20,544,464
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 2164.02it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 114755.24it/s]
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 19.66 MiB
+Quantization Ratio: 0.28 (3.6x smaller)
+Total time: 289.05 ms
+fp16 layers 8: min 0.9810 mean 0.9924 bytes 20,616,592
+Generating Quantization Parameters::   0%|          | 0/119 [00:00<?, ?it/s]Generating Quantization Parameters:: 100%|██████████| 119/119 [00:00<00:00, 1799.20it/s]
+Applying Transformations to tensors::   0%|          | 0/260 [00:00<?, ?it/s]Applying Transformations to tensors:: 100%|██████████| 260/260 [00:00<00:00, 122709.47it/s]
+/home/runner/work/kinetry/kinetry/tools/diet-data/vision/convert.py:317: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  logit_scale = float(model.logit_scale.exp()) if hasattr(model, "logit_scale") else None
+Model name: work/model-float.tflite
+Original model size: 71.00 MiB
+Quantized model size: 21.58 MiB
+Quantization Ratio: 0.30 (3.3x smaller)
+Total time: 101.94 ms
+fp16 layers 12: min 0.9895 mean 0.9964 bytes 22,629,224
+text self-check: 0.972 of dishes nearest to their own prompt
+logit scale: 50.00431823730469
+{
+ "dim": 1024,
+ "logitScale": 50.00431823730469,
+ "heldOutSeed": 1000003,
+ "skipQuant": false,
+ "dishes": 177,
+ "nonFood": 20,
+ "floatBytes": 74453600,
+ "int8Bytes": {
+  "dyn-int8-cf": 19282576,
+  "wo-int8-cf": 19311544,
+  "dyn-int8": 19282576,
+  "wo-int8": 19311544,
+  "mixed": 22629224
+ },
+ "mixed": {
+  "fp16Layers": 12,
+  "layers": 59,
+  "fp16Weights": 3370686,
+  "minCos": 0.9895090460777283,
+  "meanCos": 0.9963570833206177,
+  "bytes": 22629224,
+  "top": [
+   {
+    "drop": 0.05738,
+    "op": "CONV_2D",
+    "weights": 4356
+   },
+   {
+    "drop": 0.0394,
+    "op": "CONV_2D",
+    "weights": 7744
+   },
+   {
+    "drop": 0.03875,
+    "op": "CONV_2D",
+    "weights": 8712
+   },
+   {
+    "drop": 0.01237,
+    "op": "CONV_2D",
+    "weights": 1936
+   },
+   {
+    "drop": 0.0103,
+    "op": "CONV_2D",
+    "weights": 991232
+   },
+   {
+    "drop": 0.00772,
+    "op": "CONV_2D",
+    "weights": 247808
+   },
+   {
+    "drop": 0.00685,
+    "op": "CONV_2D",
+    "weights": 15488
+   },
+   {
+    "drop": 0.00636,
+    "op": "CONV_2D",
+    "weights": 61952
+   },
+   {
+    "drop": 0.00271,
+    "op": "FULLY_CONNECTED",
+    "weights": 1982464
+   },
+   {
+    "drop": 0.00156,
+    "op": "CONV_2D",
+    "weights": 30976
+   },
+   {
+    "drop": 0.00121,
+    "op": "CONV_2D",
+    "weights": 594
+   },
+   {
+    "drop": 0.00106,
+    "op": "CONV_2D",
+    "weights": 17424
+   }
+  ]
+ },
+ "textSelfTop1": 0.9717514124293786,
+ "checkpointSha256": "02f5c7170051cf122172a9f9d6332c9f57ceada0dc94e37193560628ad59ce6d",
+ "versions": {
+  "torch": "2.15.0+cpu",
+  "litert-torch": "0.12.0",
+  "numpy": "2.4.6"
+ }
+}

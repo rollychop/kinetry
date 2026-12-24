@@ -1,0 +1,12 @@
+total 19204
+-rw-r--r-- 1 runner runner     3332 Dec 24 05:57 check.json
+-rw-r--r-- 1 runner runner     7980 Dec 24 05:57 check.log
+-rw-r--r-- 1 runner runner    45499 Dec 24 05:57 convert.log
+-rw-r--r-- 1 runner runner   375912 Dec 24 05:57 food-vision-index-v1.bin.gz
+-rw-r--r-- 1 runner runner 19199379 Dec 24 05:57 food-vision-v1.tflite.gz
+-rw-r--r-- 1 runner runner      339 Dec 24 05:57 freeze-check.txt
+-rw-r--r-- 1 runner runner     1243 Dec 24 05:57 freeze-convert.txt
+-rw-r--r-- 1 runner runner      449 Dec 24 05:57 freeze-meta.txt
+-rw-r--r-- 1 runner runner      154 Dec 24 05:57 meta.log
+-rw-r--r-- 1 runner runner      981 Dec 24 05:57 report.md
+-rw-r--r-- 1 runner runner     1160 Dec 24 05:57 vision-manifest.json

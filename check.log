@@ -1,0 +1,96 @@
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd474003de0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd474003de0, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd46c003360, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd46c003360, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd468003360, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd468003360, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd484030830, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd484030830, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd48402d020, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd48402d020, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd46c095f60, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd46c095f60, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd468001c90, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd468001c90, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd46c003360, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd46c003360, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd46c003360, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd46c003360, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd484028dc0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd484028dc0, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd4740033f0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd4740033f0, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd4740033f0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd4740033f0, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd484011fe0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd484011fe0, name=CpuAccelerator
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7fd468003360, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7fd468003360, name=CpuAccelerator
+float {'bytes': 74454278, 'minCos': 1.0, 'meanCos': 1.0, 'heldOutMinCos': 1.0, 'heldOutMeanCos': 1.0}
+dyn-int8-cf {'bytes': 19283326, 'minCos': 0.7438184022903442, 'meanCos': 0.9030361175537109, 'heldOutMinCos': 0.6926381587982178, 'heldOutMeanCos': 0.9077311158180237}
+wo-int8-cf {'bytes': 19312294, 'minCos': 0.7648122906684875, 'meanCos': 0.9269102811813354, 'heldOutMinCos': 0.7492998242378235, 'heldOutMeanCos': 0.9332064390182495}
+dyn-int8 {'bytes': 19283326, 'minCos': 0.7438184022903442, 'meanCos': 0.9030361175537109, 'heldOutMinCos': 0.6926381587982178, 'heldOutMeanCos': 0.9077311158180237}
+wo-int8 {'bytes': 19312294, 'minCos': 0.7648122906684875, 'meanCos': 0.9269102811813354, 'heldOutMinCos': 0.7492998242378235, 'heldOutMeanCos': 0.9332064390182495}
+mixed {'bytes': 22629974, 'minCos': 0.9895090460777283, 'meanCos': 0.9963570833206177, 'heldOutMinCos': 0.9899060726165771, 'heldOutMeanCos': 0.9962503910064697}
+pinned {'bytes': 22629974, 'minCos': 0.9895090460777283, 'meanCos': 0.9963570833206177, 'heldOutMinCos': 0.9899060726165771, 'heldOutMeanCos': 0.9962503910064697}
+# Food photo model vision-v1
+
+Model: TinyCLIP-ResNet-19M-Text-19M (LAION-400M), MIT (Microsoft, https://github.com/microsoft/Cream/blob/main/TinyCLIP/LICENSE).
+Parity through MediaPipe ImageEmbedder on synthetic images (min / mean cosine vs PyTorch), on the set the
+per-layer search used and on a held-out set from another seed it never saw:
+
+- float: 1.0000 / 1.0000; held-out 1.0000 / 1.0000, 74,454,278 bytes
+- dyn-int8-cf: 0.7438 / 0.9030; held-out 0.6926 / 0.9077, 19,283,326 bytes
+- wo-int8-cf: 0.7648 / 0.9269; held-out 0.7493 / 0.9332, 19,312,294 bytes
+- dyn-int8: 0.7438 / 0.9030; held-out 0.6926 / 0.9077, 19,283,326 bytes
+- wo-int8: 0.7648 / 0.9269; held-out 0.7493 / 0.9332, 19,312,294 bytes
+- mixed: 0.9895 / 0.9964; held-out 0.9899 / 0.9963, 22,629,974 bytes
+- pinned: 0.9895 / 0.9964; held-out 0.9899 / 0.9963, 22,629,974 bytes
+
+TinyCLIP logit scale 50.00 (the app's softmax assumes 100, T = 0.01).
+
+Shipped: mixed.
+Accuracy on food photos: not yet measured (Beta).

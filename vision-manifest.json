@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "dataVersion": 1,
+ "compat": 1,
+ "builtAt": "2026-12-24T05:03:07Z",
+ "release": "vision-v1",
+ "packs": [
+  {
+   "id": "food-vision",
+   "version": 1,
+   "file": "food-vision-v1.tflite.gz",
+   "size": 19199379,
+   "sha256": "7ef02b397efbf142d4afd5c73801aecdb89f31c35deb1624a7da1fe927c6dfb8",
+   "unpackedSize": 22629974,
+   "unpackedSha256": "5c40ab999831f3e5c8b2de5aaf81612b2f2bf857a752aa4b5e4e3c91af84fdd9",
+   "licence": "MIT (TinyCLIP weights, Microsoft; trained on LAION-400M)",
+   "rows": 0,
+   "urls": [
+    "https://github.com/rollychop/kinetry/releases/download/vision-v1/food-vision-v1.tflite.gz"
+   ]
+  },
+  {
+   "id": "food-vision-index",
+   "version": 1,
+   "file": "food-vision-index-v1.bin.gz",
+   "size": 375912,
+   "sha256": "d3a0d028b647d2932cc34a5b5f2df018565d77a9d7290d568708d8ca57cdf6a3",
+   "unpackedSize": 406395,
+   "unpackedSha256": "18538355559c82fbbf40571b9af45d0be1594288624fa6f6c07ed6f3f1de5113",
+   "licence": "Kinetry text index (c) Kitewise, built with TinyCLIP (MIT)",
+   "rows": 177,
+   "urls": [
+    "https://github.com/rollychop/kinetry/releases/download/vision-v1/food-vision-index-v1.bin.gz"
+   ]
+  }
+ ]
+}
