@@ -40,7 +40,7 @@ OUT_RATE = 24_000
 
 # The A-weighted level of shipped Air's loudest 400 ms (dBFS RMS), measured by the JVM test
 # RealBreathTest.airWeightedLevelIsTheTarget; Kotlin's RealBreath.TARGET_A_DB is the same number.
-TARGET_A_DB = -29.6
+TARGET_A_DB = -26.6
 PEAK_DB = -1.0
 FADE_MS = 10
 # The renderer keeps these ends of a take untouched and stretches only the middle (RealBreath.ATTACK_MS/TAIL_MS).

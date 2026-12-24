@@ -61,7 +61,7 @@ jobs:
         run: |
           VER=$(cat tools/sounds/breath/vorbis-tools.version)
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends "vorbis-tools=$VER"
+          sudo apt-get install -y -q --no-install-recommends "vorbis-tools=$VER" || { apt-cache madison vorbis-tools; exit 1; }
           oggenc --version
 
       - name: Build and encode twice (must be identical)
