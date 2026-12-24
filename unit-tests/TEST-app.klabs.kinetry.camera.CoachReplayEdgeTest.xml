@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CoachReplayEdgeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:55:30.391Z" hostname="runnervmee2he" time="1.35">
+  <properties/>
+  <testcase name="restoredWithTheSummaryUpButTheReplaySweptSavesTheSetWithoutALink" classname="app.klabs.kinetry.camera.CoachReplayEdgeTest" time="0.427"/>
+  <testcase name="theSummaryShowsAtOnceWhileTheDiskIsHeldAndSaveWaitsForTheReplay" classname="app.klabs.kinetry.camera.CoachReplayEdgeTest" time="0.147"/>
+  <testcase name="aReplayThatHitAWriteErrorIsNeverLinkedAndItsFileGoes" classname="app.klabs.kinetry.camera.CoachReplayEdgeTest" time="0.09"/>
+  <testcase name="restoredWithTheSummaryUpThenDiscardedDeletesTheReplay" classname="app.klabs.kinetry.camera.CoachReplayEdgeTest" time="0.104"/>
+  <testcase name="anEmptySetIsNotSavedAndItsReplayGoesWhenTheScreenIsLeft" classname="app.klabs.kinetry.camera.CoachReplayEdgeTest" time="0.07"/>
+  <testcase name="killedMidSetLeavesAReadablePartThatTheSweepRemovesAfterADay" classname="app.klabs.kinetry.camera.CoachReplayEdgeTest" time="0.055"/>
+  <testcase name="aWorkoutsHandBackCommitsAndPrunesTooButNeverItsOwnReplay" classname="app.klabs.kinetry.camera.CoachReplayEdgeTest" time="0.268"/>
+  <testcase name="saveKeepsTheReplaysUnderFiftyMegabytesOldestFirstAndTheirSetsForgetThem" classname="app.klabs.kinetry.camera.CoachReplayEdgeTest" time="0.185"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:50:24.364Z" hostname="runnervmee2he" time="4.878">
+  <properties/>
+  <testcase name="versionsCompareByCodeOnly" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.1"/>
+  <testcase name="quotedNumbersAreReadAsNumbers" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.002"/>
+  <testcase name="aRedirectWithoutLocationIsCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="1.319"/>
+  <testcase name="malformedFilesAreCouldNotCheckNeverUpToDate" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.08"/>
+  <testcase name="exactly4KbIsReadAndOneByteMoreIsNot" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.013"/>
+  <testcase name="aRedirectOnTheAllowedHostIsFollowed" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.179"/>
+  <testcase name="aRedirectLoopEnds" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.268"/>
+  <testcase name="aLyingContentLengthStillStopsAt4Kb" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.012"/>
+  <testcase name="aPrereleaseFlagInTheFileIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.003"/>
+  <testcase name="invalidUtf8IsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.003"/>
+  <testcase name="fetcherErrorsAreCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.003"/>
+  <testcase name="theTimeoutCoversTheBodyRead" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="1.153"/>
+  <testcase name="onlyTheLatestUrlIsFetchedOnceWithoutRange" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.002"/>
+  <testcase name="aLocalBuildWithVersionCode1SeesEveryRelease" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.0"/>
+  <testcase name="aRedirectToPlainHttpIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.219"/>
+  <testcase name="aSlowTrickleEndsAsCouldNotCheck" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="1.137"/>
+  <testcase name="aDeclaredHugeLengthIsRefusedWithoutReading" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.002"/>
+  <testcase name="aNullCertIsTheSameAsNoCert" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.001"/>
+  <testcase name="aRedirectWithCredentialsOrAnotherPortHostIsRefused" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.342"/>
+  <testcase name="aFirstUrlWithAQueryIsRefusedBeforeAnyRequest" classname="app.klabs.kinetry.net.GitHubVersionCheckBreakTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 24, 2026 1:50:27 PM okhttp3.internal.platform.Platform log
+INFO: Http2Connection.Listener failure for MockWebServer localhost
+java.io.IOException: closed
+	at okhttp3.internal.http2.Http2Writer.flush(Http2Writer.kt:119)
+	at okhttp3.internal.http2.Http2Connection.flush(Http2Connection.kt:408)
+	at okhttp3.internal.http2.Http2Stream$FramingSink.close(Http2Stream.kt:624)
+	at okio.RealBufferedSink.close(RealBufferedSink.kt:287)
+	at kotlin.io.CloseableKt.closeFinally(Closeable.kt:46)
+	at okhttp3.mockwebserver.MockWebServer$Http2SocketHandler.writeResponse(MockWebServer.kt:1096)
+	at okhttp3.mockwebserver.MockWebServer$Http2SocketHandler.onStream(MockWebServer.kt:977)
+	at okhttp3.internal.http2.Http2Connection$ReaderRunnable$headers$lambda$2$$inlined$execute$default$1.runOnce(TaskQueue.kt:220)
+	at okhttp3.internal.concurrent.TaskRunner.runTask(TaskRunner.kt:116)
+	at okhttp3.internal.concurrent.TaskRunner.access$runTask(TaskRunner.kt:42)
+	at okhttp3.internal.concurrent.TaskRunner$runnable$1.run(TaskRunner.kt:65)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+Dec 24, 2026 1:50:28 PM okhttp3.internal.platform.Platform log
+INFO: Http2Connection.Listener failure for MockWebServer localhost
+java.io.IOException: closed
+	at okhttp3.internal.http2.Http2Writer.flush(Http2Writer.kt:119)
+	at okhttp3.internal.http2.Http2Connection.flush(Http2Connection.kt:408)
+	at okhttp3.internal.http2.Http2Stream$FramingSink.close(Http2Stream.kt:624)
+	at okio.RealBufferedSink.close(RealBufferedSink.kt:287)
+	at kotlin.io.CloseableKt.closeFinally(Closeable.kt:46)
+	at okhttp3.mockwebserver.MockWebServer$Http2SocketHandler.writeResponse(MockWebServer.kt:1096)
+	at okhttp3.mockwebserver.MockWebServer$Http2SocketHandler.onStream(MockWebServer.kt:977)
+	at okhttp3.internal.http2.Http2Connection$ReaderRunnable$headers$lambda$2$$inlined$execute$default$1.runOnce(TaskQueue.kt:220)
+	at okhttp3.internal.concurrent.TaskRunner.runTask(TaskRunner.kt:116)
+	at okhttp3.internal.concurrent.TaskRunner.access$runTask(TaskRunner.kt:42)
+	at okhttp3.internal.concurrent.TaskRunner$runnable$1.run(TaskRunner.kt:65)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+]]></system-err>
+</testsuite>

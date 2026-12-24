@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.TesterBodyD3Test" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:50:51.857Z" hostname="runnervmee2he" time="0.401">
+  <properties/>
+  <testcase name="bmiOnlyEstimateAtTheWeightAndAgeExtremesStaysInsideTheClamp" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.002"/>
+  <testcase name="loseIsAllowedExactlyFromBmi185AndTheMinimumGoalWeightSitsOnIt" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="anRfmResultOutsideTheSaneRangeAsksForARemeasure" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="bmiBoundariesOnTheValueItself" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="bmiExactlyOnACutOffFromRealInputsGetsTheUpperBand" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="missingHeightOrWaistNeverInventsAValue" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="rfmIsTheSameInInchesAndCentimetres" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.001"/>
+  <testcase name="neckAtOrAboveTheWaistGivesNoNavyAndNoCrash" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="lowBodyFatNoteBoundaries" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="floorsAreNeverViolatedWhateverTheFactorGoalOrBodyFat" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.379"/>
+  <testcase name="womenAndNotSaidNeedTheHipForNavyMenDoNot" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="aBmiOnlyEstimateNeverFiresTheBodyFatReason" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="insightNeedsEveryInputAndAnAdult" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="navyFromInchReadingsConvertedTo_cmMatchesTheVector" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.0"/>
+  <testcase name="everyEstimateOverAWideGridIsFiniteClampedAndInsideItsRange" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.016"/>
+  <testcase name="theAdaptiveStepNeverMovesMoreThan150EvenFromAWildCandidate" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.001"/>
+  <testcase name="whtrBoundariesAtHalfAndSixTenthsForManyHeights" classname="app.klabs.kinetry.core.diet.TesterBodyD3Test" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.TesterBodyVmD3Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:53:58.218Z" hostname="runnervmee2he" time="6.771">
+  <properties/>
+  <testcase name="aWeightFromTheProfileScreenReachesTheSinkLikeAWeighIn" classname="app.klabs.kinetry.diet.d3.TesterBodyVmD3Test" time="0.729"/>
+  <testcase name="theAdaptiveFactorSurvivesARestartAndIsNotRecomputedTheSameWeek" classname="app.klabs.kinetry.diet.d3.TesterBodyVmD3Test" time="1.165"/>
+  <testcase name="anUndismissedFlagKeepsItsFirstShowingAcrossRestarts" classname="app.klabs.kinetry.diet.d3.TesterBodyVmD3Test" time="1.058"/>
+  <testcase name="aDismissedFlagStaysAwayAcrossProcessRestarts" classname="app.klabs.kinetry.diet.d3.TesterBodyVmD3Test" time="2.426"/>
+  <testcase name="aMinorGetsNoFlagsNoAdaptiveAndNoBodyNumbers" classname="app.klabs.kinetry.diet.d3.TesterBodyVmD3Test" time="0.762"/>
+  <testcase name="anImportNeverReachesTheHealthSink" classname="app.klabs.kinetry.diet.d3.TesterBodyVmD3Test" time="0.631"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

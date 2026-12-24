@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.log.PlayerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:50:55.813Z" hostname="runnervmee2he" time="0.002">
+  <properties/>
+  <testcase name="logSetRestsThenNextSetThenFinishes" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="holdPauseAndDoneEarly" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="entriesFromAPlanUseProgression" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.001"/>
+  <testcase name="intervalsRunWorkThenRestThenWorkByThemselves" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="skipReorderJumpAndAddSet" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="restPlusMinusAndSkip" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="finishAnytimeAndResume" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="oneSidedHoldTimesBothSidesWithASwitch" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="restIsCapped" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="deletingFromAFinishedSessionReopensIt" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="editDeleteAndUndo" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="poundsStartOnTheBar" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.0"/>
+  <testcase name="stateSurvivesJson" classname="app.klabs.kinetry.core.log.PlayerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

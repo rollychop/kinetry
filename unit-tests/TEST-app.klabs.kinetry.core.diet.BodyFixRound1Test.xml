@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.diet.BodyFixRound1Test" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:50:51.008Z" hostname="runnervmee2he" time="0.005">
+  <properties/>
+  <testcase name="startAtCarriesOnlyFromARecentWeighIn" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.001"/>
+  <testcase name="aWeighInFarFromTheRecentTrendIsAnOutlier" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <testcase name="aSetupWeighInMonthsAgoDoesNotInflateAdaptiveEnergyUse" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.002"/>
+  <testcase name="anOldNeckIsNotCombinedWithTodaysWaist" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.001"/>
+  <testcase name="aScaleValueCountsOnlyWhenRecentAndNotOlderThanTheTape" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <testcase name="aGapInsideTheAdaptiveWindowRestartsItsStart" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <testcase name="oneTypoMovesTheTrendByAlphaOnly" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <testcase name="aSetupWeighInMonthsAgoNeverMakesTheTrendSentenceSayDown5Kg" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.001"/>
+  <testcase name="theShownBmiRoundsDownAndItsWordsFollowIt" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <testcase name="fastLossStillShowsForThreeRealWeeksOfFastLoss" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <testcase name="oldReadingsAreMarkedOld" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <testcase name="aSetupWeighInMonthsAgoNeverMakesAFastLossFlag" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <testcase name="aRemeasureEstimateNeverGivesTheBodyFatReason" classname="app.klabs.kinetry.core.diet.BodyFixRound1Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

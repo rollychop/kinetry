@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.Cam2FixesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T13:55:25.487Z" hostname="runnervmee2he" time="0.093">
+  <properties/>
+  <testcase name="aHandedBackSetLandsOnTheEntryItWasFilmedFor" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.006"/>
+  <testcase name="closingWhileEndWaitsStillEnds" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.005"/>
+  <testcase name="endWithNothingInFlightEndsAtOnce" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.0"/>
+  <testcase name="endDoesNotWaitForeverForADetectionThatNeverAnswers" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.002"/>
+  <testcase name="theLastRepsReturnFrameInFlightAtEndStillCounts" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.065"/>
+  <testcase name="thePersonsSideChangesOnlyOnAClearMove" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.0"/>
+  <testcase name="paddedRowsArePackedRowByRow" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.0"/>
+  <testcase name="theUsersDefaultSpeechEngineIsRespected" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.001"/>
+  <testcase name="theBackKneeCueShowsTheBackKnee" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.003"/>
+  <testcase name="thePillShowsTheAngleBehindTheCue" classname="app.klabs.kinetry.camera.Cam2FixesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
