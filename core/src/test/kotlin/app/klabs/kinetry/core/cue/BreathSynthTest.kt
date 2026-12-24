@@ -60,6 +60,22 @@ class BreathSynthTest {
         assertTrue(rms(x, nIn + nOut / 6, nIn + nOut / 3) > rms(x, nIn + nOut * 3 / 4, nIn + nOut * 9 / 10))
     }
 
+    @Test fun halfASecondIntoEachPhaseIsWithin12DbOfThePeakAtEveryPace() {
+        // UI recheck N3: the swell is a fixed time, so a slow inhale is heard as soon as a fast one.
+        val paces = BreathPace.PRESETS + listOf(BreathPace.of(8_000, 8_000), BreathPace.of(3_000, 3_000), BreathPace.of(6_000, 4_000))
+        for (style in listOf(BreathStyle.AIR, BreathStyle.AIR_TONE)) for (p in paces) {
+            val x = BreathSynth.toDouble(BreathSynth.render(p, style, 48_000))
+            val nIn = BreathSynth.samples(p.inMs, 48_000)
+            val w = 48_000 / 10
+            val peak = BreathSynth.loudestRms(x, 48_000)
+            fun at(start: Int) = 20 * log10(rms(x, start + 24_000 - w / 2, start + 24_000 + w / 2) / peak)
+            assertTrue("$style $p inhale 0.5 s in: ${at(0)} dB", at(0) >= -12.0)
+            assertTrue("$style $p exhale 0.5 s in: ${at(nIn)} dB", at(nIn) >= -12.0)
+            val e = BreathSynth.envelope(true, 500.0 / p.inMs, BreathSynth.swellOf(p.inMs))
+            assertTrue("$p envelope 0.5 s in: $e", 20 * log10(e) >= -12.0)
+        }
+    }
+
     @Test fun quietBedAndPeakUnderMinusOneDb() {
         for (style in listOf(BreathStyle.AIR, BreathStyle.AIR_TONE)) {
             val x = BreathSynth.toDouble(BreathSynth.render(BreathPace.of(5_000, 5_000), style, 48_000))
@@ -102,6 +118,6 @@ class BreathSynthTest {
     }
 
     companion object {
-        private const val PINNED_AIR_48K = "08ec479de1df1168"
+        private const val PINNED_AIR_48K = "203bb0510e2a0e67"
     }
 }

@@ -71,6 +71,7 @@ object BreathSynth {
         val band = if (style == BreathStyle.AIR_TONE) SPEAKER_BAND else AIR_BAND
         val n = samples(pace.cycleMs, rate)
         val nIn = samples(pace.inMs, rate).coerceAtMost(n)
+        val swell = swellOf(pace.inMs)
         val out = FloatArray(n)
         var rng = if (seed == 0L) 0x2545F4914F6CDD1DL else seed
         // Pink filter state (Paul Kellet, economy version).
@@ -102,8 +103,8 @@ object BreathSynth {
             val mid = (sweep0 + sweep1) / 2
             val fc = band.lowHz * (band.highHz / band.lowHz).pow(mid)
             val f = min(fMax, 2.0 * sin(PI * min(fc, rate / 6.0) / rate))
-            val e0 = envelope(inhale, t0)
-            val e1 = envelope(inhale, t1.coerceAtMost(1.0))
+            val e0 = envelope(inhale, t0, swell)
+            val e1 = envelope(inhale, t1.coerceAtMost(1.0), swell)
             val de = (e1 - e0) / m
             var env = e0
             var dc = 1.0; var ds = 0.0
@@ -149,16 +150,23 @@ object BreathSynth {
 
     private const val INV_2_53 = 1.0 / (1L shl 53).toDouble()
 
+    /** How long the inhale swells: about 1.2 s, at most 35 % of a short inhale (UI recheck N3). */
+    const val SWELL_MS = 1_200.0
+
+    /** The inhale's swell as a part of it: a fixed time, so half a second in is as loud at every pace. */
+    fun swellOf(inMs: Long): Double = min(0.35, SWELL_MS / max(1L, inMs))
+
     /**
-     * The level shape (UI critique S3: the turn was mushy on a speaker). The inhale swells (sin² to 35 %), holds,
-     * eases off over its last 15 %; the exhale rises fast (8 %), decays (power 1.1) and fades out over its last 10 %.
-     * Both phases are at least −12 dB re the peak half a second in, and near silence at the turns.
+     * The level shape (UI critique S3: the turn was mushy on a speaker). The inhale swells (sin² over [swell], about
+     * 1.2 s: [swellOf]), holds, eases off over its last 15 %; the exhale rises fast (8 %), decays (power 1.1) and fades
+     * out over its last 10 %. Both phases are at least −12 dB re the peak half a second in at every pace, and near
+     * silence at the turns.
      */
-    fun envelope(inhale: Boolean, t: Double): Double {
+    fun envelope(inhale: Boolean, t: Double, swell: Double = 0.35): Double {
         val floor = 10.0.pow(TURN_DB / 20.0) * 0.5
         val e = if (inhale) {
             when {
-                t < 0.35 -> sin(PI / 2 * t / 0.35).let { it * it }
+                t < swell -> sin(PI / 2 * t / swell).let { it * it }
                 t < 0.85 -> 1.0
                 else -> cos(PI / 2 * ((t - 0.85) / 0.15).coerceAtMost(1.0)).let { it * it }
             }

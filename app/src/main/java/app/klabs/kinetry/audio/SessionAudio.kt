@@ -178,11 +178,12 @@ class SessionAudio(context: Context) {
         val ts = AudioTimestamp()
         val mixer = BedMixer(rate)
         var written = 0L
+        var faded = false
         try {
             track.play()
             while (true) {
                 val closing = me.closing
-                if (closing && !mixer.audible) break
+                if (closing && !mixer.audible) { faded = true; break }
                 // When the first sample of this chunk will be heard, on the player's clock.
                 val queued = if (track.getTimestamp(ts)) written - ts.framePosition else (min / 2).toLong()
                 val now = clock()
@@ -199,12 +200,35 @@ class SessionAudio(context: Context) {
                 written += n
             }
         } finally {
-            runCatching { track.pause(); track.flush(); track.release() }
+            if (faded) drain(track, written, buf) else runCatching { track.pause(); track.flush() }
+            runCatching { track.release() }
         }
+    }
+
+    /**
+     * Plays out what is still queued, the 30 ms close fade included, before the track is released (code recheck R1):
+     * pause + flush at once would drop it and cut at the playhead. One chunk of silence follows the fade; the track
+     * keeps playing until its head passes the end of what was written (capped at the buffer's length plus a margin),
+     * and only then is it paused and flushed, with nothing audible left in it.
+     */
+    private fun drain(track: AudioTrack, written: Long, silence: ShortArray) {
+        runCatching {
+            silence.fill(0)
+            val n = track.write(silence, 0, silence.size, AudioTrack.WRITE_BLOCKING)
+            val end = written + n.coerceAtLeast(0)
+            val deadline = android.os.SystemClock.elapsedRealtime() + BUFFER_MS + DRAIN_MARGIN_MS
+            while (android.os.SystemClock.elapsedRealtime() < deadline) {
+                // The head is an unsigned 32-bit frame count.
+                if ((track.playbackHeadPosition.toLong() and 0xFFFFFFFFL) >= (end and 0xFFFFFFFFL)) break
+                Thread.sleep(10)
+            }
+        }
+        runCatching { track.pause(); track.flush() }
     }
 
     private companion object {
         const val MAX_CYCLES = 2
         const val BUFFER_MS = 180
+        const val DRAIN_MARGIN_MS = 120
     }
 }

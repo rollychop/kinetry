@@ -69,7 +69,7 @@
     <string name="finish_guided_sub">ये सेट योजना के हिसाब से दर्ज हुए, गिने नहीं गए। बदलने के लिए टैप करें।</string>
     <string name="finish_guided_row">%1$s · सेट %2$d</string>
     <string name="guide_auto_start">अपने आप शुरू करें</string>
-    <string name="guide_starts_in_big">%d में शुरू</string>
+    <string name="guide_starts_in_big">%d सेकंड में शुरू</string>
     <string name="guide_starts_in_a11y">%d सेकंड में शुरू</string>
     <string name="player_start_now">अभी शुरू करें</string>
     <string name="hf_paused_pocket">रुका है · फिर शुरू करने के लिए खोलें</string>
