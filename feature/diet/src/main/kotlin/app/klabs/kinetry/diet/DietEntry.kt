@@ -29,6 +29,11 @@ import app.klabs.kinetry.diet.data.user.PlateWithItems
 import app.klabs.kinetry.diet.settings.DietSettings
 import app.klabs.kinetry.diet.settings.SetupState
 import app.klabs.kinetry.diet.ui.BarcodeRoute
+import app.klabs.kinetry.diet.ui.PhotoRoute
+import app.klabs.kinetry.diet.ui.PhotoSettingsActions
+import app.klabs.kinetry.diet.ui.PhotoSettingsScreen
+import app.klabs.kinetry.diet.vision.PhotoViewModel
+import app.klabs.kinetry.diet.vision.VisionPacks
 import app.klabs.kinetry.diet.ui.CustomFoodScreen
 import app.klabs.kinetry.diet.ui.DietSettingsActions
 import app.klabs.kinetry.diet.ui.DietSettingsScreen
@@ -64,6 +69,9 @@ object DietRoutes {
     const val CUSTOM = "food/custom?id={id}&name={name}&barcode={barcode}"
     /** The barcode scan (D4) for a slot. */
     const val BARCODE = "food/barcode?slot={slot}"
+    /** Photo suggestions (D4b, Beta) for a slot, and its settings. */
+    const val PHOTO = "food/photo?slot={slot}"
+    const val PHOTO_SETTINGS = "settings/diet/photo"
     const val TARGETS = "diet/targets"
     const val PROFILE = "body/profile"
     const val SAFETY = "diet/safety"
@@ -79,6 +87,7 @@ object DietRoutes {
     fun custom(id: Long = 0, name: String = "", barcode: String = "") =
         "food/custom?id=$id&name=" + android.net.Uri.encode(name) + "&barcode=" + android.net.Uri.encode(barcode)
     fun barcode(slot: MealSlot) = "food/barcode?slot=${slot.name}"
+    fun photo(slot: MealSlot) = "food/photo?slot=${slot.name}"
 }
 
 /**
@@ -191,6 +200,36 @@ fun NavGraphBuilder.dietGraph(
             onAddAsMine = { code -> nav.navigate(DietRoutes.custom(barcode = code)) { launchSingleTop = true } },
         )
     }
+    composable(DietRoutes.PHOTO, arguments = listOf(navArgument("slot") { type = NavType.StringType; defaultValue = "" })) { e ->
+        val slot = remember { MealSlot.entries.firstOrNull { it.name == e.arguments?.getString("slot") } ?: vm.searchSlot() }
+        PhotoRoute(
+            vm, slot,
+            onBack = dropUnlessResumed { nav.popBackStack() },
+            onSearch = dropUnlessResumed { nav.popBackStack() },
+        )
+    }
+    composable(DietRoutes.PHOTO_SETTINGS) {
+        val ui by vm.ui.collectAsStateWithLifecycle()
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val photoVm: PhotoViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = PhotoViewModel.factory(context))
+        val model by photoVm.model.collectAsStateWithLifecycle()
+        PhotoSettingsScreen(
+            on = ui.settings.photoBeta, wifiOnly = ui.settings.wifiOnly, model = model, foodDataInstalled = ui.pack.installed,
+            actions = object : PhotoSettingsActions {
+                override fun toggle(on: Boolean) {
+                    // Off stops any download at once: no model work while the switch is off.
+                    if (!on) photoVm.cancelDownload()
+                    vm.updateSettings { it.copy(photoBeta = on) }
+                }
+                override fun wifiOnly(on: Boolean) { vm.updateSettings { it.copy(wifiOnly = on) } }
+                override fun download(mobileDataOnce: Boolean) = photoVm.download(ui.settings.wifiOnly, mobileDataOnce)
+                override fun cancelDownload() = photoVm.cancelDownload()
+                override fun delete() = photoVm.remove()
+                override fun licences() = onLicences()
+                override fun back() { nav.popBackStack() }
+            },
+        )
+    }
     composable(DietRoutes.TARGETS) {
         val ui by vm.ui.collectAsStateWithLifecycle()
         TargetsScreen(ui, vm::setCustomTarget, onSupport = { nav.navigate(DietRoutes.SUPPORT) }, onBack = { nav.popBackStack() }, onBodyFatForBmr = vm::setBodyFatForBmr)
@@ -214,6 +253,7 @@ fun NavGraphBuilder.dietGraph(
                 override fun settings(change: (DietSettings) -> DietSettings) { vm.updateSettings(change) }
                 override fun profile(change: (DietProfile) -> DietProfile) { ui.profile?.let { vm.saveProfile(change(it)) } }
                 override fun packs() { nav.navigate(DietRoutes.PACKS) }
+                override fun photo() { nav.navigate(DietRoutes.PHOTO_SETTINGS) { launchSingleTop = true } }
                 override fun support() { nav.navigate(DietRoutes.SUPPORT) }
                 override fun licences() = onLicences()
                 override fun deleteAll() { vm.deleteAll(onDeletedAll) }
@@ -345,9 +385,18 @@ private fun SearchRoute(nav: NavHostController, vm: DietViewModel) {
         }
     }
     val platesAdded = stringResource(R.string.food_plate_added)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val photoOn = ui.settings.photoBeta
+    // Read from disk off Main whenever the switch changes or the screen comes back (after a download).
+    var resumes by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { resumes++ }
+    val photoReady by androidx.compose.runtime.produceState(false, photoOn, resumes) {
+        value = photoOn && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { VisionPacks.get(context).installed() }
+    }
     SearchScreen(
         state, ui.pack.installed, ui.pack.downloadBytes, ui.showKcal,
         showNutrients = ui.showNutrients,
+        photo = photoOn,
         actions = object : SearchActions {
             override fun query(q: String) = vm.setQuery(q)
             override fun tab(t: SearchTab) = vm.setTab(t)
@@ -360,6 +409,11 @@ private fun SearchRoute(nav: NavHostController, vm: DietViewModel) {
             override fun quickAdd() { nav.navigate(DietRoutes.quick()) }
             override fun newCustom(name: String) { nav.navigate(DietRoutes.custom(name = name)) }
             override fun scan() { nav.navigate(DietRoutes.barcode(state.slot)) { launchSingleTop = true } }
+            override fun photo() {
+                // The camera only once the model is on the phone; before that, its settings (Download is there).
+                val to = if (photoReady) DietRoutes.photo(state.slot) else DietRoutes.PHOTO_SETTINGS
+                nav.navigate(to) { launchSingleTop = true }
+            }
             override fun download() = vm.download(false)
             override fun back() { nav.popBackStack() }
         },
