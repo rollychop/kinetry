@@ -292,6 +292,32 @@ class PhotoViewModelTest {
         assertTrue(m.embedderOpen())
     }
 
+    @Test fun aDoubleTapOnTryAgainOpensTheModelOnce() = runTest(main) {
+        val opened = mutableListOf<FakeEmbedder>()
+        var fail = true
+        val gate = CompletableDeferred<Unit>()
+        val src = object : PhotoModelSource by FakeSource(FakeEmbedder(floatArrayOf())) {
+            override suspend fun openEmbedder(): FoodEmbedder {
+                if (fail) throw OutOfMemoryError("test")
+                gate.await()
+                return FakeEmbedder(floatArrayOf(1f, 0f, 0f, 0f)).also { opened += it }
+            }
+        }
+        val m = PhotoViewModel(src, choices = { foods }, work = main, io = main)
+        m.prepare(); advanceUntilIdle()
+        assertEquals(PhotoShot.Phase.FAILED, m.shot.value.phase)
+        fail = false
+        m.retry(); m.retry() // two taps in one frame
+        advanceUntilIdle()
+        assertEquals(PhotoShot.Phase.OPENING, m.shot.value.phase)
+        gate.complete(Unit); advanceUntilIdle()
+        assertEquals(1, opened.size, "the second tap while opening doesn't start another open")
+        assertEquals(PhotoShot.Phase.READY, m.shot.value.phase)
+        assertTrue(m.embedderOpen())
+        m.retry(); advanceUntilIdle()
+        assertEquals(1, opened.size, "Try again with a model already open doesn't reopen it")
+    }
+
     @Test fun tryAgainAfterAFailedPhotoGoesBackToTheCamera() = runTest(main) {
         val bad = object : FoodEmbedder {
             var n = 0

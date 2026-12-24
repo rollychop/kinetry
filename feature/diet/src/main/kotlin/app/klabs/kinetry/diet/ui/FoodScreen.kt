@@ -556,7 +556,8 @@ fun DataCardActions(pack: PackUi, wifiOnly: Boolean, actions: FoodActions) {
                 Spacer(Modifier.height(8.dp))
                 KtButton(stringResource(R.string.food_data_cancel), actions::cancelDownload, style = KtButtonStyle.Ghost)
                 if (pack.progress.state == PackProgress.State.WAITING && wifiOnly && pack.metered) {
-                    KtButton(stringResource(R.string.food_data_mobile_once), { actions.download(true) }, style = KtButtonStyle.Ghost)
+                    // The way forward while it waits: outlined, so it stands out from the plain Cancel.
+                    KtButton(stringResource(R.string.food_data_mobile_once), { actions.download(true) }, style = KtButtonStyle.Outlined)
                 }
             }
             else -> {
@@ -564,8 +565,13 @@ fun DataCardActions(pack: PackUi, wifiOnly: Boolean, actions: FoodActions) {
                     Text(stringResource(R.string.food_data_paused), style = Kt.type.bodyS, color = c.ink)
                     Spacer(Modifier.height(8.dp))
                 }
+                // Paused: it resumes by itself on Wi-Fi, so the button reads as the alternative ("Download now").
+                val paused = pack.progress.state == PackProgress.State.FAILED
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    KtButton(stringResource(R.string.food_data_download), { actions.download(false) }, enabled = pack.downloadBytes != null)
+                    KtButton(
+                        stringResource(if (paused) R.string.food_data_download_now else R.string.food_data_download),
+                        { actions.download(false) }, enabled = pack.downloadBytes != null,
+                    )
                     if (wifiOnly && pack.metered) {
                         KtButton(stringResource(R.string.food_data_mobile_once), { actions.download(true) }, style = KtButtonStyle.Ghost)
                     }

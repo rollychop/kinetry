@@ -312,8 +312,8 @@ def main():
 
     import importlib.metadata as md
 
-    # The temperature the app's softmax assumes (VisionScoring.TEMPERATURE = 0.01) is 1 / CLIP's logit scale of
-    # 100; record TinyCLIP's own so the two can be compared.
+    # The temperature the app's softmax assumes (VisionScoring.TEMPERATURE = 0.02) is 1 / TinyCLIP's logit scale of
+    # 50; record the model's own so check.py can compare the two (it fails when scale x T is off by more than 5 %).
     logit_scale = float(model.logit_scale.exp()) if hasattr(model, "logit_scale") else None
     print(f"logit scale: {logit_scale}")
 

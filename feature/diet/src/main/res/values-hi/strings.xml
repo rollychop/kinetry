@@ -68,6 +68,7 @@
     <string name="food_data_wifi">वाई-फ़ाई मिलने पर डाउनलोड होगा। इसे सेटिंग्स → खाना और शरीर → डाउनलोड में बदल सकते हैं।</string>
     <string name="food_data_any">वाई-फ़ाई या मोबाइल डेटा से डाउनलोड होगा।</string>
     <string name="food_data_download">डाउनलोड करें</string>
+    <string name="food_data_download_now">अभी डाउनलोड करें</string>
     <string name="food_data_mobile_once">इस बार मोबाइल डेटा इस्तेमाल करें</string>
     <string name="food_data_cancel">रद्द करें</string>
     <string name="food_data_progress">डाउनलोड हो रहा है · %1$d%%</string>

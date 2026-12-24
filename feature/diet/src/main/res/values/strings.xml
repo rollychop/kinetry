@@ -68,6 +68,7 @@
     <string name="food_data_wifi">Waits for Wi-Fi. You can change this in Settings → Food and body → Downloads.</string>
     <string name="food_data_any">Uses Wi-Fi or mobile data.</string>
     <string name="food_data_download">Download</string>
+    <string name="food_data_download_now">Download now</string>
     <string name="food_data_mobile_once">Use mobile data this time</string>
     <string name="food_data_cancel">Cancel</string>
     <string name="food_data_progress">Downloading · %1$d%%</string>

@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -274,7 +274,7 @@ private fun Problem(text: String) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(Icons.Outlined.Info, null, tint = c.error, modifier = Modifier.padding(top = 2.dp).size(20.dp))
+        Icon(Icons.Outlined.Warning, null, tint = c.error, modifier = Modifier.padding(top = 2.dp).size(20.dp))
         Text(text, style = Kt.type.body, color = c.ink)
     }
 }

@@ -91,6 +91,8 @@ class PhotoViewModel(
     private var index: VisionIndex? = null
     private var foods: Map<String, FoodChoice> = emptyMap()
     private var prepared = false
+    /** An open (first or Try again) is running; a second Try again in the same frame must not start another. */
+    private var opening = false
 
     init {
         viewModelScope.launch {
@@ -131,36 +133,46 @@ class PhotoViewModel(
     fun prepare() {
         if (prepared) return
         prepared = true
+        synchronized(lock) { opening = true }
         viewModelScope.launch {
-            val idx = source.index()
-            if (idx == null) {
-                _shot.value = PhotoShot(PhotoShot.Phase.NO_MODEL)
-                return@launch
-            }
-            val found = runCatching { choices(idx.ids.map { REF + it }) }.getOrDefault(emptyMap())
-            if (found.isEmpty()) {
-                _shot.value = PhotoShot(PhotoShot.Phase.NO_MODEL)
-                return@launch
-            }
-            ensureActive() // the screen already left: don't open the model at all
-            // Opened and handed over (or closed) in one non-cancellable step: leaving the screen while a 0.5–2 s open
-            // runs must not drop the native model on the floor (withContext would throw on return and lose it).
-            val opened = withContext(NonCancellable + io) {
-                val e = try { source.openEmbedder() } catch (t: Throwable) { null }
-                val keep = synchronized(lock) {
-                    if (cleared || e == null) false else { embedder = e; index = idx; foods = found; true }
+            try {
+                val idx = source.index()
+                if (idx == null) {
+                    _shot.value = PhotoShot(PhotoShot.Phase.NO_MODEL)
+                    return@launch
                 }
-                if (!keep) e?.let { runCatching { it.close() } }
-                e != null
+                val found = runCatching { choices(idx.ids.map { REF + it }) }.getOrDefault(emptyMap())
+                if (found.isEmpty()) {
+                    _shot.value = PhotoShot(PhotoShot.Phase.NO_MODEL)
+                    return@launch
+                }
+                ensureActive() // the screen already left: don't open the model at all
+                // Opened and handed over (or closed) in one non-cancellable step: leaving the screen while a 0.5–2 s
+                // open runs must not drop the native model on the floor (withContext would throw on return and lose it).
+                val opened = withContext(NonCancellable + io) {
+                    val e = try { source.openEmbedder() } catch (t: Throwable) { null }
+                    val keep = synchronized(lock) {
+                        // embedder == null: never overwrite (and leak) a model another open already handed over.
+                        if (cleared || e == null || embedder != null) {
+                            false
+                        } else {
+                            embedder = e; index = idx; foods = found; true
+                        }
+                    }
+                    if (!keep) e?.let { runCatching { it.close() } }
+                    e != null
+                }
+                _shot.value = PhotoShot(if (opened) PhotoShot.Phase.READY else PhotoShot.Phase.FAILED)
+            } finally {
+                synchronized(lock) { opening = false }
             }
-            _shot.value = PhotoShot(if (opened) PhotoShot.Phase.READY else PhotoShot.Phase.FAILED)
         }
     }
 
     /** After a failure: open the model again (Try again on the failed screen). */
     fun retry() {
         val reopen = synchronized(lock) {
-            if (cleared || busy || embedder != null) false else { prepared = false; true }
+            if (cleared || busy || opening || embedder != null) false else { prepared = false; true }
         }
         if (reopen) {
             _shot.value = PhotoShot(PhotoShot.Phase.OPENING)
