@@ -70,9 +70,20 @@ Turn on **Settings → Camera coach → Show performance** for the numbers below
 | 51 | **Camera permission for the scan** | Fresh install. Open the scan: Don't allow; open again: Don't allow (Android stops asking); Open settings, allow the camera, come back. Also "Only this time", then reopen the app the next day. Also Type the number without allowing the camera. | The explainer shows first; after two refusals the button reads Open settings and opens Kinetry's settings page; back from settings the camera starts at once; after an expired "Only this time" grant (or the camera turned off in Settings) the button reads Allow and the system dialog opens; Type the number works without the camera. |
 | 52 | **Barcode scan stays on the phone** | PCAPdroid capturing only Kinetry. Without barcode data: open the scan and scan 5 packs. Then tap Download barcode data (India) on the scan screen; then Settings → Food and body → Downloads → Barcode data → Remove. | Zero connections while scanning and looking up; connections only after the Download tap, only to the GitHub hosts of check 26; after Remove the food data is still there and search still works. |
 
+### Photo suggestions D4b (Beta)
+
+Needs a build with the photo model pinned (a published `vision-v1`); until then Settings shows "isn't ready for this version".
+
+| # | Check | How | Pass when |
+|---|---|---|---|
+| 53 | **Photo suggestions on home meals** (diet D4b, Beta) | Debug APK built after vision-v1 is pinned. Settings → Food and body → Photo suggestions (Beta) on, Download on Wi-Fi. Food → Add food → camera icon. 20 home meals (dal-chawal, roti-sabzi, poha, idli, egg curry, a fruit…), each from above in normal light. Note for each whether the right dish is among the 3 suggestions, and what the words say. | Note the top-3 rate (feeds the Beta decision; no pass mark). Nothing is ever logged without Add on the serving sheet; the words are only Close match / Possible / Long shot, never a number; a photo of a wall or a hand gives "This doesn't look like food" at least once in three tries. |
+| 54 | **Photo time on the low-end phone** | Same as 53 on the 2 GB phone: time from Take photo to the suggestions (stopwatch, 5 photos), and open and leave the photo screen 10 times. | Suggestions in < 1.5 s after the shutter (model target < 400 ms); no crash or slowdown after 10 open/close rounds (the model closes on leave). |
+| 55 | **Photo stays on the phone** | PCAPdroid capturing only Kinetry. Photo suggestions off: open Search (no camera icon). Turn it on: no connection until Download. Download, then take 5 photos. Then `adb shell run-as in.klabs.kinetry.debug ls -R files cache no_backup` and the phone's gallery. | Zero connections before the Download tap; connections only to the GitHub hosts of check 26 during the download; zero during photos. No image file anywhere in Kinetry's folders or the gallery. |
+| 56 | **Switch off, Delete, camera permission** | Start the model download on mobile data with Wi-Fi only on (waits), switch Photo suggestions off; on again, Download on Wi-Fi, then Delete photo model. Fresh install: deny the camera twice on the photo screen, Open settings, allow, come back. | Switching off stops the waiting download (nothing downloads later); Delete frees the space (Downloads/Settings no longer show the model) and the camera icon then opens Photo suggestions settings; the camera explainer and Open settings behave as in check 51; Not here? Search works at every step. |
+
 ### Guided mode G-A (hands-free guide, breath sound)
 
-Numbers 49–52 are D4 barcode's, 53–56 are reserved for the D4b photo Beta; G-A takes 57–64.
+Numbers 49–52 are D4 barcode's, 53–56 the D4b photo Beta's; G-A takes 57–64.
 
 | # | Check | How | Pass when |
 |---|---|---|---|

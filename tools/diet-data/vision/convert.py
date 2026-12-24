@@ -107,6 +107,19 @@ def quantize(src, dst, recipe_name):
     if os.path.exists(dst):
         os.remove(dst)
     qt.quantize().export_model(dst)
+    inline_buffers(dst)
+
+
+def inline_buffers(path):
+    """The quantizer stores weights over 256 KB after the flatbuffer (offset buffers). Older readers, such as the
+    metadata writer, drop them, so write the model again with every buffer inside the flatbuffer (a few MB, far
+    from the 2 GB flatbuffer limit)."""
+    from ai_edge_litert.tools import flatbuffer_utils as fbu
+
+    with open(path, "rb") as f:
+        model = fbu.read_model_from_bytearray(bytearray(f.read()))
+    with open(path, "wb") as f:
+        f.write(fbu.convert_object_to_bytearray(model))
 
 
 def main():
