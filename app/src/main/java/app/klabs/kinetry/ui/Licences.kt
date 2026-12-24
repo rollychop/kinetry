@@ -12,6 +12,7 @@ object Licences {
         CC0("CC0 1.0 (public domain)"),
         OGL_UK_3("Open Government Licence v3.0"),
         ODBL("Open Database License 1.0"),
+        MIT("MIT License"),
         ALL_RIGHTS("© Kitewise, all rights reserved"),
         PLAY_CORE("Play Core SDK Terms of Service (not open source)"),
         ANDROID_SDK("Android SDK License (not open source)"),
@@ -85,6 +86,9 @@ object Licences {
         Component("UK CoFID (McCance and Widdowson's)", "2021", Kind.OGL_UK_3, "gov.uk: Composition of foods integrated dataset", "licenses/data-UK-CoFID-OGL3.txt"),
         Component("Open Food Facts (India barcode pack)", null, Kind.ODBL, "openfoodfacts.org", "licenses/data-OpenFoodFacts-ODbL.txt"),
         Component("Kinetry Indian food recipes", null, Kind.ALL_RIGHTS, "github.com/rollychop/kinetry (tools/diet-data)", "licenses/data-Kinetry-recipes.txt"),
+        // Photo suggestions (Beta, D4b): downloaded only after its own Download tap. The text carries the
+        // training-data note (LAION-400M) as docs/diet-plan.md §10 asks.
+        Component("TinyCLIP ResNet-19M (food photo model)", "vision-v1", Kind.MIT, "github.com/microsoft/Cream (TinyCLIP)", "licenses/model-TinyCLIP-MIT.txt"),
     )
 
     /**

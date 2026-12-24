@@ -120,3 +120,12 @@ The diet module downloads its food data from this repository's GitHub releases `
 - **UK CoFID 2021** (McCance and Widdowson's Composition of Foods Integrated Dataset): Open Government Licence v3.0. "Contains public sector information licensed under the Open Government Licence v3.0 (UK CoFID, Public Health England 2021)." https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
 - **Open Food Facts** (India barcode pack, a separate database file): Open Database License 1.0, contents under the Database Contents License 1.0. "Barcode data from Open Food Facts, available under the Open Database License (ODbL 1.0)." The derived database is published openly under the ODbL with the script that builds it. https://openfoodfacts.org, https://opendatacommons.org/licenses/odbl/1-0/
 - **Kinetry Indian food recipes** (`tools/diet-data/recipes/`): our own work, © Kitewise, all rights reserved; published for use in Kinetry, licence to be chosen by the owner (see `tools/diet-data/recipes/LICENSE-NOTE.md`). Computed dish values are estimates from the sources above. No values from IFCT 2017 or the Indian Nutrient Databank.
+
+## Food photo model (Beta, downloaded on request, not in the APK)
+
+Photo suggestions is off by default. Only after the user turns it on and taps Download does the app fetch the model and the dish text index from this repository's GitHub release `vision-vN` (built by `tools/diet-data/vision/`, `.github/workflows/food-vision.yml`). Photos are processed on the phone and never saved or sent.
+
+- **TinyCLIP ResNet-19M/Text-19M** (Microsoft, https://github.com/microsoft/Cream/tree/main/TinyCLIP): MIT License, Copyright (c) Microsoft Corporation. Only the image tower ships, converted to TFLite with int8 and float16 weights. The weights were trained by Microsoft on LAION-400M, a research dataset of web images; Kinetry uses only the published weights (LAION withdrew the dataset in December 2023 for safety review and describes its datasets as for research). The same note is on the app's Licences screen.
+- **Conversion tools** (CI only, nothing shipped): PyTorch and torchvision (BSD-3-Clause), litert-torch and litert-quantizer (Apache-2.0), TinyCLIP's open_clip fork (MIT), MediaPipe Python (Apache-2.0).
+- **Runtime**: MediaPipe Tasks Vision (Apache-2.0), already in the app for the camera coach; no new native code.
+- The dish text index (`food-vision-index-vN.bin`) is built from Kinetry's own recipe names (© Kitewise, as above).
