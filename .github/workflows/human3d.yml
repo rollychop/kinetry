@@ -65,51 +65,8 @@ jobs:
           path: .h3d-cache
           key: h3d-inputs-${{ hashFiles('tools/human3d/inputs.lock.json') }}-${{ hashFiles('dist/resolved.json') }}
 
-      - name: Fetch the pinned sources
-        run: |
-          set -e
-          L=tools/human3d/inputs.lock.json
-          R=dist/resolved.json
-          j() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); [d:=d[k] for k in sys.argv[2:]]; print(d)" "$@"; }
-          mkdir -p .h3d-cache /tmp/src
-          for name in gnm mpfb; do
-            key=$([ $name = gnm ] && echo gnmCode || echo mpfb)
-            REPO=$(j $L $key repo); COMMIT=$(j $L $key commit)
-            git init -q /tmp/src/$name && git -C /tmp/src/$name remote add origin "$REPO"
-            [ $name = mpfb ] && git -C /tmp/src/$name sparse-checkout set src/mpfb/data LICENSE.md LICENSE.ASSETS.md
-            git -C /tmp/src/$name fetch -q --depth 1 origin "$COMMIT" && git -C /tmp/src/$name checkout -q FETCH_HEAD
-            test "$(git -C /tmp/src/$name rev-parse HEAD)" = "$COMMIT"
-          done
-          # GNM Body v4 weights (Hugging Face; Apache 2.0), checked against the pinned SHA-256
-          MSHA=$(j $L gnmModel sha256)
-          [ -f .h3d-cache/gnm_body.npz ] || curl -fsSL --retry 3 -o .h3d-cache/gnm_body.npz "$(j $R gnmModel url)"
-          echo "$MSHA  .h3d-cache/gnm_body.npz" | sha256sum -c -
-          curl -fsSL --retry 3 -o dist/gnm-model-card.md "$(j $R gnmModel card)"
-          # Blender LTS, checked against Blender's own .sha256 (and the pin, once set)
-          BF=$(j $R blender file); BSHA=$(j $R blender sha256)
-          [ -f .h3d-cache/$BF ] || curl -fsSL --retry 3 -o .h3d-cache/$BF "$(j $R blender url)"
-          echo "$BSHA  .h3d-cache/$BF" | sha256sum -c -
-          mkdir -p /tmp/blender && tar -xJf .h3d-cache/$BF -C /tmp/blender --strip-components 1
-          /tmp/blender/blender --version | head -3 | tee dist/blender-version.txt
-
-      - name: Python for GNM
-        run: |
-          set -e
-          python -m venv /tmp/venv-gnm
-          /tmp/venv-gnm/bin/pip install -q -r tools/human3d/requirements-gnm.txt
-          /tmp/venv-gnm/bin/pip freeze > dist/freeze-gnm.txt
-
-      - name: Build the bodies
-        run: |
-          set -e -o pipefail
-          P=/tmp/venv-gnm/bin/python
-          for s in f m; do
-            $P -I tools/human3d/mpfb_body.py --data /tmp/src/mpfb/src/mpfb/data --sex $s --out work/mpfb-$s.npz --files-out work/mpfb-files.txt
-            $P -I tools/human3d/gnm_body.py --gnm-src /tmp/src/gnm --model .h3d-cache/gnm_body.npz --sex $s --out work/gnm-$s.npz --looks dist/looks-gnm-$s.json
-          done 2>&1 | tee dist/bodies.log
-          sort -u work/mpfb-files.txt > work/mpfb-files-u.txt
-          $P -I tools/human3d/gate.py --mpfb /tmp/src/mpfb --files work/mpfb-files-u.txt --gnm /tmp/src/gnm \
-            --gnm-card dist/gnm-model-card.md --out dist/gate.json 2>&1 | tee dist/gate.log
+      - name: Fetch the pinned sources, build the bodies, licence gate
+        run: bash tools/human3d/fetch_and_build.sh dist work
 
       - name: Bake-off metrics
         run: |
@@ -123,11 +80,22 @@ jobs:
           set -e -o pipefail
           for b in gnm-f mpfb-f gnm-m mpfb-m; do
             /tmp/blender/blender -b --factory-startup --python-exit-code 1 -P tools/human3d/blender_sheet.py -- \
-              --shots work/$b/shots.json --out work/$b/png --samples 48 --lod0 16000 --res 640
+              --shots work/$b/shots.json --out work/$b/png --samples 24 --lod0 16000 --res 640
           done 2>&1 | grep -v "^Fra:" | tee dist/blender.log | tail -40
           /tmp/venv-gnm/bin/python -I tools/human3d/compose_sheet.py --work work --out dist/sheets
           /tmp/venv-gnm/bin/python -I tools/human3d/report.py --work work --out dist
           for b in gnm-f mpfb-f gnm-m mpfb-m; do mkdir -p dist/png/$b && cp work/$b/png/*.png work/$b/metrics.json dist/png/$b/; done
+
+      # M0 build: the picked body source (inputs.lock.json "pick"), both bodies, LOD0/LOD1 by Blender's Decimate
+      # (single thread, so the result is reproducible), packed and checked against the budgets.
+      - name: Body packs
+        run: |
+          set -e -o pipefail
+          bash tools/human3d/make_packs.sh /tmp/blender/blender /tmp/venv-gnm/bin/python work dist/pack 2>&1 | tee dist/pack.log
+          [ -f dist/pack/body-f.json ] || exit 0
+          /tmp/venv-gnm/bin/python -I tools/human3d/manifest.py --packs dist/pack --lock tools/human3d/inputs.lock.json \
+            --resolved dist/resolved.json --gate dist/gate.json --blender-version "$(head -1 dist/blender-version.txt)" \
+            --out dist/pack/human3d-manifest.json
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -136,6 +104,105 @@ jobs:
           path: dist/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Rebuilds the packs from scratch on a fresh runner (no renders) and compares every SHA-256 with the build's.
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: human3d-dist
+          path: /tmp/first
+      - name: Rebuild and compare
+        run: |
+          set -e -o pipefail
+          shopt -s nullglob
+          if [ ! -f /tmp/first/pack/human3d-manifest.json ]; then echo "No packs in this build; nothing to verify."; exit 0; fi
+          mkdir -p dist work
+          cp /tmp/first/resolved.json dist/
+          bash tools/human3d/fetch_and_build.sh dist work
+          bash tools/human3d/make_packs.sh /tmp/blender/blender /tmp/venv-gnm/bin/python work dist/pack
+          ok=1
+          for f in /tmp/first/pack/*.zip /tmp/first/pack/*.kmesh /tmp/first/pack/*.kfix; do
+            n=$(basename "$f")
+            a=$(sha256sum "$f" | cut -d' ' -f1); b=$(sha256sum "dist/pack/$n" | cut -d' ' -f1)
+            if [ "$a" = "$b" ]; then echo "same  $n $a"; else echo "DIFF  $n $a $b"; ok=0; fi
+          done
+          [ $ok = 1 ]
+
+  publish:
+    needs: [build, verify]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then
+            echo "Publish runs on a wip/ branch; its pin commit is reviewed and merged like any change."; exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: human3d-dist
+          path: dist
+      - name: Refuse unpinned inputs
+        run: |
+          python3 -I -c "import json,sys; m=json.load(open('dist/pack/human3d-manifest.json')); sys.exit(0 if m['pinned'] and m['licence']['gate_ok'] and m['pick'] else 'inputs not pinned, gate failed or no pick')"
+      # Idempotent: a rerun that finds the tag with the same manifest only commits the pins; anything else stops.
+      - name: Publish the release
+        run: |
+          set -e
+          TAG=$(python3 -I -c "import json; print(json.load(open('dist/pack/human3d-manifest.json'))['release'])")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" -p human3d-manifest.json -D /tmp/published --clobber
+            cmp -s /tmp/published/human3d-manifest.json dist/pack/human3d-manifest.json && { echo "$TAG already published"; exit 0; }
+            echo "$TAG exists with a different manifest. Never change a human3d-* release; bump human3dVersion."; exit 1
+          fi
+          cd dist/pack
+          { echo "Kinetry 3D human body data $TAG (built from ${GITHUB_SHA::7}). Data only; not in the app yet."; echo;
+            cat ATTRIBUTION.md 2>/dev/null; echo; cat ../bakeoff.md; } > /tmp/notes.md
+          gh release create "$TAG" body-f.zip body-m.zip body-f-lod0.kfix body-m-lod0.kfix human3d-manifest.json \
+            --prerelease --latest=false --target "$GITHUB_SHA" --title "3D human bodies ${TAG#human3d-}" --notes-file /tmp/notes.md
+      - name: Verify the published files
+        run: |
+          set -e
+          python3 -I - <<'PY'
+          import hashlib, json, urllib.request
+          m = json.load(open("dist/pack/human3d-manifest.json"))
+          for b in m["bodies"].values():
+              for item in [b["zip"]] + [l["fixtures"] for l in b["lods"] if "fixtures" in l]:
+                  d = urllib.request.urlopen(item["urls"][0], timeout=120).read()
+                  assert hashlib.sha256(d).hexdigest() == item["sha256"], item["file"]
+                  print("ok", item["file"])
+          PY
+      - name: Commit the pins
+        run: |
+          set -e
+          cp dist/pack/human3d-manifest.json tools/human3d/human3d-manifest.json
+          git add tools/human3d/human3d-manifest.json
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -m "3D human bodies: pin $(python3 -I -c "import json; print(json.load(open('dist/pack/human3d-manifest.json'))['release'])") manifest and file hashes"
+          for i in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git -c user.name=Rohit -c user.email=rollychop@gmail.com rebase "origin/$GITHUB_REF_NAME"
+            if git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
 
   # Logs, numbers and sheets of every build on a throwaway branch (ci-output-human3d-<branch>).
   report:

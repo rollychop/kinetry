@@ -1,0 +1,350 @@
+"""Packs one body into the app's data: .kmesh LODs (geometry, rig, 4 weights, correctives), parity fixtures and a
+deterministic zip with the attribution and licence texts.
+
+python3 -I pack.py --body work/gnm-f.npz --lod0 lod0.obj --lod1 lod1.obj --out dist/pack [--licence-dir dir]
+python3 -I pack.py --body work/gnm-f.npz --write-rest-obj rest.obj      (input for blender_lod.py)
+
+- Fingers collapse into the hand bone (the grip morph is an M1 item); unused bones are dropped.
+- Correctives (R1): delta mush + contact flattening minus LBS at each of the ten keys, in bind space, split per side,
+  driven by the side's joint angle with a linear ramp between neighbouring keys (kind 0 hinge/swing angle,
+  1 sagittal angle, 2 frontal angle; all measured from the straight limb / arm at the side).
+- LODs come from Blender's Decimate; weights, segments and correctives move to the new vertices by barycentric
+  interpolation on the closest rest-mesh triangle.
+- Parity fixtures (R11a): 8 poses, per-bone 3x4 matrices and the posed LOD0 vertices skinned with the unpruned,
+  unquantised transferred weights and no correctives ("KFIX" binary, documented in write_fixtures).
+"""
+import argparse
+import hashlib
+import json
+import os
+import struct
+import sys
+import zipfile
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import bakeoff  # noqa: E402
+import body_io  # noqa: E402
+import kmesh  # noqa: E402
+import poses  # noqa: E402
+import rigmath  # noqa: E402
+
+FIXTURE_POSES = ["knee145", "hipflex125", "hipabd45", "elbow145", "shabd170", "shflex170", "pron90", "squat"]
+# key -> (driver logical joint stem, kind, key angle deg, neighbours on the same driver)
+KEYS = {
+    "knee90": ("knee", 0, 90), "knee145": ("knee", 0, 145),
+    "hipflex90": ("hip", 1, 90), "hipflex125": ("hip", 1, 125), "hipabd45": ("hip", 2, 45),
+    "elbow90": ("elbow", 0, 90), "elbow145": ("elbow", 0, 145),
+    "shabd90": ("arm", 2, 90), "shabd170": ("arm", 2, 170), "shflex170": ("arm", 1, 170),
+}
+SPARSE_M = 0.0005
+
+
+def sha256(p):
+    return hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+
+def read_obj_uv(path):
+    V, VT, F = [], [], []
+    for line in open(path):
+        if line.startswith("v "):
+            V.append([float(x) for x in line.split()[1:4]])
+        elif line.startswith("vt "):
+            VT.append([float(x) for x in line.split()[1:3]])
+        elif line.startswith("f "):
+            F.append([[int(x) - 1 if x else -1 for x in (t.split("/") + [""])[:2]] for t in line.split()[1:]])
+    F = np.array(F)
+    return np.array(V), np.array(VT), F[:, :, 0], F[:, :, 1]
+
+
+def write_obj_uv(path, V, tris, corner_uv):
+    with open(path, "w") as f:
+        f.write("".join(f"v {x:.6f} {y:.6f} {z:.6f}\n" for x, y, z in V))
+        uv = corner_uv.reshape(-1, 2)
+        f.write("".join(f"vt {u:.6f} {v:.6f}\n" for u, v in uv))
+        for t, tri in enumerate(tris):
+            f.write("f " + " ".join(f"{tri[k] + 1}/{3 * t + k + 1}" for k in range(3)) + "\n")
+
+
+def closest_on_tris(P, A, B, C):
+    """Closest point barycentrics of points P (n,3) on triangles (n,m,3 each). Returns (dist2 (n,m), bary (n,m,3))."""
+    ab, ac, ap = B - A, C - A, P[:, None, :] - A
+    d00 = (ab * ab).sum(-1)
+    d01 = (ab * ac).sum(-1)
+    d11 = (ac * ac).sum(-1)
+    d20 = (ap * ab).sum(-1)
+    d21 = (ap * ac).sum(-1)
+    den = np.maximum(d00 * d11 - d01 * d01, 1e-18)
+    v = (d11 * d20 - d01 * d21) / den
+    w = (d00 * d21 - d01 * d20) / den
+    v, w = np.clip(v, 0, 1), np.clip(w, 0, 1)
+    s = v + w
+    over = s > 1
+    v = np.where(over, v / s, v)
+    w = np.where(over, w / s, w)
+    u = 1 - v - w
+    Q = u[..., None] * A + v[..., None] * B + w[..., None] * C
+    return ((P[:, None, :] - Q) ** 2).sum(-1), np.stack([u, v, w], -1)
+
+
+def transfer(src_V, src_T, dst_V, k=6, chunk=256):
+    """For each dst vertex: the closest src triangle (among those around its k nearest src vertices) + barycentrics."""
+    inc = [[] for _ in range(len(src_V))]
+    for t, tri in enumerate(src_T):
+        for v in tri:
+            inc[v].append(t)
+    maxdeg = max(len(x) for x in inc)
+    incA = np.full((len(src_V), maxdeg), -1)
+    for v, l in enumerate(inc):
+        incA[v, :len(l)] = l
+    tri_out = np.zeros(len(dst_V), int)
+    bary_out = np.zeros((len(dst_V), 3))
+    for i in range(0, len(dst_V), chunk):
+        P = dst_V[i:i + chunk]
+        d2 = ((P[:, None, :] - src_V[None, :, :]) ** 2).sum(-1)
+        nn = np.argpartition(d2, k, axis=1)[:, :k]
+        cand = incA[nn].reshape(len(P), -1)
+        valid = cand >= 0
+        cand = np.where(valid, cand, 0)
+        T = src_T[cand]
+        dist, bary = closest_on_tris(P, src_V[T[..., 0]], src_V[T[..., 1]], src_V[T[..., 2]])
+        dist = np.where(valid, dist, np.inf)
+        j = np.argmin(dist, axis=1)
+        tri_out[i:i + chunk] = cand[np.arange(len(P)), j]
+        bary_out[i:i + chunk] = bary[np.arange(len(P)), j]
+    return tri_out, bary_out
+
+
+def interp(field, src_T, tri, bary):
+    f = field[src_T[tri]]  # (n,3,...)
+    return np.einsum("nk,nk...->n...", bary, f)
+
+
+def collapse_fingers(body):
+    """Bone index map: fingers -> their hand; returns kept deformation joints (with ancestors) and the remap."""
+    dnames = list(body.extra.get("deformation_joint_names") or body.joint_names)
+    D = len(dnames)
+    ctrl = body.extra.get("deformation_control_index") or list(range(D))
+    cnames = body.joint_names
+
+    def hand_of(n):
+        side = "l" if ("left" in n or n.endswith("_l")) else "r"
+        return body.logical[f"wrist_{side}"]
+
+    finger = [any(f in n for f in ("thumb", "index", "middle", "ring", "pinky")) for n in dnames]
+    target = [hand_of(dnames[d]) if finger[d] else d for d in range(D)]
+    used = set(target[i] for i in np.unique(body.widx[body.wval > 0]))
+    # keep control ancestors of every used joint (helpers keep their control joint)
+    parents = body.parents
+    keep = set()
+    for d in used:
+        keep.add(d)
+        c = ctrl[d]
+        while c >= 0:
+            keep.add(c)
+            c = parents[c]
+    keep = sorted(keep)
+    newidx = {d: i for i, d in enumerate(keep)}
+    remap = np.array([newidx.get(target[d], -1) for d in range(D)])
+    return keep, remap, dnames, ctrl
+
+
+def segment_angle(d, kind, side):
+    """Driver angle (rad) of a segment direction d (ours: +Y up, +Z forward, left +X)."""
+    if kind == 0:
+        return float(np.arccos(np.clip(np.dot(d, [0, -1, 0]), -1, 1)))
+    if kind == 1:  # sagittal: forward/up from hanging down
+        return float(np.arctan2(d[2], -d[1]))
+    return float(np.arctan2((1 if side == "l" else -1) * d[0], -d[1]))  # frontal: outward/up
+
+
+def driver_dir(rest, stem, side):
+    j = {"knee": ("knee", "ankle"), "hip": ("hip", "knee"), "elbow": ("elbow", "wrist"), "arm": ("arm", "elbow")}[stem]
+    a, b = rest[f"{j[0]}_{side}"], rest[f"{j[1]}_{side}"]
+    return (b - a) / np.linalg.norm(b - a)
+
+
+def build_correctives(body, meshes_dmc):
+    rest = {k: body.joints[i] for k, i in body.logical.items()}
+    out = []
+    for key, (stem, kind, deg) in KEYS.items():
+        p = body.poses[key]
+        c = rigmath.corrective_bind_space(meshes_dmc[key], p["lbs"], p["Bm"])
+        same = sorted(d for k2, (s2, k3, d) in KEYS.items() if s2 == stem and k3 == kind)
+        for side in ("l", "r"):
+            m = body.verts[:, 0] >= 0 if side == "l" else body.verts[:, 0] < 0
+            if kind == 0 and stem in ("knee", "elbow"):
+                rest_a = 0.0  # hinge: from the straight limb (bind pose is straight)
+            else:
+                rest_a = segment_angle(driver_dir(rest, stem, side), kind, side)
+            i = same.index(deg)
+            lo = np.radians(same[i - 1]) if i > 0 else rest_a
+            hi = np.radians(same[i + 1]) if i + 1 < len(same) else np.radians(deg)
+            delta = np.where(m[:, None], c, 0.0)
+            out.append({"name": f"{key}_{side}", "driver": f"{stem}_{side}", "kind": kind, "lo": float(lo),
+                        "key": float(np.radians(deg)), "hi": float(hi), "delta_dense": delta,
+                        "normal_dense": rigmath.vertex_normals(body.verts + delta, body.tris)})
+    return out
+
+
+def write_fixtures(path, bone_M, posed_list):
+    """KFIX: 'KFIX' u16 poses u32 V u16 B | per pose: u8 len, name, f32 M[B][3][4], f32 pos[V][3] | 'KEND'."""
+    V = posed_list[0][1].shape[0]
+    B = bone_M[0].shape[0]
+    b = bytearray(b"KFIX" + struct.pack("<HIH", len(posed_list), V, B))
+    for (name, P), M in zip(posed_list, bone_M):
+        t = name.encode()
+        b += struct.pack("<B", len(t)) + t
+        b += M.astype("<f4").tobytes() + P.astype("<f4").tobytes()
+    b += b"KEND"
+    open(path, "wb").write(bytes(b))
+
+
+def deterministic_zip(path, files):
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for arc, src in sorted(files.items()):
+            zi = zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o644 << 16
+            z.writestr(zi, open(src, "rb").read() if isinstance(src, str) else src)
+
+
+def pack_lod(body, lod_obj, keep, remap, cors, name, outdir, fixtures=False):
+    if lod_obj:
+        V, VT, FV, FT = read_obj_uv(lod_obj)
+        tri, bary = transfer(body.verts, body.tris, V)
+        corner_uv = VT[FT]
+    else:
+        V, FV, corner_uv = body.verts, body.tris, body.corner_uv
+        tri = None
+    # weights: dense over kept bones, then transferred
+    Wd = np.zeros((len(body.verts), len(keep)))
+    for k in range(body.widx.shape[1]):
+        r = remap[body.widx[:, k]]
+        ok = r >= 0
+        np.add.at(Wd, (np.nonzero(ok)[0], r[ok]), body.wval[ok, k])
+    W = interp(Wd, body.tris, tri, bary) if tri is not None else Wd
+    W /= W.sum(1, keepdims=True)
+    cor_fields = [interp(c["delta_dense"], body.tris, tri, bary) if tri is not None else c["delta_dense"]
+                  for c in cors]
+    # split vertices on UV seams: one output vertex per (vertex, uv)
+    corner_v = FV.reshape(-1).astype(np.int64)
+    uvq = np.round(corner_uv.reshape(-1, 2) * 65535).astype(np.int64)
+    keyv = corner_v * (1 << 34) + uvq[:, 0] * (1 << 17) + uvq[:, 1]
+    uniq, first, inv = np.unique(keyv, return_index=True, return_inverse=True)
+    src_v = corner_v[first]
+    out_uv = corner_uv.reshape(-1, 2)[first]
+    out_tris = inv.reshape(-1, 3)
+    Vo = V[src_v]
+    N = rigmath.vertex_normals(V, FV)[src_v]
+    widx, wval = rigmath.prune_weights(*rigmath.dense_to_sparse(W[src_v], k=8), 4)
+    jidx, jw = kmesh.quant_weights(widx, wval)
+    bones = []
+    dnames = body.extra.get("deformation_joint_names") or body.joint_names
+    ctrl = body.extra.get("deformation_control_index") or list(range(len(dnames)))
+    tdi = body.extra.get("twist_driver_indices") or [-1] * len(dnames)
+    tfr = body.extra.get("twist_fractions") or [0.0] * len(dnames)
+    keep_pos = {d: i for i, d in enumerate(keep)}
+    for d in keep:
+        c = ctrl[d]
+        par = body.parents[c] if d == c else c
+        while par >= 0 and par not in keep_pos:
+            par = body.parents[par]
+        bones.append({"name": dnames[d], "parent": keep_pos.get(par, -1) if par >= 0 else -1,
+                      "control": keep_pos.get(c, -1), "twist_driver": keep_pos.get(tdi[d], -1) if tdi[d] >= 0 else -1,
+                      "twist_fraction": float(tfr[d]), "bind": [float(x) for x in body.joints[c]]})
+    out_c = []
+    for c, F in zip(cors, cor_fields):
+        Fo = F[src_v]
+        nz = np.nonzero(np.linalg.norm(Fo, axis=1) > SPARSE_M)[0]
+        if not len(nz):
+            continue
+        scale = max(float(np.abs(Fo[nz]).max()) / 32767, 1e-7)
+        nrm = rigmath.vertex_normals(Vo + Fo, out_tris)[nz]
+        out_c.append({"name": c["name"], "driver": c["driver"], "lo": c["lo"], "key": c["key"], "hi": c["hi"],
+                      "scale": scale, "verts": nz, "delta": np.round(Fo[nz] / scale).astype(np.int16),
+                      "normal": kmesh.oct_encode(nrm)})
+    path = os.path.join(outdir, f"{name}.kmesh")
+    size = kmesh.write(path, Vo, N, out_uv, jidx, jw, out_tris, bones, out_c)
+    info = {"file": f"{name}.kmesh", "bytes": size, "verts": int(len(Vo)), "tris": int(len(out_tris)),
+            "bones": len(bones), "twist_bones": [b["name"] for b in bones if b["twist_driver"] >= 0],
+            "correctives": [c["name"] for c in out_c],
+            "corrective_verts": int(sum(len(c["verts"]) for c in out_c)), "sha256": sha256(path)}
+    if fixtures:
+        Mlist, plist = [], []
+        for pn in FIXTURE_POSES:
+            M = body.poses[pn]["M"][keep]
+            Bm_full = np.einsum("vj,jab->vab", W[src_v], M)
+            P = np.einsum("vab,vb->va", Bm_full[:, :, :3], Vo) + Bm_full[:, :, 3]
+            Mlist.append(M)
+            plist.append((pn, P))
+        fx = os.path.join(outdir, f"{name}.kfix")
+        write_fixtures(fx, Mlist, plist)
+        # 4-weight quantised skin vs fixture (what the app's CPU skinning will see)
+        q = jw.astype(np.float64) / 255
+        err = 0.0
+        for M, (pn, P) in zip(Mlist, plist):
+            P4, _ = rigmath.lbs(Vo, jidx.astype(int), q, M)
+            err = max(err, float(np.linalg.norm(P4 - P, axis=1).max()))
+        info["fixtures"] = {"file": f"{name}.kfix", "sha256": sha256(fx), "bytes": os.path.getsize(fx),
+                            "poses": FIXTURE_POSES, "prune_quant_err_mm": round(err * 1e3, 3)}
+    rt = kmesh.read(path)
+    info["roundtrip_pos_err_mm"] = round(float(np.abs(rt["verts"] - Vo).max() * 1e3), 4)
+    assert (rt["weights"].astype(int).sum(1) == 255).all()
+    return info
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--body", required=True)
+    ap.add_argument("--write-rest-obj")
+    ap.add_argument("--lod0")
+    ap.add_argument("--lod1")
+    ap.add_argument("--out")
+    ap.add_argument("--attribution", help="ATTRIBUTION.md to put in the zip")
+    ap.add_argument("--licence", action="append", default=[], help="name=path of a licence text for the zip")
+    a = ap.parse_args()
+    body = body_io.load(a.body)
+    if a.write_rest_obj:
+        write_obj_uv(a.write_rest_obj, body.verts, body.tris, body.corner_uv)
+        return
+    os.makedirs(a.out, exist_ok=True)
+    dm = rigmath.DeltaMush(body.verts, body.tris, iterations=bakeoff.DM_ITER)
+    dmc = {}
+    for key in KEYS:
+        d = dm.apply(body.poses[key]["lbs"])
+        for x, y in bakeoff.CONTACT.get(key, []):
+            for side in ("l", "r"):
+                d = rigmath.resolve_contact(d, body.tris, bakeoff._seg_idx(body, x, side),
+                                            bakeoff._seg_idx(body, y, side), body.verts, dm.sm)
+        dmc[key] = d
+    cors = build_correctives(body, dmc)
+    keep, remap, _, _ = collapse_fingers(body)
+    name = f"body-{body.sex}"
+    man = {"body": f"{body.source}-{body.sex}", "sex": body.sex, "source": body.source,
+           "height_m": round(float(body.verts[:, 1].max()), 3), "lods": []}
+    for i, lod in enumerate((a.lod0, a.lod1)):
+        if i == 1 and not lod:
+            continue
+        man["lods"].append(pack_lod(body, lod, keep, remap, cors, f"{name}-lod{i}", a.out, fixtures=(i == 0)))
+    man["identity"] = {k: body.extra[k] for k in ("identity_seed", "candidate") if k in body.extra}
+    if body.source == "mpfb":
+        man["identity"] = {"macro": body.extra.get("stack")}
+    files = {os.path.basename(l["file"]): os.path.join(a.out, l["file"]) for l in man["lods"]}
+    if a.attribution:
+        files["ATTRIBUTION.md"] = a.attribution
+    for spec in a.licence:
+        n, p = spec.split("=", 1)
+        files[n] = p
+    files["body.json"] = json.dumps(man, indent=1, sort_keys=True).encode()
+    zp = os.path.join(a.out, f"{name}.zip")
+    deterministic_zip(zp, files)
+    man["zip"] = {"file": f"{name}.zip", "bytes": os.path.getsize(zp), "sha256": sha256(zp)}
+    json.dump(man, open(os.path.join(a.out, f"{name}.json"), "w"), indent=1, sort_keys=True)
+    print(json.dumps(man, indent=1))
+
+
+if __name__ == "__main__":
+    main()

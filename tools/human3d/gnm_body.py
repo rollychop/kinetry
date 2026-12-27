@@ -248,9 +248,19 @@ def pose_all(gnm, body, identity, expr, C, floor, vids, eids):
         Bm = np.einsum("ab,vbc->vac", C, Bm_model)
         Bm[:, :, :3] = Bm[:, :, :3] @ C.T
         Bm[:, 1, 3] -= floor
+        Bm[:, :, 3] += Bm[:, :, :3] @ np.array([0, floor, 0])
         pos_o = pos @ C.T
         pos_o[:, 1] -= floor
-        body.poses[name] = {"lbs": Pw[vids], "Bm": Bm[vids],
+        Mo = np.concatenate([Rw, tb[:, :, None]], axis=2)  # per deformation joint, model frame
+        Mo = np.einsum("ab,jbc->jac", C, Mo)
+        Mo[:, :, :3] = Mo[:, :, :3] @ C.T
+        Mo[:, 1, 3] -= floor
+        Mo[:, :, 3] += Mo[:, :, :3] @ np.array([0, floor, 0])  # t' = C t - f y + R' f y
+        chk, _ = rigmath.lbs(body.verts, body.widx, body.wval, Mo)
+        mgap = float(np.abs(chk - Pw[vids]).max())
+        if mgap > 1e-3:
+            raise SystemExit(f"{name}: per-joint matrices in our frame miss GNM's output by {mgap * 1e3:.3f} mm")
+        body.poses[name] = {"lbs": Pw[vids], "Bm": Bm[vids], "M": Mo,
                             "joints": {k: pos_o[j] for k, j in body.logical.items()}, "eyes": Pw[eids]}
         # pruning to 4 influences (R1) against GNM's own result
         pi, pv = rigmath.prune_weights(*rigmath.dense_to_sparse(Wv, k=8), 4)

@@ -9,6 +9,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import gate  # noqa: E402
+import kmesh  # noqa: E402
+import pack  # noqa: E402
 import mpfb_body  # noqa: E402
 import poses  # noqa: E402
 import rigmath  # noqa: E402
@@ -153,6 +155,51 @@ class Gate(unittest.TestCase):
         for w in ("CC-BY-SA 4.0", "GPL-3.0", "CC BY-NC", "All rights reserved", "AGPL"):
             self.assertTrue(gate.normalise(w).startswith("OTHER"), w)
         self.assertEqual(gate.normalise("Apache-2.0"), "Apache-2.0")
+
+
+class KMesh(unittest.TestCase):
+    def test_round_trip_and_weights_sum_to_255(self):
+        V, T = cylinder()
+        rng = np.random.default_rng(3)
+        W = rng.random((len(V), 6))
+        W /= W.sum(1, keepdims=True)
+        i, v = rigmath.prune_weights(*rigmath.dense_to_sparse(W, 8), 4)
+        j, w = kmesh.quant_weights(i, v)
+        self.assertTrue((w.astype(int).sum(1) == 255).all())
+        self.assertLessEqual(int((w > 0).sum(1).max()), 4)
+        N = rigmath.vertex_normals(V, T)
+        uv = rng.random((len(V), 2))
+        bones = [{"name": "a", "parent": -1, "control": 0, "twist_driver": -1, "twist_fraction": 0.0, "bind": [0, 0, 0]},
+                 {"name": "b", "parent": 0, "control": 1, "twist_driver": 0, "twist_fraction": 0.5, "bind": [0, -.3, 0]}]
+        cor = [{"name": "k_l", "driver": "knee_l", "lo": 0.0, "key": 1.5, "hi": 2.5, "scale": 1e-5,
+                "verts": np.array([1, 5, 9]), "delta": np.array([[1, 2, 3], [-4, 5, 6], [7, -8, 9]], np.int16),
+                "normal": kmesh.oct_encode(N[[1, 5, 9]])}]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x.kmesh")
+            kmesh.write(p, V, N, uv, j, w, T, bones, cor)
+            r = kmesh.read(p)
+        span = V.max(0) - V.min(0)
+        self.assertLess(np.abs(r["verts"] - V).max(), span.max() / 65535 + 1e-9)
+        self.assertGreater(np.min(np.sum(r["normals"] * N, 1)), 0.999)
+        self.assertTrue(np.array_equal(r["tris"], T))
+        self.assertEqual(r["bones"][1]["twist_fraction"], 0.5)
+        self.assertEqual(r["correctives"][0]["driver"], "knee_l")
+        self.assertTrue(np.array_equal(r["correctives"][0]["delta"], cor[0]["delta"]))
+
+    def test_oct_round_trip(self):
+        rng = np.random.default_rng(4)
+        n = rng.normal(size=(500, 3))
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        self.assertGreater(np.min(np.sum(kmesh.oct_decode(kmesh.oct_encode(n)) * n, 1)), 0.998)
+
+
+class Transfer(unittest.TestCase):
+    def test_vertices_on_the_mesh_get_their_own_values(self):
+        V, T = cylinder()
+        tri, bary = pack.transfer(V, T, V[::7])
+        f = np.arange(len(V), dtype=float)[:, None]
+        got = pack.interp(f, T, tri, bary)[:, 0]
+        self.assertTrue(np.allclose(got, f[::7, 0], atol=1e-6))
 
 
 if __name__ == "__main__":

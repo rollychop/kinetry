@@ -296,7 +296,7 @@ def pose_body(body):
         h = M[body.logical["head"]]
         eyes = body.eyes_verts @ h[:, :3].T + h[:, 3]
         body.poses[name] = {"lbs": posed, "Bm": Bm, "joints": {k: pos[j] for k, j in body.logical.items()},
-                            "eyes": eyes}
+                            "eyes": eyes, "M": M}
         pi, pv = rigmath.prune_weights(body.widx, body.wval, 4)
         p4, _ = rigmath.lbs(body.verts, pi, pv, M)
         err = max(err, float(np.linalg.norm(p4 - posed, axis=1).max()))

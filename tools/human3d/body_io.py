@@ -58,6 +58,8 @@ def save(b, path):
         arr[f"pose_{n}_joints"] = np.array([p["joints"][k] for k in poses.NAMES])
         if "eyes" in p:
             arr[f"pose_{n}_eyes"] = p["eyes"].astype(np.float32)
+        if "M" in p:
+            arr[f"pose_{n}_M"] = p["M"].astype(np.float64)
     np.savez_compressed(path, **arr)
 
 
@@ -76,5 +78,7 @@ def load(path):
              "joints": dict(zip(poses.NAMES, z[f"pose_{n}_joints"]))}
         if f"pose_{n}_eyes" in z:
             p["eyes"] = z[f"pose_{n}_eyes"]
+        if f"pose_{n}_M" in z:
+            p["M"] = z[f"pose_{n}_M"]
         b.poses[n] = p
     return b
