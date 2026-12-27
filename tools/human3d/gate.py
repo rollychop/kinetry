@@ -1,16 +1,18 @@
 """Licence gate for the 3D human body packs (R2, G6). Fails unless every input file the build touches is CC0,
 Apache-2.0 or MIT, read from the file itself or from the pinned licence statement that covers it.
 
-python3 -I gate.py --mpfb <mpfb checkout> --gnm <gnm checkout> --gnm-card <HF README.md> --files used.txt --out gate.json
+python3 -I gate.py --mh-zip <makehuman_system_assets_cc0.zip> --mh-files used.txt --gnm <gnm checkout> \
+    --gnm-card <HF README.md> [--extra name=path=licence=why ...] --out gate.json
 
 Rules
-- MakeHuman/MPFB assets: a file with its own licence line (.mhclo/.mhmat/.mhskel/.proxy "license ...", the base
-  mesh header, the "license" key of a weights JSON) must say CC0. A file without one must sit under a data folder
-  that section C of the pinned LICENSE.md names as an asset (base mesh, targets, rigs, textures, JSON mesh data),
-  and LICENSE.ASSETS.md must be the CC0 text by SHA-256.
+- MakeHuman system assets (the pinned CC0 asset pack, mirrored): every member the build reads must belong to an
+  asset that the pack's own packs/makehuman_system_assets.json lists with license "CC0"; an .mhmat/.mhclo next to
+  it (same asset folder) must say it was released as CC0 and name no other licence.
 - GNM: the LICENSE at the pinned commit must be the Apache 2.0 text by SHA-256 and the model card front matter
   must say "license: apache-2.0".
+- Inputs pinned by SHA with a licence recorded in inputs.lock.json (the Poly Haven HDRI, CC0) go in as --extra.
 - Anything else, or any other licence word (CC-BY, BY-SA, NC, GPL, AGPL, "all rights reserved", unknown), fails.
+MPFB (its GPL-derived macro port) is no longer used: GNM is the only body source.
 """
 import argparse
 import hashlib
@@ -18,11 +20,10 @@ import json
 import os
 import re
 import sys
+import zipfile
 
 ALLOWED = {"CC0-1.0", "Apache-2.0", "MIT"}
-CC0_ASSETS_SHA = "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c"
 APACHE_SHA = "ba12fffb7f905c67daa3e0d9656e8638d3a0d0eee70862ec17da7db429be19f0"
-MPFB_ASSET_DIRS = ("3dobjs", "targets", "rigs", "textures", "mesh_metadata", "uv_layers", "poses", "expressions")
 LICENSED_EXT = (".mhclo", ".mhmat", ".mhskel", ".proxy", ".mhpxy", ".mhclo.txt")
 
 
@@ -76,29 +77,49 @@ def own_licence(path):
     return None
 
 
-def mpfb_statement_ok(root):
-    lic = os.path.join(root, "LICENSE.md")
-    assets = os.path.join(root, "LICENSE.ASSETS.md")
-    if not (os.path.exists(lic) and os.path.exists(assets)):
-        return False, "LICENSE.md or LICENSE.ASSETS.md missing"
-    if sha256(assets) != CC0_ASSETS_SHA:
-        return False, "LICENSE.ASSETS.md is not the pinned CC0 text"
-    t = open(lic).read()
-    if "These assets have been released under CC0 1.0 Universal" not in t:
-        return False, "LICENSE.md section C no longer says CC0"
-    return True, "LICENSE.md section C + LICENSE.ASSETS.md (CC0 1.0)"
+def mh_header_licence(text):
+    """Licence stated in a MakeHuman asset file's header comment or 'license' line (None: states none)."""
+    for line in text.splitlines():
+        m = re.match(r"\s*license\s+(.*)$", line, re.I)
+        if m:
+            return normalise(m.group(1))
+    head = "\n".join(l for l in text.splitlines()[:20] if l.startswith("#"))
+    if re.search(r"released as CC0", head):
+        other = re.search(r"CC[- ]?BY|GPL|non-?commercial|all rights reserved", head, re.I)
+        return "OTHER:" + other.group(0) if other else "CC0-1.0"
+    if re.search(r"licen[cs]e", head, re.I):
+        return "OTHER:header"
+    return None
 
 
-def check_mpfb_file(root, path, statement_ok):
-    lic = own_licence(path)
-    if lic is not None:
-        return lic, "own licence line"
-    rel = os.path.relpath(path, os.path.join(root, "src", "mpfb", "data"))
-    if rel.startswith("..") or rel.split(os.sep)[0] not in MPFB_ASSET_DIRS:
-        return "OTHER:not an MPFB asset folder", rel
-    if not statement_ok:
-        return "OTHER:no CC0 statement", rel
-    return "CC0-1.0", "covered by LICENSE.md section C"
+def check_mh(zip_path, members):
+    """Rows for the MakeHuman system asset members the build read."""
+    rows = []
+    z = zipfile.ZipFile(zip_path)
+    names = set(z.namelist())
+    try:
+        pack = json.loads(z.read("packs/makehuman_system_assets.json"))
+    except KeyError:
+        pack = {}
+    for m in members:
+        parts = m.split("/")
+        asset = parts[1] if len(parts) > 2 else None
+        entry = pack.get(asset) if asset else None
+        if m not in names:
+            rows.append({"file": m, "sha256": None, "licence": "OTHER:not in the pack", "why": "missing"})
+            continue
+        lic, why = ("OTHER:not listed in the pack", "packs json") if not entry else \
+            (normalise(str(entry.get("license", ""))), "packs json license")
+        folder = "/".join(parts[:2]) + "/"
+        for side in sorted(n for n in names if n.startswith(folder) and n.endswith((".mhmat", ".mhclo"))):
+            hl = mh_header_licence(z.read(side).decode("utf-8", "replace"))
+            if hl is not None and hl != "CC0-1.0":
+                lic, why = hl, f"{side} header"
+            elif hl is None and lic == "CC0-1.0":
+                why += f"; {os.path.basename(side)} states none"
+        rows.append({"file": "makehuman_system_assets/" + m, "sha256": hashlib.sha256(z.read(m)).hexdigest(),
+                     "licence": lic, "why": why})
+    return rows
 
 
 def check_gnm(gnm_root, card):
@@ -118,33 +139,31 @@ def check_gnm(gnm_root, card):
     return out
 
 
-def run(mpfb_root, files, gnm_root=None, card=None, extra=()):
-    rows = []
-    ok_stmt, why = mpfb_statement_ok(mpfb_root) if mpfb_root else (False, "no MPFB")
-    for p in files:
-        lic, how = check_mpfb_file(mpfb_root, p, ok_stmt)
-        rows.append({"file": os.path.relpath(p, mpfb_root), "sha256": sha256(p), "licence": lic, "why": how})
+def run(mh_zip=None, mh_members=(), gnm_root=None, card=None, extra=()):
+    rows = check_mh(mh_zip, mh_members) if mh_zip else []
     if gnm_root:
         rows += check_gnm(gnm_root, card)
     for e in extra:  # {"file", "path", "licence", "why"} for inputs pinned by SHA with a recorded licence
         rows.append({"file": e["file"], "sha256": sha256(e["path"]), "licence": normalise(e["licence"]),
                      "why": e["why"]})
     bad = [r for r in rows if r["licence"] not in ALLOWED]
-    return {"mpfb_statement": why, "files": rows, "failed": bad, "ok": not bad}
+    return {"files": rows, "failed": bad, "ok": not bad and bool(rows)}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mpfb", help="MPFB checkout root")
-    ap.add_argument("--files", help="text file: one path per line (absolute) of every MPFB file the build read")
+    ap.add_argument("--mh-zip")
+    ap.add_argument("--mh-files", help="text file: one zip member per line, every MakeHuman file the build read")
     ap.add_argument("--gnm")
     ap.add_argument("--gnm-card")
+    ap.add_argument("--extra", action="append", default=[], help="name=path=licence=why")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    files = [l.strip() for l in open(a.files) if l.strip()] if a.files else []
-    r = run(a.mpfb, files, a.gnm, a.gnm_card)
+    members = [l.strip() for l in open(a.mh_files) if l.strip()] if a.mh_files else []
+    extra = [dict(zip(("file", "path", "licence", "why"), e.split("=", 3))) for e in a.extra]
+    r = run(a.mh_zip, members, a.gnm, a.gnm_card, extra)
     json.dump(r, open(a.out, "w"), indent=1)
-    print(f"licence gate: {len(r['files'])} files, {len(r['failed'])} failed ({r['mpfb_statement']})")
+    print(f"licence gate: {len(r['files'])} files, {len(r['failed'])} failed")
     for b in r["failed"]:
         print("  FAIL", b["file"], b["licence"], b["why"])
     sys.exit(0 if r["ok"] else 1)

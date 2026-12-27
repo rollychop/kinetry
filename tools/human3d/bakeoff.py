@@ -190,10 +190,15 @@ def run(body, outdir):
     return m
 
 
-def write_obj(path, V, T):
+def write_obj(path, V, T, corner_uv=None):
     with open(path, "w") as f:
         f.write("".join(f"v {x:.5f} {y:.5f} {z:.5f}\n" for x, y, z in V))
-        f.write("".join(f"f {a + 1} {b + 1} {c + 1}\n" for a, b, c in T))
+        if corner_uv is not None and len(corner_uv):
+            f.write("".join(f"vt {u:.6f} {v:.6f}\n" for u, v in corner_uv.reshape(-1, 2)))
+            f.write("".join(f"f {a + 1}/{3 * t + 1} {b + 1}/{3 * t + 2} {c + 1}/{3 * t + 3}\n"
+                            for t, (a, b, c) in enumerate(T)))
+        else:
+            f.write("".join(f"f {a + 1} {b + 1} {c + 1}\n" for a, b, c in T))
 
 
 def write_shots(body, meshes, outdir):
@@ -210,7 +215,7 @@ def write_shots(body, meshes, outdir):
         f = f"{name}-{pn}-{kind}.obj"
         p = os.path.join(sd, f)
         if not os.path.exists(p):
-            write_obj(p, V, body.tris)
+            write_obj(p, V, body.tris, body.corner_uv)
             if body.eyes_verts is not None:
                 E = (np.asarray(body.poses[pn]["eyes"]) if pn != "rest" else body.eyes_verts).copy()
                 E[:, 1] -= meshes[kind][pn][:, 1].min()

@@ -1,4 +1,5 @@
-"""Pipeline tests (NumPy only): rig maths, delta mush, metrics, macro weighting, the licence gate."""
+"""Pipeline tests (NumPy only): rig maths, delta mush, metrics, correctives drivers, the kmesh format, the reference
+runtime, the texture rasteriser and the licence gate."""
 import os
 import sys
 import tempfile
@@ -8,12 +9,16 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+import bake  # noqa: E402
+import correctives  # noqa: E402
 import gate  # noqa: E402
+import json  # noqa: E402
+import zipfile  # noqa: E402
 import kmesh  # noqa: E402
 import pack  # noqa: E402
-import mpfb_body  # noqa: E402
 import poses  # noqa: E402
 import rigmath  # noqa: E402
+import runtime  # noqa: E402
 
 
 def cylinder(r=0.05, h=0.6, nu=32, nv=30):
@@ -111,50 +116,86 @@ class Poses(unittest.TestCase):
                 self.assertTrue(np.allclose(R @ R.T, np.eye(3), atol=1e-9), n)
 
 
-class Macro(unittest.TestCase):
-    CFG = {"macrotargets": {
-        "gender": {"parts": [{"lowest": -0.01, "highest": 1.01, "low": "female", "high": "male"}]},
-        "age": {"parts": [{"lowest": 0.49999, "highest": 1.01, "low": "young", "high": "old"}]},
-        "muscle": {"parts": [{"lowest": 0.49999, "highest": 1.01, "low": "averagemuscle", "high": "maxmuscle"}]},
-        "weight": {"parts": [{"lowest": -0.01, "highest": 0.49998, "low": "minweight", "high": "averageweight"}]},
-        "proportions": {"parts": [{"lowest": 0.5, "highest": 1.01, "low": "", "high": "idealproportions"}]},
-        "height": {"parts": [{"lowest": 0.51, "highest": 1.01, "low": "", "high": "maxheight"}]},
-        "cupsize": {"parts": [{"lowest": 0.49999, "highest": 1.01, "low": "averagecup", "high": "maxcup"}]},
-        "firmness": {"parts": [{"lowest": 0.4999, "highest": 1.01, "low": "averagefirmness", "high": "maxfirmness"}]},
-    }}
-
-    def test_weights_of_a_female_stack(self):
-        info = dict(mpfb_body.LOOKS["f"])
-        st = dict(mpfb_body.macro_stack(self.CFG, info))
-        # gender 0 -> female weight ~0.99, universal female-young-... present, no male universal targets
-        self.assertTrue(any(k.startswith("macrodetails/universal-female-young") for k in st))
-        self.assertFalse(any("universal-male" in k for k in st))
-        self.assertTrue(all(0 < w <= 1 for w in st.values()))
+def mh_zip(d, entries, files):
+    p = os.path.join(d, "mh.zip")
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("packs/makehuman_system_assets.json", json.dumps(entries))
+        for n, t in files.items():
+            z.writestr(n, t)
+    return p
 
 
 class Gate(unittest.TestCase):
-    def test_cc_by_material_fails_and_cc0_passes(self):
-        bad = os.path.join(HERE, "fixtures", "ccby.mhmat")
-        good = os.path.join(HERE, "fixtures", "cc0.mhmat")
-        self.assertEqual(gate.own_licence(good), "CC0-1.0")
-        self.assertTrue(gate.own_licence(bad).startswith("OTHER"))
-        with tempfile.TemporaryDirectory() as d:
-            r = gate.run(d, [bad, good])
-        self.assertFalse(r["ok"])
-        self.assertEqual(len(r["failed"]), 1)
+    CC0_HEAD = "# This asset was explicitly released as CC0 in september 2020.\nname x\n"
 
-    def test_unlisted_folder_fails_without_statement(self):
+    def test_cc_by_asset_fails_and_cc0_passes(self):
         with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, "src", "mpfb", "data", "targets", "x.target.gz")
-            os.makedirs(os.path.dirname(p))
-            with open(p, "wb"):
-                pass
-            self.assertFalse(gate.run(d, [p])["ok"])  # no LICENSE.md / LICENSE.ASSETS.md
+            z = mh_zip(d, {"good": {"license": "CC0"}, "bad": {"license": "CC-BY 4.0"}},
+                       {"skins/good/good.mhmat": self.CC0_HEAD, "skins/good/g.png": "x",
+                        "skins/bad/bad.mhmat": self.CC0_HEAD, "skins/bad/b.png": "y"})
+            r = gate.run(z, ["skins/good/g.png", "skins/bad/b.png"])
+        self.assertFalse(r["ok"])
+        self.assertEqual([x["file"] for x in r["failed"]], ["makehuman_system_assets/skins/bad/b.png"])
+
+    def test_cc_by_material_header_fails(self):
+        bad = open(os.path.join(HERE, "fixtures", "ccby.mhmat")).read()
+        with tempfile.TemporaryDirectory() as d:
+            z = mh_zip(d, {"s": {"license": "CC0"}}, {"skins/s/s.mhmat": bad, "skins/s/s.png": "x"})
+            self.assertFalse(gate.run(z, ["skins/s/s.png"])["ok"])
+
+    def test_unlisted_or_missing_member_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            z = mh_zip(d, {}, {"skins/s/s.png": "x"})
+            self.assertFalse(gate.run(z, ["skins/s/s.png"])["ok"])
+            self.assertFalse(gate.run(z, ["skins/t/t.png"])["ok"])
+            self.assertFalse(gate.run(None, [])["ok"])  # an empty gate never passes
 
     def test_other_words_are_refused(self):
         for w in ("CC-BY-SA 4.0", "GPL-3.0", "CC BY-NC", "All rights reserved", "AGPL"):
             self.assertTrue(gate.normalise(w).startswith("OTHER"), w)
         self.assertEqual(gate.normalise("Apache-2.0"), "Apache-2.0")
+        self.assertEqual(gate.own_licence(os.path.join(HERE, "fixtures", "cc0.mhmat")), "CC0-1.0")
+
+
+class Drivers(unittest.TestCase):
+    def test_hinge_tent_and_hold(self):
+        d = {"kind": 0, "keys": ["k90", "k145"], "samples": [0.05, np.radians(90), np.radians(145)]}
+        w = correctives.driver_weights(d, np.radians(90))
+        self.assertAlmostEqual(w["k90"], 1.0)
+        self.assertAlmostEqual(w["k145"], 0.0)
+        w = correctives.driver_weights(d, np.radians(160))
+        self.assertAlmostEqual(w["k145"], 1.0)  # the largest key holds
+        self.assertAlmostEqual(w["k90"], 0.0)
+        mid = correctives.driver_weights(d, np.radians(117.5))
+        self.assertAlmostEqual(mid["k90"] + mid["k145"], 1.0)
+
+    def test_runtime_shape_weight_matches_driver(self):
+        smp = [0.05, np.radians(90), np.radians(145)]
+        c = {"driver": "knee_l", "kind": 0, "lo": smp[0], "key": smp[1], "hi": smp[2], "hold": False}
+        J = {"hip_l": np.array([0, 1.0, 0]), "knee_l": np.array([0, 0.55, 0])}
+        for deg in (30, 90, 120, 150):
+            a = np.radians(deg)
+            J["ankle_l"] = J["knee_l"] + 0.4 * np.array([0, -np.cos(a), -np.sin(a)])
+            want = correctives.driver_weights({"kind": 0, "keys": ["a", "b"], "samples": smp},
+                                              correctives.driver_value(J, "knee", "l"))["a"]
+            self.assertAlmostEqual(runtime.shape_weight(c, J), want, places=9)
+
+    def test_soft_floor_is_monotonic_and_above_margin(self):
+        s = np.linspace(-0.05, 0.05, 1001)
+        f = correctives._soft_floor(s)
+        self.assertTrue((np.diff(f) > 0).all())
+        self.assertTrue((f > correctives.CONTACT_MARGIN).all())
+        self.assertLess(abs(f[-1] - s[-1]), 3e-4)
+
+
+class Raster(unittest.TestCase):
+    def test_two_triangles_cover_the_square_once(self):
+        uv = np.array([[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]], float)
+        tri, bar = bake.rasterize(uv, 16)
+        self.assertTrue((tri >= 0).all())
+        self.assertTrue(np.allclose(bar.sum(-1), 1))
+        self.assertEqual(int(tri[0, 0]), 1)   # row 0 is v = 1: the upper-left triangle
+        self.assertEqual(int(tri[15, 15]), 0)
 
 
 class KMesh(unittest.TestCase):
@@ -171,13 +212,26 @@ class KMesh(unittest.TestCase):
         uv = rng.random((len(V), 2))
         bones = [{"name": "a", "parent": -1, "control": 0, "twist_driver": -1, "twist_fraction": 0.0, "bind": [0, 0, 0]},
                  {"name": "b", "parent": 0, "control": 1, "twist_driver": 0, "twist_fraction": 0.5, "bind": [0, -.3, 0]}]
-        cor = [{"name": "k_l", "driver": "knee_l", "lo": 0.0, "key": 1.5, "hi": 2.5, "scale": 1e-5,
-                "verts": np.array([1, 5, 9]), "delta": np.array([[1, 2, 3], [-4, 5, 6], [7, -8, 9]], np.int16),
-                "normal": kmesh.oct_encode(N[[1, 5, 9]])}]
+        cor = [{"name": "k_l", "driver": "knee_l", "kind": 0, "frame": (0, 1), "lo": 0.0, "key": 1.5, "hi": 2.5,
+                "hold": True, "scale": 1e-5, "verts": np.array([1, 5, 9]),
+                "delta": np.array([[1, 2, 3], [-4, 5, 6], [7, -8, 9]], np.int16), "normal": kmesh.oct_encode(N[[1, 5, 9]])},
+               {"name": "s_l", "driver": "arm_l", "kind": 1, "frame": (1, 0), "sigma": 0.7,
+                "samples": np.array([[0, -1.0, 0], [1.0, 0, 0]]), "coef": np.array([-0.2, 1.3]), "scale": 2e-5,
+                "verts": np.array([2]), "delta": np.array([[5, 5, 5]], np.int16), "normal": kmesh.oct_encode(N[[2]])}]
+        segs = np.arange(len(V)) % len(kmesh.SEGMENTS)
+        logical = [("knee_l", 1), ("hip_l", 0)]
+        contact = {k: float(i) for i, k in enumerate(kmesh.CONTACT_FIELDS)}
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "x.kmesh")
-            kmesh.write(p, V, N, uv, j, w, T, bones, cor)
+            kmesh.write(p, V, N, uv, j, w, T, bones, cor, segs, logical, contact)
             r = kmesh.read(p)
+        self.assertEqual(r["version"], 2)
+        self.assertTrue(np.array_equal(r["segs"], segs))
+        self.assertEqual(r["logical"], logical)
+        self.assertEqual(r["contact"]["arm_radius_r"], float(len(kmesh.CONTACT_FIELDS) - 1))
+        self.assertTrue(r["correctives"][0]["hold"])
+        self.assertEqual(r["correctives"][1]["frame"], (1, 0))
+        self.assertTrue(np.allclose(r["correctives"][1]["coef"], [-0.2, 1.3]))
         span = V.max(0) - V.min(0)
         self.assertLess(np.abs(r["verts"] - V).max(), span.max() / 65535 + 1e-9)
         self.assertGreater(np.min(np.sum(r["normals"] * N, 1)), 0.999)

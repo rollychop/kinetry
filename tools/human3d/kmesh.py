@@ -1,18 +1,29 @@
 """The .kmesh body format (little-endian), written by pack.py and read by the app's parser (M1) and by tests.
 
-Layout
-  header   'KMSH' u16 version=1 u16 flags | u32 V | u32 I (index count) | u16 bones | u16 correctives
+Layout (version 2)
+  header   'KMSH' u16 version=2 u16 flags | u32 V | u32 I (index count) | u16 bones | u16 correctives
            f32 bbox_min[3] f32 bbox_max[3]
   vertex   i16 pos[3] (quantised in the bbox) | i8 normal oct[2] | u16 uv[2] (unorm) | u8 joint[4] | u8 weight[4]
            (weights sum to exactly 255)
   index    u16 * I (triangles)
+  segments u8 * V: contact segment of each vertex (SEGMENTS index; 0 = none: head, hands, feet)
   bones    per bone: u8 name_len, name utf-8 | i16 parent | i16 control | i16 twist_driver | f32 twist_fraction
            | f32 bind_pos[3]
-  correct. per shape: u8 name_len, name | u8 driver_len, driver (logical joint, e.g. "knee_l") | u8 kind (0 = swing
-           angle of the segment from its rest direction) | f32 angle_lo, angle_key, angle_hi (radians; weight ramps
-           lo -> key -> hi, 0 outside) | f32 scale (metres per unit) | u32 n | u16 vertex[n] (ascending)
-           | i16 delta[n][3] (bind space, * scale) | i8 normal_oct[n][2] (bind-space normal of the corrected mesh)
+  logical  u8 n | per joint: u8 name_len, name (correctives.py / poses.NAMES, e.g. "knee_l") | i16 bone. The joint's
+           posed position is that bone's matrix applied to its bind_pos.
+  contact  u8 n | f32 value[n] in CONTACT_FIELDS order (the runtime contact step, correctives.runtime_contact)
+  correct. per shape: u8 name_len, name | u8 driver_len, driver (e.g. "knee_l") | u8 kind | i16 frame_a, frame_b
+           (bones; the delta is in their half-way frame: R_mid = slerp(R_a, R_b, 0.5), posed += w * R_mid * delta)
+           | f32 scale (metres per unit) |
+           kind 0 (hinge): f32 lo, key, hi (bend angle in radians, 0 = straight; weight ramps lo -> key -> hi)
+                           u8 hold (1: the weight stays 1 beyond key, hi unused)
+           kind 1 (swing): f32 sigma | u8 n | f32 sample[n][3] (child segment direction in the parent frame,
+                           correctives.frame) | f32 coef[n]; weight = clamp(sum coef_i exp(-(angle(d, s_i)/sigma)^2),
+                           0, 1)
+           | u32 n | u16 vertex[n] (ascending) | i16 delta[n][3] (* scale) | i8 normal_oct[n][2] (normal of the
+           rest mesh + delta; M1 decides the blend)
   trailer  'KEND'
+After skinning and the shapes, the app runs the contact step (correctives.runtime_contact) on the contact segments.
 """
 import struct
 
@@ -20,7 +31,13 @@ import numpy as np
 
 MAGIC = b"KMSH"
 END = b"KEND"
-VERSION = 1
+VERSION = 2
+SEGMENTS = ["", "torso", "thigh_l", "thigh_r", "shin_l", "shin_r", "upperarm_l", "upperarm_r", "forearm_l",
+            "forearm_r"]
+CONTACT_FIELDS = ["soft", "margin", "arm_plane", "hip_torso_radius", "hinge_in0", "hinge_in1", "hinge_fade0_deg",
+                  "hinge_fade1_deg", "armpit_fade0_deg", "armpit_fade1_deg", "armpit_along0", "armpit_along1",
+                  "armpit_along2", "armpit_along3", "armpit_across0", "armpit_across1", "arm_radius_l",
+                  "arm_radius_r"]
 
 
 def oct_encode(n):
@@ -59,7 +76,7 @@ def _s(b, text):
     b += struct.pack("<B", len(t)) + t
 
 
-def write(path, verts, normals, uv, jidx, jw, tris, bones, correctives):
+def write(path, verts, normals, uv, jidx, jw, tris, bones, correctives, segs, logical, contact):
     V = len(verts)
     assert V < 65536 and len(bones) < 256
     lo, hi = verts.min(0), verts.max(0)
@@ -73,14 +90,26 @@ def write(path, verts, normals, uv, jidx, jw, tris, bones, correctives):
     vb["p"], vb["n"], vb["t"], vb["j"], vb["w"] = q, nq, uq, jidx, jw
     b += vb.tobytes()
     b += tris.astype("<u2").tobytes()
+    b += np.asarray(segs, np.uint8).tobytes()
     for bn in bones:
         _s(b, bn["name"])
         b += struct.pack("<hhhf3f", bn["parent"], bn["control"], bn["twist_driver"], bn["twist_fraction"],
                          *bn["bind"])
+    b += struct.pack("<B", len(logical))
+    for name, bone in logical:
+        _s(b, name)
+        b += struct.pack("<h", bone)
+    b += struct.pack("<B", len(CONTACT_FIELDS))
+    b += struct.pack(f"<{len(CONTACT_FIELDS)}f", *[contact[k] for k in CONTACT_FIELDS])
     for c in correctives:
         _s(b, c["name"])
         _s(b, c["driver"])
-        b += struct.pack("<B4f", 0, c["lo"], c["key"], c["hi"], c["scale"])
+        b += struct.pack("<Bhhf", c["kind"], c["frame"][0], c["frame"][1], c["scale"])
+        if c["kind"] == 0:
+            b += struct.pack("<3fB", c["lo"], c["key"], c["hi"], int(c["hold"]))
+        else:
+            S, A = np.asarray(c["samples"], "<f4"), np.asarray(c["coef"], "<f4")
+            b += struct.pack("<fB", c["sigma"], len(S)) + S.tobytes() + A.tobytes()
         n = len(c["verts"])
         b += struct.pack("<I", n)
         b += np.asarray(c["verts"], "<u2").tobytes()
@@ -96,6 +125,7 @@ def read(path):
     d = open(path, "rb").read()
     assert d[:4] == MAGIC and d[-4:] == END
     ver, flags, V, I, nb, nc = struct.unpack_from("<HHIIHH", d, 4)
+    assert ver == VERSION, f"kmesh version {ver}"
     o = 4 + struct.calcsize("<HHIIHH")
     lo = np.array(struct.unpack_from("<3f", d, o))
     hi = np.array(struct.unpack_from("<3f", d, o + 12))
@@ -113,6 +143,8 @@ def read(path):
         o += 1 + n
         return t
 
+    segs = np.frombuffer(d, np.uint8, V, o)
+    o += V
     bones = []
     for _ in range(nb):
         name = s()
@@ -120,22 +152,46 @@ def read(path):
         o += struct.calcsize("<hhhf3f")
         bones.append({"name": name, "parent": p, "control": c, "twist_driver": td, "twist_fraction": tf,
                       "bind": [x, y, z]})
+    logical = []
+    o_n = d[o]
+    o += 1
+    for _ in range(o_n):
+        name = s()
+        logical.append((name, struct.unpack_from("<h", d, o)[0]))
+        o += 2
+    nf = d[o]
+    o += 1
+    contact = dict(zip(CONTACT_FIELDS, struct.unpack_from(f"<{nf}f", d, o)))
+    o += 4 * nf
     cors = []
     for _ in range(nc):
         name, drv = s(), s()
-        kind, lo_a, key, hi_a, scale = struct.unpack_from("<B4f", d, o)
-        o += struct.calcsize("<B4f")
+        kind, fa, fb, scale = struct.unpack_from("<Bhhf", d, o)
+        o += struct.calcsize("<Bhhf")
+        c = {"name": name, "driver": drv, "kind": kind, "frame": (fa, fb), "scale": scale}
+        if kind == 0:
+            lo_a, key, hi_a, hold = struct.unpack_from("<3fB", d, o)
+            o += struct.calcsize("<3fB")
+            c.update(lo=lo_a, key=key, hi=hi_a, hold=bool(hold))
+        else:
+            sigma, ns = struct.unpack_from("<fB", d, o)
+            o += 5
+            c["sigma"] = sigma
+            c["samples"] = np.frombuffer(d, "<f4", 3 * ns, o).reshape(-1, 3).astype(np.float64)
+            o += 12 * ns
+            c["coef"] = np.frombuffer(d, "<f4", ns, o).astype(np.float64)
+            o += 4 * ns
         n = struct.unpack_from("<I", d, o)[0]
         o += 4
-        vi = np.frombuffer(d, "<u2", n, o)
+        c["verts"] = np.frombuffer(d, "<u2", n, o)
         o += 2 * n
-        dl = np.frombuffer(d, "<i2", 3 * n, o).reshape(-1, 3)
+        c["delta"] = np.frombuffer(d, "<i2", 3 * n, o).reshape(-1, 3)
         o += 6 * n
-        nm = np.frombuffer(d, "i1", 2 * n, o).reshape(-1, 2)
+        c["normal"] = np.frombuffer(d, "i1", 2 * n, o).reshape(-1, 2)
         o += 2 * n
-        cors.append({"name": name, "driver": drv, "kind": kind, "lo": lo_a, "key": key, "hi": hi_a, "scale": scale,
-                     "verts": vi, "delta": dl, "normal": nm})
+        cors.append(c)
     assert d[o:o + 4] == END, "trailing bytes"
     pos = (vb["p"].astype(np.float64) + 32768) / 65535 * (hi - lo) + lo
     return {"version": ver, "verts": pos, "normals": oct_decode(vb["n"]), "uv": vb["t"] / 65535.0,
-            "joints": vb["j"], "weights": vb["w"], "tris": tris, "bones": bones, "correctives": cors}
+            "joints": vb["j"], "weights": vb["w"], "tris": tris, "bones": bones, "correctives": cors,
+            "segs": segs, "logical": logical, "contact": contact}

@@ -20,19 +20,19 @@
     "sha256": "262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353",
     "licence": "Apache-2.0"
   },
-  "mpfb": {
-    "repo": "https://github.com/makehumancommunity/mpfb2",
-    "commit": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
-    "licence": "CC0-1.0 (assets, LICENSE.md section C); code GPL-3.0 is not used"
-  },
   "pick": "gnm",
-  "pickNote": "M0a bake-off (reviews/3d-human-m0.md): GNM Body v4 picked over MPFB; neither meets every R13 limit yet.",
+  "pickNote": "M0a bake-off (reviews/3d-human-m0.md): GNM Body v4 picked over MPFB; MPFB and its GPL-derived macro port are no longer in the pipeline (bake-off numbers kept in the report).",
   "mhSystemAssets": {
     "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
     "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
     "file": "makehuman_system_assets_cc0.zip",
     "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
-    "licence": "CC0-1.0"
+    "licence": "CC0-1.0",
+    "use": [
+      "skins/young_caucasian_female/young_lightskinned_female_diffuse.png",
+      "skins/young_caucasian_male/young_lightskinned_male_diffuse.png"
+    ],
+    "note": "Skin detail source for bake.py (high-pass of one calm skin block per sex); mirrored in human3d-inputs."
   },
   "hdri": {
     "name": "studio_small_09",

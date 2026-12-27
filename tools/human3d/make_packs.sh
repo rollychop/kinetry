@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 # Packs both bodies of the picked source (inputs.lock.json "pick"): rest OBJ -> Blender Decimate (1 thread) LOD0/LOD1
-# -> pack.py. Usage: make_packs.sh BLENDER PYTHON WORK OUT
+# -> albedo bake (bake.py) -> ETC2 sRGB KTX with mips (EtcTool, 1 job) -> pack.py; then the studio probe (probe.py).
+# Usage: make_packs.sh BLENDER PYTHON WORK OUT
 set -e -o pipefail
 B=$1; P=$2; WORK=$3; OUT=$4
 H=$(cd "$(dirname "$0")" && pwd)
-PICK=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('pick',''))" "$H/inputs.lock.json")
+L=$H/inputs.lock.json
+ETC=/tmp/etc2comp/build/EtcTool/EtcTool
+PICK=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('pick',''))" "$L")
 if [ -z "$PICK" ]; then echo "No pick in inputs.lock.json yet: packs not built."; exit 0; fi
 mkdir -p "$OUT"
 LIC=()
 if [ "$PICK" = gnm ]; then LIC=(--licence LICENSE-Apache-2.0.txt=/tmp/src/gnm/LICENSE); fi
+SKIN_F=/tmp/src/mh/$(python3 -I -c "import json,sys; print([m for m in json.load(open(sys.argv[1]))['mhSystemAssets']['use'] if 'female' in m][0])" "$L")
+SKIN_M=/tmp/src/mh/$(python3 -I -c "import json,sys; print([m for m in json.load(open(sys.argv[1]))['mhSystemAssets']['use'] if '_male' in m][0])" "$L")
 for s in f m; do
   $P -I "$H/pack.py" --body "$WORK/$PICK-$s.npz" --write-rest-obj "$WORK/$PICK-$s-rest.obj"
   for lod in 0 1; do
@@ -17,6 +22,15 @@ for s in f m; do
       --tris $T --out "$WORK/$PICK-$s-lod$lod.obj" | grep -E "LOD|Error" || true
     test -s "$WORK/$PICK-$s-lod$lod.obj"
   done
+  SK=$([ $s = f ] && echo "$SKIN_F" || echo "$SKIN_M")
+  $P -I "$H/bake.py" --body "$WORK/$PICK-$s.npz" --skin "$SK" --size 1024 --out "$WORK/body-$s-albedo.png" \
+    --json "$WORK/body-$s-bake.json" --masks "$WORK/body-$s-masks.png"
+  "$ETC" "$WORK/body-$s-albedo.png" -format SRGB8 -effort 60 -errormetric rec709 -mipmaps 11 -j 1 \
+    -output "$OUT/body-$s-albedo.ktx" > "$WORK/etc-$s.log" 2>&1 || { cat "$WORK/etc-$s.log"; exit 1; }
+  python3 -I -c "import sys; d=open(sys.argv[1],'rb').read(12); sys.exit(0 if d==bytes([0xAB,0x4B,0x54,0x58,0x20,0x31,0x31,0xBB,0x0D,0x0A,0x1A,0x0A]) else 'not KTX 1.1')" "$OUT/body-$s-albedo.ktx"
+  cp "$WORK/body-$s-albedo.png" "$OUT/"
   $P -I "$H/pack.py" --body "$WORK/$PICK-$s.npz" --lod0 "$WORK/$PICK-$s-lod0.obj" --lod1 "$WORK/$PICK-$s-lod1.obj" \
-    --out "$OUT" --attribution "$H/ATTRIBUTION-$PICK.md" "${LIC[@]}"
+    --out "$OUT" --attribution "$H/ATTRIBUTION-$PICK.md" "${LIC[@]}" --texture "albedo.ktx=$OUT/body-$s-albedo.ktx"
 done
+$P -I "$H/probe.py" --hdr ".h3d-cache/$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['hdri']['file'])" "$L")" \
+  --out "$OUT/studio-probe.kprb" --json "$OUT/studio-probe.json" --preview "$WORK/studio-probe.ppm"

@@ -1,10 +1,11 @@
 name: 3D human bodies
 
-# Builds the 3D human body data (reviews/3d-human-critique.md, M0): the M0a bake-off of GNM Body v4 (Apache 2.0,
-# Google) against an MPFB/MakeHuman body (CC0), scored on the R13 deformation checks with a Blender 4.5 LTS look
-# sheet, then (M0 build) the SHA-pinned body packs. Every input is pinned in tools/human3d/inputs.lock.json; an empty
-# pin is resolved and printed by discover.py and blocks publishing. Body packs take CC0/Apache-2.0/MIT inputs only
-# (gate.py). Nothing here goes into the APK/AAB.
+# Builds the 3D human body data (reviews/3d-human-critique.md, M0): GNM Body v4 (Apache 2.0, Google; picked in the
+# M0a bake-off, whose numbers stay in reviews/3d-human-m0.md), the R13 deformation checks, the SHA-pinned body packs
+# (LODs, rig, correctives, contact data, an ETC2 albedo) and the studio light probe, plus a Blender 4.5 LTS look
+# sheet. Every input is pinned in tools/human3d/inputs.lock.json; an empty pin is resolved and printed by
+# discover.py and blocks publishing. Packs take CC0/Apache-2.0/MIT inputs only (gate.py). Nothing here goes into the
+# APK/AAB.
 # Pushes run the pipeline tests; a push whose commit message holds "[h3d-build]", or a manual run, also builds.
 on:
   workflow_dispatch:
@@ -81,28 +82,17 @@ jobs:
       - name: Fetch the pinned sources, build the bodies, licence gate
         run: bash tools/human3d/fetch_and_build.sh dist work
 
-      - name: Bake-off metrics
+      - name: Deformation checks
         run: |
           set -e -o pipefail
-          for b in gnm-f mpfb-f gnm-m mpfb-m; do
+          for b in gnm-f gnm-m; do
             /tmp/venv-gnm/bin/python -I tools/human3d/bakeoff.py --body work/$b.npz --out work/$b
           done 2>&1 | tee dist/bakeoff.log
           /tmp/venv-gnm/bin/python -I tools/human3d/report.py --work work --out dist
 
-      # About 75 minutes of Cycles on a runner: manual runs, or "[h3d-sheet]" in the commit message.
-      - name: Look sheet (Blender, Cycles CPU)
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-sheet]')
-        run: |
-          set -e -o pipefail
-          for b in gnm-f mpfb-f gnm-m mpfb-m; do
-            /tmp/blender/blender -b --factory-startup --python-exit-code 1 -P tools/human3d/blender_sheet.py -- \
-              --shots work/$b/shots.json --out work/$b/png --samples 24 --lod0 16000 --res 640
-          done 2>&1 | grep -v "^Fra:" | tee dist/blender.log | tail -40
-          /tmp/venv-gnm/bin/python -I tools/human3d/compose_sheet.py --work work --out dist/sheets
-          for b in gnm-f mpfb-f gnm-m mpfb-m; do mkdir -p dist/png/$b && cp work/$b/png/*.png work/$b/metrics.json dist/png/$b/; done
-
       # M0 build: the picked body source (inputs.lock.json "pick"), both bodies, LOD0/LOD1 by Blender's Decimate
-      # (single thread, so the result is reproducible), packed and checked against the budgets.
+      # (single thread, so the result is reproducible), albedo + ETC2 KTX, packed and checked against the budgets;
+      # the studio probe.
       - name: Body packs
         run: |
           set -e -o pipefail
@@ -110,7 +100,21 @@ jobs:
           [ -f dist/pack/body-f.json ] || exit 0
           /tmp/venv-gnm/bin/python -I tools/human3d/manifest.py --packs dist/pack --lock tools/human3d/inputs.lock.json \
             --resolved dist/resolved.json --gate dist/gate.json --blender-version "$(head -1 dist/blender-version.txt)" \
-            --out dist/pack/human3d-manifest.json
+            --probe dist/pack/studio-probe.kprb --out dist/pack/human3d-manifest.json
+
+      # About 50 minutes of Cycles on a runner: manual runs, or "[h3d-sheet]" in the commit message.
+      - name: Look sheet (Blender, Cycles CPU)
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-sheet]')
+        run: |
+          set -e -o pipefail
+          HDR=.h3d-cache/$(python3 -I -c "import json; print(json.load(open('tools/human3d/inputs.lock.json'))['hdri']['file'])")
+          for b in gnm-f gnm-m; do
+            /tmp/blender/blender -b --factory-startup --python-exit-code 1 -P tools/human3d/blender_sheet.py -- \
+              --shots work/$b/shots.json --out work/$b/png --samples 24 --lod0 16000 --res 640 \
+              --albedo work/body-${b#gnm-}-albedo.png --hdri "$HDR"
+          done 2>&1 | grep -v "^Fra:" | tee dist/blender.log | tail -40
+          /tmp/venv-gnm/bin/python -I tools/human3d/compose_sheet.py --work work --out dist/sheets
+          for b in gnm-f gnm-m; do mkdir -p dist/png/$b && cp work/$b/png/*.png work/$b/metrics.json dist/png/$b/; done
 
       # Our body files (numpy only, Apache-derived) for local metric and texture runs: report branch only.
       - name: Keep the body files for the report
@@ -206,7 +210,7 @@ jobs:
           bash tools/human3d/fetch_and_build.sh dist work
           bash tools/human3d/make_packs.sh /tmp/blender/blender /tmp/venv-gnm/bin/python work dist/pack
           ok=1
-          for f in /tmp/first/pack/*.zip /tmp/first/pack/*.kmesh /tmp/first/pack/*.kfix; do
+          for f in /tmp/first/pack/*.zip /tmp/first/pack/*.kmesh /tmp/first/pack/*.kfix /tmp/first/pack/*.ktx /tmp/first/pack/*.kprb; do
             n=$(basename "$f")
             a=$(sha256sum "$f" | cut -d' ' -f1); b=$(sha256sum "dist/pack/$n" | cut -d' ' -f1)
             if [ "$a" = "$b" ]; then echo "same  $n $a"; else echo "DIFF  $n $a $b"; ok=0; fi
@@ -251,7 +255,7 @@ jobs:
           cd dist/pack
           { echo "Kinetry 3D human body data $TAG (built from ${GITHUB_SHA::7}). Data only; not in the app yet."; echo;
             cat ATTRIBUTION.md 2>/dev/null; echo; cat ../bakeoff.md; } > /tmp/notes.md
-          gh release create "$TAG" body-f.zip body-m.zip body-f-lod0.kfix body-m-lod0.kfix human3d-manifest.json \
+          gh release create "$TAG" body-f.zip body-m.zip body-f-lod0.kfix body-m-lod0.kfix studio-probe.kprb human3d-manifest.json \
             --prerelease --latest=false --target "$GITHUB_SHA" --title "3D human bodies ${TAG#human3d-}" --notes-file /tmp/notes.md
       - name: Verify the published files
         run: |
@@ -259,11 +263,13 @@ jobs:
           python3 -I - <<'PY'
           import hashlib, json, urllib.request
           m = json.load(open("dist/pack/human3d-manifest.json"))
+          items = [m["probe"]]
           for b in m["bodies"].values():
-              for item in [b["zip"]] + [l["fixtures"] for l in b["lods"] if "fixtures" in l]:
-                  d = urllib.request.urlopen(item["urls"][0], timeout=120).read()
-                  assert hashlib.sha256(d).hexdigest() == item["sha256"], item["file"]
-                  print("ok", item["file"])
+              items += [b["zip"]] + [l["fixtures"] for l in b["lods"] if "fixtures" in l]
+          for item in items:
+              d = urllib.request.urlopen(item["urls"][0], timeout=120).read()
+              assert hashlib.sha256(d).hexdigest() == item["sha256"], item["file"]
+              print("ok", item["file"])
           PY
       - name: Commit the pins
         run: |

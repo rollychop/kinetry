@@ -1,4 +1,4 @@
-"""Bake-off report (markdown + json) from the four metrics.json files and the render reports.
+"""Deformation report (markdown + json) from the metrics.json files and the render reports.
 
 python3 -I report.py --work work --out dist
 """
@@ -6,7 +6,7 @@ import argparse
 import json
 import os
 
-KINDS = (("lbs", "LBS"), ("dm", "+delta mush"), ("dmc", "+delta mush +contact"))
+KINDS = (("lbs", "LBS"), ("dmc", "M0a delta mush +contact"), ("rt", "app: shapes +contact"))
 
 
 def load(work, b):
@@ -33,12 +33,13 @@ def table(ms):
                 row.append(f"{v:.2f}" + ("" if v >= 0.85 else " ✗"))
         lines.append("| " + " | ".join(row) + " |")
     for i in ms[0]["penetration"].keys():
-        lim = ms[0]["limits"][ms[0]["penetration"][i]["limit"]]
-        row = [i + " (mm)", f"≤ {lim:g}"]
+        lk = ms[0]["penetration"][i]["limit"]
+        lim = ms[0]["limits"][lk] if lk else None
+        row = [i + " (mm)", f"≤ {lim:g}" if lim else "(record)"]
         for m in ms:
             for k, _ in KINDS:
                 v = m["penetration"][i][k]["max_mm"]
-                row.append(f"{v:.1f}" + ("" if v <= lim else " ✗"))
+                row.append(f"{v:.1f}" + ("" if lim is None or v <= lim else " ✗"))
         lines.append("| " + " | ".join(row) + " |")
     return "\n".join(lines)
 
@@ -49,17 +50,17 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    ms = [m for m in (load(a.work, b) for b in ("gnm-f", "mpfb-f", "gnm-m", "mpfb-m")) if m]
-    out = ["# 3D human M0a bake-off (CI)", ""]
+    ms = [m for m in (load(a.work, b) for b in ("gnm-f", "gnm-m")) if m]
+    out = ["# 3D human M0 deformation checks (CI)", ""]
     out.append("| Body | Verts | Tris | Deform joints | Twist joints | Height m | Max infl. | 4-weight prune err mm | "
-               "Correctives KB (10 keys) | LOD0 tris | Pass LBS / +DM / +DM+contact |")
+               "Correctives KB (12 keys) | LOD0 tris | Pass LBS / M0a / app |")
     out.append("|---|---|---|---|---|---|---|---|---|---|---|")
     for m in ms:
         lod = m.get("lod0") or {}
         out.append(f"| {m['body']} | {m['verts']} | {m['tris']} | {m['bones']} | {len(m['twist_bones'])} | "
                    f"{m['height_m']} | {m.get('max_influences', '')} | {m.get('prune_err_mm')} | "
                    f"{m['corrective_bytes_est'] / 1024:.0f} | {lod.get('tris', '')} | "
-                   f"{m['pass_lbs']} / {m['pass_dm']} / {m['pass_dmc']} |")
+                   f"{m['pass_lbs']} / {m['pass_dmc']} / {m['pass_rt']} |")
     for sex in ("f", "m"):
         sub = [m for m in ms if m["body"].endswith("-" + sex)]
         if sub:

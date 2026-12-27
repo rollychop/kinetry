@@ -1,4 +1,4 @@
-"""Look sheets from the Blender renders (Pillow, CI venv): one grid per body and a side-by-side bake-off sheet.
+"""Look sheets from the Blender renders (Pillow, CI venv): one grid per body.
 
 python -I compose_sheet.py --work work --out sheets
 """
@@ -47,22 +47,7 @@ def main():
     reps = {b: json.load(open(os.path.join(a.work, b, "png", "renders.json"))) for b in bodies}
     for b, r in reps.items():
         tiles = [tile(os.path.join(a.work, b, "png", x["file"]), x["label"]) for x in r["renders"]]
-        grid(tiles, 6, f"{b}: untextured look sheet (M0a)").save(os.path.join(a.out, f"look-{b}.jpg"), quality=88)
-    # side by side, per sex: GNM row over MPFB row for each shot id
-    for sex in ("f", "m"):
-        g, m = reps.get(f"gnm-{sex}"), reps.get(f"mpfb-{sex}")
-        if not g or not m:
-            continue
-        ids = [x["id"] for x in g["renders"] if any(y["id"] == x["id"] for y in m["renders"])]
-        for part in range(0, len(ids), 6):
-            chunk = ids[part:part + 6]
-            tiles = []
-            for src, r in (("gnm", g), ("mpfb", m)):
-                for i in chunk:
-                    x = next(y for y in r["renders"] if y["id"] == i)
-                    tiles.append(tile(os.path.join(a.work, f"{src}-{sex}", "png", x["file"]), f"{src.upper()}: {x['label']}"))
-            grid(tiles, len(chunk), f"Bake-off {sex.upper()}: GNM Body v4 (top) vs MPFB (bottom)").save(
-                os.path.join(a.out, f"bakeoff-{sex}-{part // 6 + 1}.jpg"), quality=88)
+        grid(tiles, 6, f"{b}: look sheet (M0, textured, studio HDRI)").save(os.path.join(a.out, f"look-{b}.jpg"), quality=88)
     print("sheets:", sorted(os.listdir(a.out)))
 
 

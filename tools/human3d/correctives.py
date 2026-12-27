@@ -187,6 +187,16 @@ def contact_params(body):
     return {"arm_radius": {s: arm_radius(body, s) for s in ("l", "r")}}
 
 
+def contact_constants(params):
+    """The runtime contact step's numbers, in kmesh.CONTACT_FIELDS names (written into every .kmesh)."""
+    return {"soft": CONTACT_SOFT, "margin": CONTACT_MARGIN, "arm_plane": ARM_PLANE,
+            "hip_torso_radius": HIP_TORSO_RADIUS, "hinge_in0": HINGE_IN0, "hinge_in1": HINGE_IN1,
+            "hinge_fade0_deg": 40.0, "hinge_fade1_deg": 70.0, "armpit_fade0_deg": 15.0, "armpit_fade1_deg": 35.0,
+            "armpit_along0": 0.10, "armpit_along1": 0.20, "armpit_along2": 0.90, "armpit_along3": 1.0,
+            "armpit_across0": 1.0, "armpit_across1": 1.5,
+            "arm_radius_l": params["arm_radius"]["l"], "arm_radius_r": params["arm_radius"]["r"]}
+
+
 def contact_idx(body, V, J, seg, side, o):
     """Vertices of a contact segment; the torso (hip crease) only on this side and near the hip joint."""
     i = seg_idx(body, seg, side)

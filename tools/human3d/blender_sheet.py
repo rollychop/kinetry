@@ -3,9 +3,9 @@
 blender -b --factory-startup --python-exit-code 1 -P blender_sheet.py -- --shots work/gnm-f/shots.json \
     --out work/gnm-f/png [--samples 48] [--lod0 16000]
 
-Every body is rendered with the same neutral studio: a seamless cyclorama (floor curving into the backdrop), a soft
-key, fill and rim, one plain skin shader (no textures yet: both bodies untextured, so the sheet compares shape,
-face and deformation) and dark eyes. With --lod0 the front shot is also rendered after a Decimate (collapse) to that
+Every body is rendered in the same studio: a seamless cyclorama (floor curving into the backdrop), the pinned Poly
+Haven studio HDRI as the world (--hdri, the same file the app's light probe comes from) plus a soft key, fill and
+rim, the body's own albedo (--albedo, bake.py; plain skin shader without it) and dark eyes. With --lod0 the front shot is also rendered after a Decimate (collapse) to that
 many triangles, to judge faceting at full-body framing.
 """
 import json
@@ -27,6 +27,8 @@ OUT = arg("--out")
 SAMPLES = int(arg("--samples", "48"))
 LOD0 = int(arg("--lod0", "0"))
 RES = int(arg("--res", "640"))
+ALBEDO = arg("--albedo")
+HDRI = arg("--hdri")
 os.makedirs(OUT, exist_ok=True)
 spec = json.load(open(SHOTS))
 base = os.path.dirname(SHOTS)
@@ -52,8 +54,16 @@ scene.view_settings.look = "None"
 world = bpy.data.worlds.new("studio")
 scene.world = world
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.63, 0.65, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.22
+bg = world.node_tree.nodes["Background"]
+if HDRI:
+    env = world.node_tree.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(HDRI)
+    world.node_tree.links.new(env.outputs["Color"], bg.inputs["Color"])
+    bg.inputs[1].default_value = 0.6
+else:
+    bg.inputs[0].default_value = (0.62, 0.63, 0.65, 1)
+    bg.inputs[1].default_value = 0.22
+LIGHT_SCALE = 0.6 if HDRI else 1.0
 
 
 def mat_skin():
@@ -61,14 +71,19 @@ def mat_skin():
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (0.56, 0.38, 0.29, 1)
-    b.inputs["Roughness"].default_value = 0.5
+    if ALBEDO:
+        tex = m.node_tree.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(ALBEDO)
+        tex.interpolation = "Cubic"
+        m.node_tree.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.55
     for key in ("Subsurface Weight", "Subsurface"):
         if key in b.inputs:
             b.inputs[key].default_value = 0.2
     if "Subsurface Radius" in b.inputs:
         b.inputs["Subsurface Radius"].default_value = (1.0, 0.45, 0.3)
     if "Subsurface Scale" in b.inputs:
-        b.inputs["Subsurface Scale"].default_value = 0.008
+        b.inputs["Subsurface Scale"].default_value = 0.004 if ALBEDO else 0.008
     return m
 
 
@@ -121,9 +136,9 @@ def light(name, kind, loc, energy, size, rot):
     return o
 
 
-light("key", "AREA", (2.2, 2.6, 3.2), 380, 2.0, (math.radians(50), 0, math.radians(140)))
-light("fill", "AREA", (-3.0, 1.5, 1.8), 90, 3.0, (math.radians(70), 0, math.radians(-120)))
-light("rim", "AREA", (0.5, -3.0, 2.8), 220, 1.5, (math.radians(-50), 0, math.radians(10)))
+light("key", "AREA", (2.2, 2.6, 3.2), 380 * LIGHT_SCALE, 2.0, (math.radians(50), 0, math.radians(140)))
+light("fill", "AREA", (-3.0, 1.5, 1.8), 90 * LIGHT_SCALE, 3.0, (math.radians(70), 0, math.radians(-120)))
+light("rim", "AREA", (0.5, -3.0, 2.8), 220 * LIGHT_SCALE, 1.5, (math.radians(-50), 0, math.radians(10)))
 
 cam_data = bpy.data.cameras.new("cam")
 cam = bpy.data.objects.new("cam", cam_data)
@@ -154,6 +169,7 @@ def place_camera(target, yaw_deg, dist, lens, elev_deg):
 
 def load(path, mat):
     before = set(bpy.data.objects)
+    # OBJ texture coordinates come in as the "UVMap" layer
     bpy.ops.wm.obj_import(filepath=path, forward_axis="NEGATIVE_Z", up_axis="Y")
     objs = [o for o in bpy.data.objects if o not in before]
     for o in objs:
