@@ -26,5 +26,25 @@
     "licence": "CC0-1.0 (assets, LICENSE.md section C); code GPL-3.0 is not used"
   },
   "pick": "gnm",
-  "pickNote": "M0a bake-off (reviews/3d-human-m0.md): GNM Body v4 picked over MPFB; neither meets every R13 limit yet."
+  "pickNote": "M0a bake-off (reviews/3d-human-m0.md): GNM Body v4 picked over MPFB; neither meets every R13 limit yet.",
+  "mhSystemAssets": {
+    "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+    "url": "",
+    "file": "makehuman_system_assets_cc0.zip",
+    "sha256": "",
+    "licence": "CC0-1.0"
+  },
+  "hdri": {
+    "name": "studio_small_09",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr",
+    "file": "studio_small_09_1k.hdr",
+    "sha256": "",
+    "licence": "CC0-1.0",
+    "note": "Hand-picked Poly Haven studio HDRI (soft boxes, neutral); file CDN only, no API."
+  },
+  "etc2comp": {
+    "repo": "https://github.com/google/etc2comp",
+    "commit": "39422c1aa2f4889d636db5790af1d0be6ff3a226",
+    "licence": "Apache-2.0"
+  }
 }

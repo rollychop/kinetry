@@ -13,6 +13,10 @@ on:
         description: Publish human3d-v<N> (prerelease) and commit the pins (never on main)
         type: boolean
         default: false
+      mirror:
+        description: Mirror the data inputs to the human3d-inputs release (never on main)
+        type: boolean
+        default: false
   push:
     branches: [main, 'wip/**']
     paths: ['tools/human3d/**', '.github/workflows/human3d.yml']
@@ -99,6 +103,11 @@ jobs:
             --resolved dist/resolved.json --gate dist/gate.json --blender-version "$(head -1 dist/blender-version.txt)" \
             --out dist/pack/human3d-manifest.json
 
+      # Our body files (numpy only, Apache-derived) for local metric and texture runs: report branch only.
+      - name: Keep the body files for the report
+        if: always()
+        run: mkdir -p dist/bodies && cp work/gnm-f.npz work/gnm-m.npz dist/bodies/ 2>/dev/null || true
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -106,6 +115,61 @@ jobs:
           path: dist/
           retention-days: 7
           if-no-files-found: ignore
+
+  # R3/G1: mirror the data inputs (GNM npz + licence + card, MakeHuman CC0 system assets, the Poly Haven HDRI) as
+  # assets of the human3d-inputs prerelease; builds then download from GitHub only. Asset names never change content.
+  mirror:
+    needs: test
+    if: (github.event_name == 'workflow_dispatch' && inputs.mirror) || contains(github.event.head_commit.message, '[h3d-mirror]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then echo "Mirror runs on a wip/ branch."; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and check the inputs
+        run: |
+          set -e -o pipefail
+          L=tools/human3d/inputs.lock.json
+          mkdir -p dist
+          python -I tools/human3d/discover.py --lock $L --out dist/resolved.json > dist/discover.log
+          C=$(python3 -I -c "import json; print(json.load(open('$L'))['gnmCode']['commit'])")
+          git init -q /tmp/src/gnm && git -C /tmp/src/gnm remote add origin https://github.com/google/GNM
+          git -C /tmp/src/gnm fetch -q --depth 1 origin $C && git -C /tmp/src/gnm checkout -q FETCH_HEAD
+          CARD=$(python3 -I -c "import json; print(json.load(open('dist/resolved.json'))['gnmModel']['card'])")
+          curl -fsSL --retry 3 -o dist/gnm-model-card.md "$CARD" || curl -fsSL --retry 3 -o dist/gnm-model-card.md "${CARD/\/raw\//\/resolve\/}"
+          python -I tools/human3d/mirror.py --lock $L --resolved dist/resolved.json --out /tmp/mirror
+          unzip -l /tmp/mirror/makehuman_system_assets_cc0.zip | grep -E "skins|eyebrows|eyes/|LICENSE|license" | head -200
+      - name: Upload to human3d-inputs
+        run: |
+          set -e
+          TAG=human3d-inputs
+          if ! gh release view $TAG -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            printf 'Pinned data inputs of the 3D human pipeline (tools/human3d), mirrored so builds download from GitHub only.\nGNM Body v4 by Google (Apache 2.0); MakeHuman system assets (CC0 1.0); Poly Haven HDRI (CC0 1.0). Not app data.\n' > /tmp/notes.md
+            gh release create $TAG -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" \
+              --title "3D human pipeline inputs (mirror)" --notes-file /tmp/notes.md
+          fi
+          have=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name')
+          for f in /tmp/mirror/*; do
+            n=$(basename "$f")
+            if [ "$n" != mirror.json ] && echo "$have" | grep -qx "$n"; then
+              gh release download $TAG -R "$GITHUB_REPOSITORY" -p "$n" -D /tmp/have --clobber
+              cmp -s "$f" "/tmp/have/$n" && { echo "same  $n"; continue; }
+              echo "$n is already mirrored with other content; asset names never change content."; exit 1
+            fi
+            gh release upload $TAG -R "$GITHUB_REPOSITORY" "$f" --clobber
+            echo "up    $n"
+          done
 
   # Rebuilds the packs from scratch on a fresh runner (no renders) and compares every SHA-256 with the build's.
   verify:
