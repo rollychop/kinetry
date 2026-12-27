@@ -90,12 +90,15 @@ picked by build score inside a height band (F 1.60–1.74 m, M 1.72–1.88 m); t
   every SHA) → publish (manual, `publish=false` default, refused on main, refuses unpinned inputs or a failed gate,
   idempotent, verifies downloads, commits `tools/human3d/human3d-manifest.json`) → report branch
   `ci-output-human3d-wip-3d-human`. Look sheet only with `[h3d-sheet]` or manual.
-- CI: all runs green except verify on b0cdeba5 (Hugging Face answered 403 for the model card on the second runner);
-  fixed with a resolve/ fallback (bedcab1d, running at hand-off).
+- CI: **verify green** on d55a7be9 (run 52134357691): a fresh runner rebuilt all 8 files with identical SHA-256
+  (body-f.zip `cad857db…`, body-m.zip `c80f94a5…`, both LOD .kmesh and .kfix per body). The earlier verify on
+  b0cdeba5 failed on a Hugging Face 403 for the model card only; bedcab1d adds a resolve/ + first-build fallback.
+- Male pick after the athletic score (d55a7be9): candidate 10, 1.770 m, shoulders 0.40 m over waist 0.28 m;
+  packed LOD0 prune+u8 error now 2.5 mm (F 2.3 mm), both inside R11's 3 mm.
 
 ## Not done / blocked (M0 accept items still open)
 
-- **Not published.** `human3d-v1` waits for: verify green, the 145° knee/elbow fix, and textures. Publishing now
+- **Not published.** `human3d-v1` waits for the 145° knee/elbow fix and textures (verify is already green). Publishing now
   would pin data we already know we'll replace (releases are never changed).
 - **Textures (R4/R5/R6/G3/G4):** no skin texture transfer, garment bake, hair/brows/eyes, ETC2/KTX encoder
   (etc2comp at a pinned commit) yet. MakeHuman system-asset skins come from files.makehumancommunity.org (reachable

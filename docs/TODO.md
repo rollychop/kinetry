@@ -103,7 +103,7 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [x] Pipeline `human3d.yml`: test → build (`[h3d-build]`) → verify (fresh rebuild, SHA compare) → publish (manual, off by default, refused on main) → report branch. `.kmesh` LOD0 16k / LOD1 8k, parity `.kfix`, manifest, budgets.
 - [ ] **Knee/elbow 145° collapse** (R13 outer radius 0.3 LBS, worse with delta mush): bake those keys from a volume-preserving source (ARAP or DQS as bake source only); re-measure.
 - [ ] Armpit check pose: arms down 4° → ~12° (4° sits GNM's arm inside its torso); hip crease after contact still 7 mm (F) / 24 mm (M).
-- [ ] Verify job green (b0cdeba5 failed on a Hugging Face 403 for the model card; fallback in bedcab1d).
+- [x] Verify job green (run 52134357691: all 8 pack files rebuilt with identical SHA-256 on a fresh runner).
 - [ ] Textures: G3 skin transfer (MakeHuman CC0 skins → GNM UVs), R4 sportswear bake, G4 hair/brows/eyes, ETC2/EAC KTX with mips (etc2comp pinned), R5 budgets, R6 tone uniform.
 - [ ] Mirror CC0/Apache inputs to the `human3d-inputs` release (R3); Poly Haven studio HDRI → SH + cube (≤ 40 KB).
 - [ ] Refresh look sheets with `[h3d-sheet]` (exposure fixed, athletic male pick) for the UI critic; then publish `human3d-v1` (prerelease) and commit `tools/human3d/human3d-manifest.json`.
