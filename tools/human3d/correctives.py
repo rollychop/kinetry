@@ -102,6 +102,7 @@ HINGE_JOINTS = {"knee": ("hip_{s}", "knee_{s}", "ankle_{s}"), "elbow": ("arm_{s}
 # runtime hinge contact: (stem, parent segment, child segment)
 HINGE_CONTACT = (("knee", "thigh", "shin"), ("elbow", "upperarm", "forearm"), ("hip", "torso", "thigh"))
 HIP_TORSO_RADIUS = 0.25  # torso vertices of the hip crease: this side, within 25 cm of the hip joint
+HIP_MID0, HIP_MID1, HIP_FADE = -0.01, 0.02, 0.05  # their soft edges (contact_idx)
 
 
 def bend(J, stem, side):
@@ -120,51 +121,31 @@ def hinge_frame(J, stem, side):
     return o, n, m, np.cross(m, n)
 
 
-def plane_contact(body, V, key, soft=0.012, margin=0.001):
-    """Hinge contact: the parent and child segments meet at the plane through the joint centre that holds the hinge
-    axis and the inner bisector. Each side's distance s from that plane (positive on its own side) is remapped by
-    a soft floor, s' = margin + soft * ln(1 + exp((s - margin) / soft)): monotonic, so the tissue is compressed in
-    order instead of folding over itself, ~s beyond a few cm, and > margin always. Only on the inner side of the
-    joint (ramped in from 1.2 to 3.2 cm along the inner bisector), so the outer side keeps the DQS shape."""
-    stem = KEYS[key][0]
-    parent, child = (("thigh", "shin") if stem == "knee" else ("upperarm", "forearm"))
-    J = body.poses[key]["joints"]
-    V = V.copy()
-    for side in ("l", "r"):
-        o, n, m, k = hinge_frame(J, stem, side)
-        for seg, sign in ((child, 1.0), (parent, -1.0)):
-            i = seg_idx(body, seg, side)
-            P = V[i] - o
-            inner = np.clip(((P @ m) - 0.012) / 0.02, 0, 1)
-            s = (P @ k) * sign
-            x = (s - margin) / soft
-            f = margin + soft * np.where(x > 30, x, np.log1p(np.exp(np.minimum(x, 30))))
-            V[i] += ((f - s) * inner * sign)[:, None] * k
-    return V
-
-
 # ---------------------------------------------------------------------------------------------------------------
 # Runtime contact (a per-vertex step after skinning; M1 puts it in the vertex shader with a few uniforms per joint).
 # Linear ramps of baked contact shapes cannot follow contact between keys: a 145 deg knee key flattens the calf by
 # up to 15 cm (heel to buttock), and 56 % of that at a 134 deg squat crushes a calf that is no longer touching. So
 # contact is solved per pose instead, from posed joint positions only:
 # - hinge (knee: calf/thigh, elbow: forearm/upper arm, hip: thigh/belly at the hip crease): the soft floor of
-#   plane_contact against the bend's bisector plane (hip: between spine1 -> hip and the thigh), faded in between 40
+#   _soft_floor against the bend's bisector plane (hip: between spine1 -> hip and the thigh), faded in between 40
 #   and 70 deg of bend (the bisector of a straight limb is undefined, and nothing touches there);
 # - armpit (upper arm vs torso): a plane parallel to the upper arm, ARM_PLANE x the arm's radius from its axis on
 #   the torso side; arm vertices past it and torso vertices past it the other way meet on it (soft floor), along
 #   the arm from 15 % to 95 % of its length, torso vertices only within 1.5 arm radii of the arm's front-back
 #   centre line, faded out as the arm lifts from 15 to 35 deg away from the side.
 # Each vertex carries its contact segment (thigh/shin/upperarm/forearm per side, or torso) in the pack.
-CONTACT_SOFT = 0.012
+CONTACT_SOFT = 0.006  # the contact step leaves vertices further than this from its plane alone
 CONTACT_MARGIN = 0.001
 ARM_PLANE = 0.8
-HINGE_IN0, HINGE_IN1 = 0.002, 0.008  # hinge contact fades in from 2 to 8 mm past the joint centre along the inner bisector
+HINGE_IN0, HINGE_IN1 = 0.004, 0.025  # hinge contact fades in from 4 to 25 mm past the joint centre along the inner bisector
 
 
 def _soft_floor(s, soft=CONTACT_SOFT, margin=CONTACT_MARGIN):
-    x = (s - margin) / soft
-    return margin + soft * np.where(x > 30, x, np.log1p(np.exp(np.minimum(x, 30))))
+    """s' = s from soft on; below, margin + (soft - margin) exp((s - soft) / (soft - margin)): C1 at soft,
+    monotonic (tissue compresses in order instead of folding over itself), always > margin, and vertices further
+    than soft from the plane on their own side do not move at all."""
+    a = soft - margin
+    return np.where(s >= soft, s, margin + a * np.exp(np.minimum(s - soft, 0) / a))
 
 
 def _smooth(x, a, b):
@@ -183,8 +164,57 @@ def arm_radius(body, side):
     return float(np.median(r[(t > 0.3 * L) & (t < 0.75 * L)]))
 
 
+SEAM0, SEAM1 = 0.0, 0.015  # contact fades in over 1.5 cm away from a segment seam (rest pose)
+CONTACT_SEGS = ("torso", "thigh_l", "thigh_r", "shin_l", "shin_r", "upperarm_l", "upperarm_r", "forearm_l",
+                "forearm_r")
+
+
+def seam_weight(verts, segs, chunk=2048):
+    """Per-vertex contact weight in [0, 1]: 0 on a seam between two contact segments, 1 from SEAM1 away (rest-pose
+    distance to the nearest vertex of another segment). The contact step pushes the two sides of a contact apart,
+    and the segment labels split one continuous skin; without this, two neighbours with different labels at the
+    groin or behind the knee are pushed ~9 mm apart in opposite directions (a visible tear on the seam)."""
+    segs = np.asarray(segs).astype(str)
+    w = np.ones(len(verts))
+    c = np.isin(segs, CONTACT_SEGS)
+    for sg in CONTACT_SEGS:
+        a = np.nonzero(segs == sg)[0]
+        b = np.nonzero(c & (segs != sg))[0]
+        if not len(a) or not len(b):
+            continue
+        lo, hi = verts[a].min(0) - SEAM1, verts[a].max(0) + SEAM1
+        b = b[np.all((verts[b] >= lo) & (verts[b] <= hi), axis=1)]
+        if not len(b):
+            continue
+        d = np.full(len(a), np.inf)
+        B = verts[b]
+        for i in range(0, len(a), chunk):
+            A = verts[a[i:i + chunk]]
+            d[i:i + chunk] = np.sqrt(((A[:, None, :] - B[None]) ** 2).sum(-1).min(1))
+        w[a] = _smooth(d, SEAM0, SEAM1)
+    return w
+
+
+LATERAL0, LATERAL1 = 0.02, 0.05  # lower torso: hip-crease contact fades out from 2 to 5 cm outside the hip joint
+
+
+def contact_weight(body):
+    """Per-vertex weight of the contact step: the seam fade times, for the lower torso (below spine1), a fade-out
+    to the side of each hip joint. At hip flexion the lateral hip skin is one continuous surface that crosses the
+    hip's bisector plane; without the fade the plane pulls those torso vertices 3 cm off their thigh neighbours.
+    The belly and groin in front of the thigh, where the crease really presses, keep full weight."""
+    w = seam_weight(body.verts, body.segs)
+    J = {k: body.joints[i] for k, i in body.logical.items()}
+    t = (body.segs == "torso") & (body.verts[:, 1] < J["spine1"][1])
+    hx = 0.5 * (abs(J["hip_l"][0]) + abs(J["hip_r"][0]))
+    lat = np.abs(body.verts[:, 0]) - hx
+    w[t] *= 1 - _smooth(lat[t], LATERAL0, LATERAL1)
+    return w
+
+
 def contact_params(body):
-    return {"arm_radius": {s: arm_radius(body, s) for s in ("l", "r")}}
+    return {"arm_radius": {s: arm_radius(body, s) for s in ("l", "r")},
+            "contact_w": contact_weight(body)}
 
 
 def contact_constants(params):
@@ -193,18 +223,24 @@ def contact_constants(params):
             "hip_torso_radius": HIP_TORSO_RADIUS, "hinge_in0": HINGE_IN0, "hinge_in1": HINGE_IN1,
             "hinge_fade0_deg": 40.0, "hinge_fade1_deg": 70.0, "armpit_fade0_deg": 15.0, "armpit_fade1_deg": 35.0,
             "armpit_along0": 0.10, "armpit_along1": 0.20, "armpit_along2": 0.90, "armpit_along3": 1.0,
-            "armpit_across0": 1.0, "armpit_across1": 1.5,
+            "armpit_across0": 1.0, "armpit_across1": 1.5, "hip_mid0": HIP_MID0, "hip_mid1": HIP_MID1,
+            "hip_fade": HIP_FADE, "seam0": SEAM0, "seam1": SEAM1, "lateral0": LATERAL0, "lateral1": LATERAL1,
             "arm_radius_l": params["arm_radius"]["l"], "arm_radius_r": params["arm_radius"]["r"]}
 
 
 def contact_idx(body, V, J, seg, side, o):
-    """Vertices of a contact segment; the torso (hip crease) only on this side and near the hip joint."""
+    """Vertices of a contact segment and a weight; the torso (hip crease) fades in across the body's midline (from
+    1 cm on the other side to 2 cm on this side) and fades out from 20 to 25 cm from the hip joint. Soft edges: a
+    hard cut moves two neighbouring vertices by very different amounts, which a decimated mesh cannot follow."""
     i = seg_idx(body, seg, side)
-    if seg == "torso":
-        x = _unit(J["hip_l"] - J["hip_r"]) * (1.0 if side == "l" else -1.0)
-        P = V[i] - J["pelvis"]
-        i = i[(P @ x > 0) & (np.linalg.norm(V[i] - o, axis=1) < HIP_TORSO_RADIUS)]
-    return i
+    if seg != "torso":
+        return i, np.ones(len(i))
+    x = _unit(J["hip_l"] - J["hip_r"]) * (1.0 if side == "l" else -1.0)
+    P = V[i] - J["pelvis"]
+    w = _smooth(P @ x, HIP_MID0, HIP_MID1) * (1 - _smooth(np.linalg.norm(V[i] - o, axis=1),
+                                                            HIP_TORSO_RADIUS - HIP_FADE, HIP_TORSO_RADIUS))
+    keep = w > 0
+    return i[keep], w[keep]
 
 
 def runtime_contact(body, V, J, params):
@@ -217,9 +253,9 @@ def runtime_contact(body, V, J, params):
                 continue
             o, n, m, k = hinge_frame(J, stem, side)
             for seg, sign in ((child, 1.0), (parent, -1.0)):
-                i = contact_idx(body, V, J, seg, side, o)
+                i, cw = contact_idx(body, V, J, seg, side, o)
                 P = V[i] - o
-                inner = _smooth(P @ m, HINGE_IN0, HINGE_IN1)
+                inner = _smooth(P @ m, HINGE_IN0, HINGE_IN1) * params["contact_w"][i] * cw
                 s = (P @ k) * sign
                 V[i] += ((_soft_floor(s) - s) * inner * g * sign)[:, None] * k
         # armpit
@@ -245,7 +281,7 @@ def runtime_contact(body, V, J, params):
             along = _smooth(t, 0.10 * L, 0.20 * L) * (1 - _smooth(t, 0.90 * L, 1.0 * L))
             across = 1 - _smooth(np.abs(P @ w_axis), 1.0 * R, 1.5 * R) if sign < 0 else 1.0
             s = (P @ u) * sign
-            V[i] += ((_soft_floor(s) - s) * along * across * g * sign)[:, None] * u
+            V[i] += ((_soft_floor(s) - s) * along * across * g * params["contact_w"][i] * sign)[:, None] * u
     return V
 
 
@@ -260,9 +296,9 @@ def contact_zones(body, V, J, params):
             o, n, m, k = hinge_frame(J, stem, side)
             idx, sd = [], []
             for seg, sign in ((child, 1.0), (parent, -1.0)):
-                i = contact_idx(body, V, J, seg, side, o)
+                i, cw = contact_idx(body, V, J, seg, side, o)
                 P = V[i] - o
-                z = _smooth(P @ m, HINGE_IN0, HINGE_IN1) >= 0.999
+                z = (_smooth(P @ m, HINGE_IN0, HINGE_IN1) >= 0.999) & (params["contact_w"][i] >= 0.999) & (cw >= 0.999)
                 idx.append(i[z])
                 sd.append((P[z] @ k) * sign)
             out[f"{stem}_{side}"] = (np.concatenate(idx), np.concatenate(sd))
@@ -283,7 +319,7 @@ def contact_zones(body, V, J, params):
             i = np.nonzero(body.segs == seg)[0]
             P = V[i] - p0
             t = (V[i] - sh) @ ax
-            z = (t >= 0.20 * L) & (t <= 0.90 * L)
+            z = (t >= 0.20 * L) & (t <= 0.90 * L) & (params["contact_w"][i] >= 0.999)
             if sign < 0:
                 z &= np.abs(P @ w_axis) <= 1.0 * R
             idx.append(i[z])

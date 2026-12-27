@@ -261,8 +261,18 @@ def pack_lod(body, lod_obj, keep, remap, cors, name, outdir, fixtures=False, ref
     logical = [(k, dn_kept.index(cn[body.logical[k]])) for k in poses.NAMES]
     params = correctives.contact_params(body)
     contact = correctives.contact_constants(params)
+    if tri is not None:
+        # from the corners that carry this vertex's own contact segment only: the weight jumps across a label
+        # boundary (a lateral-hip torso vertex 0, its thigh neighbour 1), and a blend of the two would push a torso
+        # vertex by half the thigh's contact
+        cs = seg_rest[body.tris[tri]]
+        same = (cs == seg_lod[:, None]).astype(float) * bary
+        seam = np.einsum("nk,nk->n", same, params["contact_w"][body.tris[tri]]) / np.maximum(same.sum(1), 1e-12)
+    else:
+        seam = params["contact_w"]
     path = os.path.join(outdir, f"{name}.kmesh")
-    size = kmesh.write(path, Vo, N, out_uv, jidx, jw, out_tris, bones, out_c, seg_lod[src_v], logical, contact)
+    size = kmesh.write(path, Vo, N, out_uv, jidx, jw, out_tris, bones, out_c, seg_lod[src_v], logical, contact,
+                       seam[src_v])
     info = {"file": f"{name}.kmesh", "bytes": size, "verts": int(len(Vo)), "tris": int(len(out_tris)),
             "bones": len(bones), "twist_bones": [b["name"] for b in bones if b["twist_driver"] >= 0],
             "correctives": [c["name"] for c in out_c],

@@ -7,6 +7,9 @@ Layout (version 2)
            (weights sum to exactly 255)
   index    u16 * I (triangles)
   segments u8 * V: contact segment of each vertex (SEGMENTS index; 0 = none: head, hands, feet)
+  cweight  u8 * V: contact weight / 255 (correctives.contact_weight: 0 on a seam between two contact segments,
+           255 from 1.5 cm away; the lower torso also fades out to the side of the hips); the contact step's push
+           is scaled by it
   bones    per bone: u8 name_len, name utf-8 | i16 parent | i16 control | i16 twist_driver | f32 twist_fraction
            | f32 bind_pos[3]
   logical  u8 n | per joint: u8 name_len, name (correctives.py / poses.NAMES, e.g. "knee_l") | i16 bone. The joint's
@@ -36,8 +39,8 @@ SEGMENTS = ["", "torso", "thigh_l", "thigh_r", "shin_l", "shin_r", "upperarm_l",
             "forearm_r"]
 CONTACT_FIELDS = ["soft", "margin", "arm_plane", "hip_torso_radius", "hinge_in0", "hinge_in1", "hinge_fade0_deg",
                   "hinge_fade1_deg", "armpit_fade0_deg", "armpit_fade1_deg", "armpit_along0", "armpit_along1",
-                  "armpit_along2", "armpit_along3", "armpit_across0", "armpit_across1", "arm_radius_l",
-                  "arm_radius_r"]
+                  "armpit_along2", "armpit_along3", "armpit_across0", "armpit_across1", "hip_mid0", "hip_mid1",
+                  "hip_fade", "seam0", "seam1", "lateral0", "lateral1", "arm_radius_l", "arm_radius_r"]
 
 
 def oct_encode(n):
@@ -76,7 +79,7 @@ def _s(b, text):
     b += struct.pack("<B", len(t)) + t
 
 
-def write(path, verts, normals, uv, jidx, jw, tris, bones, correctives, segs, logical, contact):
+def write(path, verts, normals, uv, jidx, jw, tris, bones, correctives, segs, logical, contact, seam):
     V = len(verts)
     assert V < 65536 and len(bones) < 256
     lo, hi = verts.min(0), verts.max(0)
@@ -91,6 +94,7 @@ def write(path, verts, normals, uv, jidx, jw, tris, bones, correctives, segs, lo
     b += vb.tobytes()
     b += tris.astype("<u2").tobytes()
     b += np.asarray(segs, np.uint8).tobytes()
+    b += np.round(np.clip(seam, 0, 1) * 255).astype(np.uint8).tobytes()
     for bn in bones:
         _s(b, bn["name"])
         b += struct.pack("<hhhf3f", bn["parent"], bn["control"], bn["twist_driver"], bn["twist_fraction"],
@@ -145,6 +149,8 @@ def read(path):
 
     segs = np.frombuffer(d, np.uint8, V, o)
     o += V
+    seam = np.frombuffer(d, np.uint8, V, o)
+    o += V
     bones = []
     for _ in range(nb):
         name = s()
@@ -194,4 +200,4 @@ def read(path):
     pos = (vb["p"].astype(np.float64) + 32768) / 65535 * (hi - lo) + lo
     return {"version": ver, "verts": pos, "normals": oct_decode(vb["n"]), "uv": vb["t"] / 65535.0,
             "joints": vb["j"], "weights": vb["w"], "tris": tris, "bones": bones, "correctives": cors,
-            "segs": segs, "logical": logical, "contact": contact}
+            "segs": segs, "cweight": seam, "logical": logical, "contact": contact}

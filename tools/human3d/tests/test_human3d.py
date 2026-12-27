@@ -188,6 +188,16 @@ class Drivers(unittest.TestCase):
         self.assertLess(abs(f[-1] - s[-1]), 3e-4)
 
 
+class Seam(unittest.TestCase):
+    def test_seam_weight_is_zero_on_the_seam_and_one_far_away(self):
+        V, T = cylinder(nv=120)  # 5 mm rings
+        segs = np.where(V[:, 1] > -0.3, "thigh_l", "shin_l")
+        w = correctives.seam_weight(V, segs)
+        near = np.abs(V[:, 1] + 0.2975) < 0.003  # the two rings either side of the seam
+        self.assertLess(float(w[near].max()), 0.3)  # 5 mm rings: the nearest other ring is 5 mm away
+        self.assertTrue(np.allclose(w[np.abs(V[:, 1] + 0.3) > 0.02], 1.0))
+
+
 class Raster(unittest.TestCase):
     def test_two_triangles_cover_the_square_once(self):
         uv = np.array([[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]], float)
@@ -223,10 +233,12 @@ class KMesh(unittest.TestCase):
         contact = {k: float(i) for i, k in enumerate(kmesh.CONTACT_FIELDS)}
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "x.kmesh")
-            kmesh.write(p, V, N, uv, j, w, T, bones, cor, segs, logical, contact)
+            kmesh.write(p, V, N, uv, j, w, T, bones, cor, segs, logical, contact, np.linspace(0, 1, len(V)))
             r = kmesh.read(p)
         self.assertEqual(r["version"], 2)
         self.assertTrue(np.array_equal(r["segs"], segs))
+        self.assertEqual(int(r["cweight"][0]), 0)
+        self.assertEqual(int(r["cweight"][-1]), 255)
         self.assertEqual(r["logical"], logical)
         self.assertEqual(r["contact"]["arm_radius_r"], float(len(kmesh.CONTACT_FIELDS) - 1))
         self.assertTrue(r["correctives"][0]["hold"])

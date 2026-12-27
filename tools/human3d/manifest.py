@@ -42,8 +42,11 @@ def main():
                 l["fixtures"]["urls"] = [f"{REPO}/{tag}/{l['fixtures']['file']}"]
         for l in b["lods"]:
             for pn, e in (l.get("runtime_vs_full") or {}).items():
-                if e["max_mm"] > 5.0:
-                    problems.append(f"body-{sex} {l['file']} {pn}: reference runtime {e['max_mm']} mm off the full mesh")
+                # p99 is the format/quantisation check; max allows the few LOD vertices on a label seam inside a
+                # crease (groin), where the full mesh folds between two neighbours and a decimated vertex cannot
+                if e["p99_mm"] > 2.0 or e["max_mm"] > 10.0:
+                    problems.append(f"body-{sex} {l['file']} {pn}: reference runtime off the full mesh by "
+                                    f"{e['p99_mm']} mm (p99) / {e['max_mm']} mm (max); limits 2 / 10")
         if not b.get("textures"):
             problems.append(f"body-{sex} has no texture")
         if b["zip"]["bytes"] > BUDGET_ZIP:

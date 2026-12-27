@@ -6,7 +6,8 @@ pose(km, M) -> posed vertices, for km = kmesh.read(...) and M = (bones, 3, 4) pe
 2. logical joints = each logical bone's matrix applied to its bind position;
 3. each corrective shape: weight from its driver (hinge tent or swing RBF, kmesh.py), delta turned by the half-way
    rotation of its two frame bones, added;
-4. the contact step (correctives.runtime_contact) on the contact segments, with the constants stored in the file.
+4. the contact step (correctives.runtime_contact) on the contact segments, scaled by each vertex's contact weight, with
+   the constants stored in the file.
 """
 import types
 
@@ -62,7 +63,8 @@ def pose(km, M):
         a, b = c["frame"]
         R = correctives._slerp_half(M[a, :, :3], M[b, :, :3])
         V[c["verts"]] += wt * (c["delta"].astype(np.float64) * c["scale"]) @ R.T
-    params = {"arm_radius": {"l": km["contact"]["arm_radius_l"], "r": km["contact"]["arm_radius_r"]}}
+    params = {"arm_radius": {"l": km["contact"]["arm_radius_l"], "r": km["contact"]["arm_radius_r"]},
+              "contact_w": km["cweight"].astype(np.float64) / 255}
     check_constants(km, params)
     body = types.SimpleNamespace(segs=np.array(kmesh.SEGMENTS, dtype=object)[km["segs"]].astype(str))
     return correctives.runtime_contact(body, V, J, params)
