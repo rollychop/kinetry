@@ -97,8 +97,22 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 - [x] **Find all missing workouts.** Some exercises he expected aren't in the app. List what's missing from the library (151 exercises) and from the camera coach (squat, push-up, lunge/split squat, glute bridge, jumping jack, plank, 8 yoga poses), then add the most-wanted ones to `tools/build_content.py` content and, where a 2D side or front view can judge them, to the coach. (this branch, `wip/workouts`: 51 exercises and 6 plans added; gap list in [missing-workouts.md](missing-workouts.md))
 - [x] (this branch, `wip/new-coaches`: 12 rep moves and 3 yoga holds coached, 37 camera exercises; skipped ones with reasons in missing-workouts.md; needs real-phone checks 23–25) **Camera coach for the new moves.** Candidates a 2D view could judge are listed in [missing-workouts.md](missing-workouts.md#camera-candidates).
 
+## 3D human (branch `wip/3d-human`; plan [3d-human-critique.md](reviews/3d-human-critique.md), M0 report [3d-human-m0.md](reviews/3d-human-m0.md))
+Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, credited, never in APK/AAB, M4). **O2: ask on first open, Female preselected** — Rohit can change this. **No sound in the 3D view.**
+- [x] M0a bake-off GNM Body v4 vs MPFB (pinned inputs, licence gate 34/0, R13 metrics, Blender 4.5.18 look sheet) → **GNM picked** (pronation 0.96 vs 0.53, 4-weight prune 2.6 vs 7.8 mm, face/hands). Sheets in screens/3d.
+- [x] Pipeline `human3d.yml`: test → build (`[h3d-build]`) → verify (fresh rebuild, SHA compare) → publish (manual, off by default, refused on main) → report branch. `.kmesh` LOD0 16k / LOD1 8k, parity `.kfix`, manifest, budgets.
+- [ ] **Knee/elbow 145° collapse** (R13 outer radius 0.3 LBS, worse with delta mush): bake those keys from a volume-preserving source (ARAP or DQS as bake source only); re-measure.
+- [ ] Armpit check pose: arms down 4° → ~12° (4° sits GNM's arm inside its torso); hip crease after contact still 7 mm (F) / 24 mm (M).
+- [ ] Verify job green (b0cdeba5 failed on a Hugging Face 403 for the model card; fallback in bedcab1d).
+- [ ] Textures: G3 skin transfer (MakeHuman CC0 skins → GNM UVs), R4 sportswear bake, G4 hair/brows/eyes, ETC2/EAC KTX with mips (etc2comp pinned), R5 budgets, R6 tone uniform.
+- [ ] Mirror CC0/Apache inputs to the `human3d-inputs` release (R3); Poly Haven studio HDRI → SH + cube (≤ 40 KB).
+- [ ] Refresh look sheets with `[h3d-sheet]` (exposure fixed, athletic male pick) for the UI critic; then publish `human3d-v1` (prerelease) and commit `tools/human3d/human3d-manifest.json`.
+- [ ] Review: `mpfb_body.py` ports MPFB's GPL macro-weighting logic (pipeline only) — mark GPL-3.0 or rewrite?
+- [ ] M1: grip/open finger morphs; corrective normal blend rule; `.kmesh` Kotlin parser + parity test against `.kfix` (≤ 1 mm, ≤ 3 mm pruned; GNM M LOD0 is 3.5 mm after u8 quantisation — check).
+- [ ] O2 extra: after the refreshed sheet Rohit may pick 1 of 3 sampled looks per body (`looks-gnm-{f,m}.json`), or leave it to us.
+
 ## Ideas (owner to say go)
-- [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — owner to say go.
+- [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — superseded by the 3D human plan above (replays are M5).
 
 ## Last (later, not now)
 - [x] **Optional session recording for tuning: motion replays.** (this branch, `wip/replay`: no video, only the calculated pose data. Settings → Camera coach → Save motion replays, off by default, with an explainer; every frame the coach judged is kept as 23 body points, the key angle, hold time and rep/cue events in a compact `.krec` file, under 0.2 MB a minute, in `no_backup/recordings/`, out of backup and the export. Watch it from the camera summary or the session's set as an animated skeleton with a scrubber, rep jumps and 0.5×/1×/2×; save tuning data as CSV or the raw file through the file picker; the core re-run harness replays `.krec` files through the coach. Design: [recording-design.md](reviews/recording-design.md), [critique](reviews/recording-design-critique.md).)
