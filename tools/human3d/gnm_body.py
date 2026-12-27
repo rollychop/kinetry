@@ -5,7 +5,7 @@ python -I gnm_body.py --gnm-src <GNM checkout> --model gnm_body.npz --sex f --ou
 - G2, our own person: identities are drawn from a fixed seed (skeletal z @ skeletal_pca_mapping, body/face
   residuals at reduced spread, neutral hands/eyes/teeth), never fitted to anyone. GNM Body has no sex control, so
   each candidate is scored on build (hip/waist width, chest/waist depth, shoulder/hip width) and the most clearly
-  female (or male) candidate inside a height band is used; the next two are written for the O2 look choice.
+  female (or athletic male: shoulders over waist, chest over belly) candidate inside a height band is used; the next two are written for the O2 look choice.
 - Skin only (teeth, gums and tongue dropped, mouth closed); eye interiors kept as a separate eye mesh.
 - Poses are evaluated by GNM's own forward pass (its 88-joint swing-twist deformation rig) from the same logical
   pose keys as the MPFB body; the per-vertex blended matrices come from GNM's deformation joint transforms, and the
@@ -99,7 +99,9 @@ def features(V, segs, joints, names):
     hw, hd = band(0.50, 0.53, noarm)
     sw = np.linalg.norm(j["left_arm"] - j["right_arm"])
     score = hw / ww + 2.0 * cd / wd - sw / hw
-    return {"height": float(H), "female_score": float(score), "hip_w": float(hw), "waist_w": float(ww),
+    # athletic male: wide shoulders over the waist, chest deeper than the belly (avoids a soft/heavy build)
+    male = sw / ww + 1.5 * cd / wd - 0.5 * hw / ww
+    return {"height": float(H), "female_score": float(score), "male_score": float(male), "hip_w": float(hw), "waist_w": float(ww),
             "chest_d": float(cd), "waist_d": float(wd), "shoulder_w": float(sw)}
 
 
@@ -162,7 +164,7 @@ def build(gnm, sex, looks_path=None):
         cands.append((f, idv))
     lo, hi = HEIGHT_BAND[sex]
     inband = [c for c in cands if lo <= c[0]["height"] <= hi] or cands
-    inband.sort(key=lambda c: -c[0]["female_score"] if sex == "f" else c[0]["female_score"])
+    inband.sort(key=lambda c: -c[0]["female_score"] if sex == "f" else -c[0]["male_score"])
     picks = inband[:3]
     feat, identity = picks[0]
     print(f"picked candidate {feat['index']} for {sex}: {feat}")
