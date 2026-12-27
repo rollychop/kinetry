@@ -2,10 +2,29 @@
   "human3dVersion": 1,
   "note": "Every input of the 3D human pipeline, pinned. Empty version/revision/sha256 = not pinned yet: the build resolves and prints it (discover.py) and publish refuses to run.",
   "mirrorRelease": "human3d-inputs",
-  "blender": {"series": "4.5", "version": "", "file": "", "sha256": ""},
-  "gnmCode": {"repo": "https://github.com/google/GNM", "commit": "69a73d4e70c0daacdb2af9e71cc8e52260868781", "licence": "Apache-2.0"},
-  "gnmModel": {"hfRepo": "google/gnm-v4", "revision": "", "path": "v4_0/gnm_body.npz",
-               "sha256": "262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353", "licence": "Apache-2.0"},
-  "mpfb": {"repo": "https://github.com/makehumancommunity/mpfb2", "commit": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
-           "licence": "CC0-1.0 (assets, LICENSE.md section C); code GPL-3.0 is not used"}
+  "blender": {
+    "series": "4.5",
+    "version": "4.5.18",
+    "file": "blender-4.5.18-linux-x64.tar.xz",
+    "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad"
+  },
+  "gnmCode": {
+    "repo": "https://github.com/google/GNM",
+    "commit": "69a73d4e70c0daacdb2af9e71cc8e52260868781",
+    "licence": "Apache-2.0"
+  },
+  "gnmModel": {
+    "hfRepo": "google/gnm-v4",
+    "revision": "8d61589a34a9d2edbaf29a36bf280421f3aab632",
+    "path": "v4_0/gnm_body.npz",
+    "sha256": "262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353",
+    "licence": "Apache-2.0"
+  },
+  "mpfb": {
+    "repo": "https://github.com/makehumancommunity/mpfb2",
+    "commit": "30c159e4632ce72a6c0c6ec9650987cf432608cc",
+    "licence": "CC0-1.0 (assets, LICENSE.md section C); code GPL-3.0 is not used"
+  },
+  "pick": "gnm",
+  "pickNote": "M0a bake-off (reviews/3d-human-m0.md): GNM Body v4 picked over MPFB; neither meets every R13 limit yet."
 }

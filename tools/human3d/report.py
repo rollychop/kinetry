@@ -26,7 +26,7 @@ def table(ms):
              "|---|---|" + "---|" * (len(names) * len(KINDS))]
     ids = list(ms[0]["sections"].keys())
     for i in ids:
-        row = [i + (" (volume)" if ms[0]["sections"][i]["lbs"]["measure"] == "volume" else " (section)"), "≥ 0.85"]
+        row = [i + f" ({ms[0]['sections'][i]['lbs']['measure']})", "≥ 0.85"]
         for m in ms:
             for k, _ in KINDS:
                 v = m["sections"][i][k]["ratio"]

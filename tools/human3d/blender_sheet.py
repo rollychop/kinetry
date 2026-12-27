@@ -53,14 +53,14 @@ world = bpy.data.worlds.new("studio")
 scene.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.63, 0.65, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.22
 
 
 def mat_skin():
     m = bpy.data.materials.new("skin")
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (0.70, 0.50, 0.40, 1)
+    b.inputs["Base Color"].default_value = (0.56, 0.38, 0.29, 1)
     b.inputs["Roughness"].default_value = 0.5
     for key in ("Subsurface Weight", "Subsurface"):
         if key in b.inputs:
@@ -83,7 +83,7 @@ def mat_plain(name, rgb, rough):
 
 SKIN = mat_skin()
 EYE = mat_plain("eye", (0.08, 0.06, 0.05), 0.15)
-CYC = mat_plain("cyclorama", (0.80, 0.80, 0.81), 0.9)
+CYC = mat_plain("cyclorama", (0.55, 0.56, 0.58), 0.9)
 
 # Cyclorama: a round studio bowl (flat floor curving up into a wall), so every yaw sees a seamless backdrop.
 verts, faces = [], []
@@ -121,9 +121,9 @@ def light(name, kind, loc, energy, size, rot):
     return o
 
 
-light("key", "AREA", (2.2, 2.6, 3.2), 900, 2.0, (math.radians(50), 0, math.radians(140)))
-light("fill", "AREA", (-3.0, 1.5, 1.8), 250, 3.0, (math.radians(70), 0, math.radians(-120)))
-light("rim", "AREA", (0.5, -3.0, 2.8), 500, 1.5, (math.radians(-50), 0, math.radians(10)))
+light("key", "AREA", (2.2, 2.6, 3.2), 380, 2.0, (math.radians(50), 0, math.radians(140)))
+light("fill", "AREA", (-3.0, 1.5, 1.8), 90, 3.0, (math.radians(70), 0, math.radians(-120)))
+light("rim", "AREA", (0.5, -3.0, 2.8), 220, 1.5, (math.radians(-50), 0, math.radians(10)))
 
 cam_data = bpy.data.cameras.new("cam")
 cam = bpy.data.objects.new("cam", cam_data)

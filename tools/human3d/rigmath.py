@@ -320,3 +320,23 @@ def resolve_contact(verts, tris, a_idx, b_idx, rest, smoother, min_rest_gap=0.08
             disp = np.where(np.linalg.norm(disp, axis=1, keepdims=True) > 0, disp, 0.5 * s / smoother.deg)
         V += disp
     return V
+
+
+def ray_hit(verts, tris, origin, direction, vmask=None):
+    """Nearest positive hit distance of a ray with the mesh (Moller-Trumbore), or 0 when it misses."""
+    T = tris if vmask is None else tris[vmask[tris].all(axis=1)]
+    o = np.asarray(origin, float)
+    d = np.asarray(direction, float) / np.linalg.norm(direction)
+    v0, v1, v2 = verts[T[:, 0]], verts[T[:, 1]], verts[T[:, 2]]
+    e1, e2 = v1 - v0, v2 - v0
+    p = np.cross(d, e2)
+    det = np.einsum("ij,ij->i", e1, p)
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1), 0)
+    s = o - v0
+    u = np.einsum("ij,ij->i", s, p) * inv
+    q = np.cross(s, e1)
+    v = (q @ d) * inv
+    t = np.einsum("ij,ij->i", e2, q) * inv
+    hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6)
+    return float(t[hit].min()) if hit.any() else 0.0

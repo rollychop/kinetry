@@ -24,6 +24,8 @@ import rigmath  # noqa: E402
 
 LIMITS = {"section": 0.85, "calf_thigh_mm": 5.0, "hip_crease_mm": 3.0, "armpit_mm": 3.0}
 DM_ITER = 20
+CONTACT_ROUNDS = 20
+CONTACT_GAP = 0.06  # also the penetration metric's search radius (a 3 cm radius saturated at ~29 mm)
 SPARSE_MM = 0.5
 
 
@@ -54,7 +56,7 @@ def sections(body, meshes):
         mask = np.isin(body.segs, [f"{s}_{side}" for s in segnames])
         res = {}
         for kind in KINDS:
-            vals, sec = [], []
+            vals, sec, vol = [], [], []
             for pn in (pname, rname):
                 V = meshes[kind][pn]
                 J = body.poses[pn]["joints"] if pn != "rest" else rest_joints
@@ -65,12 +67,21 @@ def sections(body, meshes):
                     vals.append((rigmath.section_area(V, body.tris, c, n, mask, 0.12),
                                  rigmath.section_area(V, body.tris, c2, n, mask, 0.12)))
                 else:
-                    vals.append((rigmath.joint_volume(V, body.tris, c, body.verts, rest_joints[j], mask),))
-                    sec.append(rigmath.section_area(V, body.tris, c, _unit(c - a) + _unit(b - c), mask, 0.15))
+                    # outer side of the joint (kneecap / point of the elbow): distance from the joint centre to the
+                    # skin along the outer bisector; LBS collapse pulls it in. Straight limb: the same side.
+                    dp, dc = _unit(c - a), _unit(b - c)
+                    outer = dp - dc
+                    if np.linalg.norm(outer) < 1e-3:
+                        outer = np.array([0, 0, 1.0]) if j.startswith("knee") else np.array([0, 0, -1.0])
+                    vals.append((rigmath.ray_hit(V, body.tris, c, outer, mask),))
+                    vol.append(rigmath.joint_volume(V, body.tris, c, body.verts, rest_joints[j], mask))
+                    sec.append(rigmath.section_area(V, body.tris, c, dp + dc, mask, 0.15))
             ratios = [p / r if r > 0 else 0.0 for p, r in zip(vals[0], vals[1])]
-            res[kind] = {"ratio": round(min(ratios), 4), "measure": "section" if mid.startswith("pron") else "volume"}
+            res[kind] = {"ratio": round(min(ratios), 4),
+                         "measure": "section" if mid.startswith("pron") else "outer radius"}
             if sec:
                 res[kind]["bisector_section_ratio"] = round(sec[0] / sec[1], 4) if sec[1] else 0.0
+                res[kind]["volume_ratio"] = round(vol[0] / vol[1], 4) if vol[1] else 0.0
         out[mid] = res
     return out
 
@@ -87,7 +98,7 @@ def penetrations(body, meshes):
         bi = np.nonzero(body.segs == b)[0]
         r = {}
         for kind in KINDS:
-            mx, p99 = rigmath.penetration(meshes[kind][pn], body.tris, ai, bi, body.verts)
+            mx, p99 = rigmath.penetration(meshes[kind][pn], body.tris, ai, bi, body.verts, max_gap=CONTACT_GAP)
             r[kind] = {"max_mm": round(mx * 1e3, 2), "p99_mm": round(p99 * 1e3, 2)}
         r["limit"] = lim
         out[mid] = r
@@ -107,7 +118,7 @@ def run(body, outdir):
         for a, b in CONTACT.get(n, []):
             for side in ("l", "r"):
                 dc = rigmath.resolve_contact(dc, body.tris, _seg_idx(body, a, side), _seg_idx(body, b, side),
-                                             body.verts, dm.sm)
+                                             body.verts, dm.sm, rounds=CONTACT_ROUNDS, max_gap=CONTACT_GAP)
         meshes["dmc"][n] = dc
         if n in poses.CORRECTIVE_KEYS:
             c = rigmath.corrective_bind_space(dc, p["lbs"], p["Bm"])

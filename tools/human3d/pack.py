@@ -318,7 +318,8 @@ def main():
         for x, y in bakeoff.CONTACT.get(key, []):
             for side in ("l", "r"):
                 d = rigmath.resolve_contact(d, body.tris, bakeoff._seg_idx(body, x, side),
-                                            bakeoff._seg_idx(body, y, side), body.verts, dm.sm)
+                                            bakeoff._seg_idx(body, y, side), body.verts, dm.sm,
+                                            rounds=bakeoff.CONTACT_ROUNDS, max_gap=bakeoff.CONTACT_GAP)
         dmc[key] = d
     cors = build_correctives(body, dmc)
     keep, remap, _, _ = collapse_fingers(body)

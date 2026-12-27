@@ -74,8 +74,11 @@ jobs:
           for b in gnm-f mpfb-f gnm-m mpfb-m; do
             /tmp/venv-gnm/bin/python -I tools/human3d/bakeoff.py --body work/$b.npz --out work/$b
           done 2>&1 | tee dist/bakeoff.log
+          /tmp/venv-gnm/bin/python -I tools/human3d/report.py --work work --out dist
 
+      # About 75 minutes of Cycles on a runner: manual runs, or "[h3d-sheet]" in the commit message.
       - name: Look sheet (Blender, Cycles CPU)
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-sheet]')
         run: |
           set -e -o pipefail
           for b in gnm-f mpfb-f gnm-m mpfb-m; do
@@ -83,7 +86,6 @@ jobs:
               --shots work/$b/shots.json --out work/$b/png --samples 24 --lod0 16000 --res 640
           done 2>&1 | grep -v "^Fra:" | tee dist/blender.log | tail -40
           /tmp/venv-gnm/bin/python -I tools/human3d/compose_sheet.py --work work --out dist/sheets
-          /tmp/venv-gnm/bin/python -I tools/human3d/report.py --work work --out dist
           for b in gnm-f mpfb-f gnm-m mpfb-m; do mkdir -p dist/png/$b && cp work/$b/png/*.png work/$b/metrics.json dist/png/$b/; done
 
       # M0 build: the picked body source (inputs.lock.json "pick"), both bodies, LOD0/LOD1 by Blender's Decimate
