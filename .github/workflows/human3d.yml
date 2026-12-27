@@ -129,7 +129,7 @@ jobs:
           shopt -s nullglob
           if [ ! -f /tmp/first/pack/human3d-manifest.json ]; then echo "No packs in this build; nothing to verify."; exit 0; fi
           mkdir -p dist work
-          cp /tmp/first/resolved.json dist/
+          cp /tmp/first/resolved.json /tmp/first/gnm-model-card.md dist/
           bash tools/human3d/fetch_and_build.sh dist work
           bash tools/human3d/make_packs.sh /tmp/blender/blender /tmp/venv-gnm/bin/python work dist/pack
           ok=1

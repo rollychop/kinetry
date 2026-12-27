@@ -21,7 +21,9 @@ done
 MSHA=$(j "$L" gnmModel sha256)
 [ -f .h3d-cache/gnm_body.npz ] || curl -fsSL --retry 3 -o .h3d-cache/gnm_body.npz "$(j "$R" gnmModel url)"
 echo "$MSHA  .h3d-cache/gnm_body.npz" | sha256sum -c -
-curl -fsSL --retry 3 -o "$DIST/gnm-model-card.md" "$(j "$R" gnmModel card)"
+CARD=$(j "$R" gnmModel card)
+curl -fsSL --retry 3 -o "$DIST/gnm-model-card.md" "$CARD" || curl -fsSL --retry 3 -o "$DIST/gnm-model-card.md" "${CARD/\/raw\//\/resolve\/}" \
+  || { [ -s "$DIST/gnm-model-card.md" ] && echo "model card: Hugging Face refused; using the copy from the first build"; }
 # Blender LTS against Blender's own .sha256 (and the pin, once set)
 BF=$(j "$R" blender file); BSHA=$(j "$R" blender sha256)
 [ -f .h3d-cache/$BF ] || curl -fsSL --retry 3 -o .h3d-cache/$BF "$(j "$R" blender url)"
