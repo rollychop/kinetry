@@ -1,0 +1,161 @@
+name: 3D human bodies
+
+# Builds the 3D human body data (reviews/3d-human-critique.md, M0): the M0a bake-off of GNM Body v4 (Apache 2.0,
+# Google) against an MPFB/MakeHuman body (CC0), scored on the R13 deformation checks with a Blender 4.5 LTS look
+# sheet, then (M0 build) the SHA-pinned body packs. Every input is pinned in tools/human3d/inputs.lock.json; an empty
+# pin is resolved and printed by discover.py and blocks publishing. Body packs take CC0/Apache-2.0/MIT inputs only
+# (gate.py). Nothing here goes into the APK/AAB.
+# Pushes run the pipeline tests; a push whose commit message holds "[h3d-build]", or a manual run, also builds.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish human3d-v<N> (prerelease) and commit the pins (never on main)
+        type: boolean
+        default: false
+  push:
+    branches: [main, 'wip/**']
+    paths: ['tools/human3d/**', '.github/workflows/human3d.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: human3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pipeline tests
+        run: |
+          python -m pip install -q numpy==2.2.6
+          python -I -m unittest discover -s tools/human3d/tests -v
+
+  build:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-build]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Resolve and check the pins
+        run: |
+          set -e -o pipefail
+          mkdir -p dist work
+          python -I tools/human3d/discover.py --lock tools/human3d/inputs.lock.json --out dist/resolved.json | tee dist/discover.log
+
+      - uses: actions/cache@v4
+        with:
+          path: .h3d-cache
+          key: h3d-inputs-${{ hashFiles('tools/human3d/inputs.lock.json') }}-${{ hashFiles('dist/resolved.json') }}
+
+      - name: Fetch the pinned sources
+        run: |
+          set -e
+          L=tools/human3d/inputs.lock.json
+          R=dist/resolved.json
+          j() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); [d:=d[k] for k in sys.argv[2:]]; print(d)" "$@"; }
+          mkdir -p .h3d-cache /tmp/src
+          for name in gnm mpfb; do
+            key=$([ $name = gnm ] && echo gnmCode || echo mpfb)
+            REPO=$(j $L $key repo); COMMIT=$(j $L $key commit)
+            git init -q /tmp/src/$name && git -C /tmp/src/$name remote add origin "$REPO"
+            [ $name = mpfb ] && git -C /tmp/src/$name sparse-checkout set src/mpfb/data LICENSE.md LICENSE.ASSETS.md
+            git -C /tmp/src/$name fetch -q --depth 1 origin "$COMMIT" && git -C /tmp/src/$name checkout -q FETCH_HEAD
+            test "$(git -C /tmp/src/$name rev-parse HEAD)" = "$COMMIT"
+          done
+          # GNM Body v4 weights (Hugging Face; Apache 2.0), checked against the pinned SHA-256
+          MSHA=$(j $L gnmModel sha256)
+          [ -f .h3d-cache/gnm_body.npz ] || curl -fsSL --retry 3 -o .h3d-cache/gnm_body.npz "$(j $R gnmModel url)"
+          echo "$MSHA  .h3d-cache/gnm_body.npz" | sha256sum -c -
+          curl -fsSL --retry 3 -o dist/gnm-model-card.md "$(j $R gnmModel card)"
+          # Blender LTS, checked against Blender's own .sha256 (and the pin, once set)
+          BF=$(j $R blender file); BSHA=$(j $R blender sha256)
+          [ -f .h3d-cache/$BF ] || curl -fsSL --retry 3 -o .h3d-cache/$BF "$(j $R blender url)"
+          echo "$BSHA  .h3d-cache/$BF" | sha256sum -c -
+          mkdir -p /tmp/blender && tar -xJf .h3d-cache/$BF -C /tmp/blender --strip-components 1
+          /tmp/blender/blender --version | head -3 | tee dist/blender-version.txt
+
+      - name: Python for GNM
+        run: |
+          set -e
+          python -m venv /tmp/venv-gnm
+          /tmp/venv-gnm/bin/pip install -q -r tools/human3d/requirements-gnm.txt
+          /tmp/venv-gnm/bin/pip freeze > dist/freeze-gnm.txt
+
+      - name: Build the bodies
+        run: |
+          set -e -o pipefail
+          P=/tmp/venv-gnm/bin/python
+          for s in f m; do
+            $P -I tools/human3d/mpfb_body.py --data /tmp/src/mpfb/src/mpfb/data --sex $s --out work/mpfb-$s.npz --files-out work/mpfb-files.txt
+            $P -I tools/human3d/gnm_body.py --gnm-src /tmp/src/gnm --model .h3d-cache/gnm_body.npz --sex $s --out work/gnm-$s.npz --looks dist/looks-gnm-$s.json
+          done 2>&1 | tee dist/bodies.log
+          sort -u work/mpfb-files.txt > work/mpfb-files-u.txt
+          $P -I tools/human3d/gate.py --mpfb /tmp/src/mpfb --files work/mpfb-files-u.txt --gnm /tmp/src/gnm \
+            --gnm-card dist/gnm-model-card.md --out dist/gate.json 2>&1 | tee dist/gate.log
+
+      - name: Bake-off metrics
+        run: |
+          set -e -o pipefail
+          for b in gnm-f mpfb-f gnm-m mpfb-m; do
+            /tmp/venv-gnm/bin/python -I tools/human3d/bakeoff.py --body work/$b.npz --out work/$b
+          done 2>&1 | tee dist/bakeoff.log
+
+      - name: Look sheet (Blender, Cycles CPU)
+        run: |
+          set -e -o pipefail
+          for b in gnm-f mpfb-f gnm-m mpfb-m; do
+            /tmp/blender/blender -b --factory-startup --python-exit-code 1 -P tools/human3d/blender_sheet.py -- \
+              --shots work/$b/shots.json --out work/$b/png --samples 48 --lod0 16000 --res 640
+          done 2>&1 | grep -v "^Fra:" | tee dist/blender.log | tail -40
+          /tmp/venv-gnm/bin/python -I tools/human3d/compose_sheet.py --work work --out dist/sheets
+          /tmp/venv-gnm/bin/python -I tools/human3d/report.py --work work --out dist
+          for b in gnm-f mpfb-f gnm-m mpfb-m; do mkdir -p dist/png/$b && cp work/$b/png/*.png work/$b/metrics.json dist/png/$b/; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human3d-dist
+          path: dist/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Logs, numbers and sheets of every build on a throwaway branch (ci-output-human3d-<branch>).
+  report:
+    needs: build
+    if: always() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-build]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: human3d-dist
+          path: /tmp/out
+      - name: Keep the report
+        run: |
+          mkdir -p /tmp/out && cd /tmp/out
+          ls -lR > listing.txt
+          git init -q -b out
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "3D human output for ${GITHUB_SHA::7}" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:ci-output-human3d-${GITHUB_REF_NAME//\//-}"

@@ -1,0 +1,4 @@
+# Test fixture: a material under a licence the gate must refuse.
+name bad_skin
+license CC-BY 4.0
+author someone

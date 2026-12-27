@@ -1,0 +1,159 @@
+"""Pipeline tests (NumPy only): rig maths, delta mush, metrics, macro weighting, the licence gate."""
+import os
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import gate  # noqa: E402
+import mpfb_body  # noqa: E402
+import poses  # noqa: E402
+import rigmath  # noqa: E402
+
+
+def cylinder(r=0.05, h=0.6, nu=32, nv=30):
+    V, T = [], []
+    for i in range(nv + 1):
+        for j in range(nu):
+            a = 2 * np.pi * j / nu
+            V.append([r * np.cos(a), -h * i / nv, r * np.sin(a)])
+    for i in range(nv):
+        for j in range(nu):
+            a, b = i * nu + j, i * nu + (j + 1) % nu
+            T += [[a, a + nu, b], [b, a + nu, b + nu]]
+    return np.array(V), np.array(T)
+
+
+class RigMath(unittest.TestCase):
+    def test_rodrigues_and_rotvec_round_trip(self):
+        rng = np.random.default_rng(1)
+        for _ in range(50):
+            v = rng.normal(size=3)
+            v *= rng.uniform(0.01, 3.1) / np.linalg.norm(v)
+            R = rigmath.rodrigues(v, np.linalg.norm(v))
+            self.assertTrue(np.allclose(R @ R.T, np.eye(3), atol=1e-9))
+            self.assertTrue(np.allclose(rigmath.rotvec(R), v, atol=1e-6))
+
+    def test_swing_maps_direction(self):
+        u, v = np.array([0, -1.0, 0]), np.array([0.3, 0.2, 0.9])
+        self.assertTrue(np.allclose(rigmath.swing(u, v) @ u, v / np.linalg.norm(v)))
+
+    def test_lbs_rest_is_identity(self):
+        V, T = cylinder()
+        parents = np.array([-1, 0])
+        rest = np.array([[0, 0, 0.0], [0, -0.3, 0]])
+        G = rigmath.fk_globals(parents, {})
+        M, _ = rigmath.skin_matrices(parents, rest, G)
+        w = np.clip((-V[:, 1] - 0.25) / 0.1, 0, 1)
+        idx = np.stack([np.zeros(len(V), int), np.ones(len(V), int)], 1)
+        val = np.stack([1 - w, w], 1)
+        P, _ = rigmath.lbs(V, idx, val, M)
+        self.assertTrue(np.allclose(P, V))
+
+    def test_delta_mush_is_exact_for_rigid_motion(self):
+        V, T = cylinder()
+        dm = rigmath.DeltaMush(V, T, iterations=10)
+        R = rigmath.rodrigues([0.2, 1, 0.1], 0.7)
+        P = V @ R.T + [0.1, 0.2, 0.3]
+        self.assertLess(np.abs(dm.apply(P) - P).max(), 1e-9)
+
+    def test_section_area_of_cylinder(self):
+        V, T = cylinder(r=0.05)
+        a = rigmath.section_area(V, T, [0, -0.3, 0], [0, -1, 0], radius=0.2)
+        self.assertAlmostEqual(a, 32 / 2 * np.sin(2 * np.pi / 32) * 0.05 ** 2, places=6)
+
+    def test_joint_volume_unchanged_by_rigid_motion(self):
+        V, T = cylinder()
+        c = np.array([0, -0.3, 0])
+        v0 = rigmath.joint_volume(V, T, c, V, c, radius=0.12)
+        R = rigmath.rodrigues([1, 0, 0], 0.5)
+        v1 = rigmath.joint_volume(V @ R.T, T, R @ c, V, c, radius=0.12)
+        self.assertGreater(v0, 0)
+        self.assertAlmostEqual(v0, v1, places=9)
+
+    def test_prune_keeps_four_and_sums_to_one(self):
+        rng = np.random.default_rng(2)
+        W = rng.random((100, 12))
+        i, v = rigmath.prune_weights(*rigmath.dense_to_sparse(W / W.sum(1, keepdims=True), k=8), 4)
+        self.assertEqual(i.shape[1], 4)
+        self.assertTrue(np.allclose(v.sum(1), 1))
+
+
+class Poses(unittest.TestCase):
+    def rest(self):
+        r = {}
+        for s, x in (("l", 1), ("r", -1)):
+            r.update({f"hip_{s}": [0.1 * x, 0.9, 0], f"knee_{s}": [0.11 * x, 0.5, 0], f"ankle_{s}": [0.12 * x, 0.08, 0],
+                      f"toe_{s}": [0.12 * x, 0.02, 0.12], f"clav_{s}": [0.03 * x, 1.42, 0],
+                      f"arm_{s}": [0.18 * x, 1.4, 0], f"elbow_{s}": [0.38 * x, 1.2, 0],
+                      f"wrist_{s}": [0.55 * x, 1.03, 0]})
+        r.update({"pelvis": [0, 0.95, 0], "spine1": [0, 1.05, 0], "spine2": [0, 1.15, 0], "spine3": [0, 1.3, 0],
+                  "neck": [0, 1.48, 0], "head": [0, 1.58, 0]})
+        return {k: np.array(v, float) for k, v in r.items()}
+
+    def test_knee145_bends_back(self):
+        r = self.rest()
+        G = poses.pose("knee145", r)
+        shin = G["knee_l"] @ (r["ankle_l"] - r["knee_l"])
+        ang = np.degrees(np.arccos(np.dot(shin / np.linalg.norm(shin), [0, -1, 0])))
+        self.assertAlmostEqual(ang, 145, delta=0.5)
+        self.assertLess(shin[2], 0)  # foot goes behind
+
+    def test_all_poses_are_rotations(self):
+        r = self.rest()
+        for n in poses.ALL_POSES:
+            for R in poses.pose(n, r).values():
+                self.assertTrue(np.allclose(R @ R.T, np.eye(3), atol=1e-9), n)
+
+
+class Macro(unittest.TestCase):
+    CFG = {"macrotargets": {
+        "gender": {"parts": [{"lowest": -0.01, "highest": 1.01, "low": "female", "high": "male"}]},
+        "age": {"parts": [{"lowest": 0.49999, "highest": 1.01, "low": "young", "high": "old"}]},
+        "muscle": {"parts": [{"lowest": 0.49999, "highest": 1.01, "low": "averagemuscle", "high": "maxmuscle"}]},
+        "weight": {"parts": [{"lowest": -0.01, "highest": 0.49998, "low": "minweight", "high": "averageweight"}]},
+        "proportions": {"parts": [{"lowest": 0.5, "highest": 1.01, "low": "", "high": "idealproportions"}]},
+        "height": {"parts": [{"lowest": 0.51, "highest": 1.01, "low": "", "high": "maxheight"}]},
+        "cupsize": {"parts": [{"lowest": 0.49999, "highest": 1.01, "low": "averagecup", "high": "maxcup"}]},
+        "firmness": {"parts": [{"lowest": 0.4999, "highest": 1.01, "low": "averagefirmness", "high": "maxfirmness"}]},
+    }}
+
+    def test_weights_of_a_female_stack(self):
+        info = dict(mpfb_body.LOOKS["f"])
+        st = dict(mpfb_body.macro_stack(self.CFG, info))
+        # gender 0 -> female weight ~0.99, universal female-young-... present, no male universal targets
+        self.assertTrue(any(k.startswith("macrodetails/universal-female-young") for k in st))
+        self.assertFalse(any("universal-male" in k for k in st))
+        self.assertTrue(all(0 < w <= 1 for w in st.values()))
+
+
+class Gate(unittest.TestCase):
+    def test_cc_by_material_fails_and_cc0_passes(self):
+        bad = os.path.join(HERE, "fixtures", "ccby.mhmat")
+        good = os.path.join(HERE, "fixtures", "cc0.mhmat")
+        self.assertEqual(gate.own_licence(good), "CC0-1.0")
+        self.assertTrue(gate.own_licence(bad).startswith("OTHER"))
+        with tempfile.TemporaryDirectory() as d:
+            r = gate.run(d, [bad, good])
+        self.assertFalse(r["ok"])
+        self.assertEqual(len(r["failed"]), 1)
+
+    def test_unlisted_folder_fails_without_statement(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "src", "mpfb", "data", "targets", "x.target.gz")
+            os.makedirs(os.path.dirname(p))
+            with open(p, "wb"):
+                pass
+            self.assertFalse(gate.run(d, [p])["ok"])  # no LICENSE.md / LICENSE.ASSETS.md
+
+    def test_other_words_are_refused(self):
+        for w in ("CC-BY-SA 4.0", "GPL-3.0", "CC BY-NC", "All rights reserved", "AGPL"):
+            self.assertTrue(gate.normalise(w).startswith("OTHER"), w)
+        self.assertEqual(gate.normalise("Apache-2.0"), "Apache-2.0")
+
+
+if __name__ == "__main__":
+    unittest.main()

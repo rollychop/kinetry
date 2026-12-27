@@ -1,0 +1,12 @@
+# The GNM numpy backend's imports only (google-gnm's full dependency list pulls TensorFlow, which the numpy path
+# never imports). Exact versions; CI only.
+numpy==2.2.6
+scipy==1.15.3
+etils[epath,enp]==1.12.2
+absl-py==2.3.0
+immutabledict==4.2.1
+jaxtyping==0.3.2
+typeguard==2.13.3
+typing_extensions==4.14.0
+importlib_resources==6.5.2
+pillow==11.2.1
