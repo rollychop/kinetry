@@ -24,6 +24,15 @@ on:
 permissions:
   contents: read
 
+# Same bytes on every runner (the verify job compares SHAs): one BLAS thread, one OpenBLAS kernel family and NumPy's
+# SIMD dispatch held at AVX2 (runners differ in AVX-512, which changes float rounding in matmul/reductions).
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  NPY_ENABLE_CPU_FEATURES: SSE SSE2 SSE3 SSSE3 SSE41 POPCNT SSE42 AVX F16C FMA3 AVX2
+
 concurrency:
   group: human3d-${{ github.ref }}
   cancel-in-progress: false

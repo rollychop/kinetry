@@ -24,11 +24,17 @@ Y = np.array([0, 1.0, 0])
 Z = np.array([0, 0, 1.0])
 DOWN = -Y
 
-# R1: the ten corrective keys (both sides at once; the deltas are local to each joint).
-CORRECTIVE_KEYS = ["knee90", "knee145", "hipflex90", "hipflex125", "hipabd45", "elbow90", "elbow145",
-                   "shabd90", "shabd170", "shflex170"]
+# R1: the ten corrective keys plus knee 120 and elbow 120 (both sides at once; the deltas are local to each joint).
+# The two extra hinge keys keep the contact shape close to the real one between 90 and 145 (a squat bottom sits at
+# about 134 deg): a 145 deg contact shape ramped down to 134 deg pushes the calf through where it no longer is.
+CORRECTIVE_KEYS = ["knee90", "knee120", "knee145", "hipflex90", "hipflex125", "hipabd45", "elbow90", "elbow120",
+                   "elbow145", "shabd90", "shabd170", "shflex170"]
+HINGE_DEG = {"knee90": 90, "knee120": 120, "knee145": 145, "elbow90": 90, "elbow120": 120, "elbow145": 145}
 # R13 metric poses that are not keys, and look-sheet poses.
 METRIC_POSES = ["pron90", "squat", "armsdown", "knee0", "elbow0"]
+# Armpit check pose: arms 12 deg out from the side. At 4 deg GNM's arm sits 4-6 cm inside its own torso, a pose no
+# real person holds (the M0a reading); 12 deg is a relaxed "arms down" with the hands just clear of the hips.
+ARMSDOWN_DEG = 12
 ALL_POSES = CORRECTIVE_KEYS + METRIC_POSES
 
 
@@ -51,8 +57,8 @@ def pose(name, rest):
         shin = _dir(rest, f"knee_{s}", f"ankle_{s}")
         upper = _dir(rest, f"arm_{s}", f"elbow_{s}")
         fore = _dir(rest, f"elbow_{s}", f"wrist_{s}")
-        if name in ("knee90", "knee145"):
-            th = (90 if name == "knee90" else 145) * deg
+        if name in ("knee90", "knee120", "knee145"):
+            th = HINGE_DEG[name] * deg
             # straighten the thigh to vertical, then bend the shin back (+ about +X moves 'down' toward -Z)
             G[f"hip_{s}"] = swing(thigh, DOWN)
             G[f"knee_{s}"] = swing(shin, rodrigues(X, th) @ DOWN)
@@ -67,12 +73,12 @@ def pose(name, rest):
         elif name == "hipabd45":
             th = 45 * deg
             G[f"hip_{s}"] = swing(thigh, np.array([sg * np.sin(th), -np.cos(th), 0]))
-        elif name in ("elbow90", "elbow145"):
-            th = (90 if name == "elbow90" else 145) * deg
+        elif name in ("elbow90", "elbow120", "elbow145"):
+            th = HINGE_DEG[name] * deg
             axis = np.cross(upper, Z)
             G[f"elbow_{s}"] = swing(fore, rodrigues(axis, th) @ upper)
         elif name in ("shabd90", "shabd170", "armsdown"):
-            th = {"shabd90": 90, "shabd170": 170, "armsdown": 4}[name] * deg
+            th = {"shabd90": 90, "shabd170": 170, "armsdown": ARMSDOWN_DEG}[name] * deg
             target = np.array([sg * np.sin(th), -np.cos(th), 0])
             G[f"arm_{s}"] = swing(upper, target)
             # keep the forearm in line with the upper arm

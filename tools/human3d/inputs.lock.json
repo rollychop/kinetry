@@ -29,16 +29,16 @@
   "pickNote": "M0a bake-off (reviews/3d-human-m0.md): GNM Body v4 picked over MPFB; neither meets every R13 limit yet.",
   "mhSystemAssets": {
     "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
-    "url": "",
+    "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
     "file": "makehuman_system_assets_cc0.zip",
-    "sha256": "",
+    "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
     "licence": "CC0-1.0"
   },
   "hdri": {
     "name": "studio_small_09",
     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr",
     "file": "studio_small_09_1k.hdr",
-    "sha256": "",
+    "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45",
     "licence": "CC0-1.0",
     "note": "Hand-picked Poly Haven studio HDRI (soft boxes, neutral); file CDN only, no API."
   },

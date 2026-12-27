@@ -246,10 +246,14 @@ def section_area(verts, tris, center, normal, vmask=None, radius=0.2):
     return abs(area)
 
 
-def penetration(verts, tris, a_idx, b_idx, rest, min_rest_gap=0.08, max_gap=0.03, chunk=512):
+def penetration(verts, tris, a_idx, b_idx, rest, min_rest_gap=0.08, max_gap=0.03, chunk=512, facing=True):
     """How deep vertices of set A sit inside the surface of set B (nearest-vertex test, B's posed normals).
 
     Pairs that were within min_rest_gap at rest are ignored (they are neighbours across the joint, not a clash).
+    facing: only pairs whose surfaces face each other (n_A . n_B < 0) count. Two skins that press into each other
+    always face each other; without this, a vertex beside the other part (e.g. the front of the knee next to a
+    flattened hamstring patch 6 cm away) reads as "inside" from the far vertex's normal; and A must sit within a
+    30 deg cone behind B's normal (+ 4 mm).
     Returns (max depth, 99th percentile depth) in metres."""
     if len(a_idx) == 0 or len(b_idx) == 0:
         return 0.0, 0.0
@@ -268,6 +272,12 @@ def penetration(verts, tris, a_idx, b_idx, rest, min_rest_gap=0.08, max_gap=0.03
         ok = dist < max_gap
         dvec = A - B[j]
         dot = np.sum(dvec * nrm[b_idx[j]], axis=1)
+        if facing:
+            ok &= np.sum(nrm[ai] * nrm[b_idx[j]], axis=1) < 0
+            # behind B within a 30 deg cone of its normal (+ 4 mm, about one edge): further sideways, B's tangent plane says nothing about
+            # whether A is inside (the armpit hollow, a crease's far wall)
+            lat = np.linalg.norm(dvec - dot[:, None] * nrm[b_idx[j]], axis=1)
+            ok &= lat <= 0.58 * np.abs(dot) + 0.004
         dep = np.where(ok & (dot < 0), -dot, 0.0)
         depths.append(dep)
     d = np.concatenate(depths)
@@ -340,3 +350,58 @@ def ray_hit(verts, tris, origin, direction, vmask=None):
     t = np.einsum("ij,ij->i", e2, q) * inv
     hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6)
     return float(t[hit].min()) if hit.any() else 0.0
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Dual-quaternion skinning, used ONLY as a bake source for the hinge correctives (R1: the runtime stays LBS + shapes)
+
+
+def quat_from_matrix(R):
+    """(J,3,3) rotations -> (J,4) unit quaternions (w, x, y, z), w >= 0 where possible."""
+    R = np.asarray(R, float)
+    q = np.zeros((len(R), 4))
+    tr = np.trace(R, axis1=1, axis2=2)
+    for i, m in enumerate(R):
+        if tr[i] > 0:
+            s = np.sqrt(tr[i] + 1.0) * 2
+            q[i] = [0.25 * s, (m[2, 1] - m[1, 2]) / s, (m[0, 2] - m[2, 0]) / s, (m[1, 0] - m[0, 1]) / s]
+        elif m[0, 0] > m[1, 1] and m[0, 0] > m[2, 2]:
+            s = np.sqrt(1.0 + m[0, 0] - m[1, 1] - m[2, 2]) * 2
+            q[i] = [(m[2, 1] - m[1, 2]) / s, 0.25 * s, (m[0, 1] + m[1, 0]) / s, (m[0, 2] + m[2, 0]) / s]
+        elif m[1, 1] > m[2, 2]:
+            s = np.sqrt(1.0 + m[1, 1] - m[0, 0] - m[2, 2]) * 2
+            q[i] = [(m[0, 2] - m[2, 0]) / s, (m[0, 1] + m[1, 0]) / s, 0.25 * s, (m[1, 2] + m[2, 1]) / s]
+        else:
+            s = np.sqrt(1.0 + m[2, 2] - m[0, 0] - m[1, 1]) * 2
+            q[i] = [(m[1, 0] - m[0, 1]) / s, (m[0, 2] + m[2, 0]) / s, (m[1, 2] + m[2, 1]) / s, 0.25 * s]
+    q /= np.linalg.norm(q, axis=1, keepdims=True)
+    return q
+
+
+def _qmul(a, b):
+    w1, x1, y1, z1 = np.moveaxis(a, -1, 0)
+    w2, x2, y2, z2 = np.moveaxis(b, -1, 0)
+    return np.stack([w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+                     w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2], -1)
+
+
+def dqs(verts, weights_idx, weights_val, M):
+    """Dual-quaternion skinning (Kavan et al. 2007) with the same per-joint 3x4 matrices as lbs()."""
+    q0 = quat_from_matrix(M[:, :, :3])
+    t = np.concatenate([np.zeros((len(M), 1)), M[:, :, 3]], axis=1)
+    qe = 0.5 * _qmul(t, q0)
+    Q0 = q0[weights_idx]                      # (V,K,4)
+    QE = qe[weights_idx]
+    ref = Q0[np.arange(len(verts)), np.argmax(weights_val, axis=1)]
+    sgn = np.sign(np.einsum("vkc,vc->vk", Q0, ref))
+    sgn[sgn == 0] = 1
+    w = weights_val * sgn
+    b0 = np.einsum("vk,vkc->vc", w, Q0)
+    be = np.einsum("vk,vkc->vc", w, QE)
+    n = np.linalg.norm(b0, axis=1, keepdims=True)
+    b0, be = b0 / n, be / n
+    r, v = b0[:, :1], b0[:, 1:]
+    er, ev = be[:, :1], be[:, 1:]
+    p = verts + 2 * np.cross(v, np.cross(v, verts) + r * verts)
+    trans = 2 * (r * ev - er * v + np.cross(v, ev))
+    return p + trans

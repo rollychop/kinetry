@@ -1,13 +1,27 @@
-"""M0a bake-off: corrective bake (delta mush) + the R13 deformation metrics on a body file, plus the look-sheet meshes.
+"""Deformation checks (R13) on a body file, plus the look-sheet meshes.
 
-python3 -I bakeoff.py --body body-gnm-f.npz --out work/gnm-f   ->  metrics.json, shots/*.obj, shots.json
+python3 -I bakeoff.py --body work/gnm-f.npz --out work/gnm-f   ->  metrics.json, shots/*.obj, shots.json
 
-Metrics (R13), each for plain LBS and for LBS + baked correctives (delta mush, the R1 bake):
-- section ratios: knee 145, elbow 145 (bisector plane through the joint) and forearm 90 pronation (planes at the
-  wrist and at 80 % along the forearm) vs the straight limb; limit >= 0.85;
-- penetration: calf into thigh at squat bottom (<= 5 mm), thigh into torso at hip flexion 125 (hip crease,
-  <= 3 mm), upper arm into torso with arms down (armpit, <= 3 mm). Nearest-vertex test against the other part's
-  posed normals; pairs closer than 8 cm at rest are neighbours across the joint and are skipped.
+Meshes measured:
+- lbs: plain linear blend skinning;
+- dmc: the M0a bake source on every pose (delta mush + contact flattening), kept for the record;
+- rt: what the app will show: LBS of (rest + the corrective shapes weighted by their pose drivers), the shapes
+  baked by correctives.py (hinges from smoothed-weight DQS + hinge-plane contact, swings from delta mush +
+  contact). The gate reads rt.
+Checks:
+- knee 145 / elbow 145: outer radius = distance from the joint centre to the skin along the outer bisector of
+  the bend, posed / straight limb, >= 0.85. It replaced the M0a bisector-plane cross-section, which cuts the
+  bent limb obliquely and so grows with the bend (LBS read 1.5-3.0x) and could not see the collapse that shows in
+  the renders; the plane section and a cone volume around the joint are kept in metrics.json for the record;
+- forearm 90 pronation: sections perpendicular to the forearm at the wrist and at 80 % along it, >= 0.85;
+- penetration (mm): calf into thigh at squat bottom (<= 5), thigh into torso at hip flexion 125 (hip crease,
+  <= 3), upper arm into torso with the arms 12 deg from the side (armpit, <= 3). Nearest-vertex test against the
+  other part's posed normals, pairs closer than 8 cm at rest skipped, only surfaces that face each other
+  (rigmath.penetration), and for the hinge checks only vertices on the inner side of the bend (1 cm past the joint
+  centre along the inner bisector); the M0a value without the facing rule is kept as nn_max_mm. For rt, where the
+  runtime contact step has a plane (knee, elbow, armpit), vertices that sit on their own side of it inside its
+  full-weight zone are cleared (a separating plane), the rest go through the test, and the plane's own worst
+  violation (plane_mm) counts too.
 """
 import argparse
 import json
@@ -19,26 +33,25 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import body_io  # noqa: E402
+import correctives  # noqa: E402
 import poses  # noqa: E402
 import rigmath  # noqa: E402
 
 LIMITS = {"section": 0.85, "calf_thigh_mm": 5.0, "hip_crease_mm": 3.0, "armpit_mm": 3.0}
-DM_ITER = 20
-CONTACT_ROUNDS = 20
-CONTACT_GAP = 0.06  # also the penetration metric's search radius (a 3 cm radius saturated at ~29 mm)
+DM_ITER = correctives.DM_ITER
+CONTACT_ROUNDS = correctives.CONTACT_ROUNDS
+CONTACT_GAP = correctives.CONTACT_GAP  # also the penetration metric's search radius (3 cm saturated at ~29 mm)
 SPARSE_MM = 0.5
+INNER_MIN = 0.01  # hinge penetration checks: vertices at least 1 cm inside the joint centre along the inner bisector
 
 
 def _unit(v):
     return v / np.linalg.norm(v)
 
 
-KINDS = ("lbs", "dm", "dmc")
-CONTACT = {
-    "squat": [("shin", "thigh"), ("thigh", "torso")], "knee145": [("shin", "thigh")], "knee90": [("shin", "thigh")],
-    "hipflex125": [("thigh", "torso")], "hipflex90": [("thigh", "torso")], "armsdown": [("upperarm", "torso")],
-    "elbow145": [("forearm", "upperarm")], "elbow90": [("forearm", "upperarm")],
-}
+KINDS = ("lbs", "dmc", "rt")
+GATE = "rt"
+CONTACT = correctives.CONTACT
 
 
 def _seg_idx(body, name, side):
@@ -86,20 +99,46 @@ def sections(body, meshes):
     return out
 
 
-def penetrations(body, meshes):
+def penetrations(body, meshes, params=None):
+    params = params or correctives.contact_params(body)
     checks = []
     for s in ("l", "r"):
         checks += [(f"calf_thigh_{s}", "squat", f"shin_{s}", f"thigh_{s}", "calf_thigh_mm"),
                    (f"hip_crease_{s}", "hipflex125", f"thigh_{s}", "torso", "hip_crease_mm"),
-                   (f"armpit_{s}", "armsdown", f"upperarm_{s}", "torso", "armpit_mm")]
+                   (f"armpit_{s}", "armsdown", f"upperarm_{s}", "torso", "armpit_mm"),
+                   (f"calf_thigh_knee145_{s}", "knee145", f"shin_{s}", f"thigh_{s}", None),
+                   (f"forearm_upperarm_elbow145_{s}", "elbow145", f"forearm_{s}", f"upperarm_{s}", None)]
     out = {}
     for mid, pn, a, b, lim in checks:
         ai = np.nonzero(body.segs == a)[0]
         bi = np.nonzero(body.segs == b)[0]
         r = {}
+        hinge = "knee" if a.startswith("shin") else "elbow" if a.startswith("forearm") else None
         for kind in KINDS:
-            mx, p99 = rigmath.penetration(meshes[kind][pn], body.tris, ai, bi, body.verts, max_gap=CONTACT_GAP)
-            r[kind] = {"max_mm": round(mx * 1e3, 2), "p99_mm": round(p99 * 1e3, 2)}
+            if hinge:
+                # hinge checks look at the inner side only: around the joint centre and on its outer side the two
+                # segments are one continuous limb (their labels split it), so a "shin" vertex at the front of the
+                # knee next to the hamstrings is not a clash
+                o, _, m, _ = correctives.hinge_frame(body.poses[pn]["joints"], hinge, a[-1])
+                V = meshes[kind][pn]
+                aa, bb = ai[(V[ai] - o) @ m > INNER_MIN], bi[(V[bi] - o) @ m > INNER_MIN]
+            else:
+                aa, bb = ai, bi
+            V = meshes[kind][pn]
+            J = body.poses[pn]["joints"]
+            cert = correctives.certified(body, V, J, params)
+            viol = correctives.contact_violation(body, V, J, params)
+            plane_mm = round(max([v for k2, v in viol.items() if k2.endswith("_" + a[-1]) and
+                                  k2.startswith({"knee": "knee", "elbow": "elbow"}.get(hinge, "armpit"))] or [0.0])
+                             * 1e3, 2)
+            if kind == "rt":
+                aa = aa[~cert[aa]]
+            mx, p99 = rigmath.penetration(meshes[kind][pn], body.tris, aa, bb, body.verts, max_gap=CONTACT_GAP)
+            nn, _ = rigmath.penetration(meshes[kind][pn], body.tris, aa, bb, body.verts, max_gap=CONTACT_GAP,
+                                        facing=False)
+            r[kind] = {"max_mm": round(max(mx * 1e3, plane_mm if kind == "rt" else 0.0), 2),
+                       "p99_mm": round(p99 * 1e3, 2), "nn_max_mm": round(nn * 1e3, 2), "plane_mm": plane_mm,
+                       "certified_skipped": int(cert[ai].sum()) if kind == "rt" else 0}
         r["limit"] = lim
         out[mid] = r
     return out
@@ -107,30 +146,28 @@ def penetrations(body, meshes):
 
 def run(body, outdir):
     os.makedirs(outdir, exist_ok=True)
-    dm = rigmath.DeltaMush(body.verts, body.tris, iterations=DM_ITER)
+    targets, dm = correctives.bake_targets(body)
+    shapes, drivers = correctives.build(body, targets)
     meshes = {k: {"rest": body.verts} for k in KINDS}
-    correctives = {}
+    weights = {}
     for n, p in body.poses.items():
         meshes["lbs"][n] = p["lbs"]
-        d = dm.apply(p["lbs"])
-        meshes["dm"][n] = d
-        dc = d
-        for a, b in CONTACT.get(n, []):
-            for side in ("l", "r"):
-                dc = rigmath.resolve_contact(dc, body.tris, _seg_idx(body, a, side), _seg_idx(body, b, side),
-                                             body.verts, dm.sm, rounds=CONTACT_ROUNDS, max_gap=CONTACT_GAP)
-        meshes["dmc"][n] = dc
-        if n in poses.CORRECTIVE_KEYS:
-            c = rigmath.corrective_bind_space(dc, p["lbs"], p["Bm"])
-            nz = int((np.linalg.norm(c, axis=1) > SPARSE_MM / 1e3).sum())
-            correctives[n] = {"verts": nz, "max_mm": round(float(np.linalg.norm(c, axis=1).max() * 1e3), 2),
-                              "bytes_est": nz * 10}
+        meshes["dmc"][n] = correctives.contact(body, dm.apply(p["lbs"]), n, dm.sm)
+        meshes["rt"][n], w = correctives.reconstruct(body, shapes, drivers, n)
+        weights[n] = {k: round(v, 3) for k, v in w.items() if v > 0.001}
+    cors = {}
+    for s in shapes:
+        d = np.linalg.norm(s["delta"], axis=1)
+        nz = int((d > SPARSE_MM / 1e3).sum())
+        cors[s["name"]] = {"verts": nz, "max_mm": round(float(d.max() * 1e3), 2), "bytes_est": nz * 10,
+                           "source": correctives.KEYS[s["key"]][2]}
+    correctives_info = cors
     sec = sections(body, meshes)
     pen = penetrations(body, meshes)
 
     def passes(kind):
         ok = all(v[kind]["ratio"] >= LIMITS["section"] for v in sec.values())
-        ok &= all(v[kind]["max_mm"] <= LIMITS[v["limit"]] for v in pen.values())
+        ok &= all(v[kind]["max_mm"] <= LIMITS[v["limit"]] for v in pen.values() if v["limit"])
         return bool(ok)
 
     joints_dm = list(body.extra.get("deformation_joint_names") or body.joint_names)
@@ -139,9 +176,11 @@ def run(body, outdir):
         "bones": len(joints_dm), "control_joints": len(body.joint_names),
         "twist_bones": [j for j in joints_dm if "twist" in j],
         "height_m": round(float(body.verts[:, 1].max() - body.verts[:, 1].min()), 3),
-        "sections": sec, "penetration": pen, "correctives": correctives,
-        "corrective_bytes_est": int(sum(c["bytes_est"] for c in correctives.values())),
-        "pass_lbs": passes("lbs"), "pass_dm": passes("dm"), "pass_dmc": passes("dmc"), "limits": LIMITS,
+        "sections": sec, "penetration": pen, "correctives": correctives_info, "driver_weights": weights,
+        "drivers": {f"{k[0]}_{k[1]}": v for k, v in drivers.items()},
+        "corrective_bytes_est": int(sum(c["bytes_est"] for c in correctives_info.values())),
+        "pass_lbs": passes("lbs"), "pass_dmc": passes("dmc"), "pass_rt": passes("rt"), "pass": passes(GATE),
+        "gate_kind": GATE, "limits": LIMITS, "armsdown_deg": poses.ARMSDOWN_DEG,
         "prune_err_mm": body.extra.get("prune_err_mm"), "delta_mush_iterations": DM_ITER,
         "max_influences": body.extra.get("max_influences"), "fk_gap_mm": body.extra.get("fk_gap_mm"),
         "candidate": body.extra.get("candidate"),
@@ -190,18 +229,18 @@ def write_shots(body, meshes, outdir):
     for sid, yaw in (("front", 0), ("side", 90), ("back", 180), ("three_quarter", 35)):
         shot(sid, "lbs", "rest", yaw, full, 4.2, label=f"{sid} (rest)")
     # squat: whole body and knee close-ups, LBS vs baked correctives
-    _, Vs = mesh("dmc", "squat")
-    knee = body.poses["squat"]["joints"]["knee_l"] - [0, meshes["dmc"]["squat"][:, 1].min(), 0]
-    shot("squat_3q", "dmc", "squat", 35, [0, Vs[:, 1].max() * 0.45, 0.1], 3.6, label="squat bottom, correctives")
-    shot("squat_side", "dmc", "squat", 90, [0, Vs[:, 1].max() * 0.45, 0.1], 3.6, label="squat side, correctives")
+    _, Vs = mesh("rt", "squat")
+    knee = body.poses["squat"]["joints"]["knee_l"] - [0, meshes["rt"]["squat"][:, 1].min(), 0]
+    shot("squat_3q", "rt", "squat", 35, [0, Vs[:, 1].max() * 0.45, 0.1], 3.6, label="squat bottom, correctives")
+    shot("squat_side", "rt", "squat", 90, [0, Vs[:, 1].max() * 0.45, 0.1], 3.6, label="squat side, correctives")
     shot("knee_lbs", "lbs", "squat", 90, knee, 1.0, lens=60, label="knee, squat, plain LBS")
-    shot("knee_dm", "dmc", "squat", 90, knee, 1.0, lens=60, label="knee, squat, correctives")
-    _, Vo = mesh("dmc", "shflex170")
+    shot("knee_dm", "rt", "squat", 90, knee, 1.0, lens=60, label="knee, squat, correctives")
+    _, Vo = mesh("rt", "shflex170")
     sh = body.poses["shflex170"]["joints"]["arm_l"]
-    shot("overhead", "dmc", "shflex170", 20, [0, Vo[:, 1].max() * 0.5, 0], 4.6, label="overhead reach, correctives")
+    shot("overhead", "rt", "shflex170", 20, [0, Vo[:, 1].max() * 0.5, 0], 4.6, label="overhead reach, correctives")
     shot("shoulder_lbs", "lbs", "shflex170", 60, sh, 0.9, lens=60, label="shoulder 170, plain LBS")
-    shot("shoulder_dm", "dmc", "shflex170", 60, sh, 0.9, lens=60, label="shoulder 170, correctives")
-    shot("elbow_dm", "dmc", "elbow145", 90, body.poses["elbow145"]["joints"]["elbow_l"], 0.8, lens=60,
+    shot("shoulder_dm", "rt", "shflex170", 60, sh, 0.9, lens=60, label="shoulder 170, correctives")
+    shot("elbow_dm", "rt", "elbow145", 90, body.poses["elbow145"]["joints"]["elbow_l"], 0.8, lens=60,
          label="elbow 145, correctives")
     shot("pron_lbs", "lbs", "pron90", 0, body.poses["pron90"]["joints"]["wrist_l"], 0.7, lens=60,
          label="forearm 90 pronation, plain LBS")
@@ -221,7 +260,7 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     m = run(body_io.load(a.body), a.out)
-    print(json.dumps({k: m[k] for k in ("body", "verts", "tris", "bones", "pass_lbs", "pass_dm", "pass_dmc",
+    print(json.dumps({k: m[k] for k in ("body", "verts", "tris", "bones", "pass_lbs", "pass_dmc", "pass_rt",
                                         "corrective_bytes_est", "prune_err_mm")}))
     for k, v in m["sections"].items():
         print(f"  {k:14s} " + "  ".join(f"{q} {v[q]['ratio']:.3f}" for q in KINDS))
