@@ -209,6 +209,13 @@ def protect_spheres(body):
             near = g
         sv = uv_seam_vertices(body)
         out += [[*map(float, body.verts[v]), 0.002, 0.006] for v in sv[near[sv]]]
+        # those spheres move the collapse order: the crotch's label seam (thigh/torso inside the squat crease) then
+        # kept a vertex that the runtime puts 14.7 mm off the full mesh in the squat; keep the crotch at full
+        # resolution (the LOD error there was the largest on v2 too, 9 mm)
+        V, sg = body.verts, np.asarray(body.segs).astype(str)
+        mid = np.nonzero((sg == "torso") & (np.abs(V[:, 0]) < 0.01))[0]
+        c = V[mid[np.argmin(V[mid, 1])]]
+        out.append([0.0, float(c[1]) + 0.008, float(c[2]) + 0.055, 0.05, 0.075])   # x = 0: the decimation is mirrored
     return out
 
 
