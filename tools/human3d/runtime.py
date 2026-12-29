@@ -1,4 +1,4 @@
-"""Reference runtime for a .kmesh v2 body: what the app's M1 skinning must reproduce (parity tests read this).
+"""Reference runtime for a .kmesh v3 (and v2) body: what the app's M1 skinning must reproduce (parity tests read this).
 
 pose(km, M) -> posed vertices, for km = kmesh.read(...) and M = (bones, 3, 4) per-bone skinning matrices
 (posed = M[b] @ [rest; 1], the same matrices as the .kfix fixtures):
@@ -11,7 +11,8 @@ pose(km, M) -> posed vertices, for km = kmesh.read(...) and M = (bones, 3, 4) pe
    lost up to 18 % of the knee's outer radius with the control bone's frame); at the bake poses the helper has no
    twist, so nothing changes there;
 4. the contact step (correctives.runtime_contact) on the contact segments, scaled by each vertex's contact weight, with
-   the constants stored in the file.
+   the constants stored in the file; v3: the push is smoothed over the mesh's edges (smooth_rounds) and the step runs
+   again (v2 files: one pass).
 """
 import types
 
@@ -58,7 +59,11 @@ def shape_weight(c, J):
             x = 1 - (v - key) / (hi - key)
         return float(np.clip(x, 0, 1))
     ang = np.arccos(np.clip(c["samples"] @ v, -1, 1))
-    return float(np.clip(np.exp(-(ang / c["sigma"]) ** 2) @ c["coef"], 0, 1))
+    if c["kind"] == 1:  # v2 file (human3d-v1)
+        return float(np.clip(np.exp(-(ang / c["sigma"]) ** 2) @ c["coef"], 0, 1))
+    a2 = ang * ang
+    ph = np.exp(-(a2 - a2.min()) / (c["sigma"] ** 2))
+    return float(np.clip((ph @ c["coef"]) / ph.sum(), 0, 1))
 
 
 def check_constants(km, params):
@@ -81,7 +86,10 @@ def pose(km, M):
         R = correctives._slerp_half(M[a, :, :3], M[b, :, :3])
         V[c["verts"]] += wt * (c["delta"].astype(np.float64) * c["scale"]) @ R.T
     params = {"arm_radius": {"l": km["contact"]["arm_radius_l"], "r": km["contact"]["arm_radius_r"]},
-              "contact_w": km["cweight"].astype(np.float64) / 255}
-    check_constants(km, params)
-    body = types.SimpleNamespace(segs=np.array(kmesh.SEGMENTS, dtype=object)[km["segs"]].astype(str))
+              "contact_w": km["cweight"].astype(np.float64) / 255,
+              "smooth_rounds": int(round(km["contact"]["smooth_rounds"])), "smooth_lambda": km["contact"]["smooth_lambda"]}
+    if km["version"] >= 3:
+        check_constants(km, params)
+    body = types.SimpleNamespace(segs=np.array(kmesh.SEGMENTS, dtype=object)[km["segs"]].astype(str),
+                                 tris=km["tris"].astype(np.int64))
     return correctives.runtime_contact(body, V, J, params)

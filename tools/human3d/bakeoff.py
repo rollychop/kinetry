@@ -37,7 +37,8 @@ import correctives  # noqa: E402
 import poses  # noqa: E402
 import rigmath  # noqa: E402
 
-LIMITS = {"section": 0.85, "calf_thigh_mm": 5.0, "hip_crease_mm": 3.0, "armpit_mm": 3.0}
+LIMITS = {"section": 0.85, "calf_thigh_mm": 5.0, "hip_crease_mm": 3.0, "armpit_mm": 3.0, "hinge145_mm": 5.0,
+          "volume": 0.80, "sweep_worse_mm": 3.5, "sweep_key_mm": 1.0, "sweep_speed_x": 2.5}
 DM_ITER = correctives.DM_ITER
 CONTACT_ROUNDS = correctives.CONTACT_ROUNDS
 CONTACT_GAP = correctives.CONTACT_GAP  # also the penetration metric's search radius (3 cm saturated at ~29 mm)
@@ -106,8 +107,8 @@ def penetrations(body, meshes, params=None):
         checks += [(f"calf_thigh_{s}", "squat", f"shin_{s}", f"thigh_{s}", "calf_thigh_mm"),
                    (f"hip_crease_{s}", "hipflex125", f"thigh_{s}", "torso", "hip_crease_mm"),
                    (f"armpit_{s}", "armsdown", f"upperarm_{s}", "torso", "armpit_mm"),
-                   (f"calf_thigh_knee145_{s}", "knee145", f"shin_{s}", f"thigh_{s}", None),
-                   (f"forearm_upperarm_elbow145_{s}", "elbow145", f"forearm_{s}", f"upperarm_{s}", None)]
+                   (f"calf_thigh_knee145_{s}", "knee145", f"shin_{s}", f"thigh_{s}", "hinge145_mm"),
+                   (f"forearm_upperarm_elbow145_{s}", "elbow145", f"forearm_{s}", f"upperarm_{s}", "hinge145_mm")]
     out = {}
     for mid, pn, a, b, lim in checks:
         ai = np.nonzero(body.segs == a)[0]
@@ -144,6 +145,89 @@ def penetrations(body, meshes, params=None):
     return out
 
 
+def HIP_REACH(az, el):
+    """Thigh directions a body reaches (sweep grid): flexion to 130 deg, abduction to 70, between them less, a
+    little extension and adduction."""
+    if az < 0:
+        return el <= -40
+    return el <= (40 if az >= 60 else 10 if az >= 30 else -20)
+
+
+def _dir(az, el):
+    a, e = np.radians(az), np.radians(el)
+    return np.array([np.cos(e) * np.cos(a), np.sin(e), np.cos(e) * np.sin(a)])  # (out, up, forward)
+
+
+def swing_sweep(body, shapes, drivers):
+    """Off-key check of the swing correctives (M0 review #1), left side (the right is its mirror): every arm
+    direction in 10/15 deg steps (and the thigh's), the runtime (LBS + weighted shapes, before contact) against the
+    bake source (DQS of the diffused weights) over the joint's region. Gates: exact at every key (<= sweep_key_mm),
+    never worse than plain LBS by more than sweep_worse_mm, and the shapes' speed along raises in 1 deg steps at
+    most sweep_speed_x times the source's own (no pops). Reported, not gated: the max/p90 error left, which is the
+    part of the DQS-LBS difference that a few keys can't hold (it was the same for v1)."""
+    import poses as P
+    import rig as R
+    rest = {k: body.joints[i] for k, i in body.logical.items()}
+    names = list(body.extra["deformation_joint_names"])
+    out = {}
+    for stem, mk, grid, raises in (
+            ("arm", lambda d: P.arm_pose(rest, d, sides=("l",)),
+             [(az, el) for el in range(-80, 91, 10) for az in range(-60, 181, 15) if not (az > 120 and el < -30)],
+             (0, 45, 90, 135)),
+            ("hip", lambda d: P.leg_pose(rest, d, sides=("l",)),
+             [(az, el) for el in range(-90, 41, 10) for az in range(-30, 91, 15) if HIP_REACH(az, el)],
+             (0, 90))):
+        sw = correctives.smoothed_weights(body, stem)
+        rw = correctives.region_weight(body, stem, "l")
+        reg = rw > 0.01
+        mine = [s for s in shapes if s["stem"] == stem and s["side"] == "l"]
+        a_name, b_name = (correctives.GNM_NAME[x].format(s="left") for x in correctives.MID[stem])
+        ia, ib = names.index(a_name), names.index(b_name)
+
+        def at(G):
+            M, J = R.deform_matrices(body, G)
+            w = correctives.weights_at(drivers, J)
+            Rm = correctives._slerp_half(M[ia, :, :3], M[ib, :, :3])
+            lbs, _ = rigmath.lbs(body.verts, body.widx, body.wval, M)
+            S = sum(w[s["name"]] * (s["delta"] @ Rm.T) for s in mine if w.get(s["name"], 0) > 0)
+            # the source as the shapes hold it: the DQS-LBS difference limited to the joint's region
+            tgt = lbs + rw[:, None] * (rigmath.dqs(body.verts, *sw, M) - lbs)
+            return lbs, lbs + S, tgt, Rm
+
+        err, worse = [], -1e9
+        for az, el in grid:
+            lbs, rt, tgt, _ = at(mk(_dir(az, el)))
+            e = float(np.linalg.norm(rt - tgt, axis=1)[reg].max())
+            e0 = float(np.linalg.norm(lbs - tgt, axis=1)[reg].max())
+            err.append(e)
+            worse = max(worse, e - e0)
+        key_err = 0.0
+        for s in mine:
+            p = body.poses[s["key"]]
+            G = {k: v for k, v in P.pose(s["key"], rest).items() if not k.endswith("_r")}
+            lbs, rt, tgt, _ = at(G)
+            key_err = max(key_err, float(np.linalg.norm(rt - tgt, axis=1)[reg].max()))
+        speed, truth = 0.0, 0.0
+        for az in raises:
+            prev = None
+            top = 80 if stem == "arm" else (40 if az >= 60 else -20)
+            for el in np.arange(-80 if stem == "arm" else -90, top + 1, 1.0):
+                lbs, rt, tgt, Rm = at(mk(_dir(az, el)))
+                cur = ((rt - lbs) @ Rm)[reg], ((tgt - lbs) @ Rm)[reg]
+                if prev is not None:
+                    speed = max(speed, float(np.linalg.norm(cur[0] - prev[0], axis=1).max()))
+                    truth = max(truth, float(np.linalg.norm(cur[1] - prev[1], axis=1).max()))
+                prev = cur
+        r = {"directions": len(grid), "max_mm": round(max(err) * 1e3, 2),
+             "p90_mm": round(float(np.percentile(err, 90)) * 1e3, 2), "worse_than_lbs_mm": round(worse * 1e3, 2),
+             "at_keys_mm": round(key_err * 1e3, 3), "speed_mm_per_deg": round(speed * 1e3, 3),
+             "source_speed_mm_per_deg": round(truth * 1e3, 3)}
+        r["ok"] = bool(r["worse_than_lbs_mm"] <= LIMITS["sweep_worse_mm"] and r["at_keys_mm"] <= LIMITS["sweep_key_mm"]
+                       and speed <= LIMITS["sweep_speed_x"] * max(truth, 1e-4))
+        out[stem] = r
+    return out
+
+
 def run(body, outdir):
     os.makedirs(outdir, exist_ok=True)
     targets, dm = correctives.bake_targets(body)
@@ -165,9 +249,15 @@ def run(body, outdir):
     sec = sections(body, meshes)
     pen = penetrations(body, meshes)
 
+    sweep = swing_sweep(body, shapes, drivers)
+
     def passes(kind):
         ok = all(v[kind]["ratio"] >= LIMITS["section"] for v in sec.values())
+        # v2 (M0 review #6): a collapse off the outer ray can't hide behind the outer radius
+        ok &= all(v[kind].get("volume_ratio", 1.0) >= LIMITS["volume"] for v in sec.values())
         ok &= all(v[kind]["max_mm"] <= LIMITS[v["limit"]] for v in pen.values() if v["limit"])
+        if kind == "rt":
+            ok &= all(v["ok"] for v in sweep.values())
         return bool(ok)
 
     joints_dm = list(body.extra.get("deformation_joint_names") or body.joint_names)
@@ -176,7 +266,7 @@ def run(body, outdir):
         "bones": len(joints_dm), "control_joints": len(body.joint_names),
         "twist_bones": [j for j in joints_dm if "twist" in j],
         "height_m": round(float(body.verts[:, 1].max() - body.verts[:, 1].min()), 3),
-        "sections": sec, "penetration": pen, "correctives": correctives_info, "driver_weights": weights,
+        "sections": sec, "penetration": pen, "swing_sweep": sweep, "correctives": correctives_info, "driver_weights": weights,
         "drivers": {f"{k[0]}_{k[1]}": v for k, v in drivers.items()},
         "corrective_bytes_est": int(sum(c["bytes_est"] for c in correctives_info.values())),
         "pass_lbs": passes("lbs"), "pass_dmc": passes("dmc"), "pass_rt": passes("rt"), "pass": passes(GATE),
@@ -264,7 +354,10 @@ def main():
     ap.add_argument("--body", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    m = run(body_io.load(a.body), a.out)
+    import rig
+    body = body_io.load(a.body)
+    rig.ensure_poses(body, poses.ALL_POSES)
+    m = run(body, a.out)
     print(json.dumps({k: m[k] for k in ("body", "verts", "tris", "bones", "pass_lbs", "pass_dmc", "pass_rt",
                                         "corrective_bytes_est", "prune_err_mm")}))
     for k, v in m["sections"].items():

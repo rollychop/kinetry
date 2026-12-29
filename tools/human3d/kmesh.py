@@ -1,7 +1,7 @@
 """The .kmesh body format (little-endian), written by pack.py and read by the app's parser (M1) and by tests.
 
-Layout (version 2)
-  header   'KMSH' u16 version=2 u16 flags | u32 V | u32 I (index count) | u16 bones | u16 correctives
+Layout (version 3; v2 = human3d-v1, see the end of this note)
+  header   'KMSH' u16 version=3 u16 flags | u32 V | u32 I (index count) | u16 bones | u16 correctives
            f32 bbox_min[3] f32 bbox_max[3]
   vertex   i16 pos[3] (quantised in the bbox) | i8 normal oct[2] | u16 uv[2] (unorm) | u8 joint[4] | u8 weight[4]
            (weights sum to exactly 255)
@@ -14,7 +14,9 @@ Layout (version 2)
            | f32 bind_pos[3]
   logical  u8 n | per joint: u8 name_len, name (correctives.py / poses.NAMES, e.g. "knee_l") | i16 bone. The joint's
            posed position is that bone's matrix applied to its bind_pos.
-  contact  u8 n | f32 value[n] in CONTACT_FIELDS order (the runtime contact step, correctives.runtime_contact)
+  contact  u8 n | f32 value[n] in CONTACT_FIELDS order (the runtime contact step, correctives.runtime_contact;
+           v3 adds smooth_rounds and smooth_lambda: the first pass's push is smoothed over the mesh's edges on the
+           contact-segment vertices that many rounds, then the step runs once more from the smoothed result)
   correct. per shape: u8 name_len, name | u8 driver_len, driver (e.g. "knee_l") | u8 kind | i16 frame_a, frame_b
            (bones; the delta is in their half-way frame: R_mid = slerp(R_a, R_b, 0.5), posed += w * R_mid * delta)
            | f32 scale (metres per unit) |
@@ -34,13 +36,16 @@ import numpy as np
 
 MAGIC = b"KMSH"
 END = b"KEND"
-VERSION = 2
+VERSION = 3
+READ_VERSIONS = (2, 3)
 SEGMENTS = ["", "torso", "thigh_l", "thigh_r", "shin_l", "shin_r", "upperarm_l", "upperarm_r", "forearm_l",
             "forearm_r"]
 CONTACT_FIELDS = ["soft", "margin", "arm_plane", "hip_torso_radius", "hinge_in0", "hinge_in1", "hinge_fade0_deg",
                   "hinge_fade1_deg", "armpit_fade0_deg", "armpit_fade1_deg", "armpit_along0", "armpit_along1",
                   "armpit_along2", "armpit_along3", "armpit_across0", "armpit_across1", "hip_mid0", "hip_mid1",
-                  "hip_fade", "seam0", "seam1", "lateral0", "lateral1", "arm_radius_l", "arm_radius_r"]
+                  "hip_fade", "seam0", "seam1", "lateral0", "lateral1", "arm_radius_l", "arm_radius_r",
+                  "smooth_rounds", "smooth_lambda"]
+CONTACT_FIELDS_V2 = CONTACT_FIELDS[:25]
 
 
 def oct_encode(n):
@@ -81,7 +86,10 @@ def _s(b, text):
 
 def write(path, verts, normals, uv, jidx, jw, tris, bones, correctives, segs, logical, contact, seam):
     V = len(verts)
-    assert V < 65536 and len(bones) < 256
+    if not (V < 65536 and len(bones) < 256):
+        raise ValueError("too many vertices or bones")
+    if any(c["kind"] not in (0, 2) for c in correctives):
+        raise ValueError("v3 writes hinge (0) and normalised swing (2) shapes only")
     lo, hi = verts.min(0), verts.max(0)
     q = np.round((verts - lo) / (hi - lo) * 65535 - 32768).astype(np.int16)
     nq = oct_encode(normals)
@@ -127,9 +135,13 @@ def write(path, verts, normals, uv, jidx, jw, tris, bones, correctives, segs, lo
 
 def read(path):
     d = open(path, "rb").read()
-    assert d[:4] == MAGIC and d[-4:] == END
+    if d[:4] != MAGIC or d[-4:] != END:
+        raise ValueError("not a kmesh")
     ver, flags, V, I, nb, nc = struct.unpack_from("<HHIIHH", d, 4)
-    assert ver == VERSION, f"kmesh version {ver}"
+    if ver not in READ_VERSIONS:
+        raise ValueError(f"kmesh version {ver}")
+    if flags != 0:
+        raise ValueError(f"kmesh flags {flags}")
     o = 4 + struct.calcsize("<HHIIHH")
     lo = np.array(struct.unpack_from("<3f", d, o))
     hi = np.array(struct.unpack_from("<3f", d, o + 12))
@@ -167,7 +179,11 @@ def read(path):
         o += 2
     nf = d[o]
     o += 1
+    if nf != (len(CONTACT_FIELDS) if ver == 3 else len(CONTACT_FIELDS_V2)):
+        raise ValueError(f"kmesh v{ver}: {nf} contact fields")
     contact = dict(zip(CONTACT_FIELDS, struct.unpack_from(f"<{nf}f", d, o)))
+    if ver == 2:
+        contact.update(smooth_rounds=0.0, smooth_lambda=0.0)
     o += 4 * nf
     cors = []
     for _ in range(nc):
@@ -179,7 +195,7 @@ def read(path):
             lo_a, key, hi_a, hold = struct.unpack_from("<3fB", d, o)
             o += struct.calcsize("<3fB")
             c.update(lo=lo_a, key=key, hi=hi_a, hold=bool(hold))
-        else:
+        elif kind == (1 if ver == 2 else 2):
             sigma, ns = struct.unpack_from("<fB", d, o)
             o += 5
             c["sigma"] = sigma
@@ -187,6 +203,8 @@ def read(path):
             o += 12 * ns
             c["coef"] = np.frombuffer(d, "<f4", ns, o).astype(np.float64)
             o += 4 * ns
+        else:
+            raise ValueError(f"kmesh v{ver}: corrective kind {kind}")
         n = struct.unpack_from("<I", d, o)[0]
         o += 4
         c["verts"] = np.frombuffer(d, "<u2", n, o)
@@ -196,7 +214,8 @@ def read(path):
         c["normal"] = np.frombuffer(d, "i1", 2 * n, o).reshape(-1, 2)
         o += 2 * n
         cors.append(c)
-    assert d[o:o + 4] == END, "trailing bytes"
+    if d[o:o + 4] != END or o + 4 != len(d):
+        raise ValueError("kmesh: bad trailer or trailing bytes")
     pos = (vb["p"].astype(np.float64) + 32768) / 65535 * (hi - lo) + lo
     return {"version": ver, "verts": pos, "normals": oct_decode(vb["n"]), "uv": vb["t"] / 65535.0,
             "joints": vb["j"], "weights": vb["w"], "tris": tris, "bones": bones, "correctives": cors,

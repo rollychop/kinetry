@@ -30,6 +30,7 @@ import body_io  # noqa: E402
 import kmesh  # noqa: E402
 import correctives  # noqa: E402
 import poses  # noqa: E402
+import rig  # noqa: E402
 import rigmath  # noqa: E402
 import runtime  # noqa: E402
 
@@ -117,6 +118,62 @@ def interp(field, src_T, tri, bary):
     return np.einsum("nk,nk...->n...", bary, f)
 
 
+def surface_dist(P, V, T):
+    """Distance (m) of points P to the mesh (V, T): closest point on the triangles around P's nearest vertices."""
+    tri, bary = transfer(V, T, P, k=24)  # LOD triangles are large and UV seams duplicate vertices
+    Q = np.einsum("nk,nkc->nc", bary, V[T[tri]])
+    return np.linalg.norm(P - Q, axis=1)
+
+
+def hausdorff(Va, Ta, Vb, Tb):
+    """Symmetric surface distance between two meshes, both ways from vertices: {max, p99} in mm."""
+    d = np.concatenate([surface_dist(Va, Vb, Tb), surface_dist(Vb, Va, Ta)])
+    return {"max": round(float(d.max() * 1e3), 2), "p99": round(float(np.percentile(d, 99) * 1e3), 2)}
+
+
+def outer_radius(V, T, mask, J, a, b, c, straight):
+    """R13 outer radius on a mesh: the median of 9 rays in a 10 deg cone around the outer bisector (as the app's
+    DeformationTest.outerRadius; one ray can land in a facet's dent on a decimated mesh)."""
+    o = J[b]
+    dp, dc = J[b] - J[a], J[c] - J[b]
+    dp, dc = dp / np.linalg.norm(dp), dc / np.linalg.norm(dc)
+    out = dp - dc
+    if np.linalg.norm(out) < 1e-3:
+        out = np.asarray(straight, float)
+    ref = np.array([0, 1.0, 0]) if abs(out[1]) < 0.9 else np.array([1.0, 0, 0])
+    ax1 = np.cross(out, ref)
+    ax2 = np.cross(out, ax1)
+    hits = []
+    for u in (-1, 0, 1):
+        for v in (-1, 0, 1):
+            d = rigmath.rodrigues(ax2, np.radians(10 * v)) @ (rigmath.rodrigues(ax1, np.radians(10 * u)) @ out)
+            hits.append(rigmath.ray_hit(V, T, o, d, mask))
+    return float(np.median(hits))
+
+
+def r13(km, body, keep):
+    """Knee and elbow 145 outer radius ratios on a packed LOD (runtime.py), per side."""
+    segs = np.array(kmesh.SEGMENTS, dtype=object)[km["segs"]].astype(str)
+    out = {}
+    for side in ("l", "r"):
+        for hinge, (a, b, c), straight, segn in (("knee", ("hip", "knee", "ankle"), (0, 0, 1.0), ("thigh", "shin")),
+                                                 ("elbow", ("arm", "elbow", "wrist"), (0, 0, -1.0),
+                                                  ("upperarm", "forearm"))):
+            mask = np.isin(segs, [f"{x}_{side}" for x in segn])
+            r = []
+            for pn in (f"{hinge}0", f"{hinge}145"):
+                V = runtime.pose(km, body.poses[pn]["M"][keep])
+                J = body.poses[pn]["joints"]
+                r.append(outer_radius(V, km["tris"], mask, J, f"{a}_{side}", f"{b}_{side}", f"{c}_{side}", straight))
+            out[f"{hinge}145_{side}"] = round(r[1] / r[0], 4) if r[0] > 0 else 0.0
+    return out
+
+
+def protect_spheres(body):
+    """blender_lod.py --protect: full resolution kept around the elbows (M1 finding 3)."""
+    return [[*map(float, body.joints[body.logical[f"elbow_{s}"]]), 0.035, 0.05] for s in ("l", "r")]
+
+
 def collapse_fingers(body):
     """Bone index map: fingers -> their hand; returns kept deformation joints (with ancestors) and the remap."""
     dnames = list(body.extra.get("deformation_joint_names") or body.joint_names)
@@ -154,7 +211,7 @@ def build_correctives(body):
     for sh in shapes:
         d = drivers[(sh["stem"], sh["side"])]
         rec = {"name": sh["name"], "driver": f"{correctives.JOINT[sh['stem']]}_{sh['side']}", "kind": d["kind"],
-               "stem": sh["stem"], "side": sh["side"], "delta_dense": sh["delta"]}
+               "stem": sh["stem"], "side": sh["side"], "key_pose": sh["key"], "delta_dense": sh["delta"]}
         if d["kind"] == 0:
             smp = d["samples"]
             order = list(np.argsort(smp[1:]) + 1)
@@ -221,6 +278,7 @@ def pack_lod(body, lod_obj, keep, remap, cors, name, outdir, fixtures=False, ref
     N = rigmath.vertex_normals(V, FV)[src_v]
     widx, wval = rigmath.prune_weights(*rigmath.dense_to_sparse(W[src_v], k=8), 4)
     jidx, jw = kmesh.quant_weights(widx, wval)
+    jidx_full, wval_full = rigmath.dense_to_sparse(W[src_v], k=8)
     bones = []
     dnames = body.extra.get("deformation_joint_names") or body.joint_names
     ctrl = body.extra.get("deformation_control_index") or list(range(len(dnames)))
@@ -244,7 +302,12 @@ def pack_lod(body, lod_obj, keep, remap, cors, name, outdir, fixtures=False, ref
         if not len(nz):
             continue
         scale = max(float(np.abs(Fo[nz]).max()) / 32767, 1e-7)
-        nrm = rigmath.vertex_normals(Vo + Fo, out_tris)[nz]
+        # v3 (M0 review #2): the normal of this LOD's corrected mesh at the key pose (LBS + the shape alone),
+        # turned into the shape's frame, so R_mid(pose) * n is the corrected normal near the key
+        Mk = body.poses[c["key_pose"]]["M"][keep]
+        Pk, _ = rigmath.lbs(Vo, jidx_full, wval_full, Mk)
+        Rk = correctives.mid_frame(body, c["key_pose"], c["stem"], c["side"])
+        nrm = rigmath.vertex_normals(Pk + Fo @ Rk.T, out_tris)[nz] @ Rk
         fa, fb = (dn_kept.index(gname(x, c["side"])) for x in correctives.MID[c["stem"]])
         rec = {k: c[k] for k in ("name", "driver", "kind", "lo", "key", "hi", "hold", "sigma", "samples", "coef")
                if k in c}
@@ -298,7 +361,7 @@ def pack_lod(body, lod_obj, keep, remap, cors, name, outdir, fixtures=False, ref
         info["fixtures"] = {"file": f"{name}.kfix", "sha256": sha256(fx), "bytes": os.path.getsize(fx),
                             "poses": FIXTURE_POSES, "prune_quant_err_mm": round(err * 1e3, 3)}
     rt = kmesh.read(path)
-    if fixtures and ref is not None:
+    if ref is not None:
         # the reference runtime on this LOD (u8 weights, i16 shapes, contact) vs the full-resolution result
         errs = {}
         for pn in FIXTURE_POSES:
@@ -307,7 +370,12 @@ def pack_lod(body, lod_obj, keep, remap, cors, name, outdir, fixtures=False, ref
             got = runtime.pose(rt, body.poses[pn]["M"][keep])
             e = np.linalg.norm(got - want, axis=1)
             errs[pn] = {"max_mm": round(float(e.max() * 1e3), 2), "p99_mm": round(float(np.percentile(e, 99) * 1e3), 2)}
+            if pn in ("squat",):
+                info["hausdorff_mm"] = info.get("hausdorff_mm", {})
+                info["hausdorff_mm"][pn] = hausdorff(got, out_tris, full, body.tris)
         info["runtime_vs_full"] = errs
+        info["hausdorff_mm"]["rest"] = hausdorff(Vo, out_tris, body.verts, body.tris)
+        info["r13"] = r13(rt, body, keep)
     info["roundtrip_pos_err_mm"] = round(float(np.abs(rt["verts"] - Vo).max() * 1e3), 4)
     assert (rt["weights"].astype(int).sum(1) == 255).all()
     return info
@@ -317,6 +385,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--body", required=True)
     ap.add_argument("--write-rest-obj")
+    ap.add_argument("--write-protect", help="blender_lod.py --protect spheres (json), with --write-rest-obj")
     ap.add_argument("--lod0")
     ap.add_argument("--lod1")
     ap.add_argument("--out")
@@ -325,8 +394,11 @@ def main():
     ap.add_argument("--texture", action="append", default=[], help="name=path of a texture (.ktx) for the zip")
     a = ap.parse_args()
     body = body_io.load(a.body)
+    rig.ensure_poses(body, poses.ALL_POSES)
     if a.write_rest_obj:
         write_obj_uv(a.write_rest_obj, body.verts, body.tris, body.corner_uv)
+        if a.write_protect:
+            json.dump(protect_spheres(body), open(a.write_protect, "w"))
         return
     os.makedirs(a.out, exist_ok=True)
     cors, shapes, drivers = build_correctives(body)
@@ -339,6 +411,8 @@ def main():
             continue
         man["lods"].append(pack_lod(body, lod, keep, remap, cors, f"{name}-lod{i}", a.out, fixtures=(i == 0),
                                     ref=(shapes, drivers)))
+    man["drivers"] = {f"{k[0]}_{k[1]}": {"kind": v["kind"], "keys": v["keys"], **{q: round(v[q], 4) for q in
+                      ("sigma", "cond", "coef_max") if q in v}} for k, v in drivers.items()}
     man["identity"] = {k: body.extra[k] for k in ("identity_seed", "candidate") if k in body.extra}
     files = {os.path.basename(l["file"]): os.path.join(a.out, l["file"]) for l in man["lods"]}
     man["textures"] = []

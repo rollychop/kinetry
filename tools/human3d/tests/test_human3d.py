@@ -225,7 +225,7 @@ class KMesh(unittest.TestCase):
         cor = [{"name": "k_l", "driver": "knee_l", "kind": 0, "frame": (0, 1), "lo": 0.0, "key": 1.5, "hi": 2.5,
                 "hold": True, "scale": 1e-5, "verts": np.array([1, 5, 9]),
                 "delta": np.array([[1, 2, 3], [-4, 5, 6], [7, -8, 9]], np.int16), "normal": kmesh.oct_encode(N[[1, 5, 9]])},
-               {"name": "s_l", "driver": "arm_l", "kind": 1, "frame": (1, 0), "sigma": 0.7,
+               {"name": "s_l", "driver": "arm_l", "kind": 2, "frame": (1, 0), "sigma": 0.7,
                 "samples": np.array([[0, -1.0, 0], [1.0, 0, 0]]), "coef": np.array([-0.2, 1.3]), "scale": 2e-5,
                 "verts": np.array([2]), "delta": np.array([[5, 5, 5]], np.int16), "normal": kmesh.oct_encode(N[[2]])}]
         segs = np.arange(len(V)) % len(kmesh.SEGMENTS)
@@ -235,12 +235,13 @@ class KMesh(unittest.TestCase):
             p = os.path.join(d, "x.kmesh")
             kmesh.write(p, V, N, uv, j, w, T, bones, cor, segs, logical, contact, np.linspace(0, 1, len(V)))
             r = kmesh.read(p)
-        self.assertEqual(r["version"], 2)
+        self.assertEqual(r["version"], 3)
         self.assertTrue(np.array_equal(r["segs"], segs))
         self.assertEqual(int(r["cweight"][0]), 0)
         self.assertEqual(int(r["cweight"][-1]), 255)
         self.assertEqual(r["logical"], logical)
-        self.assertEqual(r["contact"]["arm_radius_r"], float(len(kmesh.CONTACT_FIELDS) - 1))
+        self.assertEqual(r["contact"]["smooth_lambda"], float(len(kmesh.CONTACT_FIELDS) - 1))
+        self.assertEqual(r["correctives"][1]["kind"], 2)
         self.assertTrue(r["correctives"][0]["hold"])
         self.assertEqual(r["correctives"][1]["frame"], (1, 0))
         self.assertTrue(np.allclose(r["correctives"][1]["coef"], [-0.2, 1.3]))
@@ -251,6 +252,31 @@ class KMesh(unittest.TestCase):
         self.assertEqual(r["bones"][1]["twist_fraction"], 0.5)
         self.assertEqual(r["correctives"][0]["driver"], "knee_l")
         self.assertTrue(np.array_equal(r["correctives"][0]["delta"], cor[0]["delta"]))
+
+    def test_rejects_kind1_on_write_and_cut_files_on_read(self):
+        V, T = cylinder()
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x.kmesh")
+            with self.assertRaises(ValueError):
+                kmesh.write(p, V, V, np.zeros((len(V), 2)), np.zeros((len(V), 4), np.uint8),
+                            np.tile([255, 0, 0, 0], (len(V), 1)).astype(np.uint8), T,
+                            [{"name": "a", "parent": -1, "control": 0, "twist_driver": -1, "twist_fraction": 0.0,
+                              "bind": [0, 0, 0]}],
+                            [{"name": "s", "driver": "arm_l", "kind": 1, "frame": (0, 0), "sigma": 1.0,
+                              "samples": np.zeros((1, 3)), "coef": np.zeros(1), "scale": 1e-5,
+                              "verts": np.array([0]), "delta": np.zeros((1, 3), np.int16),
+                              "normal": np.zeros((1, 2), np.int8)}],
+                            np.zeros(len(V)), [], {k: 0.0 for k in kmesh.CONTACT_FIELDS}, np.zeros(len(V)))
+            kmesh.write(p, V, V, np.zeros((len(V), 2)), np.zeros((len(V), 4), np.uint8),
+                        np.tile([255, 0, 0, 0], (len(V), 1)).astype(np.uint8), T,
+                        [{"name": "a", "parent": -1, "control": 0, "twist_driver": -1, "twist_fraction": 0.0,
+                          "bind": [0, 0, 0]}], [], np.zeros(len(V)), [], {k: 0.0 for k in kmesh.CONTACT_FIELDS},
+                        np.zeros(len(V)))
+            data = open(p, "rb").read()
+            for cut in (data[:-1], data[:-5] + b"KEND", data + b"x"):
+                open(p, "wb").write(cut)
+                with self.assertRaises(Exception):
+                    kmesh.read(p)
 
     def test_oct_round_trip(self):
         rng = np.random.default_rng(4)
@@ -270,3 +296,49 @@ class Transfer(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SwingRbf(unittest.TestCase):
+    """v2 normalised swing RBF (M0 review #1): exact at samples, partition of unity, no far cross-talk."""
+
+    def samples(self):
+        d = lambda az, el: np.array([np.cos(np.radians(el)) * np.cos(np.radians(az)), np.sin(np.radians(el)),
+                                     np.cos(np.radians(el)) * np.sin(np.radians(az))])
+        return [d(0, -45), d(0, 0), d(0, 45), d(0, 80), d(90, 80), d(90, 0), d(90, 45), d(90, -45)]
+
+    def test_exact_at_samples_and_bounded(self):
+        S = self.samples()
+        sig, A, cond = correctives.pick_sigma(S, len(S) - 1)
+        self.assertLessEqual(cond, correctives.RBF_COND_MAX)
+        self.assertLessEqual(np.abs(A).max(), correctives.RBF_COEF_MAX)
+        d = {"kind": 2, "keys": [f"k{i}" for i in range(1, len(S))], "samples": [s.tolist() for s in S],
+             "A": A.tolist(), "sigma": sig}
+        for i, s in enumerate(S):
+            w = correctives.driver_weights(d, s)
+            for k, x in w.items():
+                self.assertAlmostEqual(x, 1.0 if k == f"k{i}" else 0.0, places=5)
+        rng = np.random.default_rng(5)
+        for _ in range(200):
+            v = rng.normal(size=3)
+            v /= np.linalg.norm(v)
+            w = correctives.driver_weights(d, v)
+            self.assertTrue(all(0 <= x <= 1 for x in w.values()))
+        # straight forward (a sample) gets nothing of the overhead shapes (v1 gave 0.87)
+        w = correctives.driver_weights(d, S[5])
+        self.assertLess(w["k3"] + w["k4"], 1e-6)
+
+    def test_runtime_formula_matches(self):
+        S = self.samples()
+        sig, A, _ = correctives.pick_sigma(S, len(S) - 1)
+        d = {"kind": 2, "keys": [f"k{i}" for i in range(1, len(S))], "samples": [s.tolist() for s in S],
+             "A": A.tolist(), "sigma": sig}
+        v = np.array([0.3, -0.2, 0.9])
+        v /= np.linalg.norm(v)
+        J = None
+        want = correctives.driver_weights(d, v)
+        for i, k in enumerate(d["keys"]):
+            c = {"kind": 2, "sigma": sig, "samples": np.array(S), "coef": A[:, i]}
+            ang = np.arccos(np.clip(c["samples"] @ v, -1, 1))
+            a2 = ang * ang
+            ph = np.exp(-(a2 - a2.min()) / sig ** 2)
+            self.assertAlmostEqual(float(np.clip(ph @ c["coef"] / ph.sum(), 0, 1)), want[k], places=9)
