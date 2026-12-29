@@ -1,0 +1,13 @@
+GNM code commit 69a73d4e70c0daacdb2af9e71cc8e52260868781, model revision 8d61589a34a9d2edbaf29a36bf280421f3aab632
+.github
+.pylintrc
+CONTRIBUTING.md
+LICENSE
+README.md
+assets
+conftest.py
+docs
+gnm
+pyproject.toml
+copied LICENSE (12823 B)
+hf NOTICE: HTTP 404

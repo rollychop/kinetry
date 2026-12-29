@@ -1,0 +1,83 @@
+{
+  "sha": "69a73d4e70c0daacdb2af9e71cc8e52260868781",
+  "url": "https://api.github.com/repos/google/GNM/git/trees/69a73d4e70c0daacdb2af9e71cc8e52260868781",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5bf91aba39f664deec712c5e271cdccd08341b24",
+      "url": "https://api.github.com/repos/google/GNM/git/trees/5bf91aba39f664deec712c5e271cdccd08341b24"
+    },
+    {
+      "path": ".pylintrc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0ccdc0745ae18b1f5c39e41a3f371bfd7ebcd8f1",
+      "size": 14062,
+      "url": "https://api.github.com/repos/google/GNM/git/blobs/0ccdc0745ae18b1f5c39e41a3f371bfd7ebcd8f1"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a29db8c5fd45a5a6e4df33472d4fbadce53eaad1",
+      "size": 1177,
+      "url": "https://api.github.com/repos/google/GNM/git/blobs/a29db8c5fd45a5a6e4df33472d4fbadce53eaad1"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a7b3523e1405d867e2fc65e3d58c3346b565236",
+      "size": 12823,
+      "url": "https://api.github.com/repos/google/GNM/git/blobs/4a7b3523e1405d867e2fc65e3d58c3346b565236"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ca96db0b31f819d49d0e70bddfb53f72d02b50c",
+      "size": 8879,
+      "url": "https://api.github.com/repos/google/GNM/git/blobs/3ca96db0b31f819d49d0e70bddfb53f72d02b50c"
+    },
+    {
+      "path": "assets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ef37f34359d00c635148d0a973f355be6023f857",
+      "url": "https://api.github.com/repos/google/GNM/git/trees/ef37f34359d00c635148d0a973f355be6023f857"
+    },
+    {
+      "path": "conftest.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc09761fd3d22b5a6210cf78b2ad1fb6f065f8c4",
+      "size": 1196,
+      "url": "https://api.github.com/repos/google/GNM/git/blobs/cc09761fd3d22b5a6210cf78b2ad1fb6f065f8c4"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2f8edfe110667ab3de08b8af3d6b1069a32a0a3f",
+      "url": "https://api.github.com/repos/google/GNM/git/trees/2f8edfe110667ab3de08b8af3d6b1069a32a0a3f"
+    },
+    {
+      "path": "gnm",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "377afe46e9c930e8c1b4084bf3f41f71fa3d8ecf",
+      "url": "https://api.github.com/repos/google/GNM/git/trees/377afe46e9c930e8c1b4084bf3f41f71fa3d8ecf"
+    },
+    {
+      "path": "pyproject.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37f97fdc549ba39dbec5cf9b881a32ab2318636e",
+      "size": 2259,
+      "url": "https://api.github.com/repos/google/GNM/git/blobs/37f97fdc549ba39dbec5cf9b881a32ab2318636e"
+    }
+  ],
+  "truncated": false
+}

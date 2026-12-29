@@ -1,0 +1,10 @@
+.github
+.pylintrc
+CONTRIBUTING.md
+LICENSE
+README.md
+assets
+conftest.py
+docs
+gnm
+pyproject.toml
