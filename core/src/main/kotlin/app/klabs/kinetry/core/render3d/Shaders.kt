@@ -213,10 +213,12 @@ void main() {
     albedo = mix(albedo, vec3(luma), 0.15 * skin);
     sp = mix(sp, vec3(ls), 0.15);
     // on skin the tone scales the texel (its painted detail kept); where a texel is part skin, part cloth or brow,
-    // only its skin part is recoloured (no more of it than the texel holds), so the other part keeps its colour
+    // only its skin part is recoloured (no more of it than the texel holds), so the other part keeps its colour.
+    // Never lighter than the plain scale: the compressed albedo's odd-coloured texels along a garment edge (no
+    // skin hue, so no skin part found) stay as dark as their neighbours instead of showing as coloured specks.
     vec3 whole = albedo * mix(vec3(1.0), uTone, skin);
     float part = min(skin, min(albedo.r / sp.r, min(albedo.g / sp.g, albedo.b / sp.b)));
-    vec3 edge = albedo + part * sp * (uTone - 1.0);
+    vec3 edge = min(albedo + part * sp * (uTone - 1.0), whole);
     albedo = max(mix(edge, whole, smoothstep(0.8, 1.0, skin)), vec3(0.0));
     rough = mix(0.62, 0.52, skin);
 #endif
