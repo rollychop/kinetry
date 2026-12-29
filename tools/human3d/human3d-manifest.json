@@ -3,26 +3,119 @@
  "bodies": {
   "f": {
    "body": "gnm-f",
-   "height_m": 1.718,
+   "drivers": {
+    "arm_l": {
+     "coef_max": 2.3996,
+     "cond": 3.7807,
+     "keys": [
+      "shabd90",
+      "shabd135",
+      "shabd170",
+      "shflex45",
+      "shflex90",
+      "shflex135",
+      "shflex170",
+      "shcross",
+      "shpush"
+     ],
+     "kind": 2,
+     "sigma": 0.33
+    },
+    "arm_r": {
+     "coef_max": 2.3996,
+     "cond": 3.7807,
+     "keys": [
+      "shabd90",
+      "shabd135",
+      "shabd170",
+      "shflex45",
+      "shflex90",
+      "shflex135",
+      "shflex170",
+      "shcross",
+      "shpush"
+     ],
+     "kind": 2,
+     "sigma": 0.33
+    },
+    "elbow_l": {
+     "keys": [
+      "elbow90",
+      "elbow120",
+      "elbow145"
+     ],
+     "kind": 0
+    },
+    "elbow_r": {
+     "keys": [
+      "elbow90",
+      "elbow120",
+      "elbow145"
+     ],
+     "kind": 0
+    },
+    "hip_l": {
+     "coef_max": 1.8253,
+     "cond": 2.4224,
+     "keys": [
+      "hipflex45",
+      "hipflex90",
+      "hipflex125",
+      "hipabd45"
+     ],
+     "kind": 2,
+     "sigma": 0.6
+    },
+    "hip_r": {
+     "coef_max": 1.8253,
+     "cond": 2.4224,
+     "keys": [
+      "hipflex45",
+      "hipflex90",
+      "hipflex125",
+      "hipabd45"
+     ],
+     "kind": 2,
+     "sigma": 0.6
+    },
+    "knee_l": {
+     "keys": [
+      "knee90",
+      "knee120",
+      "knee145"
+     ],
+     "kind": 0
+    },
+    "knee_r": {
+     "keys": [
+      "knee90",
+      "knee120",
+      "knee145"
+     ],
+     "kind": 0
+    }
+   },
+   "height_m": 1.719,
    "identity": {
     "candidate": {
-     "chest_d": 0.21746867278421944,
-     "female_score": 3.168417061310083,
-     "height": 1.7180303714703768,
-     "hip_w": 0.35550186691990227,
-     "index": 20,
-     "male_score": 2.723459848113813,
-     "shoulder_w": 0.3442685959907805,
-     "waist_d": 0.15587014794623194,
-     "waist_w": 0.2640317335101501
+     "asym_mm": 0.3552311100065708,
+     "chest_d": 0.2167316760852963,
+     "female_score": 2.6778614459952133,
+     "height": 1.7187821187544614,
+     "hip_w": 0.37255094876845324,
+     "index": 1,
+     "male_score": 2.2380911371546586,
+     "shoulder_w": 0.33720967609746955,
+     "waist_d": 0.19006761240890052,
+     "waist_w": 0.2860442880307647
     },
     "identity_seed": 20261227
    },
    "lods": [
     {
      "bones": 46,
-     "bytes": 381765,
-     "corrective_verts": 9006,
+     "bytes": 465323,
+     "corrective_verts": 17070,
      "correctives": [
       "knee90_l",
       "knee90_r",
@@ -30,6 +123,8 @@
       "knee120_r",
       "knee145_l",
       "knee145_r",
+      "hipflex45_l",
+      "hipflex45_r",
       "hipflex90_l",
       "hipflex90_r",
       "hipflex125_l",
@@ -44,14 +139,26 @@
       "elbow145_r",
       "shabd90_l",
       "shabd90_r",
+      "shabd135_l",
+      "shabd135_r",
       "shabd170_l",
       "shabd170_r",
+      "shflex45_l",
+      "shflex45_r",
+      "shflex90_l",
+      "shflex90_r",
+      "shflex135_l",
+      "shflex135_r",
       "shflex170_l",
-      "shflex170_r"
+      "shflex170_r",
+      "shcross_l",
+      "shcross_r",
+      "shpush_l",
+      "shpush_r"
      ],
      "file": "body-f-lod0.kmesh",
      "fixtures": {
-      "bytes": 855445,
+      "bytes": 854005,
       "file": "body-f-lod0.kfix",
       "poses": [
        "knee145",
@@ -63,48 +170,64 @@
        "pron90",
        "squat"
       ],
-      "prune_quant_err_mm": 2.255,
-      "sha256": "4fa02b0f0397eb44ea4d7c1f70996a8813ea9f3926f5f8227007f48ff82cf548",
+      "prune_quant_err_mm": 2.427,
+      "sha256": "fc48304ec5191838d301977b9cbb9df4d6045e8c8320d5a60ecd2c6d6964a755",
       "urls": [
-       "https://github.com/rollychop/kinetry/releases/download/human3d-v1/body-f-lod0.kfix"
+       "https://github.com/rollychop/kinetry/releases/download/human3d-v2/body-f-lod0.kfix"
       ]
+     },
+     "hausdorff_mm": {
+      "rest": {
+       "max": 0.51,
+       "p99": 0.35
+      },
+      "squat": {
+       "max": 16.48,
+       "p99": 2.63
+      }
+     },
+     "r13": {
+      "elbow145_l": 0.9962,
+      "elbow145_r": 0.9803,
+      "knee145_l": 0.9114,
+      "knee145_r": 0.9009
      },
      "roundtrip_pos_err_mm": 0.0131,
      "runtime_vs_full": {
       "elbow145": {
-       "max_mm": 1.76,
-       "p99_mm": 0.47
-      },
-      "hipabd45": {
-       "max_mm": 0.8,
-       "p99_mm": 0.38
-      },
-      "hipflex125": {
-       "max_mm": 3.76,
+       "max_mm": 2.89,
        "p99_mm": 0.6
       },
+      "hipabd45": {
+       "max_mm": 1.11,
+       "p99_mm": 0.4
+      },
+      "hipflex125": {
+       "max_mm": 8.17,
+       "p99_mm": 1.33
+      },
       "knee145": {
-       "max_mm": 2.1,
-       "p99_mm": 0.64
+       "max_mm": 7.07,
+       "p99_mm": 1.25
       },
       "pron90": {
-       "max_mm": 0.49,
-       "p99_mm": 0.36
+       "max_mm": 0.51,
+       "p99_mm": 0.37
       },
       "shabd170": {
-       "max_mm": 2.05,
-       "p99_mm": 0.49
+       "max_mm": 2.24,
+       "p99_mm": 0.48
       },
       "shflex170": {
-       "max_mm": 2.18,
-       "p99_mm": 0.49
+       "max_mm": 2.36,
+       "p99_mm": 0.48
       },
       "squat": {
-       "max_mm": 6.06,
-       "p99_mm": 0.89
+       "max_mm": 9.02,
+       "p99_mm": 1.85
       }
      },
-     "sha256": "d53dd505bc152e3ce4e1c44d4da504bd45264c6cb04da6d901c4195fa2c7e925",
+     "sha256": "c8649939ac7e032388247d3611c0bf31c37a0dec78e3ec2b78d7b8a362696e3e",
      "tris": 16000,
      "twist_bones": [
       "right_arm",
@@ -136,12 +259,12 @@
       "left_elbow_twist_2",
       "left_elbow_twist_3"
      ],
-     "verts": 8726
+     "verts": 8711
     },
     {
      "bones": 46,
-     "bytes": 200325,
-     "corrective_verts": 4847,
+     "bytes": 255553,
+     "corrective_verts": 10078,
      "correctives": [
       "knee90_l",
       "knee90_r",
@@ -149,6 +272,8 @@
       "knee120_r",
       "knee145_l",
       "knee145_r",
+      "hipflex45_l",
+      "hipflex45_r",
       "hipflex90_l",
       "hipflex90_r",
       "hipflex125_l",
@@ -163,14 +288,76 @@
       "elbow145_r",
       "shabd90_l",
       "shabd90_r",
+      "shabd135_l",
+      "shabd135_r",
       "shabd170_l",
       "shabd170_r",
+      "shflex45_l",
+      "shflex45_r",
+      "shflex90_l",
+      "shflex90_r",
+      "shflex135_l",
+      "shflex135_r",
       "shflex170_l",
-      "shflex170_r"
+      "shflex170_r",
+      "shcross_l",
+      "shcross_r",
+      "shpush_l",
+      "shpush_r"
      ],
      "file": "body-f-lod1.kmesh",
+     "hausdorff_mm": {
+      "rest": {
+       "max": 1.53,
+       "p99": 0.76
+      },
+      "squat": {
+       "max": 24.71,
+       "p99": 5.46
+      }
+     },
+     "r13": {
+      "elbow145_l": 0.9963,
+      "elbow145_r": 0.9802,
+      "knee145_l": 0.899,
+      "knee145_r": 0.8946
+     },
      "roundtrip_pos_err_mm": 0.0131,
-     "sha256": "7fbd87034e2b80c5c7eddb908fbafeca948e2b360f2b1007730714aa0d7bde2e",
+     "runtime_vs_full": {
+      "elbow145": {
+       "max_mm": 3.77,
+       "p99_mm": 1.05
+      },
+      "hipabd45": {
+       "max_mm": 1.7,
+       "p99_mm": 0.84
+      },
+      "hipflex125": {
+       "max_mm": 8.31,
+       "p99_mm": 2.63
+      },
+      "knee145": {
+       "max_mm": 6.79,
+       "p99_mm": 1.93
+      },
+      "pron90": {
+       "max_mm": 1.54,
+       "p99_mm": 0.84
+      },
+      "shabd170": {
+       "max_mm": 1.54,
+       "p99_mm": 0.86
+      },
+      "shflex170": {
+       "max_mm": 1.58,
+       "p99_mm": 0.87
+      },
+      "squat": {
+       "max_mm": 11.34,
+       "p99_mm": 2.92
+      }
+     },
+     "sha256": "0df8c471f00261524b2a5d1150224a41aaa2733e44931d486dc7a39b33662910",
      "tris": 8000,
      "twist_bones": [
       "right_arm",
@@ -202,32 +389,206 @@
       "left_elbow_twist_2",
       "left_elbow_twist_3"
      ],
-     "verts": 4551
+     "verts": 4536
     }
    ],
+   "parts": {
+    "eyes": {
+     "bone": "head",
+     "bytes": 20527,
+     "file": "body-f-eyes.kmesh",
+     "material": "eye: glossy (roughness ~0.1), opaque",
+     "sha256": "293f92ebda4ca62e9b4e9787ca4237af2c40f6b4f72786f1e7a9fe5d811cd6a3",
+     "texture": "eyes.ktx",
+     "tris": 1060,
+     "two_sided": false,
+     "verts": 552
+    },
+    "fit": {
+     "eyes": {
+      "map": "eyes/materials/brownlight_eye.png",
+      "tris": 1060,
+      "verts": 552
+     },
+     "hair": "hair/ponytail01/ponytail01",
+     "hair_fit": {
+      "min_skin_gap_mm": 1.5,
+      "scale": [
+       1.1480459766458002,
+       1.0509896589367962,
+       0.9539333412277924
+      ],
+      "translate": [
+       -0.0033859059402316927,
+       0.8936092577077668,
+       -0.002264145439296067
+      ],
+      "tris": 5352,
+      "verts": 3718
+     },
+     "mh_files": [
+      "hair/ponytail01/ponytail01.obj",
+      "hair/ponytail01/ponytail01_diffuse.png",
+      "eyes/high-poly/high-poly.obj",
+      "eyes/materials/brownlight_eye.png",
+      "eyebrows/eyebrow010/eyebrow010.obj",
+      "eyebrows/eyebrow010/eyebrow010.png"
+     ],
+     "sex": "f"
+    },
+    "hair": {
+     "bone": "head",
+     "bytes": 119979,
+     "file": "body-f-hair.kmesh",
+     "material": "hair cards: alpha (test 0.5 or blend, depth-sorted), two-sided, roughness ~0.7, low specular (flat cards show plates under a sharp highlight)",
+     "sha256": "c2a23976566c799b58b4eba1b3eabcd3ea37099528eb2858e4b055934d01045a",
+     "texture": "hair.ktx",
+     "tris": 5352,
+     "two_sided": true,
+     "verts": 3902
+    }
+   },
    "sex": "f",
+   "skin": {
+    "albedo_skin_srgb": [
+     196,
+     148,
+     120
+    ],
+    "mask": "skinmask.ktx",
+    "mask_mean": 0.6893,
+    "tint": "albedo_lin * mix(1, tone_lin / albedo_skin_lin, mask) (R6)"
+   },
    "source": "gnm",
    "textures": [
     {
      "bytes": 699172,
      "file": "albedo.ktx",
-     "sha256": "fa52f5def6a296af311aa4278f0bd7ca91ff736e2368e13e08e46689f3a6694d"
+     "sha256": "85ae14cbb1493a85aed0f89bff0821b2f9db2b30795d925bee19e56216d2fce5"
+    },
+    {
+     "bytes": 174880,
+     "file": "skinmask.ktx",
+     "sha256": "2f927b0ad670ec043f5804246e9b8b3d101a0d817f4494d2fd07ac33adf62370"
+    },
+    {
+     "bytes": 174880,
+     "file": "eyes.ktx",
+     "sha256": "02f296b3bb4db4745de37b9db985d1355e67ff9ed67eafb03a59f0106467a93d"
+    },
+    {
+     "bytes": 349656,
+     "file": "hair.ktx",
+     "sha256": "421dd45679b7863638a2184d03342395891a3bad21ed7350bd749291635282dc"
     }
    ],
    "zip": {
-    "bytes": 625929,
+    "bytes": 1054231,
     "file": "body-f.zip",
-    "sha256": "711e0261c5ab3a607594d4def0cc826a65c4cd6590cde858d97da5d256ce51bc",
+    "sha256": "41cdf9ca7f87f9e15a98888b1a4936958d1e1d9a170a1b2b948adfd620ba35cb",
     "urls": [
-     "https://github.com/rollychop/kinetry/releases/download/human3d-v1/body-f.zip"
+     "https://github.com/rollychop/kinetry/releases/download/human3d-v2/body-f.zip"
     ]
    }
   },
   "m": {
    "body": "gnm-m",
+   "drivers": {
+    "arm_l": {
+     "coef_max": 2.3996,
+     "cond": 3.7807,
+     "keys": [
+      "shabd90",
+      "shabd135",
+      "shabd170",
+      "shflex45",
+      "shflex90",
+      "shflex135",
+      "shflex170",
+      "shcross",
+      "shpush"
+     ],
+     "kind": 2,
+     "sigma": 0.33
+    },
+    "arm_r": {
+     "coef_max": 2.3996,
+     "cond": 3.7807,
+     "keys": [
+      "shabd90",
+      "shabd135",
+      "shabd170",
+      "shflex45",
+      "shflex90",
+      "shflex135",
+      "shflex170",
+      "shcross",
+      "shpush"
+     ],
+     "kind": 2,
+     "sigma": 0.33
+    },
+    "elbow_l": {
+     "keys": [
+      "elbow90",
+      "elbow120",
+      "elbow145"
+     ],
+     "kind": 0
+    },
+    "elbow_r": {
+     "keys": [
+      "elbow90",
+      "elbow120",
+      "elbow145"
+     ],
+     "kind": 0
+    },
+    "hip_l": {
+     "coef_max": 1.8253,
+     "cond": 2.4224,
+     "keys": [
+      "hipflex45",
+      "hipflex90",
+      "hipflex125",
+      "hipabd45"
+     ],
+     "kind": 2,
+     "sigma": 0.6
+    },
+    "hip_r": {
+     "coef_max": 1.8253,
+     "cond": 2.4224,
+     "keys": [
+      "hipflex45",
+      "hipflex90",
+      "hipflex125",
+      "hipabd45"
+     ],
+     "kind": 2,
+     "sigma": 0.6
+    },
+    "knee_l": {
+     "keys": [
+      "knee90",
+      "knee120",
+      "knee145"
+     ],
+     "kind": 0
+    },
+    "knee_r": {
+     "keys": [
+      "knee90",
+      "knee120",
+      "knee145"
+     ],
+     "kind": 0
+    }
+   },
    "height_m": 1.77,
    "identity": {
     "candidate": {
+     "asym_mm": 1.4236419334436867,
      "chest_d": 0.23322253629328915,
      "female_score": 2.374478331628394,
      "height": 1.7701680471654981,
@@ -243,8 +604,8 @@
    "lods": [
     {
      "bones": 46,
-     "bytes": 382631,
-     "corrective_verts": 9119,
+     "bytes": 471759,
+     "corrective_verts": 17729,
      "correctives": [
       "knee90_l",
       "knee90_r",
@@ -252,6 +613,8 @@
       "knee120_r",
       "knee145_l",
       "knee145_r",
+      "hipflex45_l",
+      "hipflex45_r",
       "hipflex90_l",
       "hipflex90_r",
       "hipflex125_l",
@@ -266,14 +629,26 @@
       "elbow145_r",
       "shabd90_l",
       "shabd90_r",
+      "shabd135_l",
+      "shabd135_r",
       "shabd170_l",
       "shabd170_r",
+      "shflex45_l",
+      "shflex45_r",
+      "shflex90_l",
+      "shflex90_r",
+      "shflex135_l",
+      "shflex135_r",
       "shflex170_l",
-      "shflex170_r"
+      "shflex170_r",
+      "shcross_l",
+      "shcross_r",
+      "shpush_l",
+      "shpush_r"
      ],
      "file": "body-m-lod0.kmesh",
      "fixtures": {
-      "bytes": 854293,
+      "bytes": 853333,
       "file": "body-m-lod0.kfix",
       "poses": [
        "knee145",
@@ -286,47 +661,63 @@
        "squat"
       ],
       "prune_quant_err_mm": 2.542,
-      "sha256": "39fc4bc35f03ab57d0cf9128ca8c354c125bfbc46e6a3ae565830b8934d04f52",
+      "sha256": "998999aa688917a9b7a097d24ac22938366dfed41630e557ac62f0049bf24d77",
       "urls": [
-       "https://github.com/rollychop/kinetry/releases/download/human3d-v1/body-m-lod0.kfix"
+       "https://github.com/rollychop/kinetry/releases/download/human3d-v2/body-m-lod0.kfix"
       ]
+     },
+     "hausdorff_mm": {
+      "rest": {
+       "max": 0.76,
+       "p99": 0.36
+      },
+      "squat": {
+       "max": 12.87,
+       "p99": 2.38
+      }
+     },
+     "r13": {
+      "elbow145_l": 0.9885,
+      "elbow145_r": 0.9903,
+      "knee145_l": 0.9813,
+      "knee145_r": 0.9754
      },
      "roundtrip_pos_err_mm": 0.0135,
      "runtime_vs_full": {
       "elbow145": {
-       "max_mm": 3.26,
-       "p99_mm": 0.46
+       "max_mm": 2.86,
+       "p99_mm": 0.63
       },
       "hipabd45": {
        "max_mm": 0.83,
-       "p99_mm": 0.4
+       "p99_mm": 0.42
       },
       "hipflex125": {
-       "max_mm": 5.37,
-       "p99_mm": 0.67
+       "max_mm": 9.17,
+       "p99_mm": 1.51
       },
       "knee145": {
-       "max_mm": 1.78,
-       "p99_mm": 0.74
+       "max_mm": 7.02,
+       "p99_mm": 1.12
       },
       "pron90": {
-       "max_mm": 0.49,
-       "p99_mm": 0.36
+       "max_mm": 0.61,
+       "p99_mm": 0.38
       },
       "shabd170": {
-       "max_mm": 2.28,
-       "p99_mm": 0.49
-      },
-      "shflex170": {
-       "max_mm": 2.43,
+       "max_mm": 2.18,
        "p99_mm": 0.5
       },
+      "shflex170": {
+       "max_mm": 2.34,
+       "p99_mm": 0.51
+      },
       "squat": {
-       "max_mm": 4.32,
-       "p99_mm": 0.96
+       "max_mm": 9.33,
+       "p99_mm": 1.53
       }
      },
-     "sha256": "f6eb9378a537f1ff6594dab4e06ad1e674a35ee7a8af8e5b81e1099a55ff35cb",
+     "sha256": "6a61e44695e5e90645ebe4b60865eafd8fd711eec2d7d474ca0e4cc8999b3851",
      "tris": 16000,
      "twist_bones": [
       "right_arm",
@@ -358,12 +749,12 @@
       "left_elbow_twist_2",
       "left_elbow_twist_3"
      ],
-     "verts": 8714
+     "verts": 8704
     },
     {
      "bones": 46,
-     "bytes": 201431,
-     "corrective_verts": 4962,
+     "bytes": 260521,
+     "corrective_verts": 10599,
      "correctives": [
       "knee90_l",
       "knee90_r",
@@ -371,6 +762,8 @@
       "knee120_r",
       "knee145_l",
       "knee145_r",
+      "hipflex45_l",
+      "hipflex45_r",
       "hipflex90_l",
       "hipflex90_r",
       "hipflex125_l",
@@ -385,14 +778,76 @@
       "elbow145_r",
       "shabd90_l",
       "shabd90_r",
+      "shabd135_l",
+      "shabd135_r",
       "shabd170_l",
       "shabd170_r",
+      "shflex45_l",
+      "shflex45_r",
+      "shflex90_l",
+      "shflex90_r",
+      "shflex135_l",
+      "shflex135_r",
       "shflex170_l",
-      "shflex170_r"
+      "shflex170_r",
+      "shcross_l",
+      "shcross_r",
+      "shpush_l",
+      "shpush_r"
      ],
      "file": "body-m-lod1.kmesh",
+     "hausdorff_mm": {
+      "rest": {
+       "max": 1.5,
+       "p99": 0.78
+      },
+      "squat": {
+       "max": 24.13,
+       "p99": 4.7
+      }
+     },
+     "r13": {
+      "elbow145_l": 0.9886,
+      "elbow145_r": 0.9901,
+      "knee145_l": 0.9308,
+      "knee145_r": 0.913
+     },
      "roundtrip_pos_err_mm": 0.0135,
-     "sha256": "242e3319e8b0282470a3f43a988ae7fd1b30454d845886b05c2c791b5bf92090",
+     "runtime_vs_full": {
+      "elbow145": {
+       "max_mm": 2.84,
+       "p99_mm": 0.98
+      },
+      "hipabd45": {
+       "max_mm": 1.67,
+       "p99_mm": 0.86
+      },
+      "hipflex125": {
+       "max_mm": 9.69,
+       "p99_mm": 2.73
+      },
+      "knee145": {
+       "max_mm": 9.51,
+       "p99_mm": 1.69
+      },
+      "pron90": {
+       "max_mm": 1.51,
+       "p99_mm": 0.86
+      },
+      "shabd170": {
+       "max_mm": 2.41,
+       "p99_mm": 0.89
+      },
+      "shflex170": {
+       "max_mm": 2.46,
+       "p99_mm": 0.91
+      },
+      "squat": {
+       "max_mm": 8.05,
+       "p99_mm": 2.6
+      }
+     },
+     "sha256": "9fd741eab118bd5b1c6a5b4d01e65ad2a35bc9c91d17a5a021ec4de72fc32304",
      "tris": 8000,
      "twist_bones": [
       "right_arm",
@@ -424,29 +879,110 @@
       "left_elbow_twist_2",
       "left_elbow_twist_3"
      ],
-     "verts": 4549
+     "verts": 4525
     }
    ],
+   "parts": {
+    "eyes": {
+     "bone": "head",
+     "bytes": 20527,
+     "file": "body-m-eyes.kmesh",
+     "material": "eye: glossy (roughness ~0.1), opaque",
+     "sha256": "4a8ec747451ad044ce3a3033482ccadd044e1e285868d7deead06e5c6a765624",
+     "texture": "eyes.ktx",
+     "tris": 1060,
+     "two_sided": false,
+     "verts": 552
+    },
+    "fit": {
+     "eyes": {
+      "map": "eyes/materials/brown_eye.png",
+      "tris": 1060,
+      "verts": 552
+     },
+     "hair": "hair/short02/short02",
+     "hair_fit": {
+      "min_skin_gap_mm": 1.49,
+      "scale": [
+       1.0044470467019546,
+       0.9793905260938002,
+       0.9543340054856457
+      ],
+      "translate": [
+       0.002660686929262912,
+       0.858003971936218,
+       -0.008729526260138641
+      ],
+      "tris": 3344,
+      "verts": 1755
+     },
+     "mh_files": [
+      "hair/short02/short02.obj",
+      "hair/short02/short02_diffuse.png",
+      "eyes/high-poly/high-poly.obj",
+      "eyes/materials/brown_eye.png",
+      "eyebrows/eyebrow010/eyebrow010.obj",
+      "eyebrows/eyebrow010/eyebrow010.png"
+     ],
+     "sex": "m"
+    },
+    "hair": {
+     "bone": "head",
+     "bytes": 61555,
+     "file": "body-m-hair.kmesh",
+     "material": "hair cards: alpha (test 0.5 or blend, depth-sorted), two-sided, roughness ~0.7, low specular (flat cards show plates under a sharp highlight)",
+     "sha256": "a66bad5fc8e6bedc740a0a47d417c067aef185025ca175446be1b4fc95cef304",
+     "texture": "hair.ktx",
+     "tris": 3344,
+     "two_sided": true,
+     "verts": 1794
+    }
+   },
    "sex": "m",
+   "skin": {
+    "albedo_skin_srgb": [
+     182,
+     134,
+     106
+    ],
+    "mask": "skinmask.ktx",
+    "mask_mean": 0.6105,
+    "tint": "albedo_lin * mix(1, tone_lin / albedo_skin_lin, mask) (R6)"
+   },
    "source": "gnm",
    "textures": [
     {
      "bytes": 699172,
      "file": "albedo.ktx",
-     "sha256": "d5f6efb81a2f526292c0efb95965ffb7f0b1973200eaa66216a8ee76f59ae92b"
+     "sha256": "97d95f59bec5e8ade0069aa56945a022afc258c319278b872ef35339584fb2be"
+    },
+    {
+     "bytes": 174880,
+     "file": "skinmask.ktx",
+     "sha256": "4df0199ecb73287efb9bd505dbfbbe2932c54a1ee7f404bab2e2916d7e7990c4"
+    },
+    {
+     "bytes": 174880,
+     "file": "eyes.ktx",
+     "sha256": "c635abafc8f8928cba64e4a45d9de9d3ff09264583447485ad38dd4d3201873e"
+    },
+    {
+     "bytes": 349656,
+     "file": "hair.ktx",
+     "sha256": "47f4d732f613cc34e5d5b75d2f4e6436281e70514d8d87a7c055ccd6aa132dd9"
     }
    ],
    "zip": {
-    "bytes": 591104,
+    "bytes": 903874,
     "file": "body-m.zip",
-    "sha256": "93168c473226298ae30fa2885907caddc6a9bc68ab3a4882e52256f1182a1fce",
+    "sha256": "98ed63f7657e8784b7926223c0b4d9c06d9a24850468e6c8aa597ee9630659e2",
     "urls": [
-     "https://github.com/rollychop/kinetry/releases/download/human3d-v1/body-m.zip"
+     "https://github.com/rollychop/kinetry/releases/download/human3d-v2/body-m.zip"
     ]
    }
   }
  },
- "human3dVersion": 1,
+ "human3dVersion": 2,
  "inputs": {
   "blender": {
    "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
@@ -455,6 +991,7 @@
   "etc2comp": {
    "commit": "39422c1aa2f4889d636db5790af1d0be6ff3a226",
    "licence": "Apache-2.0",
+   "licenseSha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
    "repo": "https://github.com/google/etc2comp"
   },
   "gnmCode": {
@@ -463,6 +1000,7 @@
    "repo": "https://github.com/google/GNM"
   },
   "gnmModel": {
+   "cardSha256": "d10d5a701cd46638e3066633b4f93ccd29209210f825e69ee0c65a3cec79fceb",
    "hfRepo": "google/gnm-v4",
    "licence": "Apache-2.0",
    "path": "v4_0/gnm_body.npz",
@@ -481,7 +1019,16 @@
    "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
    "use": [
     "skins/young_caucasian_female/young_lightskinned_female_diffuse.png",
-    "skins/young_caucasian_male/young_lightskinned_male_diffuse.png"
+    "skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+    "eyes/high-poly/high-poly.obj",
+    "eyes/materials/brown_eye.png",
+    "eyes/materials/brownlight_eye.png",
+    "hair/ponytail01/ponytail01.obj",
+    "hair/ponytail01/ponytail01_diffuse.png",
+    "hair/short02/short02.obj",
+    "hair/short02/short02_diffuse.png",
+    "eyebrows/eyebrow010/eyebrow010.obj",
+    "eyebrows/eyebrow010/eyebrow010.png"
    ]
   }
  },
@@ -494,9 +1041,10 @@
   "credits": [
    "GNM Body by Google, Apache License 2.0, modified (shape sampled, skin only, decimated, re-rigged weights, baked correctives)",
    "Skin detail from MakeHuman system assets, CC0 1.0 (no attribution required)",
+   "Eyes, hair cards (ponytail01, short02) and brows (eyebrow010) from MakeHuman system assets, CC0 1.0 (no attribution required), re-fitted and re-coloured",
    "Studio light: Poly Haven studio_small_09, CC0 1.0 (no attribution required)"
   ],
-  "files_checked": 6,
+  "files_checked": 15,
   "gate_ok": true
  },
  "pick": "gnm",
@@ -506,8 +1054,9 @@
   "file": "studio-probe.kprb",
   "sha256": "18c323067f3704bcc3803690688e43e9553fe55b3ce7fe5346d4ae824d72147a",
   "urls": [
-   "https://github.com/rollychop/kinetry/releases/download/human3d-v1/studio-probe.kprb"
+   "https://github.com/rollychop/kinetry/releases/download/human3d-v2/studio-probe.kprb"
   ]
  },
- "release": "human3d-v1"
+ "release": "human3d-v2",
+ "runner": "ubuntu24 20261129.29.1"
 }

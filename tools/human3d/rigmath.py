@@ -246,7 +246,7 @@ def section_area(verts, tris, center, normal, vmask=None, radius=0.2):
     return abs(area)
 
 
-def penetration(verts, tris, a_idx, b_idx, rest, min_rest_gap=0.08, max_gap=0.03, chunk=512, facing=True):
+def penetration(verts, tris, a_idx, b_idx, rest, min_rest_gap=0.08, max_gap=0.03, chunk=512, facing=True, k=4):
     """How deep vertices of set A sit inside the surface of set B (nearest-vertex test, B's posed normals).
 
     Pairs that were within min_rest_gap at rest are ignored (they are neighbours across the joint, not a clash).
@@ -254,12 +254,15 @@ def penetration(verts, tris, a_idx, b_idx, rest, min_rest_gap=0.08, max_gap=0.03
     always face each other; without this, a vertex beside the other part (e.g. the front of the knee next to a
     flattened hamstring patch 6 cm away) reads as "inside" from the far vertex's normal; and A must sit within a
     30 deg cone behind B's normal (+ 4 mm).
+    k (v2): the depth is the smallest over A's k nearest B vertices (a vertex is inside only if every nearby patch
+    of B agrees): one far crease wall can no longer report a vertex 6 cm away at the side of the knee as 5 cm deep.
     Returns (max depth, 99th percentile depth) in metres."""
     if len(a_idx) == 0 or len(b_idx) == 0:
         return 0.0, 0.0
     nrm = vertex_normals(verts, tris)
     B = verts[b_idx]
     Br = rest[b_idx]
+    k = max(1, min(k, len(b_idx)))
     depths = []
     for i in range(0, len(a_idx), chunk):
         ai = a_idx[i:i + chunk]
@@ -267,19 +270,25 @@ def penetration(verts, tris, a_idx, b_idx, rest, min_rest_gap=0.08, max_gap=0.03
         d2 = ((A[:, None, :] - B[None, :, :]) ** 2).sum(-1)
         rest_d = np.sqrt(((rest[ai][:, None, :] - Br[None, :, :]) ** 2).sum(-1))
         d2 = np.where(rest_d < min_rest_gap, np.inf, d2)
-        j = np.argmin(d2, axis=1)
-        dist = np.sqrt(d2[np.arange(len(ai)), j])
-        ok = dist < max_gap
-        dvec = A - B[j]
-        dot = np.sum(dvec * nrm[b_idx[j]], axis=1)
-        if facing:
-            ok &= np.sum(nrm[ai] * nrm[b_idx[j]], axis=1) < 0
-            # behind B within a 30 deg cone of its normal (+ 4 mm, about one edge): further sideways, B's tangent plane says nothing about
-            # whether A is inside (the armpit hollow, a crease's far wall)
-            lat = np.linalg.norm(dvec - dot[:, None] * nrm[b_idx[j]], axis=1)
-            ok &= lat <= 0.58 * np.abs(dot) + 0.004
-        dep = np.where(ok & (dot < 0), -dot, 0.0)
-        depths.append(dep)
+        J = np.argsort(d2, axis=1)[:, :k]
+        dep = np.full(len(ai), np.inf)
+        for q in range(k):
+            j = J[:, q]
+            dist = np.sqrt(d2[np.arange(len(ai)), j])
+            ok = dist < max_gap
+            dvec = A - B[j]
+            dot = np.sum(dvec * nrm[b_idx[j]], axis=1)
+            if facing:
+                ok &= np.sum(nrm[ai] * nrm[b_idx[j]], axis=1) < 0
+                # behind B within a 30 deg cone of its normal (+ 4 mm, about one edge): further sideways, B's tangent
+                # plane says nothing about whether A is inside (the armpit hollow, a crease's far wall)
+                lat = np.linalg.norm(dvec - dot[:, None] * nrm[b_idx[j]], axis=1)
+                ok &= lat <= 0.58 * np.abs(dot) + 0.004
+            # a neighbour out of range (no k-th B within max_gap) doesn't vote
+            valid = np.isfinite(d2[np.arange(len(ai)), j]) & (dist < max_gap)
+            dq = np.where(ok & (dot < 0), -dot, 0.0)
+            dep = np.where(valid, np.minimum(dep, dq), dep)
+        depths.append(np.where(np.isfinite(dep), dep, 0.0))
     d = np.concatenate(depths)
     return float(d.max()), float(np.percentile(d, 99))
 

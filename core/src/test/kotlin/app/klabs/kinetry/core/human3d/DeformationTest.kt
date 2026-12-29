@@ -14,11 +14,6 @@ import kotlin.test.assertTrue
 class DeformationTest {
     private val sexes = listOf("f", "m")
 
-    companion object {
-        /** Interim elbow floor until the LOD0 elbow transfer is fixed in the pipeline (see [elbowKeepsR13VolumeOnLod0]). */
-        const val ELBOW_INTERIM = 0.70
-    }
-
     /** Nearest positive hit distance of a ray with the triangles whose 3 corners are all in [mask], or 0. */
     private fun rayHit(mesh: KMesh, pos: DoubleArray, mask: BooleanArray, o: DoubleArray, dir: DoubleArray): Double {
         val n = sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2])
@@ -85,15 +80,13 @@ class DeformationTest {
     }
 
     @Test
-    fun kneeAndElbowKeepTheirVolumeAt145() = hinge145(elbowLimit = ELBOW_INTERIM)
+    fun kneeAndElbowKeepTheirVolumeAt145() = hinge145(elbowLimit = 0.85)
 
     /**
-     * R13's 0.85 for the elbow on the shipped LOD0. On LOD0 the right elbows keep 0.849 (F) and 0.745 (M) at 145 deg
-     * (left 0.97 / 0.92; runtime.py on the same LOD0 agrees), while the M0 report measured 0.98-1.00 on the
-     * full-resolution mesh. Pipeline follow-up (M0 review): run the R13 checks on LOD0 in pack.py and fix the
-     * elbow's LOD0 transfer or decimation.
+     * R13's 0.85 for the elbow on the shipped LOD0. human3d-v1's LOD0 kept only 0.849 (F) / 0.745 (M) on the right
+     * (a decimated straight-arm elbow cut the bent elbow's curve with flat facets); human3d-v2 keeps the elbows' full
+     * rings in both LODs (blender_lod.py --protect) and pack.py gates R13 on every LOD.
      */
-    @org.junit.Ignore("M0 pipeline follow-up: right elbows at 145 deg keep 0.85 (F) / 0.75 (M) of their outer radius on LOD0")
     @Test
     fun elbowKeepsR13VolumeOnLod0() = hinge145(elbowLimit = 0.85)
 
