@@ -40,7 +40,7 @@
     <string name="h3d_close">Close</string>
     <string name="h3d_without_weight">Shown without the weight.</string>
     <string name="h3d_hint_inline">Drag sideways to turn. Open full screen to zoom.</string>
-    <string name="h3d_hint_full">Drag to turn. Pinch to zoom. Double-tap to reset.</string>
+    <string name="h3d_hint_full">Drag to turn. Pinch to zoom. Double-tap a part to zoom in on it, again to zoom out.</string>
     <string name="h3d_hot">The motion is paused while the phone cools down.</string>
     <string name="h3d_preset_front">Front</string>
     <string name="h3d_preset_three_quarter">¾</string>

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -43,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
@@ -443,7 +445,10 @@ private fun HalfSpeedToggle(on: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
-/** Full screen (R8): every gesture is the view's: drag turns (both ways), pinch zooms to 3×, double-tap resets. */
+/**
+ * Full screen (R8): every gesture is the view's: drag turns (both ways), pinch zooms to 3× toward the fingers,
+ * double-tap on the body zooms to that part (again, or off the body: back out); Reset glides home.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FullScreenViewer(
@@ -476,7 +481,15 @@ private fun FullScreenViewer(
                                 if (event.changes.size > 1) multi = true
                                 val zoom = event.calculateZoom()
                                 val pan = event.calculatePan()
-                                if (zoom != 1f) controller.zoom(zoom)
+                                if (zoom != 1f) {
+                                    // toward the point between the fingers (it stays under them)
+                                    val at = event.calculateCentroid(useCurrent = true)
+                                    if (at.isSpecified && size.width > 0 && size.height > 0) {
+                                        controller.zoomAt(zoom, 2f * at.x / size.width - 1f, 1f - 2f * at.y / size.height)
+                                    } else {
+                                        controller.zoom(zoom)
+                                    }
+                                }
                                 if (pan != Offset.Zero) controller.drag(pan.x * degPerPx, pan.y * degPerPx)
                                 event.changes.firstOrNull()?.let { tracker.addPosition(it.uptimeMillis, it.position) }
                                 event.changes.forEach { if (it.positionChanged()) it.consume() }
@@ -487,7 +500,13 @@ private fun FullScreenViewer(
                             }
                         }
                     }
-                    .pointerInput(controller) { detectTapGestures(onDoubleTap = { controller.reset() }) }
+                    .pointerInput(controller) {
+                        // on the body: zoom to that part (face, knee, shoulder…); again, or off the body: back out
+                        detectTapGestures(onDoubleTap = { at ->
+                            if (size.width > 0 && size.height > 0) controller.doubleTap(2f * at.x / size.width - 1f, 1f - 2f * at.y / size.height)
+                            else controller.reset()
+                        })
+                    }
                     .viewerSemantics(exerciseName, controller, ui),
             )
             Row(
