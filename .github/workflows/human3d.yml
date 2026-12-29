@@ -254,7 +254,7 @@ jobs:
           fi
           cd dist/pack
           { echo "Kinetry 3D human body data $TAG (built from ${GITHUB_SHA::7}). Data only; not in the app yet."; echo;
-            cat ATTRIBUTION.md 2>/dev/null; echo; cat ../bakeoff.md; } > /tmp/notes.md
+            cat "$GITHUB_WORKSPACE/tools/human3d/ATTRIBUTION-gnm.md"; echo; cat ../bakeoff.md; } > /tmp/notes.md
           gh release create "$TAG" body-f.zip body-m.zip body-f-lod0.kfix body-m-lod0.kfix studio-probe.kprb human3d-manifest.json \
             --prerelease --latest=false --target "$GITHUB_SHA" --title "3D human bodies ${TAG#human3d-}" --notes-file /tmp/notes.md
       - name: Verify the published files

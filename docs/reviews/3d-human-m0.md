@@ -137,3 +137,12 @@ picked by build score inside a height band (F 1.60–1.74 m, M 1.72–1.88 m); t
 - Textures in the packs: albedo 1024² (MakeHuman CC0 skin detail on our tone, our sportswear, painted hair cap;
   face = plan fallback), ETC2 KTX via etc2comp 39422c1a (pinned), 699 KB in the zip. Studio probe from Poly Haven
   studio_small_09 (CC0, SHA-pinned): 32,892 B (≤ 40 KB). Zips: body-f 626,317 B, body-m 605,190 B (cap 2.5 MB).
+- **Sheet refresh** (runs 52464394368, 52468858754): `screens/3d/look-gnm-{f,m}.jpg` replaced (textured, studio
+  HDRI, 19 shots each). Looked at them: male neckline now smooth; the female top's box armhole read as a torn corner
+  and every mask edge (hems, leg stripes) showed a texel staircase in close-ups. Fixed in 0dddaaeb: albedo baked at
+  2× and box-filtered in linear light, female top side edge one sloped line. Second sheet: edges clean.
+  Old `bakeoff-*` and `look-mpfb-*` files in screens/3d are from the bake-off and should be archived (not deleted
+  here). Still visible, not M0 blockers: painted buzz-cut hair cap on both (hair cards are M1), a small crease notch
+  behind the male knee at the shorts hem in the squat close-up, face uses the plan's neutral fallback.
+- Run 52468858754 (0dddaaeb): test, build, **verify (all SHAs reproduced)**, report green; Debug build green.
+- **Publish:** dispatched `publish=true` on wip/3d-human (run 52473722751) → `human3d-v1` prerelease.
