@@ -42,9 +42,20 @@ fun main(args: Array<String>) {
 
     fun renderer(sex: String, lod: Int): HumanRenderer {
         val dir = File(packs, "body-$sex")
-        val mesh = KMesh.read(File(dir, "body-$sex-lod$lod.kmesh").readBytes())
-        val albedo = Ktx1.read(File(dir, "albedo.ktx").readBytes())
-        return HumanRenderer(gl).also { it.setup(HumanRenderer.Assets(mesh, sex, albedo, probe)) }
+        fun ktx(n: String) = Ktx1.read(File(dir, n).readBytes())
+        fun kmesh(n: String) = KMesh.read(File(dir, n).readBytes())
+        // the albedo's own skin colour, from the pack's body.json (as the manifest pins it)
+        val skin = Regex("\"albedo_skin_srgb\"\\s*:\\s*\\[\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)")
+            .find(File(dir, "body.json").readText())?.groupValues?.drop(1)?.map { it.toInt() }?.toIntArray()
+        val assets = HumanRenderer.Assets(
+            kmesh("body-$sex-lod$lod.kmesh"), sex, ktx("albedo.ktx"), probe,
+            skinMask = ktx("skinmask.ktx"), skinSrgb = skin,
+            parts = listOf(
+                HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, kmesh("body-$sex-eyes.kmesh"), ktx("eyes.ktx")),
+                HumanRenderer.Part(HumanRenderer.Part.Kind.HAIR, kmesh("body-$sex-hair.kmesh"), ktx("hair.ktx")),
+            ),
+        )
+        return HumanRenderer(gl).also { it.setup(assets) }
     }
 
     val clip = SquatClips.BODYWEIGHT
@@ -146,6 +157,36 @@ fun main(args: Array<String>) {
             ImageIO.write(big.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "$sex-zoom3-bottom.png"))
             if (rr !== r) rr.release()
         }
+        // close-ups: the camera at the 3x zoom's distance from the part it looks at (the app zooms on the fit centre;
+        // here it is aimed at the part), rendered at 2x and kept whole: face, hair (back, side), knee, shoulder
+        val hi = Target(gl, 1600, 1200, 4)
+        for (sex in listOf("f", "m")) {
+            val rr = if (sex == "f") r else renderer("m", 0)
+            rr.setClip(clip)
+            val shots = listOf(
+                Triple("face", 0.0, Triple(OrbitCamera.Preset.FRONT, 5, 0.03f)),
+                Triple("face34", 0.0, Triple(OrbitCamera.Preset.THREE_QUARTER, 5, 0.03f)),
+                Triple("hair-back", 0.0, Triple(OrbitCamera.Preset.BACK, 5, 0.0f)),
+                Triple("hair-side", 0.0, Triple(OrbitCamera.Preset.SIDE, 5, 0.0f)),
+                Triple("knee", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 15, 0f)),
+                Triple("shoulder", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 7, 0f)),
+                Triple("armpit", bottom, Triple(OrbitCamera.Preset.SIDE, 7, -0.05f)),
+            )
+            for ((name, t, view) in shots) {
+                rr.pose(t)
+                val (preset, joint, lift) = view
+                val j = rr.body.joints
+                val cam = OrbitCamera(); cam.preset(preset, instant = true); cam.setZoom(3f)
+                // the distance a 3x zoom has for this clip and view
+                cam.aspect = 4f / 3f; cam.setFit(rr.fit)
+                val d = cam.distance()
+                cam.focus = floatArrayOf(j[3 * joint].toFloat(), j[3 * joint + 1].toFloat() + lift, j[3 * joint + 2].toFloat(), d)
+                ImageIO.write(hi.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "closeup-$sex-$name.png"))
+            }
+            if (rr !== r) rr.release()
+        }
+        hi.release()
+        r.setClip(clip)
         // every squat-family clip, three-quarter at its bottom
         for (c in SquatClips.ALL) {
             r.setClip(c); r.pose(ViewerController.bottomTime(c))

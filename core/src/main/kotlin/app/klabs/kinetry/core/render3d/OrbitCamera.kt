@@ -96,6 +96,12 @@ class OrbitCamera {
     /** Upright cylinder around the fit centre's vertical axis that holds the clip: half height and x-z radius. */
     var halfHeight = 0.9f; var radiusXZ = 0.5f
 
+    /**
+     * Review renders only (tools/render-test close-ups): look at this point (x, y, z) from this distance in place of
+     * the fit centre and the zoomed fit distance. The app never sets it.
+     */
+    var focus: FloatArray? = null
+
     fun setFit(x: Float, y: Float, z: Float, r: Float) { cx = x; cy = y; cz = z; radius = r.coerceAtLeast(0.2f); halfHeight = radius; radiusXZ = radius }
 
     /** The fit from [PosedBody.clipBounds]' 7 values: sphere for the distance floor, cylinder for framing. */
@@ -198,11 +204,14 @@ class OrbitCamera {
 
     /** Eye position into [out] (x, y, z). */
     fun eye(out: FloatArray) {
-        val d = distance()
+        // plain ifs, no nullable Float: nothing boxed per frame
+        val f = focus
+        val d = if (f != null) f[3] else distance()
+        val tx = if (f != null) f[0] else cx; val ty = if (f != null) f[1] else cy; val tz = if (f != null) f[2] else cz
         val yr = yaw * PI.toFloat() / 180f; val pr = pitch * PI.toFloat() / 180f
-        out[0] = cx + d * cos(pr) * sin(yr)
-        out[1] = cy + d * sin(pr)
-        out[2] = cz + d * cos(pr) * cos(yr)
+        out[0] = tx + d * cos(pr) * sin(yr)
+        out[1] = ty + d * sin(pr)
+        out[2] = tz + d * cos(pr) * cos(yr)
     }
 
     private val eyeTmp = FloatArray(3)
@@ -216,7 +225,9 @@ class OrbitCamera {
         // the floor runs under the camera: a near plane past it would cut the floor (and its shadow) off with a line
         val near = 0.1f
         val far = d + 12f * radius + 20f
-        Mat4.lookAt(v, 0, eyeTmp[0], eyeTmp[1], eyeTmp[2], cx, cy, cz, 0f, 1f, 0f)
+        val f = focus
+        if (f == null) Mat4.lookAt(v, 0, eyeTmp[0], eyeTmp[1], eyeTmp[2], cx, cy, cz, 0f, 1f, 0f)
+        else Mat4.lookAt(v, 0, eyeTmp[0], eyeTmp[1], eyeTmp[2], f[0], f[1], f[2], 0f, 1f, 0f)
         Mat4.perspective(p, 0, fovYDeg * PI.toFloat() / 180f, aspect, near, far)
         Mat4.mul(p, 0, v, 0, out, o)
         eyeOut[0] = eyeTmp[0]; eyeOut[1] = eyeTmp[1]; eyeOut[2] = eyeTmp[2]
