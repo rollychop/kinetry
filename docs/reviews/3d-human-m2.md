@@ -102,12 +102,15 @@ and the same GLSL (R11b):
   progress Cancel, ready view has the description and Turn/Pause actions, ½× and full screen open.
 - Roborazzi (`ScreenshotsTest3d*`, the view shows the llvmpipe poster, R11c): 80–89 × light, dark, 1.6× text and
   Hindi.
-- Debug build green: all unit tests, release APK/AAB, size gate, manifest network checks, screenshots.
+- Final CI on 889489f7 (after merging origin/wip/3d-human): Debug build green (all unit tests, release APK/AAB, size
+  gate, manifest network checks, screenshots), 3D render goldens green (27/27 at 0.000 %), 3D human bodies green.
 
 ## Size (R17: M1 + M2 ≤ 200 KB)
 
-Size gate on 3a0619d8: **APK +189,602 B, AAB +175,981 B over release-16** (main has neither M1 nor M2, so this is
-both). Total vs release-6: APK +2,519,094 B, AAB +2,605,601 B of the 3 MB cap (≈ 394 KB left on the AAB).
+Size gate on 3a0619d8 (M1 + M2): **APK +189,602 B, AAB +175,981 B over release-16** (main has neither). After merging
+the latest wip/3d-human (889489f7, adds the walk/jog gait JSON as `:core` resources): **APK +207,521 B, AAB +195,143 B**:
+the AAB (what Play serves) is inside 200 KB, the universal APK 7.5 KB over the 200 KB target (well inside the 600 KB
+gate). Total vs release-6: APK +2,537,013 B, AAB +2,624,763 B of the 3 MB cap (≈ 375 KB left on the AAB).
 
 ## Look (from the goldens job; screens/3d-viewer/)
 
