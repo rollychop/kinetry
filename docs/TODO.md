@@ -111,6 +111,14 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [ ] M1: grip/open finger morphs; corrective normal blend rule; `.kmesh` Kotlin parser + parity test against `.kfix` (≤ 1 mm, ≤ 3 mm pruned; GNM M LOD0 is 3.5 mm after u8 quantisation — check).
 - [ ] O2 extra: after the refreshed sheet Rohit may pick 1 of 3 sampled looks per body (`looks-gnm-{f,m}.json`), or leave it to us.
 
+## 3D view M2 (branch `wip/3d-viewer`; report [3d-human-m2.md](reviews/3d-human-m2.md))
+
+- [ ] Review loop: code reviewer + UI/UX critic + tester (`wip/3d-viewer-tests`), fixer, recheck, merge (first user-visible 3D).
+- [ ] Look items that belong to the packs (v2 on `wip/3d-human`): shoulder bulge with arms forward at 140°, a hairline crack at the armpit in close views, no eyes/brows yet, skin mask (the shader guesses skin by colour until the pack carries a mask).
+- [ ] Props (M3): goblet and sumo squats hold nothing yet ("Shown without the weight").
+- [ ] R11d emulator smoke (swiftshader, manual dispatch): not built; the llvmpipe goldens cover the shaders and the JVM tests the GL thread's logic only.
+- [ ] Real-phone 74–77 and 81–83 (owner).
+
 ## Ideas (owner to say go)
 - [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — superseded by the 3D human plan above (replays are M5).
 

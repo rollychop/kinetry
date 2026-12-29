@@ -192,7 +192,7 @@ uniform vec4 uContact[6];
 out vec4 oColor;
 void main() {
     vec2 st = (vXZ - uRect.xy) / uRect.z * 0.5 + 0.5;
-    float edge = smoothstep(0.0, 0.12, st.x) * smoothstep(0.0, 0.12, st.y) * smoothstep(1.0, 0.88, st.x) * smoothstep(1.0, 0.88, st.y);
+    float edge = smoothstep(0.0, 0.2, st.x) * smoothstep(0.0, 0.2, st.y) * smoothstep(1.0, 0.8, st.x) * smoothstep(1.0, 0.8, st.y);
     float sh = texture(uShadow, clamp(st, 0.0, 1.0)).r * edge;
     // contact shading: a tight dark blob under each foot point (and hand) that is on or near the floor
     float ao = 0.0;

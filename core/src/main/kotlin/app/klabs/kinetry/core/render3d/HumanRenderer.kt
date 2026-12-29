@@ -368,7 +368,7 @@ class HumanRenderer(private val gl: Gles) {
 
     companion object {
         const val SHADOW_SIZE = 256
-        const val SHADOW_HALF = 1.6f
+        const val SHADOW_HALF = 2.2f
         const val BLUR_SPACING = 1.6f
         const val FIT_SAMPLES = 24
         const val FLOOR = 40f
