@@ -20,13 +20,29 @@ class Human3dManifest private constructor(
 ) {
     class FileRef(val file: String, val sha256: String, val bytes: Long, val urls: List<String>)
     class Lod(val file: String, val sha256: String, val bytes: Long, val tris: Int, val bones: Int)
-    class Body(val sex: String, val heightM: Double, val zip: FileRef, val lods: List<Lod>)
+    /** A file inside a body zip pinned by size and SHA-256 (v2: eyes/hair .kmesh parts, .ktx textures). */
+    class Inner(val file: String, val sha256: String, val bytes: Long)
+    /**
+     * A body. v2 adds [parts] ("eyes", "hair": rigid .kmesh files on the head bone, with their texture name) and
+     * [textures] (albedo.ktx, skinmask.ktx, eyes.ktx, hair.ktx), and [skinSrgb], the skin colour the albedo was
+     * baked at (the R6 tint is albedo * mix(1, tone / skinSrgb (linear), mask)).
+     */
+    class Body(
+        val sex: String, val heightM: Double, val zip: FileRef, val lods: List<Lod>,
+        val parts: Map<String, Inner> = emptyMap(),
+        val partTextures: Map<String, String> = emptyMap(),
+        val textures: List<Inner> = emptyList(),
+        val skinSrgb: List<Int> = emptyList(),
+    )
 
     /** Checks [data] against [ref]'s size and SHA-256. */
     fun verify(ref: FileRef, data: ByteArray) = verify(ref.file, ref.bytes, ref.sha256, data)
 
     /** Checks an unzipped LOD against its pins. */
     fun verify(lod: Lod, data: ByteArray) = verify(lod.file, lod.bytes, lod.sha256, data)
+
+    /** Checks an unzipped part or texture against its pins. */
+    fun verify(f: Inner, data: ByteArray) = verify(f.file, f.bytes, f.sha256, data)
 
     @Serializable
     private class JFile(val file: String, val sha256: String, val bytes: Long, val urls: List<String> = emptyList())
@@ -35,7 +51,18 @@ class Human3dManifest private constructor(
     private class JLod(val file: String, val sha256: String, val bytes: Long, val tris: Int, val bones: Int)
 
     @Serializable
-    private class JBody(val sex: String, @SerialName("height_m") val heightM: Double, val zip: JFile, val lods: List<JLod>)
+    private class JInner(val file: String, val sha256: String, val bytes: Long, val texture: String? = null)
+
+    @Serializable
+    private class JSkin(@SerialName("albedo_skin_srgb") val albedoSkinSrgb: List<Int> = emptyList())
+
+    @Serializable
+    private class JBody(
+        val sex: String, @SerialName("height_m") val heightM: Double, val zip: JFile, val lods: List<JLod>,
+        val parts: Map<String, kotlinx.serialization.json.JsonElement> = emptyMap(),
+        val textures: List<JInner> = emptyList(),
+        val skin: JSkin? = null,
+    )
 
     @Serializable
     private class JLicence(val credits: List<String> = emptyList())
@@ -51,7 +78,10 @@ class Human3dManifest private constructor(
     )
 
     companion object {
-        const val VERSION = 1
+        /** human3d-v2 (kmesh v3, eyes and hair parts, skin mask). */
+        const val VERSION = 2
+        /** Manifest versions [parse] accepts. */
+        val VERSIONS = setOf(1, 2)
         /** The only place packs come from (GitHub release assets of the app's own repository). */
         const val URL_PREFIX = "https://github.com/rollychop/kinetry/releases/download/"
         /** R5: a body pack stays at or under 2.5 MB. */
@@ -66,7 +96,7 @@ class Human3dManifest private constructor(
             } catch (e: Exception) {
                 throw Human3dPackException("human3d manifest: ${e.javaClass.simpleName}")
             }
-            if (r.human3dVersion != VERSION) fail("version ${r.human3dVersion}")
+            if (r.human3dVersion !in VERSIONS) fail("version ${r.human3dVersion}")
             if (!r.pinned) fail("not pinned")
             if (!NAME.matches(r.release)) fail("release name")
             fun file(f: JFile, maxBytes: Long): FileRef {
@@ -89,7 +119,31 @@ class Human3dManifest private constructor(
                     if (it.tris <= 0 || it.bones !in 1..255) fail("${it.file}: tris/bones")
                     Lod(it.file, it.sha256, it.bytes, it.tris, it.bones)
                 }
-                Body(b.sex, b.heightM, file(b.zip, MAX_BODY_ZIP), lods)
+                fun inner(f: JInner, ext: String): Inner {
+                    if (!NAME.matches(f.file) || !f.file.endsWith(ext)) fail("file ${f.file.take(40)}")
+                    if (!HEX.matches(f.sha256)) fail("${f.file}: sha256")
+                    if (f.bytes <= 0 || f.bytes > 16L shl 20) fail("${f.file}: bytes")
+                    return Inner(f.file, f.sha256, f.bytes)
+                }
+                val parts = LinkedHashMap<String, Inner>()
+                val partTex = LinkedHashMap<String, String>()
+                for ((k, v) in b.parts) {
+                    if (k == "fit") continue
+                    val jp = try {
+                        JSON.decodeFromJsonElement(JInner.serializer(), v)
+                    } catch (e: Exception) {
+                        fail("body $key part $k")
+                    }
+                    if (k !in setOf("eyes", "hair")) fail("body $key part $k")
+                    parts[k] = inner(jp, ".kmesh")
+                    jp.texture?.let { t -> if (!NAME.matches(t) || !t.endsWith(".ktx")) fail("part $k texture"); partTex[k] = t }
+                }
+                val tex = b.textures.map { inner(it, ".ktx") }
+                val skin = b.skin?.albedoSkinSrgb ?: emptyList()
+                if (skin.isNotEmpty() && (skin.size != 3 || skin.any { it !in 0..255 })) fail("body $key skin colour")
+                if (r.human3dVersion >= 2 && (parts.keys != setOf("eyes", "hair") || tex.size < 4 || skin.isEmpty()))
+                    fail("body $key: v2 needs eyes, hair, 4 textures and the skin colour")
+                Body(b.sex, b.heightM, file(b.zip, MAX_BODY_ZIP), lods, parts, partTex, tex, skin)
             }
             return Human3dManifest(r.release, bodies, file(r.probe, 64_000), r.licence.credits)
         }

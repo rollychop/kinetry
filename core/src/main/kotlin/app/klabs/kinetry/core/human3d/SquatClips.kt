@@ -46,13 +46,13 @@ object SquatClips {
     val BOX = clip(
         "squat_box", down = 2.0, hold = 0.8, up = 1.5, rest = 0.5, stance = 1.15, toeOut = 15.0,
         knee = 6.0 to 117.0, lean = 4.0 to 64.0, flex = 0.0 to 145.0, abd = 4.0 to 6.0, elbow = 6.0 to 4.0,
-        limits = FormLimits(thighBelowParallel = -6.0..3.0, leanAtBottom = 35.0..50.0),
+        limits = FormLimits(thighBelowParallel = -7.5..3.0, leanAtBottom = 35.0..50.0),
     )
 
     /** Goblet squat: a bell held at the chest (12 % of body mass), more upright trunk, elbows inside the knees. */
     val GOBLET = clip(
         "squat_goblet", down = 2.0, hold = 0.3, up = 1.5, rest = 0.5, stance = 1.1, toeOut = 20.0,
-        knee = 6.0 to 134.0, lean = 3.0 to 46.0, flex = 0.0 to 0.0, abd = 0.0 to 0.0, elbow = 0.0 to 0.0,
+        knee = 6.0 to 133.0, lean = 3.0 to 46.0, flex = 0.0 to 0.0, abd = 0.0 to 0.0, elbow = 0.0 to 0.0,
         limits = FormLimits(thighBelowParallel = 0.0..12.0, leanAtBottom = 18.0..35.0),
         chest = ChestHold(forward = 0.20, up = 0.02, apart = 0.06), load = 0.12,
     )
@@ -61,7 +61,7 @@ object SquatClips {
     val SUMO = clip(
         "squat_sumo", down = 2.0, hold = 0.3, up = 1.5, rest = 0.5, stance = 1.75, toeOut = 38.0,
         knee = 5.0 to 119.0, lean = 3.0 to 32.0, flex = 0.0 to 0.0, abd = 0.0 to 0.0, elbow = 0.0 to 0.0,
-        limits = FormLimits(thighBelowParallel = -8.0..6.0, leanAtBottom = 12.0..30.0),
+        limits = FormLimits(thighBelowParallel = -9.5..6.0, leanAtBottom = 12.0..30.0),
         chest = ChestHold(forward = 0.17, up = 0.0, apart = 0.03),
     )
 
