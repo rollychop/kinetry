@@ -213,7 +213,8 @@ class OrbitCamera {
     fun viewProj(out: FloatArray, o: Int, eyeOut: FloatArray) {
         eye(eyeTmp)
         val d = distance()
-        val near = maxOf(0.05f, d - 2.2f * radius)
+        // the floor runs under the camera: a near plane past it would cut the floor (and its shadow) off with a line
+        val near = 0.1f
         val far = d + 12f * radius + 20f
         Mat4.lookAt(v, 0, eyeTmp[0], eyeTmp[1], eyeTmp[2], cx, cy, cz, 0f, 1f, 0f)
         Mat4.perspective(p, 0, fovYDeg * PI.toFloat() / 180f, aspect, near, far)

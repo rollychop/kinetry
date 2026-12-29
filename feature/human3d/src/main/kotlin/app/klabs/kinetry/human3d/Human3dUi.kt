@@ -248,9 +248,11 @@ private fun ProgressCard(waiting: Boolean, done: Long, total: Long, onMobileData
                 R.string.h3d_downloading, Formatter.formatShortFileSize(context, done), Formatter.formatShortFileSize(context, total),
             )
             Text(text, style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            val f = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(c.surfaceSunk)) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(CircleShape).background(c.accent))
+            if (!waiting) {
+                val f = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(c.surfaceSunk)) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(CircleShape).background(c.accent))
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (onMobileData != null) KtButton(stringResource(R.string.h3d_use_mobile), onMobileData, style = KtButtonStyle.Outlined)
@@ -323,10 +325,12 @@ private fun Viewer3dCard(
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
             }
-            Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlayControls(controller, ui)
-                KtIconButton(FullScreenIcon, stringResource(R.string.h3d_full_screen), { full = true }, background = c.surface)
-            }
+        }
+        // the controls sit under the view, so they never cover the feet or the floor contact
+        Row(Modifier.padding(horizontal = margin).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            PlayControls(controller, ui)
+            Box(Modifier.weight(1f))
+            KtIconButton(FullScreenIcon, stringResource(R.string.h3d_full_screen), { full = true }, background = c.surface)
         }
         val notes = buildList {
             if (withoutWeight) add(stringResource(R.string.h3d_without_weight))

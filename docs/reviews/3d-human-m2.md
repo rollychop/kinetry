@@ -1,0 +1,133 @@
+# 3D human M2: renderer and 360° viewer, squat family (implementer report)
+
+Date: 2026-12-29. Branch `wip/3d-viewer` (rollychop/kinetry), from `wip/3d-human` 9b397db5 (M1), with
+`origin/wip/3d-human` merged in (pack v2 pipeline work, no app or manifest change yet). Plan:
+reviews/3d-human-critique.md (R8, R10, R11, R17, M2, Plan v2: lighting from the probe, zoom to 3×, no audio).
+First user-visible 3D. No sound anywhere in the view.
+
+## What's in
+
+**Renderer, pure Kotlin in `:core` (`core/render3d/`)**, so the phone and the llvmpipe goldens run the same code
+and the same GLSL (R11b):
+
+| File | What |
+|---|---|
+| `Gles.kt` | The thin GLES 3.0 interface (≈70 calls) + enums; buffer positions go through `java.nio.Buffer` (Java 9 covariant overrides aren't on every Android release). |
+| `Shaders.kt` | 5 programs, GLSL ES 3.00, in the APK (never in packs): backdrop, floor, body, planar shadow mask, separable blur. Linear lighting, Khronos PBR Neutral tone map, sRGB encoded in the shader (no EGL colour-space dependency). No `discard`. |
+| `HumanRenderer.kt` | Studio: seamless cyclorama (the floor takes the backdrop's own colour per pixel, so no horizon line), soft planar shadow (body projected along the key light into a 256² R8 mask, `GL_MAX` blend, darker for low parts, 2 × separable 9-tap blur, faded at its edges), contact shading blobs under ankles/toes (and wrists near the floor), body lit by the pinned probe: L2 SH diffuse (27 floats) + GGX-prefiltered RGB9E5 cube (6 levels) with Karis' analytic split-sum, horizon occlusion. ETC2 albedo uploaded as `COMPRESSED_SRGB8_ETC2` (hardware sRGB decode), full mip chain. Winding from the mesh's signed volume. A camera-only frame re-draws without re-posing, re-uploading or re-shadowing. |
+| `PosedBody.kt` | **CPU skinning per the M1 carry**: Motion3d → BodyDeformer (LBS + correctives + contact = `runtime.py` to 0.0001 mm) → floats. Normals: posed area-weighted geometric normal, welded across UV seams, plus the pack normal's rest detail turned by the vertex's LBS rotation (the pack normals carry the full-resolution detail; correctives and contact change the geometry, so their shading follows). Auto-fit bounds (sphere + upright cylinder) over 24 samples of the clip. |
+| `OrbitCamera.kt` | Yaw unlimited with fling inertia (τ 0.45 s), pitch −5…85°, zoom 0.6–3× of the fit distance, never inside the clip's bounding sphere; presets Front · ¾ · Side · Back · Top taking the short way; reset; glides (or jumps with Reduce motion). **Framing**: the clip's upright cylinder must project inside the view at the current pitch (rim sampling), so the size never changes as you turn round (yaw-invariant) and a standing body fills ~90 % of the height. |
+| `ViewerController.kt` | Thread-safe input queue (UI) → one `frame(vsyncNanos)` per vsync (GL thread): time from the vsync stamp, ½× speed, play/pause, frame cap with 2 ms slack (60 fps on 120 Hz screens = every other vsync), draws only when something changed and then stops asking for vsyncs. `FramePolicy`: 30 fps on the low tier, Battery saver or thermal ≥ MODERATE; at SEVERE the motion holds still (touch still turns it). `RenderTier`: HIGH = LOD0, 4× MSAA, 60 fps; LOW = LOD1, 2× MSAA, 30 fps; Auto = LOW under 3 GB or on a low-RAM device. Reduce motion: starts paused at the bottom of the move. |
+
+**App side, new module `:feature:human3d`:**
+
+- `GlRenderThread`: one HandlerThread + EGL14 context per surface; config tries the tier's samples, then 2, then 0,
+  depth 24 then 16, never crashes; Choreographer on the GL thread; swap interval 1; a GL-error **watchdog** every 30
+  frames; any EGL/GL/shader failure ends the thread and the screen falls back to the drawing ("The 3D view couldn't
+  start on this phone…", once per process). `stop()` waits (≤ 500 ms) for the GL thread to let go of the window, as
+  `surfaceDestroyed` requires.
+- `Human3dSurface`: inline card on `AndroidEmbeddedExternalSurface` (TextureView, scrolls with the page), full screen
+  on `AndroidExternalSurface` (SurfaceView), R10. Draws only while active, resumed and on screen; Battery saver and
+  thermal listeners set the cap. One controller shared by both views (the camera carries over to full screen and
+  back; only one surface draws at a time).
+- `Human3dHeader` (detail screen): **Drawing | 3D** switch over the existing glyph tile for the squat family
+  (`SquatClips.BY_ARCHETYPE`: Bodyweight squat, Goblet squat, Dumbbell sumo squat, Chair pose). Every other exercise,
+  phones without GLES 3 (`reqGlEsVersion`) and builds without pinned packs show only the drawing, unchanged. First 3D
+  tap: setup card (body, **Female preselected** per O2; the download's size; Wi-Fi only on; Download / Not now).
+  Waiting for Wi-Fi (Use mobile data this time), downloading with bytes and Cancel, failed check / network / space /
+  other with Try again. Ready: the 3D view (4:3), controls under it (play/pause, ½×, reset, full screen), "Shown
+  without the weight." for goblet and sumo (props come in M3), "Drag sideways to turn. Open full screen to zoom."
+- Inline: only horizontal drags turn (with fling), so the page still scrolls (R8). Full screen: drag turns both ways,
+  pinch zooms to 3×, double-tap resets, preset chips, play/pause, ½×, reset.
+- **TalkBack**: the view reads "3D view of Bodyweight squat, seen from the front-left. Playing." and has actions
+  Turn left / Turn right (45°), Show from: Front / ¾ / Side / Back / Top, Pause/Play. ½× is a switch with a state.
+  Big text: everything wraps (screenshots at 1.6×). EN + HI strings (77, parity checked).
+- `Human3dPacks` + `Human3dWorker`: the manifest the APK carries is **copied at build time** from
+  `tools/human3d/human3d-manifest.json` (AGP generated assets), so pins never drift from the pipeline. Download only
+  from a tap (WorkManager, unique work, Wi-Fi only → UNMETERED), through `PackDownloader` (URL guard, GitHub hosts
+  only, size caps, SHA-256 against the pin, atomic install). The body zip is checked before install: plain entry
+  names only, every pinned LOD present with its SHA-256 and readable, albedo readable. It stays a zip; the renderer
+  reads LOD + albedo from it and checks the LOD's pin again on every load (2 ms). Only the chosen body is fetched;
+  the other downloads on switch. Delete removes everything. Offline after download.
+- Settings → **3D view**: body, skin tone (4 swatches, by shader, R6), quality (Auto / High / Battery saver), Wi-Fi
+  only, files on the phone with size, Download / Delete, privacy line, credits. Settings → Licences: new "3D view
+  (downloaded)" section: GNM Body (Apache 2.0, NOTICE "modified": shape sampled, skin only, decimated, re-rigged,
+  correctives baked, G7), MakeHuman skin detail (CC0), Poly Haven studio light (CC0) with their notice files.
+
+## Decisions for the reviewers
+
+1. **CPU skinning, not GPU.** Measured: 0.18 ms per frame (LOD0, 8,726 verts, JVM desktop), 6.6 ms per animated
+   frame on the CI runner's llvmpipe including upload and shadow mask. Exact parity with the reference by
+   construction (no second skinning path to keep in sync, including the contact step the GPU path would lack).
+   Upload: one 210 KB STREAM_DRAW buffer, orphaned each animated frame.
+2. **The studio probe downloads with the body pack**, not in APK assets as Plan v2 wrote: same pinned release, 32.9 KB
+   more on the first download only, nothing in the APK (R17 budget) and it can never mismatch a pack bump. The view
+   can't draw without a body anyway, so nothing is lost.
+3. **No hair shader**: v1 packs have no hair cards (M1 report: "only if the M0 review asks"); the painted short-hair
+   cap is in the albedo. The skin tone shader finds skin by colour (warm, red over blue, bright) until the pack
+   carries a skin mask (v2 task); clothes, hair, brows and lips keep their colours (tone sheet below).
+4. **The orbit target stays at the fit centre** (R8 says follow the pelvis horizontally): for in-place moves a
+   following target makes the planted feet appear to slide on screen. Follow is for walk/jog later.
+5. **Zoom only in full screen**; the inline card keeps pinch for the page. Plan's 3× limit is kept; the camera is
+   never inside the clip's bounding sphere, so 3× of a standing fit is about 1.3 m away.
+6. **15 % less skin saturation** in the shader: the baked albedo read orange under the probe.
+7. **ART has no escape analysis**: `BodyDeformer.addCorrectives` iterated a `List` and `IntArray.withIndex()`; both
+   are now index loops (one iterator per frame on JDK 17 CI was enough to fail the zero-allocation test).
+   `animatedFramesAllocateNothing`: 0 B over 300 pose + draw frames.
+8. `tools/human3d/fetch_test_packs.sh` also fetches the probe (core tests need it).
+
+## Tests
+
+- **Goldens on Mesa llvmpipe** (`.github/workflows/render3d.yml`, `tools/render-test`, LWJGL 3.3.6 EGL + GLES, test
+  tool only): 27 goldens committed in `tools/render-test/goldens` (5 views × squat top/bottom × both bodies, dark look ×
+  2, 4 skin tones, low tier LOD1 2× MSAA); compare ≤ 0.5 % of pixels over 8/255: runs bit-identical so far
+  (0.000 %, max 0). Every frame must be drawn (body pixels ≥ 1 %), GL errors checked. Output branch
+  `ci-render-<branch>`: goldens, review renders 800×600 (both bodies, 5 views × top/mid/bottom, zoom 3×, every
+  squat-family clip), posters, **orbit.mp4 + orbit.gif** (one full turn in 6 s, squat playing in real time, 540×720).
+  Runner: "EGL 1.5, llvmpipe (LLVM 20.1.2), OpenGL ES 3.2 Mesa 25.2.8".
+- Core (`render3d`, JVM): KTX/probe parsing and fuzzing (cut, bent fields, trailing bytes), posed body = reference
+  deformation (float upload ≤ 1 µm), unit normals, rest normals = pack normals, UV-seam twins shade alike, clip
+  bounds hold every vertex of 40 off-sample frames (sphere and cylinder), renderer passes through a fake GL (5 shadow
+  passes + 3 draw passes, camera-only frames upload nothing, GL error surfaces, shader compile error carries its log),
+  zero allocation per frame, shaders GLSL ES 3.00 with the uniforms the renderer sets; camera limits, never inside the
+  sphere, cylinder fit yaw-invariant and filling the frame, presets short way, fling settles, 60/120 Hz pacing,
+  30 fps cap, idle stops ticking and an input wakes it, ½× speed, Reduce motion still at the bottom, heat and
+  Battery saver policy, tiers.
+- Feature (Robolectric): tile states (first open with Female preselected and the size, unavailable, waiting,
+  downloading, failed, ready, switching to an undownloaded body asks again), squat family only, error mapping;
+  bundled manifest pins GitHub release files only; **no network before a tap** (fake fetcher, 0 requests); worker
+  installs body + light, only the chosen body, the light not twice, offline load of LOD0 and LOD1, Delete; a pin
+  mismatch is never kept; a cut download isn't installed and the next try finishes; a zip with `../` or no LOD fails;
+  header UI: drawing only without GLES 3, first open asks and downloads only on tap with Female, Not now remembers,
+  progress Cancel, ready view has the description and Turn/Pause actions, ½× and full screen open.
+- Roborazzi (`ScreenshotsTest3d*`, the view shows the llvmpipe poster, R11c): 80–89 × light, dark, 1.6× text and
+  Hindi.
+- Debug build green: all unit tests, release APK/AAB, size gate, manifest network checks, screenshots.
+
+## Size (R17: M1 + M2 ≤ 200 KB)
+
+Size gate on 3a0619d8: **APK +189,602 B, AAB +175,981 B over release-16** (main has neither M1 nor M2, so this is
+both). Total vs release-6: APK +2,519,094 B, AAB +2,605,601 B of the 3 MB cap (≈ 394 KB left on the AAB).
+
+## Look (from the goldens job; screens/3d-viewer/)
+
+Clearly human, both bodies; feet planted with a soft shadow and contact under them; the loop is smooth in the orbit
+video; tones change skin only. Pack-side items seen (v2 on `wip/3d-human` already targets them): a bulge at the front
+of the shoulder with the arms forward at ~140° (shoulder RBF), a hairline crack at the armpit in 3× views, no eyes or
+brows yet. Goblet and sumo show empty hands at the chest (M3 props).
+
+## Not done / next
+
+- R11d emulator smoke (swiftshader, manual dispatch): not built.
+- Glyph auto path for non-hero archetypes: not switched on (only the 4 hero clips; the 13 auto-passing archetypes
+  wait for the M3 per-exercise QA grid).
+- Real-phone 74–77 and 81–83 added to docs/real-phone-tests.md (78/79 stay with M4).
+- When packs v2 publish (kmesh v3), the copied manifest follows automatically; KMesh/Human3dManifest readers are the
+  pack agent's change; the goldens and posters then need a refresh (`render3d.yml` → Run workflow with
+  write_goldens, copy `goldens-new/` after a look).
+
+## How to run
+
+Core: `/opt/gradle/bin/gradle --no-daemon -q -p tools/core-test test` (packs: `bash tools/human3d/fetch_test_packs.sh
+build/h3d-test`). Goldens: push to a `wip/` branch touching render3d or `tools/render-test`, or run "3D render
+goldens"; output on `ci-render-<branch>`.
