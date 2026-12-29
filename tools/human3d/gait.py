@@ -177,7 +177,7 @@ def c3d_read(b):
 # Clips: per-stride mean curves (101 points, from right heel strike) averaged over runners
 # Lab frame of the Bath treadmill: X forward (the belt's front markers FR/FL), Y left, Z up, millimetres.
 
-RUNNERS = {"F": ["P008", "P010", "P021", "P026", "P038"], "M": ["P009", "P022", "P025", "P032", "P035"]}
+RUNNERS = {"F": ["P008", "P010", "P021", "P026", "P038"], "M": ["P022", "P025", "P032", "P035", "P036"]}   # P009's trials lack LSAJ
 CUTOFF_HZ = {"walk": 6.0, "jog": 10.0}
 KNEE_MED = 0.045   # knee centre this far medial of the lateral epicondyle marker (m; no medial markers in the set)
 ANKLE_MED = 0.030  # ankle centre medial of the lateral malleolus
@@ -294,16 +294,29 @@ def peaks(x, rate, min_gap_s, kind="max"):
     return np.array(sorted(taken))
 
 
+def contact_events(A, side, rate):
+    """Foot contact from the markers' heights (v2): the lower of heel and toe within 2 % of a leg length (~18 mm) of
+    the foot's own floor (2nd percentile); contacts shorter than 80 ms ignored. Returns (strikes, toe-offs).
+    (Zeni's fore-aft rule found strikes fine but put running toe-off too late: stance 0.56 for an easy jog.)"""
+    low = np.fmin(A[f"heel_z_{side}"], A[f"toe_z_{side}"])
+    floor = np.nanpercentile(low, 2)
+    c = (low < floor + 0.02).astype(int)
+    e = np.diff(np.concatenate([[0], c, [0]]))
+    on, off = np.nonzero(e == 1)[0], np.nonzero(e == -1)[0]
+    keep = (off - on) >= int(0.08 * rate)
+    return on[keep], off[keep]
+
+
 def strides(A, rate, kind):
-    """Right heel strikes (Zeni et al. 2008: the heel furthest forward of the sacrum) and each side's toe-off (the
-    toe furthest back); strides whose length is off the median by > 12 % are dropped."""
-    min_gap = 0.6 if kind == "walk" else 0.45
-    hs = peaks(A["_heel_rel_r"], rate, min_gap)
+    """Right foot strikes (contact onsets) to the next; strides off the median length by > 12 % are dropped.
+    Returns the strides and every toe-off of each side."""
+    hs, to_r = contact_events(A, "r", rate)
+    _, to_l = contact_events(A, "l", rate)
+    hs_l, _ = contact_events(A, "l", rate)
     d = np.diff(hs)
     med = np.median(d)
     keep = [(a, b) for a, b in zip(hs[:-1], hs[1:]) if abs((b - a) - med) <= 0.12 * med]
-    to_r = peaks(A["_toe_rel_r"], rate, min_gap, "min")
-    return keep, to_r
+    return keep, {"to_r": to_r, "to_l": to_l, "hs_l": hs_l}
 
 
 def trial_curves(c3d, kind):
@@ -325,8 +338,8 @@ def trial_curves(c3d, kind):
             Xf[~ok] = np.nan
         M[n] = Xf
     A = angles(M, 1.0)
-    st, to_r = strides(A, rate, kind)
-    curves, durs, stance = {}, [], []
+    st, ev = strides(A, rate, kind)
+    curves, durs, stance, phases = {}, [], [], {"to_r": [], "hs_l": [], "to_l": []}
     for a, b in st:
         seg = {k: v[a:b + 1] for k, v in A.items() if not k.startswith("_")}
         if any(np.isnan(v).any() for v in seg.values()):
@@ -335,10 +348,16 @@ def trial_curves(c3d, kind):
         for k, v in seg.items():
             curves.setdefault(k, []).append(np.interp(t, np.arange(b - a + 1), v))
         durs.append((b - a) / rate)
-        tos = to_r[(to_r > a) & (to_r < b)]
+        for k in phases:
+            x = ev[k][(ev[k] > a) & (ev[k] < b)]
+            if len(x):
+                phases[k].append((x[0] - a) / (b - a))
+        tos = ev["to_r"][(ev["to_r"] > a) & (ev["to_r"] < b)]
         if len(tos):
             stance.append((tos[0] - a) / (b - a))
-    return {k: np.mean(v, 0) for k, v in curves.items()}, durs, stance, A["_L"]
+    cur = {k: np.mean(v, 0) for k, v in curves.items()}
+    cur["_phases"] = {k: float(np.median(v)) for k, v in phases.items() if v}
+    return cur, durs, stance, A["_L"]
 
 
 def build_clips(out, runners=None):
@@ -365,7 +384,9 @@ def build_clips(out, runners=None):
             print(f"{r} {kind}: {len(d)} strides, stride {np.median(d):.3f} s, stance {np.mean(stn) if stn else 0:.3f}")
         if not per:
             raise SystemExit(f"{kind}: no runner gave clean strides")
-        keys = sorted(per[0])
+        ph = {k: round(float(np.mean([p["_phases"][k] for p in per if k in p["_phases"]])), 4)
+              for k in ("to_r", "hs_l", "to_l")}
+        keys = sorted(k for k in per[0] if not k.startswith("_"))
         mean = {k: np.mean([p[k] for p in per], 0) for k in keys}
         sd = {k: np.std([p[k] for p in per], 0) for k in keys}
         for k in ("pelvis_tilt", "pelvis_obliquity", "pelvis_rotation", "thorax_rotation", "pelvis_sway",
@@ -376,9 +397,11 @@ def build_clips(out, runners=None):
             "id": kind, "credit": CREDIT, "trial": trial, "runners": used, "n_runners": len(used),
             "stride_s": round(stride, 4), "cadence_spm": round(120.0 / stride, 2),
             "stance_fraction": round(float(np.mean(duty)), 4) if duty else None,
+            "events": {"hs_r": 0.0, **ph},
             "leg_length_m": round(float(np.mean(legs)), 4),
-            "note": "per-stride means from right heel strike (101 points), averaged over runners; angles in degrees, "
-                    "lengths in leg lengths; pelvis/thorax angles and pelvis position as deviations from their mean",
+            "note": "per-stride means from right foot strike (101 points), averaged over runners; angles in degrees, "
+                    "lengths in leg lengths; pelvis/thorax angles and pelvis position as deviations from their mean; "
+                    "events as fractions of the stride (foot contact from marker heights)",
             "curves": {k: [round(float(x), 3) for x in v] for k, v in mean.items()},
             "sd": {k: round(float(np.mean(v)), 3) for k, v in sd.items()},
         }
