@@ -175,8 +175,8 @@ def build(gnm, sex, looks_path=None):
     for c in inband[:8]:
         print(f"candidate {c[0]['index']:2d}: score f {c[0]['female_score']:.3f} m {c[0]['male_score']:.3f} "
               f"leg/sole asymmetry {c[0]['asym_mm']:.1f} mm, height {c[0]['height']:.3f}")
-    # v2: of the five best by build, the most symmetric legs (<= ASYM_MM preferred, keeping build order)
-    top = inband[:5]
+    # v2: of the eight best by build, the first with symmetric legs (<= ASYM_MM), else the most symmetric
+    top = inband[:8]
     sym = [c for c in top if c[0]["asym_mm"] <= ASYM_MM]
     first = sym[0] if sym else min(top, key=lambda c: c[0]["asym_mm"])
     inband = [first] + [c for c in inband if c is not first]

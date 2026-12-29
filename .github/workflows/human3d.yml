@@ -106,7 +106,7 @@ jobs:
             --resolved dist/resolved.json --gate dist/gate.json --blender-version "$(head -1 dist/blender-version.txt)" \
             --runner "$ImageOS $ImageVersion" \
             --probe dist/pack/studio-probe.kprb --metrics work/gnm-f/metrics.json --metrics work/gnm-m/metrics.json \
-            --out dist/pack/human3d-manifest.json
+            --out dist/pack/human3d-manifest.json || touch dist/manifest-failed
 
       # About 50 minutes of Cycles on a runner: manual runs, or "[h3d-sheet]" in the commit message.
       - name: Look sheet (Blender, Cycles CPU)
@@ -123,6 +123,11 @@ jobs:
           /tmp/venv-gnm/bin/python -I tools/human3d/compose_sheet.py --work work --out dist/sheets
           for b in gnm-f gnm-m; do mkdir -p dist/png/$b && cp work/$b/png/*.png work/$b/metrics.json dist/png/$b/; done
           for s in f m; do mkdir -p dist/parts-$s && cp work/parts-$s/*.png work/parts-$s/parts.json dist/parts-$s/; done
+
+      # The manifest's budgets and gates fail the build here, after the look sheet (its pictures help to see why).
+      - name: Manifest gates
+        run: |
+          if [ -f dist/manifest-failed ]; then echo "manifest gates failed (see Body packs)"; exit 1; fi
 
       # Our body files (numpy only, Apache-derived) for local metric and texture runs: report branch only.
       - name: Keep the body files for the report

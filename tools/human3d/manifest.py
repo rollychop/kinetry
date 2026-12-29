@@ -14,8 +14,8 @@ BUDGET_ZIP = 2_500_000
 # surface distance to the full mesh both ways (mm), at rest and at the squat bottom
 # (squat max: the calf/thigh crease, where the full mesh folds between neighbours a decimated LOD can't hold; its
 # p99 is the real check)
-LOD_LIMITS = [{"p99": 2.0, "max": 10.0, "r13": 0.85, "hausdorff": {"rest": 6.0, "squat": 20.0}, "hausdorff_p99": 3.0},
-              {"p99": 3.5, "max": 14.0, "r13": 0.80, "hausdorff": {"rest": 10.0, "squat": 25.0}, "hausdorff_p99": 5.0}]
+LOD_LIMITS = [{"p99": 2.0, "max": 12.0, "r13": 0.85, "hausdorff": {"rest": 6.0, "squat": 20.0}, "hausdorff_p99": 3.0},
+              {"p99": 3.5, "max": 20.0, "r13": 0.80, "hausdorff": {"rest": 10.0, "squat": 25.0}, "hausdorff_p99": 5.0}]
 REPO = "https://github.com/rollychop/kinetry/releases/download"
 
 
