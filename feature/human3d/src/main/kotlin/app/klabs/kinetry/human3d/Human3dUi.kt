@@ -402,11 +402,14 @@ private fun Modifier.viewerSemantics(exerciseName: String, controller: ViewerCon
     }
     val desc = stringResource(R.string.h3d_view_desc, exerciseName, facingWord(ui.facing), state)
     val left = stringResource(R.string.h3d_turn_left); val right = stringResource(R.string.h3d_turn_right)
+    val zoomIn = stringResource(R.string.h3d_zoom_in); val zoomOut = stringResource(R.string.h3d_zoom_out)
     val presets = OrbitCamera.Preset.entries.map { p -> stringResource(R.string.h3d_show_from, presetLabel(p)) to p }
     val playLabel = stringResource(if (ui.playing) R.string.h3d_pause else R.string.h3d_play)
     val actions = buildList {
         add(CustomAccessibilityAction(left) { controller.rotate(-45f); true })
         add(CustomAccessibilityAction(right) { controller.rotate(45f); true })
+        add(CustomAccessibilityAction(zoomIn) { controller.zoom(1.5f); true })
+        add(CustomAccessibilityAction(zoomOut) { controller.zoom(1f / 1.5f); true })
         for ((label, p) in presets) add(CustomAccessibilityAction(label) { controller.preset(p); true })
         add(CustomAccessibilityAction(playLabel) { controller.setPlaying(!controller.playing); true })
     }

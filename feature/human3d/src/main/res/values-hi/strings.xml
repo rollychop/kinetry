@@ -56,6 +56,8 @@
     <string name="h3d_state_paused">रुका है।</string>
     <string name="h3d_turn_left">बाएँ घुमाएँ</string>
     <string name="h3d_turn_right">दाएँ घुमाएँ</string>
+    <string name="h3d_zoom_in">पास से दिखाएँ</string>
+    <string name="h3d_zoom_out">दूर से दिखाएँ</string>
     <string name="h3d_show_from">यहाँ से दिखाएँ: %1$s</string>
 
     <string name="h3d_settings_title">3D व्यू</string>
