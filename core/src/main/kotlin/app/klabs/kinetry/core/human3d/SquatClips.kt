@@ -73,4 +73,7 @@ object SquatClips {
     )
 
     val ALL = listOf(BODYWEIGHT, BOX, GOBLET, SUMO, CHAIR)
+
+    /** Glyph archetype id -> hero clip (the box squat has no archetype of its own yet; exercises pick it by id). */
+    val BY_ARCHETYPE = mapOf("squat" to BODYWEIGHT, "squat_goblet" to GOBLET, "squat_sumo" to SUMO, "chair" to CHAIR)
 }
