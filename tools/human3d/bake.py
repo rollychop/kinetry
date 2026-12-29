@@ -680,7 +680,15 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
     # on the clothes, the clothes standing a little proud of the skin at every garment edge, the top's binding
     # raised and the band's seam sunk
     hgt = HEIGHT_M["skin"] * triplanar_smooth(tile, P, Nn, DETAIL_TILE_M) / max(float(tile.std()), 1e-6) * skin_m
-    hgt = hgt + cloth * (HEIGHT_M["cloth"] + HEIGHT_M["knit"] * value_noise(P, 0.0025, 11))
+    # the cloth rises over 2.5 mm from its edge (a hard step was one texel tall and drew a stair-stepped line)
+    cg = np.zeros((n, n), bool)
+    cg[filled] = cloth > 0.5
+    Pg = np.zeros((n, n, 3))
+    Pg[filled] = P
+    cd = np.full((n, n), 1.0)
+    cd[cg] = edge_distance(Pg, cg, filled, 0.004)
+    rise = smooth(cd[filled], 0.0, 0.0025)
+    hgt = hgt + cloth * rise * (HEIGHT_M["cloth"] + HEIGHT_M["knit"] * value_noise(P, 0.0025, 11))
     if body.sex == "f":
         hgt = hgt + HEIGHT_M["binding"] * bind - HEIGHT_M["seam"] * g["seam"]
     hgt = hgt + HEIGHT_M["hem"] * g["hem"] * cloth
