@@ -92,12 +92,20 @@ standing_backbend (hip 26° off). Hero clips map: squat, squat_goblet, squat_sum
 ## Not done / next
 
 - **Walk/jog clips:** not built. Bath and figshare can't be reached from this sandbox, so a read-only CI job was
-  added (`gait.yml`, `[h3d-gait]` or manual; output branch `ci-output-gait-wip-3d-human`). First run (52491463298):
-  Bath 1341 page says "Creative Commons: Attribution 4.0"; 49 per-runner zips of 0.46–0.61 GB each (~28 GB in all)
-  plus `FileNaming_Convention.txt` and `Participant_Info.csv`. The figshare search for Van Criekinge / Fukuchi
-  returned no hits, so walk stays blocked (G6). The job now also reads the two text files and P002.zip's file list
-  (central directory by HTTP range, a few KB). Next: from that, `gait.py` in CI on a handful of runners' zips (C3D →
-  joint-angle mean curves at one easy speed → Kotlin clip data, credited, derived averages only) for the jog.
+  added (`gait.yml`, `[h3d-gait]` or manual; output branch `ci-output-gait-wip-3d-human`, runs 52491463298 and
+  52493837397). Findings:
+  - Bath 1341 (Carter 2024) page: "Creative Commons: Attribution 4.0". 49 per-runner zips (0.46–0.61 GB, ~28 GB in
+    all), `FileNaming_Convention.txt`, `Participant_Info.csv` (sex, norm speed 7.5–15.3 km/h, mass, height, age).
+  - Each zip holds 11 C3D trials, e.g. P002: `Static_1`, `walk_slow_1` (3 km/h) and `walk_fast_1` (5 km/h) on both
+    belts, and runs `flatrun_{slow,norm,fast,fixed}` (90/100/110 % of norm speed, fixed 12 km/h, +1 %), uphill (+6 %)
+    and downhill (−4 %). ~60 MB per C3D; one trial can be fetched alone by HTTP range from the central directory.
+  - **Proposal (plan change, reviewer/coordinator to confirm):** take the walk clip from the same CC BY 4.0 Bath set
+    (`walk_fast_1`, 5 km/h) instead of Van Criekinge, so walk is no longer blocked by G6. The figshare search found
+    neither Van Criekinge nor Fukuchi (those two stay blocked).
+  - Next: `gait.py` in CI: range-fetch `flatrun_slow_1` (easy jog) and `walk_fast_1` for ~10 runners (≈1.2 GB),
+    C3D → joint angles → per-stride mean curves (101 points) → Kotlin clip data, credited "Carter et al. 2024, CC BY
+    4.0", derived averages only; then the plan's gait checks (stance slide < 2 mm, cadence/stride ±10 %, arm swing
+    opposite, C1 wrap) on top of Motion3d with per-stance foot locks.
 - Hair cards: not started (only if the M0 review asks).
 - Optional breathing (chest 1 %), CMU: not in M1.
 - Allocation test covers motion + skeleton; `BodyDeformer.deform` allocates nothing by design but isn't measured.
