@@ -21,7 +21,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -211,7 +210,6 @@ class Human3dPacksEdgeTest {
      * network dropped, then shown as "check your connection"; the card has a "not enough space" line for this.
      * Simulated with the IOException the write throws (the free-space check before the download can't be faked).
      */
-    @Ignore("BUG: a disk that fills mid-download (IOException ENOSPC) ends as H3dError.NETWORK after 10 tries, not SPACE")
     @Test fun aDiskThatFillsMidDownloadSaysNotEnoughSpace() {
         needPacks()
         respond = { url, from ->
@@ -221,6 +219,24 @@ class Human3dPacksEdgeTest {
         assertTrue("$last", last is ListenableWorker.Result.Failure)
         assertEquals(H3dError.SPACE, Human3dPacks.errorOf(errorOf(last)))
         assertEquals(H3dError.SPACE, Human3dPacks.errorOf("paused: write failed: ENOSPC (No space left on device)"))
+    }
+
+    /** Fix round 1 (S3): the card says why a queued download waits, and which body it fetches. */
+    @Test fun aQueuedDownloadSaysWhyItWaits() {
+        fun info(net: NetworkType, attempts: Int = 0, state: androidx.work.WorkInfo.State = androidx.work.WorkInfo.State.ENQUEUED, out: androidx.work.Data = androidx.work.Data.EMPTY) =
+            androidx.work.WorkInfo(
+                java.util.UUID.randomUUID(), state, setOf(Human3dPacks.TAG_BODY + Body.MALE.name), outputData = out,
+                runAttemptCount = attempts, constraints = androidx.work.Constraints.Builder().setRequiredNetworkType(net).build(),
+            )
+        val wifi = Human3dPacks.progressOf(info(NetworkType.UNMETERED), storageLow = false)
+        assertEquals(H3dWait.WIFI, wifi.wait); assertEquals(Body.MALE, wifi.body)
+        assertEquals(H3dWait.CONNECTION, Human3dPacks.progressOf(info(NetworkType.CONNECTED), false).wait)
+        // a retry's backoff after a dropped connection is not "waiting for Wi-Fi"
+        assertEquals(H3dWait.CONNECTION, Human3dPacks.progressOf(info(NetworkType.UNMETERED, attempts = 2), false).wait)
+        assertEquals(H3dWait.SPACE, Human3dPacks.progressOf(info(NetworkType.UNMETERED), storageLow = true).wait)
+        // Delete during a download ends it as nothing (the card starts over), not as a failure
+        val removed = Human3dPacks.progressOf(info(NetworkType.CONNECTED, state = androidx.work.WorkInfo.State.FAILED, out = workDataOf(Human3dWorker.KEY_ERROR to "removed")), false)
+        assertEquals(H3dProgress.State.IDLE, removed.state)
     }
 
     @Test fun noNetworkBeforeTheTapEvenWhenTheScreensAsk() {

@@ -14,6 +14,7 @@ import app.klabs.kinetry.human3d.H3dError
 import app.klabs.kinetry.human3d.H3dPosters
 import app.klabs.kinetry.human3d.H3dProgress
 import app.klabs.kinetry.human3d.H3dSettingsSource
+import app.klabs.kinetry.human3d.H3dWait
 import app.klabs.kinetry.human3d.Human3d
 import app.klabs.kinetry.human3d.Human3dSettings
 import app.klabs.kinetry.human3d.Human3dSettingsScreen
@@ -71,18 +72,35 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     @get:Rule val rule = createComposeRule()
 
     private class Packs(
-        val bodies: Set<Body> = emptySet(),
+        bodies: Set<Body> = emptySet(),
         val p: H3dProgress = H3dProgress(H3dProgress.State.IDLE),
+        /** The files on the phone fail to load (F2): the card removes them and offers the download again. */
+        val failLoad: Boolean = false,
     ) : BodyPackSource {
+        val bodies = bodies.toMutableSet()
+        override suspend fun discard(body: Body) { bodies.remove(body) }
         override fun available() = true
-        override fun downloadBytes(body: Body): Long = 658_821L
+        // the sizes the pinned manifest gives (body zip + studio light), as the app's own source reads them
+        override fun downloadBytes(body: Body): Long = pinnedBytes(body) + probeBytes
         override fun installed(body: Body) = body in bodies
-        override fun installedBytes(): Long = if (bodies.isEmpty()) 0 else 658_821L
+        override fun installedBytes(): Long = bodies.sumOf { pinnedBytes(it) } + if (bodies.isEmpty()) 0 else probeBytes
         override fun progress(): Flow<H3dProgress> = MutableStateFlow(p)
         override fun download(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {}
         override fun cancel() {}
         override suspend fun remove() {}
-        override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets = awaitCancellation()
+        override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets =
+            if (failLoad) throw java.io.IOException("bent file") else awaitCancellation()
+    }
+
+    private companion object Pins {
+        private val manifest: String by lazy {
+            var dir: java.io.File? = java.io.File("").absoluteFile
+            while (dir != null && !java.io.File(dir, "tools/human3d/human3d-manifest.json").isFile) dir = dir.parentFile
+            java.io.File(dir, "tools/human3d/human3d-manifest.json").readText()
+        }
+        private val parsed by lazy { app.klabs.kinetry.core.human3d.Human3dManifest.parse(manifest) }
+        fun pinnedBytes(b: Body): Long = parsed.bodies.getValue(b.sex).zip.bytes
+        val probeBytes: Long get() = parsed.probe.bytes
     }
 
     private class Settings(s: Human3dSettings) : H3dSettingsSource {
@@ -130,7 +148,10 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     private fun Squat(full: Boolean = false) {
         val repo = if (lang == "hindi") TestData.repoHi else TestData.repo
         val e = repo.exercise("squat")!!
-        ExerciseDetailScreen(e, e.alternativeId?.let(repo::exercise), {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {}, h3dFullScreen = full)
+        ExerciseDetailScreen(
+            e, e.alternativeId?.let(repo::exercise), {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {},
+            onCheckForm = {}, h3dFullScreen = full,
+        )
     }
 
     private val tap3d: () -> Unit = { rule.onNodeWithText("3D").performClick() }
@@ -138,11 +159,19 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     @Test fun drawingWithTheSwitch() { hooks(Packs(), Human3dSettings()); shot("80-h3d-detail-switch") { Squat() } }
     @Test fun firstOpenCard() { hooks(Packs(), Human3dSettings()); shot("81-h3d-first-open", tap3d) { Squat() } }
     @Test fun waitingForWifi() {
-        hooks(Packs(p = H3dProgress(H3dProgress.State.WAITING)), Human3dSettings(body = Body.FEMALE))
+        hooks(Packs(p = H3dProgress(H3dProgress.State.WAITING, wait = H3dWait.WIFI, body = Body.FEMALE)), Human3dSettings(body = Body.FEMALE))
         shot("82-h3d-waiting-wifi", tap3d) { Squat() }
     }
+    @Test fun waitingForAConnection() {
+        hooks(Packs(p = H3dProgress(H3dProgress.State.WAITING, wait = H3dWait.CONNECTION, body = Body.MALE)), Human3dSettings(body = Body.MALE, wifiOnly = false))
+        shot("82b-h3d-waiting-connection", tap3d) { Squat() }
+    }
+    @Test fun filesRemoved() {
+        hooks(Packs(setOf(Body.FEMALE), failLoad = true), Human3dSettings(body = Body.FEMALE, prefer3d = true))
+        shot("84b-h3d-files-removed") { Squat() }
+    }
     @Test fun downloading() {
-        hooks(Packs(p = H3dProgress(H3dProgress.State.RUNNING, 241_000, 658_821)), Human3dSettings(body = Body.FEMALE))
+        hooks(Packs(p = H3dProgress(H3dProgress.State.RUNNING, 412_000, pinnedBytes(Body.FEMALE) + probeBytes)), Human3dSettings(body = Body.FEMALE))
         shot("83-h3d-downloading", tap3d) { Squat() }
     }
     @Test fun failedCheck() {

@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 /**
  * Tester (M2): the 3D view's English and Hindi strings (same keys, same placeholders, nothing left in English
- * but the "3D" and "¾" labels), and the gait clips' CC BY 4.0 credit: every clip carries it, and the app only plays
+ * but the "3D" label), and the gait clips' CC BY 4.0 credit: every clip carries it, and the app only plays
  * clips whose credit it shows.
  */
 class H3dStringsAndCreditsTest {
@@ -32,7 +32,7 @@ class H3dStringsAndCreditsTest {
             assertTrue(hi.getValue(k).isNotBlank(), "$k is blank in Hindi")
         }
         val same = en.keys.filter { en[it] == hi[it] }.toSet()
-        assertEquals(setOf("h3d_tab_3d", "h3d_preset_three_quarter"), same, "left in English")
+        assertEquals(setOf("h3d_tab_3d"), same, "left in English")
         // every Hindi line (but the symbol-only ones) has Devanagari in it
         for ((k, v) in hi) if (k !in same) assertTrue(v.any { it in '\u0900'..'\u097F' }, "$k has no Hindi: $v")
     }

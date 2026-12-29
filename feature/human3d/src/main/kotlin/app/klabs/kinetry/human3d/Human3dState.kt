@@ -37,7 +37,7 @@ sealed interface H3dTile {
     data class Unavailable(val failed: Boolean) : H3dTile
     /** First open, or the chosen body isn't downloaded: body pick, size, Wi-Fi only, Download / Not now. */
     data class Setup(val body: Body, val bytes: Long?, val wifiOnly: Boolean, val error: H3dError?) : H3dTile
-    data class Waiting(val body: Body, val wifiOnly: Boolean) : H3dTile
+    data class Waiting(val body: Body, val wifiOnly: Boolean, val wait: H3dWait? = null, val bytes: Long? = null) : H3dTile
     data class Downloading(val body: Body, val done: Long, val total: Long) : H3dTile
     data class Ready(val body: Body) : H3dTile
 }
@@ -55,14 +55,18 @@ fun tileFor(
     installed: (Body) -> Boolean,
     bytes: (Body) -> Long?,
     progress: H3dProgress,
+    /** The installed files failed to load and were removed (F2): the setup card says so and offers Try again. */
+    loadError: H3dError? = null,
 ): H3dTile {
     if (!gles3 || !available || failed) return H3dTile.Unavailable(failed)
     val body = settings.body ?: picked ?: Body.FEMALE
     if (settings.body != null && installed(body)) return H3dTile.Ready(body)
+    // a running or queued download names its own body (the other body may be picked in Settings meanwhile)
+    val fetching = progress.body ?: body
     return when (progress.state) {
-        H3dProgress.State.WAITING -> H3dTile.Waiting(body, settings.wifiOnly)
-        H3dProgress.State.RUNNING -> H3dTile.Downloading(body, progress.done, progress.total)
+        H3dProgress.State.WAITING -> H3dTile.Waiting(fetching, settings.wifiOnly, progress.wait, bytes(fetching))
+        H3dProgress.State.RUNNING -> H3dTile.Downloading(fetching, progress.done, progress.total)
         H3dProgress.State.FAILED -> H3dTile.Setup(body, bytes(body), settings.wifiOnly, progress.error)
-        else -> H3dTile.Setup(body, bytes(body), settings.wifiOnly, null)
+        else -> H3dTile.Setup(body, bytes(body), settings.wifiOnly, loadError)
     }
 }

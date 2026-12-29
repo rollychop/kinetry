@@ -39,7 +39,6 @@ import kotlin.io.path.createTempDirectory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,21 +77,23 @@ class Human3dUiEdgeTest {
         n.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }.any { it.startsWith("3D view of Bodyweight squat") }
     })
 
-    /** Installed, but every load fails (a GL or file error): the drawing comes back with a note. */
-    private class FailingPacks : BodyPackSource by FakePacks(installedBodies = mutableSetOf(Body.FEMALE)) {
+    /** Installed, but every load fails (a bad file on the phone): F2 removes it and asks again. */
+    private class FailingPacks(val inner: FakePacks = FakePacks(installedBodies = mutableSetOf(Body.FEMALE))) : BodyPackSource by inner {
         override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets = throw IOException("bent file")
     }
 
-    @Test fun aLoadThatFailsFallsBackToTheDrawingWithANote() {
+    @Test fun aLoadThatFailsRemovesTheFilesAndOffersTheDownloadAgain() {
         val settings = FakeSettings(Human3dSettings(body = Body.FEMALE))
-        rule.setContent { Header(FailingPacks(), settings) }
+        val packs = FailingPacks()
+        rule.setContent { Header(packs, settings) }
         rule.waitForIdle()
-        rule.onNodeWithText("DRAWING").assertIsDisplayed()
-        assertTrue("the failure is remembered for the session", Human3d.failedThisSession)
-        // asking for 3D again explains why it isn't there, and nothing retries
-        rule.onNodeWithText(s(R.string.h3d_tab_3d)).performClick()
-        rule.onNodeWithText(s(R.string.h3d_unavailable)).assertIsDisplayed()
-        rule.onNodeWithText("DRAWING").assertIsDisplayed()
+        // fix round 1 (F2): a file problem is not a phone problem; 3D stays on for the session
+        assertTrue("not a GL failure", !Human3d.failedThisSession)
+        assertEquals(listOf(Body.FEMALE), packs.inner.discards)
+        rule.onNodeWithText(s(R.string.h3d_failed_files)).assertIsDisplayed()
+        rule.onNodeWithText(s(R.string.h3d_try_again)).assertIsDisplayed().performClick()
+        rule.waitForIdle()
+        assertEquals(Body.FEMALE, packs.inner.downloads.single().first)
     }
 
     @Test fun aFailureEarlierInTheSessionKeepsOtherSquatsOnTheDrawing() {
@@ -119,7 +120,7 @@ class Human3dUiEdgeTest {
         val actions = viewNode().fetchSemanticsNode().config[SemanticsActions.CustomActions]
         val labels = actions.map { it.label }
         val want = listOf(s(R.string.h3d_turn_left), s(R.string.h3d_turn_right), s(R.string.h3d_zoom_in), s(R.string.h3d_zoom_out), s(R.string.h3d_pause)) +
-            listOf(R.string.h3d_preset_front, R.string.h3d_preset_three_quarter, R.string.h3d_preset_side, R.string.h3d_preset_back, R.string.h3d_preset_top)
+            listOf(R.string.h3d_facing_front, R.string.h3d_facing_three_quarter, R.string.h3d_facing_side, R.string.h3d_facing_back, R.string.h3d_facing_top)
                 .map { s(R.string.h3d_show_from, s(it)) }
         for (l in want) assertTrue("$l in $labels", l in labels)
         assertEquals("no duplicate action labels", labels.size, labels.toSet().size)
@@ -163,7 +164,6 @@ class Human3dUiEdgeTest {
      * after the system kills the app in the background and the user returns, a paused view plays again and the
      * camera is back at its default angle. Rotation itself keeps it (the activity handles orientation changes).
      */
-    @Ignore("BUG (minor): pause / half speed / camera angle are lost when the activity is re-created after process death (ViewerController kept in remember, not saved)")
     @Test fun aPausedViewStaysPausedAcrossProcessDeath() {
         val packs = FakePacks(installedBodies = mutableSetOf(Body.FEMALE))
         val tester = StateRestorationTester(rule)

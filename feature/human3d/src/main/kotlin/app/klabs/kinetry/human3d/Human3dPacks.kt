@@ -40,14 +40,30 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipFile
 
-/** Where a body download is. [error] says why a FAILED one failed. */
-data class H3dProgress(val state: State, val done: Long = 0, val total: Long = 0, val error: H3dError? = null) {
+/**
+ * Where a body download is. [error] says why a FAILED one failed, [wait] why a WAITING one waits, [body] which body
+ * it fetches (null when unknown).
+ */
+data class H3dProgress(
+    val state: State,
+    val done: Long = 0,
+    val total: Long = 0,
+    val error: H3dError? = null,
+    val wait: H3dWait? = null,
+    val body: Body? = null,
+) {
     enum class State { IDLE, WAITING, RUNNING, DONE, FAILED }
     val fraction: Float get() = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
 }
 
-/** Why a download failed, as the setup card words it. */
-enum class H3dError { CHECK, NETWORK, SPACE, OTHER }
+/** Why a download failed, as the setup card words it; [FILES]: the files on the phone failed to load (F2). */
+enum class H3dError { CHECK, NETWORK, SPACE, OTHER, FILES }
+
+/**
+ * Why a queued download waits (S3): for Wi-Fi (Wi-Fi only is on: the card offers mobile data once), for any
+ * connection (none now, or a retry after a dropped one), or for free space (Android's low-storage hold).
+ */
+enum class H3dWait { WIFI, CONNECTION, SPACE }
 
 /**
  * What the 3D view needs from its downloaded files; screens see only this, so tests use a fake. Nothing here
@@ -59,6 +75,11 @@ interface BodyPackSource {
     /** Bytes a [download] of [body] fetches (its pack, plus the studio light if that isn't there yet). */
     fun downloadBytes(body: Body): Long?
     fun installed(body: Body): Boolean
+    /**
+     * Forgets [body]'s pack and deletes its file (its files failed to load: F2), so the setup card offers it again.
+     * The studio light stays.
+     */
+    suspend fun discard(body: Body) {}
     /** Bytes on disk for all 3D files (0 when none). */
     fun installedBytes(): Long
     fun progress(): Flow<H3dProgress>
@@ -93,6 +114,21 @@ class Human3dPacks(
 
     val manifest: Human3dManifest? by lazy { runCatching { manifestSource() }.getOrNull() }
 
+    /**
+     * The 3D entries of installed.json as last read (S5: screens ask on every recomposition, so they read this,
+     * not the disk); dropped after an install, a delete or a discard.
+     */
+    @Volatile private var snapshot: List<InstalledPacks.Entry>? = null
+
+    private fun h3dEntries(): List<InstalledPacks.Entry> =
+        snapshot ?: installedPacks.entries().filter { it.id.startsWith("h3d-") }.also { snapshot = it }
+
+    /** installed.json changed (the worker installed a file): read it again next time. */
+    fun invalidate() { snapshot = null }
+
+    /** Reads installed.json now, so the first screen to ask finds it read (call off the main thread). */
+    fun prime() { h3dEntries() }
+
     /** The pack entry (for [PackDownloader]) of [body]'s zip. */
     fun bodyEntry(body: Body): PackEntry? {
         val m = manifest ?: return null
@@ -107,9 +143,9 @@ class Human3dPacks(
             sha256 = m.probe.sha256, licence = "CC0-1.0", urls = m.probe.urls)
     }
 
-    private fun installedFile(e: PackEntry?): File? {
+    private fun installedFile(e: PackEntry?, fresh: Boolean = false): File? {
         e ?: return null
-        val have = installedPacks.entry(e.id) ?: return null
+        val have = (if (fresh) installedPacks.entry(e.id) else h3dEntries().firstOrNull { it.id == e.id }) ?: return null
         if (!have.sha256.equals(e.sha256, ignoreCase = true)) return null
         return File(dir, have.file).takeIf { it.isFile }
     }
@@ -124,10 +160,10 @@ class Human3dPacks(
 
     override fun installed(body: Body): Boolean = installedFile(bodyEntry(body)) != null && installedFile(probeEntry()) != null
 
-    override fun installedBytes(): Long = installedPacks.entries().filter { it.id.startsWith("h3d-") }.sumOf { it.size }
+    override fun installedBytes(): Long = h3dEntries().sumOf { it.size }
 
     override fun progress(): Flow<H3dProgress> =
-        runCatching { progressOf(WorkManager.getInstance(app)) }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
+        runCatching { progressOf(WorkManager.getInstance(app)) { storageLow(dir) } }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
             .catch { emit(H3dProgress(H3dProgress.State.IDLE)) }
 
     override fun download(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {
@@ -135,6 +171,7 @@ class Human3dPacks(
         val network = if (wifiOnly && !mobileDataOnce) NetworkType.UNMETERED else NetworkType.CONNECTED
         val request = OneTimeWorkRequestBuilder<Human3dWorker>()
             .setInputData(workDataOf(Human3dWorker.KEY_BODY to body.name))
+            .addTag(TAG_BODY + body.name)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(network).setRequiresStorageNotLow(true).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
@@ -155,6 +192,16 @@ class Human3dPacks(
                 dir.listFiles().orEmpty().filter { it.isFile && it.name != InstalledPacks.FILE }.forEach { it.delete() }
                 tmpDir.listFiles().orEmpty().forEach { it.delete() }
             }
+            invalidate()
+        }
+        cache = null
+    }
+
+    override suspend fun discard(body: Body) {
+        val e = bodyEntry(body) ?: return
+        withContext(Dispatchers.IO) {
+            installLock.withLock { installedPacks.remove(e.id) }
+            invalidate()
         }
         cache = null
     }
@@ -167,8 +214,8 @@ class Human3dPacks(
         val key = "${body.sex}$lod"
         cache?.takeIf { it.first == key }?.let { return@withContext it.second }
         val m = manifest ?: throw IOException("no 3D packs in this build")
-        val zip = installedFile(bodyEntry(body)) ?: throw IOException("body not installed")
-        val probe = installedFile(probeEntry()) ?: throw IOException("studio light not installed")
+        val zip = installedFile(bodyEntry(body), fresh = true) ?: throw IOException("body not installed")
+        val probe = installedFile(probeEntry(), fresh = true) ?: throw IOException("studio light not installed")
         val b = m.bodies.getValue(body.sex)
         val pin = b.lods.getOrNull(lod) ?: b.lods.first()
         val probeBytes = probe.readBytes()
@@ -188,9 +235,11 @@ class Human3dPacks(
             val mask = b.textures.firstOrNull { it.file == SKIN_MASK }?.let { tex(it.file) }
             // the skin's normal map (human3d-v3): the high tier only (LOD0), and only when the pack has one
             val normal = if (lod == 0) b.textures.firstOrNull { it.file == NORMAL_MAP }?.let { tex(it.file) } else null
+            // baked occlusion (human3d-v4): every tier, when the pack has one
+            val ao = b.textures.firstOrNull { it.file == AO_MAP }?.let { tex(it.file) }
             HumanRenderer.Assets(
                 KMesh.read(meshBytes), body.sex, tex(ALBEDO), StudioProbe.read(probeBytes),
-                skinMask = mask, skinSrgb = b.skinSrgb.takeIf { it.size == 3 }?.toIntArray(), parts = parts, normalMap = normal,
+                skinMask = mask, skinSrgb = b.skinSrgb.takeIf { it.size == 3 }?.toIntArray(), parts = parts, normalMap = normal, ao = ao,
             )
         }
         cache = key to assets
@@ -232,6 +281,9 @@ class Human3dPacks(
         const val ALBEDO = "albedo.ktx"
         const val SKIN_MASK = "skinmask.ktx"
         const val NORMAL_MAP = "normal.ktx"
+        const val AO_MAP = "ao.ktx"
+        /** The work's tag that names its body: this plus [Body.name]. */
+        const val TAG_BODY = "h3d-body:"
         const val MANIFEST_ASSET = "human3d/human3d-manifest.json"
 
         @Volatile private var instance: Human3dPacks? = null
@@ -254,23 +306,56 @@ class Human3dPacks(
             Human3dManifest.parse(context.assets.open(MANIFEST_ASSET).use { it.readBytes() }.decodeToString())
         }.getOrNull()
 
-        internal fun progressOf(wm: WorkManager): Flow<H3dProgress> = wm.getWorkInfosForUniqueWorkFlow(WORK).map { infos ->
-            val info = infos.lastOrNull() ?: return@map H3dProgress(H3dProgress.State.IDLE)
+        internal fun progressOf(wm: WorkManager, storageLow: () -> Boolean = { false }): Flow<H3dProgress> =
+            wm.getWorkInfosForUniqueWorkFlow(WORK).map { infos ->
+                val info = infos.lastOrNull() ?: return@map H3dProgress(H3dProgress.State.IDLE)
+                progressOf(info, storageLow())
+            }
+
+        internal fun progressOf(info: WorkInfo, storageLow: Boolean): H3dProgress {
             val done = info.progress.getLong(Human3dWorker.KEY_DONE, 0)
             val total = info.progress.getLong(Human3dWorker.KEY_TOTAL, 0)
-            when (info.state) {
-                WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> H3dProgress(H3dProgress.State.WAITING, done, total)
-                WorkInfo.State.RUNNING -> H3dProgress(H3dProgress.State.RUNNING, done, total)
-                WorkInfo.State.SUCCEEDED -> H3dProgress(H3dProgress.State.DONE, total, total)
-                WorkInfo.State.FAILED -> H3dProgress(H3dProgress.State.FAILED, error = errorOf(info.outputData.getString(Human3dWorker.KEY_ERROR)))
+            val body = info.tags.firstNotNullOfOrNull { t -> if (t.startsWith(TAG_BODY)) Body.entries.firstOrNull { it.name == t.removePrefix(TAG_BODY) } else null }
+            return when (info.state) {
+                WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> {
+                    // why it waits: the storage hold first (it holds whatever the network), then Wi-Fi only, else any
+                    // connection (none now, or the backoff after a dropped one)
+                    val wait = when {
+                        storageLow -> H3dWait.SPACE
+                        info.constraints.requiredNetworkType == NetworkType.UNMETERED && info.runAttemptCount == 0 -> H3dWait.WIFI
+                        else -> H3dWait.CONNECTION
+                    }
+                    H3dProgress(H3dProgress.State.WAITING, done, total, wait = wait, body = body)
+                }
+                WorkInfo.State.RUNNING -> H3dProgress(H3dProgress.State.RUNNING, done, total, body = body)
+                WorkInfo.State.SUCCEEDED -> H3dProgress(H3dProgress.State.DONE, total, total, body = body)
+                WorkInfo.State.FAILED -> {
+                    val e = info.outputData.getString(Human3dWorker.KEY_ERROR)
+                    // Delete during a download: nothing failed, the card starts over
+                    if (e != null && e.startsWith("removed")) H3dProgress(H3dProgress.State.IDLE)
+                    else H3dProgress(H3dProgress.State.FAILED, error = errorOf(e), body = body)
+                }
                 WorkInfo.State.CANCELLED -> H3dProgress(H3dProgress.State.IDLE)
             }
         }
 
+        /** A write that failed for want of space (ENOSPC), whatever wraps it. */
+        internal fun isNoSpace(message: String?): Boolean =
+            message != null && (message.contains("ENOSPC") || message.contains("No space left", ignoreCase = true))
+
+        /**
+         * Android's low-storage line (the hold WorkManager's storage-not-low waits on): free space under 10 % of the
+         * volume, at most 500 MB.
+         */
+        fun storageLow(dir: File): Boolean = runCatching {
+            val d = generateSequence(dir) { it.parentFile }.firstOrNull { it.exists() } ?: return false
+            d.usableSpace < minOf(d.totalSpace / 10, 500L shl 20)
+        }.getOrDefault(false)
+
         internal fun errorOf(s: String?): H3dError = when {
             s == null -> H3dError.OTHER
             s.startsWith("bad") -> H3dError.CHECK
-            s.startsWith("space") -> H3dError.SPACE
+            s.startsWith("space") || isNoSpace(s) -> H3dError.SPACE
             s.startsWith("paused") || s.startsWith("host") -> H3dError.NETWORK
             else -> H3dError.OTHER
         }
@@ -316,6 +401,7 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                     before += e.size
                 }
                 setProgressAsync(workDataOf(KEY_DONE to total, KEY_TOTAL to total))
+                packs.invalidate()
                 Result.success()
             }
         } catch (e: CancellationException) {
@@ -330,6 +416,12 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         } catch (e: Human3dPackException) {
             Result.failure(workDataOf(KEY_ERROR to "bad: ${e.message}"))
         } catch (e: IOException) {
+            packs.invalidate()
+            // a full disk is no network drop: say so at once, and don't retry it (T4)
+            if (Human3dPacks.isNoSpace(e.message) || Human3dPacks.isNoSpace(e.cause?.message)) {
+                packs.tmpDir.listFiles().orEmpty().forEach { it.delete() }
+                return Result.failure(workDataOf(KEY_ERROR to "space: ${e.message}"))
+            }
             if (runAttemptCount + 1 < MAX_ATTEMPTS) {
                 Result.retry()
             } else {

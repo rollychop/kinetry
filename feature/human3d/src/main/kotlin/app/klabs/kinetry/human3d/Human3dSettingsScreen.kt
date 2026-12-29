@@ -146,8 +146,21 @@ fun Human3dSettingsScreen(
                         when {
                             progress.state == H3dProgress.State.RUNNING || progress.state == H3dProgress.State.WAITING -> {
                                 Text(
-                                    if (progress.state == H3dProgress.State.WAITING) stringResource(R.string.h3d_waiting_wifi)
-                                    else stringResource(
+                                    if (progress.state == H3dProgress.State.WAITING) {
+                                        // the body it fetches and why it waits (S3, UI 17)
+                                        val b = progress.body ?: body
+                                        val name = stringResource(if (b == Body.FEMALE) R.string.h3d_body_female else R.string.h3d_body_male)
+                                        val size = Formatter.formatShortFileSize(context, src.downloadBytes(b) ?: progress.total)
+                                        val wait = progress.wait ?: if (settings.wifiOnly) H3dWait.WIFI else H3dWait.CONNECTION
+                                        stringResource(
+                                            when (wait) {
+                                                H3dWait.WIFI -> R.string.h3d_waiting_wifi
+                                                H3dWait.CONNECTION -> R.string.h3d_waiting_connection
+                                                H3dWait.SPACE -> R.string.h3d_waiting_space
+                                            },
+                                            name, size,
+                                        )
+                                    } else stringResource(
                                         R.string.h3d_downloading,
                                         Formatter.formatShortFileSize(context, progress.done), Formatter.formatShortFileSize(context, progress.total),
                                     ),

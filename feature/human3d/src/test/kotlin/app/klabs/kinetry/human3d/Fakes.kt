@@ -22,6 +22,8 @@ class FakePacks(
     override fun download(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) { downloads += Triple(body, wifiOnly, mobileDataOnce) }
     override fun cancel() { cancels++ }
     override suspend fun remove() { removes++; installedBodies.clear() }
+    val discards = ArrayList<Body>()
+    override suspend fun discard(body: Body) { discards += body; installedBodies.remove(body) }
     /** Screens with a poster never need the real files: this waits forever, like a slow disk. */
     override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets = awaitCancellation()
 }

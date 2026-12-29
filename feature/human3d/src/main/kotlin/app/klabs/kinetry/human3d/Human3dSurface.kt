@@ -87,13 +87,10 @@ internal fun Human3dSurface(
     val first by rememberUpdatedState(onFirstFrame)
     val failure by rememberUpdatedState(onFailure)
     LaunchedEffect(visible) {
-        val t = thread.get()
-        t?.setVisible(visible)
-        if (visible) {
-            // this surface takes the controller back (from the full-screen viewer, say): it wakes this thread now
-            if (t != null) hub.target = t::wake
-            controller.surfaceChanged()
-        }
+        val t = thread.get() ?: return@LaunchedEffect
+        // shown: this thread takes the controller's clock (from the full-screen viewer, say) and gets its wakes
+        if (visible) hub.target = t::wake
+        t.setVisible(visible)
     }
     LaunchedEffect(look) { thread.get()?.setLook(look) }
     LaunchedEffect(tone) { thread.get()?.setTone(tone) }
@@ -103,13 +100,14 @@ internal fun Human3dSurface(
         onSurface { surface, w, h ->
             val t = GlRenderThread(surface, w, h, assets, controller, tier.samples, lookNow, toneNow, { first() }, { failure(it) })
             thread.set(t)
-            hub.target = t::wake
+            if (visibleNow) hub.target = t::wake
             t.setVisible(visibleNow)
             t.start()
             surface.onChanged { nw, nh -> t.resize(nw, nh) }
             surface.onDestroyed {
                 t.stop()
                 thread.compareAndSet(t, null)
+                if (hub.target == t::wake) hub.target = null
             }
             try {
                 awaitCancellation()
