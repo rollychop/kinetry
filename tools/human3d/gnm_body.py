@@ -28,6 +28,7 @@ SEED = 20261227
 N_CANDIDATES = 48
 HEIGHT_BAND = {"f": (1.60, 1.74), "m": (1.72, 1.88)}
 SPREAD = {"skel": 0.8, "body": 0.8, "face": 0.6}
+ASYM_MM = 3.0
 
 LOGICAL_TO_GNM = {
     "pelvis": "hips", "spine1": "spine_1", "spine2": "spine_2", "spine3": "spine_3", "neck": "neck", "head": "head",
@@ -98,10 +99,16 @@ def features(V, segs, joints, names):
     ww, wd = band(0.60, 0.63, torso)
     hw, hd = band(0.50, 0.53, noarm)
     sw = np.linalg.norm(j["left_arm"] - j["right_arm"])
+    # v2 (M1 finding 2): left/right leg length and sole height; v1's female had a 7 mm shorter left leg and a sole
+    # 9.5 mm up, which the motion layer met with a 3-4.5 deg pelvis roll
+    leg = lambda s: (np.linalg.norm(j[f"{s}_knee"] - j[f"{s}_leg"]) + np.linalg.norm(j[f"{s}_foot"] - j[f"{s}_knee"]))
+    sole = lambda s: V[segs == ("foot_l" if s == "left" else "foot_r"), 1].min()
+    asym = max(abs(leg("left") - leg("right")), abs(sole("left") - sole("right")))
     score = hw / ww + 2.0 * cd / wd - sw / hw
     # athletic male: wide shoulders over the waist, chest deeper than the belly (avoids a soft/heavy build)
     male = sw / ww + 1.5 * cd / wd - 0.5 * hw / ww
-    return {"height": float(H), "female_score": float(score), "male_score": float(male), "hip_w": float(hw), "waist_w": float(ww),
+    return {"height": float(H), "female_score": float(score), "male_score": float(male), "asym_mm": float(asym * 1e3),
+            "hip_w": float(hw), "waist_w": float(ww),
             "chest_d": float(cd), "waist_d": float(wd), "shoulder_w": float(sw)}
 
 
@@ -165,6 +172,14 @@ def build(gnm, sex, looks_path=None):
     lo, hi = HEIGHT_BAND[sex]
     inband = [c for c in cands if lo <= c[0]["height"] <= hi] or cands
     inband.sort(key=lambda c: -c[0]["female_score"] if sex == "f" else -c[0]["male_score"])
+    for c in inband[:8]:
+        print(f"candidate {c[0]['index']:2d}: score f {c[0]['female_score']:.3f} m {c[0]['male_score']:.3f} "
+              f"leg/sole asymmetry {c[0]['asym_mm']:.1f} mm, height {c[0]['height']:.3f}")
+    # v2: of the five best by build, the most symmetric legs (<= ASYM_MM preferred, keeping build order)
+    top = inband[:5]
+    sym = [c for c in top if c[0]["asym_mm"] <= ASYM_MM]
+    first = sym[0] if sym else min(top, key=lambda c: c[0]["asym_mm"])
+    inband = [first] + [c for c in inband if c is not first]
     picks = inband[:3]
     feat, identity = picks[0]
     print(f"picked candidate {feat['index']} for {sex}: {feat}")
