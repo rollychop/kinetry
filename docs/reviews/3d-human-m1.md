@@ -91,10 +91,13 @@ standing_backbend (hip 26° off). Hero clips map: squat, squat_goblet, squat_sum
 
 ## Not done / next
 
-- **Walk/jog clips:** not built. Bath (Carter 2024, CC BY 4.0) and figshare can't be reached from this sandbox.
-  Added a read-only CI job (`gait.yml`, `[h3d-gait]`, output branch `ci-output-gait-wip-3d-human`): file list + licence
-  text of Bath 1341 and figshare's licence fields for Van Criekinge / Fukuchi. Next: read that report, then `gait.py`
-  (C3D → mean curves → Kotlin clip data) for the jog only; walk stays blocked until G6 is confirmed by a person.
+- **Walk/jog clips:** not built. Bath and figshare can't be reached from this sandbox, so a read-only CI job was
+  added (`gait.yml`, `[h3d-gait]` or manual; output branch `ci-output-gait-wip-3d-human`). First run (52491463298):
+  Bath 1341 page says "Creative Commons: Attribution 4.0"; 49 per-runner zips of 0.46–0.61 GB each (~28 GB in all)
+  plus `FileNaming_Convention.txt` and `Participant_Info.csv`. The figshare search for Van Criekinge / Fukuchi
+  returned no hits, so walk stays blocked (G6). The job now also reads the two text files and P002.zip's file list
+  (central directory by HTTP range, a few KB). Next: from that, `gait.py` in CI on a handful of runners' zips (C3D →
+  joint-angle mean curves at one easy speed → Kotlin clip data, credited, derived averages only) for the jog.
 - Hair cards: not started (only if the M0 review asks).
 - Optional breathing (chest 1 %), CMU: not in M1.
 - Allocation test covers motion + skeleton; `BodyDeformer.deform` allocates nothing by design but isn't measured.

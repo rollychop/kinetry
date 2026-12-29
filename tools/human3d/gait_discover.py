@@ -19,8 +19,8 @@ import urllib.request
 UA = {"User-Agent": "kinetry-ci-gait-discovery"}
 BATH = "https://researchdata.bath.ac.uk/1341/"
 FIGSHARE_SEARCH = "https://api.figshare.com/v2/articles/search"
-QUERIES = {"van_criekinge_2023": "Van Criekinge full-body gait 138 able-bodied",
-           "fukuchi_2017": "Fukuchi public dataset overground treadmill walking kinematics kinetics"}
+QUERIES = {"van_criekinge_2023": "Van Criekinge gait",
+           "fukuchi_2017": "Fukuchi walking"}
 
 
 def get(url, data=None):
@@ -56,6 +56,33 @@ def bath():
     return out
 
 
+def zip_listing(url, limit=400):
+    """Names and sizes inside a remote zip, from its central directory only (HTTP range requests, a few KB)."""
+    import struct
+    head = urllib.request.Request(url, method="HEAD", headers=UA)
+    with urllib.request.urlopen(head, timeout=60) as r:
+        size = int(r.headers["Content-Length"])
+    def rng(a, b):
+        req = urllib.request.Request(url, headers={**UA, "Range": f"bytes={a}-{b}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read()
+    tail = rng(max(0, size - 65558), size - 1)
+    e = tail.rfind(b"PK\x05\x06")
+    if e < 0:
+        return {"error": "no end of central directory"}
+    n, cd_size, cd_off = struct.unpack_from("<HII", tail, e + 10)
+    cd = rng(cd_off, cd_off + cd_size - 1)
+    out, o = [], 0
+    while o + 46 <= len(cd) and len(out) < limit:
+        if cd[o:o + 4] != b"PK\x01\x02":
+            break
+        csize, usize = struct.unpack_from("<II", cd, o + 20)
+        ln, le, lc = struct.unpack_from("<HHH", cd, o + 28)
+        out.append({"name": cd[o + 46:o + 46 + ln].decode("utf-8", "replace"), "bytes": usize})
+        o += 46 + ln + le + lc
+    return {"entries": n, "listed": out}
+
+
 def figshare():
     res = {}
     for key, q in QUERIES.items():
@@ -84,12 +111,34 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     rep = {"carter_2024_bath": bath(), "figshare": figshare()}
+    b = rep["carter_2024_bath"]
+    # the two small text files (read in full) and one participant zip's file list (central directory only)
+    for f in b.get("files", []):
+        if f["url"].endswith((".txt", ".csv")) and "/cgi/" not in f["url"]:
+            try:
+                f["text"] = get(f["url"]).decode("utf-8", "replace")[:4000]
+            except Exception as e:
+                f["text"] = f"{type(e).__name__}"
+    first = next((f["url"] for f in b.get("files", []) if f["url"].endswith("/P002.zip")), None)
+    if first:
+        try:
+            b["zip_P002"] = zip_listing(first)
+        except Exception as e:
+            b["zip_P002"] = {"error": f"{type(e).__name__}: {e}"}
     json.dump(rep, open(os.path.join(a.out, "gait-discovery.json"), "w"), indent=1)
     md = ["# Gait data discovery (read only)", "", "## Carter et al. 2024 (Bath 1341)", ""]
     b = rep["carter_2024_bath"]
     md += [f"- error: {b['error']}"] if "error" in b else \
         [f"- licence text on the page: {', '.join(b['licence_mentions']) or 'none found'}"] + \
         [f"- {f['url']} ({f['bytes']} B)" for f in b["files"]]
+    for f in b.get("files", []):
+        if "text" in f:
+            md += ["", f"### {f['url'].rsplit('/', 1)[-1]}", "", "```", f["text"], "```"]
+    z = b.get("zip_P002")
+    if z:
+        md += ["", "### P002.zip contents (central directory)", ""]
+        md += [f"- error: {z['error']}"] if "error" in z else \
+            [f"- {z['entries']} entries"] + [f"- {e['name']} ({e['bytes']} B)" for e in z["listed"]]
     for key, r in rep["figshare"].items():
         md += ["", f"## {key} (figshare search)", ""]
         if "error" in r:
