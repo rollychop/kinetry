@@ -163,7 +163,7 @@ class Human3dUiEdgeTest {
      * after the system kills the app in the background and the user returns, a paused view plays again and the
      * camera is back at its default angle. Rotation itself keeps it (the activity handles orientation changes).
      */
-    // CONFIRM-FAIL @Ignore("BUG (minor): pause / half speed / camera angle are lost when the activity is re-created after process death (ViewerController kept in remember, not saved)")
+    @Ignore("BUG (minor): pause / half speed / camera angle are lost when the activity is re-created after process death (ViewerController kept in remember, not saved)")
     @Test fun aPausedViewStaysPausedAcrossProcessDeath() {
         val packs = FakePacks(installedBodies = mutableSetOf(Body.FEMALE))
         val tester = StateRestorationTester(rule)

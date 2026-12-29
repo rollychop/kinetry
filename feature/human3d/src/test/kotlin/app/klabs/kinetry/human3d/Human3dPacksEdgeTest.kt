@@ -211,7 +211,7 @@ class Human3dPacksEdgeTest {
      * network dropped, then shown as "check your connection"; the card has a "not enough space" line for this.
      * Simulated with the IOException the write throws (the free-space check before the download can't be faked).
      */
-    // CONFIRM-FAIL @Ignore("BUG: a disk that fills mid-download (IOException ENOSPC) ends as H3dError.NETWORK after 10 tries, not SPACE")
+    @Ignore("BUG: a disk that fills mid-download (IOException ENOSPC) ends as H3dError.NETWORK after 10 tries, not SPACE")
     @Test fun aDiskThatFillsMidDownloadSaysNotEnoughSpace() {
         needPacks()
         respond = { url, from ->
