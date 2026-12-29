@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.MotionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:25:25.550Z" hostname="runnervmee2he" time="1.033">
+  <properties/>
+  <testcase name="loopHasNoPopAndPosesAreDeterministic" classname="app.klabs.kinetry.core.human3d.MotionTest" time="0.008"/>
+  <testcase name="perFramePathAllocatesNothing" classname="app.klabs.kinetry.core.human3d.MotionTest" time="0.056"/>
+  <testcase name="formAndContactHoldEveryFrame" classname="app.klabs.kinetry.core.human3d.MotionTest" time="0.493"/>
+  <testcase name="angularVelocityIsContinuousAtKeysAndTheLoopWrapAndAccelerationIsBounded" classname="app.klabs.kinetry.core.human3d.MotionTest" time="0.475"/>
+  <system-out><![CDATA[allocation: 0 bytes over 1000 frames (motion + skeleton)
+motion f squat: CoM margin 10.2 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 128.0, dorsi 32.8, hip 121.5, knee off leg plane 0.0 mm (front view 17.0..114.4 mm, + = outside), L/R 0.481 deg (pelvis roll 0.34), bottom: thigh 1.8 below parallel, lean 40.9
+motion f squat_box: CoM margin 10.4 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 117.0, dorsi 28.9, hip 116.1, knee off leg plane 0.0 mm (front view 14.8..81.5 mm, + = outside), L/R 0.382 deg (pelvis roll 0.33), bottom: thigh -6.4 below parallel, lean 45.2
+motion f squat_goblet: CoM margin 10.0 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 133.0, dorsi 37.9, hip 114.2, knee off leg plane 0.0 mm (front view 20.5..126.9 mm, + = outside), L/R 0.511 deg (pelvis roll 0.33), bottom: thigh 0.6 below parallel, lean 31.8
+motion f squat_sumo: CoM margin 8.8 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 119.0, dorsi 32.3, hip 96.4, knee off leg plane 0.0 mm (front view 41.0..190.4 mm, + = outside), L/R 0.491 deg (pelvis roll 0.43), bottom: thigh -8.2 below parallel, lean 21.2
+motion f chair_pose: CoM margin 10.8 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 85.0, dorsi 26.5, hip 79.0, knee off leg plane 0.0 mm (front view 5.3..19.0 mm, + = outside), L/R 0.182 deg (pelvis roll 0.07), bottom: thigh -36.9 below parallel, lean 32.9
+motion m squat: CoM margin 11.1 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 128.0, dorsi 29.7, hip 125.4, knee off leg plane 0.0 mm (front view 15.7..98.0 mm, + = outside), L/R 0.464 deg (pelvis roll 0.39), bottom: thigh 6.1 below parallel, lean 42.1
+motion m squat_box: CoM margin 11.2 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 117.0, dorsi 26.3, hip 119.3, knee off leg plane 0.0 mm (front view 13.5..67.5 mm, + = outside), L/R 0.340 deg (pelvis roll 0.39), bottom: thigh -2.8 below parallel, lean 46.8
+motion m squat_goblet: CoM margin 10.9 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 133.0, dorsi 34.8, hip 118.0, knee off leg plane 0.0 mm (front view 19.2..108.6 mm, + = outside), L/R 0.585 deg (pelvis roll 0.39), bottom: thigh 4.6 below parallel, lean 32.8
+motion m squat_sumo: CoM margin 9.4 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 119.0, dorsi 27.0, hip 102.6, knee off leg plane 0.0 mm (front view 40.9..178.7 mm, + = outside), L/R 0.535 deg (pelvis roll 0.37), bottom: thigh -3.4 below parallel, lean 21.4
+motion m chair_pose: CoM margin 11.4 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 85.0, dorsi 25.3, hip 80.4, knee off leg plane 0.0 mm (front view 4.6..16.9 mm, + = outside), L/R 0.178 deg (pelvis roll 0.43), bottom: thigh -34.7 below parallel, lean 35.9
+motion f-sym squat: CoM margin 10.2 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 128.0, dorsi 32.6, hip 121.2, knee off leg plane 0.0 mm (front view 16.9..114.2 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh 2.1 below parallel, lean 41.7
+motion f-sym squat_box: CoM margin 10.4 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 117.0, dorsi 28.8, hip 115.8, knee off leg plane 0.0 mm (front view 14.8..81.4 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh -6.0 below parallel, lean 46.4
+motion f-sym squat_goblet: CoM margin 10.0 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 133.0, dorsi 37.7, hip 113.9, knee off leg plane 0.0 mm (front view 20.4..126.7 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh 0.9 below parallel, lean 32.4
+motion f-sym squat_sumo: CoM margin 8.8 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 119.0, dorsi 32.1, hip 96.1, knee off leg plane 0.0 mm (front view 40.9..190.1 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh -8.1 below parallel, lean 21.6
+motion f-sym chair_pose: CoM margin 10.8 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 85.0, dorsi 26.4, hip 78.9, knee off leg plane 0.0 mm (front view 5.3..18.9 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh -36.0 below parallel, lean 35.5
+motion m-sym squat: CoM margin 11.1 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 128.0, dorsi 29.7, hip 125.1, knee off leg plane 0.0 mm (front view 15.6..97.9 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh 6.0 below parallel, lean 42.1
+motion m-sym squat_box: CoM margin 11.2 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 117.0, dorsi 26.3, hip 119.1, knee off leg plane 0.0 mm (front view 13.4..67.5 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh -2.9 below parallel, lean 46.8
+motion m-sym squat_goblet: CoM margin 11.0 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 133.0, dorsi 34.8, hip 117.6, knee off leg plane 0.0 mm (front view 19.1..108.3 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh 4.4 below parallel, lean 32.7
+motion m-sym squat_sumo: CoM margin 9.5 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 119.0, dorsi 26.9, hip 102.3, knee off leg plane 0.0 mm (front view 40.7..178.2 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh -3.2 below parallel, lean 21.9
+motion m-sym chair_pose: CoM margin 11.4 cm, slide 0.000 mm, sole min y -0.00 / max 0.00 mm, knee 85.0, dorsi 25.4, hip 80.2, knee off leg plane 0.0 mm (front view 4.6..16.8 mm, + = outside), L/R 0.000 deg (pelvis roll 0.00), bottom: thigh -34.8 below parallel, lean 35.7
+smooth f squat: velocity jump at keys/wrap 0.024 deg/s, max speed 89 deg/s, max accel 393 deg/s^2
+smooth f squat_box: velocity jump at keys/wrap 0.023 deg/s, max speed 89 deg/s, max accel 385 deg/s^2
+smooth f squat_goblet: velocity jump at keys/wrap 0.021 deg/s, max speed 83 deg/s, max accel 393 deg/s^2
+smooth f squat_sumo: velocity jump at keys/wrap 0.016 deg/s, max speed 72 deg/s, max accel 309 deg/s^2
+smooth f chair_pose: velocity jump at keys/wrap 0.014 deg/s, max speed 99 deg/s, max accel 257 deg/s^2
+smooth m squat: velocity jump at keys/wrap 0.025 deg/s, max speed 91 deg/s, max accel 460 deg/s^2
+smooth m squat_box: velocity jump at keys/wrap 0.023 deg/s, max speed 89 deg/s, max accel 385 deg/s^2
+smooth m squat_goblet: velocity jump at keys/wrap 0.026 deg/s, max speed 88 deg/s, max accel 481 deg/s^2
+smooth m squat_sumo: velocity jump at keys/wrap 0.021 deg/s, max speed 78 deg/s, max accel 412 deg/s^2
+smooth m chair_pose: velocity jump at keys/wrap 0.014 deg/s, max speed 99 deg/s, max accel 257 deg/s^2
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

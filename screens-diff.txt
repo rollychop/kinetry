@@ -1,0 +1,45 @@
+Compared 1022 screenshots (1022 base, 1062 new): 44 differences
+  added    80-h3d-detail-switch-big-text.png
+  added    80-h3d-detail-switch-dark.png
+  added    80-h3d-detail-switch-hindi.png
+  added    80-h3d-detail-switch-light.png
+  added    81-h3d-first-open-big-text.png
+  added    81-h3d-first-open-dark.png
+  added    81-h3d-first-open-hindi.png
+  added    81-h3d-first-open-light.png
+  added    82-h3d-waiting-wifi-big-text.png
+  added    82-h3d-waiting-wifi-dark.png
+  added    82-h3d-waiting-wifi-hindi.png
+  added    82-h3d-waiting-wifi-light.png
+  added    83-h3d-downloading-big-text.png
+  added    83-h3d-downloading-dark.png
+  added    83-h3d-downloading-hindi.png
+  added    83-h3d-downloading-light.png
+  added    84-h3d-failed-check-big-text.png
+  added    84-h3d-failed-check-dark.png
+  added    84-h3d-failed-check-hindi.png
+  added    84-h3d-failed-check-light.png
+  added    85-h3d-ready-big-text.png
+  added    85-h3d-ready-dark.png
+  added    85-h3d-ready-hindi.png
+  added    85-h3d-ready-light.png
+  added    86-h3d-full-screen-big-text.png
+  added    86-h3d-full-screen-dark.png
+  added    86-h3d-full-screen-hindi.png
+  added    86-h3d-full-screen-light.png
+  added    87-h3d-gl-failed-big-text.png
+  added    87-h3d-gl-failed-dark.png
+  added    87-h3d-gl-failed-hindi.png
+  added    87-h3d-gl-failed-light.png
+  added    88-h3d-settings-big-text.png
+  added    88-h3d-settings-dark.png
+  added    88-h3d-settings-hindi.png
+  added    88-h3d-settings-light.png
+  added    89-h3d-settings-not-downloaded-big-text.png
+  added    89-h3d-settings-not-downloaded-dark.png
+  added    89-h3d-settings-not-downloaded-hindi.png
+  added    89-h3d-settings-not-downloaded-light.png
+  changed  97e-breath-licences-big-text.png: 1193071 pixels changed, box x60-1019 y168-2399
+  changed  97e-breath-licences-dark.png: 738021 pixels changed, box x60-1019 y168-2046
+  changed  97e-breath-licences-hindi.png: 749098 pixels changed, box x60-1019 y178-2100
+  changed  97e-breath-licences-light.png: 738256 pixels changed, box x60-1019 y168-2046

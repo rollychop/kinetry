@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.Licences3dTest" tests="2" skipped="1" failures="0" errors="0" timestamp="2026-12-29T19:30:12.906Z" hostname="runnervmee2he" time="0.002">
+  <properties/>
+  <testcase name="every3dRowOpensABundledLicence" classname="app.klabs.kinetry.ui.Licences3dTest" time="0.002"/>
+  <testcase name="theGnmRowNamesThePinnedRelease" classname="app.klabs.kinetry.ui.Licences3dTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
