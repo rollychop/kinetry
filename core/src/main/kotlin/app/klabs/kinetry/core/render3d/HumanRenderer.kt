@@ -92,6 +92,8 @@ class HumanRenderer(private val gl: Gles) {
     private var uBodyKeyDir = 0; private var uBodyKeyCol = 0; private var uBodyAmbient = 0
     /** The key light's colour (linear): [KEY_RATIO] x the ambient left under it, slightly warm. */
     private val keyCol = FloatArray(3)
+    /** Direction toward the key, for shading (world). */
+    private val keyDir = FloatArray(3)
     /** MSAA samples of the framebuffer last drawn to (read once per framebuffer, not every frame: S6). */
     private var samplesFb = -1; private var samplesNow = 0
     /** The head's centre in bind space (the hair cards' round-normal origin). */
@@ -238,6 +240,10 @@ class HumanRenderer(private val gl: Gles) {
         val el = KEY_ELEVATION * PI.toFloat() / 180f
         val yr = yaw * PI.toFloat() / 180f
         light[0] = sin(yr) * cos(el); light[1] = sin(el); light[2] = cos(yr) * cos(el)
+        // the key's shading direction: the same side as the shadow's light, lower (a 62° key leaves a face flat)
+        val ke = KEY_SHADE_ELEVATION * PI.toFloat() / 180f
+        val ky = KEY_SHADE_YAW * PI.toFloat() / 180f
+        keyDir[0] = sin(ky) * cos(ke); keyDir[1] = sin(ke); keyDir[2] = cos(ky) * cos(ke)
         // the key's strength: KEY_RATIO times the probe's mean irradiance left as fill (its DC term), warm white
         val dc = 0.282095f * (0.2126f * sh[0] + 0.7152f * sh[1] + 0.0722f * sh[2])
         for (k in 0 until 3) keyCol[k] = KEY_RATIO * AMBIENT * dc * KEY_TINT[k]
@@ -407,7 +413,7 @@ class HumanRenderer(private val gl: Gles) {
         gl.activeTexture(GL.TEXTURE0 + 2); gl.bindTexture(GL.TEXTURE_2D, texMask); gl.uniform1i(uBodyMask, 2)
         if (texNormal != 0) { gl.activeTexture(GL.TEXTURE0 + 3); gl.bindTexture(GL.TEXTURE_2D, texNormal); gl.uniform1i(uBodyNormal, 3) }
         gl.activeTexture(GL.TEXTURE0 + 4); gl.bindTexture(GL.TEXTURE_2D, texAo); gl.uniform1i(uBodyAo, 4)
-        gl.uniform3f(uBodyKeyDir, light[0], light[1], light[2])
+        gl.uniform3f(uBodyKeyDir, keyDir[0], keyDir[1], keyDir[2])
         gl.uniform3f(uBodyKeyCol, keyCol[0], keyCol[1], keyCol[2])
         gl.uniform1f(uBodyAmbient, AMBIENT)
         gl.bindVertexArray(vaoBody)
@@ -430,7 +436,7 @@ class HumanRenderer(private val gl: Gles) {
             gl.uniform1f(u[SurfaceU.ENV_LOD], envMaxLod)
             gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, partTex[i]); gl.uniform1i(u[SurfaceU.ALBEDO], 0)
             gl.uniform1i(u[SurfaceU.ENV], 1)
-            gl.uniform3f(u[SurfaceU.KEY_DIR], light[0], light[1], light[2])
+            gl.uniform3f(u[SurfaceU.KEY_DIR], keyDir[0], keyDir[1], keyDir[2])
             gl.uniform3f(u[SurfaceU.KEY_COL], keyCol[0], keyCol[1], keyCol[2])
             gl.uniform1f(u[SurfaceU.AMBIENT], AMBIENT)
             if (hair) {
@@ -635,9 +641,12 @@ class HumanRenderer(private val gl: Gles) {
         const val KEY_YAW = 30f
         const val KEY_ELEVATION = 62f
         /** Share of the probe's ambient kept under the key (UI critique 1: the body read flat and washed out). */
-        const val AMBIENT = 0.45f
+        const val AMBIENT = 0.32f
         /** Key over fill, facing the key (about 3:1). */
-        const val KEY_RATIO = 3.0f
+        const val KEY_RATIO = 2.8f
+        /** The key's shading direction: 35° to the body's front-left, 38° up (form on the face, a terminator on the limbs). */
+        const val KEY_SHADE_YAW = 35f
+        const val KEY_SHADE_ELEVATION = 38f
         /** Warm white, as the studio's softbox. */
         private val KEY_TINT = floatArrayOf(1.0f, 0.97f, 0.92f)
         /** Height at which an ankle / toe / wrist point starts and stops darkening the floor, and the blob radius. */
