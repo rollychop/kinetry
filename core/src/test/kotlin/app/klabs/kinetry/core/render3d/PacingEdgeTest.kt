@@ -23,15 +23,76 @@ class PacingEdgeTest {
     }
 
     @Test fun capsHoldAtEveryCommonScreenRate() {
+        // F1: whole vsyncs per frame. 90 Hz under the 60 cap draws every vsync (an even 90, not 45); 144 Hz draws
+        // every 2nd (72); 30 cap: 60/90/120 Hz → 30, 144 Hz → every 5th (28.8)
+        val want60 = mapOf(60.0 to 60.0, 90.0 to 90.0, 120.0 to 60.0, 144.0 to 72.0)
+        val want30 = mapOf(60.0 to 30.0, 90.0 to 30.0, 120.0 to 30.0, 144.0 to 28.8)
         for (hz in listOf(60.0, 90.0, 120.0, 144.0)) {
             val c = ViewerController(clip, reduceMotion = false)
             c.fpsCap = 60
             val n60 = draws(c, hz, 4.0) / 4.0
-            assertTrue("$hz Hz at the 60 cap drew $n60 fps", n60 <= 60.5 && n60 >= 44.0)
+            assertEquals("$hz Hz at the 60 cap", want60.getValue(hz), n60, 1.0)
             c.fpsCap = 30
             val n30 = draws(c, hz, 4.0, start = 10_000_000_000L) / 4.0
-            assertTrue("$hz Hz at the 30 cap drew $n30 fps", n30 <= 30.5 && n30 >= 28.0)
+            assertEquals("$hz Hz at the 30 cap", want30.getValue(hz), n30, 1.0)
         }
+    }
+
+    @Test fun at90And144HzEveryDrawnGapIsTheSameWholeVsyncCountEvenWithJitter() {
+        for ((hz, cap, n) in listOf(Triple(90.0, 60, 1), Triple(144.0, 60, 2), Triple(90.0, 30, 3), Triple(144.0, 30, 5), Triple(120.0, 60, 2))) {
+            val c = ViewerController(clip, reduceMotion = false)
+            c.fpsCap = cap
+            val period = 1e9 / hz
+            val rnd = kotlin.random.Random(hz.toInt() + cap)
+            var last = -1L; var lastI = -1
+            for (i in 0 until 600) {
+                val vs = 1_000_000_000L + (i * period).toLong() + rnd.nextLong(-700_000L, 700_000L)
+                if (c.frame(vs).draw) {
+                    // after the first 20 vsyncs (the period is known by then) every gap is n vsyncs
+                    if (lastI >= 20) assertEquals("$hz Hz cap $cap at vsync $i", n, i - lastI)
+                    last = vs; lastI = i
+                }
+            }
+            assertTrue(last > 0)
+            assertEquals(Math.round(period).toDouble(), c.vsyncNanos.toDouble(), 800_000.0)
+        }
+    }
+
+    @Test fun aScreenThatDropsFrom120To60HzIsFollowedWithinTheWindow() {
+        val c = ViewerController(clip, reduceMotion = false)
+        c.fpsCap = 60
+        var t = 1_000_000_000L
+        repeat(60) { t += 8_333_333L; c.frame(t) }
+        assertEquals(8_333_333.0, c.vsyncNanos.toDouble(), 1000.0)
+        repeat(ViewerController.VSYNC_WINDOW + 1) { t += 16_666_667L; c.frame(t) }
+        assertEquals(16_666_667.0, c.vsyncNanos.toDouble(), 1000.0)
+        var drew = 0
+        repeat(60) { t += 16_666_667L; if (c.frame(t).draw) drew++ }
+        assertEquals(60, drew)
+    }
+
+    @Test fun onlyTheOwnerMovesTheClockAndANewOwnerPosesFirst() {
+        val c = ViewerController(clip, reduceMotion = true)
+        val inline = Any(); val full = Any()
+        c.claim(inline)
+        var t = 1_000_000_000L
+        val d0 = c.frame(inline, t)
+        assertTrue(d0.draw && d0.pose)
+        // the full-screen thread takes over while the inline one is still ticking
+        c.claim(full)
+        t += 16_666_667L
+        val old = c.frame(inline, t)
+        assertFalse("the old thread draws nothing", old.draw || old.pose || old.keepTicking)
+        val d1 = c.frame(full, t)
+        assertTrue("the new owner poses even while paused", d1.draw && d1.pose)
+        // the old thread lets go late: it doesn't take the clock from the new one
+        c.release(inline)
+        assertTrue(c.isOwner(full))
+        t += 16_666_667L
+        c.drag(10f, 0f)
+        assertTrue(c.frame(full, t).draw)
+        c.release(full)
+        assertFalse(c.frame(full, t + 16_666_667L).draw)
     }
 
     @Test fun drawnFramesAreEvenlySpacedAtTheCap() {

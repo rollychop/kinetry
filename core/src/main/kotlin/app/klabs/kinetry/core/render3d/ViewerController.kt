@@ -74,6 +74,17 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
     private var lastDraw = 0L
     private var posed = false
     private val decision = Decision()
+    /** The last [VSYNC_WINDOW] gaps between ticks; their smallest is the screen's vsync period (skipped vsyncs are longer). */
+    private val gaps = LongArray(VSYNC_WINDOW)
+    private var gapAt = 0
+
+    /**
+     * The GL thread that may run [frame] now (inline card or full screen, F3). A thread that isn't the owner gets a
+     * decision that draws nothing, so two threads never share the camera, the time or the pose.
+     */
+    @Volatile private var owner: Any? = null
+    private val frameLock = Any()
+    private val idle = Decision()
 
     // read by the UI (any thread)
     @Volatile var playing: Boolean = !reduceMotion; private set
@@ -101,8 +112,59 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
         onWake()
     }
 
-    /** Called by the GL thread at each vsync with its timestamp. */
-    fun frame(frameTimeNanos: Long): Decision {
+    /**
+     * [token]'s thread takes the clock (its surface became visible and its renderer is ready): it poses and draws at
+     * its next vsync, and any other thread's [frame] draws nothing from now on.
+     */
+    fun claim(token: Any) {
+        synchronized(frameLock) {
+            owner = token
+            posed = false
+            lastFrame = 0L
+        }
+        invalidate()
+    }
+
+    /** [token]'s thread lets go (hidden, stopped or failed); nothing if another thread owns the clock already. */
+    fun release(token: Any) {
+        synchronized(frameLock) { if (owner === token) owner = null }
+    }
+
+    fun isOwner(token: Any): Boolean = owner === token
+
+    /**
+     * The vsync period the frames show (ns), 0 before two ticks in a row: the mean of the window's one-vsync gaps
+     * (those under 1.5× the smallest; skipped vsyncs are longer, and jitter averages out).
+     */
+    val vsyncNanos: Long get() {
+        var m = Long.MAX_VALUE
+        for (g in gaps) if (g in 1 until m) m = g
+        if (m == Long.MAX_VALUE) return 0L
+        var sum = 0L; var n = 0
+        for (g in gaps) if (g > 0 && g < m + m / 2) { sum += g; n++ }
+        return sum / n
+    }
+
+    /**
+     * Called by [token]'s GL thread at each vsync with its timestamp. Only the owner ([claim]) moves the clock; for
+     * any other thread the answer is to draw nothing and stop ticking.
+     */
+    fun frame(token: Any, frameTimeNanos: Long): Decision = synchronized(frameLock) {
+        if (owner !== token) idle else frameOwned(frameTimeNanos)
+    }
+
+    /** One owner only (tests, golden renders): the controller's own clock. */
+    fun frame(frameTimeNanos: Long): Decision = synchronized(frameLock) {
+        if (owner == null) owner = this
+        if (owner !== this) idle else frameOwned(frameTimeNanos)
+    }
+
+    private fun frameOwned(frameTimeNanos: Long): Decision {
+        if (lastFrame != 0L) {
+            val g = frameTimeNanos - lastFrame
+            // a tick within 4–50 ms of the last one is one or more vsyncs; the smallest of the window is one
+            if (g in MIN_VSYNC until MAX_VSYNC) { gaps[gapAt] = g; gapAt = (gapAt + 1) % VSYNC_WINDOW }
+        }
         val dt = if (lastFrame == 0L) 0f else ((frameTimeNanos - lastFrame) / 1e9f).coerceIn(0f, 0.1f)
         lastFrame = frameTimeNanos
         var input: Boolean
@@ -133,9 +195,8 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
         }
         facing = camera.facing(); zoomNow = camera.zoom
         val want = poseNow || input || wasMoving || camera.moving
-        val minGap = 1_000_000_000L / fpsCap.coerceIn(1, 120) - SLACK_NANOS
         val d = decision
-        if (want && (lastDraw == 0L || frameTimeNanos - lastDraw >= minGap)) {
+        if (want && (lastDraw == 0L || frameTimeNanos - lastDraw >= minGap(vsyncNanos, fpsCap))) {
             d.pose = poseNow; d.draw = true
             lastDraw = frameTimeNanos
             if (poseNow) posed = true
@@ -151,13 +212,32 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
 
     /** The GL surface was recreated: pose and draw again at the next frame. */
     fun surfaceChanged() {
-        posed = false
+        synchronized(frameLock) { posed = false }
         invalidate()
     }
 
     companion object {
-        /** 2 ms of slack, so a 60 fps cap on a 60 Hz screen never drops a frame to vsync jitter. */
+        /** 2 ms of slack, so a 60 fps cap on a 60 Hz screen never drops a frame to vsync jitter (period unknown yet). */
         const val SLACK_NANOS = 2_000_000L
+        const val VSYNC_WINDOW = 16
+        private const val MIN_VSYNC = 4_000_000L
+        private const val MAX_VSYNC = 50_000_000L
+
+        /**
+         * How many vsyncs a frame lasts at [cap] fps on a screen of [vsync] ns (F1): every vsync when the screen
+         * is under 1.6× the cap (90 Hz under a 60 cap draws 90, never an uneven 45/60 mix), else the nearest whole
+         * count (120 Hz → 2 = 60 fps, 144 Hz → 2 = 72, 30 cap at 144 Hz → 5 = 28.8). Every gap is the same.
+         */
+        fun vsyncsPerFrame(vsync: Long, cap: Int): Int {
+            if (vsync <= 0L) return 1
+            val ratio = 1e9 / vsync / cap.coerceIn(1, 120)
+            return if (ratio < 1.6) 1 else kotlin.math.round(ratio).toInt()
+        }
+
+        /** The least time between two drawn frames: [vsyncsPerFrame] vsyncs less half a vsync (Choreographer jitter). */
+        fun minGap(vsync: Long, cap: Int): Long =
+            if (vsync <= 0L) 1_000_000_000L / cap.coerceIn(1, 120) - SLACK_NANOS
+            else vsyncsPerFrame(vsync, cap) * vsync - vsync / 2
 
         /** The deepest point of the move (the knee's largest value), for a still frame. */
         fun bottomTime(clip: Clip3d): Double {
