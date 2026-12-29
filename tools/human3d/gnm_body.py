@@ -8,7 +8,7 @@ python -I gnm_body.py --gnm-src <GNM checkout> --model gnm_body.npz --sex f --ou
   female (or athletic male: shoulders over waist, chest over belly) candidate inside a height band is used; the next two are written for the O2 look choice.
 - Skin only (teeth, gums and tongue dropped, mouth closed); eye interiors kept as a separate eye mesh.
 - Poses are evaluated by GNM's own forward pass (its 88-joint swing-twist deformation rig) from the same logical
-  pose keys as the MPFB body; the per-vertex blended matrices come from GNM's deformation joint transforms, and the
+  pose keys as the bake-off used; the per-vertex blended matrices come from GNM's deformation joint transforms, and the
   script checks that they reproduce GNM's output.
 """
 import argparse

@@ -77,8 +77,8 @@ def closest_on_tris(P, A, B, C):
     v, w = np.clip(v, 0, 1), np.clip(w, 0, 1)
     s = v + w
     over = s > 1
-    v = np.where(over, v / s, v)
-    w = np.where(over, w / s, w)
+    s = np.where(over, s, 1.0)
+    v, w = v / s, w / s
     u = 1 - v - w
     Q = u[..., None] * A + v[..., None] * B + w[..., None] * C
     return ((P[:, None, :] - Q) ** 2).sum(-1), np.stack([u, v, w], -1)
@@ -262,12 +262,14 @@ def pack_lod(body, lod_obj, keep, remap, cors, name, outdir, fixtures=False, ref
     params = correctives.contact_params(body)
     contact = correctives.contact_constants(params)
     if tri is not None:
-        # from the corners that carry this vertex's own contact segment only: the weight jumps across a label
-        # boundary (a lateral-hip torso vertex 0, its thigh neighbour 1), and a blend of the two would push a torso
-        # vertex by half the thigh's contact
+        # from the corners that carry this vertex's own contact segment only, and not renormalised: the weight
+        # jumps across a label boundary (a lateral-hip torso vertex 0, its thigh neighbour 1), so a blend of the
+        # two would push a torso vertex by part of the thigh's contact; and inside a full-resolution triangle that
+        # spans the seam, the other label's corners move the opposite way, so their share counts as no push
+        # (renormalising gave the full push and a 10.4 mm LOD0 error at the groin; this gives 5.4 mm)
         cs = seg_rest[body.tris[tri]]
         same = (cs == seg_lod[:, None]).astype(float) * bary
-        seam = np.einsum("nk,nk->n", same, params["contact_w"][body.tris[tri]]) / np.maximum(same.sum(1), 1e-12)
+        seam = np.einsum("nk,nk->n", same, params["contact_w"][body.tris[tri]])
     else:
         seam = params["contact_w"]
     path = os.path.join(outdir, f"{name}.kmesh")
