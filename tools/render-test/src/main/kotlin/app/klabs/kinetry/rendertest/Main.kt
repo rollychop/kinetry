@@ -57,6 +57,8 @@ fun main(args: Array<String>) {
             ),
             // as the app: the v3 normal map on the high tier (LOD0) only, when the pack has one
             normalMap = File(dir, "normal.ktx").takeIf { lod == 0 && it.isFile }?.let { Ktx1.read(it.readBytes()) },
+            // as the app: the v4 baked occlusion on every tier, when the pack has one
+            ao = File(dir, "ao.ktx").takeIf { it.isFile }?.let { Ktx1.read(it.readBytes()) },
         )
         return HumanRenderer(gl).also { it.setup(assets) }
     }

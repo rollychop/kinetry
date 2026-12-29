@@ -95,9 +95,16 @@ uniform vec3 uEye;
 uniform float uExposure;
 uniform float uEnvMaxLod;
 uniform vec3 uMat;
+// the studio's key light (the direction the floor shadow falls from), its colour, and how much of the probe's
+// ambient stays under it (key:fill about 3:1, so faces and folds get form)
+uniform vec3 uKeyDir;
+uniform vec3 uKeyCol;
+uniform float uAmbient;
 #ifdef SKIN
 uniform sampler2D uMask;
 uniform vec3 uTone;
+// the pack's baked ambient occlusion (human3d-v4 ao.ktx, rest pose; 1x1 white without one)
+uniform sampler2D uAo;
 #endif
 #ifdef NORMAL_MAP
 uniform sampler2D uNormal;
@@ -114,6 +121,8 @@ out vec4 oColor;
 // position and the pack's own (u, v), so no tangent attribute is needed. T along +u made normal to N, B = N x T on
 // +v's side, as the bake built it (MikkTSpace-style).
 vec3 mapNormal(vec3 n, vec3 p, vec2 uv) {
+    // sampled before any early return: implicit derivatives need the whole quad
+    vec3 m = texture(uNormal, vUv).xyz * 2.0 - 1.0;
     vec3 dp1 = dFdx(p); vec3 dp2 = dFdy(p);
     vec2 duv1 = dFdx(uv); vec2 duv2 = dFdy(uv);
     vec3 dp2perp = cross(dp2, n);
@@ -127,7 +136,6 @@ vec3 mapNormal(vec3 n, vec3 p, vec2 uv) {
     t *= inversesqrt(tl);
     vec3 bb = cross(n, t);
     if (dot(bb, b) < 0.0) bb = -bb;
-    vec3 m = texture(uNormal, vUv).xyz * 2.0 - 1.0;
     // the map's tilts are small (p99 about 5 deg): a texel far from that (a gutter blended in by filtering at a UV
     // island's edge) fades to flat instead of throwing a bright or dark sliver
     float ok = smoothstep(0.6, 0.85, m.z) * smoothstep(0.7, 0.9, length(m));
@@ -205,12 +213,42 @@ void main() {
     n = mapNormal(n, vPos, vec2(vUv.x, 1.0 - vUv.y));
 #endif
     float nv = clamp(dot(n, v), 1e-3, 1.0);
-    vec3 irr = max(irradiance(n), vec3(0.0));
-    vec3 diffuse = albedo * irr * uMat.z;
+    float occ = 1.0;
+#ifdef SKIN
+    occ = texture(uAo, vUv).r;
+#endif
+#ifdef EYE
+    // the sclera reads stuck-on when it is bright blue-grey: warmer and a little darker (bright texels only)
+    float el = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+    albedo = mix(albedo, albedo * vec3(0.86, 0.80, 0.74), smoothstep(0.35, 0.7, el));
+#endif
+    vec3 irr = max(irradiance(n), vec3(0.0)) * uAmbient * occ;
+    // the key: wrapped diffuse on skin (light bleeds a little past the terminator, which turns warm there), plain
+    // Lambert elsewhere; the occlusion darkens it less than the ambient (it comes from one side)
+    float ndl = dot(n, uKeyDir);
+#ifdef SKIN
+    const float WRAP = 0.3;
+    float kd = max((ndl + WRAP) / (1.0 + WRAP), 0.0);
+    vec3 key = uKeyCol * kd;
+    float band = smoothstep(-WRAP, 0.0, ndl) * (1.0 - smoothstep(0.0, 0.45, ndl));
+    key += uKeyCol * band * vec3(0.10, 0.025, 0.0) * skin;
+#elif defined(HAIR)
+    vec3 key = uKeyCol * max((ndl + 0.5) / 1.5, 0.0);
+#else
+    vec3 key = uKeyCol * max(ndl, 0.0);
+#endif
+    key *= mix(1.0, occ, 0.6);
+    vec3 diffuse = albedo * (irr + key) * uMat.z;
     vec3 r = reflect(-v, n);
     vec3 pre = textureLod(uEnv, r, rough * uEnvMaxLod).rgb;
     vec2 ab = envBrdf(rough, nv);
-    vec3 spec = pre * (0.028 * ab.x + ab.y) * uMat.y;
+    vec3 spec = pre * (0.028 * ab.x + ab.y) * uMat.y * occ;
+    // the key's own highlight (normalised Blinn-Phong, Fresnel at 0.028)
+    vec3 hv = normalize(uKeyDir + v);
+    float shin = clamp(2.0 / max(rough * rough * rough * rough, 1e-4) - 2.0, 1.0, 2048.0);
+    float kspec = (shin + 8.0) / 25.1327 * pow(max(dot(n, hv), 0.0), shin) * max(ndl, 0.0);
+    float fres = 0.028 + 0.972 * pow(1.0 - max(dot(hv, v), 0.0), 5.0);
+    spec += uKeyCol * kspec * fres * uMat.y * mix(1.0, occ, 0.6);
 #ifdef HAIR
     // a softer rim: cards seen edge-on catch the grazing Fresnel as bright slivers; let it fade at grazing angles
     spec *= smoothstep(0.0, 0.45, nv);
