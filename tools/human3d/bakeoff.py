@@ -391,6 +391,17 @@ def write_shots(body, meshes, outdir, parts=None):
     shot("overhead_back", "rt", "shflex170", 160, co, 1.6, lens=50, label="overhead reach back, correctives")
     cs = body.poses["squat"]["joints"]["spine3"] - [0, meshes["rt"]["squat"][:, 1].min(), 0]
     shot("squat_back", "rt", "squat", 200, cs, 1.6, lens=50, label="squat back, correctives")
+    # v4: the squat bottom from straight behind (shoulders, hips), and the face up close (eyes, lips, hairline)
+    Js = {k: v - [0, meshes["rt"]["squat"][:, 1].min(), 0] for k, v in body.poses["squat"]["joints"].items()}
+    shot("squat_back_sh", "rt", "squat", 180, 0.5 * (Js["arm_l"] + Js["arm_r"]) - [0, 0.04, 0], 0.95, lens=50,
+         elev=10, label="squat back, shoulders, correctives")
+    shot("squat_back_hip", "rt", "squat", 150, 0.5 * (Js["hip_l"] + Js["knee_l"]), 1.1, lens=50, elev=8,
+         label="squat back 3/4, hips, correctives")
+    hv = body.verts[body.segs == "head"]
+    nose = hv[np.argmax(hv[:, 2])]
+    shot("eyes_close", "lbs", "rest", 10, nose + [0, 0.035, -0.02], 0.22, lens=70, label="eyes, close")
+    shot("lips_close", "lbs", "rest", 15, nose + [0, -0.035, -0.005], 0.2, lens=70, label="lips, close")
+    shot("hairline", "lbs", "rest", 25, nose + [0, 0.085, -0.04], 0.3, lens=70, elev=-5, label="hairline, close")
     json.dump({"body": name, "shots": shots}, open(os.path.join(outdir, "shots.json"), "w"), indent=1)
 
 
