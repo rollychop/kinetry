@@ -115,21 +115,22 @@ class LwjglGles : Gles {
 object HeadlessEgl {
     private const val EGL_OPENGL_ES3_BIT = 0x40
     private const val EGL_OPENGL_ES_API = 0x30A0
+    private const val EGL_RENDERABLE_TYPE = 0x3040
 
     fun start(): String {
         Configuration.EGL_LIBRARY_NAME.set(System.getenv("KT_EGL_LIB") ?: "libEGL.so.1")
         Configuration.OPENGLES_LIBRARY_NAME.set(System.getenv("KT_GLES_LIB") ?: "libGLESv2.so.2")
         MemoryStack.stackPush().use { s ->
-            val dpy = EGL10.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY)
+            val dpy = EGL10.eglGetDisplay(0L /* EGL_DEFAULT_DISPLAY */)
             check(dpy != 0L) { "eglGetDisplay failed" }
             val maj = s.mallocInt(1); val min = s.mallocInt(1)
             check(EGL10.eglInitialize(dpy, maj, min)) { "eglInitialize: 0x${Integer.toHexString(EGL10.eglGetError())}" }
             check(EGL12.eglBindAPI(EGL_OPENGL_ES_API)) { "eglBindAPI" }
             fun choose(pbuffer: Boolean): Long {
                 val attrs = if (pbuffer) s.ints(
-                    EGL10.EGL_SURFACE_TYPE, EGL10.EGL_PBUFFER_BIT, EGL10.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+                    EGL10.EGL_SURFACE_TYPE, EGL10.EGL_PBUFFER_BIT, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
                     EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_NONE,
-                ) else s.ints(EGL10.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL10.EGL_NONE)
+                ) else s.ints(EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL10.EGL_NONE)
                 val cfg = s.mallocPointer(1); val n = s.mallocInt(1)
                 if (!EGL10.eglChooseConfig(dpy, attrs, cfg, n) || n[0] < 1) return 0L
                 return cfg[0]

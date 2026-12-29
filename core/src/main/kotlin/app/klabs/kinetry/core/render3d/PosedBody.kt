@@ -64,7 +64,12 @@ class PosedBody(val mesh: KMesh, sex: String) {
     /** Poses the body for [clip] at [time] seconds and fills [vertices]. */
     fun update(clip: Clip3d, time: Double) {
         motion.evaluate(clip, time, pose)
-        deformer.deform(pose, boneM)
+        update(pose)
+    }
+
+    /** Poses the body for a logical [p] and fills [vertices]. */
+    fun update(p: Pose3d) {
+        deformer.deform(p, boneM)
         geometricNormals(deformer.positions)
         addDetail()
     }
