@@ -144,6 +144,16 @@ class Human3dManifest private constructor(
                 if (skin.isNotEmpty() && (skin.size != 3 || skin.any { it !in 0..255 })) fail("body $key skin colour")
                 if (r.human3dVersion >= 2 && (parts.keys != setOf("eyes", "hair") || tex.size < 4 || skin.isEmpty()))
                     fail("body $key: v2 needs eyes, hair, 4 textures and the skin colour")
+                // every map the loader opens is pinned, once (a gap would only show when the view opens: T2)
+                val names = tex.map { it.file }
+                if (names.toSet().size != names.size) fail("body $key: a texture is named twice")
+                if (r.human3dVersion >= 2) {
+                    for (need in listOf("albedo.ktx", "skinmask.ktx")) if (need !in names) fail("body $key: no $need pin")
+                    for (k in parts.keys) {
+                        val t = partTex[k] ?: fail("body $key part $k: no texture")
+                        if (t !in names) fail("body $key part $k: $t not pinned")
+                    }
+                }
                 Body(b.sex, b.heightM, file(b.zip, MAX_BODY_ZIP), lods, parts, partTex, tex, skin)
             }
             return Human3dManifest(r.release, bodies, file(r.probe, 64_000), r.licence.credits)

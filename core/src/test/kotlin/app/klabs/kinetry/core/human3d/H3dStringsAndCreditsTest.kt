@@ -1,6 +1,5 @@
 package app.klabs.kinetry.core.human3d
 
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 import kotlin.test.assertEquals
@@ -70,7 +69,6 @@ class H3dStringsAndCreditsTest {
     }
 
     /** A gait clip read without one of its events, or with an event outside the stride, is refused like the rest. */
-    @Ignore("BUG: GaitClip.parse throws NoSuchElementException for a missing event and accepts events outside 0..1 of the stride (only IllegalArgumentException is caught by callers)")
     @Test fun aGaitClipWithBrokenEventsIsRefusedAsAFormatError() {
         val walk = GaitClip::class.java.getResourceAsStream("/human3d/gait-walk.json")!!.use { it.readBytes().decodeToString() }
         val noEvent = Regex("\"to_r\"\\s*:\\s*[0-9.eE+-]+\\s*,?").replace(walk, "")

@@ -78,6 +78,11 @@ class GaitClip private constructor(
                 Curve(DoubleArray(100) { it * j.stride / 100 }, vals, j.stride)
             }
             val e = j.events
+            // the three events the clip uses, each inside the stride (T3: a missing one was a NoSuchElementException)
+            for (k in listOf("to_r", "hs_l", "to_l")) {
+                val v = e[k]
+                require(v != null && v.isFinite() && v >= 0.0 && v < 1.0) { "gait event $k" }
+            }
             return GaitClip(j.id, j.credit, j.stride, j.cadence, j.stance, e.getValue("to_r"), e.getValue("hs_l"),
                 e.getValue("to_l"), j.leg, j.runners, curves)
         }

@@ -7,7 +7,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 import kotlin.test.assertEquals
@@ -97,7 +96,6 @@ class ManifestEdgeTest {
      * manifest without them parses today and only fails when the 3D view opens (it then turns 3D off for the
      * session), after a download the user waited for.
      */
-    @Ignore("BUG: Human3dManifest.parse accepts a v2+ body with no albedo.ktx pin, a part texture missing from textures, or a texture named twice")
     @Test fun aV2BodyMustPinEveryMapTheLoaderOpensOnce() {
         fun textures(f: (List<JsonElement>) -> List<JsonElement>) = body("f") { b -> b.with("textures", JsonArray(f(b.getValue("textures").jsonArray))) }
         val albedo = root.obj("bodies").obj("f").getValue("textures").jsonArray.first { it.jsonObject.getValue("file").toString().contains("albedo") }
