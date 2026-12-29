@@ -445,14 +445,14 @@ class PlayAppUpdaterBreakTest {
         assertEquals(Availability.NOT_AVAILABLE, NoOpAppUpdater.state.value.availability)
         assertEquals(InstallState.NONE, NoOpAppUpdater.state.value.install)
     }
-}
-
-/** The snooze length, named here so the test reads as days. */
-private object UpdatePolicyDays {
-    const val SNOOZE = app.klabs.kinetry.core.update.UpdatePolicy.SNOOZE_DAYS
 
     private companion object {
         const val STEP_MS = 10L
         const val MAX_ROUNDS = 2_000
     }
+}
+
+/** The snooze length, named here so the test reads as days. */
+private object UpdatePolicyDays {
+    const val SNOOZE = app.klabs.kinetry.core.update.UpdatePolicy.SNOOZE_DAYS
 }
