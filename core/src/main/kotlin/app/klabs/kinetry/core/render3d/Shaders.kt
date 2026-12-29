@@ -128,7 +128,11 @@ vec3 mapNormal(vec3 n, vec3 p, vec2 uv) {
     vec3 bb = cross(n, t);
     if (dot(bb, b) < 0.0) bb = -bb;
     vec3 m = texture(uNormal, vUv).xyz * 2.0 - 1.0;
-    return normalize(t * m.x + bb * m.y + n * max(m.z, 0.05));
+    // the map's tilts are small (p99 about 5 deg): a texel far from that (a gutter blended in by filtering at a UV
+    // island's edge) fades to flat instead of throwing a bright or dark sliver
+    float ok = smoothstep(0.6, 0.85, m.z) * smoothstep(0.7, 0.9, length(m));
+    m = mix(vec3(0.0, 0.0, 1.0), normalize(m), ok);
+    return normalize(t * m.x + bb * m.y + n * m.z);
 }
 #endif
 

@@ -382,8 +382,9 @@ class HumanRenderer(private val gl: Gles) {
         gl.bindVertexArray(vaoFloor)
         gl.drawArrays(GL.TRIANGLE_STRIP, 0, 4)
 
-        // body
-        gl.enable(GL.CULL_FACE); gl.cullFace(GL.BACK); gl.frontFace(if (body.ccw) GL.CCW else GL.CW)
+        // body: two-sided, so where a deep crease folds a few triangles inside out (the groin at the squat's bottom)
+        // they shade as the crease instead of opening a see-through slit; the shader turns their normals round
+        gl.disable(GL.CULL_FACE); gl.frontFace(if (body.ccw) GL.CCW else GL.CW)
         gl.useProgram(progBody)
         gl.uniformMatrix4fv(uBodyVP, vp, 0)
         gl.uniformMatrix4fv(uBodyModel, IDENTITY, 0)
