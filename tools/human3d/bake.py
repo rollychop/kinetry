@@ -36,6 +36,7 @@ CLOTH = {"f": {"top": (34, 104, 112), "bottom": (44, 47, 54), "stripe": (34, 104
 HAIR_SRGB = {"f": (52, 38, 30), "m": (40, 32, 27)}
 DETAIL_TILE_M = 0.16    # metres covered by one tile of the skin detail block
 DETAIL_GAIN = 0.55      # high-pass luminance -> multiplicative skin detail
+SUPERSAMPLE = 2        # bake at 2x and box-filter down (anti-aliased mask edges)
 BLOCK = 256             # skin detail block (pixels of the 2048 source)
 
 
@@ -244,9 +245,10 @@ def garments(body, P, seg, J):
         backline = neck_y - 0.12
         top_y = np.where(z > 0, neckline, backline)
         top = torso & (y > under_bust) & (y < top_y)
-        # armholes: keep the torso's side wall below the armpit only
+        # armholes: the side edge falls in one sloped line from the neckline to 2 cm under the chest joint at the
+        # torso's side wall (a box notch here read as a torn corner in the renders)
         sh_x = abs(J["arm_l"][0])
-        top &= ~((np.abs(x) > sh_x - 0.045) & (y > chest_y - 0.02))
+        top &= y < chest_y - 0.02 + 0.9 * np.clip(sh_x - 0.045 - np.abs(x), 0, None)
         edges = [bottom_edge, waist_y + 0.01, under_bust]
     else:
         bottom_edge = knee_y + 0.09
@@ -308,7 +310,10 @@ def garments(body, P, seg, J):
             "lips": lips, "hair_a": hair_a}
 
 
-def bake(body, skin_png, n):
+def bake(body, skin_png, n, ss=SUPERSAMPLE):
+    """Bakes at ss x the size and box-filters down in linear light: every mask edge (hems, stripes, neckline, hair
+    line) is anti-aliased instead of a texel staircase."""
+    n_out, n = n, n * ss
     tri, bar = rasterize(body.corner_uv.astype(np.float64), n)
     filled = tri >= 0
     ti = tri[filled]
@@ -360,14 +365,16 @@ def bake(body, skin_png, n):
 
     img = np.zeros((n, n, 3))
     img[filled] = col
-    img, _ = dilate(img, filled)
-    out = np.round(lin_to_srgb(img) * 255).astype(np.uint8)
-    masks = np.zeros((n, n, 3), np.uint8)
+    img, _ = dilate(img, filled, rounds=8 * ss)
+    down = lambda a: a.reshape(n_out, ss, n_out, ss, *a.shape[2:]).mean((1, 3))
+    out = np.round(lin_to_srgb(down(img)) * 255).astype(np.uint8)
+    masks = np.zeros((n, n, 3))
     for i, k in enumerate(("top", "bottom", "hair")):
-        mm = np.zeros(len(P), np.uint8)
+        mm = np.zeros(len(P))
         mm[g[k]] = 255
         masks[..., i][filled] = mm
-    info = {"size": n, "coverage": round(float(filled.mean()), 4), "detail": dinfo,
+    masks = np.round(down(masks)).astype(np.uint8)
+    info = {"size": n_out, "supersample": ss, "coverage": round(float(down(filled.astype(float)).astype(bool).mean()), 4), "detail": dinfo,
             "skin_srgb": SKIN_SRGB[body.sex], "cloth_srgb": cl, "hair_srgb": HAIR_SRGB[body.sex],
             "texels": {k: int(v.sum()) for k, v in g.items()}}
     return out, masks, info
