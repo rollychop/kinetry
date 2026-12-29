@@ -105,10 +105,10 @@ object Licences {
      */
     val models3d = listOf(
         Component(
-            "GNM Body (3D person)", "human3d-v1", Kind.APACHE_2, "github.com/google/GNM",
+            "GNM Body v4 by Google (3D person)", app.klabs.kinetry.BuildConfig.H3D_RELEASE, Kind.APACHE_2, "github.com/google/GNM",
             notice = "Copyright Google LLC. Modified by Kinetry: body shape sampled, skin only, decimated, weights re-rigged, corrective shapes baked.",
         ),
-        Component("MakeHuman system assets (skin detail)", null, Kind.CC0, "static.makehumancommunity.org", "licenses/3d-MakeHuman-CC0.txt"),
+        Component("MakeHuman system assets (skin detail, eyes, brows, hair)", null, Kind.CC0, "static.makehumancommunity.org", "licenses/3d-MakeHuman-CC0.txt"),
         Component("Poly Haven studio_small_09 (studio light)", null, Kind.CC0, "polyhaven.com", "licenses/3d-PolyHaven-CC0.txt"),
     )
 

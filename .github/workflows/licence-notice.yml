@@ -1,0 +1,54 @@
+name: GNM NOTICE check
+
+# M2 review S10: Apache 2.0 §4(d) asks a derivative to carry the upstream NOTICE file if there is one. This read-only
+# job lists the pinned GNM commit's top-level files (tools/human3d/inputs.lock.json) and copies its NOTICE (if any)
+# and LICENSE, so the app's credits can match. Output on branch ci-output-notice-<branch>. Manual, or a push whose
+# message holds "[h3d-notice]".
+on:
+  workflow_dispatch:
+  push:
+    branches: ['wip/**']
+    paths: ['.github/workflows/licence-notice.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  notice:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-notice]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the pinned GNM commit
+        run: |
+          set -e
+          COMMIT=$(python3 -I -c "import json;print(json.load(open('tools/human3d/inputs.lock.json'))['gnmCode']['commit'])")
+          HF=$(python3 -I -c "import json;print(json.load(open('tools/human3d/inputs.lock.json'))['gnmModel']['revision'])")
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] && [[ "$HF" =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p dist/notice
+          cd dist/notice
+          echo "GNM code commit $COMMIT, model revision $HF" > report.txt
+          curl -fsSL "https://api.github.com/repos/google/GNM/git/trees/$COMMIT" -o tree.json
+          python3 -I -c "import json;t=json.load(open('tree.json'));print('\n'.join(e['path'] for e in t['tree']))" > top-level.txt
+          cat top-level.txt >> report.txt
+          for f in NOTICE NOTICE.txt NOTICE.md LICENSE; do
+            if grep -qx "$f" top-level.txt; then
+              curl -fsSL "https://raw.githubusercontent.com/google/GNM/$COMMIT/$f" -o "gnm-$f"
+              echo "copied $f ($(wc -c < "gnm-$f") B)" >> report.txt
+            fi
+          done
+          # the model card's own repo (Hugging Face) for a NOTICE too
+          code=$(curl -s -o hf-notice.txt -w '%{http_code}' "https://huggingface.co/google/gnm-v4/resolve/$HF/NOTICE" || true)
+          echo "hf NOTICE: HTTP $code" >> report.txt
+          [ "$code" = 200 ] || rm -f hf-notice.txt
+          cat report.txt
+      - name: Report branch
+        run: |
+          cd dist/notice
+          git init -q -b out
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "GNM NOTICE check for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:ci-output-notice-${GITHUB_REF_NAME//\//-}"
