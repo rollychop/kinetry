@@ -7,6 +7,7 @@ import app.klabs.kinetry.core.render3d.GL
 import app.klabs.kinetry.core.render3d.Gles
 import app.klabs.kinetry.core.render3d.HumanRenderer
 import app.klabs.kinetry.core.render3d.Ktx1
+import app.klabs.kinetry.core.render3d.Mat4
 import app.klabs.kinetry.core.render3d.OrbitCamera
 import app.klabs.kinetry.core.render3d.RenderTier
 import app.klabs.kinetry.core.render3d.StudioProbe
@@ -54,6 +55,8 @@ fun main(args: Array<String>) {
                 HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, kmesh("body-$sex-eyes.kmesh"), ktx("eyes.ktx")),
                 HumanRenderer.Part(HumanRenderer.Part.Kind.HAIR, kmesh("body-$sex-hair.kmesh"), ktx("hair.ktx")),
             ),
+            // as the app: the v3 normal map on the high tier (LOD0) only, when the pack has one
+            normalMap = File(dir, "normal.ktx").takeIf { lod == 0 && it.isFile }?.let { Ktx1.read(it.readBytes()) },
         )
         return HumanRenderer(gl).also { it.setup(assets) }
     }
@@ -157,34 +160,84 @@ fun main(args: Array<String>) {
             ImageIO.write(big.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "$sex-zoom3-bottom.png"))
             if (rr !== r) rr.release()
         }
-        // close-ups: the camera at the 3x zoom's distance from the part it looks at (the app zooms on the fit centre;
-        // here it is aimed at the part), rendered at 2x and kept whole: face, hair (back, side), knee, shoulder
+        // close-ups through the app's own path: zoom 3x with the target on the part (what a double-tap or a pinch toward
+        // it gives), rendered at 2x and kept whole: face, hair (back, side), knee, shoulder, armpit
         val hi = Target(gl, 1600, 1200, 4)
         for (sex in listOf("f", "m")) {
             val rr = if (sex == "f") r else renderer("m", 0)
             rr.setClip(clip)
             val shots = listOf(
-                Triple("face", 0.0, Triple(OrbitCamera.Preset.FRONT, 5, 0.03f)),
-                Triple("face34", 0.0, Triple(OrbitCamera.Preset.THREE_QUARTER, 5, 0.03f)),
-                Triple("hair-back", 0.0, Triple(OrbitCamera.Preset.BACK, 5, 0.0f)),
-                Triple("hair-side", 0.0, Triple(OrbitCamera.Preset.SIDE, 5, 0.0f)),
+                Triple("face", 0.0, Triple(OrbitCamera.Preset.FRONT, 5, 0.06f)),
+                Triple("face34", 0.0, Triple(OrbitCamera.Preset.THREE_QUARTER, 5, 0.06f)),
+                Triple("hair-back", 0.0, Triple(OrbitCamera.Preset.BACK, 5, 0.04f)),
+                Triple("hair-side", 0.0, Triple(OrbitCamera.Preset.SIDE, 5, 0.04f)),
                 Triple("knee", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 15, 0f)),
                 Triple("shoulder", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 7, 0f)),
                 Triple("armpit", bottom, Triple(OrbitCamera.Preset.SIDE, 7, -0.05f)),
+                Triple("back", bottom, Triple(OrbitCamera.Preset.BACK, 3, 0f)),
             )
             for ((name, t, view) in shots) {
                 rr.pose(t)
                 val (preset, joint, lift) = view
                 val j = rr.body.joints
-                val cam = OrbitCamera(); cam.preset(preset, instant = true); cam.setZoom(3f)
-                // the distance a 3x zoom has for this clip and view
-                cam.aspect = 4f / 3f; cam.setFit(rr.fit)
-                val d = cam.distance()
-                cam.focus = floatArrayOf(j[3 * joint].toFloat(), j[3 * joint + 1].toFloat() + lift, j[3 * joint + 2].toFloat(), d)
+                val cam = OrbitCamera(); cam.preset(preset, instant = true)
+                cam.aspect = 4f / 3f; cam.setFit(rr.fit); cam.setZoom(3f)
+                cam.setTarget(j[3 * joint].toFloat(), j[3 * joint + 1].toFloat() + lift, j[3 * joint + 2].toFloat(), instant = true)
                 ImageIO.write(hi.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "closeup-$sex-$name.png"))
             }
             if (rr !== r) rr.release()
         }
+        // the app's 3x on a standing body in the portrait full-screen view: target at the head joint (a pinch toward the
+        // face), and a double-tap on the face from the default 1x view, run through the viewer clock until it settles
+        val tallHi = Target(gl, 720, 1440, 4)
+        run {
+            r.setClip(clip); r.pose(0.0)
+            val cam = OrbitCamera(); cam.preset(OrbitCamera.Preset.FRONT, true)
+            cam.aspect = 0.5f; cam.setFit(r.fit); cam.setZoom(3f)
+            val j = r.body.joints
+            cam.setTarget(j[15].toFloat(), j[16].toFloat() + 0.06f, j[17].toFloat(), instant = true)
+            ImageIO.write(tallHi.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(review, "full-f-3x-face.png"))
+            val ctl = ViewerController(clip, reduceMotion = false)
+            ctl.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
+            var nanos = 1_000_000_000L
+            ctl.setPlaying(false)
+            // first frame: find where the face is on screen, then double-tap it
+            ctl.frame(nanos); r.pose(ctl.time)
+            tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+            val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
+            ctl.camera.viewProj(vp, 0, e)
+            Mat4.transform(vp, 0, j[15].toFloat(), j[16].toFloat() + 0.05f, j[17].toFloat() + 0.09f, q)
+            ctl.doubleTap(q[0] / q[3], q[1] / q[3])
+            var frames = 0
+            do {
+                nanos += 16_666_667L
+                val d = ctl.frame(nanos)
+                if (d.pose) r.pose(ctl.time)
+                if (d.draw) tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+                frames++
+            } while ((d.keepTicking || ctl.camera.moving) && frames < 300)
+            report.append("double-tap on the face: settled in $frames frames at zoom ${ctl.camera.zoom} (follow ${ctl.camera.followTri >= 0})\n")
+            if (ctl.camera.followTri < 0 || ctl.camera.zoom < 2.99f) failures += "double-tap on the face did not focus it"
+            ImageIO.write(tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(review, "full-f-doubletap-face.png"))
+            // and on the knee at the bottom of the squat, from the reset view
+            ctl.reset(); repeat(60) { nanos += 16_666_667L; ctl.frame(nanos) }
+            r.pose(bottom)
+            tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+            ctl.camera.viewProj(vp, 0, e)
+            val jb = r.body.joints
+            Mat4.transform(vp, 0, jb[45].toFloat(), jb[46].toFloat(), jb[47].toFloat() + 0.05f, q)
+            ctl.doubleTap(q[0] / q[3], q[1] / q[3])
+            frames = 0
+            do {
+                nanos += 16_666_667L
+                val d = ctl.frame(nanos)
+                if (d.draw) tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+                frames++
+            } while ((d.keepTicking || ctl.camera.moving) && frames < 300)
+            report.append("double-tap on the knee: settled in $frames frames (follow ${ctl.camera.followTri >= 0})\n")
+            ImageIO.write(tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(review, "full-f-doubletap-knee.png"))
+        }
+        tallHi.release()
         hi.release()
         r.setClip(clip)
         // every squat-family clip, three-quarter at its bottom
@@ -210,6 +263,25 @@ fun main(args: Array<String>) {
             if (d.pose) r.pose(ctl.time)
             ImageIO.write(t.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(odir, "f%03d.png".format(i)))
             nanos += 33_333_333L
+        }
+        // a second turn close up: 3x on the face (a double-tap) while the squat plays, the camera following the head
+        val cdir = File(out, "orbit-close").apply { mkdirs() }
+        val c2 = ViewerController(clip, reduceMotion = false)
+        c2.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
+        nanos = 1_000_000_000L
+        var d0 = c2.frame(nanos); r.pose(c2.time)
+        t.render(r, c2.camera, HumanRenderer.Look.LIGHT)
+        val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
+        c2.camera.viewProj(vp, 0, e)
+        val j = r.body.joints
+        Mat4.transform(vp, 0, j[15].toFloat(), j[16].toFloat() + 0.05f, j[17].toFloat() + 0.09f, q)
+        c2.doubleTap(q[0] / q[3], q[1] / q[3])
+        for (i in 0 until 180) {
+            if (i >= 15) c2.drag(2f, 0f)
+            nanos += 33_333_333L
+            d0 = c2.frame(nanos)
+            if (d0.pose) r.pose(c2.time)
+            ImageIO.write(t.render(r, c2.camera, HumanRenderer.Look.LIGHT), "png", File(cdir, "f%03d.png".format(i)))
         }
         t.release(); r.release()
     }
