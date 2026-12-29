@@ -15,7 +15,7 @@ class PackReadingTest {
     @Test
     fun manifestParsesAndPinsTheDownloadedPacks() {
         val m = Human3dManifest.parse(manifestFile.readText())
-        assertTrue(m.release in setOf("human3d-v2", "human3d-v3"), m.release)
+        assertTrue(m.release in setOf("human3d-v2", "human3d-v3", "human3d-v4"), m.release)
         assertEquals(setOf("f", "m"), m.bodies.keys)
         assertTrue(m.credits.any { it.contains("GNM") })
         H3dPacks.require()
@@ -45,7 +45,8 @@ class PackReadingTest {
                 }
                 val four = setOf("albedo.ktx", "skinmask.ktx", "eyes.ktx", "hair.ktx")
                 val v3 = if (m.release != "human3d-v2") setOf("normal.ktx") else emptySet()
-                assertEquals(four + v3, b.textures.map { it.file }.toSet())
+                val v4 = if (m.release !in setOf("human3d-v2", "human3d-v3")) setOf("ao.ktx") else emptySet()
+                assertEquals(four + v3 + v4, b.textures.map { it.file }.toSet())
                 for (t in b.textures) m.verify(t, z.getInputStream(z.getEntry(t.file)).readBytes())
                 assertEquals(3, b.skinSrgb.size)
             }
