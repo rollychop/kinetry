@@ -1,0 +1,22 @@
+P008 walk: 115 strides, stride 1.036 s, stance 0.654
+P010 walk: 122 strides, stride 0.976 s, stance 0.639
+P021 walk: 114 strides, stride 1.048 s, stance 0.652
+P026 walk: 117 strides, stride 1.012 s, stance 0.642
+P038 walk: 120 strides, stride 0.992 s, stance 0.644
+P022 walk: 111 strides, stride 1.076 s, stance 0.653
+P025 walk: 117 strides, stride 1.008 s, stance 0.654
+P032 walk: 115 strides, stride 1.036 s, stance 0.642
+P035 walk: 115 strides, stride 1.032 s, stance 0.645
+P036 walk: 109 strides, stride 1.088 s, stance 0.642
+P008 jog: 165 strides, stride 0.724 s, stance 0.413
+P010 jog: 165 strides, stride 0.724 s, stance 0.341
+P021 jog: 164 strides, stride 0.728 s, stance 0.370
+P026 jog: 164 strides, stride 0.728 s, stance 0.358
+P038 jog: 161 strides, stride 0.744 s, stance 0.347
+P022 jog: 162 strides, stride 0.736 s, stance 0.336
+P025 jog: 176 strides, stride 0.680 s, stance 0.371
+P032 jog: 137 strides, stride 0.768 s, stance 0.323
+P035 jog: 163 strides, stride 0.732 s, stance 0.331
+P036 jog: 158 strides, stride 0.752 s, stance 0.319
+walk 10 runners, stride 1.0304 s, cadence 116.46 stance 0.6466
+jog 10 runners, stride 0.7316 s, cadence 164.02 stance 0.3517
