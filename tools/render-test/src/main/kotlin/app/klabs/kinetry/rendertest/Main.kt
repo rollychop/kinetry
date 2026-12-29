@@ -143,8 +143,10 @@ fun main(args: Array<String>) {
         ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(pdir, "h3d-poster-light.png"))
         ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(pdir, "h3d-poster-dark.png"))
         val tall = Target(gl, 540, 1080, 4)
-        ImageIO.write(tall.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(pdir, "h3d-poster-full-light.png"))
-        ImageIO.write(tall.render(r, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(pdir, "h3d-poster-full-dark.png"))
+        // full screen frames the body between the top bar and the bottom controls, as the app does (about 11 % and 27 %)
+        fun fullCam() = OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.27f }
+        ImageIO.write(tall.render(r, fullCam(), HumanRenderer.Look.LIGHT), "png", File(pdir, "h3d-poster-full-light.png"))
+        ImageIO.write(tall.render(r, fullCam(), HumanRenderer.Look.DARK), "png", File(pdir, "h3d-poster-full-dark.png"))
         tall.release()
         val review = File(out, "review").apply { mkdirs() }
         for (sex in listOf("f", "m")) {
