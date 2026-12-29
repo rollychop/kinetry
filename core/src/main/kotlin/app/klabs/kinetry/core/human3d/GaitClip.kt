@@ -82,7 +82,11 @@ class GaitClip private constructor(
                 e.getValue("to_l"), j.leg, j.runners, curves)
         }
 
-        /** The bundled clips (resources human3d/gait-<id>.json): "walk" (5 km/h) and "jog" (90 % of own pace). */
+        /**
+         * The clips on the classpath (resources human3d/gait-<id>.json): "walk" (5 km/h) and "jog" (90 % of own pace).
+         * For now they sit in the test resources only, so they cost the APK nothing until walk/jog plays (M3): then
+         * they go into the body pack download (with the credit shown wherever a clip plays), read with [parse].
+         */
         fun load(id: String): GaitClip {
             val s = GaitClip::class.java.getResourceAsStream("/human3d/gait-$id.json")
                 ?: throw IllegalArgumentException("no gait clip $id")

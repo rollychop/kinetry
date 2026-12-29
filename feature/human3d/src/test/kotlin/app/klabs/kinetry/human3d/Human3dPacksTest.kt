@@ -6,6 +6,7 @@ import androidx.work.ListenableWorker
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
 import app.klabs.kinetry.core.human3d.Human3dManifest
+import app.klabs.kinetry.core.render3d.HumanRenderer
 import app.klabs.kinetry.net.FetchResult
 import app.klabs.kinetry.net.Fetcher
 import app.klabs.kinetry.net.NetGuard
@@ -105,6 +106,11 @@ class Human3dPacksTest {
         assertEquals("f", a.sex)
         assertEquals(1024, a.albedo.width)
         assertTrue(a.mesh.vertexCount > 1000)
+        // v2: skin mask with the albedo's own skin colour, eyes and hair cards with their maps
+        assertNotNull(a.skinMask)
+        assertEquals(3, a.skinSrgb!!.size)
+        assertEquals(setOf(HumanRenderer.Part.Kind.EYES, HumanRenderer.Part.Kind.HAIR), a.parts.map { it.kind }.toSet())
+        assertTrue(a.parts.first { it.kind == HumanRenderer.Part.Kind.HAIR }.texture.hasAlpha)
         val low = runBlocking { packs.load(Body.FEMALE, 1) }
         assertTrue(low.mesh.vertexCount < a.mesh.vertexCount)
         // Delete takes every 3D file away
@@ -146,6 +152,12 @@ class Human3dPacksTest {
         }
         assertFalse(packs.validate(e, zip("../evil.kmesh" to ByteArray(4))))
         assertFalse(packs.validate(e, zip("albedo.ktx" to ByteArray(4))))
+        // the published zip passes; the same zip without its hair (or with a bent hair map) doesn't
+        val good = File(packDir, "body-f.zip")
+        assertTrue(packs.validate(e, good))
+        val all = java.util.zip.ZipFile(good).use { z -> z.entries().toList().map { it.name to z.getInputStream(it).readBytes() } }
+        assertFalse(packs.validate(e, zip(*all.filter { it.first != "body-f-hair.kmesh" }.toTypedArray())))
+        assertFalse(packs.validate(e, zip(*all.map { (n, b) -> n to (if (n == "hair.ktx") b.copyOf().also { it[200] = (it[200] + 1).toByte() } else b) }.toTypedArray())))
         assertNotNull(packs.manifest)
     }
 }

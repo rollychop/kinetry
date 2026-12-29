@@ -66,7 +66,10 @@ interface BodyPackSource {
     fun cancel()
     /** Deletes every 3D file (both bodies and the studio light) and any part-downloaded file. */
     suspend fun remove()
-    /** Reads [body]'s [lod] mesh, albedo and the probe from disk, every LOD checked against its pin. */
+    /**
+     * Reads [body]'s [lod] mesh, maps (albedo, skin mask), parts (eyes, hair) and the probe from disk, every file
+     * checked against its pin.
+     */
     suspend fun load(body: Body, lod: Int): HumanRenderer.Assets
 }
 
@@ -74,8 +77,8 @@ interface BodyPackSource {
  * The 3D files in `noBackupFilesDir/human3d` (never backed up), installed by [PackDownloader] with the diet packs'
  * checks: URL guard, GitHub hosts only, size caps, SHA-256 of the download against the manifest the APK carries
  * (tools/human3d/human3d-manifest.json, copied at build time), atomic rename. A body pack is a zip kept as is;
- * [validate] opens it before it is installed (plain entry names, each LOD against its pinned SHA and readable,
- * the albedo readable). The renderer reads straight from the zip.
+ * [validate] opens it before it is installed (plain entry names; each LOD, part and map against its pinned SHA and
+ * readable). The renderer reads straight from the zip.
  */
 class Human3dPacks(
     context: Context,
@@ -166,19 +169,36 @@ class Human3dPacks(
         val m = manifest ?: throw IOException("no 3D packs in this build")
         val zip = installedFile(bodyEntry(body)) ?: throw IOException("body not installed")
         val probe = installedFile(probeEntry()) ?: throw IOException("studio light not installed")
-        val pin = m.bodies.getValue(body.sex).lods.getOrNull(lod) ?: m.bodies.getValue(body.sex).lods.first()
-        val (meshBytes, albedoBytes) = readZip(zip, pin.file)
-        m.verify(pin, meshBytes)
+        val b = m.bodies.getValue(body.sex)
+        val pin = b.lods.getOrNull(lod) ?: b.lods.first()
         val probeBytes = probe.readBytes()
         m.verify(m.probe, probeBytes)
-        val assets = HumanRenderer.Assets(KMesh.read(meshBytes), body.sex, Ktx1.read(albedoBytes), StudioProbe.read(probeBytes))
+        val assets = ZipFile(zip).use { z ->
+            val meshBytes = z.bytes(pin.file)
+            m.verify(pin, meshBytes)
+            fun tex(name: String): Ktx1 {
+                val f = b.textures.firstOrNull { it.file == name } ?: throw IOException("no pin for $name")
+                return Ktx1.read(z.bytes(f.file).also { m.verify(f, it) })
+            }
+            val parts = b.parts.map { (kind, f) ->
+                val k = if (kind == "eyes") HumanRenderer.Part.Kind.EYES else HumanRenderer.Part.Kind.HAIR
+                val mesh = KMesh.read(z.bytes(f.file).also { m.verify(f, it) })
+                HumanRenderer.Part(k, mesh, tex(b.partTextures[kind] ?: throw IOException("no map for $kind")))
+            }
+            val mask = b.textures.firstOrNull { it.file == SKIN_MASK }?.let { tex(it.file) }
+            HumanRenderer.Assets(
+                KMesh.read(meshBytes), body.sex, tex(ALBEDO), StudioProbe.read(probeBytes),
+                skinMask = mask, skinSrgb = b.skinSrgb.takeIf { it.size == 3 }?.toIntArray(), parts = parts,
+            )
+        }
         cache = key to assets
         assets
     }
 
     /**
-     * Checks a downloaded body zip before it is installed: only plain entry names, every LOD the manifest pins
-     * present with its SHA-256 and readable, and a readable albedo. A probe file must parse.
+     * Checks a downloaded body zip before it is installed: only plain entry names, and every LOD, part (eyes, hair)
+     * and map (albedo, skin mask, eyes, hair) the manifest pins present with its SHA-256 and readable. A probe file
+     * must parse.
      */
     fun validate(entry: PackEntry, file: File): Boolean {
         if (entry.id == PROBE_ID) return runCatching { StudioProbe.read(file.readBytes()) }.isSuccess
@@ -187,27 +207,28 @@ class Human3dPacks(
         return runCatching {
             ZipFile(file).use { z ->
                 for (e in z.entries()) if (!PackDownloader.isPlainName(e.name) || e.isDirectory) return false
-                for (lod in m.bodies.getValue(body.sex).lods) {
+                val b = m.bodies.getValue(body.sex)
+                for (lod in b.lods) {
                     val bytes = z.getInputStream(z.getEntry(lod.file) ?: return false).use { it.readBytes() }
                     m.verify(lod, bytes)
                     KMesh.read(bytes)
                 }
-                Ktx1.read(z.getInputStream(z.getEntry(ALBEDO) ?: return false).use { it.readBytes() })
+                for (f in b.parts.values) KMesh.read(z.bytes(f.file).also { m.verify(f, it) })
+                for (f in b.textures) Ktx1.read(z.bytes(f.file).also { m.verify(f, it) })
+                if (b.textures.none { it.file == ALBEDO }) Ktx1.read(z.bytes(ALBEDO))
             }
             true
         }.getOrDefault(false)
     }
 
-    private fun readZip(zip: File, lodFile: String): Pair<ByteArray, ByteArray> = ZipFile(zip).use { z ->
-        val mesh = z.getInputStream(z.getEntry(lodFile) ?: throw IOException("no $lodFile")).use { it.readBytes() }
-        val albedo = z.getInputStream(z.getEntry(ALBEDO) ?: throw IOException("no albedo")).use { it.readBytes() }
-        mesh to albedo
-    }
+    private fun ZipFile.bytes(name: String): ByteArray =
+        getInputStream(getEntry(name) ?: throw IOException("no $name")).use { it.readBytes() }
 
     companion object {
         const val WORK = "human3d-body"
         const val PROBE_ID = "h3d-probe"
         const val ALBEDO = "albedo.ktx"
+        const val SKIN_MASK = "skinmask.ktx"
         const val MANIFEST_ASSET = "human3d/human3d-manifest.json"
 
         @Volatile private var instance: Human3dPacks? = null
