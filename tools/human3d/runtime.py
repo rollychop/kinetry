@@ -5,7 +5,11 @@ pose(km, M) -> posed vertices, for km = kmesh.read(...) and M = (bones, 3, 4) pe
 1. LBS with the file's 4 u8 weights;
 2. logical joints = each logical bone's matrix applied to its bind position;
 3. each corrective shape: weight from its driver (hinge tent or swing RBF, kmesh.py), delta turned by the half-way
-   rotation of its two frame bones, added;
+   rotation of its two frame bones, added. M1 rule: a hinge shape's parent frame is the deformation bone with the same
+   control as frame A and the largest twist fraction (the parent segment's twist helper nearest the joint, e.g.
+   left_leg_twist_3), so the shape turns with the skin it corrects when that segment is twisted (a squat's toe-out
+   lost up to 18 % of the knee's outer radius with the control bone's frame); at the bake poses the helper has no
+   twist, so nothing changes there;
 4. the contact step (correctives.runtime_contact) on the contact segments, scaled by each vertex's contact weight, with
    the constants stored in the file.
 """
@@ -24,6 +28,19 @@ def _logical(km, M):
         p = np.asarray(km["bones"][b]["bind"], float)
         J[name] = M[b, :, :3] @ p + M[b, :, 3]
     return J
+
+
+def hinge_parent_frame(km, c):
+    """The runtime parent frame bone of a shape (see the module docstring)."""
+    a = c["frame"][0]
+    if c["kind"] != 0:
+        return a
+    ctl = km["bones"][a]["control"]
+    best = a
+    for i, b in enumerate(km["bones"]):
+        if b["control"] == ctl and b["twist_fraction"] > km["bones"][best]["twist_fraction"]:
+            best = i
+    return best
 
 
 def shape_weight(c, J):
@@ -60,7 +77,7 @@ def pose(km, M):
         wt = shape_weight(c, J)
         if wt <= 0:
             continue
-        a, b = c["frame"]
+        a, b = hinge_parent_frame(km, c), c["frame"][1]
         R = correctives._slerp_half(M[a, :, :3], M[b, :, :3])
         V[c["verts"]] += wt * (c["delta"].astype(np.float64) * c["scale"]) @ R.T
     params = {"arm_radius": {"l": km["contact"]["arm_radius_l"], "r": km["contact"]["arm_radius_r"]},

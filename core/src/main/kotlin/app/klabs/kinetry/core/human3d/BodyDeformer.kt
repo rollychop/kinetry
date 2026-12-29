@@ -10,7 +10,10 @@ import kotlin.math.sqrt
  * 1. LBS with the file's 4 u8 weights;
  * 2. logical joints = each logical bone's matrix applied to its bind position;
  * 3. each corrective shape: weight from its driver (hinge tent or swing RBF), delta turned by the half-way rotation
- *    of its two frame bones, added after skinning ([correctiveOffsets] gives this part alone, for upload);
+ *    of its two frame bones, added after skinning ([correctiveOffsets] gives this part alone, for upload). M1 rule:
+ *    a hinge (knee, elbow) shape's parent frame is the parent segment's deformation bone nearest the joint (its
+ *    largest twist share, e.g. left_leg_twist_3), so the shape turns with the skin it corrects when the thigh or
+ *    upper arm is twisted (a squat's toe-out); at the bake poses that bone has no twist, so the shapes are unchanged;
  * 4. the contact step (calf/thigh, forearm/upper arm, hip crease, armpit) with the constants stored in the file.
  * Allocation-free after construction.
  */
@@ -28,6 +31,8 @@ class BodyDeformer(val mesh: KMesh) {
         (0 until v).filter { mesh.segments[it].toInt() == s }.toIntArray()
     }
     private val drvJoint = IntArray(mesh.correctives.size) { Pose3d.index(mesh.correctives[it].driver) }
+    /** The parent frame bone each shape is turned by at runtime ([hingeParentFrame]). */
+    private val frameA = IntArray(mesh.correctives.size) { hingeParentFrame(mesh, it) }
     private val c = mesh.contact
     private val soft = c.getValue("soft")
     private val margin = c.getValue("margin")
@@ -106,7 +111,7 @@ class BodyDeformer(val mesh: KMesh) {
             shapeWeights[ci] = wt
             if (wt <= 0) continue
             // R_mid of the two frame bones' rotations (taken from their 3x4 rows)
-            rot3(m, cor.frameA, s, 0)
+            rot3(m, frameA[ci], s, 0)
             rot3(m, cor.frameB, s, 9)
             H3.slerpHalf(s, 0, s, 9, s, 18, frameScratch)
             val d = cor.deltas
@@ -297,6 +302,23 @@ class BodyDeformer(val mesh: KMesh) {
                 val push = (H3.softFloor(sd, soft, margin) - sd) * along * across * g * cw[vi] * sign
                 positions[3 * vi] += push * ux; positions[3 * vi + 1] += push * uy; positions[3 * vi + 2] += push * uz
             }
+        }
+    }
+
+    companion object {
+        /**
+         * The runtime parent frame of shape [i]: for a hinge shape, the deformation bone with the same control as the
+         * file's frame A and the largest twist fraction; for a swing shape, frame A itself (runtime.py does the same).
+         */
+        fun hingeParentFrame(mesh: KMesh, i: Int): Int {
+            val c = mesh.correctives[i]
+            if (c.kind != 0) return c.frameA
+            val ctl = mesh.bones[c.frameA].control
+            var best = c.frameA
+            for ((b, bone) in mesh.bones.withIndex()) {
+                if (bone.control == ctl && bone.twistFraction > mesh.bones[best].twistFraction) best = b
+            }
+            return best
         }
     }
 }

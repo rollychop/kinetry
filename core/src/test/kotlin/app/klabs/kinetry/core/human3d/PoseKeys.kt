@@ -46,6 +46,8 @@ object PoseKeys {
                     set("arm_$s", swing(upper, t)); set("elbow_$s", swing(fore, t))
                 }
                 "pron90" -> set("wrist_$s", rod(fore, sg * 90))
+                "knee0" -> { set("hip_$s", swing(thigh, DOWN)); set("knee_$s", swing(shin, DOWN)) }
+                "elbow0" -> set("elbow_$s", swing(fore, upper))
                 "squat" -> {
                     val yaw = rod(Y, sg * 15)
                     val thT = mulv(yaw, mulv(rod(X, -100.0), DOWN))

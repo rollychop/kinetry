@@ -66,9 +66,20 @@ def joint_rotation(body, pose_name, logical, side):
     return body.poses[pose_name]["M"][d, :, :3]
 
 
-def mid_frame(body, pose_name, stem, side):
+def mid_frame(body, pose_name, stem, side, runtime=False):
+    """The shape frame. runtime=True: the app's rule (runtime.py): a hinge's parent frame is the parent segment's
+    twist helper nearest the joint (largest twist fraction with the same control); the bake (runtime=False) poses
+    have no twist there, so both give the same frame at every key."""
     a, b = MID[stem]
-    return _slerp_half(joint_rotation(body, pose_name, a, side), joint_rotation(body, pose_name, b, side))
+    ra = joint_rotation(body, pose_name, a, side)
+    if runtime and stem in ("knee", "elbow") and pose_name != "rest":
+        names = list(body.extra["deformation_joint_names"])
+        ctrl = list(body.extra.get("deformation_control_index") or range(len(names)))
+        frac = list(body.extra.get("twist_fractions") or [0.0] * len(names))
+        d0 = names.index(GNM_NAME[a].format(s="left" if side == "l" else "right"))
+        best = max((i for i in range(len(names)) if ctrl[i] == ctrl[d0]), key=lambda i: (frac[i], -i))
+        ra = body.poses[pose_name]["M"][best, :, :3]
+    return _slerp_half(ra, joint_rotation(body, pose_name, b, side))
 
 
 def seg_idx(body, name, side):
@@ -484,6 +495,6 @@ def reconstruct(body, shapes, drivers, pose_name, params=None):
         if w.get(s["name"], 0) > 0:
             f = (s["stem"], s["side"])
             if f not in frames:
-                frames[f] = mid_frame(body, pose_name, *f)
+                frames[f] = mid_frame(body, pose_name, *f, runtime=True)
             V += w[s["name"]] * (s["delta"] @ frames[f].T)
     return runtime_contact(body, V, J, params or contact_params(body)), w
