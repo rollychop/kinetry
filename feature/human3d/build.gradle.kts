@@ -10,7 +10,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-/** Copies the pipeline's pinned manifest into the module's assets at build time, so pins are never copied by hand. */
+/**
+ * Copies the pipeline's pinned manifest into the module's assets at build time, so pins are never copied by hand.
+ * Only the keys the app reads (Human3dManifest) go in: the build record (drivers, identity, fit, inputs, LOD stats)
+ * stays in the repo, about 19 KB less in the APK. Values are copied as they are, never rewritten.
+ */
 abstract class CopyHuman3dManifest : DefaultTask() {
     @get:InputFile abstract val source: RegularFileProperty
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
@@ -18,7 +22,27 @@ abstract class CopyHuman3dManifest : DefaultTask() {
     @TaskAction fun copy() {
         val dir = outputDir.get().asFile.resolve("human3d")
         dir.mkdirs()
-        source.get().asFile.copyTo(dir.resolve("human3d-manifest.json"), overwrite = true)
+        @Suppress("UNCHECKED_CAST")
+        val m = groovy.json.JsonSlurper().parse(source.get().asFile) as Map<String, Any?>
+        fun pick(x: Any?, keys: List<String>): Any? =
+            (x as? Map<*, *>)?.let { o -> keys.filter { o.containsKey(it) }.associateWith { o[it] } }
+        val file = listOf("file", "sha256", "bytes", "urls")
+        val bodies = (m["bodies"] as Map<*, *>).mapValues { (_, v) ->
+            val b = v as Map<*, *>
+            linkedMapOf(
+                "sex" to b["sex"], "height_m" to b["height_m"], "zip" to pick(b["zip"], file),
+                "lods" to (b["lods"] as List<*>).map { pick(it, listOf("file", "sha256", "bytes", "tris", "bones")) },
+                "parts" to (b["parts"] as? Map<*, *>).orEmpty().filterKeys { it != "fit" }
+                    .mapValues { (_, p) -> pick(p, listOf("file", "sha256", "bytes", "texture")) },
+                "textures" to (b["textures"] as? List<*>).orEmpty().map { pick(it, file) },
+                "skin" to pick(b["skin"], listOf("albedo_skin_srgb")),
+            ).filterValues { it != null }
+        }
+        val out = linkedMapOf(
+            "human3dVersion" to m["human3dVersion"], "pinned" to m["pinned"], "release" to m["release"],
+            "bodies" to bodies, "probe" to pick(m["probe"], file), "licence" to pick(m["licence"], listOf("credits")),
+        )
+        dir.resolve("human3d-manifest.json").writeText(groovy.json.JsonOutput.toJson(out))
     }
 }
 
