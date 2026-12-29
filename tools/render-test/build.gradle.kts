@@ -19,6 +19,8 @@ dependencies {
     implementation("org.lwjgl:lwjgl-egl:$lwjgl")
     implementation("org.lwjgl:lwjgl-opengles:$lwjgl")
     runtimeOnly("org.lwjgl:lwjgl:$lwjgl:natives-linux")
+    // the GLES binding's own JNI glue (it still calls the system libGLESv2: Mesa)
+    runtimeOnly("org.lwjgl:lwjgl-opengles:$lwjgl:natives-linux")
 }
 
 application { mainClass.set("app.klabs.kinetry.rendertest.MainKt") }
