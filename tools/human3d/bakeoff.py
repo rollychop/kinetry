@@ -38,7 +38,8 @@ import poses  # noqa: E402
 import rigmath  # noqa: E402
 
 LIMITS = {"section": 0.85, "calf_thigh_mm": 5.0, "hip_crease_mm": 3.0, "armpit_mm": 3.0, "hinge145_mm": 5.0,
-          "volume": 0.80, "sweep_worse_mm": 3.5, "sweep_key_mm": 1.0, "sweep_speed_x": 2.5}
+          "volume": 0.80, "sweep_worse_mm": 3.5, "sweep_key_mm": 1.0, "sweep_speed_x": 2.5,
+          "back_bulge_arm_p95_mm": 22.0, "back_bulge_hip_p95_mm": 40.0}
 DM_ITER = correctives.DM_ITER
 CONTACT_ROUNDS = correctives.CONTACT_ROUNDS
 CONTACT_GAP = correctives.CONTACT_GAP  # also the penetration metric's search radius (3 cm saturated at ~29 mm)
@@ -188,10 +189,11 @@ def swing_sweep(body, shapes, drivers):
             M, J = R.deform_matrices(body, G)
             w = correctives.weights_at(drivers, J)
             Rm = correctives._slerp_half(M[ia, :, :3], M[ib, :, :3])
-            lbs, _ = rigmath.lbs(body.verts, body.widx, body.wval, M)
+            lbs, Bm = rigmath.lbs(body.verts, body.widx, body.wval, M)
             S = sum(w[s["name"]] * (s["delta"] @ Rm.T) for s in mine if w.get(s["name"], 0) > 0)
             # the source as the shapes hold it: the DQS-LBS difference limited to the joint's region
-            tgt = lbs + rw[:, None] * (rigmath.dqs(body.verts, *sw, M) - lbs)
+            src = correctives.outer_relief(body, stem, "l", lbs, rigmath.dqs(body.verts, *sw, M), Bm)
+            tgt = lbs + rw[:, None] * (src - lbs)
             return lbs, lbs + S, tgt, Rm
 
         err, worse = [], -1e9
@@ -228,6 +230,23 @@ def swing_sweep(body, shapes, drivers):
     return out
 
 
+def back_bulge(body, meshes, kind="rt"):
+    """v4 (M2 UI critique #2, #5): how far the squat bottom's runtime surface stands out of plain LBS (along the LBS
+    normal) behind the shoulders (within 15 cm of the shoulder joint, behind its frontal plane) and the hips (20 cm):
+    v3 ballooned there (p95 arm 26-29 mm, hip 53-61 mm). {stem: {max_mm, p95_mm}}."""
+    L = meshes["lbs"]["squat"]
+    n = rigmath.vertex_normals(L, body.tris)
+    d = ((meshes[kind]["squat"] - L) * n).sum(1)
+    out = {}
+    for stem, r in (("arm", 0.15), ("hip", 0.20)):
+        m = np.zeros(len(L), bool)
+        for sd in ("l", "r"):
+            j = body.joints[body.logical[f"{stem}_{sd}"]]
+            m |= (np.linalg.norm(body.verts - j, axis=1) < r) & (body.verts[:, 2] < j[2] - 0.01)
+        out[stem] = {"max_mm": round(float(d[m].max()) * 1e3, 2), "p95_mm": round(float(np.percentile(d[m], 95)) * 1e3, 2)}
+    return out
+
+
 def run(body, outdir, parts=None):
     os.makedirs(outdir, exist_ok=True)
     targets, dm = correctives.bake_targets(body)
@@ -250,6 +269,7 @@ def run(body, outdir, parts=None):
     pen = penetrations(body, meshes)
 
     sweep = swing_sweep(body, shapes, drivers)
+    bulge = back_bulge(body, meshes)
 
     def passes(kind):
         ok = all(v[kind]["ratio"] >= LIMITS["section"] for v in sec.values())
@@ -258,6 +278,7 @@ def run(body, outdir, parts=None):
         ok &= all(v[kind]["max_mm"] <= LIMITS[v["limit"]] for v in pen.values() if v["limit"])
         if kind == "rt":
             ok &= all(v["ok"] for v in sweep.values())
+            ok &= all(bulge[k]["p95_mm"] <= LIMITS[f"back_bulge_{k}_p95_mm"] for k in bulge)
         return bool(ok)
 
     joints_dm = list(body.extra.get("deformation_joint_names") or body.joint_names)
@@ -266,7 +287,7 @@ def run(body, outdir, parts=None):
         "bones": len(joints_dm), "control_joints": len(body.joint_names),
         "twist_bones": [j for j in joints_dm if "twist" in j],
         "height_m": round(float(body.verts[:, 1].max() - body.verts[:, 1].min()), 3),
-        "sections": sec, "penetration": pen, "swing_sweep": sweep, "correctives": correctives_info, "driver_weights": weights,
+        "sections": sec, "penetration": pen, "swing_sweep": sweep, "squat_back_bulge": bulge, "correctives": correctives_info, "driver_weights": weights,
         "drivers": {f"{k[0]}_{k[1]}": v for k, v in drivers.items()},
         "corrective_bytes_est": int(sum(c["bytes_est"] for c in correctives_info.values())),
         "pass_lbs": passes("lbs"), "pass_dmc": passes("dmc"), "pass_rt": passes("rt"), "pass": passes(GATE),
@@ -370,6 +391,17 @@ def write_shots(body, meshes, outdir, parts=None):
     shot("overhead_back", "rt", "shflex170", 160, co, 1.6, lens=50, label="overhead reach back, correctives")
     cs = body.poses["squat"]["joints"]["spine3"] - [0, meshes["rt"]["squat"][:, 1].min(), 0]
     shot("squat_back", "rt", "squat", 200, cs, 1.6, lens=50, label="squat back, correctives")
+    # v4: the squat bottom from straight behind (shoulders, hips), and the face up close (eyes, lips, hairline)
+    Js = {k: v - [0, meshes["rt"]["squat"][:, 1].min(), 0] for k, v in body.poses["squat"]["joints"].items()}
+    shot("squat_back_sh", "rt", "squat", 180, 0.5 * (Js["arm_l"] + Js["arm_r"]) - [0, 0.04, 0], 0.95, lens=50,
+         elev=10, label="squat back, shoulders, correctives")
+    shot("squat_back_hip", "rt", "squat", 150, 0.5 * (Js["hip_l"] + Js["knee_l"]), 1.1, lens=50, elev=8,
+         label="squat back 3/4, hips, correctives")
+    hv = body.verts[body.segs == "head"]
+    nose = hv[np.argmax(hv[:, 2])]
+    shot("eyes_close", "lbs", "rest", 10, nose + [0, 0.035, -0.02], 0.22, lens=70, label="eyes, close")
+    shot("lips_close", "lbs", "rest", 15, nose + [0, -0.035, -0.005], 0.2, lens=70, label="lips, close")
+    shot("hairline", "lbs", "rest", 25, nose + [0, 0.085, -0.04], 0.3, lens=70, elev=-5, label="hairline, close")
     json.dump({"body": name, "shots": shots}, open(os.path.join(outdir, "shots.json"), "w"), indent=1)
 
 

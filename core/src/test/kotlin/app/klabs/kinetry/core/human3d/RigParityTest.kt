@@ -40,7 +40,7 @@ class RigParityTest {
         // The .kfix positions use the full (unpruned) weights; the pack keeps 4 u8 weights. R11a: <= 3 mm after
         // pruning, and our number must be the pipeline's own prune_quant_err_mm (same maths).
         // human3d-manifest.json lods[0].fixtures.prune_quant_err_mm
-        val pinned = mapOf("f" to 2.427, "m" to 2.542)   // human3d-v2
+        val pinned = mapOf("f" to 2.57, "m" to 2.542)   // human3d-v4 (LOD0 22k; the manifest rounds to 0.01 mm)
         for (sx in sexes) {
             val mesh = H3dPacks.mesh(sx)
             val noCorrectives = KMesh(

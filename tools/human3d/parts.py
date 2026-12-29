@@ -271,12 +271,70 @@ def eye_tint(img, rgb, size):
     return im.resize((size, size), Image.LANCZOS)
 
 
+SCLERA_MUL = (0.84, 0.80, 0.74)   # v4: a warmer, darker sclera (it read bright blue-grey and "stuck on")
+IRIS_SCALE = 1.08                 # v4: iris and pupil 8 % larger in the eye (less white around it: less staring)
+LID_AO = 0.70                     # v4: share of the eyeball's own AO (lids, socket) multiplied into its texture
+
+
+def eye_look(body, img, eV, eT, eUV):
+    """v4 (M2 UI critique #7): the eye texture made less staring: sclera warmer and darker (SCLERA_MUL, in linear
+    light, faded out over the iris), a soft limbal ring, iris and pupil scaled up about each iris centre
+    (IRIS_SCALE), and the eyeball's own ambient occlusion from the lids and socket (ao.py, the body and both eyes as
+    occluders, normalised to the open iris) multiplied in: the upper lid's shadow on the eye, not a painted one."""
+    import ao
+    import bake
+    a = np.asarray(img.convert("RGB"), np.float64) / 255
+    n = a.shape[0]
+    mx, mn = a.max(-1), a.min(-1)
+    sat = (mx - mn) / np.maximum(mx, 1e-6)
+    iris = bake.smooth(sat, 0.25, 0.5) * (1 - bake.smooth(mx, 0.75, 0.9))
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float64)
+    # iris centres: the two blobs (MakeHuman puts one eyeball above, one below the main diagonal)
+    lin = bake.srgb_to_lin(a * 255)
+    out = lin.copy()
+    rad_all = np.zeros((n, n))
+    for half in (xx > yy, xx <= yy):
+        w = iris * half
+        cx, cy = (w * xx).sum() / max(w.sum(), 1e-9), (w * yy).sum() / max(w.sum(), 1e-9)
+        r_iris = float(np.percentile(np.hypot(xx - cx, yy - cy)[w > 0.5], 97))   # the iris ring's outer radius
+        d = np.hypot(xx - cx, yy - cy)
+        # scale up: inside 1.6 iris radii sample the source closer to the centre, blended back to 1 by 2.2 radii
+        t = bake.smooth(d, 1.6 * r_iris, 2.2 * r_iris)
+        sc = (1 / IRIS_SCALE) * (1 - t) + t
+        sx, sy = cx + (xx - cx) * sc, cy + (yy - cy) * sc
+        x0, y0 = np.clip(np.floor(sx).astype(int), 0, n - 2), np.clip(np.floor(sy).astype(int), 0, n - 2)
+        fx, fy = (sx - x0)[..., None], (sy - y0)[..., None]
+        samp = (lin[y0, x0] * (1 - fx) + lin[y0, x0 + 1] * fx) * (1 - fy) + (lin[y0 + 1, x0] * (1 - fx) + lin[y0 + 1, x0 + 1] * fx) * fy
+        sel = half & (d < 2.3 * r_iris)
+        out[sel] = samp[sel]
+        rad_all = np.where(half, d / max(r_iris * IRIS_SCALE, 1e-6), rad_all)
+    sclera = bake.smooth(rad_all, 1.0, 1.15)
+    out *= (1 + sclera[..., None] * (np.asarray(SCLERA_MUL) - 1)[None, None])
+    out *= (1 - 0.35 * np.exp(-((rad_all - 1.03) / 0.07) ** 2))[..., None]   # limbal ring
+    # the eyeball's own AO
+    occ = ao.Occluders([(body.verts, body.tris), (eV, eT)])
+    N = rigmath.vertex_normals(eV, eT)
+    av = ao.smooth_vertex(occ.ao(eV, N), eT)
+    tri, bar = bake.rasterize(np.asarray(eUV, np.float64), n)
+    f = tri >= 0
+    tex_ao = np.ones((n, n))
+    tex_ao[f] = np.einsum("tk,tk->t", bar[f], av[eT[tri[f]]])
+    ref = np.percentile(tex_ao[f & (rad_all < 0.8)], 90) if (f & (rad_all < 0.8)).any() else 1.0
+    tex_ao = np.clip(tex_ao / max(ref, 1e-6), 0, 1)
+    tex_ao = bake.push_pull(tex_ao[..., None], f)[..., 0]
+    out *= (1 - LID_AO * (1 - tex_ao))[..., None]
+    info = {"iris_scale": IRIS_SCALE, "sclera_mul": SCLERA_MUL, "lid_ao": LID_AO,
+            "ao_iris_ref": round(float(ref), 4), "ao_texel_mean": round(float(tex_ao[f].mean()), 4)}
+    return Image.fromarray(np.round(np.clip(bake.lin_to_srgb(np.clip(out, 0, 1)), 0, 1) * 255).astype(np.uint8), "RGB"), info
+
+
 def build(body, mh, outdir):
     os.makedirs(outdir, exist_ok=True)
     sex = body.sex
     eV, eT, eUV = fit_eyes(body, mh)
     hV, hT, hUV, hinfo = fit_hair(body, mh, sex)
     eye_img = eye_tint(Image.open(os.path.join(mh, EYE_MAP[sex])), IRIS_SRGB[sex], TEX_EYE)
+    eye_img, einfo = eye_look(body, eye_img, eV, eT, eUV)
     eye_img.save(os.path.join(outdir, "eyes.png"))
     hair_img, tinfo = retint(Image.open(os.path.join(mh, HAIR[sex] + "_diffuse.png")), HAIR_SRGB[sex], TEX_HAIR,
                              card_uv=hUV)
@@ -295,7 +353,7 @@ def build(body, mh, outdir):
     np.savez_compressed(os.path.join(outdir, "parts.npz"), eyes_V=eV, eyes_T=eT, eyes_UV=eUV, hair_V=hV, hair_T=hT,
                         hair_UV=hUV, hair_opaque=opaque)
     info = {"sex": sex, "hair": HAIR[sex], "hair_fit": hinfo, "eyes": {"verts": int(len(eV)), "tris": int(len(eT)),
-            "map": EYE_MAP[sex]}, "mh_files": mh_files(sex)}
+            "map": EYE_MAP[sex], "look": einfo}, "mh_files": mh_files(sex)}
     json.dump(info, open(os.path.join(outdir, "parts.json"), "w"), indent=1)
     return info
 

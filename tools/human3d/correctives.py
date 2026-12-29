@@ -419,6 +419,34 @@ def smoothed_weights(body, stem, iters=40):
     return rigmath.dense_to_sparse(W, k=8)
 
 
+# v4 (M2 UI critique #2, #5): DQS keeps a bent joint's volume by pushing the outer side of the bend out, so at the
+# squat bottom the swing keys (arms forward 135 deg, hips flexed 125 deg) ballooned the back of the shoulders into a
+# "bat" outline from behind and merged glute, hamstring and calf into one ball. Behind the joint (the posterior
+# shoulder and upper back; glute and back of the thigh) the swing bake source keeps only OUTER_KEEP of DQS's outward
+# push along the surface normal; its inward and tangential parts, and everything in front of the joint (armpit, chest,
+# groin, belly) are DQS as before. The side is fixed per vertex (rest position), not per pose: a per-direction
+# "outer side of the bend" made the source itself jumpy between directions (sweep source speed 1.9 -> 3.8 mm/deg).
+# The sweep gate compares the runtime with this same source.
+OUTER_KEEP = {"arm": 0.15, "hip": 0.25}
+OUTER_BAND = 0.04  # m: vertices this far behind the joint's frontal plane count fully as posterior
+
+
+def outer_relief(body, stem, side, lbs, src, Bm):
+    """The swing bake source with its outward push behind the joint cut to OUTER_KEEP (see above). lbs, src: posed
+    LBS and DQS meshes; Bm: LBS's blended per-vertex 3x4 (rigmath.lbs)."""
+    keep = OUTER_KEEP.get(stem)
+    if keep is None:
+        return src
+    j0 = body.joints[body.logical[f"{stem}_{side}"]]
+    back = _smooth(j0[2] - body.verts[:, 2], 0.0, OUTER_BAND)
+    # the rest normals turned by the blended skin matrix: continuous in the pose (the posed surfaces' own normals flip
+    # where a fold forms: on the female upper arm at 17 deg a vertex's cut jumped 25 mm in one degree)
+    n = np.einsum("vab,vb->va", Bm[:, :, :3], rigmath.vertex_normals(body.verts, body.tris))
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    dn = np.maximum(((src - lbs) * n).sum(1), 0.0)
+    return src - ((1 - keep) * back * dn)[:, None] * n
+
+
 def bake_targets(body, dm=None):
     """{key: baked posed mesh} for the hinge keys (both sides posed; their regions never meet) and {(key, side):
     (baked mesh, LBS mesh)} for the swing keys, posed one side at a time (v2): the hip's region reaches the torso
@@ -438,8 +466,9 @@ def bake_targets(body, dm=None):
         for side in ("l", "r"):
             G = {k: v for k, v in P.pose(key, rest).items() if k.endswith("_" + side)}
             M, _ = R.deform_matrices(body, G)
-            lbs, _ = rigmath.lbs(body.verts, body.widx, body.wval, M)
-            out[(key, side)] = (rigmath.dqs(body.verts, *sw[stem], M), lbs)
+            lbs, Bm = rigmath.lbs(body.verts, body.widx, body.wval, M)
+            src = outer_relief(body, stem, side, lbs, rigmath.dqs(body.verts, *sw[stem], M), Bm)
+            out[(key, side)] = (src, lbs)
     return out, dm
 
 
