@@ -360,6 +360,16 @@ def write_shots(body, meshes, outdir, parts=None):
     shot("hand", "lbs", "rest", 60, J0["wrist_l"] + (J0["wrist_l"] - J0["elbow_l"]) * 0.6, 0.6, lens=60,
          label="left hand")
     shot("feet", "lbs", "rest", 25, [0, 0.06, J0["toe_l"][2]], 1.0, lens=50, elev=20, label="feet")
+    # v3: the clothes up close (about 3x the full-body framing), at rest and in the reach and squat poses
+    chest = J0["spine3"] + np.array([0, 0.07, 0])
+    shot("top_front", "lbs", "rest", 0, chest + [0, 0, 0.05], 1.2, lens=50, label="top front, close")
+    shot("top_back", "lbs", "rest", 180, chest - [0, 0, 0.05], 1.2, lens=50, label="top back, close")
+    shot("top_3q_back", "lbs", "rest", 135, chest, 1.2, lens=50, label="top back 3/4, close")
+    shot("top_strap", "lbs", "rest", 30, J0["arm_l"] + [-0.06, 0.02, 0.02], 0.55, lens=60, label="shoulder strap, close")
+    co = body.poses["shflex170"]["joints"]["spine3"] + np.array([0, 0.07, 0])
+    shot("overhead_back", "rt", "shflex170", 160, co, 1.6, lens=50, label="overhead reach back, correctives")
+    cs = body.poses["squat"]["joints"]["spine3"] - [0, meshes["rt"]["squat"][:, 1].min(), 0]
+    shot("squat_back", "rt", "squat", 200, cs, 1.6, lens=50, label="squat back, correctives")
     json.dump({"body": name, "shots": shots}, open(os.path.join(outdir, "shots.json"), "w"), indent=1)
 
 

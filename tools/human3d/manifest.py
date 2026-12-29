@@ -68,7 +68,7 @@ def main():
         for part in ("eyes", "hair"):
             if part not in (b.get("parts") or {}):
                 problems.append(f"body-{sex} has no {part}")
-        for t in ("albedo.ktx", "skinmask.ktx", "eyes.ktx", "hair.ktx"):
+        for t in ("albedo.ktx", "skinmask.ktx", "eyes.ktx", "hair.ktx", "normal.ktx"):
             if t not in [x["file"] for x in b.get("textures", [])]:
                 problems.append(f"body-{sex} has no {t}")
         if not b.get("textures"):

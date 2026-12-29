@@ -175,9 +175,50 @@ def r13(km, body, keep):
     return out
 
 
+def uv_seam_vertices(body):
+    """Vertices on a UV seam: an edge whose two triangles give its ends different UVs."""
+    T, UV = body.tris, body.corner_uv
+    a, b = T.reshape(-1), T[:, [1, 2, 0]].reshape(-1)
+    ua, ub = UV.reshape(-1, 2), UV[:, [1, 2, 0]].reshape(-1, 2)
+    sw = a > b
+    lo, hi = np.where(sw, b, a), np.where(sw, a, b)
+    u0, u1 = np.where(sw[:, None], ub, ua), np.where(sw[:, None], ua, ub)
+    key = lo.astype(np.int64) * (len(body.verts) + 1) + hi
+    o = np.argsort(key, kind="stable")
+    key, lo, hi, uv = key[o], lo[o], hi[o], np.c_[u0, u1][o]
+    pair = (key[1:] == key[:-1]) & (np.abs(uv[1:] - uv[:-1]).max(1) > 1e-7)
+    i = np.nonzero(pair)[0]
+    return np.unique(np.r_[lo[i], hi[i]])
+
+
 def protect_spheres(body):
-    """blender_lod.py --protect: full resolution kept around the elbows (M1 finding 3)."""
-    return [[*map(float, body.joints[body.logical[f"elbow_{s}"]]), 0.035, 0.05] for s in ("l", "r")]
+    """blender_lod.py --protect: full resolution kept around the elbows (M1 finding 3); v3: on the female, every UV
+    seam vertex in and within 3 rings of the sports top. A decimated seam edge maps a straight UV chord on each side,
+    and the two chords don't land on the same body points, so the strap edges stepped where they cross the
+    head/torso seam on the shoulders (and the band's lines at the spine seam) on the LODs; kept seams match."""
+    out = [[*map(float, body.joints[body.logical[f"elbow_{s}"]]), 0.035, 0.05] for s in ("l", "r")]
+    if body.sex == "f":
+        import bake
+        J = {k: body.joints[i] for k, i in body.logical.items()}
+        near = bake.sports_top(body, body.verts, np.asarray(body.segs).astype(str), J)[0]
+        e = rigmath.edges_of(body.tris)
+        for _ in range(3):
+            g = near.copy()
+            g[e[near[e[:, 0]], 1]] = True
+            g[e[near[e[:, 1]], 0]] = True
+            near = g
+        sv = uv_seam_vertices(body)
+        out += [[*map(float, body.verts[v]), 0.002, 0.006] for v in sv[near[sv]]]
+        # those spheres move the collapse order: the crotch's label seam (thigh/torso inside the squat crease) then
+        # kept a vertex that the runtime puts 14.7 mm off the full mesh in the squat; keep the crotch at full
+        # resolution (the LOD error there was the largest on v2 too, 9 mm)
+        V, sg = body.verts, np.asarray(body.segs).astype(str)
+        mid = np.nonzero((sg == "torso") & (np.abs(V[:, 0]) < 0.01))[0]
+        c = V[mid[np.argmin(V[mid, 1])]]
+        # x = 0: the decimation is mirrored; LOD0 only (6th value: the last LOD it applies to): on LOD1's 8000
+        # triangles it cost the squat surface distance elsewhere (28 mm, gate 25), and LOD1 passed without it
+        out.append([0.0, float(c[1]) + 0.008, float(c[2]) + 0.055, 0.05, 0.075, 0])
+    return out
 
 
 def collapse_fingers(body):
@@ -485,6 +526,11 @@ def main():
         man["skin"] = {"albedo_skin_srgb": bj["skin_srgb"], "mask": "skinmask.ktx",
                        "tint": "albedo_lin * mix(1, tone_lin / albedo_skin_lin, mask) (R6)",
                        "mask_mean": bj.get("skin_mask", {}).get("mean")}
+        if "normal_map" in bj:
+            # v3: subtle tangent-space normal map in the albedo's UVs (linear RGB, green = +v; build the frame from
+            # the UVs per vertex or from screen derivatives); optional for a renderer, flat where it is not read
+            man["skin"]["normal"] = {"file": "normal.ktx", "space": "tangent, x = +u, y = +v, z = out",
+                                     **{k: bj["normal_map"][k] for k in ("tilt_deg_mean", "tilt_deg_p99")}}
     man["textures"] = []
     for spec in a.texture:
         n, p = spec.split("=", 1)

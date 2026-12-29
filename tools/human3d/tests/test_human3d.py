@@ -208,6 +208,41 @@ class Raster(unittest.TestCase):
         self.assertEqual(int(tri[15, 15]), 0)
 
 
+class Garments(unittest.TestCase):
+    def test_edge_distance_is_metres_to_the_region_edge(self):
+        n, L = 64, 0.2   # a flat 20 cm square mapped 1:1 onto the texture
+        c = (np.arange(n) + 0.5) / n
+        u, v = np.meshgrid(c, c[::-1])
+        Pg = np.stack([u * L, v * L, np.zeros_like(u)], -1)
+        filled = np.ones((n, n), bool)
+        filled[:, 40:] = False      # an island border is no edge
+        inside = u < 0.5
+        d = bake.edge_distance(Pg, inside, filled, 0.03)
+        want = np.minimum((0.5 - u[inside]) * L, 0.03)
+        self.assertLess(float(np.abs(d - want).max()), 1e-9)
+        d2 = bake.edge_distance(Pg, filled, filled, 0.03)   # the whole island: its border is no edge
+        self.assertTrue(np.allclose(d2, 0.03))
+
+    def test_hair_retint_keeps_hair_colour_in_clear_texels(self):
+        import parts
+        from PIL import Image
+        a = np.zeros((32, 32, 4), np.uint8)
+        a[8:24, 8:24] = (90, 60, 40, 255)
+        im, info = parts.retint(Image.fromarray(a, "RGBA"), parts.HAIR_SRGB["f"], 16)
+        o = np.asarray(im).astype(float)
+        clear = o[..., 3] < 5
+        self.assertTrue(clear.any())
+        self.assertGreater(float(o[clear, :3].mean()), 0.8 * float(o[o[..., 3] > 250, :3].mean()))
+        # a speck no card maps (a watermark) turns clear; the mapped block stays
+        a[1:3, 29:31] = (200, 200, 200, 255)
+        uv = np.array([[[0.2, 0.2], [0.8, 0.2], [0.8, 0.8]], [[0.2, 0.2], [0.8, 0.8], [0.2, 0.8]]])
+        im, info = parts.retint(Image.fromarray(a, "RGBA"), parts.HAIR_SRGB["f"], 32, card_uv=uv)
+        o = np.asarray(im)
+        self.assertGreater(info["cleared_texels"], 0)
+        self.assertLess(int(o[1:3, 29:31, 3].max()), 5)
+        self.assertGreater(int(o[10:22, 10:22, 3].min()), 250)
+
+
 class KMesh(unittest.TestCase):
     def test_round_trip_and_weights_sum_to_255(self):
         V, T = cylinder()

@@ -24,7 +24,8 @@ class Human3dManifest private constructor(
     class Inner(val file: String, val sha256: String, val bytes: Long)
     /**
      * A body. v2 adds [parts] ("eyes", "hair": rigid .kmesh files on the head bone, with their texture name) and
-     * [textures] (albedo.ktx, skinmask.ktx, eyes.ktx, hair.ktx), and [skinSrgb], the skin colour the albedo was
+     * [textures] (albedo.ktx, skinmask.ktx, eyes.ktx, hair.ktx; v3 adds normal.ktx, a tangent-space normal map in
+     * the albedo's UVs that a renderer may skip), and [skinSrgb], the skin colour the albedo was
      * baked at (the R6 tint is albedo * mix(1, tone / skinSrgb (linear), mask)).
      */
     class Body(
@@ -78,10 +79,10 @@ class Human3dManifest private constructor(
     )
 
     companion object {
-        /** human3d-v2 (kmesh v3, eyes and hair parts, skin mask). */
-        const val VERSION = 2
-        /** Manifest versions [parse] accepts. */
-        val VERSIONS = setOf(1, 2)
+        /** human3d-v3 (v2 plus the racerback top, cleaner hair cards and an optional normal.ktx). */
+        const val VERSION = 3
+        /** Manifest versions [parse] accepts (v3 is v2's format with one more texture). */
+        val VERSIONS = setOf(1, 2, 3)
         /** The only place packs come from (GitHub release assets of the app's own repository). */
         const val URL_PREFIX = "https://github.com/rollychop/kinetry/releases/download/"
         /** R5: a body pack stays at or under 2.5 MB. */

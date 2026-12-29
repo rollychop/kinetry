@@ -20,7 +20,7 @@ for s in f m; do
   for lod in 0 1; do
     T=$([ $lod = 0 ] && echo 16000 || echo 8000)
     "$B" -b --factory-startup -t 1 --python-exit-code 1 -P "$H/blender_lod.py" -- --in "$WORK/$PICK-$s-rest.obj" \
-      --tris $T --protect "$WORK/$PICK-$s-protect.json" --out "$WORK/$PICK-$s-lod$lod.obj" | grep -E "LOD|Error" || true
+      --tris $T --lod $lod --protect "$WORK/$PICK-$s-protect.json" --out "$WORK/$PICK-$s-lod$lod.obj" | grep -E "LOD|Error" || true
     test -s "$WORK/$PICK-$s-lod$lod.obj"
   done
   SK=$([ $s = f ] && echo "$SKIN_F" || echo "$SKIN_M")
@@ -28,20 +28,22 @@ for s in f m; do
   [ -f "$PD/parts.npz" ] || $P -I "$H/parts.py" --body "$WORK/$PICK-$s.npz" --mh /tmp/src/mh --out "$PD"
   $P -I "$H/bake.py" --body "$WORK/$PICK-$s.npz" --skin "$SK" --size 1024 --out "$WORK/body-$s-albedo.png" \
     --json "$WORK/body-$s-bake.json" --masks "$WORK/body-$s-masks.png" --skin-mask "$WORK/body-$s-skinmask.png" \
-    --mh /tmp/src/mh --parts "$PD/parts.npz"
-  # ETC2 KTX 1.1 with full mip chains: albedo sRGB 1024, skin mask R11 (EAC) 512, eyes sRGB 512, hair sRGB+alpha 512
-  for t in "albedo SRGB8 11 $WORK/body-$s-albedo.png" "skinmask R11 10 $WORK/body-$s-skinmask.png" \
-           "eyes SRGB8 10 $PD/eyes.png" "hair SRGBA8 10 $PD/hair.png"; do
+    --mh /tmp/src/mh --parts "$PD/parts.npz" --normal "$WORK/body-$s-normal.png"
+  # ETC2 KTX 1.1 with full mip chains: albedo sRGB 1024, skin mask R11 (EAC) 512, eyes sRGB 512, hair sRGB+alpha 512,
+  # v3 normal map linear RGB 1024 (numeric error metric: the channels are vector parts, not colour)
+  for t in "albedo SRGB8 11 $WORK/body-$s-albedo.png rec709" "skinmask R11 10 $WORK/body-$s-skinmask.png rec709" \
+           "eyes SRGB8 10 $PD/eyes.png rec709" "hair SRGBA8 10 $PD/hair.png rec709" \
+           "normal RGB8 11 $WORK/body-$s-normal.png numeric"; do
     set -- $t
-    "$ETC" "$4" -format "$2" -effort 60 -errormetric rec709 -mipmaps "$3" -j 1 -output "$OUT/body-$s-$1.ktx" \
+    "$ETC" "$4" -format "$2" -effort 60 -errormetric "$5" -mipmaps "$3" -j 1 -output "$OUT/body-$s-$1.ktx" \
       > "$WORK/etc-$s-$1.log" 2>&1 || { cat "$WORK/etc-$s-$1.log"; exit 1; }
     python3 -I -c "import sys; d=open(sys.argv[1],'rb').read(12); sys.exit(0 if d==bytes([0xAB,0x4B,0x54,0x58,0x20,0x31,0x31,0xBB,0x0D,0x0A,0x1A,0x0A]) else 'not KTX 1.1')" "$OUT/body-$s-$1.ktx"
   done
-  cp "$WORK/body-$s-albedo.png" "$WORK/body-$s-skinmask.png" "$OUT/"
+  cp "$WORK/body-$s-albedo.png" "$WORK/body-$s-skinmask.png" "$WORK/body-$s-normal.png" "$OUT/"
   $P -I "$H/pack.py" --body "$WORK/$PICK-$s.npz" --lod0 "$WORK/$PICK-$s-lod0.obj" --lod1 "$WORK/$PICK-$s-lod1.obj" \
     --out "$OUT" --attribution "$H/ATTRIBUTION-$PICK.md" "${LIC[@]}" --texture "albedo.ktx=$OUT/body-$s-albedo.ktx" \
     --texture "skinmask.ktx=$OUT/body-$s-skinmask.ktx" --texture "eyes.ktx=$OUT/body-$s-eyes.ktx" \
-    --texture "hair.ktx=$OUT/body-$s-hair.ktx" --parts "$PD/parts.npz" --parts-json "$PD/parts.json" \
+    --texture "hair.ktx=$OUT/body-$s-hair.ktx" --texture "normal.ktx=$OUT/body-$s-normal.ktx" --parts "$PD/parts.npz" --parts-json "$PD/parts.json" \
     --bake-json "$WORK/body-$s-bake.json"
 done
 $P -I "$H/probe.py" --hdr ".h3d-cache/$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['hdri']['file'])" "$L")" \

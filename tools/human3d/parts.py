@@ -224,9 +224,11 @@ def fit_hair(body, mh, sex):
     return P, T, VT[TT], info
 
 
-def retint(img, rgb, size):
+def retint(img, rgb, size, card_uv=None):
     """Hair texture in our colour: luminance (normalised to its mean over opaque texels) times HAIR_SRGB in linear
-    light; alpha kept. Premultiplied-safe: colour pushed into transparent texels (push-pull) so mips don't fringe."""
+    light; alpha kept. v3: colour and alpha are resized apart (a premultiplied RGBA resize left every clear texel
+    black, so filtered card edges drew dark outlines that read as grey layers up close), texels no card maps (the
+    source's watermark, stray specks) turn clear, and colour is pushed into every clear texel at the final size."""
     import bake
     a = np.asarray(img.convert("RGBA"), np.float64) / 255
     lum = np.einsum("hwc,c->hw", bake.srgb_to_lin(a[..., :3] * 255), [0.2126, 0.7152, 0.0722])
@@ -234,9 +236,22 @@ def retint(img, rgb, size):
     lum = lum / max(float(lum[op].mean()), 1e-6)
     col = bake.srgb_to_lin(rgb)[None, None] * np.clip(lum, 0, 3)[..., None]
     col = bake.push_pull(col, a[..., 3] > 0.02)
-    out = np.concatenate([bake.lin_to_srgb(col), a[..., 3:]], -1)
-    im = Image.fromarray(np.round(np.clip(out, 0, 1) * 255).astype(np.uint8), "RGBA")
-    return im.resize((size, size), Image.LANCZOS)
+    rs = lambda ch: np.asarray(Image.fromarray(ch.astype(np.float32), "F").resize((size, size), Image.LANCZOS), np.float64)
+    col = np.stack([rs(col[..., c]) for c in range(3)], -1)
+    al = np.clip(rs(a[..., 3]), 0, 1)
+    info = {"cleared_texels": 0}
+    if card_uv is not None:
+        tri, _ = bake.rasterize(np.asarray(card_uv, np.float64), size)
+        _, cov = bake.dilate(np.zeros((size, size, 1)), tri >= 0, rounds=3)
+        keep = (al <= 0.02) | cov
+        # only trust the cover when it holds nearly all of the opaque texels (cards with wrapped UVs would not)
+        if (cov & (al > 0.5)).sum() >= 0.98 * max((al > 0.5).sum(), 1):
+            info["cleared_texels"] = int((~keep).sum())
+            al = np.where(cov, al, 0.0)
+        info["cover"] = round(float((cov & (al > 0.5)).sum() / max((al > 0.5).sum(), 1)), 4)
+    col = bake.push_pull(np.clip(col, 0, None), al > 0.02)
+    out = np.concatenate([bake.lin_to_srgb(col), al[..., None]], -1)
+    return Image.fromarray(np.round(np.clip(out, 0, 1) * 255).astype(np.uint8), "RGBA"), info
 
 
 def eye_tint(img, rgb, size):
@@ -263,8 +278,10 @@ def build(body, mh, outdir):
     hV, hT, hUV, hinfo = fit_hair(body, mh, sex)
     eye_img = eye_tint(Image.open(os.path.join(mh, EYE_MAP[sex])), IRIS_SRGB[sex], TEX_EYE)
     eye_img.save(os.path.join(outdir, "eyes.png"))
-    retint(Image.open(os.path.join(mh, HAIR[sex] + "_diffuse.png")), HAIR_SRGB[sex], TEX_HAIR).save(
-        os.path.join(outdir, "hair.png"))
+    hair_img, tinfo = retint(Image.open(os.path.join(mh, HAIR[sex] + "_diffuse.png")), HAIR_SRGB[sex], TEX_HAIR,
+                             card_uv=hUV)
+    hair_img.save(os.path.join(outdir, "hair.png"))
+    hinfo["texture"] = tinfo
     # card vertices whose texture is opaque around them (the scalp paint follows these only)
     ha = np.asarray(Image.open(os.path.join(outdir, "hair.png")).convert("RGBA"), np.float64)[..., 3] / 255
     H, W = ha.shape
