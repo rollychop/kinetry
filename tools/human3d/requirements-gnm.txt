@@ -1,3 +1,4 @@
+# Top-level pins; CI installs requirements-gnm.lock (these plus their dependencies, hash-locked).
 # The GNM numpy backend's imports only (google-gnm's full dependency list pulls TensorFlow, which the numpy path
 # never imports). Exact versions; CI only.
 numpy==2.2.6
