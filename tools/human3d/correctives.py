@@ -11,9 +11,14 @@ never moves the far body.
 Drivers, computed from posed control-joint positions only (the app has the same):
 - hinge (kind 0): the angle between the parent and child segment (0 = straight); tent ramps between the sorted
   sample angles (the bind pose's own angle, then each key's measured angle); the largest key holds at 1 beyond.
-- swing (kind 1): the segment's direction in its parent frame (hip: pelvis frame from hip_l - hip_r and
-  spine1 - pelvis; shoulder: chest frame from clav_l - clav_r and neck - spine3), Gaussian RBF over the rest
-  direction and the key directions (exact at every sample, 0 at rest), weights clamped to [0, 1].
+- swing (kind 2, v2): the segment's direction in its parent frame (hip: pelvis frame from hip_l - hip_r and
+  spine1 - pelvis; shoulder: chest frame from clav_l - clav_r and neck - spine3), NORMALISED Gaussian RBF over the
+  rest direction and the key directions: phi_i = exp(-(a_i^2 - a_min^2) / sigma^2) (a_i = angle to sample i; the
+  a_min term cancels in the ratio and keeps the floats in range), weight_k = clamp(sum_i A_ik phi_i / sum_i phi_i,
+  0, 1); A solves the normalised system, so it is exact at every sample (0 at rest) and far from every key it
+  tends to the nearest sample's value instead of v1's unnormalised kernel sums (M0 review #1: v1 gave the arms-
+  forward squat 87 % of the overhead shape). sigma per joint: the largest (0.01 steps, 0.20-0.60) with cond(Phi)
+  <= RBF_COND_MAX and max |A| <= RBF_COEF_MAX. kind 1 (v1, unnormalised) is no longer written.
 """
 import numpy as np
 
@@ -23,14 +28,18 @@ import rigmath
 DM_ITER = 20
 CONTACT_ROUNDS = 20
 CONTACT_GAP = 0.06
-RBF_SIGMA = 0.7  # radians
+RBF_COND_MAX = 5.0
+RBF_COEF_MAX = 2.5
 
 # key -> (driver, kind, source)
 KEYS = {
     "knee90": ("knee", 0, "dqs"), "knee120": ("knee", 0, "dqs"), "knee145": ("knee", 0, "dqs"),
-    "hipflex90": ("hip", 1, "dqs"), "hipflex125": ("hip", 1, "dqs"), "hipabd45": ("hip", 1, "dqs"),
+    "hipflex45": ("hip", 2, "dqs"), "hipflex90": ("hip", 2, "dqs"), "hipflex125": ("hip", 2, "dqs"),
+    "hipabd45": ("hip", 2, "dqs"),
     "elbow90": ("elbow", 0, "dqs"), "elbow120": ("elbow", 0, "dqs"), "elbow145": ("elbow", 0, "dqs"),
-    "shabd90": ("arm", 1, "dqs"), "shabd170": ("arm", 1, "dqs"), "shflex170": ("arm", 1, "dqs"),
+    "shabd90": ("arm", 2, "dqs"), "shabd135": ("arm", 2, "dqs"), "shabd170": ("arm", 2, "dqs"),
+    "shflex45": ("arm", 2, "dqs"), "shflex90": ("arm", 2, "dqs"), "shflex135": ("arm", 2, "dqs"),
+    "shflex170": ("arm", 2, "dqs"), "shcross": ("arm", 2, "dqs"), "shpush": ("arm", 2, "dqs"),
 }
 CONTACT = {
     "squat": [("shin", "thigh"), ("thigh", "torso")], "knee145": [("shin", "thigh")], "knee120": [("shin", "thigh")], "knee90": [("shin", "thigh")],
@@ -236,7 +245,8 @@ def contact_constants(params):
             "armpit_along0": 0.10, "armpit_along1": 0.20, "armpit_along2": 0.90, "armpit_along3": 1.0,
             "armpit_across0": 1.0, "armpit_across1": 1.5, "hip_mid0": HIP_MID0, "hip_mid1": HIP_MID1,
             "hip_fade": HIP_FADE, "seam0": SEAM0, "seam1": SEAM1, "lateral0": LATERAL0, "lateral1": LATERAL1,
-            "arm_radius_l": params["arm_radius"]["l"], "arm_radius_r": params["arm_radius"]["r"]}
+            "arm_radius_l": params["arm_radius"]["l"], "arm_radius_r": params["arm_radius"]["r"],
+            "smooth_rounds": float(CONTACT_SMOOTH_ROUNDS), "smooth_lambda": CONTACT_SMOOTH_LAMBDA}
 
 
 def contact_idx(body, V, J, seg, side, o):
@@ -254,8 +264,43 @@ def contact_idx(body, V, J, seg, side, o):
     return i[keep], w[keep]
 
 
-def runtime_contact(body, V, J, params):
-    """Applies the runtime contact step to posed vertices V for posed logical joints J."""
+CONTACT_SMOOTH_ROUNDS = 3   # v2: the contact push is smoothed over the mesh, then the step runs once more
+CONTACT_SMOOTH_LAMBDA = 0.5
+
+
+def smooth_push(D, tris, mask, rounds=CONTACT_SMOOTH_ROUNDS, lam=CONTACT_SMOOTH_LAMBDA):
+    """Jacobi smoothing of a per-vertex displacement over the mesh's edges (uniform weights), on the vertices of
+    mask only (their neighbours outside the mask count as 0 push). M0 review #3: the push jumps from 0 to ~2 cm
+    across one edge where a thigh vertex sits on its own side of the plane and its shin neighbour is pushed (the
+    label line behind the knee), which left a notch at the crease end."""
+    e = rigmath.edges_of(tris)
+    deg = np.zeros(len(D))
+    np.add.at(deg, e[:, 0], 1)
+    np.add.at(deg, e[:, 1], 1)
+    deg = np.maximum(deg, 1)[:, None]
+    m = mask[:, None]
+    for _ in range(int(rounds)):
+        acc = np.zeros_like(D)
+        np.add.at(acc, e[:, 0], D[e[:, 1]])
+        np.add.at(acc, e[:, 1], D[e[:, 0]])
+        D = np.where(m, D + lam * (acc / deg - D), D)
+    return D
+
+
+def runtime_contact(body, V, J, params, rounds=None):
+    """The runtime contact step on posed vertices V for posed logical joints J (v2): one pass, the push smoothed
+    over the contact segments (smooth_push), then a second pass from the smoothed result, which takes back any
+    vertex the smoothing left past a plane."""
+    rounds = params.get("smooth_rounds", CONTACT_SMOOTH_ROUNDS) if rounds is None else rounds
+    V1 = _contact_pass(body, V, J, params)
+    if not rounds:
+        return V1
+    mask = np.isin(np.asarray(body.segs).astype(str), CONTACT_SEGS)
+    D = smooth_push(V1 - V, body.tris, mask, rounds, params.get("smooth_lambda", CONTACT_SMOOTH_LAMBDA))
+    return _contact_pass(body, V + D, J, params)
+
+
+def _contact_pass(body, V, J, params):
     V = V.copy()
     for side in ("l", "r"):
         for stem, parent, child in HINGE_CONTACT:
@@ -375,15 +420,26 @@ def smoothed_weights(body, stem, iters=40):
 
 
 def bake_targets(body, dm=None):
-    """{key: baked posed mesh} for the ten keys."""
+    """{key: baked posed mesh} for the hinge keys (both sides posed; their regions never meet) and {(key, side):
+    (baked mesh, LBS mesh)} for the swing keys, posed one side at a time (v2): the hip's region reaches the torso
+    at the midline, where a both-legs pose mixes the other leg's diffused weights into this side's shape (36 mm at
+    the groin for one leg raised)."""
+    import poses as P
+    import rig as R
     dm = dm or rigmath.DeltaMush(body.verts, body.tris, iterations=DM_ITER)
+    rest = {k: body.joints[i] for k, i in body.logical.items()}
     out, sw = {}, {}
-    for key, (_, _, src) in KEYS.items():
-        p = body.poses[key]
-        stem = KEYS[key][0]
+    for key, (stem, kind, src) in KEYS.items():
         if stem not in sw:
             sw[stem] = smoothed_weights(body, stem)
-        out[key] = rigmath.dqs(body.verts, *sw[stem], p["M"])
+        if kind == 0:
+            out[key] = rigmath.dqs(body.verts, *sw[stem], body.poses[key]["M"])
+            continue
+        for side in ("l", "r"):
+            G = {k: v for k, v in P.pose(key, rest).items() if k.endswith("_" + side)}
+            M, _ = R.deform_matrices(body, G)
+            lbs, _ = rigmath.lbs(body.verts, body.widx, body.wval, M)
+            out[(key, side)] = (rigmath.dqs(body.verts, *sw[stem], M), lbs)
     return out, dm
 
 
@@ -415,6 +471,25 @@ def _ang(a, b):
     return float(np.arccos(np.clip(np.dot(a, b), -1, 1)))
 
 
+def rbf_system(S, sigma):
+    """Normalised RBF matrix (rows sum to 1) over samples S at sigma."""
+    n = len(S)
+    Phi = np.array([[np.exp(-(_ang(S[i], S[j]) / sigma) ** 2) for j in range(n)] for i in range(n)])
+    return Phi / Phi.sum(1, keepdims=True)
+
+
+def pick_sigma(S, nkeys):
+    """The largest sigma (radians, 0.01 steps from 0.60 down to 0.20) whose normalised system has cond <= RBF_COND_MAX
+    and coefficients |A| <= RBF_COEF_MAX: as smooth as the samples allow without ringing."""
+    T = np.vstack([np.zeros(nkeys), np.eye(nkeys)])
+    for sig in np.round(np.arange(0.60, 0.199, -0.01), 2):
+        Ph = rbf_system(S, sig)
+        A = np.linalg.solve(Ph, T)
+        if np.linalg.cond(Ph) <= RBF_COND_MAX and np.abs(A).max() <= RBF_COEF_MAX:
+            return float(sig), A, float(np.linalg.cond(Ph))
+    raise ValueError("no sigma meets the RBF limits")
+
+
 def build_drivers(body):
     """Per (stem, side): samples and interpolation data. Samples are the rest value then the keys in KEYS order."""
     rest = {k: body.joints[i] for k, i in body.logical.items()}
@@ -428,13 +503,17 @@ def build_drivers(body):
                 drv[(stem, side)] = {"kind": 0, "keys": keys, "samples": samples}
             else:
                 S = [driver_value(rest, stem, side)] + [driver_value(body.poses[k]["joints"], stem, side) for k in keys]
-                n = len(S)
-                Phi = np.array([[np.exp(-(_ang(S[i], S[j]) / RBF_SIGMA) ** 2) for j in range(n)] for i in range(n)])
-                T = np.vstack([np.zeros(len(keys)), np.eye(len(keys))])
-                A = np.linalg.solve(Phi, T)
-                drv[(stem, side)] = {"kind": 1, "keys": keys, "samples": [s.tolist() for s in S], "A": A.tolist(),
-                                     "sigma": RBF_SIGMA}
+                sig, A, cond = pick_sigma(S, len(keys))
+                drv[(stem, side)] = {"kind": 2, "keys": keys, "samples": [s.tolist() for s in S], "A": A.tolist(),
+                                     "sigma": sig, "cond": cond, "coef_max": float(np.abs(A).max())}
     return drv
+
+
+def rbf_phi(samples, sigma, value):
+    """Normalised kernel values (sum 1) at a direction: exp(-(a_i^2 - a_min^2)/sigma^2) / sum."""
+    a = np.arccos(np.clip(np.asarray(samples) @ value, -1, 1))
+    ph = np.exp(-(a * a - (a * a).min()) / (sigma * sigma))
+    return ph / ph.sum()
 
 
 def driver_weights(d, value):
@@ -456,9 +535,7 @@ def driver_weights(d, value):
                 x = 1 - (value - key) / (hi - key)
             w[k] = float(np.clip(x, 0, 1))
         return w
-    S = [np.asarray(x) for x in d["samples"]]
-    phi = np.array([np.exp(-(_ang(value, s) / d["sigma"]) ** 2) for s in S])
-    ww = phi @ np.asarray(d["A"])
+    ww = rbf_phi(d["samples"], d["sigma"], value) @ np.asarray(d["A"])
     return {k: float(np.clip(x, 0, 1)) for k, x in zip(d["keys"], ww)}
 
 
@@ -467,8 +544,12 @@ def build(body, targets):
     shapes = []
     for key, (stem, kind, _) in KEYS.items():
         p = body.poses[key]
-        d = targets[key] - p["lbs"]
         for side in ("l", "r"):
+            if kind == 0:
+                d = targets[key] - p["lbs"]
+            else:
+                tgt, lbs = targets[(key, side)]
+                d = tgt - lbs
             R = mid_frame(body, key, stem, side)
             shapes.append({"name": f"{key}_{side}", "stem": stem, "side": side, "key": key, "kind": kind,
                            "delta": (d @ R) * region_weight(body, stem, side)[:, None]})  # R^T d, row-wise

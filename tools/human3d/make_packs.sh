@@ -15,11 +15,12 @@ if [ "$PICK" = gnm ]; then LIC=(--licence LICENSE-Apache-2.0.txt=/tmp/src/gnm/LI
 SKIN_F=/tmp/src/mh/$(python3 -I -c "import json,sys; print([m for m in json.load(open(sys.argv[1]))['mhSystemAssets']['use'] if 'female' in m][0])" "$L")
 SKIN_M=/tmp/src/mh/$(python3 -I -c "import json,sys; print([m for m in json.load(open(sys.argv[1]))['mhSystemAssets']['use'] if '_male' in m][0])" "$L")
 for s in f m; do
-  $P -I "$H/pack.py" --body "$WORK/$PICK-$s.npz" --write-rest-obj "$WORK/$PICK-$s-rest.obj"
+  $P -I "$H/pack.py" --body "$WORK/$PICK-$s.npz" --write-rest-obj "$WORK/$PICK-$s-rest.obj" \
+    --write-protect "$WORK/$PICK-$s-protect.json"
   for lod in 0 1; do
     T=$([ $lod = 0 ] && echo 16000 || echo 8000)
     "$B" -b --factory-startup -t 1 --python-exit-code 1 -P "$H/blender_lod.py" -- --in "$WORK/$PICK-$s-rest.obj" \
-      --tris $T --out "$WORK/$PICK-$s-lod$lod.obj" | grep -E "LOD|Error" || true
+      --tris $T --protect "$WORK/$PICK-$s-protect.json" --out "$WORK/$PICK-$s-lod$lod.obj" | grep -E "LOD|Error" || true
     test -s "$WORK/$PICK-$s-lod$lod.obj"
   done
   SK=$([ $s = f ] && echo "$SKIN_F" || echo "$SKIN_M")
