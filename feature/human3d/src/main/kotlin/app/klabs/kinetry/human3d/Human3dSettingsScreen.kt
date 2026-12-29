@@ -220,6 +220,6 @@ private fun ToneSwatch(index: Int, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The neutral albedo's skin, linear (about sRGB 225, 180, 152). */
-private val BASE_SKIN = floatArrayOf(0.75f, 0.46f, 0.31f)
+/** The Light tone's skin, linear: every tone is this times its multiplier, on either body (the renderer's own). */
+private val BASE_SKIN = HumanRenderer.SKIN_BASE_LIN
 private val TONE_NAMES = intArrayOf(R.string.h3d_tone_light, R.string.h3d_tone_medium, R.string.h3d_tone_brown, R.string.h3d_tone_deep)

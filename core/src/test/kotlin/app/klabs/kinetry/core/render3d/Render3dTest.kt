@@ -1,6 +1,7 @@
 package app.klabs.kinetry.core.render3d
 
 import app.klabs.kinetry.core.human3d.H3dPacks
+import app.klabs.kinetry.core.human3d.KMesh
 import app.klabs.kinetry.core.human3d.SquatClips
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -111,10 +112,107 @@ class Render3dTest {
         }
     }
 
+    /** A body's full v2 assets, as the app loads them: LOD, albedo, skin mask + colour, eyes and hair. */
+    private fun assets(sex: String, lod: Int = 0): HumanRenderer.Assets {
+        val skin = when (sex) { "f" -> intArrayOf(196, 148, 120); else -> intArrayOf(182, 134, 106) }
+        return HumanRenderer.Assets(
+            H3dPacks.mesh(sex, lod), sex, Ktx1.read(bytes("body-$sex/albedo.ktx")), StudioProbe.read(bytes("studio-probe.kprb")),
+            skinMask = Ktx1.read(bytes("body-$sex/skinmask.ktx")), skinSrgb = skin,
+            parts = listOf(
+                HumanRenderer.Part(HumanRenderer.Part.Kind.HAIR, KMesh.read(bytes("body-$sex/body-$sex-hair.kmesh")), Ktx1.read(bytes("body-$sex/hair.ktx"))),
+                HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, KMesh.read(bytes("body-$sex/body-$sex-eyes.kmesh")), Ktx1.read(bytes("body-$sex/eyes.ktx"))),
+            ),
+        )
+    }
+
     private fun renderer(gl: FakeGles, sex: String = "f"): HumanRenderer {
         val r = HumanRenderer(gl)
-        r.setup(HumanRenderer.Assets(H3dPacks.mesh(sex), sex, Ktx1.read(bytes("body-$sex/albedo.ktx")), StudioProbe.read(bytes("studio-probe.kprb"))))
+        r.setup(assets(sex))
         return r
+    }
+
+    @Test fun v2MapsReadInTheirOwnFormats() {
+        for (sex in listOf("f", "m")) {
+            val mask = Ktx1.read(bytes("body-$sex/skinmask.ktx"))
+            assertEquals(GL.COMPRESSED_R11_EAC, mask.internalFormat); assertEquals("the mask stays linear", GL.COMPRESSED_R11_EAC, mask.srgbFormat)
+            assertEquals(10, mask.levels.size)
+            val hair = Ktx1.read(bytes("body-$sex/hair.ktx"))
+            assertTrue(hair.hasAlpha); assertEquals(GL.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC, hair.srgbFormat)
+            assertEquals(Ktx1.levelBytes(GL.COMPRESSED_RGBA8_ETC2_EAC, 512, 512), hair.levels[0].remaining())
+            assertEquals(512 * 512, hair.levels[0].remaining())
+            val eyes = Ktx1.read(bytes("body-$sex/eyes.ktx"))
+            assertFalse(eyes.hasAlpha); assertEquals(GL.COMPRESSED_SRGB8_ETC2, eyes.srgbFormat)
+            assertEquals(GL.COMPRESSED_SRGB8_ETC2, Ktx1.read(bytes("body-$sex/albedo.ktx")).srgbFormat)
+        }
+    }
+
+    @Test fun partsRideTheHeadRigidlyAndCountInTheFraming() {
+        for (sex in listOf("f", "m")) {
+            val a = assets(sex)
+            val parts = a.parts.sortedBy { it.kind.ordinal }
+            val body = PosedBody(a.mesh, sex, parts.map { it.mesh })
+            assertEquals(2, body.partBone.size)
+            assertTrue(body.partBone.all { a.mesh.bones[it].name == "head" })
+            val eyes = a.parts.first { it.kind == HumanRenderer.Part.Kind.EYES }.mesh
+            val hair = a.parts.first { it.kind == HumanRenderer.Part.Kind.HAIR }.mesh
+            assertTrue("eyes are closed shapes facing out", PosedBody.signedVolume(eyes) > 0)
+            val m = FloatArray(16)
+            val clip = SquatClips.BODYWEIGHT
+            val s = FloatArray(7)
+            body.clipBounds(clip, 24, s)
+            val restHead = run { body.update(app.klabs.kinetry.core.human3d.Pose3d()); body.joints.copyOfRange(15, 18) }
+            for (t in doubleArrayOf(0.0, 0.8, ViewerController.bottomTime(clip))) {
+                body.update(clip, t)
+                val head = body.joints.copyOfRange(15, 18)
+                val eyeIdx = 0
+                body.partMatrix(eyeIdx, m, 0)
+                // a rigid move: every eye vertex keeps its distance to the head joint
+                for (i in 0 until eyes.vertexCount step 7) {
+                    val q = FloatArray(4)
+                    Mat4.transform(m, 0, eyes.positions[3 * i].toFloat(), eyes.positions[3 * i + 1].toFloat(), eyes.positions[3 * i + 2].toFloat(), q)
+                    val d0 = dist(eyes.positions[3 * i], eyes.positions[3 * i + 1], eyes.positions[3 * i + 2], restHead)
+                    val d1 = dist(q[0].toDouble(), q[1].toDouble(), q[2].toDouble(), head)
+                    assertEquals(d0, d1, 1e-4)
+                    assertTrue("eye inside the head's reach", d1 < 0.15)
+                }
+                // the hair stays inside the framing sphere and cylinder
+                val hm = FloatArray(16); body.partMatrix(1 - eyeIdx, hm, 0)
+                val q = FloatArray(4)
+                for (i in 0 until hair.vertexCount) {
+                    Mat4.transform(hm, 0, hair.positions[3 * i].toFloat(), hair.positions[3 * i + 1].toFloat(), hair.positions[3 * i + 2].toFloat(), q)
+                    val dx = q[0] - s[0]; val dy = q[1] - s[1]; val dz = q[2] - s[2]
+                    assertTrue("hair vertex $i outside the fit", sqrt(dx * dx + dy * dy + dz * dz) <= s[3] + 0.03f)
+                    assertTrue("hair vertex $i above the cylinder", q[1] <= s[5] + 0.03f)
+                }
+            }
+        }
+    }
+
+    private fun dist(x: Double, y: Double, z: Double, j: DoubleArray): Double =
+        sqrt((x - j[0]) * (x - j[0]) + (y - j[1]) * (y - j[1]) + (z - j[2]) * (z - j[2]))
+
+    @Test fun aPartOffTheBodysSkeletonOrNotRigidIsRefused() {
+        val a = assets("f")
+        val hair = a.parts.first { it.kind == HumanRenderer.Part.Kind.HAIR }.mesh
+        val bent = KMesh(hair.vertexCount, hair.positions, hair.normals, hair.uvs, hair.joints.copyOf().also { it[0] = 0 }, hair.weights,
+            hair.indices, hair.segments, hair.contactWeight, hair.bones, hair.logical, hair.contact, hair.correctives, hair.boundsMin, hair.boundsMax, hair.version)
+        try { PosedBody(a.mesh, "f", listOf(bent)); fail() } catch (e: RenderException) { assertTrue(e.message!!.contains("rigid")) }
+    }
+
+    @Test fun everyToneGivesTheSameSkinOnEitherBody() {
+        // the tone uniform is target / the pack's own skin: so target = uTone x skin colour, the same for f and m
+        for (tone in 0 until 4) {
+            val want = FloatArray(3) { HumanRenderer.SKIN_BASE_LIN[it] * HumanRenderer.SKIN_TONES[tone][it] }
+            for ((sex, srgb) in listOf("f" to intArrayOf(196, 148, 120), "m" to intArrayOf(182, 134, 106))) {
+                val gl = FakeGles()
+                val r = renderer(gl, sex)
+                r.setTone(tone)
+                r.setClip(SquatClips.BODYWEIGHT); r.pose(0.0)
+                r.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT)
+                val t = gl.uniform3["uTone".length]!!
+                for (k in 0 until 3) assertEquals("$sex tone $tone ch $k", want[k], t[k] * HumanRenderer.srgbToLinear(srgb[k] / 255f), 1e-4f)
+            }
+        }
     }
 
     @Test fun rendererDrawsBackdropFloorBodyAndShadowPasses() {
@@ -124,17 +222,28 @@ class Render3dTest {
         try { r.draw(0, 800, 600, OrbitCamera(), HumanRenderer.Look.LIGHT); fail("draw before pose") } catch (_: RenderException) {}
         gl.draws = 0
         r.pose(0.0)
-        // shadow mask + 4 blur passes
-        assertEquals(5, gl.draws)
+        // shadow mask (body + hair) + 4 blur passes
+        assertEquals(6, gl.draws)
         val up = gl.uploadedBytes
         r.draw(0, 800, 600, OrbitCamera(), HumanRenderer.Look.LIGHT)
-        assertEquals(8, gl.draws)
+        // backdrop, floor, body, eyes, hair
+        assertEquals(11, gl.draws)
+        assertTrue("hair under MSAA: alpha-to-coverage on for its draw only", gl.a2cDraws == 1 && !gl.a2cOn)
         assertEquals("a camera-only frame uploads nothing", up, gl.uploadedBytes)
         r.checkError("ok")
         gl.pendingError = 0x0505
         try { r.checkError("x"); fail("a GL error must surface") } catch (e: RenderException) { assertTrue(e.message!!.contains("0x505")) }
         r.release()
-        assertTrue(gl.deleted >= 16)
+        assertTrue(gl.deleted >= 30)
+    }
+
+    @Test fun withoutMsaaTheHairIsCutNotCovered() {
+        val gl = FakeGles().apply { samples = 0 }
+        val r = renderer(gl)
+        r.setClip(SquatClips.BODYWEIGHT); r.pose(0.0)
+        r.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT)
+        assertEquals(0, gl.a2cDraws)
+        assertTrue(gl.programSources(gl.lastDrawProgram).contains("discard"))
     }
 
     @Test fun aShaderThatDoesNotCompileIsARenderExceptionWithItsLog() {
@@ -165,11 +274,14 @@ class Render3dTest {
     }
 
     @Test fun shadersAreGlslEs300AndDeclareWhatTheRendererSets() {
-        for (s in listOf(Shaders.BODY_VS, Shaders.BODY_FS, Shaders.FLOOR_VS, Shaders.FLOOR_FS, Shaders.SHADOW_VS, Shaders.SHADOW_FS, Shaders.BLUR_FS, Shaders.BACKDROP_VS, Shaders.BACKDROP_FS)) {
+        for (s in listOf(Shaders.BODY_VS, Shaders.BODY_FS, Shaders.EYE_FS, Shaders.HAIR_FS, Shaders.FLOOR_VS, Shaders.FLOOR_FS, Shaders.SHADOW_VS, Shaders.SHADOW_FS, Shaders.BLUR_FS, Shaders.BACKDROP_VS, Shaders.BACKDROP_FS)) {
             assertTrue(s.startsWith("#version 300 es\n"))
             assertFalse("no discard (R10: alpha-to-coverage only)", s.contains("discard"))
         }
-        for (u in listOf("uViewProj", "uEye", "uSh", "uTone", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv")) assertTrue(u, (Shaders.BODY_VS + Shaders.BODY_FS).contains(u))
+        assertTrue("only the no-MSAA hair cuts", Shaders.HAIR_CUT_FS.contains("discard"))
+        for (u in listOf("uViewProj", "uModel", "uEye", "uSh", "uTone", "uMask", "uMat", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv")) assertTrue(u, (Shaders.BODY_VS + Shaders.BODY_FS).contains(u))
+        assertFalse("the skin is found by the mask, not by colour", Shaders.BODY_FS.contains("s.r - s.b"))
+        assertTrue(Shaders.HAIR_FS.contains("#define HAIR 1") && Shaders.HAIR_FS.contains("uTexSize"))
         assertTrue("every program writes sRGB itself or is a mask", Shaders.BODY_FS.contains("toSrgb("))
     }
 

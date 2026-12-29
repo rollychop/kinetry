@@ -18,10 +18,21 @@ class FakeGles : Gles {
     val sources = HashMap<Int, String>()
     var deleted = 0
     var boundFramebuffer = 0
+    /** What GL_SAMPLES reports for the bound framebuffer. */
+    var samples = 4
+    var a2cOn = false
+    /** Draws made while alpha-to-coverage was on. */
+    var a2cDraws = 0
+    /** The last uniform3f value per location (preallocated for small locations: the fake's location is the name's length). */
+    val uniform3 = HashMap<Int, FloatArray>().apply { for (i in 0 until 32) put(i, FloatArray(3)) }
+    private var program = 0
+    var lastDrawProgram = 0
+    private val attached = HashMap<Int, MutableList<Int>>()
+    fun programSources(p: Int): String = attached[p].orEmpty().joinToString("\n") { sources[it].orEmpty() }
 
     override fun getError(): Int = pendingError.also { pendingError = GL.NO_ERROR }
     override fun getString(name: Int): String = "fake"
-    override fun getInteger(name: Int) = 4
+    override fun getInteger(name: Int) = if (name == GL.SAMPLES) samples else 4
     override fun createShader(type: Int) = next++
     override fun shaderSource(shader: Int, source: String) { sources[shader] = source }
     override fun compileShader(shader: Int) { compiled++ }
@@ -29,17 +40,17 @@ class FakeGles : Gles {
     override fun getShaderInfoLog(shader: Int) = "0:1: fake compile error"
     override fun deleteShader(shader: Int) { deleted++ }
     override fun createProgram() = next++
-    override fun attachShader(program: Int, shader: Int) {}
+    override fun attachShader(program: Int, shader: Int) { attached.getOrPut(program) { ArrayList() }.add(shader) }
     override fun linkProgram(program: Int) {}
     override fun getProgramLinked(program: Int) = true
     override fun getProgramInfoLog(program: Int) = ""
     override fun deleteProgram(program: Int) { deleted++ }
-    override fun useProgram(program: Int) {}
+    override fun useProgram(program: Int) { this.program = program }
     override fun getUniformLocation(program: Int, name: String) = name.length
     override fun uniform1i(loc: Int, v: Int) {}
     override fun uniform1f(loc: Int, v: Float) {}
     override fun uniform2f(loc: Int, x: Float, y: Float) {}
-    override fun uniform3f(loc: Int, x: Float, y: Float, z: Float) {}
+    override fun uniform3f(loc: Int, x: Float, y: Float, z: Float) { uniform3[loc]?.let { it[0] = x; it[1] = y; it[2] = z } }
     override fun uniform4f(loc: Int, x: Float, y: Float, z: Float, w: Float) {}
     override fun uniform3fv(loc: Int, count: Int, v: FloatArray) { check(v.size >= 3 * count) }
     override fun uniform4fv(loc: Int, count: Int, v: FloatArray) { check(v.size >= 4 * count) }
@@ -65,7 +76,7 @@ class FakeGles : Gles {
         if (data != null) check(data.remaining() == width * height * 4) { "texImage2D $width x $height got ${data.remaining()} bytes" }
     }
     override fun compressedTexImage2D(target: Int, level: Int, internalFormat: Int, width: Int, height: Int, data: Buffer) {
-        check(data.remaining() == Ktx1.etc2Bytes(width, height))
+        check(data.remaining() == Ktx1.levelBytes(internalFormat, width, height)) { "level of 0x${internalFormat.toString(16)} $width x $height" }
     }
     override fun genFramebuffer() = next++
     override fun deleteFramebuffer(id: Int) { deleted++ }
@@ -81,8 +92,8 @@ class FakeGles : Gles {
     override fun viewport(x: Int, y: Int, w: Int, h: Int) {}
     override fun clearColor(r: Float, g: Float, b: Float, a: Float) {}
     override fun clear(mask: Int) {}
-    override fun enable(cap: Int) {}
-    override fun disable(cap: Int) {}
+    override fun enable(cap: Int) { if (cap == GL.SAMPLE_ALPHA_TO_COVERAGE) a2cOn = true }
+    override fun disable(cap: Int) { if (cap == GL.SAMPLE_ALPHA_TO_COVERAGE) a2cOn = false }
     override fun depthFunc(func: Int) {}
     override fun depthMask(on: Boolean) {}
     override fun colorMask(r: Boolean, g: Boolean, b: Boolean, a: Boolean) {}
@@ -91,6 +102,6 @@ class FakeGles : Gles {
     override fun blendFunc(src: Int, dst: Int) {}
     override fun blendEquation(mode: Int) {}
     override fun drawArrays(mode: Int, first: Int, count: Int) { draws++ }
-    override fun drawElements(mode: Int, count: Int, type: Int, offset: Int) { draws++ }
+    override fun drawElements(mode: Int, count: Int, type: Int, offset: Int) { draws++; lastDrawProgram = program; if (a2cOn) a2cDraws++ }
     override fun readPixels(x: Int, y: Int, w: Int, h: Int, out: Buffer) {}
 }

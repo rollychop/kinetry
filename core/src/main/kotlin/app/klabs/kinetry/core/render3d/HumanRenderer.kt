@@ -22,8 +22,25 @@ class RenderException(message: String) : RuntimeException(message)
  * surface (Android EGL config) or the caller's multisampled framebuffer (goldens).
  */
 class HumanRenderer(private val gl: Gles) {
-    /** What a body needs to draw: its mesh (one LOD), sex (for the balance tables), albedo and the studio probe. */
-    class Assets(val mesh: KMesh, val sex: String, val albedo: Ktx1, val probe: StudioProbe)
+    /**
+     * What a body needs to draw: its mesh (one LOD), sex (for the balance tables), albedo and the studio probe; from
+     * human3d-v2 also the skin mask (R11) with the albedo's own skin colour (sRGB, for the tone ratio) and the rigid
+     * parts (eyes, hair cards). Without a mask the skin keeps the painted colour (no tint).
+     */
+    class Assets(
+        val mesh: KMesh,
+        val sex: String,
+        val albedo: Ktx1,
+        val probe: StudioProbe,
+        val skinMask: Ktx1? = null,
+        val skinSrgb: IntArray? = null,
+        val parts: List<Part> = emptyList(),
+    )
+
+    /** A rigid part of the body pack and its map: eyes (opaque, glossy) or hair cards (alpha, two-sided, matte). */
+    class Part(val kind: Kind, val mesh: KMesh, val texture: Ktx1) {
+        enum class Kind { EYES, HAIR }
+    }
 
     /** Display settings for a frame. */
     class Look(
@@ -45,9 +62,18 @@ class HumanRenderer(private val gl: Gles) {
     private var indexCount = 0
 
     private var progBody = 0; private var progShadow = 0; private var progBlur = 0; private var progFloor = 0; private var progBack = 0
+    private var progEye = 0; private var progHair = 0; private var progHairCut = 0
     private var vaoBody = 0; private var vaoFloor = 0; private var vaoEmpty = 0
     private var vboDyn = 0; private var vboUv = 0; private var ibo = 0; private var vboFloor = 0
-    private var texAlbedo = 0; private var texEnv = 0
+    private var texAlbedo = 0; private var texEnv = 0; private var texMask = 0
+    /** Per part: kind, VAO, its two buffers + index buffer, texture, index count, winding; drawn eyes then hair. */
+    private var partKind = IntArray(0); private var partVao = IntArray(0); private var partBuf = IntArray(0)
+    private var partTex = IntArray(0); private var partCount = IntArray(0); private var partCcw = BooleanArray(0)
+    private var partTexSize = FloatArray(0)
+    /** Each part's model matrix this pose (column-major mat4 each). */
+    private var partM = FloatArray(0)
+    /** The albedo's own skin colour, linear: the tone is applied as target / this. */
+    private val skinLin = floatArrayOf(SKIN_BASE_LIN[0], SKIN_BASE_LIN[1], SKIN_BASE_LIN[2])
     private val texShadow = IntArray(2); private val fboShadow = IntArray(2)
     private var envMaxLod = 0f
     private val sh = FloatArray(27)
@@ -56,8 +82,11 @@ class HumanRenderer(private val gl: Gles) {
 
     // uniform locations
     private var uBodyVP = 0; private var uBodyEye = 0; private var uBodySh = 0; private var uBodyTone = 0; private var uBodyExp = 0
-    private var uBodyLod = 0; private var uBodyAlbedo = 0; private var uBodyEnv = 0
-    private var uShLight = 0; private var uShRect = 0
+    private var uBodyLod = 0; private var uBodyAlbedo = 0; private var uBodyEnv = 0; private var uBodyModel = 0; private var uBodyMat = 0
+    private var uBodyMask = 0
+    /** Uniform locations of the eye (0), hair (1) and cut hair (2) programs, [SurfaceU] order. */
+    private val uPart = Array(3) { IntArray(SurfaceU.N) }
+    private var uShLight = 0; private var uShRect = 0; private var uShModel = 0
     private var uBlurSrc = 0; private var uBlurStep = 0
     private var uFlVP = 0; private var uFlY = 0; private var uFlShadow = 0; private var uFlRect = 0; private var uFlStrength = 0
     private var uFlContact = 0; private var uFlViewport = 0; private var uFlTop = 0; private var uFlBottom = 0
@@ -71,17 +100,22 @@ class HumanRenderer(private val gl: Gles) {
     private val contactU = FloatArray(24)
     private val vp = FloatArray(16)
     private val eye = FloatArray(3)
-    /** Skin tone multiplier (linear), [SKIN_TONES]. */
+    /** Skin tone as a ratio over the albedo's own skin (linear): target ([SKIN_BASE_LIN] x [SKIN_TONES]) / [skinLin]. */
     private val tone = floatArrayOf(1f, 1f, 1f)
+    private var toneIndex = 0
     private var poseValid = false
 
     /** Creates every GL object; throws [RenderException] (or a format error) on failure. */
     fun setup(a: Assets) {
-        body = PosedBody(a.mesh, a.sex)
+        val parts = a.parts.sortedBy { it.kind.ordinal }
+        body = PosedBody(a.mesh, a.sex, parts.map { it.mesh })
         vertexCount = a.mesh.vertexCount
         indexCount = a.mesh.indices.size
         progBack = program(Shaders.BACKDROP_VS, Shaders.BACKDROP_FS, "backdrop")
         progBody = program(Shaders.BODY_VS, Shaders.BODY_FS, "body")
+        progEye = program(Shaders.BODY_VS, Shaders.EYE_FS, "eyes")
+        progHair = program(Shaders.BODY_VS, Shaders.HAIR_FS, "hair")
+        progHairCut = program(Shaders.BODY_VS, Shaders.HAIR_CUT_FS, "hair cut")
         progShadow = program(Shaders.SHADOW_VS, Shaders.SHADOW_FS, "shadow")
         progBlur = program(Shaders.BACKDROP_VS, Shaders.BLUR_FS, "blur")
         progFloor = program(Shaders.FLOOR_VS, Shaders.FLOOR_FS, "floor")
@@ -117,15 +151,53 @@ class HumanRenderer(private val gl: Gles) {
         vaoEmpty = gl.genVertexArray()
 
         // albedo: ETC2 with its mips, decoded as sRGB by the GPU
-        texAlbedo = gl.genTexture()
-        gl.bindTexture(GL.TEXTURE_2D, texAlbedo)
-        for ((lv, data) in a.albedo.levels.withIndex()) {
-            gl.compressedTexImage2D(GL.TEXTURE_2D, lv, GL.COMPRESSED_SRGB8_ETC2, maxOf(1, a.albedo.width shr lv), maxOf(1, a.albedo.height shr lv), data)
+        texAlbedo = upload(a.albedo, srgb = true)
+        // skin mask (R11 EAC, linear); without one a 1x1 zero: no skin, no tint
+        texMask = if (a.skinMask != null) upload(a.skinMask, srgb = false) else gl.genTexture().also {
+            gl.bindTexture(GL.TEXTURE_2D, it)
+            val z = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder())
+            gl.texImage2D(GL.TEXTURE_2D, 0, GL.R8, 1, 1, GL.RED, GL.UNSIGNED_BYTE, z)
+            gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER, GL.NEAREST)
+            gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, GL.NEAREST)
         }
-        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER, GL.LINEAR_MIPMAP_LINEAR)
-        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, GL.LINEAR)
-        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_S, GL.CLAMP_TO_EDGE)
-        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_T, GL.CLAMP_TO_EDGE)
+        a.skinSrgb?.let { c -> if (c.size == 3) for (k in 0 until 3) skinLin[k] = srgbToLinear(c[k] / 255f).coerceAtLeast(1e-3f) }
+        setTone(toneIndex)
+
+        // rigid parts: static buffers in bind space, posed by their bone's matrix
+        val n = parts.size
+        partKind = IntArray(n); partVao = IntArray(n); partBuf = IntArray(3 * n); partTex = IntArray(n); partCount = IntArray(n)
+        partCcw = BooleanArray(n); partTexSize = FloatArray(n); partM = FloatArray(16 * n)
+        for ((i, part) in parts.withIndex()) {
+            val m = part.mesh
+            partKind[i] = part.kind.ordinal
+            partCcw[i] = PosedBody.signedVolume(m) > 0
+            partCount[i] = m.indices.size
+            partVao[i] = gl.genVertexArray(); gl.bindVertexArray(partVao[i])
+            val pn = ByteBuffer.allocateDirect(6 * 4 * m.vertexCount).order(ByteOrder.nativeOrder()).asFloatBuffer()
+            for (k in 0 until m.vertexCount) {
+                pn.put(m.positions[3 * k].toFloat()).put(m.positions[3 * k + 1].toFloat()).put(m.positions[3 * k + 2].toFloat())
+                pn.put(m.normals[3 * k]).put(m.normals[3 * k + 1]).put(m.normals[3 * k + 2])
+            }
+            pn.flipped()
+            partBuf[3 * i] = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, partBuf[3 * i])
+            gl.bufferData(GL.ARRAY_BUFFER, 6 * 4 * m.vertexCount, pn, GL.STATIC_DRAW)
+            gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, GL.FLOAT, false, 24, 0)
+            gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, GL.FLOAT, false, 24, 12)
+            val puv = ByteBuffer.allocateDirect(2 * 4 * m.vertexCount).order(ByteOrder.nativeOrder()).asFloatBuffer()
+            puv.put(m.uvs, 0, 2 * m.vertexCount).flipped()
+            partBuf[3 * i + 1] = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, partBuf[3 * i + 1])
+            gl.bufferData(GL.ARRAY_BUFFER, 2 * 4 * m.vertexCount, puv, GL.STATIC_DRAW)
+            gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, GL.FLOAT, false, 8, 0)
+            val pi = ByteBuffer.allocateDirect(2 * m.indices.size).order(ByteOrder.nativeOrder()).asShortBuffer()
+            for (x in m.indices) pi.put(x.toShort())
+            pi.flipped()
+            partBuf[3 * i + 2] = gl.genBuffer(); gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, partBuf[3 * i + 2])
+            gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, 2 * m.indices.size, pi, GL.STATIC_DRAW)
+            gl.bindVertexArray(0)
+            partTex[i] = upload(part.texture, srgb = true)
+            partTexSize[i] = part.texture.width.toFloat()
+            if (part.kind == Part.Kind.HAIR && !part.texture.hasAlpha) throw RenderException("hair map has no alpha")
+        }
 
         // probe: RGB9E5 cube with its prefiltered levels
         val p = a.probe
@@ -180,9 +252,11 @@ class HumanRenderer(private val gl: Gles) {
         poseValid = false
     }
 
+    /** Picks skin tone [index] of [SKIN_TONES]: the same skin colour on either body, whatever its painted skin. */
     fun setTone(index: Int) {
-        val t = SKIN_TONES[index.coerceIn(0, SKIN_TONES.size - 1)]
-        tone[0] = t[0]; tone[1] = t[1]; tone[2] = t[2]
+        toneIndex = index.coerceIn(0, SKIN_TONES.size - 1)
+        val t = SKIN_TONES[toneIndex]
+        for (k in 0 until 3) tone[k] = SKIN_BASE_LIN[k] * t[k] / skinLin[k]
     }
 
     /**
@@ -198,6 +272,7 @@ class HumanRenderer(private val gl: Gles) {
         gl.bufferData(GL.ARRAY_BUFFER, 6 * 4 * vertexCount, null, GL.STREAM_DRAW)
         gl.bufferSubData(GL.ARRAY_BUFFER, 0, 6 * 4 * vertexCount, dyn)
         gl.bindBuffer(GL.ARRAY_BUFFER, 0)
+        for (i in partKind.indices) body.partMatrix(i, partM, 16 * i)
         body.contactPoints(contact)
         for (i in 0 until 6) {
             val y = contact[3 * i + 1]
@@ -218,8 +293,16 @@ class HumanRenderer(private val gl: Gles) {
         gl.useProgram(progShadow)
         gl.uniform3f(uShLight, light[0], light[1], light[2])
         gl.uniform4f(uShRect, rect[0], rect[1], rect[2], rect[3])
+        gl.uniformMatrix4fv(uShModel, IDENTITY, 0)
         gl.bindVertexArray(vaoBody)
         gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
+        // the hair casts too (the ponytail); the eyes are inside the head's own shadow
+        for (i in partKind.indices) {
+            if (partKind[i] != Part.Kind.HAIR.ordinal) continue
+            gl.uniformMatrix4fv(uShModel, partM, 16 * i)
+            gl.bindVertexArray(partVao[i])
+            gl.drawElements(GL.TRIANGLES, partCount[i], GL.UNSIGNED_SHORT, 0)
+        }
         gl.disable(GL.BLEND); gl.blendEquation(GL.FUNC_ADD)
         // two separable blur rounds: about 6 cm of softness
         gl.useProgram(progBlur)
@@ -286,17 +369,78 @@ class HumanRenderer(private val gl: Gles) {
         gl.enable(GL.CULL_FACE); gl.cullFace(GL.BACK); gl.frontFace(if (body.ccw) GL.CCW else GL.CW)
         gl.useProgram(progBody)
         gl.uniformMatrix4fv(uBodyVP, vp, 0)
+        gl.uniformMatrix4fv(uBodyModel, IDENTITY, 0)
         gl.uniform3f(uBodyEye, eye[0], eye[1], eye[2])
         gl.uniform3fv(uBodySh, 9, sh)
         gl.uniform3f(uBodyTone, tone[0], tone[1], tone[2])
+        gl.uniform3f(uBodyMat, 0.6f, 1f, 1f)
         gl.uniform1f(uBodyExp, look.exposure)
         gl.uniform1f(uBodyLod, envMaxLod)
         gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texAlbedo); gl.uniform1i(uBodyAlbedo, 0)
         gl.activeTexture(GL.TEXTURE0 + 1); gl.bindTexture(GL.TEXTURE_CUBE_MAP, texEnv); gl.uniform1i(uBodyEnv, 1)
+        gl.activeTexture(GL.TEXTURE0 + 2); gl.bindTexture(GL.TEXTURE_2D, texMask); gl.uniform1i(uBodyMask, 2)
         gl.bindVertexArray(vaoBody)
         gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
+
+        // parts, eyes first (opaque), then the hair cards (alpha-to-coverage under MSAA, else cut at 0.5; they write
+        // depth either way, so no sorting is needed and the cards never fight over blending order)
+        val msaa = partKind.isNotEmpty() && gl.getInteger(GL.SAMPLES) > 1
+        for (i in partKind.indices) {
+            val hair = partKind[i] == Part.Kind.HAIR.ordinal
+            val slot = if (!hair) 0 else if (msaa) 1 else 2
+            val u = uPart[slot]
+            gl.useProgram(when (slot) { 0 -> progEye; 1 -> progHair; else -> progHairCut })
+            gl.uniformMatrix4fv(u[SurfaceU.VP], vp, 0)
+            gl.uniformMatrix4fv(u[SurfaceU.MODEL], partM, 16 * i)
+            gl.uniform3f(u[SurfaceU.EYE], eye[0], eye[1], eye[2])
+            gl.uniform3fv(u[SurfaceU.SH], 9, sh)
+            gl.uniform1f(u[SurfaceU.EXPOSURE], look.exposure)
+            gl.uniform1f(u[SurfaceU.ENV_LOD], envMaxLod)
+            gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, partTex[i]); gl.uniform1i(u[SurfaceU.ALBEDO], 0)
+            gl.uniform1i(u[SurfaceU.ENV], 1)
+            if (hair) {
+                gl.uniform3f(u[SurfaceU.MAT], HAIR_ROUGHNESS, HAIR_SPECULAR, 1f)
+                gl.uniform2f(u[SurfaceU.TEX_SIZE], partTexSize[i], partTexSize[i])
+                gl.disable(GL.CULL_FACE)
+                if (msaa) gl.enable(GL.SAMPLE_ALPHA_TO_COVERAGE)
+                // the window keeps alpha 1: coverage only blends colour
+                gl.colorMask(true, true, true, false)
+            } else {
+                gl.uniform3f(u[SurfaceU.MAT], EYE_ROUGHNESS, 1f, EYE_DIFFUSE)
+                gl.enable(GL.CULL_FACE); gl.frontFace(if (partCcw[i]) GL.CCW else GL.CW)
+            }
+            gl.bindVertexArray(partVao[i])
+            gl.drawElements(GL.TRIANGLES, partCount[i], GL.UNSIGNED_SHORT, 0)
+            if (hair) {
+                gl.disable(GL.SAMPLE_ALPHA_TO_COVERAGE)
+                gl.colorMask(true, true, true, true)
+                gl.enable(GL.CULL_FACE)
+            }
+        }
         gl.bindVertexArray(0)
         gl.activeTexture(GL.TEXTURE0)
+    }
+
+    private fun upload(k: Ktx1, srgb: Boolean): Int {
+        val t = gl.genTexture()
+        gl.bindTexture(GL.TEXTURE_2D, t)
+        val fmt = if (srgb) k.srgbFormat else k.internalFormat
+        for (lv in k.levels.indices) {
+            gl.compressedTexImage2D(GL.TEXTURE_2D, lv, fmt, maxOf(1, k.width shr lv), maxOf(1, k.height shr lv), k.levels[lv])
+        }
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER, GL.LINEAR_MIPMAP_LINEAR)
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, GL.LINEAR)
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_S, GL.CLAMP_TO_EDGE)
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_T, GL.CLAMP_TO_EDGE)
+        return t
+    }
+
+    /** Uniform slots shared by the eye and hair programs. */
+    private object SurfaceU {
+        const val VP = 0; const val MODEL = 1; const val EYE = 2; const val SH = 3; const val EXPOSURE = 4; const val ENV_LOD = 5
+        const val ALBEDO = 6; const val ENV = 7; const val MAT = 8; const val TEX_SIZE = 9
+        const val N = 10
+        val NAMES = arrayOf("uViewProj", "uModel", "uEye", "uSh", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv", "uMat", "uTexSize")
     }
 
     /** Throws [RenderException] if GL reports an error (the watchdog's check). */
@@ -314,10 +458,10 @@ class HumanRenderer(private val gl: Gles) {
     fun release() {
         if (!ready) return
         ready = false
-        for (p in intArrayOf(progBody, progShadow, progBlur, progFloor, progBack)) gl.deleteProgram(p)
-        for (b in intArrayOf(vboDyn, vboUv, ibo, vboFloor)) gl.deleteBuffer(b)
-        for (v in intArrayOf(vaoBody, vaoFloor, vaoEmpty)) gl.deleteVertexArray(v)
-        for (t in intArrayOf(texAlbedo, texEnv, texShadow[0], texShadow[1])) gl.deleteTexture(t)
+        for (p in intArrayOf(progBody, progEye, progHair, progHairCut, progShadow, progBlur, progFloor, progBack)) gl.deleteProgram(p)
+        for (b in intArrayOf(vboDyn, vboUv, ibo, vboFloor) + partBuf) gl.deleteBuffer(b)
+        for (v in intArrayOf(vaoBody, vaoFloor, vaoEmpty) + partVao) gl.deleteVertexArray(v)
+        for (t in intArrayOf(texAlbedo, texMask, texEnv, texShadow[0], texShadow[1]) + partTex) gl.deleteTexture(t)
         for (f in fboShadow) gl.deleteFramebuffer(f)
     }
 
@@ -325,8 +469,10 @@ class HumanRenderer(private val gl: Gles) {
         fun u(p: Int, n: String) = gl.getUniformLocation(p, n)
         uBodyVP = u(progBody, "uViewProj"); uBodyEye = u(progBody, "uEye"); uBodySh = u(progBody, "uSh")
         uBodyTone = u(progBody, "uTone"); uBodyExp = u(progBody, "uExposure"); uBodyLod = u(progBody, "uEnvMaxLod")
-        uBodyAlbedo = u(progBody, "uAlbedo"); uBodyEnv = u(progBody, "uEnv")
-        uShLight = u(progShadow, "uLight"); uShRect = u(progShadow, "uRect")
+        uBodyAlbedo = u(progBody, "uAlbedo"); uBodyEnv = u(progBody, "uEnv"); uBodyModel = u(progBody, "uModel")
+        uBodyMat = u(progBody, "uMat"); uBodyMask = u(progBody, "uMask")
+        for ((k, prog) in intArrayOf(progEye, progHair, progHairCut).withIndex()) for (j in 0 until SurfaceU.N) uPart[k][j] = u(prog, SurfaceU.NAMES[j])
+        uShLight = u(progShadow, "uLight"); uShRect = u(progShadow, "uRect"); uShModel = u(progShadow, "uModel")
         uBlurSrc = u(progBlur, "uSrc"); uBlurStep = u(progBlur, "uStep")
         uFlVP = u(progFloor, "uViewProj"); uFlY = u(progFloor, "uFloorY"); uFlShadow = u(progFloor, "uShadow")
         uFlRect = u(progFloor, "uRect"); uFlStrength = u(progFloor, "uShadowStrength"); uFlContact = u(progFloor, "uContact")
@@ -381,7 +527,20 @@ class HumanRenderer(private val gl: Gles) {
         private val CONTACT_TOE = floatArrayOf(0.04f, 0.16f, 0.055f)
         private val CONTACT_HAND = floatArrayOf(0.05f, 0.15f, 0.06f)
 
-        /** The four skin tones (R6), linear multipliers of the neutral albedo's skin: Light, Medium, Brown, Deep. */
+        private val IDENTITY = floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
+        /** Hair cards: matte, low specular (flat cards show plates under a sharp highlight; v2 pack note). */
+        const val HAIR_ROUGHNESS = 0.7f
+        const val HAIR_SPECULAR = 0.35f
+        /** Eyes: glossy (the catchlight), and a little less diffuse light (the lids shade them). */
+        const val EYE_ROUGHNESS = 0.12f
+        const val EYE_DIFFUSE = 0.85f
+
+        /** The Light tone's skin, linear (sRGB about 225, 180, 152): the swatch and the target every tone scales. */
+        val SKIN_BASE_LIN = floatArrayOf(0.75f, 0.46f, 0.31f)
+
+        fun srgbToLinear(c: Float): Float = if (c <= 0.04045f) c / 12.92f else Math.pow(((c + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+
+        /** The four skin tones (R6), linear multipliers of [SKIN_BASE_LIN]: Light, Medium, Brown, Deep. */
         val SKIN_TONES = arrayOf(
             floatArrayOf(1f, 1f, 1f),
             floatArrayOf(0.74f, 0.57f, 0.45f),

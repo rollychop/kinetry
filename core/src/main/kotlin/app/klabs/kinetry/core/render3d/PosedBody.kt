@@ -17,8 +17,12 @@ import kotlin.math.sqrt
  * (area-weighted, welded across UV seams so no seam shows) plus the pack's rest detail (pack normal minus the rest
  * geometric normal) turned by the vertex's skinning rotation. Correctives and the contact step change the geometry,
  * so their shading follows. Allocation-free after construction.
+ *
+ * [parts] (human3d-v2: eyes, hair cards) are rigid: every vertex is weighted 1 to one bone of the same skeleton (the
+ * head), so they are drawn from static buffers with that bone's skinning matrix ([partMatrix]); nothing of them is
+ * uploaded per frame. They count in the framing ([clipBounds]): the ponytail swings with the head.
  */
-class PosedBody(val mesh: KMesh, sex: String) {
+class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList()) {
     val frame: BodyFrame = BodyFrame.of(mesh, sex)
     val motion = Motion3d(frame)
     val deformer = BodyDeformer(mesh)
@@ -34,8 +38,19 @@ class PosedBody(val mesh: KMesh, sex: String) {
     private val detail = FloatArray(3 * v)
     /** True when the mesh's triangles are counter-clockwise seen from outside (positive signed volume). */
     val ccw: Boolean
+    /** The bone each part rides on. */
+    val partBone = IntArray(parts.size)
 
     init {
+        for ((n, part) in parts.withIndex()) {
+            if (part.bones.size != mesh.bones.size || part.bones.indices.any { part.bones[it].name != mesh.bones[it].name })
+                throw RenderException("part $n: not the body's skeleton")
+            val b = part.joints[0]
+            for (i in 0 until part.vertexCount) {
+                if (part.joints[4 * i] != b || kotlin.math.abs(part.weights[4 * i] - 1.0) > 1e-3) throw RenderException("part $n: not rigid on one bone")
+            }
+            partBone[n] = b
+        }
         val key = HashMap<Long, Int>(v * 2)
         val p = mesh.positions
         for (i in 0 until v) {
@@ -45,15 +60,7 @@ class PosedBody(val mesh: KMesh, sex: String) {
             val prev = key[k]
             weld[i] = if (prev != null && p[3 * prev] == p[3 * i] && p[3 * prev + 1] == p[3 * i + 1] && p[3 * prev + 2] == p[3 * i + 2]) prev else { key[k] = i; i }
         }
-        // signed volume tells the winding
-        var vol = 0.0
-        val idx = mesh.indices
-        for (t in 0 until idx.size / 3) {
-            val a = 3 * idx[3 * t]; val b = 3 * idx[3 * t + 1]; val c = 3 * idx[3 * t + 2]
-            vol += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) +
-                p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c])
-        }
-        ccw = vol > 0
+        ccw = signedVolume(mesh) > 0
         geometricNormals(p)
         val n = mesh.normals
         for (i in 0 until v) {
@@ -72,6 +79,23 @@ class PosedBody(val mesh: KMesh, sex: String) {
         deformer.deform(p, boneM)
         geometricNormals(deformer.positions)
         addDetail()
+    }
+
+    /**
+     * Part [n]'s model matrix after [update] (its bone's skinning matrix, bind space to posed), column-major mat4
+     * into [out] at [o].
+     */
+    fun partMatrix(n: Int, out: FloatArray, o: Int) = boneMatrix(partBone[n], out, o)
+
+    /** Bone [bone]'s skinning matrix after [update], column-major mat4 into [out] at [o]. */
+    fun boneMatrix(bone: Int, out: FloatArray, o: Int) {
+        val b = 12 * bone
+        for (c in 0 until 4) {
+            out[o + 4 * c] = boneM[b + c].toFloat()
+            out[o + 4 * c + 1] = boneM[b + 4 + c].toFloat()
+            out[o + 4 * c + 2] = boneM[b + 8 + c].toFloat()
+            out[o + 4 * c + 3] = if (c == 3) 1f else 0f
+        }
     }
 
     /** The pose's logical joints (after [update]), 3 per joint, metres. */
@@ -145,6 +169,18 @@ class PosedBody(val mesh: KMesh, sex: String) {
                 if (y < y0) y0 = y; if (y > y1) y1 = y
                 if (z < z0) z0 = z; if (z > z1) z1 = z
             }
+            for (n in parts.indices) {
+                val q = parts[n].positions; val b = 12 * partBone[n]; val m = boneM
+                for (i in 0 until parts[n].vertexCount) {
+                    val rx = q[3 * i]; val ry = q[3 * i + 1]; val rz = q[3 * i + 2]
+                    val x = m[b] * rx + m[b + 1] * ry + m[b + 2] * rz + m[b + 3]
+                    val y = m[b + 4] * rx + m[b + 5] * ry + m[b + 6] * rz + m[b + 7]
+                    val z = m[b + 8] * rx + m[b + 9] * ry + m[b + 10] * rz + m[b + 11]
+                    if (x < x0) x0 = x; if (x > x1) x1 = x
+                    if (y < y0) y0 = y; if (y > y1) y1 = y
+                    if (z < z0) z0 = z; if (z > z1) z1 = z
+                }
+            }
         }
         val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2; val cz = (z0 + z1) / 2
         var r2 = 0.0
@@ -160,6 +196,19 @@ class PosedBody(val mesh: KMesh, sex: String) {
                 val h = dx * dx + dz * dz
                 if (h > rxz2) rxz2 = h
             }
+            for (n in parts.indices) {
+                val q = parts[n].positions; val b = 12 * partBone[n]; val m = boneM
+                for (i in 0 until parts[n].vertexCount) {
+                    val rx = q[3 * i]; val ry = q[3 * i + 1]; val rz = q[3 * i + 2]
+                    val dx = m[b] * rx + m[b + 1] * ry + m[b + 2] * rz + m[b + 3] - cx
+                    val dy = m[b + 4] * rx + m[b + 5] * ry + m[b + 6] * rz + m[b + 7] - cy
+                    val dz = m[b + 8] * rx + m[b + 9] * ry + m[b + 10] * rz + m[b + 11] - cz
+                    val d = dx * dx + dy * dy + dz * dz
+                    if (d > r2) r2 = d
+                    val h = dx * dx + dz * dz
+                    if (h > rxz2) rxz2 = h
+                }
+            }
         }
         out[0] = cx.toFloat(); out[1] = cy.toFloat(); out[2] = cz.toFloat(); out[3] = sqrt(r2).toFloat()
         out[4] = y0.toFloat(); out[5] = y1.toFloat(); out[6] = sqrt(rxz2).toFloat()
@@ -168,12 +217,26 @@ class PosedBody(val mesh: KMesh, sex: String) {
     /** Lowest point of each foot area for the floor's contact shading: ankle and toe joints (x, y, z) x 4. */
     fun contactPoints(out: FloatArray) {
         val j = deformer.joints
-        for ((n, jj) in CONTACT_JOINTS.withIndex()) {
+        // an index loop: withIndex() allocates per frame on ART (no escape analysis)
+        for (n in CONTACT_JOINTS.indices) {
+            val jj = CONTACT_JOINTS[n]
             out[3 * n] = j[3 * jj].toFloat(); out[3 * n + 1] = j[3 * jj + 1].toFloat(); out[3 * n + 2] = j[3 * jj + 2].toFloat()
         }
     }
 
     companion object {
+        /** Six times the signed volume of [m]'s rest mesh: positive when its triangles wind counter-clockwise outward. */
+        fun signedVolume(m: KMesh): Double {
+            var vol = 0.0
+            val idx = m.indices; val p = m.positions
+            for (t in 0 until idx.size / 3) {
+                val a = 3 * idx[3 * t]; val b = 3 * idx[3 * t + 1]; val c = 3 * idx[3 * t + 2]
+                vol += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) +
+                    p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c])
+            }
+            return vol
+        }
+
         /** ankle_l, toe_l, ankle_r, toe_r, wrist_l, wrist_r (Pose3d order). */
         val CONTACT_JOINTS = intArrayOf(16, 17, 20, 21, 9, 13)
     }

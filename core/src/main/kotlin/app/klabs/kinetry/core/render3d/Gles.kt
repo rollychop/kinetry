@@ -101,6 +101,8 @@ object GL {
     const val VERSION = 0x1F02
     const val MAX_SAMPLES = 0x8D57
     const val MAX_TEXTURE_SIZE = 0x0D33
+    /** Samples of the bound draw framebuffer (0 or 1: no MSAA). */
+    const val SAMPLES = 0x80A9
 
     const val VERTEX_SHADER = 0x8B31
     const val FRAGMENT_SHADER = 0x8B30
@@ -144,6 +146,9 @@ object GL {
     const val DEPTH_COMPONENT16 = 0x81A5
     const val COMPRESSED_RGB8_ETC2 = 0x9274
     const val COMPRESSED_SRGB8_ETC2 = 0x9275
+    const val COMPRESSED_R11_EAC = 0x9270
+    const val COMPRESSED_RGBA8_ETC2_EAC = 0x9278
+    const val COMPRESSED_SRGB8_ALPHA8_ETC2_EAC = 0x9279
 
     const val FRAMEBUFFER = 0x8D40
     const val READ_FRAMEBUFFER = 0x8CA8
@@ -159,6 +164,7 @@ object GL {
     const val DEPTH_TEST = 0x0B71
     const val CULL_FACE = 0x0B44
     const val BLEND = 0x0BE2
+    const val SAMPLE_ALPHA_TO_COVERAGE = 0x809E
     const val LEQUAL = 0x0203
     const val LESS = 0x0201
     const val BACK = 0x0405

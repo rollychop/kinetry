@@ -7,9 +7,11 @@ import java.nio.ByteOrder
 class TextureFormatException(message: String) : RuntimeException(message)
 
 /**
- * A KTX 1.1 file of one compressed 2D texture with its full mip chain, as the human3d pipeline writes the albedo
- * (etc2comp: `GL_COMPRESSED_RGB8_ETC2`, mips down to 1x1). Every field and size is checked before use.
- * [levels] are views into one direct buffer, ready for `glCompressedTexImage2D`.
+ * A KTX 1.1 file of one compressed 2D texture with its full mip chain, as the human3d pipeline writes them
+ * (etc2comp, mips down to 1x1): `RGB8_ETC2` (albedo, eyes), `RGBA8_ETC2_EAC` (hair cards, with alpha) and `R11_EAC`
+ * (skin mask), or their sRGB twins. Every field and size is checked before use. [levels] are views into one direct
+ * buffer, ready for `glCompressedTexImage2D`; [srgbFormat] is the format to upload colour maps with (hardware sRGB
+ * decode), [internalFormat] the file's own.
  */
 class Ktx1 private constructor(
     val internalFormat: Int,
@@ -17,6 +19,16 @@ class Ktx1 private constructor(
     val height: Int,
     val levels: List<ByteBuffer>,
 ) {
+    /** The format to upload a colour map with: the sRGB twin of [internalFormat] (the mask keeps its own). */
+    val srgbFormat: Int get() = when (internalFormat) {
+        GL.COMPRESSED_RGB8_ETC2 -> GL.COMPRESSED_SRGB8_ETC2
+        GL.COMPRESSED_RGBA8_ETC2_EAC -> GL.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC
+        else -> internalFormat
+    }
+
+    /** True for an alpha-carrying format. */
+    val hasAlpha: Boolean get() = internalFormat == GL.COMPRESSED_RGBA8_ETC2_EAC || internalFormat == GL.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC
+
     companion object {
         private val MAGIC = byteArrayOf(0xAB.toByte(), 'K'.code.toByte(), 'T'.code.toByte(), 'X'.code.toByte(), ' '.code.toByte(),
             '1'.code.toByte(), '1'.code.toByte(), 0xBB.toByte(), '\r'.code.toByte(), '\n'.code.toByte(), 0x1A, '\n'.code.toByte())
@@ -24,6 +36,15 @@ class Ktx1 private constructor(
 
         /** Bytes of one ETC2 RGB level (8 bytes per 4x4 block). */
         fun etc2Bytes(w: Int, h: Int): Int = ((w + 3) / 4) * ((h + 3) / 4) * 8
+
+        /** Bytes per 4x4 block of each format this reader takes. */
+        private val BLOCK = mapOf(
+            GL.COMPRESSED_RGB8_ETC2 to 8, GL.COMPRESSED_SRGB8_ETC2 to 8, GL.COMPRESSED_R11_EAC to 8,
+            GL.COMPRESSED_RGBA8_ETC2_EAC to 16, GL.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC to 16,
+        )
+
+        /** Bytes of one level of [format]. */
+        fun levelBytes(format: Int, w: Int, h: Int): Int = ((w + 3) / 4) * ((h + 3) / 4) * (BLOCK[format] ?: 0)
 
         fun read(bytes: ByteArray): Ktx1 {
             if (bytes.size < 64) fail("too short")
@@ -35,7 +56,7 @@ class Ktx1 private constructor(
             val internal = b.int; b.int /* base internal */
             val w = b.int; val h = b.int; val depth = b.int; val arrays = b.int; val faces = b.int; val mips = b.int; val kv = b.int
             if (glType != 0 || glFormat != 0) fail("not a compressed texture")
-            if (internal != GL.COMPRESSED_RGB8_ETC2 && internal != GL.COMPRESSED_SRGB8_ETC2) fail("format 0x${internal.toString(16)}")
+            if (internal !in BLOCK) fail("format 0x${internal.toString(16)}")
             if (w !in 1..MAX_SIZE || h !in 1..MAX_SIZE || depth != 0 || arrays != 0 || faces != 1) fail("size ${w}x$h")
             val full = 1 + (31 - Integer.numberOfLeadingZeros(maxOf(w, h)))
             if (mips != full) fail("mips $mips, want the full chain $full")
@@ -48,7 +69,7 @@ class Ktx1 private constructor(
                 val lw = maxOf(1, w shr lv); val lh = maxOf(1, h shr lv)
                 if (p + 4 > bytes.size) fail("cut at level $lv")
                 val size = b.getInt(p)
-                if (size != etc2Bytes(lw, lh)) fail("level $lv: $size bytes")
+                if (size != levelBytes(internal, lw, lh)) fail("level $lv: $size bytes")
                 p += 4
                 if (p + size > bytes.size) fail("cut at level $lv")
                 levels += direct.duplicate().at(p).upTo(p + size).slice().order(ByteOrder.nativeOrder())

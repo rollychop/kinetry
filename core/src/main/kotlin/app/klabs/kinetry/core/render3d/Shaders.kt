@@ -1,7 +1,7 @@
 package app.klabs.kinetry.core.render3d
 
 /**
- * The 3D human's GLSL ES 3.00 programs (R10): body (skin), floor (studio cyclorama with the soft shadow and contact
+ * The 3D human's GLSL ES 3.00 programs (R10): body (skin), eyes, hair cards, floor (studio cyclorama with the soft shadow and contact
  * shading), the planar shadow mask and its blur, and the backdrop. They ship in the APK (this file), never in packs.
  * Lighting is linear; the body is tone-mapped (Khronos PBR Neutral) and every program encodes sRGB itself, so
  * nothing depends on an sRGB framebuffer or EGL colour-space extension.
@@ -42,24 +42,34 @@ out vec4 oColor;
 void main() { oColor = vec4(backdrop(), 1.0); }
 """
 
+    /** Body and its rigid parts: [aPos] in bind space for parts, posed world space for the body ([uModel] = I). */
     val BODY_VS = HEAD + """
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec2 aUv;
 uniform mat4 uViewProj;
+uniform mat4 uModel;
 out vec3 vPos;
 out vec3 vNormal;
 out vec2 vUv;
 void main() {
-    vPos = aPos;
-    vNormal = aNormal;
-    // the albedo's first row is the top of the image (v = 1)
+    vec4 p = uModel * vec4(aPos, 1.0);
+    vPos = p.xyz;
+    // skinning matrices are rigid (rotation + translation): the 3x3 turns normals as is
+    vNormal = mat3(uModel) * aNormal;
+    // the pack's maps are stored top row first (v = 1 at the top)
     vUv = vec2(aUv.x, 1.0 - aUv.y);
-    gl_Position = uViewProj * vec4(aPos, 1.0);
+    gl_Position = uViewProj * p;
 }
 """
 
-    val BODY_FS = HEAD + SRGB + """
+    /**
+     * One lighting model, three surfaces (a define each): SKIN (the body: skin found by the pack's mask, tinted to the
+     * chosen tone, R6; cloth keeps its colour), EYE (opaque, glossy) and HAIR (cards with alpha, matte, low specular so
+     * the flat cards don't show plates). Hair uses alpha-to-coverage (R10: no `discard`); only [HAIR_CUT_FS], for a
+     * surface the EGL fallback left without MSAA, cuts at alpha 0.5. [uMat] = roughness, specular scale, diffuse scale.
+     */
+    private fun surfaceFs(kind: String, cut: Boolean = false) = (HEAD + "#define $kind 1\n" + SRGB + """
 in vec3 vPos;
 in vec3 vNormal;
 in vec2 vUv;
@@ -67,9 +77,16 @@ uniform sampler2D uAlbedo;
 uniform samplerCube uEnv;
 uniform vec3 uSh[9];
 uniform vec3 uEye;
-uniform vec3 uTone;
 uniform float uExposure;
 uniform float uEnvMaxLod;
+uniform vec3 uMat;
+#ifdef SKIN
+uniform sampler2D uMask;
+uniform vec3 uTone;
+#endif
+#ifdef HAIR
+uniform vec2 uTexSize;
+#endif
 out vec4 oColor;
 
 vec3 irradiance(vec3 n) {
@@ -105,43 +122,65 @@ vec3 neutralTonemap(vec3 color) {
 }
 
 void main() {
+    vec4 tex = texture(uAlbedo, vUv);
+    vec3 albedo = tex.rgb;
+    float alpha = 1.0;
+#ifdef HAIR
+    // keep the cards' coverage where the mips have averaged their alpha away (far and grazing views)
+    vec2 tx = vUv * uTexSize;
+    vec2 dx = dFdx(tx); vec2 dy = dFdy(tx);
+    float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
+    float a = tex.a * (1.0 + 0.25 * lod);
+    @ALPHA@
+#endif
+    float rough = uMat.x;
+#ifdef SKIN
+    // the pack's skin mask (1 on skin; cloth, scalp, brows 0): the tone replaces the painted skin colour (R6)
+    float skin = texture(uMask, vUv).r;
+    // the baked skin reads a little orange under the studio light: take 15 % of its saturation off
+    float luma = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+    albedo = mix(albedo, vec3(luma), 0.15 * skin);
+    albedo *= mix(vec3(1.0), uTone, skin);
+    rough = mix(0.62, 0.52, skin);
+#endif
     vec3 n = normalize(vNormal);
     if (!gl_FrontFacing) n = -n;
     vec3 v = normalize(uEye - vPos);
-    vec4 tex = texture(uAlbedo, vUv);
-    vec3 albedo = tex.rgb;
-    // the baked skin reads a little orange under the studio light: take 15 % of its saturation off
-    float luma = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
-    // skin tone by shader (R6): only where the albedo reads as skin (warm, red over blue); clothes and hair keep theirs
-    vec3 s = sqrt(albedo);
-    float skin = smoothstep(0.05, 0.13, s.r - s.b) * smoothstep(0.30, 0.45, s.r);
-    albedo = mix(albedo, vec3(luma), 0.15 * skin);
-    albedo *= mix(vec3(1.0), uTone, skin);
-    // cloth (leggings, top) is a little glossier than skin
-    float rough = mix(0.62, 0.52, skin);
     float nv = clamp(dot(n, v), 1e-3, 1.0);
     vec3 irr = max(irradiance(n), vec3(0.0));
-    vec3 diffuse = albedo * irr;
+    vec3 diffuse = albedo * irr * uMat.z;
     vec3 r = reflect(-v, n);
     vec3 pre = textureLod(uEnv, r, rough * uEnvMaxLod).rgb;
     vec2 ab = envBrdf(rough, nv);
-    vec3 spec = pre * (0.028 * ab.x + ab.y);
-    // a dim floor below: less light from the lower hemisphere on downward-facing skin (horizon occlusion)
+    vec3 spec = pre * (0.028 * ab.x + ab.y) * uMat.y;
+    // a dim floor below: less light from the lower hemisphere on downward-facing surfaces (horizon occlusion)
     float horizon = clamp(1.0 + 1.1 * dot(r, n), 0.0, 1.0);
     vec3 c = (diffuse + spec * horizon * horizon) * uExposure;
-    oColor = vec4(toSrgb(neutralTonemap(c)), 1.0);
+    oColor = vec4(toSrgb(neutralTonemap(c)), alpha);
 }
-"""
+""").replace(
+        "@ALPHA@",
+        if (cut) "if (a < 0.5) discard; // no MSAA: cut" else
+            "// sharpened for alpha-to-coverage: crisp strands, the edge spread over about one pixel\n" +
+                "    alpha = clamp((a - 0.5) / max(fwidth(a), 1e-4) + 0.5, 0.0, 1.0);",
+    )
+
+    val BODY_FS = surfaceFs("SKIN")
+    val EYE_FS = surfaceFs("EYE")
+    val HAIR_FS = surfaceFs("HAIR")
+    val HAIR_CUT_FS = surfaceFs("HAIR", cut = true)
 
     val SHADOW_VS = HEAD + """
 layout(location = 0) in vec3 aPos;
 uniform vec3 uLight;
 uniform vec4 uRect;
+uniform mat4 uModel;
 out float vH;
 void main() {
-    float t = aPos.y / uLight.y;
-    vec2 p = aPos.xz - uLight.xz * t;
-    vH = aPos.y;
+    vec3 w = (uModel * vec4(aPos, 1.0)).xyz;
+    float t = w.y / uLight.y;
+    vec2 p = w.xz - uLight.xz * t;
+    vH = w.y;
     gl_Position = vec4((p - uRect.xy) / uRect.z, 0.0, 1.0);
 }
 """
