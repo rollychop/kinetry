@@ -134,3 +134,49 @@ brows yet. Goblet and sumo show empty hands at the chest (M3 props).
 Core: `/opt/gradle/bin/gradle --no-daemon -q -p tools/core-test test` (packs: `bash tools/human3d/fetch_test_packs.sh
 build/h3d-test`). Goldens: push to a `wip/` branch touching render3d or `tools/render-test`, or run "3D render
 goldens"; output on `ci-render-<branch>`.
+
+## v2 packs in the viewer (2026-12-29)
+
+Branch `wip/3d-viewer`: `origin/wip/3d-human` merged (c33b6f4c: human3d-v2 pins 612eeb84, KMesh v3, two-pass
+contact in BodyDeformer, Human3dManifest v2), then:
+
+- **Parts drawn** (c1d57105): eyes and hair `.kmesh` are rigid on the head bone (checked: same skeleton, every vertex
+  weight 1 on one bone, else RenderException). Static VBOs in bind space; each frame only the head's skinning matrix
+  goes in as `uModel` (nothing uploaded). Eyes: opaque, back-face culled (winding from signed volume), roughness 0.12,
+  diffuse ×0.85. Hair: two-sided, roughness 0.7, specular ×0.35; **alpha-to-coverage** under MSAA with sharpened alpha
+  (`(a-0.5)/fwidth(a)+0.5`) and mip coverage kept (`a × (1 + 0.25·lod)`); writes depth, so no sorting; window alpha
+  untouched (`colorMask` a = false). Without MSAA (EGL fallback) a separate `HAIR_CUT_FS` cuts at 0.5: only that
+  program has `discard` (R10 holds for every MSAA path; test checks). Hair also casts into the floor shadow; parts count
+  in the framing (sphere + cylinder hold the ponytail; test).
+- **Skin tint from the pack's mask** (R11 `skinmask.ktx`): the colour guess is gone. Tone = target / the albedo's own
+  skin (`skinSrgb`, F 196/148/120, M 182/134/106), target = Light (sRGB ≈ 225/180/152, the Settings swatch) × the
+  tone's multiplier, so a tone looks the same on either body; cloth, hair, brows keep theirs (tones sheet). The 15 %
+  skin desaturation stays (skin only).
+- **KTX**: R11 EAC, RGBA8 ETC2 EAC and their sRGB twins (hair uploads as SRGB8_ALPHA8_ETC2_EAC, the mask stays linear).
+- **App loading** (3d1ac160): `Human3dPacks.load` reads LOD, albedo, mask, eyes, hair and their maps, each checked
+  against its pin; `validate` checks every pinned part and map before install (tests: a zip without the hair, or with a
+  bent hair map, fails).
+- **0 B per frame** kept: `PosedBody.contactPoints` used `withIndex()` (an iterator per frame on ART; the JVM had been
+  hiding it), now an index loop; the camera's review-only `focus` uses plain ifs (no boxed Float).
+- **Size**: gait JSON moved to `core/src/test/resources` (only tests read it; it goes into the pack download when
+  walk/jog plays, M3), and the APK now carries only the manifest keys the app reads (3ceb229f). Size gate on 417f44b9
+  (before the manifest trim): **APK +208,134 B, AAB +192,682 B** over release-16; the trim takes ~3.3 KB more off the
+  APK. The AAB (what Play serves) is inside 200 KB; the universal APK stays ~5 KB over (no further cut without
+  dropping code). **Decided: the studio probe stays in the body download** (not APK assets).
+- **Goldens**: refreshed with write_goldens (run 52531649398), committed 86286253; app screenshot posters refreshed.
+- Core tests 1233 / 0 failed locally (new: v2 map formats, parts rigid + in the framing, non-rigid part refused, tone
+  equal on both bodies, A2C on only for the hair draw, cut hair without MSAA).
+
+**Look (screens/3d-viewer, re-shot)**: closeups/ (face, ¾ face, hair back/side, knee, shoulder, armpit; camera at the
+3× zoom distance aimed at the part, rendered 1600×1200), renders/, orbit.mp4/gif + 12 orbit frames, tones sheet.
+Looked at each:
+- Good: the female reads female (ponytail cards clean from back and side, no halo or grey layering at this distance);
+  the male's short crop is full and sits on the scalp; eyes show iris and catchlight; brows read; tones change skin
+  only (Deep reads natural, lips and nails follow); squat shoulders normal with arms forward (no bulge), armpit closed
+  at 3× (no crack seen); knee crease clean; hair shadow joins the floor shadow; orbit smooth.
+- Pack-side, not the viewer: the female top is a strapless bandeau with a sharp V front and back (v3 racerback straps
+  are on wip/3d-human); the male tee's neckline has a jagged notch at the front with a pinkish patch (albedo); faceted
+  thigh silhouette on LOD0 at close range; skin smooth up close (no detail normal); Light tone is pale on the female
+  (her painted skin is darker than the Light target).
+- App: the in-app 3× zoom aims at the clip's centre, so at 3× a standing body shows the midsection, not the face.
+  Proposal for the review: let full-screen zoom drift the target toward the upper body (or a two-finger pan).
