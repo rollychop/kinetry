@@ -175,9 +175,41 @@ def r13(km, body, keep):
     return out
 
 
+def uv_seam_vertices(body):
+    """Vertices on a UV seam: an edge whose two triangles give its ends different UVs."""
+    T, UV = body.tris, body.corner_uv
+    a, b = T.reshape(-1), T[:, [1, 2, 0]].reshape(-1)
+    ua, ub = UV.reshape(-1, 2), UV[:, [1, 2, 0]].reshape(-1, 2)
+    sw = a > b
+    lo, hi = np.where(sw, b, a), np.where(sw, a, b)
+    u0, u1 = np.where(sw[:, None], ub, ua), np.where(sw[:, None], ua, ub)
+    key = lo.astype(np.int64) * (len(body.verts) + 1) + hi
+    o = np.argsort(key, kind="stable")
+    key, lo, hi, uv = key[o], lo[o], hi[o], np.c_[u0, u1][o]
+    pair = (key[1:] == key[:-1]) & (np.abs(uv[1:] - uv[:-1]).max(1) > 1e-7)
+    i = np.nonzero(pair)[0]
+    return np.unique(np.r_[lo[i], hi[i]])
+
+
 def protect_spheres(body):
-    """blender_lod.py --protect: full resolution kept around the elbows (M1 finding 3)."""
-    return [[*map(float, body.joints[body.logical[f"elbow_{s}"]]), 0.035, 0.05] for s in ("l", "r")]
+    """blender_lod.py --protect: full resolution kept around the elbows (M1 finding 3); v3: on the female, every UV
+    seam vertex in and within 3 rings of the sports top. A decimated seam edge maps a straight UV chord on each side,
+    and the two chords don't land on the same body points, so the strap edges stepped where they cross the
+    head/torso seam on the shoulders (and the band's lines at the spine seam) on the LODs; kept seams match."""
+    out = [[*map(float, body.joints[body.logical[f"elbow_{s}"]]), 0.035, 0.05] for s in ("l", "r")]
+    if body.sex == "f":
+        import bake
+        J = {k: body.joints[i] for k, i in body.logical.items()}
+        near = bake.sports_top(body, body.verts, np.asarray(body.segs).astype(str), J)[0]
+        e = rigmath.edges_of(body.tris)
+        for _ in range(3):
+            g = near.copy()
+            g[e[near[e[:, 0]], 1]] = True
+            g[e[near[e[:, 1]], 0]] = True
+            near = g
+        sv = uv_seam_vertices(body)
+        out += [[*map(float, body.verts[v]), 0.002, 0.006] for v in sv[near[sv]]]
+    return out
 
 
 def collapse_fingers(body):
