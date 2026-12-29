@@ -345,6 +345,25 @@ def sports_top(body, P, seg, J, spec=TOP_F):
     return top, band, y_lo + spec["band"]
 
 
+def neck_cap(body, nk, ang, margin, win_deg=10):
+    """A smooth height around the neck (angle about the neck joint) that stays margin under the head/torso label
+    boundary everywhere: the boundary's running minimum over +-win_deg, then its running mean over the same window
+    (each mean only takes minima of windows that hold the point, so it never rises above the boundary)."""
+    n = 720
+    a = (np.arange(n) + 0.5) / n * 2 * np.pi - np.pi
+    h = neck_boundary(body, nk, a) - margin
+    w = int(round(win_deg / 360 * n))
+    ero = np.min(np.stack([np.roll(h, k) for k in range(-w, w + 1)]), 0)
+    cap = np.mean(np.stack([np.roll(ero, k) for k in range(-w, w + 1)]), 0)
+    return np.interp(ang, a, cap, period=2 * np.pi)
+
+
+def smin(a, b, k):
+    """Smooth minimum (polynomial, C1): min(a, b) where they differ by more than k."""
+    h = np.clip(k - np.abs(a - b), 0, None) / k
+    return np.minimum(a, b) - h * h * k / 4
+
+
 def garments(body, P, seg, J):
     """Masks (texels,) for top, bottom, hem band, side stripe and the hair cap, from rest-pose rules."""
     y, x, z = P[:, 1], P[:, 0], P[:, 2]
@@ -371,7 +390,10 @@ def garments(body, P, seg, J):
         # up the neck sides); a scoop at the front
         nk = J["neck"]
         ang = np.arctan2(x - nk[0], z - nk[2])
-        cut = np.minimum(neck_boundary(body, nk, ang) - 0.006, nk[1] + 0.045 * np.sin(ang) ** 2)
+        # v3: the cap is the label boundary - 6 mm made smooth from below (running min, then running mean, 10 deg),
+        # met with the crew curve by a smooth minimum: the plain min followed the boundary's dips at the back and
+        # made the back neckline wavy
+        cut = smin(neck_cap(body, nk, ang, 0.006), nk[1] + 0.045 * np.sin(ang) ** 2, 0.008)
         cut -= 0.042 * np.clip(np.cos(ang), 0, 1) ** 2
         cut += 0.10 * smooth(np.hypot(x - nk[0], z - nk[2]), 0.105, 0.14)   # out on the shoulders: no cut
         top = (torso | is_("head")) & (y >= waist_y + 0.04) & (y < cut)
