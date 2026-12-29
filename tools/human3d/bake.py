@@ -40,10 +40,12 @@ SKIN_SRGB = {"f": (196, 148, 120), "m": (182, 134, 106)}
 CLOTH = {"f": {"top": (34, 104, 112), "bottom": (44, 47, 54), "stripe": (34, 104, 112)},
          "m": {"top": (58, 74, 92), "bottom": (44, 47, 54), "stripe": (210, 214, 218)}}
 HAIR_SRGB = {"f": (84, 56, 38), "m": (34, 27, 22)}   # = parts.HAIR_SRGB
-LIP_TINT = {"f": np.array([1.10, 0.74, 0.77]), "m": np.array([1.03, 0.88, 0.86])}
+LIP_TINT = {"f": np.array([1.05, 0.80, 0.81]), "m": np.array([1.01, 0.88, 0.87])}  # x skin (v4: less saturated)
 MASK_SIZE = 512
+AO_SIZE = 512           # v4: ambient occlusion map (R11 in the pack)
 DETAIL_TILE_M = 0.16    # metres covered by one tile of the skin detail block
-DETAIL_GAIN = 0.55      # high-pass luminance -> multiplicative skin detail
+DETAIL_GAIN = 0.28      # high-pass luminance -> multiplicative skin detail (v4: halved, M2 UI critique #10: it read
+                        # as stubble or dirt at 3x; the normal map carries the pores)
 SUPERSAMPLE = 2        # bake at 2x and box-filter down (anti-aliased mask edges)
 BLOCK = 256             # skin detail block (pixels of the 2048 source)
 BIND_M = 0.006          # v3: binding width along the female top's edges (m)
@@ -427,13 +429,50 @@ def garments(body, P, seg, J):
     head = is_("head")
     hv = body.verts[body.segs == "head"]
     nose = hv[np.argmax(hv[:, 2])]
-    mouth = nose + np.array([0.0, -0.030, -0.012])
-    m = P - mouth
-    r = np.sqrt((m[:, 0] / 0.023) ** 2 + (m[:, 1] / 0.0085) ** 2)
-    lips_a = head * (P[:, 2] > nose[2] - 0.035) * (1 - smooth(r, 0.75, 1.15))
+    # v4 (M2 UI critique #8): lips with a natural shape. v3's ellipse sat 5 mm too high (it covered the upper lip
+    # and skin above it, and only half the lower lip: a flat salmon band). Now the mouth slit is measured on the
+    # face (the deepest point of the midline profile under the nose), the upper lip has a cupid's bow, the lower
+    # lip is fuller, the edges are soft (about 1 mm), the corners fade and a darker line runs between the lips.
+    ys = mouth_slit_y(body, nose)
+    w = 0.0235 if body.sex == "f" else 0.0245
+    xn = np.clip(np.abs(P[:, 0] - nose[0]) / w, 0, 1.5)
+    yy = P[:, 1] - ys
+    base = np.clip(1 - xn ** 2, 0, 1)
+    hu = (0.0078 if body.sex == "f" else 0.0068) * base ** 0.65 * (1 - 0.16 * np.exp(-(xn / 0.12) ** 2)) \
+        * (1 + 0.10 * np.exp(-((xn - 0.32) / 0.12) ** 2))
+    hl = (0.0092 if body.sex == "f" else 0.0080) * base ** 0.5
+    inside = np.where(yy >= 0, smooth(hu - yy, -0.0005, 0.0009), smooth(hl + yy, -0.0006, 0.0011))
+    front = head * (P[:, 2] > nose[2] - 0.035) * (np.abs(P[:, 0] - nose[0]) < 1.2 * w)
+    lips_a = front * inside * (1 - smooth(xn, 0.82, 1.0))
+    lip_line = front * (1 - smooth(np.abs(yy), 0.0003, 0.0014)) * (1 - smooth(xn, 0.80, 1.08))
+    lip_upper = lips_a * (yy > 0)
     # v3: the female top's under-bust band (a slightly darker elastic) and its seam line
     seam = band & (np.abs(y - band_y) < 0.0012) if band_y is not None else np.zeros(len(P), bool)
-    return {"top": top, "bottom": bottom, "hem": hem, "stripe": stripe, "lips_a": lips_a, "band": band, "seam": seam}
+    return {"top": top, "bottom": bottom, "hem": hem, "stripe": stripe, "lips_a": lips_a, "lip_line": lip_line,
+            "lip_upper": lip_upper, "band": band, "seam": seam}
+
+
+def mouth_slit_y(body, nose):
+    """Height of the mouth slit: the deepest point (smallest z) of the face's front profile in the midplane
+    (x = the nose tip's) 2.8-4.2 cm under the nose tip. The profile is the head triangles cut by that plane,
+    sampled finely, front-most within 0.5 mm of each height (vertices alone are too sparse there)."""
+    T = body.tris[np.asarray(body.segs).astype(str)[body.tris[:, 0]] == "head"]
+    V = body.verts
+    x0 = nose[0]
+    sd = V[T][:, :, 0] - x0
+    cross = (sd.min(1) < 0) & (sd.max(1) > 0)
+    pts = []
+    for t, d in zip(T[cross], sd[cross]):
+        e = [(i, j) for i, j in ((0, 1), (1, 2), (2, 0)) if (d[i] < 0) != (d[j] < 0)]
+        q = [V[t[i]] + (V[t[j]] - V[t[i]]) * (d[i] / (d[i] - d[j])) for i, j in e]
+        if len(q) == 2:
+            pts.append(q[0][None] + np.linspace(0, 1, 12)[:, None] * (q[1] - q[0])[None])
+    P = np.concatenate(pts)
+    P = P[P[:, 2] > nose[2] - 0.04]
+    ys = np.arange(nose[1] - 0.042, nose[1] - 0.028, 0.00025)
+    prof = np.array([P[np.abs(P[:, 1] - y) < 0.0005, 2].max() if (np.abs(P[:, 1] - y) < 0.0005).any() else np.inf
+                     for y in ys])
+    return float(ys[int(np.argmin(prof))])
 
 
 def scalp_alpha(P, seg, hair_V):
@@ -448,7 +487,27 @@ def scalp_alpha(P, seg, hair_V):
     for i in range(0, len(hd), 1024):
         Q = P[hd[i:i + 1024]]
         d[i:i + 1024] = np.sqrt(((Q[:, None, :] - hair_V[None]) ** 2).sum(-1).min(1))
-    a[hd] = 1 - smooth(d, 0.003, 0.006)
+    # v4 (M2 UI critique #6): a soft hairline. The edge was a razor cut at 3-6 mm with notches at the card vertices;
+    # now it fades over 2-8 mm and its distance is broken up by strand-shaped noise (stretched along y), so fine
+    # hairs and skin mix at the edge
+    Q = P[hd]
+    dn = d + 0.0016 * value_noise(Q * np.array([1.0, 0.3, 1.0]), 0.0012, 31) + 0.0010 * value_noise(Q, 0.004, 32)
+    a[hd] = 1 - smooth(dn, 0.002, 0.008)
+    return a
+
+
+def scalp_shade(P, seg, hair_V):
+    """v4: the skin a little darker under and just past the hair (a scalp-tone underlay, 0..1 over 4-12 mm), so a
+    gap between cards or the thinned hairline shows shaded scalp, not bright forehead skin."""
+    a = np.zeros(len(P))
+    hd = np.nonzero(seg == "head")[0]
+    if hair_V is None or not len(hd) or not len(hair_V):
+        return a
+    d = np.full(len(hd), np.inf)
+    for i in range(0, len(hd), 1024):
+        Q = P[hd[i:i + 1024]]
+        d[i:i + 1024] = np.sqrt(((Q[:, None, :] - hair_V[None]) ** 2).sum(-1).min(1))
+    a[hd] = 1 - smooth(d, 0.004, 0.012)
     return a
 
 
@@ -609,7 +668,7 @@ def tangent_normals(body, tri, filled, Hg, Nn):
     return nt / np.linalg.norm(nt, axis=1, keepdims=True)
 
 
-def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
+def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None):
     """Bakes at ss x the size and box-filters down in linear light: every mask edge (hems, stripes, neckline, hair
     line) is anti-aliased instead of a texel staircase."""
     n_out, n = n, n * ss
@@ -644,6 +703,7 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
     skin *= (1 + (tint - 1)[None] * (0.6 * warm + 0.5 * cheeks)[:, None])
     la = g["lips_a"][:, None]
     skin *= 1 + la * (LIP_TINT[body.sex] - 1)[None]
+    skin *= (1 - 0.07 * g["lip_upper"] - 0.38 * g["lip_line"])[:, None]   # v4: upper lip faces down; the lip line
     skin *= (1 - 0.18 * cav)[:, None]
     # lash lines, brows (MakeHuman eyebrow010 alpha) and the scalp under the hair cards (v2)
     lid = lid_lines(body, P, seg)
@@ -652,6 +712,7 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
     strands = 1 + 0.18 * value_noise(P * np.array([1.0, 0.25, 1.0]), 0.0015, 21) + 0.08 * value_noise(P, 0.01, 22)
     brow = brow_alpha(body, P, seg, mh) if mh else np.zeros(len(P))
     scalp = scalp_alpha(P, seg, hair_V)
+    skin *= (1 - 0.28 * scalp_shade(P, seg, hair_V))[:, None]
     skin = skin * (1 - 0.9 * brow[:, None]) + 0.9 * brow[:, None] * hair_c * 0.55
     skin = skin * (1 - scalp[:, None]) + scalp[:, None] * hair_c * strands[:, None] * 0.75
 
@@ -686,7 +747,20 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
     img[filled] = col
     img = push_pull(img, filled)
     down = lambda a: a.reshape(n_out, ss, n_out, ss, *a.shape[2:]).mean((1, 3))
-    out = np.round(lin_to_srgb(down(img)) * 255).astype(np.uint8)
+    lin = down(img)
+    # v4 (M2 UI critique #9): hard cloth/skin colour edges (straps, racerback, waistband, neckline, hems, stripes)
+    # softened over about 2 texels before ETC2, whose 4x4 blocks fringed them with pink/blue specks; the normal map
+    # keeps the edge sharp
+    cg = np.zeros((n, n))
+    cg[filled] = (g["top"] | g["bottom"]).astype(float) + 2.0 * g["stripe"]
+    cm = down(cg)
+    k3 = lambda a: sum(np.roll(np.roll(a, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
+    edge = np.clip(4 * np.abs(k3(cm) - cm) + 2 * (k3(cm ** 2) - k3(cm) ** 2), 0, 1)
+    edge = np.clip(k3(edge) * 1.5, 0, 1)[..., None]
+    b121 = lambda a: (np.roll(a, -1, 0) + 2 * a + np.roll(a, 1, 0)) / 4
+    blur = b121(b121(np.swapaxes(b121(b121(np.swapaxes(lin, 0, 1))), 0, 1)))
+    lin = lin * (1 - edge) + blur * edge
+    out = np.round(lin_to_srgb(np.clip(lin, 0, 1)) * 255).astype(np.uint8)
     mk = np.zeros((n, n, 1))
     mk[filled, 0] = skin_m
     mk = push_pull(mk, filled)[..., 0]
@@ -724,6 +798,22 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
     nt /= np.maximum(np.linalg.norm(nt, axis=-1, keepdims=True), 1e-9)
     nmap = np.round((nt * 0.5 + 0.5) * 255).astype(np.uint8)
     tilt = np.degrees(np.arccos(np.clip(nt[nf][:, 2], -1, 1)))
+    # v4 (M2 UI critique #1b): ambient occlusion in the rest pose (ao.py), the body, eyes and opaque hair cards as
+    # occluders; per vertex, then per texel by barycentrics; AO_SIZE, R11 in the pack (1 = open). The renderer
+    # multiplies its ambient (and a little of the key) by it.
+    aomap, ao_info = None, None
+    if ao_meshes is not None:
+        import ao as aomod
+        occ = aomod.Occluders([(V, T)] + list(ao_meshes))
+        av = aomod.smooth_vertex(occ.ao(V, Nv), np.asarray(T, np.int64))
+        at = np.zeros((n, n, 1))
+        at[filled, 0] = np.einsum("tk,tk->t", b, av[T[ti]])
+        at = push_pull(at, filled)[..., 0]
+        k = n // AO_SIZE
+        aomap = np.round(np.clip(at.reshape(AO_SIZE, k, AO_SIZE, k).mean((1, 3)), 0, 1) * 255).astype(np.uint8)
+        ao_info = {"size": AO_SIZE, "voxel_m": aomod.VOXEL, "dist_m": aomod.DIST, "dirs": aomod.NDIR,
+                   "vertex_mean": round(float(av.mean()), 4), "vertex_p05": round(float(np.percentile(av, 5)), 4),
+                   "texel_mean": round(float(at[filled].mean()), 4)}
     info = {"size": n_out, "supersample": ss,
             "normal_map": {"tilt_deg_mean": round(float(tilt.mean()), 2), "tilt_deg_p99": round(float(np.percentile(tilt, 99)), 2),
                            "tilt_deg_max": round(float(tilt.max()), 2), "height_m": HEIGHT_M}, "coverage": round(float(down(filled.astype(float)).astype(bool).mean()), 4), "detail": dinfo,
@@ -731,7 +821,9 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
             "skin_mask": {"size": MASK_SIZE, "mean": round(float(mask.mean() / 255), 4)},
             "texels": {k: int(np.asarray(v > 0.5).sum()) for k, v in g.items()},
             "brow_texels": int((brow > 0.5).sum()), "scalp_texels": int((scalp > 0.5).sum())}
-    return out, masks, mask, info, nmap
+    if ao_info:
+        info["ao"] = ao_info
+    return out, masks, mask, info, nmap, aomap
 
 
 def main():
@@ -746,13 +838,23 @@ def main():
     ap.add_argument("--normal", help="v3: tangent-space normal map (RGB PNG, linear, the albedo's size)")
     ap.add_argument("--mh", help="MakeHuman system assets folder (brows)")
     ap.add_argument("--parts", help="parts.npz from parts.py (the scalp under the hair cards)")
+    ap.add_argument("--ao", help="v4: ambient occlusion map (8-bit grey PNG, AO_SIZE, 1 = open); needs --parts")
     a = ap.parse_args()
     body = body_io.load(a.body)
-    hair_V = None
+    hair_V, ao_meshes = None, None
     if a.parts:
         z = np.load(a.parts)
         hair_V = z["hair_V"][z["hair_opaque"]] if "hair_opaque" in z else z["hair_V"]
-    img, masks, mask, info, nmap = bake(body, a.skin, a.size, mh=a.mh, hair_V=hair_V)
+        if a.ao:
+            hT = z["hair_T"]
+            if "hair_opaque" in z:
+                hT = hT[z["hair_opaque"][hT].all(1)]
+            ao_meshes = [(z["eyes_V"], z["eyes_T"]), (z["hair_V"], hT)]
+    elif a.ao:
+        raise SystemExit("--ao needs --parts")
+    img, masks, mask, info, nmap, aomap = bake(body, a.skin, a.size, mh=a.mh, hair_V=hair_V, ao_meshes=ao_meshes)
+    if a.ao:
+        Image.fromarray(aomap, "L").save(a.ao, optimize=False, compress_level=9)
     if a.normal:
         Image.fromarray(nmap, "RGB").save(a.normal, optimize=False, compress_level=9)
     Image.fromarray(img).save(a.out, optimize=False, compress_level=9)
