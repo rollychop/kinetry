@@ -180,3 +180,6 @@ Looked at each:
   (her painted skin is darker than the Light target).
 - App: the in-app 3× zoom aims at the clip's centre, so at 3× a standing body shows the midsection, not the face.
   Proposal for the review: let full-screen zoom drift the target toward the upper body (or a two-finger pan).
+- **Final CI on 3ceb229f**: Debug build green (unit + Robolectric tests incl. the v2 pack checks, screenshots, size
+  gate **APK +204,862 B, AAB +189,408 B** over release-16), 3D render goldens green (27 refreshed), bodies green.
+  UI screens 80–89 refreshed into screens/3d-viewer/ui. `human3d-v3` (female straps) not published yet: merge it then.
