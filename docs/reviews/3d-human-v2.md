@@ -156,6 +156,7 @@ pins committed by the publish job (4f89090d). Body zips **F 1,327,855 B, M 1,184
 
 Format: kmesh unchanged (v3); manifest `human3dVersion` 4 (v3 format plus `ao.ktx`; manifest.py requires it in v4
 packs). Kotlin: `Human3dManifest.VERSION = 4`, `VERSIONS = {1, 2, 3, 4}`; ao.ktx is optional for the renderer.
+JVM tests on the v4 pins (01a859f5): PackReadingTest expects ao.ktx, RigParityTest prune error F 2.57 / M 2.542 mm (LOD0 22k), frame-f/m.json regenerated from the v4 LOD0; core 1210 tests, 0 failed; Debug build green (run 52633449156).
 Sheet: 5 new tiles (squat back shoulders, squat back 3/4 hips, eyes, lips, hairline close); screens/3d/look-gnm-{f,m}.jpg
 refreshed. Critical look at the sheets: male LOD0 front neckline is a smooth scoop (local LOD0 render with the decoded KTX); lips sit on the lips with a soft line between them on both bodies; eyes are warmer with a shaded upper sclera; skin calmer. Still weak: from straight behind at the squat bottom both bodies keep rounded deltoid masses beside a dip at the base of the neck (smaller than v3, close to plain LBS: the shoulders sit high because the pose carries the clavicles with the 40 deg chest lean); the hairline close-up still shows the hair cards' own hard front edge (the scalp paint under it is softer); the male tee back neckline is v3's shallow V.
 
