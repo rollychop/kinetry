@@ -14,7 +14,11 @@ import kotlin.math.sqrt
  *    a hinge (knee, elbow) shape's parent frame is the parent segment's deformation bone nearest the joint (its
  *    largest twist share, e.g. left_leg_twist_3), so the shape turns with the skin it corrects when the thigh or
  *    upper arm is twisted (a squat's toe-out); at the bake poses that bone has no twist, so the shapes are unchanged;
- * 4. the contact step (calf/thigh, forearm/upper arm, hip crease, armpit) with the constants stored in the file.
+ * 4. the contact step (calf/thigh, forearm/upper arm, hip crease, armpit) with the constants stored in the file;
+ *    v3 files: the first pass's push is smoothed over the mesh's edges (smooth_rounds Jacobi rounds on the contact
+ *    segments) and the step runs again from the smoothed result.
+ * Swing shapes: v3 (kind 2) normalised RBF, weight = clamp(sum coef_i phi_i / sum phi_i, 0, 1) with
+ * phi_i = exp(-(a_i^2 - min a^2) / sigma^2); v2 (kind 1) unnormalised.
  * Allocation-free after construction.
  */
 class BodyDeformer(val mesh: KMesh) {
@@ -41,6 +45,39 @@ class BodyDeformer(val mesh: KMesh) {
     private val hipMid0 = c.getValue("hip_mid0")
     private val hipMid1 = c.getValue("hip_mid1")
     private val s = DoubleArray(64)
+    private val smoothRounds = c.getValue("smooth_rounds").toInt()
+    private val smoothLambda = c.getValue("smooth_lambda")
+    // contact smoothing (v3): CSR adjacency of the unique edges, the contact-segment mask, scratch
+    private val adjStart: IntArray
+    private val adj: IntArray
+    private val inContact = BooleanArray(v) { mesh.segments[it].toInt() != 0 }
+    private val pre = DoubleArray(if (smoothRounds > 0) 3 * v else 0)
+    private val push = DoubleArray(if (smoothRounds > 0) 3 * v else 0)
+    private val acc = DoubleArray(if (smoothRounds > 0) 3 * v else 0)
+    private val angles = DoubleArray(256)
+
+    init {
+        if (smoothRounds > 0) {
+            val keys = HashSet<Long>()
+            val ix = mesh.indices
+            for (t in 0 until ix.size / 3) for (e in 0 until 3) {
+                val a = ix[3 * t + e]; val b = ix[3 * t + (e + 1) % 3]
+                if (a != b) keys += minOf(a, b).toLong() shl 32 or maxOf(a, b).toLong()
+            }
+            val deg = IntArray(v)
+            for (k in keys) { deg[(k ushr 32).toInt()]++; deg[(k and 0xffffffffL).toInt()]++ }
+            adjStart = IntArray(v + 1)
+            for (i in 0 until v) adjStart[i + 1] = adjStart[i] + deg[i]
+            adj = IntArray(adjStart[v])
+            val fill = adjStart.copyOf(v)
+            for (k in keys.sorted()) {
+                val a = (k ushr 32).toInt(); val b = (k and 0xffffffffL).toInt()
+                adj[fill[a]++] = b; adj[fill[b]++] = a
+            }
+        } else {
+            adjStart = IntArray(0); adj = IntArray(0)
+        }
+    }
     private val frameScratch = DoubleArray(24)
 
     private fun j(name: String) = Pose3d.index(name)
@@ -158,13 +195,30 @@ class BodyDeformer(val mesh: KMesh) {
         val vx = s[30] * dx + s[31] * dy + s[32] * dz
         val vy = s[33] * dx + s[34] * dy + s[35] * dz
         val vz = s[36] * dx + s[37] * dy + s[38] * dz
-        var sum = 0.0
-        for (i in cor.coef.indices) {
-            val dot = (cor.samples[3 * i] * vx + cor.samples[3 * i + 1] * vy + cor.samples[3 * i + 2] * vz).coerceIn(-1.0, 1.0)
-            val a = acos(dot) / cor.sigma
-            sum += exp(-a * a) * cor.coef[i]
+        val n2 = cor.coef.size
+        if (cor.kind == 1) {
+            var sum = 0.0
+            for (i in 0 until n2) {
+                val dot = (cor.samples[3 * i] * vx + cor.samples[3 * i + 1] * vy + cor.samples[3 * i + 2] * vz).coerceIn(-1.0, 1.0)
+                val a = acos(dot) / cor.sigma
+                sum += exp(-a * a) * cor.coef[i]
+            }
+            return sum.coerceIn(0.0, 1.0)
         }
-        return sum.coerceIn(0.0, 1.0)
+        var minA2 = Double.MAX_VALUE
+        for (i in 0 until n2) {
+            val dot = (cor.samples[3 * i] * vx + cor.samples[3 * i + 1] * vy + cor.samples[3 * i + 2] * vz).coerceIn(-1.0, 1.0)
+            val a = acos(dot)
+            angles[i] = a * a
+            if (a * a < minA2) minA2 = a * a
+        }
+        val s2 = cor.sigma * cor.sigma
+        var num = 0.0; var den = 0.0
+        for (i in 0 until n2) {
+            val ph = exp(-(angles[i] - minA2) / s2)
+            num += ph * cor.coef[i]; den += ph
+        }
+        return (num / den).coerceIn(0.0, 1.0)
     }
 
     /** Angle (radians) between segments a->b and b->c of the posed logical joints. */
@@ -203,6 +257,27 @@ class BodyDeformer(val mesh: KMesh) {
     private val k = DoubleArray(12) // hinge frame: o, n, m, k
 
     private fun contact() {
+        if (smoothRounds <= 0) { contactPass(); return }
+        System.arraycopy(positions, 0, pre, 0, 3 * v)
+        contactPass()
+        for (i in 0 until 3 * v) push[i] = positions[i] - pre[i]
+        repeat(smoothRounds) {
+            for (i in 0 until v) {
+                val st = adjStart[i]; val en = adjStart[i + 1]
+                var ax = 0.0; var ay = 0.0; var az = 0.0
+                for (q in st until en) { val nb = 3 * adj[q]; ax += push[nb]; ay += push[nb + 1]; az += push[nb + 2] }
+                val dg = maxOf(en - st, 1).toDouble()
+                acc[3 * i] = ax / dg; acc[3 * i + 1] = ay / dg; acc[3 * i + 2] = az / dg
+            }
+            for (i in 0 until v) if (inContact[i]) for (k in 0 until 3) {
+                push[3 * i + k] += smoothLambda * (acc[3 * i + k] - push[3 * i + k])
+            }
+        }
+        for (i in 0 until 3 * v) positions[i] = pre[i] + push[i]
+        contactPass()
+    }
+
+    private fun contactPass() {
         val cw = mesh.contactWeight
         val fade0 = c.getValue("hinge_fade0_deg"); val fade1 = c.getValue("hinge_fade1_deg")
         val in0 = c.getValue("hinge_in0"); val in1 = c.getValue("hinge_in1")

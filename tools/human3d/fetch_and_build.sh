@@ -30,6 +30,8 @@ curl -fsSL --retry 3 -o "$DIST/gnm-model-card.md" "$MIRROR/gnm-model-card.md" \
   || curl -fsSL --retry 3 -o "$DIST/gnm-model-card.md" "$CARD" \
   || curl -fsSL --retry 3 -o "$DIST/gnm-model-card.md" "${CARD/\/raw\//\/resolve\/}" \
   || { [ -s "$DIST/gnm-model-card.md" ] && echo "model card: Hugging Face refused; using the copy from the first build"; }
+# the card the gate reads, by its pinned SHA-256 (M0 review #11)
+echo "$(j "$L" gnmModel cardSha256)  $DIST/gnm-model-card.md" | sha256sum -c -
 # MakeHuman system assets (CC0) and the studio HDRI (CC0) from the mirror, by pinned SHA-256
 for key in mhSystemAssets hdri; do
   F=$(j "$L" $key file); S=$(j "$L" $key sha256)
@@ -48,7 +50,8 @@ echo "$BSHA  .h3d-cache/$BF" | sha256sum -c -
 rm -rf /tmp/blender && mkdir -p /tmp/blender && tar -xJf .h3d-cache/$BF -C /tmp/blender --strip-components 1
 /tmp/blender/blender --version | head -3 > "$DIST/blender-version.txt"
 cat "$DIST/blender-version.txt"
-# EtcTool (ETC2 encoder, KTX container), Release build
+# EtcTool (ETC2 encoder, KTX container), Release build; its LICENSE (Apache 2.0) by pinned SHA-256
+echo "$(j "$L" etc2comp licenseSha256)  /tmp/src/etc2comp/LICENSE" | sha256sum -c -
 cmake -S /tmp/src/etc2comp -B /tmp/etc2comp/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   -DCMAKE_CXX_FLAGS="-O2 -ffp-contract=off -w" > "$DIST/etc2comp-cmake.log" 2>&1 \
   || { tail -30 "$DIST/etc2comp-cmake.log"; exit 1; }
@@ -57,7 +60,7 @@ cmake --build /tmp/etc2comp/build --target EtcTool -j 4 > "$DIST/etc2comp-build.
 test -x /tmp/etc2comp/build/EtcTool/EtcTool
 # Python for GNM (numpy backend imports only)
 python -m venv /tmp/venv-gnm
-/tmp/venv-gnm/bin/pip install -q -r "$H/requirements-gnm.txt"
+/tmp/venv-gnm/bin/pip install -q --require-hashes -r "$H/requirements-gnm.lock"
 /tmp/venv-gnm/bin/pip freeze > "$DIST/freeze-gnm.txt"
 P=/tmp/venv-gnm/bin/python
 for s in f m; do

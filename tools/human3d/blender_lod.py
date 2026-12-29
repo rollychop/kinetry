@@ -33,10 +33,15 @@ m.use_symmetry = True
 m.symmetry_axis = "X"
 m.use_collapse_triangulate = True
 if protect:
+    # our-frame positions straight from the OBJ (the importer keeps the vertex order; its axis conversion may live
+    # in the mesh or the object, so the mesh's own coordinates aren't used)
+    src_v = [tuple(float(t) for t in ln.split()[1:4]) for ln in open(src) if ln.startswith("v ")]
+    if len(src_v) != len(o.data.vertices):
+        raise SystemExit(f"protect: OBJ has {len(src_v)} vertices, Blender {len(o.data.vertices)}")
     g = o.vertex_groups.new(name="protect")
     kept = 0
     for v in o.data.vertices:
-        x, y, z = v.co.x, v.co.z, -v.co.y   # Blender (x, -z, y) -> ours
+        x, y, z = src_v[v.index]
         w = 1.0
         for cx, cy, cz, r0, r1 in protect:
             d = ((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) ** 0.5

@@ -9,7 +9,7 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 
 sourceSets {
-    main { kotlin.srcDir("../../core/src/main/kotlin") }
+    main { kotlin.srcDir("../../core/src/main/kotlin"); resources.srcDir("../../core/src/main/resources") }
     test { kotlin.srcDir("../../core/src/test/kotlin"); resources.srcDir("../../core/src/test/resources") }
 }
 

@@ -40,7 +40,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -51,13 +51,13 @@ jobs:
           python-version: '3.12'
       - name: Pipeline tests
         run: |
-          python -m pip install -q numpy==2.2.6 pillow==11.2.1
+          python -m pip install -q --require-hashes -r tools/human3d/requirements-test.lock
           python -I -m unittest discover -s tools/human3d/tests -v
 
   build:
     needs: test
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-build]')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -82,11 +82,15 @@ jobs:
       - name: Fetch the pinned sources, build the bodies, licence gate
         run: bash tools/human3d/fetch_and_build.sh dist work
 
-      - name: Deformation checks
+      # v2: eyes and hair cards (MakeHuman CC0) fitted to each head first; the look sheet and the packs use them
+      - name: Parts and deformation checks
         run: |
           set -e -o pipefail
-          for b in gnm-f gnm-m; do
-            /tmp/venv-gnm/bin/python -I tools/human3d/bakeoff.py --body work/$b.npz --out work/$b
+          for s in f m; do
+            /tmp/venv-gnm/bin/python -I tools/human3d/parts.py --body work/gnm-$s.npz --mh /tmp/src/mh --out work/parts-$s
+          done 2>&1 | tee dist/parts.log
+          for s in f m; do
+            /tmp/venv-gnm/bin/python -I tools/human3d/bakeoff.py --body work/gnm-$s.npz --out work/gnm-$s --parts work/parts-$s/parts.npz
           done 2>&1 | tee dist/bakeoff.log
           /tmp/venv-gnm/bin/python -I tools/human3d/report.py --work work --out dist
 
@@ -100,7 +104,9 @@ jobs:
           [ -f dist/pack/body-f.json ] || exit 0
           /tmp/venv-gnm/bin/python -I tools/human3d/manifest.py --packs dist/pack --lock tools/human3d/inputs.lock.json \
             --resolved dist/resolved.json --gate dist/gate.json --blender-version "$(head -1 dist/blender-version.txt)" \
-            --probe dist/pack/studio-probe.kprb --out dist/pack/human3d-manifest.json
+            --runner "$ImageOS $ImageVersion" \
+            --probe dist/pack/studio-probe.kprb --metrics work/gnm-f/metrics.json --metrics work/gnm-m/metrics.json \
+            --out dist/pack/human3d-manifest.json || touch dist/manifest-failed
 
       # About 50 minutes of Cycles on a runner: manual runs, or "[h3d-sheet]" in the commit message.
       - name: Look sheet (Blender, Cycles CPU)
@@ -111,10 +117,17 @@ jobs:
           for b in gnm-f gnm-m; do
             /tmp/blender/blender -b --factory-startup --python-exit-code 1 -P tools/human3d/blender_sheet.py -- \
               --shots work/$b/shots.json --out work/$b/png --samples 24 --lod0 16000 --res 640 \
-              --albedo work/body-${b#gnm-}-albedo.png --hdri "$HDR"
+              --albedo work/body-${b#gnm-}-albedo.png --hdri "$HDR" \
+              --eyes-tex work/parts-${b#gnm-}/eyes.png --hair-tex work/parts-${b#gnm-}/hair.png
           done 2>&1 | grep -v "^Fra:" | tee dist/blender.log | tail -40
           /tmp/venv-gnm/bin/python -I tools/human3d/compose_sheet.py --work work --out dist/sheets
           for b in gnm-f gnm-m; do mkdir -p dist/png/$b && cp work/$b/png/*.png work/$b/metrics.json dist/png/$b/; done
+          for s in f m; do mkdir -p dist/parts-$s && cp work/parts-$s/*.png work/parts-$s/parts.json dist/parts-$s/; done
+
+      # The manifest's budgets and gates fail the build here, after the look sheet (its pictures help to see why).
+      - name: Manifest gates
+        run: |
+          if [ -f dist/manifest-failed ]; then echo "manifest gates failed (see Body packs)"; exit 1; fi
 
       # Our body files (numpy only, Apache-derived) for local metric and texture runs: report branch only.
       - name: Keep the body files for the report
@@ -134,7 +147,7 @@ jobs:
   mirror:
     needs: test
     if: (github.event_name == 'workflow_dispatch' && inputs.mirror) || contains(github.event.head_commit.message, '[h3d-mirror]')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     permissions:
       contents: write
@@ -187,7 +200,7 @@ jobs:
   # Rebuilds the packs from scratch on a fresh runner (no renders) and compares every SHA-256 with the build's.
   verify:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -220,7 +233,7 @@ jobs:
   publish:
     needs: [build, verify]
     if: github.event_name == 'workflow_dispatch' && inputs.publish
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
@@ -289,7 +302,7 @@ jobs:
   report:
     needs: build
     if: always() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-build]'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write

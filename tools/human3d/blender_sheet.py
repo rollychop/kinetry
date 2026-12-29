@@ -5,7 +5,8 @@ blender -b --factory-startup --python-exit-code 1 -P blender_sheet.py -- --shots
 
 Every body is rendered in the same studio: a seamless cyclorama (floor curving into the backdrop), the pinned Poly
 Haven studio HDRI as the world (--hdri, the same file the app's light probe comes from) plus a soft key, fill and
-rim, the body's own albedo (--albedo, bake.py; plain skin shader without it) and dark eyes. With --lod0 the front shot is also rendered after a Decimate (collapse) to that
+rim, the body's own albedo (--albedo, bake.py; plain skin shader without it), v2: the eyes (--eyes-tex) and hair
+cards (--hair-tex, alpha) of parts.py. With --lod0 the front shot is also rendered after a Decimate (collapse) to that
 many triangles, to judge faceting at full-body framing.
 """
 import json
@@ -38,6 +39,7 @@ scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
 scene.cycles.samples = SAMPLES
+scene.cycles.transparent_max_bounces = 64  # stacked hair cards
 scene.cycles.use_denoising = True
 try:
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
@@ -96,8 +98,37 @@ def mat_plain(name, rgb, rough):
     return m
 
 
+def mat_tex(name, png, rough, alpha=False):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = rough
+    if png and os.path.exists(png):
+        tex = m.node_tree.nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(png)
+        tex.interpolation = "Cubic"
+        m.node_tree.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+        if alpha:
+            tex.image.alpha_mode = "STRAIGHT"
+            m.node_tree.links.new(tex.outputs["Alpha"], b.inputs["Alpha"])
+    if alpha:
+        for attr, val in (("blend_method", "HASHED"), ("surface_render_method", "DITHERED")):
+            if hasattr(m, attr):
+                try:
+                    setattr(m, attr, val)
+                except TypeError:
+                    pass
+    if "Coat Weight" in b.inputs and not alpha:
+        b.inputs["Coat Weight"].default_value = 0.6
+        b.inputs["Coat Roughness"].default_value = 0.03
+    return m
+
+
 SKIN = mat_skin()
-EYE = mat_plain("eye", (0.08, 0.06, 0.05), 0.15)
+EYES_PNG = arg("--eyes-tex")
+HAIR_PNG = arg("--hair-tex")
+EYE = mat_tex("eye", EYES_PNG, 0.25) if EYES_PNG else mat_plain("eye", (0.08, 0.06, 0.05), 0.15)
+HAIR = mat_tex("hair", HAIR_PNG, 0.45, alpha=True)
 CYC = mat_plain("cyclorama", (0.55, 0.56, 0.58), 0.9)
 
 # Cyclorama: a round studio bowl (flat floor curving up into a wall), so every yaw sees a seamless backdrop.
@@ -189,6 +220,8 @@ for s in spec["shots"]:
     objs = load(os.path.join(base, "shots", s["mesh"]), SKIN)
     if s.get("eyes") and os.path.exists(os.path.join(base, "shots", s["eyes"])):
         objs += load(os.path.join(base, "shots", s["eyes"]), EYE)
+    if s.get("hair") and os.path.exists(os.path.join(base, "shots", s["hair"])):
+        objs += load(os.path.join(base, "shots", s["hair"]), HAIR)
     for o in objs:
         o["body_part"] = 1
     place_camera(s["target"], s["yaw"], s["dist"], s["lens"], s.get("elev", 0))

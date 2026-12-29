@@ -10,7 +10,12 @@ corrective shapes baked (dual-quaternion source in each joint's mid frame, plus 
 to the Kinetry .kmesh format.
 
 Skin texture detail: high-pass of a MakeHuman system-assets skin (young_lightskinned_*_diffuse), CC0 1.0
-(https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). Skin tone, clothes and hair
-cap are Kinetry's own. Studio lighting probe (studio-probe.kprb, a separate file of the release): made from Poly Haven
+(https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). Skin tone and clothes are
+Kinetry's own.
+
+Eyes, hair cards and brows (since human3d-v2), also from the MakeHuman system assets, CC0 1.0 (no attribution
+required; credited with thanks): the high-poly eyeball and its eye map (iris re-coloured), hair "ponytail01"
+(female) and "short02" (male) re-fitted to our heads and re-coloured, and the alpha of eyebrow "eyebrow010"
+projected into our albedo. Studio lighting probe (studio-probe.kprb, a separate file of the release): made from Poly Haven
 "studio_small_09", CC0 1.0 (https://polyhaven.com/a/studio_small_09).
 The exact pins (source commits, file SHA-256s) are in human3d-manifest.json of the same release.

@@ -1,5 +1,5 @@
-"""Packs one body into the app's data: .kmesh LODs (geometry, rig, 4 weights, correctives), parity fixtures and a
-deterministic zip with the attribution and licence texts.
+"""Packs one body into the app's data: .kmesh LODs (geometry, rig, 4 weights, correctives), the eye and hair-card
+parts (v2), parity fixtures and a deterministic zip with the textures, attribution and licence texts.
 
 python3 -I pack.py --body work/gnm-f.npz --lod0 lod0.obj --lod1 lod1.obj --out dist/pack [--licence-dir dir]
 python3 -I pack.py --body work/gnm-f.npz --write-rest-obj rest.obj      (input for blender_lod.py)
@@ -381,6 +381,50 @@ def pack_lod(body, lod_obj, keep, remap, cors, name, outdir, fixtures=False, ref
     return info
 
 
+def pack_part(body, keep, V, T, corner_uv, name, outdir, two_sided=False):
+    """A rigid part (eyes, hair cards) as a .kmesh v3: the body's skeleton, logical joints and contact constants,
+    every vertex weighted 255 on the head bone, contact segment 0 and weight 0, no shapes."""
+    dnames = body.extra.get("deformation_joint_names") or body.joint_names
+    ctrl = body.extra.get("deformation_control_index") or list(range(len(dnames)))
+    tdi = body.extra.get("twist_driver_indices") or [-1] * len(dnames)
+    tfr = body.extra.get("twist_fractions") or [0.0] * len(dnames)
+    keep_pos = {d: i for i, d in enumerate(keep)}
+    bones = []
+    for d in keep:
+        c = ctrl[d]
+        par = body.parents[c] if d == c else c
+        while par >= 0 and par not in keep_pos:
+            par = body.parents[par]
+        bones.append({"name": dnames[d], "parent": keep_pos.get(par, -1) if par >= 0 else -1,
+                      "control": keep_pos.get(c, -1), "twist_driver": keep_pos.get(tdi[d], -1) if tdi[d] >= 0 else -1,
+                      "twist_fraction": float(tfr[d]), "bind": [float(x) for x in body.joints[c]]})
+    dn_kept = [dnames[d] for d in keep]
+    cn = list(body.joint_names)
+    logical = [(k, dn_kept.index(cn[body.logical[k]])) for k in poses.NAMES]
+    head = dict(logical)["head"]
+    corner_v = T.reshape(-1).astype(np.int64)
+    uvq = np.round(np.clip(corner_uv.reshape(-1, 2) % 1.0, 0, 1) * 65535).astype(np.int64)
+    keyv = corner_v * (1 << 34) + uvq[:, 0] * (1 << 17) + uvq[:, 1]
+    _, first, inv = np.unique(keyv, return_index=True, return_inverse=True)
+    src_v = corner_v[first]
+    out_uv = np.clip(corner_uv.reshape(-1, 2) % 1.0, 0, 1)[first]
+    out_tris = inv.reshape(-1, 3)
+    Vo = V[src_v]
+    N = rigmath.vertex_normals(V, T)[src_v]
+    n = len(Vo)
+    jidx = np.zeros((n, 4), np.uint8)
+    jidx[:, 0] = head
+    jw = np.zeros((n, 4), np.uint8)
+    jw[:, 0] = 255
+    params = correctives.contact_params(body)
+    path = os.path.join(outdir, f"{name}.kmesh")
+    size = kmesh.write(path, Vo, N, out_uv, jidx, jw, out_tris, bones, [], np.zeros(n, np.uint8), logical,
+                       correctives.contact_constants(params), np.zeros(n))
+    kmesh.read(path)
+    return {"file": f"{name}.kmesh", "bytes": size, "verts": int(n), "tris": int(len(out_tris)), "bone": "head",
+            "two_sided": two_sided, "sha256": sha256(path)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--body", required=True)
@@ -392,6 +436,9 @@ def main():
     ap.add_argument("--attribution", help="ATTRIBUTION.md to put in the zip")
     ap.add_argument("--licence", action="append", default=[], help="name=path of a licence text for the zip")
     ap.add_argument("--texture", action="append", default=[], help="name=path of a texture (.ktx) for the zip")
+    ap.add_argument("--parts", help="parts.npz from parts.py (eyes, hair cards)")
+    ap.add_argument("--parts-json", help="parts.json from parts.py")
+    ap.add_argument("--bake-json", help="bake.json from bake.py (skin tone, mask)")
     a = ap.parse_args()
     body = body_io.load(a.body)
     rig.ensure_poses(body, poses.ALL_POSES)
@@ -415,6 +462,23 @@ def main():
                       ("sigma", "cond", "coef_max") if q in v}} for k, v in drivers.items()}
     man["identity"] = {k: body.extra[k] for k in ("identity_seed", "candidate") if k in body.extra}
     files = {os.path.basename(l["file"]): os.path.join(a.out, l["file"]) for l in man["lods"]}
+    if a.parts:
+        z = np.load(a.parts)
+        man["parts"] = {}
+        for part, two in (("eyes", False), ("hair", True)):
+            info = pack_part(body, keep, z[f"{part}_V"], z[f"{part}_T"], z[f"{part}_UV"], f"{name}-{part}", a.out, two)
+            info["texture"] = f"{part}.ktx"
+            info["material"] = {"eyes": "eye: glossy (roughness ~0.1), opaque",
+                                "hair": "hair cards: alpha (test 0.5 or blend, depth-sorted), two-sided, roughness ~0.45"}[part]
+            man["parts"][part] = info
+            files[info["file"]] = os.path.join(a.out, info["file"])
+        if a.parts_json:
+            man["parts"]["fit"] = json.load(open(a.parts_json))
+    if a.bake_json:
+        bj = json.load(open(a.bake_json))
+        man["skin"] = {"albedo_skin_srgb": bj["skin_srgb"], "mask": "skinmask.ktx",
+                       "tint": "albedo_lin * mix(1, tone_lin / albedo_skin_lin, mask) (R6)",
+                       "mask_mean": bj.get("skin_mask", {}).get("mean")}
     man["textures"] = []
     for spec in a.texture:
         n, p = spec.split("=", 1)
