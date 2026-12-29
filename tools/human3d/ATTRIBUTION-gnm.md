@@ -6,5 +6,11 @@ Version 2.0 (LICENSE-Apache-2.0.txt in this archive).
 
 Modified by Kinetry: one identity sampled from a fixed seed (not a real person), skin only (teeth, gums and tongue
 removed), decimated to two levels of detail, fingers merged into the hand bone, weights pruned to 4 per vertex,
-corrective shapes baked (delta mush + contact flattening), converted to the Kinetry .kmesh format.
+corrective shapes baked (dual-quaternion source in each joint's mid frame, plus a runtime contact step), converted
+to the Kinetry .kmesh format.
+
+Skin texture detail: high-pass of a MakeHuman system-assets skin (young_lightskinned_*_diffuse), CC0 1.0
+(https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). Skin tone, clothes and hair
+cap are Kinetry's own. Studio lighting probe (studio-probe.kprb, a separate file of the release): made from Poly Haven
+"studio_small_09", CC0 1.0 (https://polyhaven.com/a/studio_small_09).
 The exact pins (source commits, file SHA-256s) are in human3d-manifest.json of the same release.
