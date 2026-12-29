@@ -180,15 +180,30 @@ fun main(args: Array<String>) {
                 Triple("armpit", bottom, Triple(OrbitCamera.Preset.SIDE, 7, -0.05f)),
                 Triple("back", bottom, Triple(OrbitCamera.Preset.BACK, 3, 0f)),
             )
-            for ((name, t, view) in shots) {
-                rr.pose(t)
-                val (preset, joint, lift) = view
-                val j = rr.body.joints
-                val cam = OrbitCamera(); cam.preset(preset, instant = true)
-                cam.aspect = 4f / 3f; cam.setFit(rr.fit); cam.setZoom(3f)
-                cam.setTarget(j[3 * joint].toFloat(), j[3 * joint + 1].toFloat() + lift, j[3 * joint + 2].toFloat(), instant = true)
-                ImageIO.write(hi.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "closeup-$sex-$name.png"))
+            // the Deep tone (the darkest, where the baked occlusion and the lower exposure show most) on the face and
+            // the back at the squat's bottom, next to the Light ones
+            val deep = setOf("face34", "back", "shoulder")
+            for (tone in listOf(0, HumanRenderer.SKIN_TONES.lastIndex)) {
+                rr.setTone(tone)
+                for ((name, t, view) in shots) {
+                    if (tone != 0 && name !in deep) continue
+                    rr.pose(t)
+                    val (preset, joint, lift) = view
+                    val j = rr.body.joints
+                    val cam = OrbitCamera(); cam.preset(preset, instant = true)
+                    cam.aspect = 4f / 3f; cam.setFit(rr.fit); cam.setZoom(3f)
+                    cam.setTarget(j[3 * joint].toFloat(), j[3 * joint + 1].toFloat() + lift, j[3 * joint + 2].toFloat(), instant = true)
+                    val suffix = if (tone == 0) "" else "-deep"
+                    ImageIO.write(hi.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "closeup-$sex-$name$suffix.png"))
+                }
+                if (tone != 0) {
+                    rr.pose(bottom)
+                    ImageIO.write(big.render(rr, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(review, "$sex-three_quarter-bottom-deep.png"))
+                    val back = OrbitCamera(); back.preset(OrbitCamera.Preset.BACK, instant = true)
+                    ImageIO.write(big.render(rr, back, HumanRenderer.Look.LIGHT), "png", File(review, "$sex-back-bottom-deep.png"))
+                }
             }
+            rr.setTone(0)
             if (rr !== r) rr.release()
         }
         // the app's 3x on a standing body in the portrait full-screen view: target at the head joint (a pinch toward the

@@ -50,7 +50,7 @@ class ManifestEdgeTest {
     }
 
     @Test fun versionsOutsideTheKnownSetAreRefused() {
-        for (v in listOf(0, -1, 4, 1000)) refused("version $v", root.with("human3dVersion", JsonPrimitive(v)).toString())
+        for (v in listOf(0, -1, Human3dManifest.VERSION + 1, 1000)) refused("version $v", root.with("human3dVersion", JsonPrimitive(v)).toString())
         refused("version missing", root.with("human3dVersion", null).toString())
     }
 

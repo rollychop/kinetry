@@ -227,7 +227,8 @@ void main() {
 #endif
     vec3 irr = max(irradiance(n), vec3(0.0)) * uAmbient * occ;
     // the key: wrapped diffuse on skin (light bleeds a little past the terminator, which turns warm there), plain
-    // Lambert elsewhere; the occlusion darkens it less than the ambient (it comes from one side)
+    // Lambert elsewhere; the occlusion darkens it half as much as the ambient (it comes from one side; the pack notes:
+    // ambient x ao, key x mix(1, ao, 0.5))
     float ndl = dot(n, uKeyDir);
 #ifdef SKIN
     const float WRAP = 0.3;
@@ -241,7 +242,7 @@ void main() {
     vec3 key = uKeyCol * max(ndl, 0.0);
 #endif
     key += uFillCol * max(dot(n, uFillDir), 0.0);
-    key *= mix(1.0, occ, 0.6);
+    key *= mix(1.0, occ, 0.5);
     vec3 diffuse = albedo * (irr + key) * uMat.z;
     vec3 r = reflect(-v, n);
     vec3 pre = textureLod(uEnv, r, rough * uEnvMaxLod).rgb;
@@ -252,7 +253,7 @@ void main() {
     float shin = clamp(2.0 / max(rough * rough * rough * rough, 1e-4) - 2.0, 1.0, 2048.0);
     float kspec = (shin + 8.0) / 25.1327 * pow(max(dot(n, hv), 0.0), shin) * max(ndl, 0.0);
     float fres = 0.028 + 0.972 * pow(1.0 - max(dot(hv, v), 0.0), 5.0);
-    spec += uKeyCol * kspec * fres * uMat.y * mix(1.0, occ, 0.6);
+    spec += uKeyCol * kspec * fres * uMat.y * mix(1.0, occ, 0.5);
 #ifdef HAIR
     // a softer rim: cards seen edge-on catch the grazing Fresnel as bright slivers; let it fade at grazing angles
     spec *= smoothstep(0.0, 0.45, nv);
