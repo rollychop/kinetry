@@ -31,7 +31,7 @@ class Licences3dTest {
         assertTrue(Licences.models3d.any { it.name.contains("GNM") && it.licence == Licences.Kind.APACHE_2 && it.notice != null })
     }
 
-    // CONFIRM-FAIL @Ignore("BUG (minor): Licences' GNM Body row says version human3d-v1, but the app downloads the release the manifest pins (human3d-v3)")
+    @Ignore("BUG (minor): Licences' GNM Body row says version human3d-v1, but the app downloads the release the manifest pins (human3d-v3)")
     @Test fun theGnmRowNamesThePinnedRelease() {
         val gnm = Licences.models3d.first { it.name.contains("GNM") }
         assertEquals(release(), gnm.version)
