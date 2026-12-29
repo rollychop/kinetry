@@ -113,7 +113,9 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 
 ## 3D view M2 (branch `wip/3d-viewer`; report [3d-human-m2.md](reviews/3d-human-m2.md))
 
-- [ ] Review loop: code reviewer + UI/UX critic + tester (`wip/3d-viewer-tests`), fixer, recheck, merge (first user-visible 3D).
+- [ ] Review loop: code reviewer + UI/UX critic + tester (`wip/3d-viewer-tests`), fixer, recheck, merge (first user-visible 3D). Reviews and tests done, fix round 1 done (Dec 29, tables in the three m2 review files); recheck next.
+- [ ] M2 leftovers after fix round 1: UI 1c (CI tile of the viewer next to the Blender sheet), UI 11 (camera target ~10 % lower at the squat bottom), Deep tone reads darker under the lower exposure (check with v4 AO); code nits: `zoomAt` uses `baseDistance` (drift when the cylinder floor pushes the eye back), weld hash collision chain, assets cache dropped on trim, `pip install numpy` hash lock in debug-build.yml; S11 owner call (R17 200 KB vs AAB +226 KB).
+- [ ] When `human3d-v4` publishes: merge origin/wip/3d-human into wip/3d-viewer, switch pins, refresh goldens and posters (the viewer already reads `ao.ktx`).
 - [ ] Look items that belong to the packs (v2 on `wip/3d-human`): shoulder bulge with arms forward at 140°, a hairline crack at the armpit in close views, no eyes/brows yet, skin mask (the shader guesses skin by colour until the pack carries a mask).
 - [ ] Props (M3): goblet and sumo squats hold nothing yet ("Shown without the weight").
 - [ ] R11d emulator smoke (swiftshader, manual dispatch): not built; the llvmpipe goldens cover the shaders and the JVM tests the GL thread's logic only.
