@@ -307,12 +307,19 @@ def contact_events(A, side, rate):
     return on[keep], off[keep]
 
 
+def zeni_events(A, side, rate):
+    """Zeni et al. 2008 (walking): strike = the heel furthest forward of the sacrum, toe-off = the toe furthest back."""
+    return peaks(A[f"_heel_rel_{side}"], rate, 0.6), peaks(A[f"_toe_rel_{side}"], rate, 0.6, "min")
+
+
 def strides(A, rate, kind):
-    """Right foot strikes (contact onsets) to the next; strides off the median length by > 12 % are dropped.
-    Returns the strides and every toe-off of each side."""
-    hs, to_r = contact_events(A, "r", rate)
-    _, to_l = contact_events(A, "l", rate)
-    hs_l, _ = contact_events(A, "l", rate)
+    """Right foot strike to the next; strides off the median length by > 12 % are dropped. Walk: Zeni's events
+    (the height rule cut walking stance to 0.55: a rolling heel and toe sit above 18 mm at the ends of stance);
+    jog: contact from the marker heights (Zeni put running toe-off late). Returns the strides and each side's
+    events."""
+    ev = zeni_events if kind == "walk" else contact_events
+    hs, to_r = ev(A, "r", rate)
+    hs_l, to_l = ev(A, "l", rate)
     d = np.diff(hs)
     med = np.median(d)
     keep = [(a, b) for a, b in zip(hs[:-1], hs[1:]) if abs((b - a) - med) <= 0.12 * med]
