@@ -211,6 +211,8 @@ fun Human3dHeader(
                     scope.launch {
                         runCatching { src.discard(tile.body) }
                         loadError = H3dError.FILES
+                        // stay on the 3D tab: its setup card now says what happened and offers the download again
+                        show3d = true
                     }
                 },
             )
