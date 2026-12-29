@@ -110,6 +110,9 @@ class OrbitCamera {
     /** Barycentric weights of the followed point in [followTri] (the third is 1 − both). */
     var followU = 0f; private set
     var followV = 0f; private set
+    /** The skeleton segment ([PosedBody.SEGMENTS]) the followed point turns round, and the place along it. */
+    var followSeg = 0; private set
+    var followT = 0f; private set
 
     /** A double-tap waiting for the renderer's hit test: NDC x, y ([pick]); NaN when none. */
     var pickX = Float.NaN; private set
@@ -223,15 +226,15 @@ class OrbitCamera {
     fun pickDone() { pickX = Float.NaN; pickY = Float.NaN }
 
     /**
-     * Glides to 3× on the body point in triangle [tri] at barycentric ([u], [v]) and follows it as the body moves
-     * (the renderer feeds its posed position through [followPoint]); with [instant], jumps at the next point.
-     * A double-tap on the part already in focus at 3× goes back ([reset]).
+     * Glides to [toZoom] on the body point in triangle [tri] at barycentric ([u], [v]), pulled toward its place [t]
+     * on skeleton segment [seg] (the part's middle), and follows it as the body moves (the renderer feeds the posed
+     * point through [followPoint]); with [instant], jumps at the next point.
      */
-    fun focusOn(tri: Int, u: Float, v: Float, instant: Boolean) {
-        followTri = tri; followU = u; followV = v
+    fun focusOn(tri: Int, u: Float, v: Float, seg: Int, t: Float, toZoom: Float, instant: Boolean) {
+        followTri = tri; followU = u; followV = v; followSeg = seg; followT = t
         jumpToFollow = instant
-        goal[2] = FOCUS_ZOOM
-        if (instant) { zoom = FOCUS_ZOOM; vel[2] = 0f }
+        goal[2] = toZoom.coerceIn(MIN_ZOOM, MAX_ZOOM)
+        if (instant) { zoom = goal[2]; vel[2] = 0f }
         springing = !settled()
     }
 
@@ -440,8 +443,9 @@ class OrbitCamera {
         const val MAX_PITCH = 85f
         const val MIN_ZOOM = 0.6f
         const val MAX_ZOOM = 3f
-        /** A double-tap on the body zooms to this. */
+        /** A double-tap on the head zooms to this (the face fills the view); on any other part to [PART_ZOOM]. */
         const val FOCUS_ZOOM = 3f
+        const val PART_ZOOM = 2.5f
         /** Half the view's height at 3× (metres): about a head and neck. */
         const val CLOSE_HALF_VIEW = 0.2f
         const val MIN_DIST = 0.45f

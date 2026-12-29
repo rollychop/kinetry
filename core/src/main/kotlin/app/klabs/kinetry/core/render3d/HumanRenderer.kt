@@ -346,7 +346,7 @@ class HumanRenderer(private val gl: Gles) {
         camera.setFit(fit)
         if (camera.pickPending) pick(camera)
         if (camera.followTri >= 0) {
-            body.surfacePoint(camera.followTri, camera.followU, camera.followV, FOCUS_DEPTH, hit)
+            focusPoint(camera.followTri, camera.followU, camera.followV, camera.followSeg, camera.followT, hit)
             camera.followPoint(hit[0], hit[1], hit[2])
         }
         camera.viewProj(vp, 0, eye)
@@ -455,13 +455,31 @@ class HumanRenderer(private val gl: Gles) {
         camera.pickDone()
         if (!body.raycast(rayO, rayD, hit)) { camera.reset(instant); return }
         val tri = hit[0].toInt(); val u = hit[1]; val v = hit[2]
+        body.surfacePoint(tri, u, v, 0f, hit)
+        body.nearestSegment(hit[0], hit[1], hit[2], segHit)
+        val seg = segHit[0].toInt(); val t = segHit[1]
+        focusPoint(tri, u, v, seg, t, hit)
         if (camera.zoom > 1.5f || camera.followTri >= 0) {
             // the same part again: within 12 cm of where the camera looks now
-            body.surfacePoint(tri, u, v, FOCUS_DEPTH, hit)
             val dx = hit[0] - camera.cx - camera.offX; val dy = hit[1] - camera.cy - camera.offY; val dz = hit[2] - camera.cz - camera.offZ
             if (dx * dx + dy * dy + dz * dz < SAME_PART * SAME_PART) { camera.reset(instant); return }
         }
-        camera.focusOn(tri, u, v, instant)
+        val head = PosedBody.isHead(seg)
+        camera.focusOn(tri, u, v, seg, t, if (head) OrbitCamera.FOCUS_ZOOM else OrbitCamera.PART_ZOOM, instant)
+    }
+
+    private val segHit = FloatArray(2)
+    private val anchor = FloatArray(3)
+
+    /**
+     * The point a focus turns round: the tapped skin point pulled [FOCUS_PULL] of the way to its place on the
+     * skeleton (the limb's middle); on the head, the head's middle itself. Into [out].
+     */
+    private fun focusPoint(tri: Int, u: Float, v: Float, seg: Int, t: Float, out: FloatArray) {
+        body.surfacePoint(tri, u, v, 0f, out)
+        body.segmentPoint(seg, t, anchor)
+        val k = if (PosedBody.isHead(seg)) 1f else FOCUS_PULL
+        for (i in 0 until 3) out[i] += (anchor[i] - out[i]) * k
     }
 
     private fun upload(k: Ktx1, srgb: Boolean): Int {
@@ -565,8 +583,8 @@ class HumanRenderer(private val gl: Gles) {
         const val FLOOR = 40f
         /** A hair below the soles, so the planted soles never fight the floor for depth. */
         const val FLOOR_Y = -0.0015f
-        /** The followed point sits this far under the skin (metres), about a limb's middle: the orbit turns round the part. */
-        const val FOCUS_DEPTH = 0.05f
+        /** How far a focus moves from the tapped skin to the limb's middle (1 = the bone). */
+        const val FOCUS_PULL = 0.8f
         /** A double-tap this close (metres) to the point in focus means "zoom back out". */
         const val SAME_PART = 0.12f
         const val KEY_YAW = 30f

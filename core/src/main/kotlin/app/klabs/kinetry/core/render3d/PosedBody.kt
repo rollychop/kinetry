@@ -260,6 +260,42 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
         }
     }
 
+    /**
+     * The skeleton segment nearest to world ([x], [y], [z]) after [update]: its index in [SEGMENTS] and the point's
+     * place along it (0…1) into [out]. Allocation-free.
+     */
+    fun nearestSegment(x: Float, y: Float, z: Float, out: FloatArray) {
+        var best = Float.MAX_VALUE
+        for (s in 0 until SEGMENTS.size / 2) {
+            segmentEnd(SEGMENTS[2 * s], seg, 0); segmentEnd(SEGMENTS[2 * s + 1], seg, 3)
+            val dx = seg[3] - seg[0]; val dy = seg[4] - seg[1]; val dz = seg[5] - seg[2]
+            val l2 = dx * dx + dy * dy + dz * dz
+            val t = if (l2 < 1e-10f) 0f else (((x - seg[0]) * dx + (y - seg[1]) * dy + (z - seg[2]) * dz) / l2).coerceIn(0f, 1f)
+            val ex = seg[0] + t * dx - x; val ey = seg[1] + t * dy - y; val ez = seg[2] + t * dz - z
+            val d = ex * ex + ey * ey + ez * ez
+            if (d < best) { best = d; out[0] = s.toFloat(); out[1] = t }
+        }
+    }
+
+    /** The point at [t] along segment [s] of [SEGMENTS] (posed, after [update]) into [out]. */
+    fun segmentPoint(s: Int, t: Float, out: FloatArray) {
+        val k = s.coerceIn(0, SEGMENTS.size / 2 - 1)
+        segmentEnd(SEGMENTS[2 * k], seg, 0); segmentEnd(SEGMENTS[2 * k + 1], seg, 3)
+        for (i in 0 until 3) out[i] = seg[i] + t * (seg[3 + i] - seg[i])
+    }
+
+    private val seg = FloatArray(6)
+
+    /** A logical joint's posed position, or ([HEAD_CENTRE]) the head's middle: past the head joint along the neck. */
+    private fun segmentEnd(j: Int, out: FloatArray, o: Int) {
+        val p = deformer.joints
+        if (j == HEAD_CENTRE) {
+            for (i in 0 until 3) out[o + i] = (p[15 + i] + 0.65 * (p[15 + i] - p[12 + i])).toFloat()
+        } else {
+            for (i in 0 until 3) out[o + i] = p[3 * j + i].toFloat()
+        }
+    }
+
     /** Lowest point of each foot area for the floor's contact shading: ankle and toe joints (x, y, z) x 4. */
     fun contactPoints(out: FloatArray) {
         val j = deformer.joints
@@ -282,6 +318,22 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
             }
             return vol
         }
+
+        /** A segment end that stands for the head's middle (0.65 of the neck-to-head bone past the head joint). */
+        const val HEAD_CENTRE = -1
+
+        /**
+         * The skeleton as segments of logical joints (Pose3d order): spine, the head (neck → head → its middle), arms,
+         * legs. A double-tap's focus rides on the nearest one, so the camera turns round the part's middle.
+         */
+        val SEGMENTS = intArrayOf(
+            0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, HEAD_CENTRE,
+            3, 6, 6, 7, 7, 8, 8, 9, 3, 10, 10, 11, 11, 12, 12, 13,
+            0, 14, 14, 15, 15, 16, 16, 17, 0, 18, 18, 19, 19, 20, 20, 21,
+        )
+
+        /** Segments of [SEGMENTS] that are the head (neck → head, head → its middle): focus on the head's middle. */
+        fun isHead(s: Int): Boolean = s == 4 || s == 5
 
         /** ankle_l, toe_l, ankle_r, toe_r, wrist_l, wrist_r (Pose3d order). */
         val CONTACT_JOINTS = intArrayOf(16, 17, 20, 21, 9, 13)

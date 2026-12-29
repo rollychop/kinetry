@@ -361,7 +361,7 @@ class Render3dTest {
         assertTrue("settles in under a second ($frames frames)", frames < 60)
         val tx = cam.cx + cam.offX; val ty = cam.cy + cam.offY; val tz = cam.cz + cam.offZ
         val dh = sqrt((tx - j[15]) * (tx - j[15]) + (ty - j[16]) * (ty - j[16]) + (tz - j[17]) * (tz - j[17]))
-        assertTrue("the target is the face, $dh m from the head joint", dh < 0.15)
+        assertTrue("the target is the head's middle, $dh m from the head joint", dh in 0.05..0.15)
         // the head goes down in the squat: the camera follows it
         ctl.setPlaying(true)
         val y0 = ty
@@ -377,6 +377,15 @@ class Render3dTest {
         ctl.doubleTap(0.95f, 0.95f)
         run(false)
         assertEquals(-1, cam.followTri); assertEquals(1f, cam.zoom, 1e-3f)
+        // the left knee: 2.5x, turning round the knee's middle (not its skin)
+        ctl.camera.viewProj(vp, 0, e)
+        val k = r.body.joints
+        Mat4.transform(vp, 0, k[45].toFloat(), k[46].toFloat(), k[47].toFloat() + 0.06f, q)
+        ctl.doubleTap(q[0] / q[3], q[1] / q[3])
+        run(false)
+        assertEquals(OrbitCamera.PART_ZOOM, cam.zoom, 1e-3f)
+        val kx = cam.cx + cam.offX - k[45]; val ky = cam.cy + cam.offY - k[46]; val kz = cam.cz + cam.offZ - k[47]
+        assertTrue("the knee's middle, ${sqrt(kx * kx + ky * ky + kz * kz)} m from the joint", sqrt(kx * kx + ky * ky + kz * kz) < 0.04)
     }
 
     @Test fun theRaycastHitsTheNearestSideOfTheBody() {
