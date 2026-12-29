@@ -122,7 +122,13 @@ def surface_dist(P, V, T):
     """Distance (m) of points P to the mesh (V, T): closest point on the triangles around P's nearest vertices."""
     tri, bary = transfer(V, T, P, k=24)  # LOD triangles are large and UV seams duplicate vertices
     Q = np.einsum("nk,nkc->nc", bary, V[T[tri]])
-    return np.linalg.norm(P - Q, axis=1)
+    d = np.linalg.norm(P - Q, axis=1)
+    # the local search can miss the closest triangle of a coarse LOD: every point over 1 mm is checked exactly
+    A, B, C = V[T[:, 0]][None], V[T[:, 1]][None], V[T[:, 2]][None]
+    for i in np.nonzero(d > 0.001)[0]:
+        d2, _ = closest_on_tris(P[i:i + 1], A, B, C)
+        d[i] = min(d[i], float(np.sqrt(d2.min())))
+    return d
 
 
 def hausdorff(Va, Ta, Vb, Tb):
@@ -469,7 +475,7 @@ def main():
             info = pack_part(body, keep, z[f"{part}_V"], z[f"{part}_T"], z[f"{part}_UV"], f"{name}-{part}", a.out, two)
             info["texture"] = f"{part}.ktx"
             info["material"] = {"eyes": "eye: glossy (roughness ~0.1), opaque",
-                                "hair": "hair cards: alpha (test 0.5 or blend, depth-sorted), two-sided, roughness ~0.45"}[part]
+                                "hair": "hair cards: alpha (test 0.5 or blend, depth-sorted), two-sided, roughness ~0.7, low specular (flat cards show plates under a sharp highlight)"}[part]
             man["parts"][part] = info
             files[info["file"]] = os.path.join(a.out, info["file"])
         if a.parts_json:
