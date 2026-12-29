@@ -101,3 +101,35 @@ Looked at critically (both 23-tile sheets):
 - Hair is rigid to the head (no ponytail sway).
 - Female face shape is GNM's (our sampled identity); it reads female through hair, brows and lips, not bone
   structure.
+
+## v3 (human3d-v3): sports top, hair cards, normal map
+
+Date: 2026-12-29. Branch `wip/3d-human`. Look fixes only; meshes, rig, correctives and the kmesh format are v2's
+(male LODs byte-identical to v2; the female LODs changed only by the decimation keeping UV seam vertices, below).
+
+**Published `human3d-v3` (prerelease)** from wip/3d-human by dispatch run 52558222244 (build fee22070): build, manifest gates
+and look sheet green; verify rebuilt all 24 files on a fresh runner, every SHA the same; publish job re-downloaded the
+assets and committed the pins (caf2ffbb, tools/human3d/human3d-manifest.json). Body zips **F 1,172,764 B, M 1,012,277 B** (cap 2.5 MB; v2 1,054,231 / 903,874).
+
+| Item | Done | Result |
+|---|---|---|
+| Female top read as a floating triangle (no straps) | Our own racerback crop (bake.py `sports_top`, `TOP_F`): 3 cm straps centred at 0.56 x the shoulder joint's \|x\| (9.5 cm), going over the shoulder ridge; round front scoop (lowest 10.5 cm under the neck joint, vertical where it meets the straps); J armholes (vertical at the strap, flat at the side seam, 5.5 cm under the armpit); back straps turn in right behind the ridge (eased) and meet at the spine 3 cm under the armpit, rounded V; 3.5 cm under-bust band, a touch darker, with a seam line; 6 mm binding on every edge, measured on the body (3D distance to the edge, UV island borders are no edge), so it is the same width across UV seams. Every edge is a smooth curve of the rest position (mirrored x). | Front, back, 3/4 and the 3x close-ups (sheet rows 5-6) read as a sports top. Stretch in the poses (plain LBS, max edge ratio per vertex, p90): the straps stay where the skin stretches <= 1.2x in shflex135/170, shabd170 and squat (a first strap at x 0.10-0.12 on the back crossed a 1.5-1.6x zone behind the shoulder blade). |
+| Straps stepped on the LODs | A decimated UV seam edge samples a straight UV chord on each side, and the two chords don't land on the same body points: the straps stepped about 1 cm where they cross the head/torso seam on the shoulders. The female LOD decimation now keeps every UV seam vertex in and within 3 rings of the top (116 small protect spheres, both LODs) and the crotch at full resolution on LOD0 only (the seam spheres moved the collapse order: a crease vertex went 14.7 mm off in the squat, gate 12; on LOD1 the crotch sphere cost the squat surface distance, 28 vs 25). Spheres may carry a 6th value, the last LOD they apply to. | Straps continuous at the seam on LOD0 and LOD1. Female gates as v2: LOD0 squat runtime 1.80 / 9.02 mm (p99 / max), hipflex125 1.26 / 8.17; surface distance squat LOD0 16.48, LOD1 24.71 mm (gate 25); R13 unchanged. |
+| Hair grey layering up close | parts.py `retint`: colour and alpha resized apart (a premultiplied RGBA resize left every clear texel black, so filtered card edges drew dark outlines), texels no card maps cleared (the source's watermark and stray specks), colour pushed into every clear texel at the final size. | Dark card outlines gone. Left: at the 0.45 m face close-up the top cards still show as flat plates where the key light hits them (lighting on flat cards, not texture); the app should draw them with alpha-to-coverage or sorted blend, roughness ~0.7, low specular. |
+| Skin smooth up close | `normal.ktx`: tangent-space normal map, ETC2 RGB8 (linear) 1024 + mips, 699,172 B. Heights: skin relief from the same MakeHuman CC0 detail block (bilinear, triplanar), knit on the clothes, the clothes standing 0.3 mm proud of the skin over 2.5 mm from every garment edge, raised binding, sunk band seam. Frame: T = dP/du made normal to N, B = N x T on dP/dv's side (green = +v, MikkTSpace-style). | Mean tilt 1.0 deg, p99 4.5-4.8 deg (subtle). body.json `skin.normal` names it; optional for a renderer (flat where unread). The sheet uses it (Blender Normal Map node, UVMap). |
+| Male tee back neckline wavy (seen in the new back close-up) | Its cap under the head/torso label boundary is that boundary made smooth from below (running min, then running mean, 10 deg) and met with the crew curve by a smooth minimum. | Smooth back neckline (a wide shallow curve with soft corners at the shoulders); front close to v2. |
+
+App side (`:core`): `Human3dManifest.VERSIONS = {1, 2, 3}`, `VERSION = 3` (v3 = v2's format plus an optional fifth
+texture); PackReadingTest takes the release and the texture set from the pinned manifest. The 19 human3d JVM tests
+pass on the v3 packs (local run on the CI-built files, frame-f/m.json unchanged).
+
+Sheet: 6 new tiles (top front / back / back 3/4 / strap close, reach back, squat back). screens/3d/look-gnm-{f,m}.jpg
+refreshed from this build. Critical look (front, back, 3/4): F reads as a racerback sports top from every side, edges
+clean at 3x, straps hold in the reach and squat; the "face 3/4, LOD0" tile still shows a step in the strap because
+the sheet decimates the full mesh itself without the seam spheres (the pack LODs keep them; checked by rendering
+the pack's LOD0/LOD1 with the v3 albedo).
+
+For the viewer (wip/3d-viewer): draw `normal.ktx` (GL_COMPRESSED_RGB8_ETC2, not sRGB) with a frame from the UVs
+(screen derivatives work: T along +u, B along +v), strength 1; hair as above.
+
+Not done: hair sway; ponytail cards still rigid; female face shape is GNM's.
