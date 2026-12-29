@@ -160,7 +160,8 @@ class Render3dTest {
             t += 16_666_667L
         }
         val bytes = mx.getThreadAllocatedBytes(id) - before
-        assertTrue("$bytes B over 300 frames", bytes < 2048)
+        assertTrue("$bytes B over 300 frames", bytes < 1024)
+        println("render3d: $bytes B allocated over 300 animated frames")
     }
 
     @Test fun shadersAreGlslEs300AndDeclareWhatTheRendererSets() {

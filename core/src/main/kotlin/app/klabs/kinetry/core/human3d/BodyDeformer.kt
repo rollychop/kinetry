@@ -106,7 +106,9 @@ class BodyDeformer(val mesh: KMesh) {
     }
 
     private fun addCorrectives(m: DoubleArray, out: DoubleArray) {
-        for ((ci, cor) in mesh.correctives.withIndex()) {
+        // an index loop: a List's iterator would be one allocation per frame, and ART has no escape analysis (M2)
+        for (ci in mesh.correctives.indices) {
+            val cor = mesh.correctives[ci]
             val wt = shapeWeight(cor, drvJoint[ci])
             shapeWeights[ci] = wt
             if (wt <= 0) continue
@@ -115,7 +117,9 @@ class BodyDeformer(val mesh: KMesh) {
             rot3(m, cor.frameB, s, 9)
             H3.slerpHalf(s, 0, s, 9, s, 18, frameScratch)
             val d = cor.deltas
-            for ((k, vi) in cor.verts.withIndex()) {
+            val verts = cor.verts
+            for (k in verts.indices) {
+                val vi = verts[k]
                 val dx = d[3 * k]; val dy = d[3 * k + 1]; val dz = d[3 * k + 2]
                 out[3 * vi] += wt * (s[18] * dx + s[19] * dy + s[20] * dz)
                 out[3 * vi + 1] += wt * (s[21] * dx + s[22] * dy + s[23] * dz)

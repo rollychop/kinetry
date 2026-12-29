@@ -39,7 +39,10 @@ import java.util.concurrent.atomic.AtomicReference
  * Screenshot tests can't run GL (Robolectric): with a poster here, the surface draws this picture instead (an
  * llvmpipe render of the same view, tools/render-test). Null in the app.
  */
-val LocalH3dPoster = staticCompositionLocalOf<Painter?> { null }
+val LocalH3dPoster = staticCompositionLocalOf<H3dPosters?> { null }
+
+/** The inline card's (4:3) and the full-screen viewer's (portrait) test posters. */
+class H3dPosters(val inline: Painter, val full: Painter)
 
 /** The controller's wake hook goes to whichever GL thread is live (inline card or full screen). */
 class WakeHub {
@@ -54,7 +57,8 @@ class WakeHub {
  */
 @Composable
 internal fun Human3dSurface(
-    assets: HumanRenderer.Assets,
+    /** Null only while a test poster stands in (no GL then). */
+    assets: HumanRenderer.Assets?,
     controller: ViewerController,
     hub: WakeHub,
     embedded: Boolean,
@@ -68,10 +72,11 @@ internal fun Human3dSurface(
 ) {
     val poster = LocalH3dPoster.current
     if (poster != null) {
-        Image(poster, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
+        Image(if (embedded) poster.inline else poster.full, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
         LaunchedEffect(Unit) { onFirstFrame() }
         return
     }
+    if (assets == null) return
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state by lifecycle.currentStateFlow.collectAsStateWithLifecycle()
     val visible = active && state.isAtLeast(Lifecycle.State.RESUMED)

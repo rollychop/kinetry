@@ -48,6 +48,7 @@ import app.klabs.kinetry.ui.kit.RowGroup
 import app.klabs.kinetry.ui.kit.screenMargin
 import app.klabs.kinetry.ui.theme.Kt
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.pow
 
@@ -60,13 +61,13 @@ import kotlin.math.pow
 fun Human3dSettingsScreen(
     onBack: () -> Unit,
     source: BodyPackSource? = null,
-    store: Human3dSettingsStore? = null,
+    store: H3dSettingsSource? = null,
 ) {
     val context = LocalContext.current
-    val src = source ?: remember { Human3dPacks.get(context) }
-    val st = store ?: remember { Human3dSettingsStore.get(context) }
+    val src = source ?: Human3dTestHooks.source ?: remember { Human3dPacks.get(context) }
+    val st = store ?: Human3dTestHooks.settings ?: remember { Human3dSettingsStore.get(context) }
     val flow = remember(st) { st.settings }
-    val settings by flow.collectAsStateWithLifecycle(initialValue = Human3dSettings())
+    val settings by flow.collectAsStateWithLifecycle(initialValue = (flow as? StateFlow<Human3dSettings>)?.value ?: Human3dSettings())
     val progressFlow: Flow<H3dProgress> = remember(src) { src.progress() }
     val progress by progressFlow.collectAsStateWithLifecycle(initialValue = H3dProgress(H3dProgress.State.IDLE))
     val scope = rememberCoroutineScope()

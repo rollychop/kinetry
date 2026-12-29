@@ -86,6 +86,7 @@ import app.klabs.kinetry.ui.theme.Kt
 import app.klabs.kinetry.ui.theme.KtShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -102,7 +103,7 @@ fun Human3dHeader(
     withoutWeight: Boolean,
     modifier: Modifier = Modifier,
     source: BodyPackSource? = null,
-    store: Human3dSettingsStore? = null,
+    store: H3dSettingsSource? = null,
     /** Tests: force GLES 3 support on or off. */
     gles3: Boolean? = null,
     /** Tests: open the full-screen viewer at once. */
@@ -112,13 +113,13 @@ fun Human3dHeader(
     val clip = Human3d.clipFor(archetype)
     if (clip == null) { drawing(modifier); return }
     val context = LocalContext.current
-    val src = source ?: remember { Human3dPacks.get(context) }
-    val st = store ?: remember { Human3dSettingsStore.get(context) }
+    val src = source ?: Human3dTestHooks.source ?: remember { Human3dPacks.get(context) }
+    val st = store ?: Human3dTestHooks.settings ?: remember { Human3dSettingsStore.get(context) }
     val settingsFlow = remember(st) { st.settings }
-    val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = null)
+    val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = (settingsFlow as? StateFlow<Human3dSettings>)?.value)
     val progressFlow: Flow<H3dProgress> = remember(src) { src.progress() }
     val progress by progressFlow.collectAsStateWithLifecycle(initialValue = H3dProgress(H3dProgress.State.IDLE))
-    val hasGl = gles3 ?: remember { Human3d.gles3(context) }
+    val hasGl = gles3 ?: Human3dTestHooks.gles3 ?: remember { Human3d.gles3(context) }
     var failed by remember { mutableStateOf(Human3d.failedThisSession) }
     var picked by rememberSaveable { mutableStateOf<Body?>(null) }
     val scope = rememberCoroutineScope()
@@ -296,7 +297,7 @@ private fun Viewer3dCard(
             Modifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f).clip(KtShape.card).background(backdropColor()),
         ) {
             val a = assets?.getOrNull()
-            if (a != null) {
+            if (a != null || LocalH3dPoster.current != null) {
                 val degPerPx = with(LocalDensity.current) { 0.45f / 1.dp.toPx() }
                 Human3dSurface(
                     a, controller, hub, embedded = true, tier = tier, look = look, tone = settings.skinTone, active = !full,
@@ -335,7 +336,7 @@ private fun Viewer3dCard(
         Text(notes.joinToString(" "), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
     }
     val a = assets?.getOrNull()
-    if (full && a != null) {
+    if (full && (a != null || LocalH3dPoster.current != null)) {
         FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, onClose = { full = false }, onFailed = onFailed)
     }
 }
@@ -443,7 +444,7 @@ private fun HalfSpeedToggle(on: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 private fun FullScreenViewer(
     exerciseName: String,
-    assets: HumanRenderer.Assets,
+    assets: HumanRenderer.Assets?,
     controller: ViewerController,
     hub: WakeHub,
     tier: app.klabs.kinetry.core.render3d.RenderTier,

@@ -37,14 +37,27 @@ data class Human3dSettings(
 
 private val Context.h3dStore: DataStore<Preferences> by preferencesDataStore(name = Human3dSettingsStore.FILE)
 
-class Human3dSettingsStore(private val store: DataStore<Preferences>) {
+/** The settings as the screens see them; tests pass a fake. */
+interface H3dSettingsSource {
+    val settings: Flow<Human3dSettings>
+    suspend fun update(change: (Human3dSettings) -> Human3dSettings)
+}
+
+/** Screenshot and UI tests: what the 3D screens use instead of the real files, store and GL check (null in the app). */
+object Human3dTestHooks {
+    @Volatile var source: BodyPackSource? = null
+    @Volatile var settings: H3dSettingsSource? = null
+    @Volatile var gles3: Boolean? = null
+}
+
+class Human3dSettingsStore(private val store: DataStore<Preferences>) : H3dSettingsSource {
     constructor(context: Context) : this(context.applicationContext.h3dStore)
 
-    val settings: Flow<Human3dSettings> = store.data
+    override val settings: Flow<Human3dSettings> = store.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map(::read)
 
-    suspend fun update(change: (Human3dSettings) -> Human3dSettings) {
+    override suspend fun update(change: (Human3dSettings) -> Human3dSettings) {
         store.edit { p ->
             val n = change(read(p))
             if (n.body == null) p.remove(BODY) else p[BODY] = n.body.name
