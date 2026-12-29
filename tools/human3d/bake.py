@@ -206,6 +206,24 @@ def cavity(body):
     return smooth(c, 0.0002, 0.0015)
 
 
+def neck_boundary(body, nk, ang, bins=36):
+    """Height of the head/torso label boundary around the neck at angles ang (about the neck joint, 0 = front):
+    the lowest boundary-edge midpoint per 10-degree bin, smoothed around the circle, linearly interpolated."""
+    T, sg = body.tris, np.asarray(body.segs).astype(str)
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
+    m = ((sg[E[:, 0]] == "head") & (sg[E[:, 1]] == "torso")) | ((sg[E[:, 0]] == "torso") & (sg[E[:, 1]] == "head"))
+    M = 0.5 * (body.verts[E[m, 0]] + body.verts[E[m, 1]])
+    a = np.arctan2(M[:, 0] - nk[0], M[:, 2] - nk[2])
+    k = np.floor((a + np.pi) / (2 * np.pi) * bins).astype(int) % bins
+    h = np.full(bins, np.inf)
+    np.minimum.at(h, k, M[:, 1])
+    ok = np.isfinite(h)
+    c = (np.arange(bins) + 0.5) / bins * 2 * np.pi - np.pi
+    h = np.interp(c, c[ok], h[ok], period=2 * np.pi)
+    h = np.minimum(h, (np.roll(h, 1) + 2 * h + np.roll(h, -1)) / 4)   # never above a bin's own lowest edge
+    return np.interp(ang, c, h, period=2 * np.pi)
+
+
 def garments(body, P, seg, J):
     """Masks (texels,) for top, bottom, hem band, side stripe and the hair cap, from rest-pose rules."""
     y, x, z = P[:, 1], P[:, 0], P[:, 2]
@@ -233,11 +251,15 @@ def garments(body, P, seg, J):
     else:
         bottom_edge = knee_y + 0.09
         bottom = (legs & (y > bottom_edge)) | (torso & (y < waist_y + 0.04))
-        # crew neck: off the neck (horizontal distance from the neck joint), a shallow scoop at the front
+        # crew neck: one smooth height around the neck (a function of the angle about the neck joint), kept 6 mm
+        # under the head/torso label boundary so the per-vertex labels never cut the edge (they gave a staircase
+        # up the neck sides); a scoop at the front
         nk = J["neck"]
-        r = np.hypot(x - nk[0], z - nk[2])
-        collar = (r > 0.072 + 0.012 * (z - nk[2] > 0)) | (y < nk[1] - 0.012 - 0.03 * (z - nk[2] > 0))
-        top = torso & (y >= waist_y + 0.04) & collar & (y < nk[1] + 0.07)
+        ang = np.arctan2(x - nk[0], z - nk[2])
+        cut = np.minimum(neck_boundary(body, nk, ang) - 0.006, nk[1] + 0.045 * np.sin(ang) ** 2)
+        cut -= 0.042 * np.clip(np.cos(ang), 0, 1) ** 2
+        cut += 0.10 * smooth(np.hypot(x - nk[0], z - nk[2]), 0.105, 0.14)   # out on the shoulders: no cut
+        top = (torso | is_("head")) & (y >= waist_y + 0.04) & (y < cut)
         for s in ("l", "r"):
             a = J[f"elbow_{s}"] - J[f"arm_{s}"]
             t = (P - J[f"arm_{s}"]) @ (a / np.linalg.norm(a)) / np.linalg.norm(a)
