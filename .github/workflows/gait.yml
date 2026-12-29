@@ -1,21 +1,27 @@
 name: Gait data discovery
 
-# Plan v2 M1 (walk/jog clips): reads the Carter 2024 record (CC BY 4.0, Bath) and figshare's licence fields for the
-# two walk datasets that stay blocked until a person confirms their licence (G6). Read only: no data is downloaded
-# or used. Output on branch ci-output-gait-<branch>. Manual, or a push whose message holds "[h3d-gait]".
+# Plan v2 M1 (walk/jog clips): reads the Carter 2024 record (CC BY 4.0, Bath). "[h3d-gait]": the read-only record
+# discovery (gait_discover.py); "[h3d-gait2]": gait.py fetches the named trials of a few runners by HTTP range and
+# writes what they hold (--discover) or the derived clips. Van Criekinge / Fukuchi stay blocked (G6). Output on
+# branch ci-output-gait-<branch>. Manual, or a push whose message holds the tag.
 on:
   workflow_dispatch:
+    inputs:
+      step:
+        description: discover (record), trials (gait.py --discover) or clips (gait.py)
+        default: trials
   push:
     branches: ['wip/**']
-    paths: ['tools/human3d/gait_discover.py', '.github/workflows/gait.yml']
+    paths: ['tools/human3d/gait_discover.py', 'tools/human3d/gait.py', 'tools/human3d/gait_runners.json',
+            '.github/workflows/gait.yml']
 
 permissions:
   contents: write
 
 jobs:
   discover:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-gait]')
-    runs-on: ubuntu-latest
+    if: (github.event_name == 'workflow_dispatch' && inputs.step == 'discover') || contains(github.event.head_commit.message, '[h3d-gait]')
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -29,4 +35,35 @@ jobs:
           git init -q -b out
           git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
           git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "Gait discovery for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:ci-output-gait-${GITHUB_REF_NAME//\//-}"
+
+  trials:
+    if: (github.event_name == 'workflow_dispatch' && inputs.step != 'discover') || contains(github.event.head_commit.message, '[h3d-gait2]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Trials
+        run: |
+          set -e -o pipefail
+          python -m pip install -q --require-hashes -r tools/human3d/requirements-test.lock
+          STEP="${{ inputs.step }}"
+          if [ "$STEP" = clips ] || git log -1 --format=%B | grep -q '\[h3d-gait2 clips\]'; then
+            python -I tools/human3d/gait.py --out dist/gait 2>&1 | tee dist-gait.log
+          else
+            python -I tools/human3d/gait.py --out dist/gait --discover --runners P002,P008 2>&1 | tee dist-gait.log
+          fi
+          mv dist-gait.log dist/gait/
+      - name: Report branch
+        if: always()
+        run: |
+          mkdir -p dist/gait && cd dist/gait
+          git init -q -b out
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "Gait trials for ${GITHUB_SHA::7}" || exit 0
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:ci-output-gait-${GITHUB_REF_NAME//\//-}"
