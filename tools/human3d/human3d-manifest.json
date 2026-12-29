@@ -1,0 +1,513 @@
+{
+ "blender": "Blender 4.5.18 LTS",
+ "bodies": {
+  "f": {
+   "body": "gnm-f",
+   "height_m": 1.718,
+   "identity": {
+    "candidate": {
+     "chest_d": 0.21746867278421944,
+     "female_score": 3.168417061310083,
+     "height": 1.7180303714703768,
+     "hip_w": 0.35550186691990227,
+     "index": 20,
+     "male_score": 2.723459848113813,
+     "shoulder_w": 0.3442685959907805,
+     "waist_d": 0.15587014794623194,
+     "waist_w": 0.2640317335101501
+    },
+    "identity_seed": 20261227
+   },
+   "lods": [
+    {
+     "bones": 46,
+     "bytes": 381765,
+     "corrective_verts": 9006,
+     "correctives": [
+      "knee90_l",
+      "knee90_r",
+      "knee120_l",
+      "knee120_r",
+      "knee145_l",
+      "knee145_r",
+      "hipflex90_l",
+      "hipflex90_r",
+      "hipflex125_l",
+      "hipflex125_r",
+      "hipabd45_l",
+      "hipabd45_r",
+      "elbow90_l",
+      "elbow90_r",
+      "elbow120_l",
+      "elbow120_r",
+      "elbow145_l",
+      "elbow145_r",
+      "shabd90_l",
+      "shabd90_r",
+      "shabd170_l",
+      "shabd170_r",
+      "shflex170_l",
+      "shflex170_r"
+     ],
+     "file": "body-f-lod0.kmesh",
+     "fixtures": {
+      "bytes": 855445,
+      "file": "body-f-lod0.kfix",
+      "poses": [
+       "knee145",
+       "hipflex125",
+       "hipabd45",
+       "elbow145",
+       "shabd170",
+       "shflex170",
+       "pron90",
+       "squat"
+      ],
+      "prune_quant_err_mm": 2.255,
+      "sha256": "4fa02b0f0397eb44ea4d7c1f70996a8813ea9f3926f5f8227007f48ff82cf548",
+      "urls": [
+       "https://github.com/rollychop/kinetry/releases/download/human3d-v1/body-f-lod0.kfix"
+      ]
+     },
+     "roundtrip_pos_err_mm": 0.0131,
+     "runtime_vs_full": {
+      "elbow145": {
+       "max_mm": 1.76,
+       "p99_mm": 0.47
+      },
+      "hipabd45": {
+       "max_mm": 0.8,
+       "p99_mm": 0.38
+      },
+      "hipflex125": {
+       "max_mm": 3.76,
+       "p99_mm": 0.6
+      },
+      "knee145": {
+       "max_mm": 2.1,
+       "p99_mm": 0.64
+      },
+      "pron90": {
+       "max_mm": 0.49,
+       "p99_mm": 0.36
+      },
+      "shabd170": {
+       "max_mm": 2.05,
+       "p99_mm": 0.49
+      },
+      "shflex170": {
+       "max_mm": 2.18,
+       "p99_mm": 0.49
+      },
+      "squat": {
+       "max_mm": 6.06,
+       "p99_mm": 0.89
+      }
+     },
+     "sha256": "d53dd505bc152e3ce4e1c44d4da504bd45264c6cb04da6d901c4195fa2c7e925",
+     "tris": 16000,
+     "twist_bones": [
+      "right_arm",
+      "left_arm",
+      "right_leg",
+      "left_leg",
+      "right_leg_twist_1",
+      "right_leg_twist_2",
+      "right_leg_twist_3",
+      "left_leg_twist_1",
+      "left_leg_twist_2",
+      "left_leg_twist_3",
+      "right_knee_twist_1",
+      "right_knee_twist_2",
+      "right_knee_twist_3",
+      "left_knee_twist_1",
+      "left_knee_twist_2",
+      "left_knee_twist_3",
+      "right_arm_twist_1",
+      "right_arm_twist_2",
+      "right_arm_twist_3",
+      "left_arm_twist_1",
+      "left_arm_twist_2",
+      "left_arm_twist_3",
+      "right_elbow_twist_1",
+      "right_elbow_twist_2",
+      "right_elbow_twist_3",
+      "left_elbow_twist_1",
+      "left_elbow_twist_2",
+      "left_elbow_twist_3"
+     ],
+     "verts": 8726
+    },
+    {
+     "bones": 46,
+     "bytes": 200325,
+     "corrective_verts": 4847,
+     "correctives": [
+      "knee90_l",
+      "knee90_r",
+      "knee120_l",
+      "knee120_r",
+      "knee145_l",
+      "knee145_r",
+      "hipflex90_l",
+      "hipflex90_r",
+      "hipflex125_l",
+      "hipflex125_r",
+      "hipabd45_l",
+      "hipabd45_r",
+      "elbow90_l",
+      "elbow90_r",
+      "elbow120_l",
+      "elbow120_r",
+      "elbow145_l",
+      "elbow145_r",
+      "shabd90_l",
+      "shabd90_r",
+      "shabd170_l",
+      "shabd170_r",
+      "shflex170_l",
+      "shflex170_r"
+     ],
+     "file": "body-f-lod1.kmesh",
+     "roundtrip_pos_err_mm": 0.0131,
+     "sha256": "7fbd87034e2b80c5c7eddb908fbafeca948e2b360f2b1007730714aa0d7bde2e",
+     "tris": 8000,
+     "twist_bones": [
+      "right_arm",
+      "left_arm",
+      "right_leg",
+      "left_leg",
+      "right_leg_twist_1",
+      "right_leg_twist_2",
+      "right_leg_twist_3",
+      "left_leg_twist_1",
+      "left_leg_twist_2",
+      "left_leg_twist_3",
+      "right_knee_twist_1",
+      "right_knee_twist_2",
+      "right_knee_twist_3",
+      "left_knee_twist_1",
+      "left_knee_twist_2",
+      "left_knee_twist_3",
+      "right_arm_twist_1",
+      "right_arm_twist_2",
+      "right_arm_twist_3",
+      "left_arm_twist_1",
+      "left_arm_twist_2",
+      "left_arm_twist_3",
+      "right_elbow_twist_1",
+      "right_elbow_twist_2",
+      "right_elbow_twist_3",
+      "left_elbow_twist_1",
+      "left_elbow_twist_2",
+      "left_elbow_twist_3"
+     ],
+     "verts": 4551
+    }
+   ],
+   "sex": "f",
+   "source": "gnm",
+   "textures": [
+    {
+     "bytes": 699172,
+     "file": "albedo.ktx",
+     "sha256": "fa52f5def6a296af311aa4278f0bd7ca91ff736e2368e13e08e46689f3a6694d"
+    }
+   ],
+   "zip": {
+    "bytes": 625929,
+    "file": "body-f.zip",
+    "sha256": "711e0261c5ab3a607594d4def0cc826a65c4cd6590cde858d97da5d256ce51bc",
+    "urls": [
+     "https://github.com/rollychop/kinetry/releases/download/human3d-v1/body-f.zip"
+    ]
+   }
+  },
+  "m": {
+   "body": "gnm-m",
+   "height_m": 1.77,
+   "identity": {
+    "candidate": {
+     "chest_d": 0.23322253629328915,
+     "female_score": 2.374478331628394,
+     "height": 1.7701680471654981,
+     "hip_w": 0.3414048706418203,
+     "index": 10,
+     "male_score": 2.5695572344861795,
+     "shoulder_w": 0.40114471293426346,
+     "waist_d": 0.2014093185085386,
+     "waist_w": 0.2767651042376156
+    },
+    "identity_seed": 20261227
+   },
+   "lods": [
+    {
+     "bones": 46,
+     "bytes": 382631,
+     "corrective_verts": 9119,
+     "correctives": [
+      "knee90_l",
+      "knee90_r",
+      "knee120_l",
+      "knee120_r",
+      "knee145_l",
+      "knee145_r",
+      "hipflex90_l",
+      "hipflex90_r",
+      "hipflex125_l",
+      "hipflex125_r",
+      "hipabd45_l",
+      "hipabd45_r",
+      "elbow90_l",
+      "elbow90_r",
+      "elbow120_l",
+      "elbow120_r",
+      "elbow145_l",
+      "elbow145_r",
+      "shabd90_l",
+      "shabd90_r",
+      "shabd170_l",
+      "shabd170_r",
+      "shflex170_l",
+      "shflex170_r"
+     ],
+     "file": "body-m-lod0.kmesh",
+     "fixtures": {
+      "bytes": 854293,
+      "file": "body-m-lod0.kfix",
+      "poses": [
+       "knee145",
+       "hipflex125",
+       "hipabd45",
+       "elbow145",
+       "shabd170",
+       "shflex170",
+       "pron90",
+       "squat"
+      ],
+      "prune_quant_err_mm": 2.542,
+      "sha256": "39fc4bc35f03ab57d0cf9128ca8c354c125bfbc46e6a3ae565830b8934d04f52",
+      "urls": [
+       "https://github.com/rollychop/kinetry/releases/download/human3d-v1/body-m-lod0.kfix"
+      ]
+     },
+     "roundtrip_pos_err_mm": 0.0135,
+     "runtime_vs_full": {
+      "elbow145": {
+       "max_mm": 3.26,
+       "p99_mm": 0.46
+      },
+      "hipabd45": {
+       "max_mm": 0.83,
+       "p99_mm": 0.4
+      },
+      "hipflex125": {
+       "max_mm": 5.37,
+       "p99_mm": 0.67
+      },
+      "knee145": {
+       "max_mm": 1.78,
+       "p99_mm": 0.74
+      },
+      "pron90": {
+       "max_mm": 0.49,
+       "p99_mm": 0.36
+      },
+      "shabd170": {
+       "max_mm": 2.28,
+       "p99_mm": 0.49
+      },
+      "shflex170": {
+       "max_mm": 2.43,
+       "p99_mm": 0.5
+      },
+      "squat": {
+       "max_mm": 4.32,
+       "p99_mm": 0.96
+      }
+     },
+     "sha256": "f6eb9378a537f1ff6594dab4e06ad1e674a35ee7a8af8e5b81e1099a55ff35cb",
+     "tris": 16000,
+     "twist_bones": [
+      "right_arm",
+      "left_arm",
+      "right_leg",
+      "left_leg",
+      "right_leg_twist_1",
+      "right_leg_twist_2",
+      "right_leg_twist_3",
+      "left_leg_twist_1",
+      "left_leg_twist_2",
+      "left_leg_twist_3",
+      "right_knee_twist_1",
+      "right_knee_twist_2",
+      "right_knee_twist_3",
+      "left_knee_twist_1",
+      "left_knee_twist_2",
+      "left_knee_twist_3",
+      "right_arm_twist_1",
+      "right_arm_twist_2",
+      "right_arm_twist_3",
+      "left_arm_twist_1",
+      "left_arm_twist_2",
+      "left_arm_twist_3",
+      "right_elbow_twist_1",
+      "right_elbow_twist_2",
+      "right_elbow_twist_3",
+      "left_elbow_twist_1",
+      "left_elbow_twist_2",
+      "left_elbow_twist_3"
+     ],
+     "verts": 8714
+    },
+    {
+     "bones": 46,
+     "bytes": 201431,
+     "corrective_verts": 4962,
+     "correctives": [
+      "knee90_l",
+      "knee90_r",
+      "knee120_l",
+      "knee120_r",
+      "knee145_l",
+      "knee145_r",
+      "hipflex90_l",
+      "hipflex90_r",
+      "hipflex125_l",
+      "hipflex125_r",
+      "hipabd45_l",
+      "hipabd45_r",
+      "elbow90_l",
+      "elbow90_r",
+      "elbow120_l",
+      "elbow120_r",
+      "elbow145_l",
+      "elbow145_r",
+      "shabd90_l",
+      "shabd90_r",
+      "shabd170_l",
+      "shabd170_r",
+      "shflex170_l",
+      "shflex170_r"
+     ],
+     "file": "body-m-lod1.kmesh",
+     "roundtrip_pos_err_mm": 0.0135,
+     "sha256": "242e3319e8b0282470a3f43a988ae7fd1b30454d845886b05c2c791b5bf92090",
+     "tris": 8000,
+     "twist_bones": [
+      "right_arm",
+      "left_arm",
+      "right_leg",
+      "left_leg",
+      "right_leg_twist_1",
+      "right_leg_twist_2",
+      "right_leg_twist_3",
+      "left_leg_twist_1",
+      "left_leg_twist_2",
+      "left_leg_twist_3",
+      "right_knee_twist_1",
+      "right_knee_twist_2",
+      "right_knee_twist_3",
+      "left_knee_twist_1",
+      "left_knee_twist_2",
+      "left_knee_twist_3",
+      "right_arm_twist_1",
+      "right_arm_twist_2",
+      "right_arm_twist_3",
+      "left_arm_twist_1",
+      "left_arm_twist_2",
+      "left_arm_twist_3",
+      "right_elbow_twist_1",
+      "right_elbow_twist_2",
+      "right_elbow_twist_3",
+      "left_elbow_twist_1",
+      "left_elbow_twist_2",
+      "left_elbow_twist_3"
+     ],
+     "verts": 4549
+    }
+   ],
+   "sex": "m",
+   "source": "gnm",
+   "textures": [
+    {
+     "bytes": 699172,
+     "file": "albedo.ktx",
+     "sha256": "d5f6efb81a2f526292c0efb95965ffb7f0b1973200eaa66216a8ee76f59ae92b"
+    }
+   ],
+   "zip": {
+    "bytes": 591104,
+    "file": "body-m.zip",
+    "sha256": "93168c473226298ae30fa2885907caddc6a9bc68ab3a4882e52256f1182a1fce",
+    "urls": [
+     "https://github.com/rollychop/kinetry/releases/download/human3d-v1/body-m.zip"
+    ]
+   }
+  }
+ },
+ "human3dVersion": 1,
+ "inputs": {
+  "blender": {
+   "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
+   "version": "4.5.18"
+  },
+  "etc2comp": {
+   "commit": "39422c1aa2f4889d636db5790af1d0be6ff3a226",
+   "licence": "Apache-2.0",
+   "repo": "https://github.com/google/etc2comp"
+  },
+  "gnmCode": {
+   "commit": "69a73d4e70c0daacdb2af9e71cc8e52260868781",
+   "licence": "Apache-2.0",
+   "repo": "https://github.com/google/GNM"
+  },
+  "gnmModel": {
+   "hfRepo": "google/gnm-v4",
+   "licence": "Apache-2.0",
+   "path": "v4_0/gnm_body.npz",
+   "revision": "8d61589a34a9d2edbaf29a36bf280421f3aab632",
+   "sha256": "262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353"
+  },
+  "hdri": {
+   "file": "studio_small_09_1k.hdr",
+   "licence": "CC0-1.0",
+   "name": "studio_small_09",
+   "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45"
+  },
+  "mhSystemAssets": {
+   "file": "makehuman_system_assets_cc0.zip",
+   "licence": "CC0-1.0",
+   "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+   "use": [
+    "skins/young_caucasian_female/young_lightskinned_female_diffuse.png",
+    "skins/young_caucasian_male/young_lightskinned_male_diffuse.png"
+   ]
+  }
+ },
+ "licence": {
+  "allowed": [
+   "CC0-1.0",
+   "Apache-2.0",
+   "MIT"
+  ],
+  "credits": [
+   "GNM Body by Google, Apache License 2.0, modified (shape sampled, skin only, decimated, re-rigged weights, baked correctives)",
+   "Skin detail from MakeHuman system assets, CC0 1.0 (no attribution required)",
+   "Studio light: Poly Haven studio_small_09, CC0 1.0 (no attribution required)"
+  ],
+  "files_checked": 6,
+  "gate_ok": true
+ },
+ "pick": "gnm",
+ "pinned": true,
+ "probe": {
+  "bytes": 32892,
+  "file": "studio-probe.kprb",
+  "sha256": "18c323067f3704bcc3803690688e43e9553fe55b3ce7fe5346d4ae824d72147a",
+  "urls": [
+   "https://github.com/rollychop/kinetry/releases/download/human3d-v1/studio-probe.kprb"
+  ]
+ },
+ "release": "human3d-v1"
+}
