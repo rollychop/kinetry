@@ -116,7 +116,7 @@ jobs:
           HDR=.h3d-cache/$(python3 -I -c "import json; print(json.load(open('tools/human3d/inputs.lock.json'))['hdri']['file'])")
           for b in gnm-f gnm-m; do
             /tmp/blender/blender -b --factory-startup --python-exit-code 1 -P tools/human3d/blender_sheet.py -- \
-              --shots work/$b/shots.json --out work/$b/png --samples 24 --lod0 16000 --res 640 \
+              --shots work/$b/shots.json --out work/$b/png --samples 24 --lod0 22000 --res 640 \
               --albedo work/body-${b#gnm-}-albedo.png --normal work/body-${b#gnm-}-normal.png --hdri "$HDR" \
               --eyes-tex work/parts-${b#gnm-}/eyes.png --hair-tex work/parts-${b#gnm-}/hair.png
           done 2>&1 | grep -v "^Fra:" | tee dist/blender.log | tail -40

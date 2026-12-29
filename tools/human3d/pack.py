@@ -196,19 +196,30 @@ def protect_spheres(body):
     seam vertex in and within 3 rings of the sports top. A decimated seam edge maps a straight UV chord on each side,
     and the two chords don't land on the same body points, so the strap edges stepped where they cross the
     head/torso seam on the shoulders (and the band's lines at the spine seam) on the LODs; kept seams match."""
+    import bake
     out = [[*map(float, body.joints[body.logical[f"elbow_{s}"]]), 0.035, 0.05] for s in ("l", "r")]
+    J = {k: body.joints[i] for k, i in body.logical.items()}
+    seg = np.asarray(body.segs).astype(str)
+    e = rigmath.edges_of(body.tris)
+    # v4 (M2 UI critique #3): every garment edge, both bodies. The male crew neck runs just under the head/torso UV
+    # seam, and the decimated seam drew it as a ragged V with a notch at the sternum (the albedo itself was smooth:
+    # the shipped KTX decodes to the bake PNG at 43.6 dB); hems and sleeves cross seams too.
+    g = bake.garments(body, body.verts, seg, J)
+    lab = np.where(g["top"], 1, np.where(g["bottom"], 2, 0))
+    d = lab[e[:, 0]] != lab[e[:, 1]]
+    near = np.zeros(len(body.verts), bool)
+    near[e[d, 0]] = True
+    near[e[d, 1]] = True
     if body.sex == "f":
-        import bake
-        J = {k: body.joints[i] for k, i in body.logical.items()}
-        near = bake.sports_top(body, body.verts, np.asarray(body.segs).astype(str), J)[0]
-        e = rigmath.edges_of(body.tris)
-        for _ in range(3):
-            g = near.copy()
-            g[e[near[e[:, 0]], 1]] = True
-            g[e[near[e[:, 1]], 0]] = True
-            near = g
-        sv = uv_seam_vertices(body)
-        out += [[*map(float, body.verts[v]), 0.002, 0.006] for v in sv[near[sv]]]
+        near |= bake.sports_top(body, body.verts, seg, J)[0]
+    for _ in range(3):
+        gg = near.copy()
+        gg[e[near[e[:, 0]], 1]] = True
+        gg[e[near[e[:, 1]], 0]] = True
+        near = gg
+    sv = uv_seam_vertices(body)
+    out += [[*map(float, body.verts[v]), 0.002, 0.006] for v in sv[near[sv]]]
+    if body.sex == "f":
         # those spheres move the collapse order: the crotch's label seam (thigh/torso inside the squat crease) then
         # kept a vertex that the runtime puts 14.7 mm off the full mesh in the squat; keep the crotch at full
         # resolution (the LOD error there was the largest on v2 too, 9 mm)
@@ -531,6 +542,10 @@ def main():
             # the UVs per vertex or from screen derivatives); optional for a renderer, flat where it is not read
             man["skin"]["normal"] = {"file": "normal.ktx", "space": "tangent, x = +u, y = +v, z = out",
                                      **{k: bj["normal_map"][k] for k in ("tilt_deg_mean", "tilt_deg_p99")}}
+        if "ao" in bj:
+            # v4: rest-pose ambient occlusion in the albedo's UVs (R11, linear, 1 = open); optional for a renderer
+            man["skin"]["ao"] = {"file": "ao.ktx", "use": "multiply the ambient (diffuse and specular) by it, and the "
+                                 "key light by mix(1, ao, 0.5)", **bj["ao"]}
     man["textures"] = []
     for spec in a.texture:
         n, p = spec.split("=", 1)
