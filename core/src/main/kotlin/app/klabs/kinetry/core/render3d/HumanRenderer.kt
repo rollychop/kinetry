@@ -90,6 +90,9 @@ class HumanRenderer(private val gl: Gles) {
     private var uBodyLod = 0; private var uBodyAlbedo = 0; private var uBodyEnv = 0; private var uBodyModel = 0; private var uBodyMat = 0
     private var uBodyMask = 0; private var uBodyNormal = 0; private var uBodyAo = 0
     private var uBodyKeyDir = 0; private var uBodyKeyCol = 0; private var uBodyAmbient = 0
+    private var uBodyFillDir = 0; private var uBodyFillCol = 0
+    private val fillDir = FloatArray(3)
+    private val fillCol = FloatArray(3)
     /** The key light's colour (linear): [KEY_RATIO] x the ambient left under it, slightly warm. */
     private val keyCol = FloatArray(3)
     /** Direction toward the key, for shading (world). */
@@ -247,6 +250,10 @@ class HumanRenderer(private val gl: Gles) {
         // the key's strength: KEY_RATIO times the probe's mean irradiance left as fill (its DC term), warm white
         val dc = 0.282095f * (0.2126f * sh[0] + 0.7152f * sh[1] + 0.0722f * sh[2])
         for (k in 0 until 3) keyCol[k] = KEY_RATIO * AMBIENT * dc * KEY_TINT[k]
+        val fe = FILL_ELEVATION * PI.toFloat() / 180f
+        val fy = FILL_YAW * PI.toFloat() / 180f
+        fillDir[0] = sin(fy) * cos(fe); fillDir[1] = sin(fe); fillDir[2] = cos(fy) * cos(fe)
+        for (k in 0 until 3) fillCol[k] = FILL_RATIO * keyCol[k] * FILL_TINT[k]
 
         // shadow mask ping-pong
         for (i in 0 until 2) {
@@ -406,7 +413,7 @@ class HumanRenderer(private val gl: Gles) {
         gl.uniform3fv(uBodySh, 9, sh)
         gl.uniform3f(uBodyTone, tone[0], tone[1], tone[2])
         gl.uniform3f(uBodyMat, 0.6f, 1f, 1f)
-        gl.uniform1f(uBodyExp, look.exposure)
+        gl.uniform1f(uBodyExp, look.exposure * BODY_EXPOSURE)
         gl.uniform1f(uBodyLod, envMaxLod)
         gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texAlbedo); gl.uniform1i(uBodyAlbedo, 0)
         gl.activeTexture(GL.TEXTURE0 + 1); gl.bindTexture(GL.TEXTURE_CUBE_MAP, texEnv); gl.uniform1i(uBodyEnv, 1)
@@ -416,6 +423,8 @@ class HumanRenderer(private val gl: Gles) {
         gl.uniform3f(uBodyKeyDir, keyDir[0], keyDir[1], keyDir[2])
         gl.uniform3f(uBodyKeyCol, keyCol[0], keyCol[1], keyCol[2])
         gl.uniform1f(uBodyAmbient, AMBIENT)
+        gl.uniform3f(uBodyFillDir, fillDir[0], fillDir[1], fillDir[2])
+        gl.uniform3f(uBodyFillCol, fillCol[0], fillCol[1], fillCol[2])
         gl.bindVertexArray(vaoBody)
         gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
 
@@ -432,13 +441,15 @@ class HumanRenderer(private val gl: Gles) {
             gl.uniformMatrix4fv(u[SurfaceU.MODEL], partM, 16 * i)
             gl.uniform3f(u[SurfaceU.EYE], eye[0], eye[1], eye[2])
             gl.uniform3fv(u[SurfaceU.SH], 9, sh)
-            gl.uniform1f(u[SurfaceU.EXPOSURE], look.exposure)
+            gl.uniform1f(u[SurfaceU.EXPOSURE], look.exposure * BODY_EXPOSURE)
             gl.uniform1f(u[SurfaceU.ENV_LOD], envMaxLod)
             gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, partTex[i]); gl.uniform1i(u[SurfaceU.ALBEDO], 0)
             gl.uniform1i(u[SurfaceU.ENV], 1)
             gl.uniform3f(u[SurfaceU.KEY_DIR], keyDir[0], keyDir[1], keyDir[2])
             gl.uniform3f(u[SurfaceU.KEY_COL], keyCol[0], keyCol[1], keyCol[2])
             gl.uniform1f(u[SurfaceU.AMBIENT], AMBIENT)
+            gl.uniform3f(u[SurfaceU.FILL_DIR], fillDir[0], fillDir[1], fillDir[2])
+            gl.uniform3f(u[SurfaceU.FILL_COL], fillCol[0], fillCol[1], fillCol[2])
             if (hair) {
                 gl.uniform3f(u[SurfaceU.MAT], HAIR_ROUGHNESS, HAIR_SPECULAR, 1f)
                 gl.uniform2f(u[SurfaceU.TEX_SIZE], partTexSize[i], partTexSize[i])
@@ -534,11 +545,11 @@ class HumanRenderer(private val gl: Gles) {
     private object SurfaceU {
         const val VP = 0; const val MODEL = 1; const val EYE = 2; const val SH = 3; const val EXPOSURE = 4; const val ENV_LOD = 5
         const val ALBEDO = 6; const val ENV = 7; const val MAT = 8; const val TEX_SIZE = 9; const val CENTER = 10
-        const val KEY_DIR = 11; const val KEY_COL = 12; const val AMBIENT = 13
-        const val N = 14
+        const val KEY_DIR = 11; const val KEY_COL = 12; const val AMBIENT = 13; const val FILL_DIR = 14; const val FILL_COL = 15
+        const val N = 16
         val NAMES = arrayOf(
             "uViewProj", "uModel", "uEye", "uSh", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv", "uMat", "uTexSize", "uCenter",
-            "uKeyDir", "uKeyCol", "uAmbient",
+            "uKeyDir", "uKeyCol", "uAmbient", "uFillDir", "uFillCol",
         )
     }
 
@@ -573,6 +584,7 @@ class HumanRenderer(private val gl: Gles) {
         uBodyAlbedo = u(progBody, "uAlbedo"); uBodyEnv = u(progBody, "uEnv"); uBodyModel = u(progBody, "uModel")
         uBodyMat = u(progBody, "uMat"); uBodyMask = u(progBody, "uMask"); uBodyNormal = u(progBody, "uNormal")
         uBodyAo = u(progBody, "uAo"); uBodyKeyDir = u(progBody, "uKeyDir"); uBodyKeyCol = u(progBody, "uKeyCol"); uBodyAmbient = u(progBody, "uAmbient")
+        uBodyFillDir = u(progBody, "uFillDir"); uBodyFillCol = u(progBody, "uFillCol")
         for ((k, prog) in intArrayOf(progEye, progHair, progHairCut).withIndex()) for (j in 0 until SurfaceU.N) uPart[k][j] = u(prog, SurfaceU.NAMES[j])
         uShLight = u(progShadow, "uLight"); uShRect = u(progShadow, "uRect"); uShModel = u(progShadow, "uModel")
         uBlurSrc = u(progBlur, "uSrc"); uBlurStep = u(progBlur, "uStep")
@@ -641,12 +653,19 @@ class HumanRenderer(private val gl: Gles) {
         const val KEY_YAW = 30f
         const val KEY_ELEVATION = 62f
         /** Share of the probe's ambient kept under the key (UI critique 1: the body read flat and washed out). */
-        const val AMBIENT = 0.32f
-        /** Key over fill, facing the key (about 3:1). */
-        const val KEY_RATIO = 2.8f
-        /** The key's shading direction: 35° to the body's front-left, 38° up (form on the face, a terminator on the limbs). */
-        const val KEY_SHADE_YAW = 35f
-        const val KEY_SHADE_ELEVATION = 38f
+        const val AMBIENT = 0.22f
+        /** Key over the ambient fill it leaves, facing the key (about 4.5:1; the probe's own light still fills). */
+        const val KEY_RATIO = 4.5f
+        /** The key's shading direction: 45° to the body's front-left, 35° up (form on the face, a terminator on the limbs). */
+        const val KEY_SHADE_YAW = 45f
+        const val KEY_SHADE_ELEVATION = 35f
+        /** A cool fill from behind the other side (0.3 of the key), so the back and the far side keep their shape. */
+        const val FILL_YAW = -140f
+        const val FILL_ELEVATION = 25f
+        const val FILL_RATIO = 0.3f
+        private val FILL_TINT = floatArrayOf(0.92f, 0.97f, 1.05f)
+        /** The body's exposure under the key (the lit side stays below the tone map's shoulder: UI critique 1). */
+        const val BODY_EXPOSURE = 0.82f
         /** Warm white, as the studio's softbox. */
         private val KEY_TINT = floatArrayOf(1.0f, 0.97f, 0.92f)
         /** Height at which an ankle / toe / wrist point starts and stops darkening the floor, and the blob radius. */

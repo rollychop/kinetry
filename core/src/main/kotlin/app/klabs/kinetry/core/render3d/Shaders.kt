@@ -100,6 +100,9 @@ uniform vec3 uMat;
 uniform vec3 uKeyDir;
 uniform vec3 uKeyCol;
 uniform float uAmbient;
+// a weaker light from behind the other side, so a turn to the back still shows form (the key's rim)
+uniform vec3 uFillDir;
+uniform vec3 uFillCol;
 #ifdef SKIN
 uniform sampler2D uMask;
 uniform vec3 uTone;
@@ -237,6 +240,7 @@ void main() {
 #else
     vec3 key = uKeyCol * max(ndl, 0.0);
 #endif
+    key += uFillCol * max(dot(n, uFillDir), 0.0);
     key *= mix(1.0, occ, 0.6);
     vec3 diffuse = albedo * (irr + key) * uMat.z;
     vec3 r = reflect(-v, n);
