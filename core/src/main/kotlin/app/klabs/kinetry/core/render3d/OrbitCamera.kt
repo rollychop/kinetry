@@ -94,6 +94,25 @@ class OrbitCamera {
     var fovYDeg = 30f
     var aspect = 1f
 
+    /**
+     * Parts of the view's height (top, bottom; 0…0.35 each) that controls cover (full screen: the top bar, the chips
+     * and play row). The body is framed in the free band between them: an off-centre projection, so the band's
+     * centre is the view's centre for fit, zoom, pinch and picks (UI critique 12).
+     */
+    var insetTop = 0f
+        set(v) { field = v.coerceIn(0f, MAX_INSET) }
+    var insetBottom = 0f
+        set(v) { field = v.coerceIn(0f, MAX_INSET) }
+    /** The free band's height as a part of the view's. */
+    private val band: Float get() = 1f - insetTop - insetBottom
+    /** The free band's aspect: what the framing fits. */
+    val fitAspect: Float get() = aspect / band
+    /** The free band's centre in the view's NDC y. */
+    private val bandCentre: Float get() = insetBottom - insetTop
+
+    /** View NDC y → the free band's own NDC y (−1…1 inside it). */
+    fun bandY(ny: Float): Float = (ny - bandCentre) / band
+
     /** The target's offset from the fit centre (world, metres). */
     var offX = 0f; private set
     var offY = 0f; private set
@@ -170,10 +189,10 @@ class OrbitCamera {
         if (z1 > z0) {
             val d0 = baseDistance(z0)
             val half = (fovYDeg * PI.toFloat() / 180f) / 2f
-            val ty = tan(half); val tx = ty * aspect
+            val ty = tan(half); val tx = ty * fitAspect
             val yr = yaw * PI.toFloat() / 180f; val pr = pitch * PI.toFloat() / 180f
             // camera basis: right = (cos yaw, 0, −sin yaw), up = (−sin p sin yaw, cos p, −sin p cos yaw)
-            val sx = nx.coerceIn(-1f, 1f) * tx * d0; val sy = ny.coerceIn(-1f, 1f) * ty * d0
+            val sx = nx.coerceIn(-1f, 1f) * tx * d0; val sy = bandY(ny).coerceIn(-1f, 1f) * ty * d0
             val px = cos(yr) * sx - sin(pr) * sin(yr) * sy
             val py = cos(pr) * sy
             val pz = -sin(yr) * sx - sin(pr) * cos(yr) * sy
@@ -321,7 +340,7 @@ class OrbitCamera {
     fun fitDistance(): Float {
         val half = (fovYDeg * PI.toFloat() / 180f) / 2f
         val ty = tan(half)
-        val tx = ty * aspect
+        val tx = ty * fitAspect
         val pr = pitch * PI.toFloat() / 180f
         val sp = sin(pr); val cp = cos(pr)
         var d = 0f
@@ -394,10 +413,10 @@ class OrbitCamera {
      */
     fun ray(nx: Float, ny: Float, o: FloatArray, dir: FloatArray) {
         eye(o)
-        val ty = tan((fovYDeg * PI.toFloat() / 180f) / 2f); val tx = ty * aspect
+        val ty = tan((fovYDeg * PI.toFloat() / 180f) / 2f); val tx = ty * fitAspect
         val yr = yaw * PI.toFloat() / 180f; val pr = pitch * PI.toFloat() / 180f
         // forward = −(cos p sin y, sin p, cos p cos y); right = (cos y, 0, −sin y); up = (−sin p sin y, cos p, −sin p cos y)
-        val sx = nx * tx; val sy = ny * ty
+        val sx = nx * tx; val sy = bandY(ny) * ty
         var x = -cos(pr) * sin(yr) + cos(yr) * sx - sin(pr) * sin(yr) * sy
         var y = -sin(pr) + cos(pr) * sy
         var z = -cos(pr) * cos(yr) - sin(yr) * sx - sin(pr) * cos(yr) * sy
@@ -413,11 +432,18 @@ class OrbitCamera {
     fun viewProj(out: FloatArray, o: Int, eyeOut: FloatArray) {
         eye(eyeTmp)
         val d = distance()
-        // the floor runs under the camera: a near plane past it would cut the floor (and its shadow) off with a line
-        val near = 0.1f
-        val far = d + 12f * radius + 20f
+        // the floor runs under the camera: a near plane past it would cut the floor (and its shadow) off with a line.
+        // Far just past the floor's visible end (the backdrop hides it): a tight range keeps 16-bit depth (EGL
+        // fallback) fine enough for soles on the floor and hair cards on the scalp (S7)
+        // the near plane as far out as is safe (S7): 0.3 of the gap to the clip's cylinder, never past half the eye's
+        // height (the floor under the view), at least 10 cm
+        val near = minOf(0.3f * (d - radiusXZ), 0.5f * eyeTmp[1]).coerceAtLeast(NEAR)
+        val far = d + 6f * radius + 8f
         Mat4.lookAt(v, 0, eyeTmp[0], eyeTmp[1], eyeTmp[2], cx + offX, cy + offY, cz + offZ, 0f, 1f, 0f)
-        Mat4.perspective(p, 0, fovYDeg * PI.toFloat() / 180f, aspect, near, far)
+        Mat4.perspective(p, 0, fovYDeg * PI.toFloat() / 180f, fitAspect, near, far)
+        // the band's frustum stretched over the whole view: y' = band * y + centre * w (column-major [5], [13] of S·P)
+        val b = band; val c = bandCentre
+        p[0 + 1] = b * p[1] + c * p[3]; p[4 + 1] = b * p[5] + c * p[7]; p[8 + 1] = b * p[9] + c * p[11]; p[12 + 1] = b * p[13] + c * p[15]
         Mat4.mul(p, 0, v, 0, out, o)
         eyeOut[0] = eyeTmp[0]; eyeOut[1] = eyeTmp[1]; eyeOut[2] = eyeTmp[2]
     }
@@ -457,6 +483,8 @@ class OrbitCamera {
         /** The glide spring's rate (1/s): about 0.4 s to come close, 0.8 s to settle, no overshoot. */
         const val GLIDE_OMEGA = 12f
         const val MAX_FLING = 720f
+        const val MAX_INSET = 0.35f
+        const val NEAR = 0.1f
 
         fun wrap180(d: Float): Float {
             var x = d % 360f

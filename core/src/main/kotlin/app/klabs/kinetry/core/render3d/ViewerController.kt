@@ -59,6 +59,7 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
     private var qDirty = true
     private var qPlaying: Boolean = !reduceMotion
     private var qHalf = false
+    private var qInsetTop = 0f; private var qInsetBottom = 0f
     @Volatile var instantMoves = reduceMotion
 
     /** Frames per second cap; set from [FramePolicy] by the host. */
@@ -91,6 +92,9 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
     @Volatile var halfSpeed = false; private set
     @Volatile var facing: OrbitCamera.Preset = OrbitCamera.Preset.THREE_QUARTER; private set
     @Volatile var zoomNow = 1f; private set
+    /** The camera's yaw and pitch after the last frame, for saving the view. */
+    @Volatile var yawNow = OrbitCamera.DEFAULT_YAW; private set
+    @Volatile var pitchNow = OrbitCamera.DEFAULT_PITCH; private set
 
     fun drag(dYawDeg: Float, dPitchDeg: Float) = queue { qYaw += dYawDeg; qPitch += dPitchDeg }
     fun fling(yawDegPerSec: Float) = queue { qFling = yawDegPerSec }
@@ -104,6 +108,17 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
     fun reset() = queue { qReset = true; qPreset = null; qRotate = 0f; qPickX = Float.NaN }
     fun setPlaying(on: Boolean) = queue { qPlaying = on; playing = on }
     fun setHalfSpeed(on: Boolean) = queue { qHalf = on; halfSpeed = on }
+    /**
+     * Parts of the view's height that controls cover (top, bottom): the body is framed between them. The full-screen
+     * viewer sets them from its measured bars; the inline card leaves them at 0.
+     */
+    fun setInsets(top: Float, bottom: Float) = queue { qInsetTop = top; qInsetBottom = bottom; qDirty = true }
+
+    /** Restores a saved view (process death): yaw, pitch and zoom jump there; the target goes home. */
+    fun restore(yaw: Float, pitch: Float, zoom: Float) = queue { qRestore[0] = yaw; qRestore[1] = pitch; qRestore[2] = zoom; qRestoreSet = true }
+    private val qRestore = FloatArray(3)
+    private var qRestoreSet = false
+
     /** Draw once (surface resized, look or tone changed). */
     fun invalidate() = queue { qDirty = true }
 
@@ -173,6 +188,14 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
         synchronized(lock) {
             input = qDirty || qYaw != 0f || qPitch != 0f || qZoom != 1f || !qFling.isNaN() || qPreset != null || qReset || qRotate != 0f ||
                 !qPickX.isNaN()
+            camera.insetTop = qInsetTop; camera.insetBottom = qInsetBottom
+            if (qRestoreSet) {
+                camera.reset(true)
+                camera.drag(qRestore[0] - camera.yaw, qRestore[1] - camera.pitch)
+                camera.setZoom(qRestore[2])
+                qRestoreSet = false
+                input = true
+            }
             if (qYaw != 0f || qPitch != 0f) camera.drag(qYaw, qPitch)
             if (qZoom != 1f) camera.zoomAt(qZoom, qZoomX, qZoomY)
             if (!qFling.isNaN()) camera.fling(qFling)
@@ -193,7 +216,7 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
             time = (time + dt * (if (half) 0.5 else 1.0)) % clip.period
             poseNow = true
         }
-        facing = camera.facing(); zoomNow = camera.zoom
+        facing = camera.facing(); zoomNow = camera.zoom; yawNow = camera.yaw; pitchNow = camera.pitch
         val want = poseNow || input || wasMoving || camera.moving
         val d = decision
         if (want && (lastDraw == 0L || frameTimeNanos - lastDraw >= minGap(vsyncNanos, fpsCap))) {

@@ -244,6 +244,46 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
         return true
     }
 
+    private val pm = FloatArray(16)
+    private val po = FloatArray(3)
+    private val pd = FloatArray(3)
+
+    /**
+     * Ray test against rigid part [n] (eyes, hair cards) as posed now: the ray goes into the part's bind space through
+     * its bone's inverse (rigid, so the transpose), then Möller–Trumbore over its triangles, both sides. Returns the
+     * distance along the ray (world units, the matrix has no scale), or -1 on a miss. Triangles count a little past
+     * their edges ([EDGE]): hair cards are thin strips, and a fingertip is wider than a strand. Allocation-free.
+     */
+    fun raycastPart(n: Int, o: FloatArray, d: FloatArray): Float {
+        partMatrix(n, pm, 0)
+        val tx = o[0] - pm[12]; val ty = o[1] - pm[13]; val tz = o[2] - pm[14]
+        for (r in 0 until 3) {
+            po[r] = pm[4 * r] * tx + pm[4 * r + 1] * ty + pm[4 * r + 2] * tz
+            pd[r] = pm[4 * r] * d[0] + pm[4 * r + 1] * d[1] + pm[4 * r + 2] * d[2]
+        }
+        val m = parts[n]; val idx = m.indices; val p = m.positions
+        var best = Float.MAX_VALUE
+        for (t in 0 until idx.size / 3) {
+            val a = 3 * idx[3 * t]; val b = 3 * idx[3 * t + 1]; val c = 3 * idx[3 * t + 2]
+            val ax = p[a].toFloat(); val ay = p[a + 1].toFloat(); val az = p[a + 2].toFloat()
+            val e1x = p[b].toFloat() - ax; val e1y = p[b + 1].toFloat() - ay; val e1z = p[b + 2].toFloat() - az
+            val e2x = p[c].toFloat() - ax; val e2y = p[c + 1].toFloat() - ay; val e2z = p[c + 2].toFloat() - az
+            val hx = pd[1] * e2z - pd[2] * e2y; val hy = pd[2] * e2x - pd[0] * e2z; val hz = pd[0] * e2y - pd[1] * e2x
+            val det = e1x * hx + e1y * hy + e1z * hz
+            if (det > -1e-12f && det < 1e-12f) continue
+            val inv = 1f / det
+            val sx = po[0] - ax; val sy = po[1] - ay; val sz = po[2] - az
+            val u = inv * (sx * hx + sy * hy + sz * hz)
+            if (u < -EDGE || u > 1f + EDGE) continue
+            val qx = sy * e1z - sz * e1y; val qy = sz * e1x - sx * e1z; val qz = sx * e1y - sy * e1x
+            val v = inv * (pd[0] * qx + pd[1] * qy + pd[2] * qz)
+            if (v < -EDGE || u + v > 1f + EDGE) continue
+            val dist = inv * (e2x * qx + e2y * qy + e2z * qz)
+            if (dist > 1e-4f && dist < best) best = dist
+        }
+        return if (best == Float.MAX_VALUE) -1f else best
+    }
+
     /**
      * The posed point at barycentric ([u], [v]) of triangle [tri] (the weight of its first corner is 1 − u − v),
      * moved [depth] metres in along the interpolated normal, into [out] (x, y, z). Allocation-free.
@@ -318,6 +358,9 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
             }
             return vol
         }
+
+        /** How far past its edges (barycentric) a part's triangle still takes a tap. */
+        const val EDGE = 0.05f
 
         /** A segment end that stands for the head's middle (0.65 of the neck-to-head bone past the head joint). */
         const val HEAD_CENTRE = -1

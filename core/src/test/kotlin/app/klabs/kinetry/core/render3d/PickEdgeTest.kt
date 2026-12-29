@@ -5,7 +5,6 @@ import app.klabs.kinetry.core.human3d.KMesh
 import app.klabs.kinetry.core.human3d.SquatClips
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 
@@ -72,7 +71,6 @@ class PickEdgeTest {
      * ponytail's tip (from behind or the side) or through short hair at the crown, above the scalp, lands on the
      * back or misses the body (a reset), never the head.
      */
-    @Ignore("BUG: a double-tap on the hair (ponytail tip, short hair's crown above the scalp) does not focus the head: the pick raycasts the body mesh only")
     @Test fun aDoubleTapOnTheHairFocusesTheHead() {
         val miss = ArrayList<String>()
         fun tapHair(sex: String, p: OrbitCamera.Preset, dx: Float, dy: Float, dz: Float) {
@@ -90,7 +88,9 @@ class PickEdgeTest {
         }
         // the tail's lowest, furthest-back point, from behind and the side; the male crown from the front
         tapHair("f", OrbitCamera.Preset.BACK, 0f, -0.6f, -1f)
-        tapHair("f", OrbitCamera.Preset.SIDE, 0f, -0.6f, -1f)
+        // from the side the tail's lowest point is behind the upper arm (the ray meets the arm 0.2 m sooner: a tap
+        // there is a tap on the arm), so tap its furthest-back point, which is in view (fix round 1)
+        tapHair("f", OrbitCamera.Preset.SIDE, 0f, 0f, -1f)
         tapHair("m", OrbitCamera.Preset.FRONT, 0f, 1f, 0.2f)
         assertTrue(miss.joinToString("\n"), miss.isEmpty())
     }
