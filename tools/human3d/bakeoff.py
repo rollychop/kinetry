@@ -228,7 +228,7 @@ def swing_sweep(body, shapes, drivers):
     return out
 
 
-def run(body, outdir):
+def run(body, outdir, parts=None):
     os.makedirs(outdir, exist_ok=True)
     targets, dm = correctives.bake_targets(body)
     shapes, drivers = correctives.build(body, targets)
@@ -276,7 +276,7 @@ def run(body, outdir):
         "candidate": body.extra.get("candidate"),
     }
     json.dump(m, open(os.path.join(outdir, "metrics.json"), "w"), indent=1)
-    write_shots(body, meshes, outdir)
+    write_shots(body, meshes, outdir, parts)
     return m
 
 
@@ -291,11 +291,14 @@ def write_obj(path, V, T, corner_uv=None):
             f.write("".join(f"f {a + 1} {b + 1} {c + 1}\n" for a, b, c in T))
 
 
-def write_shots(body, meshes, outdir):
-    """Meshes and cameras for the Blender look sheet (blender_sheet.py)."""
+def write_shots(body, meshes, outdir, parts=None):
+    """Meshes and cameras for the Blender look sheet (blender_sheet.py); v2: with the eyes and hair cards (parts.py),
+    turned with the head bone like the app does."""
     sd = os.path.join(outdir, "shots")
     os.makedirs(sd, exist_ok=True)
     name = f"{body.source}-{body.sex}"
+    dn = list(body.extra.get("deformation_joint_names") or body.joint_names)
+    hd = dn.index(body.joint_names[body.logical["head"]])
     J0 = {k: body.joints[i] for k, i in body.logical.items()}
     H = float(body.verts[:, 1].max())
 
@@ -306,9 +309,16 @@ def write_shots(body, meshes, outdir):
         p = os.path.join(sd, f)
         if not os.path.exists(p):
             write_obj(p, V, body.tris, body.corner_uv)
-            if body.eyes_verts is not None:
+            M = body.poses[pn]["M"][hd] if pn != "rest" else np.c_[np.eye(3), np.zeros(3)]
+            floor = meshes[kind][pn][:, 1].min()
+            if parts is not None:
+                for part in ("eyes", "hair"):
+                    P = parts[f"{part}_V"] @ M[:, :3].T + M[:, 3]
+                    P[:, 1] -= floor
+                    write_obj(p.replace(".obj", f"-{part}.obj"), P, parts[f"{part}_T"], parts[f"{part}_UV"])
+            elif body.eyes_verts is not None:
                 E = (np.asarray(body.poses[pn]["eyes"]) if pn != "rest" else body.eyes_verts).copy()
-                E[:, 1] -= meshes[kind][pn][:, 1].min()
+                E[:, 1] -= floor
                 write_obj(p.replace(".obj", "-eyes.obj"), E, body.eyes_tris)
         return f, V
 
@@ -317,7 +327,7 @@ def write_shots(body, meshes, outdir):
     def shot(sid, kind, pn, yaw, target, dist, lens=50, elev=0.0, label=""):
         f, V = mesh(kind, pn)
         shots.append({"id": sid, "mesh": f, "eyes": f.replace(".obj", "-eyes.obj") if body.eyes_verts is not None
-                      else None, "yaw": yaw, "target": [float(x) for x in target], "dist": dist, "lens": lens,
+                      else None, "hair": f.replace(".obj", "-hair.obj") if parts is not None else None, "yaw": yaw, "target": [float(x) for x in target], "dist": dist, "lens": lens,
                       "elev": elev, "label": label or sid})
 
     full = [0, H * 0.5, 0]
@@ -341,7 +351,11 @@ def write_shots(body, meshes, outdir):
          label="forearm 90 pronation, plain LBS")
     # close-ups at rest
     head = J0["head"] + np.array([0, 0.08, 0])
+    shot("squat_front", "rt", "squat", 0, [0, Vs[:, 1].max() * 0.55, 0.1], 3.2, label="squat front, correctives")
     shot("face", "lbs", "rest", 30, head, 0.75, lens=70, label="face 3/4")
+    shot("face_close", "lbs", "rest", 15, head + np.array([0, -0.02, 0.05]), 0.45, lens=70, label="face close")
+    shot("head_side", "lbs", "rest", 90, head, 0.75, lens=70, label="head side")
+    shot("head_back", "lbs", "rest", 160, head, 0.75, lens=70, label="head back 3/4")
     shot("face_front", "lbs", "rest", 0, head, 0.75, lens=70, label="face front")
     shot("hand", "lbs", "rest", 60, J0["wrist_l"] + (J0["wrist_l"] - J0["elbow_l"]) * 0.6, 0.6, lens=60,
          label="left hand")
@@ -353,11 +367,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--body", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--parts", help="parts.npz (parts.py): eyes and hair cards in the look-sheet meshes")
     a = ap.parse_args()
     import rig
     body = body_io.load(a.body)
     rig.ensure_poses(body, poses.ALL_POSES)
-    m = run(body, a.out)
+    m = run(body, a.out, np.load(a.parts) if a.parts else None)
     print(json.dumps({k: m[k] for k in ("body", "verts", "tris", "bones", "pass_lbs", "pass_dmc", "pass_rt",
                                         "corrective_bytes_est", "prune_err_mm")}))
     for k, v in m["sections"].items():

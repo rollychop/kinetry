@@ -1,0 +1,296 @@
+"""Eyes and hair cards for a body (v2, M0 review #4), from MakeHuman system assets (CC0 1.0), fitted to our GNM
+head. NumPy + Pillow only.
+
+python3 -I parts.py --body work/gnm-f.npz --mh /tmp/src/mh --out work/parts-f [--preview]
+
+- Eyes: MakeHuman's high-poly eyeball (the front cap with its UVs; the separate cornea shell is dropped, the app's
+  shader gives the wet highlight), each eye scaled and turned onto the sphere of GNM's own eye interior, 0.4 mm
+  behind it so the lids always close over it. Texture: the MakeHuman eye map (brown_eye / brownlight_eye),
+  downsampled to 512 px.
+- Hair: ponytail01 (F) / short02 (M). MakeHuman's asset files are each in their own frame (the fitting data
+  refers to MakeHuman's base mesh, which we don't use), so the cap is fitted to our scalp: a bounding-box start,
+  then an anisotropic scale + translation solved by least squares so the inner layer sits HAIR_OFFSET outside the
+  scalp (ICP, point-to-plane), then every vertex pushed out of the body (head, neck, torso) and the push smoothed
+  over the hair mesh. Our own colour: the texture's luminance re-tinted (HAIR_SRGB), alpha kept.
+- Brows (bake.py): MakeHuman eyebrow010's alpha, fitted to our brow line and projected front-on into the albedo.
+Rigid to the head bone (the app skins them with weight 255 on the head).
+"""
+import argparse
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import body_io  # noqa: E402
+import rigmath  # noqa: E402
+
+HAIR = {"f": "hair/ponytail01/ponytail01", "m": "hair/short02/short02"}
+EYE_MAP = {"f": "eyes/materials/brownlight_eye.png", "m": "eyes/materials/brown_eye.png"}
+EYE_OBJ = "eyes/high-poly/high-poly.obj"
+BROW = "eyebrows/eyebrow010/eyebrow010"
+HAIR_SRGB = {"f": (58, 40, 30), "m": (34, 27, 22)}
+IRIS_SRGB = {"f": (92, 62, 40), "m": (66, 44, 30)}
+HAIR_OFFSET = 0.0025      # inner hair layer above the scalp (m)
+PUSH_MIN = 0.0015         # no hair vertex closer than this to the skin (m)
+EYE_BACK = 0.0004         # eyeball set back from GNM's eye surface (m)
+TEX_HAIR = 512
+TEX_EYE = 512
+
+
+def mh_files(sex):
+    """MakeHuman system asset members a body's parts read (for the licence gate)."""
+    h = HAIR[sex]
+    return [f"{h}.obj", f"{h}_diffuse.png", EYE_OBJ, EYE_MAP[sex], f"{BROW}.obj", f"{BROW}.png"]
+
+
+def load_obj(path):
+    V, VT, F = [], [], []
+    for line in open(path, errors="replace"):
+        if line.startswith("v "):
+            V.append([float(x) for x in line.split()[1:4]])
+        elif line.startswith("vt "):
+            VT.append([float(x) for x in line.split()[1:3]])
+        elif line.startswith("f "):
+            F.append([[int(x) - 1 if x else -1 for x in (t.split("/") + ["", ""])[:2]] for t in line.split()[1:]])
+    return np.array(V, float), np.array(VT, float), F
+
+
+def triangulate(F):
+    """Polygons -> (T, 3) vertex indices and (T, 3) uv indices (fans)."""
+    tv, tt = [], []
+    for f in F:
+        for k in range(1, len(f) - 1):
+            tv.append([f[0][0], f[k][0], f[k + 1][0]])
+            tt.append([f[0][1], f[k][1], f[k + 1][1]])
+    return np.array(tv), np.array(tt)
+
+
+def components(n, T):
+    par = np.arange(n)
+
+    def find(x):
+        while par[x] != x:
+            par[x] = par[par[x]]
+            x = par[x]
+        return x
+    for a, b, c in T:
+        for u, v in ((a, b), (a, c)):
+            ru, rv = find(u), find(v)
+            if ru != rv:
+                par[max(ru, rv)] = min(ru, rv)
+    return np.array([find(i) for i in range(n)])
+
+
+def sphere_fit(P):
+    A = np.c_[2 * P, np.ones(len(P))]
+    x = np.linalg.lstsq(A, (P ** 2).sum(1), rcond=None)[0]
+    c = x[:3]
+    return c, float(np.sqrt(x[3] + c @ c))
+
+
+def closest(P, V, T, k=12):
+    """Closest points on (V, T) for P: (points, interpolated unit normals)."""
+    import pack
+    tri, bary = pack.transfer(V, T, P, k=k)
+    N = rigmath.vertex_normals(V, T)
+    Q = np.einsum("nk,nkc->nc", bary, V[T[tri]])
+    n = np.einsum("nk,nkc->nc", bary, N[T[tri]])
+    return Q, n / np.linalg.norm(n, axis=1, keepdims=True)
+
+
+def _unit_rows(D):
+    n = np.linalg.norm(D, axis=1, keepdims=True)
+    return np.where(n > 1e-12, D / np.maximum(n, 1e-12), 0.0)
+
+
+def eye_spheres(body):
+    out = {}
+    for s, sg in (("l", 1), ("r", -1)):
+        P = body.eyes_verts[body.eyes_verts[:, 0] * sg > 0]
+        c, r = sphere_fit(P)
+        g = P.mean(0) - c
+        out[s] = (c, r, g / np.linalg.norm(g))
+    return out
+
+
+def fit_eyes(body, mh):
+    V, VT, F = load_obj(os.path.join(mh, EYE_OBJ))
+    T, TT = triangulate(F)
+    lab = components(len(V), T)
+    comps = {l: np.nonzero(lab == l)[0] for l in np.unique(lab)}
+    gs = eye_spheres(body)
+    outV, outT, outUV = [], [], []
+    for side, sg in (("l", 1), ("r", -1)):
+        # this eye's two shells; the eyeball is the one whose UVs cover the iris image (the larger UV span)
+        mine = [ix for ix in comps.values() if np.sign(V[ix, 0].mean()) == sg]
+        def uv_span(ix):
+            tt = TT[np.isin(T[:, 0], ix)]
+            return np.ptp(VT[tt.reshape(-1)], axis=0).prod()
+        ball = max(mine, key=uv_span)
+        c0, r0 = sphere_fit(V[ball])
+        g0 = V[ball].mean(0) - c0
+        g0 /= np.linalg.norm(g0)
+        c1, r1, g1 = gs[side]
+        R = rigmath.swing(g0, g1)
+        s = (r1 - EYE_BACK) / r0
+        P = c1 + (V[ball] - c0) @ R.T * s
+        remap = -np.ones(len(V), int)
+        remap[ball] = np.arange(len(ball)) + sum(len(x) for x in outV)
+        sel = np.isin(T[:, 0], ball)
+        outV.append(P)
+        outT.append(remap[T[sel]])
+        outUV.append(VT[TT[sel]])
+    return np.concatenate(outV), np.concatenate(outT), np.concatenate(outUV)
+
+
+def head_region(body):
+    """Skin vertices the hair may touch (head, neck and upper torso) and the scalp (head above the ears)."""
+    J = {k: body.joints[i] for k, i in body.logical.items()}
+    up = body.verts[:, 1] > J["spine3"][1] - 0.05
+    return up, J
+
+
+def fit_hair(body, mh, sex):
+    V, VT, F = load_obj(os.path.join(mh, HAIR[sex] + ".obj"))
+    T, TT = triangulate(F)
+    V = V * 0.1   # MakeHuman decimetres -> metres
+    up, J = head_region(body)
+    eyes = eye_spheres(body)
+    eye_y = 0.5 * (eyes["l"][0][1] + eyes["r"][0][1])
+    head = body.verts[(body.segs == "head")]
+    top = head[:, 1].max()
+    band = head[head[:, 1] > eye_y + 0.02]
+    # start: the hair's top 6 cm (the cap) onto our skull's top 6 cm, a few mm out
+    htop = V[:, 1].max()
+    cap = V[V[:, 1] > htop - 0.06]
+    sk = head[head[:, 1] > top - 0.06]
+    s0 = np.array([np.ptp(sk[:, 0]) + 0.012, 1.0, np.ptp(sk[:, 2]) + 0.012]) / \
+        np.array([np.ptp(cap[:, 0]), 1.0, np.ptp(cap[:, 2])])
+    s0[1] = 0.5 * (s0[0] + s0[2])
+    ctr_h = np.array([cap[:, 0].mean(), htop, 0.5 * (cap[:, 2].min() + cap[:, 2].max())])
+    ctr_g = np.array([sk[:, 0].mean(), top + 0.006, 0.5 * (sk[:, 2].min() + sk[:, 2].max())])
+    s, t = s0.copy(), ctr_g - s0 * ctr_h
+    # ICP: the scalp-side layer of the cap at HAIR_OFFSET outside the skull (point-to-plane, scale + translation)
+    scalp_idx = np.nonzero(up)[0]
+    SV = body.verts
+    capmask = V[:, 1] > htop - 0.11
+    for it in range(20):
+        P = V * s + t
+        Q, n = closest(P[capmask], SV, body.tris)
+        d = ((P[capmask] - Q) * n).sum(1)
+        inner = d < np.percentile(d, 35)
+        Pi, Qi, ni = V[capmask][inner], Q[inner], n[inner]
+        # n . (k s0 p + t) = n . q + offset: one scale factor on the start's per-axis scale, and a translation
+        # (a free per-axis scale collapses the cap onto the skull's curvature)
+        A = np.c_[(ni * Pi * s0).sum(1), ni]
+        b = (ni * Qi).sum(1) + HAIR_OFFSET
+        lam = 0.5 * np.sqrt(len(b))
+        A = np.vstack([A, [lam, 0, 0, 0]])
+        b = np.concatenate([b, [lam]])
+        x = np.linalg.lstsq(A, b, rcond=None)[0]
+        s, t = x[0] * s0, x[1:]
+    P = V * s + t
+    # push every hair vertex out of the head, neck and upper torso; smooth the push over the hair mesh
+    sub = np.nonzero(up)[0]
+    remap = -np.ones(len(SV), int)
+    remap[sub] = np.arange(len(sub))
+    keep_t = body.tris[up[body.tris].all(1)]
+    Vs, Ts = SV[sub], remap[keep_t]
+    e = rigmath.edges_of(T)
+    deg = np.zeros(len(P))
+    np.add.at(deg, e[:, 0], 1)
+    np.add.at(deg, e[:, 1], 1)
+    deg = np.maximum(deg, 1)[:, None]
+    for it in range(6):
+        Q, n = closest(P, Vs, Ts)
+        d = ((P - Q) * n).sum(1)
+        D = np.where((d < PUSH_MIN)[:, None], n * (PUSH_MIN - d)[:, None], 0.0)
+        if it < 5:   # smoothed pushes first (cards move together), the last round exact
+            for _ in range(3):
+                acc = np.zeros_like(D)
+                np.add.at(acc, e[:, 0], D[e[:, 1]])
+                np.add.at(acc, e[:, 1], D[e[:, 0]])
+                D = np.maximum(np.linalg.norm(D, axis=1), np.linalg.norm(acc / deg, axis=1))[:, None] * \
+                    _unit_rows(D + acc / deg)
+        P = P + D
+    Q, n = closest(P, Vs, Ts)
+    d = ((P - Q) * n).sum(1)
+    info = {"scale": s.tolist(), "translate": t.tolist(), "min_skin_gap_mm": round(float(d.min() * 1e3), 2),
+            "verts": int(len(P)), "tris": int(len(T))}
+    return P, T, VT[TT], info
+
+
+def retint(img, rgb, size):
+    """Hair texture in our colour: luminance (normalised to its mean over opaque texels) times HAIR_SRGB in linear
+    light; alpha kept. Premultiplied-safe: colour pushed into transparent texels (push-pull) so mips don't fringe."""
+    import bake
+    a = np.asarray(img.convert("RGBA"), np.float64) / 255
+    lum = np.einsum("hwc,c->hw", bake.srgb_to_lin(a[..., :3] * 255), [0.2126, 0.7152, 0.0722])
+    op = a[..., 3] > 0.5
+    lum = lum / max(float(lum[op].mean()), 1e-6)
+    col = bake.srgb_to_lin(rgb)[None, None] * np.clip(lum, 0, 3)[..., None]
+    col = bake.push_pull(col, a[..., 3] > 0.02)
+    out = np.concatenate([bake.lin_to_srgb(col), a[..., 3:]], -1)
+    im = Image.fromarray(np.round(np.clip(out, 0, 1) * 255).astype(np.uint8), "RGBA")
+    return im.resize((size, size), Image.LANCZOS)
+
+
+def eye_tint(img, rgb, size):
+    """Our own iris colour: texels that are clearly coloured (the iris; the sclera and its veins are pale) take
+    IRIS_SRGB times their luminance relative to the iris mean, faded by saturation; pupil and sclera kept."""
+    import bake
+    a = np.asarray(img.convert("RGB"), np.float64) / 255
+    mx, mn = a.max(-1), a.min(-1)
+    sat = (mx - mn) / np.maximum(mx, 1e-6)
+    lin = bake.srgb_to_lin(a * 255)
+    lum = np.einsum("hwc,c->hw", lin, [0.2126, 0.7152, 0.0722])
+    w = bake.smooth(sat, 0.25, 0.5) * (1 - bake.smooth(mx, 0.75, 0.9))
+    ref = float((lum * w).sum() / max(w.sum(), 1e-6))
+    col = bake.srgb_to_lin(rgb)[None, None] * np.clip(lum / max(ref, 1e-6), 0, 2.5)[..., None]
+    out = lin * (1 - w[..., None]) + col * w[..., None]
+    im = Image.fromarray(np.round(bake.lin_to_srgb(out) * 255).astype(np.uint8), "RGB")
+    return im.resize((size, size), Image.LANCZOS)
+
+
+def build(body, mh, outdir):
+    os.makedirs(outdir, exist_ok=True)
+    sex = body.sex
+    eV, eT, eUV = fit_eyes(body, mh)
+    hV, hT, hUV, hinfo = fit_hair(body, mh, sex)
+    eye_img = eye_tint(Image.open(os.path.join(mh, EYE_MAP[sex])), IRIS_SRGB[sex], TEX_EYE)
+    eye_img.save(os.path.join(outdir, "eyes.png"))
+    retint(Image.open(os.path.join(mh, HAIR[sex] + "_diffuse.png")), HAIR_SRGB[sex], TEX_HAIR).save(
+        os.path.join(outdir, "hair.png"))
+    # card vertices whose texture is opaque around them (the scalp paint follows these only)
+    ha = np.asarray(Image.open(os.path.join(outdir, "hair.png")).convert("RGBA"), np.float64)[..., 3] / 255
+    H, W = ha.shape
+    cu = hUV.reshape(-1, 2)
+    av = ha[np.clip(((1 - cu[:, 1] % 1) * H).astype(int), 0, H - 1), np.clip(((cu[:, 0] % 1) * W).astype(int), 0, W - 1)]
+    acc = np.zeros(len(hV))
+    cnt = np.zeros(len(hV))
+    np.add.at(acc, hT.reshape(-1), av)
+    np.add.at(cnt, hT.reshape(-1), 1)
+    opaque = acc / np.maximum(cnt, 1) > 0.6
+    np.savez_compressed(os.path.join(outdir, "parts.npz"), eyes_V=eV, eyes_T=eT, eyes_UV=eUV, hair_V=hV, hair_T=hT,
+                        hair_UV=hUV, hair_opaque=opaque)
+    info = {"sex": sex, "hair": HAIR[sex], "hair_fit": hinfo, "eyes": {"verts": int(len(eV)), "tris": int(len(eT)),
+            "map": EYE_MAP[sex]}, "mh_files": mh_files(sex)}
+    json.dump(info, open(os.path.join(outdir, "parts.json"), "w"), indent=1)
+    return info
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--body", required=True)
+    ap.add_argument("--mh", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    print(json.dumps(build(body_io.load(a.body), a.mh, a.out)))
+
+
+if __name__ == "__main__":
+    main()

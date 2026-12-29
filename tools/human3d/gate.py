@@ -104,6 +104,13 @@ def check_mh(zip_path, members):
     for m in members:
         parts = m.split("/")
         asset = parts[1] if len(parts) > 2 else None
+        if asset == "materials" and len(parts) == 3:
+            # a material map (eyes/materials/brown_eye.png) belongs to the material whose .mhmat names it
+            for mm in sorted(n for n in names if n.startswith("/".join(parts[:2]) + "/") and n.endswith(".mhmat")):
+                txt = z.read(mm).decode("utf-8", "replace")
+                if re.search(r"^\s*diffuseTexture\s+" + re.escape(parts[2]) + r"\s*$", txt, re.M):
+                    asset = os.path.basename(mm)[:-len(".mhmat")]
+                    break
         entry = pack.get(asset) if asset else None
         if m not in names:
             rows.append({"file": m, "sha256": None, "licence": "OTHER:not in the pack", "why": "missing"})
