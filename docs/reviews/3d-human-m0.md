@@ -146,3 +146,10 @@ picked by build score inside a height band (F 1.60–1.74 m, M 1.72–1.88 m); t
   behind the male knee at the shorts hem in the squat close-up, face uses the plan's neutral fallback.
 - Run 52468858754 (0dddaaeb): test, build, **verify (all SHAs reproduced)**, report green; Debug build green.
 - **Publish:** dispatched `publish=true` on wip/3d-human (run 52473722751) → `human3d-v1` prerelease.
+- First publish (run 52473722751) stopped in "Publish the release": `cat ATTRIBUTION.md` (not in dist/pack) failed
+  under `set -e`, nothing created. Fixed (a99fd955: notes take tools/human3d/ATTRIBUTION-gnm.md); attribution now
+  names the DQS correctives, MakeHuman CC0 skin detail and the Poly Haven CC0 probe (4b182515).
+- **Published `human3d-v1` (prerelease)**, run 52477201848 on 4b182515: test, build, verify, publish all green;
+  downloads re-checked by SHA in the job; pins committed by the job as b64d7dd6 (`tools/human3d/human3d-manifest.json`).
+  Assets: body-f.zip 625,929 B, body-m.zip 591,104 B, body-{f,m}-lod0.kfix, studio-probe.kprb 32,892 B, manifest.
+  screens/3d look sheets refreshed from this run. **M0 done.** Next: M1 (app runtime matching runtime.py, hair cards).
