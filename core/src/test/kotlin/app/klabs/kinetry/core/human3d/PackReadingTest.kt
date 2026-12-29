@@ -15,7 +15,7 @@ class PackReadingTest {
     @Test
     fun manifestParsesAndPinsTheDownloadedPacks() {
         val m = Human3dManifest.parse(manifestFile.readText())
-        assertEquals("human3d-v2", m.release)
+        assertTrue(m.release in setOf("human3d-v2", "human3d-v3"), m.release)
         assertEquals(setOf("f", "m"), m.bodies.keys)
         assertTrue(m.credits.any { it.contains("GNM") })
         H3dPacks.require()
@@ -32,7 +32,7 @@ class PackReadingTest {
                     assertEquals(3, km.version)
                     assertTrue(km.correctives.all { it.kind == 0 || it.kind == 2 })
                 }
-                // v2: eyes and hair cards on the head bone, and the four textures, all by their pins
+                // v2: eyes and hair cards on the head bone, and the textures (v3: plus normal.ktx), all by their pins
                 assertEquals(setOf("eyes", "hair"), b.parts.keys)
                 for ((name, part) in b.parts) {
                     val bytes = z.getInputStream(z.getEntry(part.file)).readBytes()
@@ -43,7 +43,9 @@ class PackReadingTest {
                     assertTrue(km.correctives.isEmpty())
                     assertTrue(b.partTextures[name] in b.textures.map { it.file })
                 }
-                assertEquals(setOf("albedo.ktx", "skinmask.ktx", "eyes.ktx", "hair.ktx"), b.textures.map { it.file }.toSet())
+                val four = setOf("albedo.ktx", "skinmask.ktx", "eyes.ktx", "hair.ktx")
+                val v3 = if (m.release != "human3d-v2") setOf("normal.ktx") else emptySet()
+                assertEquals(four + v3, b.textures.map { it.file }.toSet())
                 for (t in b.textures) m.verify(t, z.getInputStream(z.getEntry(t.file)).readBytes())
                 assertEquals(3, b.skinSrgb.size)
             }
@@ -55,13 +57,15 @@ class PackReadingTest {
     @Test
     fun manifestRejectsForeignUrlsAndBadPins() {
         val text = manifestFile.readText()
+        val m = Human3dManifest.parse(text)
+        val rel = "https://github.com/rollychop/kinetry/releases/download/${m.release}"
         val cases = listOf(
-            text.replace("https://github.com/rollychop/kinetry/releases/download/human3d-v2/body-f.zip", "https://example.com/body-f.zip"),
-            text.replace("https://github.com/rollychop/kinetry/releases/download/human3d-v2/body-m.zip", "http://github.com/rollychop/kinetry/releases/download/human3d-v2/body-m.zip"),
+            text.replace("$rel/body-f.zip", "https://example.com/body-f.zip"),
+            text.replace("$rel/body-m.zip", "http://github.com/rollychop/kinetry/releases/download/${m.release}/body-m.zip"),
             text.replace("\"pinned\": true", "\"pinned\": false"),
             text.replace("\"file\": \"body-f.zip\"", "\"file\": \"../body-f.zip\""),
-            text.replace("41cdf9ca7f87f9e15a98888b1a4936958d1e1d9a170a1b2b948adfd620ba35cb", "41cdf9ca"),
-            text.replace("\"human3dVersion\": 2", "\"human3dVersion\": 3"),
+            text.replace(m.bodies.getValue("f").zip.sha256, m.bodies.getValue("f").zip.sha256.take(8)),
+            Regex("\"human3dVersion\": \\d+").replace(text, "\"human3dVersion\": 99"),
             "{", "", "[]", "null",
         )
         for ((i, c) in cases.withIndex()) {
