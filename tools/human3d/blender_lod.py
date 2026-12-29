@@ -1,13 +1,14 @@
 """Blender (headless) decimation for the body LODs: Decimate (collapse, X symmetry, UVs kept). CI only.
 
 blender -b --factory-startup --python-exit-code 1 -P blender_lod.py -- --in rest.obj --tris 16000 --out lod0.obj \
-    [--protect protect.json]
+    [--protect protect.json] [--lod N]
 
 --protect (v2, M1 finding 3): spheres [x, y, z, r0, r1] in our frame (+Y up, faces +Z) where the mesh keeps its
 full resolution: a vertex group of weight 0.05 inside r0, rising to 1 at r1 (1 = decimated freely). Blender's
 collapse adds length * (2 - w1 - w2) * factor to an edge's cost (bmesh_decimate_collapse.cc), so the elbows keep
 their rings: at 145 deg the outer elbow is strongly curved, and a decimated straight-arm elbow cut it with flat
 facets (outer radius 0.75-0.85 on v1's LOD0 while every vertex was within 1.4 mm of the full mesh).
+v3: a sphere may carry a 6th value, the last LOD index it applies to (--lod, default 0).
 """
 import json
 import sys
@@ -19,6 +20,8 @@ src = argv[argv.index("--in") + 1]
 dst = argv[argv.index("--out") + 1]
 target = int(argv[argv.index("--tris") + 1])
 protect = json.load(open(argv[argv.index("--protect") + 1])) if "--protect" in argv else []
+lod = int(argv[argv.index("--lod") + 1]) if "--lod" in argv else 0
+protect = [s[:5] for s in protect if len(s) == 5 or lod <= s[5]]
 FACTOR = 1.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

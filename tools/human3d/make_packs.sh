@@ -20,7 +20,7 @@ for s in f m; do
   for lod in 0 1; do
     T=$([ $lod = 0 ] && echo 16000 || echo 8000)
     "$B" -b --factory-startup -t 1 --python-exit-code 1 -P "$H/blender_lod.py" -- --in "$WORK/$PICK-$s-rest.obj" \
-      --tris $T --protect "$WORK/$PICK-$s-protect.json" --out "$WORK/$PICK-$s-lod$lod.obj" | grep -E "LOD|Error" || true
+      --tris $T --lod $lod --protect "$WORK/$PICK-$s-protect.json" --out "$WORK/$PICK-$s-lod$lod.obj" | grep -E "LOD|Error" || true
     test -s "$WORK/$PICK-$s-lod$lod.obj"
   done
   SK=$([ $s = f ] && echo "$SKIN_F" || echo "$SKIN_M")

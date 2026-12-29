@@ -215,7 +215,9 @@ def protect_spheres(body):
         V, sg = body.verts, np.asarray(body.segs).astype(str)
         mid = np.nonzero((sg == "torso") & (np.abs(V[:, 0]) < 0.01))[0]
         c = V[mid[np.argmin(V[mid, 1])]]
-        out.append([0.0, float(c[1]) + 0.008, float(c[2]) + 0.055, 0.05, 0.075])   # x = 0: the decimation is mirrored
+        # x = 0: the decimation is mirrored; LOD0 only (6th value: the last LOD it applies to): on LOD1's 8000
+        # triangles it cost the squat surface distance elsewhere (28 mm, gate 25), and LOD1 passed without it
+        out.append([0.0, float(c[1]) + 0.008, float(c[2]) + 0.055, 0.05, 0.075, 0])
     return out
 
 
