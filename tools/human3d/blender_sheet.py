@@ -128,7 +128,9 @@ SKIN = mat_skin()
 EYES_PNG = arg("--eyes-tex")
 HAIR_PNG = arg("--hair-tex")
 EYE = mat_tex("eye", EYES_PNG, 0.25) if EYES_PNG else mat_plain("eye", (0.08, 0.06, 0.05), 0.15)
-HAIR = mat_tex("hair", HAIR_PNG, 0.45, alpha=True)
+HAIR = mat_tex("hair", HAIR_PNG, 0.72, alpha=True)
+if "Specular IOR Level" in HAIR.node_tree.nodes["Principled BSDF"].inputs:
+    HAIR.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.25  # flat cards: no plate sheen
 CYC = mat_plain("cyclorama", (0.55, 0.56, 0.58), 0.9)
 
 # Cyclorama: a round studio bowl (flat floor curving up into a wall), so every yaw sees a seamless backdrop.

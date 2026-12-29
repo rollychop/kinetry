@@ -38,8 +38,8 @@ import rigmath  # noqa: E402
 SKIN_SRGB = {"f": (196, 148, 120), "m": (182, 134, 106)}
 CLOTH = {"f": {"top": (34, 104, 112), "bottom": (44, 47, 54), "stripe": (34, 104, 112)},
          "m": {"top": (58, 74, 92), "bottom": (44, 47, 54), "stripe": (210, 214, 218)}}
-HAIR_SRGB = {"f": (58, 40, 30), "m": (34, 27, 22)}   # = parts.HAIR_SRGB
-LIP_TINT = {"f": np.array([1.06, 0.80, 0.80]), "m": np.array([1.03, 0.88, 0.86])}
+HAIR_SRGB = {"f": (84, 56, 38), "m": (34, 27, 22)}   # = parts.HAIR_SRGB
+LIP_TINT = {"f": np.array([1.10, 0.74, 0.77]), "m": np.array([1.03, 0.88, 0.86])}
 MASK_SIZE = 512
 DETAIL_TILE_M = 0.16    # metres covered by one tile of the skin detail block
 DETAIL_GAIN = 0.55      # high-pass luminance -> multiplicative skin detail
