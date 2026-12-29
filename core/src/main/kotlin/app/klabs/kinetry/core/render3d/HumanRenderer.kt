@@ -86,7 +86,7 @@ class HumanRenderer(private val gl: Gles) {
     private var ready = false
 
     // uniform locations
-    private var uBodyVP = 0; private var uBodyEye = 0; private var uBodySh = 0; private var uBodyTone = 0; private var uBodyExp = 0
+    private var uBodyVP = 0; private var uBodyEye = 0; private var uBodySh = 0; private var uBodyTone = 0; private var uBodySkin = 0; private var uBodyExp = 0
     private var uBodyLod = 0; private var uBodyAlbedo = 0; private var uBodyEnv = 0; private var uBodyModel = 0; private var uBodyMat = 0
     private var uBodyMask = 0; private var uBodyNormal = 0; private var uBodyAo = 0
     private var uBodyKeyDir = 0; private var uBodyKeyCol = 0; private var uBodyAmbient = 0
@@ -412,6 +412,7 @@ class HumanRenderer(private val gl: Gles) {
         gl.uniform3f(uBodyEye, eye[0], eye[1], eye[2])
         gl.uniform3fv(uBodySh, 9, sh)
         gl.uniform3f(uBodyTone, tone[0], tone[1], tone[2])
+        gl.uniform3f(uBodySkin, skinLin[0], skinLin[1], skinLin[2])
         gl.uniform3f(uBodyMat, 0.6f, 1f, 1f)
         gl.uniform1f(uBodyExp, look.exposure * BODY_EXPOSURE)
         gl.uniform1f(uBodyLod, envMaxLod)
@@ -580,7 +581,7 @@ class HumanRenderer(private val gl: Gles) {
     private fun locations() {
         fun u(p: Int, n: String) = gl.getUniformLocation(p, n)
         uBodyVP = u(progBody, "uViewProj"); uBodyEye = u(progBody, "uEye"); uBodySh = u(progBody, "uSh")
-        uBodyTone = u(progBody, "uTone"); uBodyExp = u(progBody, "uExposure"); uBodyLod = u(progBody, "uEnvMaxLod")
+        uBodyTone = u(progBody, "uTone"); uBodySkin = u(progBody, "uSkinPaint"); uBodyExp = u(progBody, "uExposure"); uBodyLod = u(progBody, "uEnvMaxLod")
         uBodyAlbedo = u(progBody, "uAlbedo"); uBodyEnv = u(progBody, "uEnv"); uBodyModel = u(progBody, "uModel")
         uBodyMat = u(progBody, "uMat"); uBodyMask = u(progBody, "uMask"); uBodyNormal = u(progBody, "uNormal")
         uBodyAo = u(progBody, "uAo"); uBodyKeyDir = u(progBody, "uKeyDir"); uBodyKeyCol = u(progBody, "uKeyCol"); uBodyAmbient = u(progBody, "uAmbient")

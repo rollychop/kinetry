@@ -106,6 +106,8 @@ uniform vec3 uFillCol;
 #ifdef SKIN
 uniform sampler2D uMask;
 uniform vec3 uTone;
+// the albedo's own painted skin colour (linear): the tint's reference, and the skin part of a texel at a mask edge
+uniform vec3 uSkinPaint;
 // the pack's baked ambient occlusion (human3d-v4 ao.ktx, rest pose; 1x1 white without one)
 uniform sampler2D uAo;
 #endif
@@ -194,11 +196,28 @@ void main() {
     float rough = uMat.x;
 #ifdef SKIN
     // the pack's skin mask (1 on skin; cloth, scalp, brows 0): the tone replaces the painted skin colour (R6)
-    float skin = texture(uMask, vUv).r;
+    const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+    float mask = texture(uMask, vUv).r;
+    // the mask is half the albedo's size and soft: along its edges (brows, hairline, every garment edge) it falls
+    // below 1 on texels that are still painted skin, and a dark tone left them pale there (a light ring). A texel
+    // near the skin whose colour is the painted skin's (same hue, about the same lightness) counts as skin.
+    vec3 sp = uSkinPaint;
+    float ls = dot(sp, LUMA);
+    vec3 ca = albedo / max(albedo.r + albedo.g + albedo.b, 1e-4);
+    float lr = dot(albedo, LUMA) / ls;
+    float like = (1.0 - smoothstep(0.03, 0.08, distance(ca, sp / (sp.r + sp.g + sp.b))))
+        * smoothstep(0.45, 0.65, lr) * (1.0 - smoothstep(1.6, 2.2, lr));
+    float skin = max(mask, like * smoothstep(0.01, 0.12, mask));
     // the baked skin reads a little orange under the studio light: take 15 % of its saturation off
-    float luma = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+    float luma = dot(albedo, LUMA);
     albedo = mix(albedo, vec3(luma), 0.15 * skin);
-    albedo *= mix(vec3(1.0), uTone, skin);
+    sp = mix(sp, vec3(ls), 0.15);
+    // on skin the tone scales the texel (its painted detail kept); where a texel is part skin, part cloth or brow,
+    // only its skin part is recoloured (no more of it than the texel holds), so the other part keeps its colour
+    vec3 whole = albedo * mix(vec3(1.0), uTone, skin);
+    float part = min(skin, min(albedo.r / sp.r, min(albedo.g / sp.g, albedo.b / sp.b)));
+    vec3 edge = albedo + part * sp * (uTone - 1.0);
+    albedo = max(mix(edge, whole, smoothstep(0.8, 1.0, skin)), vec3(0.0));
     rough = mix(0.62, 0.52, skin);
 #endif
     vec3 n = normalize(vNormal);
