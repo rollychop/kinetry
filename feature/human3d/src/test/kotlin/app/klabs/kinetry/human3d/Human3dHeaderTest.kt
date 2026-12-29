@@ -65,7 +65,7 @@ class Human3dHeaderTest {
         rule.onNodeWithText(s(R.string.h3d_setup_title)).assertIsDisplayed()
         assertTrue("no download before the tap", packs.downloads.isEmpty())
         rule.onNode(SemanticsMatcher("download button") { n ->
-            n.config.getOrNull(SemanticsProperties.Text)?.any { it.text.startsWith(s(R.string.h3d_download)) } == true
+            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(s(R.string.h3d_download)) } == true
         }).performClick()
         rule.waitForIdle()
         assertEquals(listOf(Triple(Body.FEMALE, true, false)), packs.downloads)
@@ -94,7 +94,7 @@ class Human3dHeaderTest {
         val packs = FakePacks(installedBodies = mutableSetOf(Body.FEMALE))
         show(packs, FakeSettings(Human3dSettings(body = Body.FEMALE)))
         val view = rule.onNode(SemanticsMatcher("3D view") { n ->
-            n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it.startsWith("3D view of Bodyweight squat") } == true
+            n.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }.any { it.startsWith("3D view of Bodyweight squat") } == true
         })
         view.assertExists()
         val actions = view.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }

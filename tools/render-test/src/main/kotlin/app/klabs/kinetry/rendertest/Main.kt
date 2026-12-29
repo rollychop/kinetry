@@ -126,6 +126,10 @@ fun main(args: Array<String>) {
         val pdir = File(out, "posters").apply { mkdirs() }
         ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(pdir, "h3d-poster-light.png"))
         ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(pdir, "h3d-poster-dark.png"))
+        val tall = Target(gl, 540, 1080, 4)
+        ImageIO.write(tall.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(pdir, "h3d-poster-full-light.png"))
+        ImageIO.write(tall.render(r, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(pdir, "h3d-poster-full-dark.png"))
+        tall.release()
         val review = File(out, "review").apply { mkdirs() }
         for (sex in listOf("f", "m")) {
             val rr = if (sex == "f") r else renderer("m", 0).also { it.setClip(clip) }

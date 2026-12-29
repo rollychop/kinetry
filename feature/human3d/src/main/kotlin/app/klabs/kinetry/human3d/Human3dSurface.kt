@@ -87,8 +87,13 @@ internal fun Human3dSurface(
     val first by rememberUpdatedState(onFirstFrame)
     val failure by rememberUpdatedState(onFailure)
     LaunchedEffect(visible) {
-        thread.get()?.setVisible(visible)
-        if (visible) controller.surfaceChanged()
+        val t = thread.get()
+        t?.setVisible(visible)
+        if (visible) {
+            // this surface takes the controller back (from the full-screen viewer, say): it wakes this thread now
+            if (t != null) hub.target = t::wake
+            controller.surfaceChanged()
+        }
     }
     LaunchedEffect(look) { thread.get()?.setLook(look) }
     LaunchedEffect(tone) { thread.get()?.setTone(tone) }
