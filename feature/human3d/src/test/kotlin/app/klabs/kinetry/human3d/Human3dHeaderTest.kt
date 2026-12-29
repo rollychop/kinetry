@@ -65,7 +65,7 @@ class Human3dHeaderTest {
         rule.onNodeWithText(s(R.string.h3d_setup_title)).assertIsDisplayed()
         assertTrue("no download before the tap", packs.downloads.isEmpty())
         rule.onNode(SemanticsMatcher("download button") { n ->
-            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(s(R.string.h3d_download)) } == true
+            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(s(R.string.h3d_download) + " (") } == true
         }).performClick()
         rule.waitForIdle()
         assertEquals(listOf(Triple(Body.FEMALE, true, false)), packs.downloads)

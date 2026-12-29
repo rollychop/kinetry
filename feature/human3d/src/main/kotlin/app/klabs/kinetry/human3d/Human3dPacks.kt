@@ -139,7 +139,8 @@ class Human3dPacks(
     }
 
     override fun cancel() {
-        WorkManager.getInstance(app).cancelUniqueWork(WORK)
+        // WorkManager isn't set up in some test processes; nothing can be running there
+        runCatching { WorkManager.getInstance(app).cancelUniqueWork(WORK) }
     }
 
     override suspend fun remove() {
