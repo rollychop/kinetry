@@ -109,3 +109,31 @@ picked by build score inside a height band (F 1.60–1.74 m, M 1.72–1.88 m); t
 - Review items: `mpfb_body.py` closely ports MPFB's GPL macro-weighting logic (pipeline tool only, never in the
   app; output is CC0 per MPFB LICENSE §D) — reviewer to judge whether to mark that file GPL-3.0 or rewrite it.
   GNM pins are a "preview" model (3 days old at pick); a later trained-correctives release needs a new pin.
+
+## Fix round (Dec 29): CI red → green, M0 acceptance
+
+- **Why "3D human bodies" failed on c0cb897 / f5d30eb:** manifest gate, body-m LOD0 reference runtime vs full mesh
+  max **10.31 mm** (hipflex125) / **10.4 mm** (squat), limit 10 (p99 0.7 / 1.0, fine). Cause: at the groin, full-res
+  triangles span the torso/thigh label seam with edges ~1.5 cm (so the seam fade, 0→1 over 1.5 cm, is 1 on both
+  corners); the two sides are pushed opposite ways and the LOD vertex inside got its own label's full push.
+  Fix (pack.py): LOD contact weight = Σ same-label barycentric × weight, **not renormalised**. LOD0 max now
+  **M 5.37 / F 6.06 mm**, p99 0.96 / 0.89 mm. Also removed the NaN divide warning in `closest_on_tris`.
+- **Male tee staircase** (bake.py): the crew-neck rule went up the neck sides to the per-vertex head/torso labels
+  (saw-tooth edge in the albedo). Now one smooth height around the neck, 6 mm under the label boundary, scoop at the
+  front, no cut out on the shoulders. Checked in the albedo: smooth edge, continuous across the UV seam.
+- **mpfb_body.py:** already gone from the pipeline (8dcd547a); last doc mention removed.
+- **Run 52462068534 (1b3ea4e9): green**, test 21/0, build, **verify reproduced every SHA** on a fresh runner.
+  Acceptance, app column (shapes + contact), both bodies, both sides:
+
+| Check | Limit | F | M |
+|---|---|---|---|
+| Knee 145 outer radius | ≥ 0.85 | 0.99–1.00 | 0.99–1.00 |
+| Elbow 145 outer radius | ≥ 0.85 | 0.99–1.00 | 0.98 |
+| Hip crease, flexion 125 | ≤ 3 mm | 0.0 | 0.0 |
+| Armpit (12°) | ≤ 3 mm | 0.0 | 0.0 |
+| Calf into thigh, squat | ≤ 5 mm | 0.0 | 0.0 |
+| Pronation 90 section | ≥ 0.85 | 0.96 | 0.96 |
+
+- Textures in the packs: albedo 1024² (MakeHuman CC0 skin detail on our tone, our sportswear, painted hair cap;
+  face = plan fallback), ETC2 KTX via etc2comp 39422c1a (pinned), 699 KB in the zip. Studio probe from Poly Haven
+  studio_small_09 (CC0, SHA-pinned): 32,892 B (≤ 40 KB). Zips: body-f 626,317 B, body-m 605,190 B (cap 2.5 MB).
