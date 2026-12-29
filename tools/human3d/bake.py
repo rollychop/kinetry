@@ -13,9 +13,10 @@ What comes from where:
   fallback (neutral albedo, lips and cheeks tinted from the face's own shape).
 - Tints from the rest mesh: warmer at knees, elbows, knuckles, cheeks and lips; a soft cavity term (concave
   creases slightly darker; the app's contact AO does the rest).
-- Clothes (our design, no source asset): female crop top + high-waist leggings, male tee + shorts; masks are
-  rules on the rest-pose position and segment, so hems are straight on the body and continuous across seams.
-  Knit noise and a darker 4 mm hem band.
+- Clothes (our design, no source asset): female racerback sports top (v3: straps over the shoulders, round front
+  scoop, J armholes, elastic under-bust band, 6 mm binding on every edge) + high-waist leggings, male tee + shorts;
+  masks are rules on the rest-pose position and segment, so hems are straight on the body and continuous across
+  seams. Knit noise and a darker 4 mm hem band.
 - v2: hair is cards (parts.py); the albedo paints hair colour only on the scalp under them (scalp_alpha), brows from
   MakeHuman eyebrow010's alpha (CC0) projected front-on, soft lash lines from the eye spheres, feathered lips.
 - Skin mask (R6, --skin-mask): 1 where the shader may re-tint the skin, 0 on cloth, scalp and brows; the albedo's
@@ -45,6 +46,7 @@ DETAIL_TILE_M = 0.16    # metres covered by one tile of the skin detail block
 DETAIL_GAIN = 0.55      # high-pass luminance -> multiplicative skin detail
 SUPERSAMPLE = 2        # bake at 2x and box-filter down (anti-aliased mask edges)
 BLOCK = 256             # skin detail block (pixels of the 2048 source)
+BIND_M = 0.006          # v3: binding width along the female top's edges (m)
 
 
 def srgb_to_lin(c):
@@ -258,6 +260,89 @@ def neck_boundary(body, nk, ang, bins=36):
     return np.interp(ang, c, h, period=2 * np.pi)
 
 
+def armpit_y(body):
+    """Height of the armpit: the lowest point of the torso/upper-arm label boundary (mean of both sides)."""
+    T, sg, V = body.tris, np.asarray(body.segs).astype(str), body.verts
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
+    ys = []
+    for s in ("l", "r"):
+        m = ((sg[E[:, 0]] == "torso") & (sg[E[:, 1]] == f"upperarm_{s}")) | \
+            ((sg[E[:, 1]] == "torso") & (sg[E[:, 0]] == f"upperarm_{s}"))
+        ys.append(float((0.5 * (V[E[m, 0], 1] + V[E[m, 1], 1])).min()))
+    return float(np.mean(ys))
+
+
+def torso_mid_z(body, y):
+    """Depth (z) half-way between the torso's front and back at heights y (5 mm slices, interpolated)."""
+    V = body.verts[np.asarray(body.segs).astype(str) == "torso"]
+    hs = np.arange(V[:, 1].min() + 0.0025, V[:, 1].max(), 0.005)
+    k = np.clip(np.round((V[:, 1] - hs[0]) / 0.005).astype(int), 0, len(hs) - 1)
+    zmax = np.full(len(hs), -np.inf)
+    zmin = np.full(len(hs), np.inf)
+    np.maximum.at(zmax, k, V[:, 2])
+    np.minimum.at(zmin, k, V[:, 2])
+    ok = np.isfinite(zmax) & np.isfinite(zmin)
+    mid = 0.5 * (zmax[ok] + zmin[ok])
+    mid = np.convolve(np.pad(mid, 4, mode="edge"), np.ones(9) / 9, mode="valid")   # 4.5 cm running mean
+    return np.interp(y, hs[ok], mid)
+
+
+# v3 female sports top (our design): a racerback crop with 3.2 cm straps over the shoulders, a round front scoop, a
+# deep racerback with a rounded back neckline, J-shaped armholes and an elastic under-bust band. Every edge is a
+# smooth curve of the rest-pose position (x is mirrored), so it runs on across UV seams; front and back rules meet at
+# the torso's mid depth, where both give the same edge (side seam) or both are out (above the armholes).
+TOP_F = {"strap_x": 0.56,        # strap centre, fraction of the shoulder joint's |x|
+         "strap_w": 0.015,       # strap half width (m)
+         "neck_drop": 0.105,     # front scoop: lowest point under the neck joint (m)
+         "neck_join": 0.040,     # front scoop meets the straps' inner edge (under the neck joint, m)
+         "arm_join": 0.065,      # front armhole leaves the straps' outer edge (under the neck joint, m)
+         "side": 0.055,          # side seam top under the armpit (m)
+         "side_x": 0.150,        # |x| where the armholes reach the side seam height
+         "rb_top": 0.040,        # racerback straps start to turn in this far above the neck joint (m): the ridge
+         "rb_ease": 2.0,         # >1 turns them in soon after the ridge (the skin there stretches when the arms rise)
+         "rb_merge": 0.030,      # the straps meet at the spine this far under the armpit (m)
+         "band": 0.035}          # under-bust band height (m)
+
+
+def sports_top(body, P, seg, J, spec=TOP_F):
+    y, x, z = P[:, 1], P[:, 0], P[:, 2]
+    ax = np.abs(x)
+    chest_y, neck_y = J["spine3"][1], J["neck"][1]
+    sh_x = 0.5 * (abs(J["arm_l"][0]) + abs(J["arm_r"][0]))
+    pit = armpit_y(body)
+    y_lo = chest_y - 0.085
+    sx, w = spec["strap_x"] * sh_x, spec["strap_w"]
+    xi, xo, xs = sx - w, sx + w, spec["side_x"]
+    allowed = np.isin(seg, ("torso", "head")) & (y > y_lo) & (y < neck_y + 0.07)
+    zm = torso_mid_z(body, y)
+    y_side = pit - spec["side"]
+    # front: round scoop (flat at the middle, vertical at the strap), straps, J armholes (vertical at the strap,
+    # flat at the side seam)
+    yn0, yj = neck_y - spec["neck_drop"], neck_y - spec["neck_join"]
+    scoop = yn0 + (yj - yn0) * (1 - np.sqrt(np.clip(1 - (ax / xi) ** 2, 0, 1)))
+    yc = neck_y - spec["arm_join"]
+    u = np.clip((xs - ax) / (xs - xo), 0, 1)
+    arm_f = y_side + (yc - y_side) * (1 - np.sqrt(1 - u ** 2))
+    front = np.where(ax < xi, y < scoop, np.where(ax <= xo, True, y < arm_f))
+    # back: racerback straps turn in from the shoulder and meet at the spine, then the back armholes sweep out to
+    # the side seam
+    y_s, y_v = neck_y + spec["rb_top"], pit - spec["rb_merge"]
+    x_v = 0.7 * w
+    t = np.clip((y - y_v) / (y_s - y_v), 0, 1)
+    p = spec["rb_ease"]
+    tp = t ** p
+    xc = x_v + (sx - x_v) * tp * tp * (3 - 2 * tp)
+    slope = (sx - x_v) * 6 * tp * (1 - tp) * p * t ** (p - 1) / (y_s - y_v)
+    wh = w * np.sqrt(1 + slope ** 2)
+    x_top = x_v + w
+    u = np.clip((xs - ax) / (xs - x_top), 0, 1)
+    arm_b = y_side + (y_v - y_side) * (1 - np.sqrt(1 - u ** 2))
+    back = np.where(y >= y_v, np.abs(ax - xc) < wh, (ax <= x_top) | (y < arm_b))
+    top = allowed & np.where(z > zm, front, back)
+    band = top & (y < y_lo + spec["band"])
+    return top, band, y_lo + spec["band"]
+
+
 def garments(body, P, seg, J):
     """Masks (texels,) for top, bottom, hem band, side stripe and the hair cap, from rest-pose rules."""
     y, x, z = P[:, 1], P[:, 0], P[:, 2]
@@ -274,15 +359,8 @@ def garments(body, P, seg, J):
         under_bust = chest_y - 0.085
         bottom_edge = ankle_y + 0.07
         bottom = (legs & (y > bottom_edge)) | (torso & (y < waist_y + 0.01))
-        neckline = neck_y - 0.10 - 0.25 * np.abs(x)   # scoop at the front
-        backline = neck_y - 0.12
-        top_y = np.where(z > 0, neckline, backline)
-        top = torso & (y > under_bust) & (y < top_y)
-        # armholes: the side edge falls in one sloped line from the neckline to 2 cm under the chest joint at the
-        # torso's side wall (a box notch here read as a torn corner in the renders)
-        sh_x = abs(J["arm_l"][0])
-        top &= y < chest_y - 0.02 + 0.9 * np.clip(sh_x - 0.045 - np.abs(x), 0, None)
-        edges = [bottom_edge, waist_y + 0.01, under_bust]
+        top, band, band_y = sports_top(body, P, seg, J)
+        edges = [bottom_edge, waist_y + 0.01]
     else:
         bottom_edge = knee_y + 0.09
         bottom = (legs & (y > bottom_edge)) | (torso & (y < waist_y + 0.04))
@@ -300,6 +378,7 @@ def garments(body, P, seg, J):
             t = (P - J[f"arm_{s}"]) @ (a / np.linalg.norm(a)) / np.linalg.norm(a)
             top |= is_(f"upperarm_{s}") & (t < 0.42)
         edges = [bottom_edge, waist_y + 0.04]
+        band, band_y = np.zeros(len(P), bool), None
     # hem band: within 4 mm of a horizontal hem (height rule) on the garment
     hem = np.zeros(len(P), bool)
     for e in edges:
@@ -328,7 +407,9 @@ def garments(body, P, seg, J):
     m = P - mouth
     r = np.sqrt((m[:, 0] / 0.023) ** 2 + (m[:, 1] / 0.0085) ** 2)
     lips_a = head * (P[:, 2] > nose[2] - 0.035) * (1 - smooth(r, 0.75, 1.15))
-    return {"top": top, "bottom": bottom, "hem": hem, "stripe": stripe, "lips_a": lips_a}
+    # v3: the female top's under-bust band (a slightly darker elastic) and its seam line
+    seam = band & (np.abs(y - band_y) < 0.0012) if band_y is not None else np.zeros(len(P), bool)
+    return {"top": top, "bottom": bottom, "hem": hem, "stripe": stripe, "lips_a": lips_a, "band": band, "seam": seam}
 
 
 def scalp_alpha(P, seg, hair_V):
@@ -403,6 +484,47 @@ def lid_lines(body, P, seg):
     return a
 
 
+def edge_distance(Pg, inside, filled, reach):
+    """Distance on the body (m, 3D, capped at reach) from each texel of the region inside (n, n) to the region's
+    edge: the midpoints between neighbouring filled texels on either side of it. Island borders (UV seams) are no
+    edge, so a binding runs on across seams at the same width. Cells of size reach hash the edge points."""
+    pts = []
+    for dy, dx in ((0, 1), (1, 0)):
+        a_in = inside[:inside.shape[0] - dy, :inside.shape[1] - dx]
+        b_in = inside[dy:, dx:]
+        both = filled[:filled.shape[0] - dy, :filled.shape[1] - dx] & filled[dy:, dx:]
+        e = both & (a_in != b_in)
+        pa = Pg[:Pg.shape[0] - dy, :Pg.shape[1] - dx][e]
+        pb = Pg[dy:, dx:][e]
+        pts.append(0.5 * (pa + pb))
+    E = np.concatenate(pts)
+    Q = Pg[inside]
+    d = np.full(len(Q), reach)
+    if not len(E):
+        return d
+    cell = lambda X: np.floor(X / reach).astype(np.int64)
+    key = lambda c: (c[:, 0] + 4096) * 67108864 + (c[:, 1] + 4096) * 8192 + (c[:, 2] + 4096)
+    ke = key(cell(E))
+    order = np.argsort(ke, kind="stable")
+    ke, E = ke[order], E[order]
+    cq = cell(Q)
+    for ox in (-1, 0, 1):
+        for oy in (-1, 0, 1):
+            for oz in (-1, 0, 1):
+                k = key(cq + np.array([ox, oy, oz]))
+                lo = np.searchsorted(ke, k, "left")
+                hi = np.searchsorted(ke, k, "right")
+                cnt = hi - lo
+                if not cnt.any():
+                    continue
+                qi = np.repeat(np.arange(len(Q)), cnt)
+                ei = np.repeat(lo - np.cumsum(np.r_[0, cnt[:-1]]), cnt) + np.arange(cnt.sum())
+                for c0 in range(0, len(qi), 1 << 22):
+                    q, e = qi[c0:c0 + (1 << 22)], ei[c0:c0 + (1 << 22)]
+                    np.minimum.at(d, q, np.linalg.norm(Q[q] - E[e], axis=1))
+    return d
+
+
 def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
     """Bakes at ss x the size and box-filters down in linear light: every mask edge (hems, stripes, neckline, hair
     line) is anti-aliased instead of a texel staircase."""
@@ -457,6 +579,21 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
         col[m] = srgb_to_lin(cl[name])[None] * knit[m, None] * (1 - 0.12 * cav[m, None])
     col[g["stripe"]] = srgb_to_lin(cl["stripe"])[None] * knit[g["stripe"], None]
     col[g["hem"]] *= 0.78
+    if body.sex == "f":
+        # v3: a 6 mm binding along every edge of the top (neckline, straps, armholes, hem), the under-bust band a
+        # touch darker with a seam line on its upper edge
+        grid = np.zeros((n, n), bool)
+        grid[filled] = g["top"]
+        Pg = np.zeros((n, n, 3))
+        Pg[filled] = P
+        dd = np.full((n, n), 1.0)
+        dd[grid] = edge_distance(Pg, grid, filled, 0.008)
+        dist = dd[filled]
+        bind = g["top"] * (1 - smooth(dist, BIND_M - 0.0008, BIND_M + 0.0008))
+        col *= (1 - 0.22 * bind)[:, None]
+        col[g["band"]] *= 0.9
+        col[g["seam"]] *= 0.72
+        g["bind"] = bind > 0.5
     # skin mask (R6): where the shader may re-tint the skin tone (not cloth, scalp hair or brows)
     cloth = (g["top"] | g["bottom"] | g["stripe"]).astype(float)
     skin_m = (1 - cloth) * (1 - scalp) * (1 - 0.9 * brow)
