@@ -242,7 +242,7 @@ def retint(img, rgb, size, card_uv=None):
     info = {"cleared_texels": 0}
     if card_uv is not None:
         tri, _ = bake.rasterize(np.asarray(card_uv, np.float64), size)
-        cov, _ = bake.dilate(np.zeros((size, size, 1)), tri >= 0, rounds=3)
+        _, cov = bake.dilate(np.zeros((size, size, 1)), tri >= 0, rounds=3)
         keep = (al <= 0.02) | cov
         # only trust the cover when it holds nearly all of the opaque texels (cards with wrapped UVs would not)
         if (cov & (al > 0.5)).sum() >= 0.98 * max((al > 0.5).sum(), 1):

@@ -233,6 +233,14 @@ class Garments(unittest.TestCase):
         clear = o[..., 3] < 5
         self.assertTrue(clear.any())
         self.assertGreater(float(o[clear, :3].mean()), 0.8 * float(o[o[..., 3] > 250, :3].mean()))
+        # a speck no card maps (a watermark) turns clear; the mapped block stays
+        a[1:3, 29:31] = (200, 200, 200, 255)
+        uv = np.array([[[0.2, 0.2], [0.8, 0.2], [0.8, 0.8]], [[0.2, 0.2], [0.8, 0.8], [0.2, 0.8]]])
+        im, info = parts.retint(Image.fromarray(a, "RGBA"), parts.HAIR_SRGB["f"], 32, card_uv=uv)
+        o = np.asarray(im)
+        self.assertGreater(info["cleared_texels"], 0)
+        self.assertLess(int(o[1:3, 29:31, 3].max()), 5)
+        self.assertGreater(int(o[10:22, 10:22, 3].min()), 250)
 
 
 class KMesh(unittest.TestCase):
