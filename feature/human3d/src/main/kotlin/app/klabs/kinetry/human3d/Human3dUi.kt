@@ -134,8 +134,6 @@ fun Human3dHeader(
     var picked by rememberSaveable { mutableStateOf<Body?>(null) }
     // the installed files failed to load and were removed (F2): the setup card says so
     var loadError by remember { mutableStateOf<H3dError?>(null) }
-    // the GL side failed: Drawing stays selected; the note shows under the switch (after a tap on 3D, or at once)
-    var failNote by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // read installed.json off the main thread before the tile asks (S5)
     LaunchedEffect(src) { if (src is Human3dPacks) withContext(Dispatchers.IO) { src.prime() } }
@@ -152,10 +150,8 @@ fun Human3dHeader(
             listOf(false to stringResource(R.string.h3d_tab_drawing), true to stringResource(R.string.h3d_tab_3d)),
             view3d,
             { v ->
-                if (glFailed) {
-                    // nothing to switch to on this phone this session: say why, keep the drawing selected
-                    failNote = v || failNote
-                } else {
+                // GL failed: nothing to switch to on this phone this session; the note below says why
+                if (!glFailed) {
                     show3d = v
                     scope.launch { st.update { it.copy(prefer3d = v) } }
                 }
@@ -164,13 +160,12 @@ fun Human3dHeader(
             role = Role.Tab,
         )
         if (glFailed) {
+            // Drawing stays selected, with the reason right under it (UI 14)
             drawing(Modifier)
-            if (failNote) {
-                Text(
-                    stringResource(R.string.h3d_unavailable), style = Kt.type.bodyS, color = Kt.colors.inkMuted,
-                    modifier = Modifier.padding(start = margin, end = margin, top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                )
-            }
+            Text(
+                stringResource(R.string.h3d_unavailable), style = Kt.type.bodyS, color = Kt.colors.inkMuted,
+                modifier = Modifier.padding(start = margin, end = margin, top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
         } else if (!view3d) {
             drawing(Modifier)
         } else when (tile) {
@@ -204,7 +199,6 @@ fun Human3dHeader(
                 onGlFailed = {
                     Human3d.failedThisSession = true
                     failed = true
-                    failNote = true
                 },
                 onPackFailed = {
                     // the files on the phone are bad (a pin, zip or format error): remove them and ask again
