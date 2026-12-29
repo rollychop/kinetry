@@ -26,7 +26,10 @@ class KBone(
 class KCorrective(
     val name: String,
     val driver: String,
-    /** 0 = hinge (tent on the bend angle), 1 = swing (Gaussian RBF on the segment direction). */
+    /**
+     * 0 = hinge (tent on the bend angle); 2 = swing, normalised Gaussian RBF on the segment direction (v3 files);
+     * 1 = swing, unnormalised RBF (v2 files, human3d-v1 only).
+     */
     val kind: Int,
     val frameA: Int,
     val frameB: Int,
@@ -37,12 +40,17 @@ class KCorrective(
     val coef: DoubleArray,
     val verts: IntArray,
     val deltas: DoubleArray,
-    /** Oct-encoded normals of rest + delta (kept for M2; the CPU reference recomputes normals). */
+    /**
+     * Oct-encoded normals. v3: the corrected mesh's normal at the key pose in the shape's frame (R_mid(key)^T n), so
+     * R_mid(pose) * n is the corrected normal near the key. v2: rest + delta (wrong frame, unused).
+     */
     val normalOct: ByteArray,
 )
 
 /**
- * A decoded .kmesh v2 body. Positions are decoded in double precision exactly as kmesh.read does.
+ * A decoded .kmesh body (v3, human3d-v2; v2, human3d-v1, still reads). Positions are decoded in double precision
+ * exactly as kmesh.read does. Eyes and hair cards (v3) are .kmesh files of their own: the same skeleton, every vertex
+ * on the head bone, segment 0, no shapes.
  */
 class KMesh(
     val vertexCount: Int,
@@ -66,6 +74,8 @@ class KMesh(
     val correctives: List<KCorrective>,
     val boundsMin: DoubleArray,
     val boundsMax: DoubleArray,
+    /** File format version (2 or 3). */
+    val version: Int = VERSION,
 ) {
     val triangleCount get() = indices.size / 3
 
@@ -73,14 +83,20 @@ class KMesh(
         logical.firstOrNull { it.first == name }?.second ?: throw KMeshFormatException("no logical joint $name")
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
+        /** Versions [read] accepts: 3 (human3d-v2) and 2 (human3d-v1). */
+        val READ_VERSIONS = setOf(2, 3)
         val SEGMENTS = listOf("", "torso", "thigh_l", "thigh_r", "shin_l", "shin_r", "upperarm_l", "upperarm_r", "forearm_l", "forearm_r")
         val CONTACT_FIELDS = listOf(
             "soft", "margin", "arm_plane", "hip_torso_radius", "hinge_in0", "hinge_in1", "hinge_fade0_deg",
             "hinge_fade1_deg", "armpit_fade0_deg", "armpit_fade1_deg", "armpit_along0", "armpit_along1",
             "armpit_along2", "armpit_along3", "armpit_across0", "armpit_across1", "hip_mid0", "hip_mid1",
             "hip_fade", "seam0", "seam1", "lateral0", "lateral1", "arm_radius_l", "arm_radius_r",
+            // v3: the contact push smoothed over the mesh's edges this many rounds, then a second pass
+            "smooth_rounds", "smooth_lambda",
         )
+        /** v2 files store the first 25 fields; their smooth_rounds reads as 0 (one pass). */
+        const val CONTACT_FIELDS_V2 = 25
 
         /** The 22 logical joints every body must name (poses.NAMES). */
         val LOGICAL = listOf(
@@ -115,8 +131,8 @@ class KMesh(
                 bytes[bytes.size - 2] != 'N'.code.toByte() || bytes[bytes.size - 1] != 'D'.code.toByte()
             ) fail("no KEND trailer")
             val version = c.u16()
-            if (version != VERSION) fail("kmesh version $version, want $VERSION")
-            c.u16() // flags
+            if (version !in READ_VERSIONS) fail("kmesh version $version, want one of $READ_VERSIONS")
+            if (c.u16() != 0) fail("flags")
             val v = c.u32()
             val iCount = c.u32()
             val nb = c.u16()
@@ -200,13 +216,18 @@ class KMesh(
             if (names.toSet().size != names.size) fail("duplicate logical joint")
             for (n in LOGICAL) if (n !in names) fail("logical joint $n missing")
             val nf = c.u8()
-            if (nf != CONTACT_FIELDS.size) fail("contact field count $nf")
+            val wantNf = if (version == 2) CONTACT_FIELDS_V2 else CONTACT_FIELDS.size
+            if (nf != wantNf) fail("contact field count $nf")
             val contact = LinkedHashMap<String, Double>()
-            for (f in CONTACT_FIELDS) {
+            for (f in CONTACT_FIELDS.take(nf)) {
                 val x = c.f32().toDouble()
                 if (!x.isFinite()) fail("contact $f")
                 contact[f] = x
             }
+            if (version == 2) { contact["smooth_rounds"] = 0.0; contact["smooth_lambda"] = 0.0 }
+            val rounds = contact.getValue("smooth_rounds")
+            if (rounds < 0 || rounds > 16 || rounds != Math.rint(rounds)) fail("contact smooth_rounds $rounds")
+            if (contact.getValue("smooth_lambda") !in 0.0..1.0) fail("contact smooth_lambda")
             val cors = ArrayList<KCorrective>(nc)
             for (i in 0 until nc) {
                 val name = c.str()
@@ -230,7 +251,8 @@ class KMesh(
                         if (!lo2.isFinite() || !key.isFinite() || !hi2.isFinite()) fail("corrective $name ramp")
                         if (!hold && hi2 <= key) fail("corrective $name ramp hi <= key")
                     }
-                    1 -> {
+                    1, 2 -> {
+                        if (kind != (if (version == 2) 1 else 2)) fail("corrective $name kind $kind in a v$version file")
                         if (!driver.startsWith("hip") && !driver.startsWith("arm")) fail("swing $name on $driver")
                         sigma = c.f32().toDouble()
                         val ns = c.u8()
@@ -257,7 +279,7 @@ class KMesh(
             }
             if (c.tag() != "KEND") fail("no KEND after the correctives")
             if (c.pos != bytes.size) fail("trailing bytes")
-            return KMesh(v, pos, nrm, uv, jnt, wts, idx, segs, cw, bones, logical, contact, cors, lo, hi)
+            return KMesh(v, pos, nrm, uv, jnt, wts, idx, segs, cw, bones, logical, contact, cors, lo, hi, version)
         }
 
         internal fun octDecode(ex: Int, ey: Int, out: FloatArray, o: Int) {
