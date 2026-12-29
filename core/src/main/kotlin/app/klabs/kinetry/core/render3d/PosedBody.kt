@@ -1,0 +1,170 @@
+package app.klabs.kinetry.core.render3d
+
+import app.klabs.kinetry.core.human3d.BodyDeformer
+import app.klabs.kinetry.core.human3d.BodyFrame
+import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.Motion3d
+import app.klabs.kinetry.core.human3d.Pose3d
+import kotlin.math.sqrt
+
+/**
+ * One body on the CPU, per frame (the M1 carry: skinning on the CPU, so the picture is exactly [BodyDeformer], the
+ * reference `runtime.py` reproduces to 0.0001 mm): clip + time → [Motion3d] → [BodyDeformer] (LBS, correctives,
+ * contact) → float vertices for upload, 6 per vertex (position, normal).
+ *
+ * Normals: the pack's normals carry the full-resolution detail, so each frame's normal is the posed geometric normal
+ * (area-weighted, welded across UV seams so no seam shows) plus the pack's rest detail (pack normal minus the rest
+ * geometric normal) turned by the vertex's skinning rotation. Correctives and the contact step change the geometry,
+ * so their shading follows. Allocation-free after construction.
+ */
+class PosedBody(val mesh: KMesh, sex: String) {
+    val frame: BodyFrame = BodyFrame.of(mesh, sex)
+    val motion = Motion3d(frame)
+    val deformer = BodyDeformer(mesh)
+    private val pose = Pose3d()
+    private val boneM = DoubleArray(12 * mesh.bones.size)
+    private val v = mesh.vertexCount
+    /** Interleaved position + normal, 6 floats per vertex, after [update]. */
+    val vertices = FloatArray(6 * v)
+    /** Rest-pose welded vertex for each vertex (same rest position). */
+    private val weld = IntArray(v)
+    private val acc = FloatArray(3 * v)
+    /** Pack normal minus the rest geometric normal, bind space. */
+    private val detail = FloatArray(3 * v)
+    /** True when the mesh's triangles are counter-clockwise seen from outside (positive signed volume). */
+    val ccw: Boolean
+
+    init {
+        val key = HashMap<Long, Int>(v * 2)
+        val p = mesh.positions
+        for (i in 0 until v) {
+            // positions are decoded from int16 grid values: equal rest positions are bit-equal doubles
+            val k = (java.lang.Double.doubleToLongBits(p[3 * i]) * 31 + java.lang.Double.doubleToLongBits(p[3 * i + 1])) * 31 +
+                java.lang.Double.doubleToLongBits(p[3 * i + 2])
+            val prev = key[k]
+            weld[i] = if (prev != null && p[3 * prev] == p[3 * i] && p[3 * prev + 1] == p[3 * i + 1] && p[3 * prev + 2] == p[3 * i + 2]) prev else { key[k] = i; i }
+        }
+        // signed volume tells the winding
+        var vol = 0.0
+        val idx = mesh.indices
+        for (t in 0 until idx.size / 3) {
+            val a = 3 * idx[3 * t]; val b = 3 * idx[3 * t + 1]; val c = 3 * idx[3 * t + 2]
+            vol += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) +
+                p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c])
+        }
+        ccw = vol > 0
+        geometricNormals(p)
+        val n = mesh.normals
+        for (i in 0 until v) {
+            for (k in 0 until 3) detail[3 * i + k] = n[3 * i + k] - vertices[6 * i + 3 + k]
+        }
+    }
+
+    /** Poses the body for [clip] at [time] seconds and fills [vertices]. */
+    fun update(clip: Clip3d, time: Double) {
+        motion.evaluate(clip, time, pose)
+        deformer.deform(pose, boneM)
+        geometricNormals(deformer.positions)
+        addDetail()
+    }
+
+    /** The pose's logical joints (after [update]), 3 per joint, metres. */
+    val joints: DoubleArray get() = deformer.joints
+
+    private fun geometricNormals(p: DoubleArray) {
+        acc.fill(0f)
+        val idx = mesh.indices
+        val sign = if (ccw) 1f else -1f
+        for (t in 0 until idx.size / 3) {
+            val a = idx[3 * t]; val b = idx[3 * t + 1]; val c = idx[3 * t + 2]
+            val ax = p[3 * a]; val ay = p[3 * a + 1]; val az = p[3 * a + 2]
+            val ux = p[3 * b] - ax; val uy = p[3 * b + 1] - ay; val uz = p[3 * b + 2] - az
+            val wx = p[3 * c] - ax; val wy = p[3 * c + 1] - ay; val wz = p[3 * c + 2] - az
+            // cross product length = 2 x area: area-weighted
+            val nx = (uy * wz - uz * wy).toFloat() * sign
+            val ny = (uz * wx - ux * wz).toFloat() * sign
+            val nz = (ux * wy - uy * wx).toFloat() * sign
+            val wa = 3 * weld[a]; val wb = 3 * weld[b]; val wc = 3 * weld[c]
+            acc[wa] += nx; acc[wa + 1] += ny; acc[wa + 2] += nz
+            acc[wb] += nx; acc[wb + 1] += ny; acc[wb + 2] += nz
+            acc[wc] += nx; acc[wc + 1] += ny; acc[wc + 2] += nz
+        }
+        for (i in 0 until v) {
+            val w = 3 * weld[i]
+            val x = acc[w]; val y = acc[w + 1]; val z = acc[w + 2]
+            val l = sqrt(x * x + y * y + z * z)
+            val inv = if (l > 0f) 1f / l else 0f
+            val o = 6 * i
+            vertices[o] = p[3 * i].toFloat(); vertices[o + 1] = p[3 * i + 1].toFloat(); vertices[o + 2] = p[3 * i + 2].toFloat()
+            vertices[o + 3] = x * inv; vertices[o + 4] = y * inv; vertices[o + 5] = z * inv
+        }
+    }
+
+    private fun addDetail() {
+        val jn = mesh.joints; val w = mesh.weights; val m = boneM
+        for (i in 0 until v) {
+            val dx = detail[3 * i]; val dy = detail[3 * i + 1]; val dz = detail[3 * i + 2]
+            var rx = 0.0; var ry = 0.0; var rz = 0.0
+            for (k in 0 until 4) {
+                val wk = w[4 * i + k]
+                if (wk == 0.0) continue
+                val b = 12 * jn[4 * i + k]
+                rx += wk * (m[b] * dx + m[b + 1] * dy + m[b + 2] * dz)
+                ry += wk * (m[b + 4] * dx + m[b + 5] * dy + m[b + 6] * dz)
+                rz += wk * (m[b + 8] * dx + m[b + 9] * dy + m[b + 10] * dz)
+            }
+            val o = 6 * i
+            val nx = vertices[o + 3] + rx.toFloat(); val ny = vertices[o + 4] + ry.toFloat(); val nz = vertices[o + 5] + rz.toFloat()
+            val l = sqrt(nx * nx + ny * ny + nz * nz)
+            val inv = if (l > 1e-6f) 1f / l else 0f
+            vertices[o + 3] = nx * inv; vertices[o + 4] = ny * inv; vertices[o + 5] = nz * inv
+        }
+    }
+
+    /**
+     * The bounding sphere of every vertex over [samples] evenly spaced times of [clip] (auto-framing, R8), as
+     * centre x, y, z, radius into [out]. Uses the AABB's centre. Allocates nothing; poses the body as a side effect.
+     */
+    fun clipBounds(clip: Clip3d, samples: Int, out: FloatArray) {
+        var x0 = Double.MAX_VALUE; var y0 = Double.MAX_VALUE; var z0 = Double.MAX_VALUE
+        var x1 = -Double.MAX_VALUE; var y1 = -Double.MAX_VALUE; var z1 = -Double.MAX_VALUE
+        for (s in 0 until samples) {
+            motion.evaluate(clip, clip.period * s / samples, pose)
+            deformer.deform(pose, boneM)
+            val p = deformer.positions
+            for (i in 0 until v) {
+                val x = p[3 * i]; val y = p[3 * i + 1]; val z = p[3 * i + 2]
+                if (x < x0) x0 = x; if (x > x1) x1 = x
+                if (y < y0) y0 = y; if (y > y1) y1 = y
+                if (z < z0) z0 = z; if (z > z1) z1 = z
+            }
+        }
+        val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2; val cz = (z0 + z1) / 2
+        var r2 = 0.0
+        for (s in 0 until samples) {
+            motion.evaluate(clip, clip.period * s / samples, pose)
+            deformer.deform(pose, boneM)
+            val p = deformer.positions
+            for (i in 0 until v) {
+                val dx = p[3 * i] - cx; val dy = p[3 * i + 1] - cy; val dz = p[3 * i + 2] - cz
+                val d = dx * dx + dy * dy + dz * dz
+                if (d > r2) r2 = d
+            }
+        }
+        out[0] = cx.toFloat(); out[1] = cy.toFloat(); out[2] = cz.toFloat(); out[3] = sqrt(r2).toFloat()
+    }
+
+    /** Lowest point of each foot area for the floor's contact shading: ankle and toe joints (x, y, z) x 4. */
+    fun contactPoints(out: FloatArray) {
+        val j = deformer.joints
+        for ((n, jj) in CONTACT_JOINTS.withIndex()) {
+            out[3 * n] = j[3 * jj].toFloat(); out[3 * n + 1] = j[3 * jj + 1].toFloat(); out[3 * n + 2] = j[3 * jj + 2].toFloat()
+        }
+    }
+
+    companion object {
+        /** ankle_l, toe_l, ankle_r, toe_r, wrist_l, wrist_r (Pose3d order). */
+        val CONTACT_JOINTS = intArrayOf(16, 17, 20, 21, 9, 13)
+    }
+}

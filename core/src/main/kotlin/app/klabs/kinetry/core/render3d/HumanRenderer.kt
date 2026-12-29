@@ -1,0 +1,392 @@
+package app.klabs.kinetry.core.render3d
+
+import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.KMesh
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.FloatBuffer
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** The GL side failed (a shader didn't compile, a framebuffer isn't complete, an error stuck): show the 2D glyph. */
+class RenderException(message: String) : RuntimeException(message)
+
+/**
+ * Draws one body in the studio (R8, R10, Plan v2): backdrop, floor with the soft planar shadow (a 256² mask of the
+ * body projected along the key light, blurred twice) and contact shading under the feet, then the body lit by the
+ * pinned studio probe (L2 SH diffuse + prefiltered specular cube). The body is posed on the CPU each animated frame
+ * ([PosedBody]) and streamed to one VBO; a frame that only turns the camera reuses the pose and the shadow.
+ *
+ * Call everything on the thread that owns the GL context. Nothing is allocated per frame. MSAA comes from the
+ * surface (Android EGL config) or the caller's multisampled framebuffer (goldens).
+ */
+class HumanRenderer(private val gl: Gles) {
+    /** What a body needs to draw: its mesh (one LOD), sex (for the balance tables), albedo and the studio probe. */
+    class Assets(val mesh: KMesh, val sex: String, val albedo: Ktx1, val probe: StudioProbe)
+
+    /** Display settings for a frame. */
+    class Look(
+        /** Backdrop top and bottom in display sRGB, 0..1. */
+        val top: FloatArray,
+        val bottom: FloatArray,
+        val exposure: Float = 1.0f,
+        val shadowStrength: Float = 0.42f,
+    ) {
+        companion object {
+            val LIGHT = Look(floatArrayOf(0.800f, 0.808f, 0.824f), floatArrayOf(0.905f, 0.905f, 0.912f))
+            val DARK = Look(floatArrayOf(0.150f, 0.156f, 0.168f), floatArrayOf(0.235f, 0.238f, 0.248f), shadowStrength = 0.55f)
+        }
+    }
+
+    lateinit var body: PosedBody; private set
+    private var clip: Clip3d? = null
+    private var vertexCount = 0
+    private var indexCount = 0
+
+    private var progBody = 0; private var progShadow = 0; private var progBlur = 0; private var progFloor = 0; private var progBack = 0
+    private var vaoBody = 0; private var vaoFloor = 0; private var vaoEmpty = 0
+    private var vboDyn = 0; private var vboUv = 0; private var ibo = 0; private var vboFloor = 0
+    private var texAlbedo = 0; private var texEnv = 0
+    private val texShadow = IntArray(2); private val fboShadow = IntArray(2)
+    private var envMaxLod = 0f
+    private val sh = FloatArray(27)
+    private lateinit var dyn: FloatBuffer
+    private var ready = false
+
+    // uniform locations
+    private var uBodyVP = 0; private var uBodyEye = 0; private var uBodySh = 0; private var uBodyTone = 0; private var uBodyExp = 0
+    private var uBodyLod = 0; private var uBodyAlbedo = 0; private var uBodyEnv = 0
+    private var uShLight = 0; private var uShRect = 0
+    private var uBlurSrc = 0; private var uBlurStep = 0
+    private var uFlVP = 0; private var uFlY = 0; private var uFlShadow = 0; private var uFlRect = 0; private var uFlStrength = 0
+    private var uFlContact = 0; private var uFlViewport = 0; private var uFlTop = 0; private var uFlBottom = 0
+    private var uBkViewport = 0; private var uBkTop = 0; private var uBkBottom = 0
+
+    /** Fit sphere of the current clip: x, y, z, r. */
+    val fit = FloatArray(4)
+    private val light = FloatArray(3)
+    private val rect = FloatArray(4)
+    private val contact = FloatArray(18)
+    private val contactU = FloatArray(24)
+    private val vp = FloatArray(16)
+    private val eye = FloatArray(3)
+    /** Skin tone multiplier (linear), [SKIN_TONES]. */
+    private val tone = floatArrayOf(1f, 1f, 1f)
+    private var poseValid = false
+
+    /** Creates every GL object; throws [RenderException] (or a format error) on failure. */
+    fun setup(a: Assets) {
+        body = PosedBody(a.mesh, a.sex)
+        vertexCount = a.mesh.vertexCount
+        indexCount = a.mesh.indices.size
+        progBack = program(Shaders.BACKDROP_VS, Shaders.BACKDROP_FS, "backdrop")
+        progBody = program(Shaders.BODY_VS, Shaders.BODY_FS, "body")
+        progShadow = program(Shaders.SHADOW_VS, Shaders.SHADOW_FS, "shadow")
+        progBlur = program(Shaders.BACKDROP_VS, Shaders.BLUR_FS, "blur")
+        progFloor = program(Shaders.FLOOR_VS, Shaders.FLOOR_FS, "floor")
+        locations()
+
+        // body buffers
+        dyn = ByteBuffer.allocateDirect(6 * 4 * vertexCount).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        vaoBody = gl.genVertexArray(); gl.bindVertexArray(vaoBody)
+        vboDyn = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboDyn)
+        gl.bufferData(GL.ARRAY_BUFFER, 6 * 4 * vertexCount, null, GL.STREAM_DRAW)
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, GL.FLOAT, false, 24, 0)
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, GL.FLOAT, false, 24, 12)
+        val uv = ByteBuffer.allocateDirect(2 * 4 * vertexCount).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        uv.put(a.mesh.uvs, 0, 2 * vertexCount).flipped()
+        vboUv = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboUv)
+        gl.bufferData(GL.ARRAY_BUFFER, 2 * 4 * vertexCount, uv, GL.STATIC_DRAW)
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, GL.FLOAT, false, 8, 0)
+        val idx = ByteBuffer.allocateDirect(2 * indexCount).order(ByteOrder.nativeOrder()).asShortBuffer()
+        for (i in a.mesh.indices) idx.put(i.toShort())
+        idx.flipped()
+        ibo = gl.genBuffer(); gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, ibo)
+        gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, 2 * indexCount, idx, GL.STATIC_DRAW)
+        gl.bindVertexArray(0)
+
+        // floor: one big quad, the backdrop's colour hides its far edge
+        vaoFloor = gl.genVertexArray(); gl.bindVertexArray(vaoFloor)
+        val f = ByteBuffer.allocateDirect(8 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        f.put(floatArrayOf(-FLOOR, -FLOOR, FLOOR, -FLOOR, -FLOOR, FLOOR, FLOOR, FLOOR)).flipped()
+        vboFloor = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboFloor)
+        gl.bufferData(GL.ARRAY_BUFFER, 32, f, GL.STATIC_DRAW)
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, GL.FLOAT, false, 8, 0)
+        gl.bindVertexArray(0)
+        vaoEmpty = gl.genVertexArray()
+
+        // albedo: ETC2 with its mips, decoded as sRGB by the GPU
+        texAlbedo = gl.genTexture()
+        gl.bindTexture(GL.TEXTURE_2D, texAlbedo)
+        for ((lv, data) in a.albedo.levels.withIndex()) {
+            gl.compressedTexImage2D(GL.TEXTURE_2D, lv, GL.COMPRESSED_SRGB8_ETC2, maxOf(1, a.albedo.width shr lv), maxOf(1, a.albedo.height shr lv), data)
+        }
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER, GL.LINEAR_MIPMAP_LINEAR)
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, GL.LINEAR)
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_S, GL.CLAMP_TO_EDGE)
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_T, GL.CLAMP_TO_EDGE)
+
+        // probe: RGB9E5 cube with its prefiltered levels
+        val p = a.probe
+        texEnv = gl.genTexture()
+        gl.bindTexture(GL.TEXTURE_CUBE_MAP, texEnv)
+        for (lv in 0 until p.levelCount) {
+            val s = p.faceSize shr lv
+            for (face in 0 until 6) {
+                gl.texImage2D(GL.TEXTURE_CUBE_MAP_POSITIVE_X + face, lv, GL.RGB9_E5, s, s, GL.RGB, GL.UNSIGNED_INT_5_9_9_9_REV, p.faces[lv][face])
+            }
+        }
+        gl.texParameteri(GL.TEXTURE_CUBE_MAP, GL.TEXTURE_BASE_LEVEL, 0)
+        gl.texParameteri(GL.TEXTURE_CUBE_MAP, GL.TEXTURE_MAX_LEVEL, p.levelCount - 1)
+        gl.texParameteri(GL.TEXTURE_CUBE_MAP, GL.TEXTURE_MIN_FILTER, GL.LINEAR_MIPMAP_LINEAR)
+        gl.texParameteri(GL.TEXTURE_CUBE_MAP, GL.TEXTURE_MAG_FILTER, GL.LINEAR)
+        for (w in intArrayOf(GL.TEXTURE_WRAP_S, GL.TEXTURE_WRAP_T, GL.TEXTURE_WRAP_R)) gl.texParameteri(GL.TEXTURE_CUBE_MAP, w, GL.CLAMP_TO_EDGE)
+        envMaxLod = (p.levelCount - 1).toFloat()
+        System.arraycopy(p.sh, 0, sh, 0, 27)
+        // the key light the shadow falls from: the probe puts its strongest light 30° to the body's front-left
+        val yaw = KEY_YAW
+        val el = KEY_ELEVATION * PI.toFloat() / 180f
+        val yr = yaw * PI.toFloat() / 180f
+        light[0] = sin(yr) * cos(el); light[1] = sin(el); light[2] = cos(yr) * cos(el)
+
+        // shadow mask ping-pong
+        for (i in 0 until 2) {
+            texShadow[i] = gl.genTexture()
+            gl.bindTexture(GL.TEXTURE_2D, texShadow[i])
+            gl.texImage2D(GL.TEXTURE_2D, 0, GL.R8, SHADOW_SIZE, SHADOW_SIZE, GL.RED, GL.UNSIGNED_BYTE, null)
+            gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER, GL.LINEAR)
+            gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, GL.LINEAR)
+            gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_S, GL.CLAMP_TO_EDGE)
+            gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_WRAP_T, GL.CLAMP_TO_EDGE)
+            fboShadow[i] = gl.genFramebuffer()
+            gl.bindFramebuffer(GL.FRAMEBUFFER, fboShadow[i])
+            gl.framebufferTexture2D(GL.FRAMEBUFFER, GL.COLOR_ATTACHMENT0, GL.TEXTURE_2D, texShadow[i], 0)
+            val st = gl.checkFramebufferStatus(GL.FRAMEBUFFER)
+            if (st != GL.FRAMEBUFFER_COMPLETE) throw RenderException("shadow framebuffer 0x${st.toString(16)}")
+        }
+        gl.bindFramebuffer(GL.FRAMEBUFFER, 0)
+        gl.bindTexture(GL.TEXTURE_2D, 0)
+        checkError("setup")
+        ready = true
+    }
+
+    /** Picks the clip and frames it: the bounding sphere of every vertex over the loop (24 samples). */
+    fun setClip(c: Clip3d) {
+        clip = c
+        body.clipBounds(c, FIT_SAMPLES, fit)
+        val off = 0.35f / light[1]
+        rect[0] = fit[0] - light[0] * off; rect[1] = fit[2] - light[2] * off; rect[2] = SHADOW_HALF; rect[3] = 0f
+        poseValid = false
+    }
+
+    fun setTone(index: Int) {
+        val t = SKIN_TONES[index.coerceIn(0, SKIN_TONES.size - 1)]
+        tone[0] = t[0]; tone[1] = t[1]; tone[2] = t[2]
+    }
+
+    /**
+     * Poses the body at [time] seconds of the clip: CPU deformation, VBO upload and the shadow mask. Call when the
+     * time changed; a camera-only frame skips it.
+     */
+    fun pose(time: Double) {
+        val c = clip ?: throw RenderException("no clip")
+        body.update(c, time)
+        dyn.rewound(); dyn.put(body.vertices, 0, 6 * vertexCount); dyn.flipped()
+        gl.bindBuffer(GL.ARRAY_BUFFER, vboDyn)
+        // orphan, then fill: the driver never waits for the previous frame's draw
+        gl.bufferData(GL.ARRAY_BUFFER, 6 * 4 * vertexCount, null, GL.STREAM_DRAW)
+        gl.bufferSubData(GL.ARRAY_BUFFER, 0, 6 * 4 * vertexCount, dyn)
+        gl.bindBuffer(GL.ARRAY_BUFFER, 0)
+        body.contactPoints(contact)
+        for (i in 0 until 6) {
+            val y = contact[3 * i + 1]
+            val (lo, hi, r) = when (i) { 0, 2 -> CONTACT_ANKLE; 1, 3 -> CONTACT_TOE; else -> CONTACT_HAND }
+            val w = 1f - smooth(lo, hi, y)
+            contactU[4 * i] = contact[3 * i]; contactU[4 * i + 1] = contact[3 * i + 2]; contactU[4 * i + 2] = r; contactU[4 * i + 3] = w
+        }
+        drawShadow()
+        poseValid = true
+    }
+
+    private fun drawShadow() {
+        gl.disable(GL.DEPTH_TEST); gl.disable(GL.CULL_FACE)
+        gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE)
+        gl.bindFramebuffer(GL.FRAMEBUFFER, fboShadow[0])
+        gl.clearColor(0f, 0f, 0f, 0f); gl.clear(GL.COLOR_BUFFER_BIT)
+        gl.enable(GL.BLEND); gl.blendEquation(GL.MAX); gl.blendFunc(GL.ONE, GL.ONE)
+        gl.useProgram(progShadow)
+        gl.uniform3f(uShLight, light[0], light[1], light[2])
+        gl.uniform4f(uShRect, rect[0], rect[1], rect[2], rect[3])
+        gl.bindVertexArray(vaoBody)
+        gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
+        gl.disable(GL.BLEND); gl.blendEquation(GL.FUNC_ADD)
+        // two separable blur rounds: about 6 cm of softness
+        gl.useProgram(progBlur)
+        gl.uniform1i(uBlurSrc, 0)
+        gl.activeTexture(GL.TEXTURE0)
+        gl.bindVertexArray(vaoEmpty)
+        val t = BLUR_SPACING / SHADOW_SIZE
+        for (round in 0 until 2) {
+            blur(0, 1, t, 0f)
+            blur(1, 0, 0f, t)
+        }
+        gl.bindVertexArray(0)
+    }
+
+    private fun blur(from: Int, to: Int, sx: Float, sy: Float) {
+        gl.bindFramebuffer(GL.FRAMEBUFFER, fboShadow[to])
+        gl.bindTexture(GL.TEXTURE_2D, texShadow[from])
+        gl.uniform2f(uBlurStep, sx, sy)
+        gl.drawArrays(GL.TRIANGLES, 0, 3)
+    }
+
+    /**
+     * Draws a frame into [framebuffer] (0 = the window) of [width] x [height] from [camera]. [pose] must have run
+     * at least once since [setClip].
+     */
+    fun draw(framebuffer: Int, width: Int, height: Int, camera: OrbitCamera, look: Look) {
+        if (!ready || !poseValid) throw RenderException("draw before pose")
+        camera.aspect = width.toFloat() / height.coerceAtLeast(1)
+        camera.setFit(fit[0], fit[1], fit[2], fit[3])
+        camera.viewProj(vp, 0, eye)
+        gl.bindFramebuffer(GL.FRAMEBUFFER, framebuffer)
+        gl.viewport(0, 0, width, height)
+        gl.depthMask(true)
+        gl.clearColor(look.bottom[0], look.bottom[1], look.bottom[2], 1f)
+        gl.clear(GL.COLOR_BUFFER_BIT or GL.DEPTH_BUFFER_BIT)
+        val vw = width.toFloat(); val vh = height.toFloat()
+
+        // backdrop
+        gl.disable(GL.DEPTH_TEST); gl.disable(GL.CULL_FACE); gl.disable(GL.BLEND)
+        gl.useProgram(progBack)
+        gl.uniform2f(uBkViewport, vw, vh)
+        gl.uniform3f(uBkTop, look.top[0], look.top[1], look.top[2])
+        gl.uniform3f(uBkBottom, look.bottom[0], look.bottom[1], look.bottom[2])
+        gl.bindVertexArray(vaoEmpty)
+        gl.drawArrays(GL.TRIANGLES, 0, 3)
+
+        // floor
+        gl.enable(GL.DEPTH_TEST); gl.depthFunc(GL.LEQUAL)
+        gl.useProgram(progFloor)
+        gl.uniformMatrix4fv(uFlVP, vp, 0)
+        gl.uniform1f(uFlY, FLOOR_Y)
+        gl.uniform2f(uFlViewport, vw, vh)
+        gl.uniform3f(uFlTop, look.top[0], look.top[1], look.top[2])
+        gl.uniform3f(uFlBottom, look.bottom[0], look.bottom[1], look.bottom[2])
+        gl.uniform4f(uFlRect, rect[0], rect[1], rect[2], rect[3])
+        gl.uniform1f(uFlStrength, look.shadowStrength)
+        gl.uniform4fv(uFlContact, 6, contactU)
+        gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texShadow[0])
+        gl.uniform1i(uFlShadow, 0)
+        gl.bindVertexArray(vaoFloor)
+        gl.drawArrays(GL.TRIANGLE_STRIP, 0, 4)
+
+        // body
+        gl.enable(GL.CULL_FACE); gl.cullFace(GL.BACK); gl.frontFace(if (body.ccw) GL.CCW else GL.CW)
+        gl.useProgram(progBody)
+        gl.uniformMatrix4fv(uBodyVP, vp, 0)
+        gl.uniform3f(uBodyEye, eye[0], eye[1], eye[2])
+        gl.uniform3fv(uBodySh, 9, sh)
+        gl.uniform3f(uBodyTone, tone[0], tone[1], tone[2])
+        gl.uniform1f(uBodyExp, look.exposure)
+        gl.uniform1f(uBodyLod, envMaxLod)
+        gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texAlbedo); gl.uniform1i(uBodyAlbedo, 0)
+        gl.activeTexture(GL.TEXTURE0 + 1); gl.bindTexture(GL.TEXTURE_CUBE_MAP, texEnv); gl.uniform1i(uBodyEnv, 1)
+        gl.bindVertexArray(vaoBody)
+        gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
+        gl.bindVertexArray(0)
+        gl.activeTexture(GL.TEXTURE0)
+    }
+
+    /** Throws [RenderException] if GL reports an error (the watchdog's check). */
+    fun checkError(where: String) {
+        val e = gl.getError()
+        if (e != GL.NO_ERROR) {
+            // drain the queue so the next check sees new errors only
+            var n = 0
+            while (gl.getError() != GL.NO_ERROR && n++ < 16) Unit
+            throw RenderException("GL error 0x${e.toString(16)} at $where")
+        }
+    }
+
+    /** Deletes every GL object (the context may already be gone: then this does nothing harmful). */
+    fun release() {
+        if (!ready) return
+        ready = false
+        for (p in intArrayOf(progBody, progShadow, progBlur, progFloor, progBack)) gl.deleteProgram(p)
+        for (b in intArrayOf(vboDyn, vboUv, ibo, vboFloor)) gl.deleteBuffer(b)
+        for (v in intArrayOf(vaoBody, vaoFloor, vaoEmpty)) gl.deleteVertexArray(v)
+        for (t in intArrayOf(texAlbedo, texEnv, texShadow[0], texShadow[1])) gl.deleteTexture(t)
+        for (f in fboShadow) gl.deleteFramebuffer(f)
+    }
+
+    private fun locations() {
+        fun u(p: Int, n: String) = gl.getUniformLocation(p, n)
+        uBodyVP = u(progBody, "uViewProj"); uBodyEye = u(progBody, "uEye"); uBodySh = u(progBody, "uSh")
+        uBodyTone = u(progBody, "uTone"); uBodyExp = u(progBody, "uExposure"); uBodyLod = u(progBody, "uEnvMaxLod")
+        uBodyAlbedo = u(progBody, "uAlbedo"); uBodyEnv = u(progBody, "uEnv")
+        uShLight = u(progShadow, "uLight"); uShRect = u(progShadow, "uRect")
+        uBlurSrc = u(progBlur, "uSrc"); uBlurStep = u(progBlur, "uStep")
+        uFlVP = u(progFloor, "uViewProj"); uFlY = u(progFloor, "uFloorY"); uFlShadow = u(progFloor, "uShadow")
+        uFlRect = u(progFloor, "uRect"); uFlStrength = u(progFloor, "uShadowStrength"); uFlContact = u(progFloor, "uContact")
+        uFlViewport = u(progFloor, "uViewport"); uFlTop = u(progFloor, "uTop"); uFlBottom = u(progFloor, "uBottom")
+        uBkViewport = u(progBack, "uViewport"); uBkTop = u(progBack, "uTop"); uBkBottom = u(progBack, "uBottom")
+    }
+
+    private fun program(vs: String, fs: String, name: String): Int {
+        fun shader(type: Int, src: String): Int {
+            val s = gl.createShader(type)
+            if (s == 0) throw RenderException("$name: createShader failed")
+            gl.shaderSource(s, src)
+            gl.compileShader(s)
+            if (!gl.getShaderCompiled(s)) {
+                val log = gl.getShaderInfoLog(s)
+                gl.deleteShader(s)
+                throw RenderException("$name ${if (type == GL.VERTEX_SHADER) "vertex" else "fragment"} shader: ${log.take(400)}")
+            }
+            return s
+        }
+        val v = shader(GL.VERTEX_SHADER, vs)
+        val f = shader(GL.FRAGMENT_SHADER, fs)
+        val p = gl.createProgram()
+        gl.attachShader(p, v); gl.attachShader(p, f)
+        gl.linkProgram(p)
+        gl.deleteShader(v); gl.deleteShader(f)
+        if (!gl.getProgramLinked(p)) {
+            val log = gl.getProgramInfoLog(p)
+            gl.deleteProgram(p)
+            throw RenderException("$name link: ${log.take(400)}")
+        }
+        return p
+    }
+
+    private fun smooth(a: Float, b: Float, x: Float): Float {
+        val t = ((x - a) / (b - a)).coerceIn(0f, 1f)
+        return t * t * (3 - 2 * t)
+    }
+
+    companion object {
+        const val SHADOW_SIZE = 256
+        const val SHADOW_HALF = 1.6f
+        const val BLUR_SPACING = 1.6f
+        const val FIT_SAMPLES = 24
+        const val FLOOR = 40f
+        /** A hair below the soles, so the planted soles never fight the floor for depth. */
+        const val FLOOR_Y = -0.0015f
+        const val KEY_YAW = 30f
+        const val KEY_ELEVATION = 62f
+        /** Height at which an ankle / toe / wrist point starts and stops darkening the floor, and the blob radius. */
+        private val CONTACT_ANKLE = floatArrayOf(0.09f, 0.22f, 0.075f)
+        private val CONTACT_TOE = floatArrayOf(0.04f, 0.16f, 0.055f)
+        private val CONTACT_HAND = floatArrayOf(0.05f, 0.15f, 0.06f)
+
+        /** The four skin tones (R6), linear multipliers of the neutral albedo's skin: Light, Medium, Brown, Deep. */
+        val SKIN_TONES = arrayOf(
+            floatArrayOf(1f, 1f, 1f),
+            floatArrayOf(0.74f, 0.57f, 0.45f),
+            floatArrayOf(0.40f, 0.25f, 0.175f),
+            floatArrayOf(0.17f, 0.10f, 0.075f),
+        )
+    }
+}
