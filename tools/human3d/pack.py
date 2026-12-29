@@ -485,6 +485,11 @@ def main():
         man["skin"] = {"albedo_skin_srgb": bj["skin_srgb"], "mask": "skinmask.ktx",
                        "tint": "albedo_lin * mix(1, tone_lin / albedo_skin_lin, mask) (R6)",
                        "mask_mean": bj.get("skin_mask", {}).get("mean")}
+        if "normal_map" in bj:
+            # v3: subtle tangent-space normal map in the albedo's UVs (linear RGB, green = +v; build the frame from
+            # the UVs per vertex or from screen derivatives); optional for a renderer, flat where it is not read
+            man["skin"]["normal"] = {"file": "normal.ktx", "space": "tangent, x = +u, y = +v, z = out",
+                                     **{k: bj["normal_map"][k] for k in ("tilt_deg_mean", "tilt_deg_p99")}}
     man["textures"] = []
     for spec in a.texture:
         n, p = spec.split("=", 1)

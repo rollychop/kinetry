@@ -29,6 +29,7 @@ SAMPLES = int(arg("--samples", "48"))
 LOD0 = int(arg("--lod0", "0"))
 RES = int(arg("--res", "640"))
 ALBEDO = arg("--albedo")
+NORMAL = arg("--normal")   # v3: tangent-space normal map (bake.py --normal), linear
 HDRI = arg("--hdri")
 os.makedirs(OUT, exist_ok=True)
 spec = json.load(open(SHOTS))
@@ -78,6 +79,16 @@ def mat_skin():
         tex.image = bpy.data.images.load(ALBEDO)
         tex.interpolation = "Cubic"
         m.node_tree.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+    if NORMAL and os.path.exists(NORMAL):
+        nt = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nt.image = bpy.data.images.load(NORMAL)
+        nt.image.colorspace_settings.name = "Non-Color"
+        nt.interpolation = "Linear"
+        nm = m.node_tree.nodes.new("ShaderNodeNormalMap")
+        nm.space = "TANGENT"
+        nm.uv_map = "UVMap"
+        m.node_tree.links.new(nt.outputs["Color"], nm.inputs["Color"])
+        m.node_tree.links.new(nm.outputs["Normal"], b.inputs["Normal"])
     b.inputs["Roughness"].default_value = 0.55
     for key in ("Subsurface Weight", "Subsurface"):
         if key in b.inputs:

@@ -47,6 +47,8 @@ DETAIL_GAIN = 0.55      # high-pass luminance -> multiplicative skin detail
 SUPERSAMPLE = 2        # bake at 2x and box-filter down (anti-aliased mask edges)
 BLOCK = 256             # skin detail block (pixels of the 2048 source)
 BIND_M = 0.006          # v3: binding width along the female top's edges (m)
+# v3 normal map heights (m): skin relief per detail std, cloth above the skin, knit, binding, band seam, hem band
+HEIGHT_M = {"skin": 0.00003, "cloth": 0.0003, "knit": 0.00006, "binding": 0.0002, "seam": 0.00025, "hem": 0.00015}
 
 
 def srgb_to_lin(c):
@@ -525,6 +527,66 @@ def edge_distance(Pg, inside, filled, reach):
     return d
 
 
+def sample_tile_bilinear(tile, u, v):
+    n = tile.shape[0]
+    x, y = u * n - 0.5, v * n - 0.5
+    x0, y0 = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
+    fx, fy = x - x0, y - y0
+    g = lambda yy, xx: tile[np.mod(yy, n), np.mod(xx, n)]
+    return (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
+
+
+def triplanar_smooth(tile, P, N, scale):
+    w = np.abs(N) ** 4
+    w /= w.sum(1, keepdims=True)
+    q = P / scale
+    return (w[:, 0] * sample_tile_bilinear(tile, q[:, 1], q[:, 2]) +
+            w[:, 1] * sample_tile_bilinear(tile, q[:, 0] + 0.37, q[:, 2]) +
+            w[:, 2] * sample_tile_bilinear(tile, q[:, 0] + 0.71, q[:, 1]))
+
+
+def tangent_normals(body, tri, filled, Hg, Nn):
+    """Tangent-space normals (texels of filled, unit) of the height field Hg (n, n, metres over the surface): the
+    surface gradient from the texel differences and each triangle's UV->3D map, in the frame T = dP/du (made
+    normal to N), B = N x T flipped to the side of dP/dv (OpenGL / MikkTSpace-style: green = +v), so a renderer
+    that builds its frame from the UVs (per vertex or from screen derivatives) reads it the same way."""
+    n = Hg.shape[0]
+    V, T, UV = body.verts, body.tris, body.corner_uv.astype(np.float64)
+    e1, e2 = V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]
+    d1, d2 = UV[:, 1] - UV[:, 0], UV[:, 2] - UV[:, 0]
+    det = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]
+    det = np.where(np.abs(det) < 1e-14, 1e-14, det)
+    Pu = (e1 * d2[:, 1:2] - e2 * d1[:, 1:2]) / det[:, None]     # dP/du
+    Pv = (e2 * d1[:, 0:1] - e1 * d2[:, 0:1]) / det[:, None]     # dP/dv
+
+    def diff(axis):
+        f = filled
+        a = np.roll(Hg, -1, axis)
+        b = np.roll(Hg, 1, axis)
+        fa = np.roll(f, -1, axis)
+        fb = np.roll(f, 1, axis)
+        if axis == 0:
+            fa[-1], fb[0] = False, False
+        else:
+            fa[:, -1], fb[:, 0] = False, False
+        return np.where(fa & fb, 0.5 * (a - b), np.where(fa, a - Hg, np.where(fb, Hg - b, 0.0)))
+    hu = diff(1)[filled] * n            # dh/du (u runs with the column)
+    hv = -diff(0)[filled] * n           # dh/dv (row 0 is v = 1)
+    ti = tri[filled]
+    A, B = Pu[ti], Pv[ti]
+    g11, g12, g22 = (A * A).sum(1), (A * B).sum(1), (B * B).sum(1)
+    gd = np.maximum(g11 * g22 - g12 * g12, 1e-20)
+    a = (g22 * hu - g12 * hv) / gd
+    b = (g11 * hv - g12 * hu) / gd
+    grad = A * a[:, None] + B * b[:, None]                      # surface gradient of h
+    Tn = A - (A * Nn).sum(1, keepdims=True) * Nn
+    Tn /= np.maximum(np.linalg.norm(Tn, axis=1, keepdims=True), 1e-12)
+    Bn = np.cross(Nn, Tn)
+    Bn *= np.where((Bn * B).sum(1) < 0, -1.0, 1.0)[:, None]
+    nt = np.stack([-(grad * Tn).sum(1), -(grad * Bn).sum(1), np.ones(len(ti))], 1)
+    return nt / np.linalg.norm(nt, axis=1, keepdims=True)
+
+
 def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
     """Bakes at ss x the size and box-filters down in linear light: every mask edge (hems, stripes, neckline, hair
     line) is anti-aliased instead of a texel staircase."""
@@ -614,12 +676,32 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None):
         mm[m] = 255
         masks[..., i][filled] = mm
     masks = np.round(down(masks)).astype(np.uint8)
-    info = {"size": n_out, "supersample": ss, "coverage": round(float(down(filled.astype(float)).astype(bool).mean()), 4), "detail": dinfo,
+    # v3: a subtle tangent-space normal map: skin relief from the same MakeHuman CC0 detail block (bilinear), knit
+    # on the clothes, the clothes standing a little proud of the skin at every garment edge, the top's binding
+    # raised and the band's seam sunk
+    hgt = HEIGHT_M["skin"] * triplanar_smooth(tile, P, Nn, DETAIL_TILE_M) / max(float(tile.std()), 1e-6) * skin_m
+    hgt = hgt + cloth * (HEIGHT_M["cloth"] + HEIGHT_M["knit"] * value_noise(P, 0.0025, 11))
+    if body.sex == "f":
+        hgt = hgt + HEIGHT_M["binding"] * bind - HEIGHT_M["seam"] * g["seam"]
+    hgt = hgt + HEIGHT_M["hem"] * g["hem"] * cloth
+    Hg = np.zeros((n, n))
+    Hg[filled] = hgt
+    nt = np.zeros((n, n, 3))
+    nt[filled] = tangent_normals(body, tri, filled, Hg, Nn)
+    nt = down(nt)
+    nf = down(filled.astype(float)) > 0
+    nt = push_pull(nt / np.maximum(np.linalg.norm(nt, axis=-1, keepdims=True), 1e-9), nf)
+    nt /= np.maximum(np.linalg.norm(nt, axis=-1, keepdims=True), 1e-9)
+    nmap = np.round((nt * 0.5 + 0.5) * 255).astype(np.uint8)
+    tilt = np.degrees(np.arccos(np.clip(nt[nf][:, 2], -1, 1)))
+    info = {"size": n_out, "supersample": ss,
+            "normal_map": {"tilt_deg_mean": round(float(tilt.mean()), 2), "tilt_deg_p99": round(float(np.percentile(tilt, 99)), 2),
+                           "tilt_deg_max": round(float(tilt.max()), 2), "height_m": HEIGHT_M}, "coverage": round(float(down(filled.astype(float)).astype(bool).mean()), 4), "detail": dinfo,
             "skin_srgb": SKIN_SRGB[body.sex], "cloth_srgb": cl, "hair_srgb": HAIR_SRGB[body.sex],
             "skin_mask": {"size": MASK_SIZE, "mean": round(float(mask.mean() / 255), 4)},
             "texels": {k: int(np.asarray(v > 0.5).sum()) for k, v in g.items()},
             "brow_texels": int((brow > 0.5).sum()), "scalp_texels": int((scalp > 0.5).sum())}
-    return out, masks, mask, info
+    return out, masks, mask, info, nmap
 
 
 def main():
@@ -631,6 +713,7 @@ def main():
     ap.add_argument("--json")
     ap.add_argument("--masks")
     ap.add_argument("--skin-mask", help="R6 skin mask (8-bit grey PNG, MASK_SIZE)")
+    ap.add_argument("--normal", help="v3: tangent-space normal map (RGB PNG, linear, the albedo's size)")
     ap.add_argument("--mh", help="MakeHuman system assets folder (brows)")
     ap.add_argument("--parts", help="parts.npz from parts.py (the scalp under the hair cards)")
     a = ap.parse_args()
@@ -639,7 +722,9 @@ def main():
     if a.parts:
         z = np.load(a.parts)
         hair_V = z["hair_V"][z["hair_opaque"]] if "hair_opaque" in z else z["hair_V"]
-    img, masks, mask, info = bake(body, a.skin, a.size, mh=a.mh, hair_V=hair_V)
+    img, masks, mask, info, nmap = bake(body, a.skin, a.size, mh=a.mh, hair_V=hair_V)
+    if a.normal:
+        Image.fromarray(nmap, "RGB").save(a.normal, optimize=False, compress_level=9)
     Image.fromarray(img).save(a.out, optimize=False, compress_level=9)
     if a.masks:
         Image.fromarray(masks).save(a.masks)
