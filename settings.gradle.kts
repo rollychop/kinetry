@@ -33,3 +33,5 @@ include(":core:net")
 include(":core:update")
 // The diet module: food packs, their downloader and food search (UI from D2).
 include(":feature:diet")
+// The 3D human viewer (M2): GLES 3 surfaces, the GL thread, the body pack download and its screens.
+include(":feature:human3d")

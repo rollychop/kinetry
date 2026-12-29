@@ -1,0 +1,324 @@
+package app.klabs.kinetry.human3d
+
+import android.content.Context
+import android.os.SystemClock
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import app.klabs.kinetry.core.human3d.Human3dManifest
+import app.klabs.kinetry.core.human3d.Human3dPackException
+import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.render3d.HumanRenderer
+import app.klabs.kinetry.core.render3d.Ktx1
+import app.klabs.kinetry.core.render3d.StudioProbe
+import app.klabs.kinetry.net.AllowedHosts
+import app.klabs.kinetry.net.Fetcher
+import app.klabs.kinetry.net.InstalledPacks
+import app.klabs.kinetry.net.NetGuard
+import app.klabs.kinetry.net.PackDownloader
+import app.klabs.kinetry.net.PackEntry
+import app.klabs.kinetry.net.SafeHttp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.zip.ZipFile
+
+/** Where a body download is. [error] says why a FAILED one failed. */
+data class H3dProgress(val state: State, val done: Long = 0, val total: Long = 0, val error: H3dError? = null) {
+    enum class State { IDLE, WAITING, RUNNING, DONE, FAILED }
+    val fraction: Float get() = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
+}
+
+/** Why a download failed, as the setup card words it. */
+enum class H3dError { CHECK, NETWORK, SPACE, OTHER }
+
+/**
+ * What the 3D view needs from its downloaded files; screens see only this, so tests use a fake. Nothing here
+ * touches the network except [download], which only a Download tap (with the size on it) calls.
+ */
+interface BodyPackSource {
+    /** A manifest with pinned packs is in this build. */
+    fun available(): Boolean
+    /** Bytes a [download] of [body] fetches (its pack, plus the studio light if that isn't there yet). */
+    fun downloadBytes(body: Body): Long?
+    fun installed(body: Body): Boolean
+    /** Bytes on disk for all 3D files (0 when none). */
+    fun installedBytes(): Long
+    fun progress(): Flow<H3dProgress>
+    fun download(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean)
+    fun cancel()
+    /** Deletes every 3D file (both bodies and the studio light) and any part-downloaded file. */
+    suspend fun remove()
+    /** Reads [body]'s [lod] mesh, albedo and the probe from disk, every LOD checked against its pin. */
+    suspend fun load(body: Body, lod: Int): HumanRenderer.Assets
+}
+
+/**
+ * The 3D files in `noBackupFilesDir/human3d` (never backed up), installed by [PackDownloader] with the diet packs'
+ * checks: URL guard, GitHub hosts only, size caps, SHA-256 of the download against the manifest the APK carries
+ * (tools/human3d/human3d-manifest.json, copied at build time), atomic rename. A body pack is a zip kept as is;
+ * [validate] opens it before it is installed (plain entry names, each LOD against its pinned SHA and readable,
+ * the albedo readable). The renderer reads straight from the zip.
+ */
+class Human3dPacks(
+    context: Context,
+    private val manifestSource: () -> Human3dManifest? = { bundledManifest(context) },
+) : BodyPackSource {
+    private val app = context.applicationContext
+    val dir = File(app.noBackupFilesDir, "human3d/packs")
+    val tmpDir = File(app.noBackupFilesDir, "human3d/tmp")
+    val installedPacks = InstalledPacks(dir)
+    internal val installLock = Mutex()
+    private val removals = AtomicInteger()
+
+    val manifest: Human3dManifest? by lazy { runCatching { manifestSource() }.getOrNull() }
+
+    /** The pack entry (for [PackDownloader]) of [body]'s zip. */
+    fun bodyEntry(body: Body): PackEntry? {
+        val m = manifest ?: return null
+        val b = m.bodies[body.sex] ?: return null
+        return PackEntry(id = "h3d-body-${body.sex}", version = Human3dManifest.VERSION, file = b.zip.file, size = b.zip.bytes,
+            sha256 = b.zip.sha256, licence = "Apache-2.0", urls = b.zip.urls)
+    }
+
+    fun probeEntry(): PackEntry? {
+        val m = manifest ?: return null
+        return PackEntry(id = PROBE_ID, version = Human3dManifest.VERSION, file = m.probe.file, size = m.probe.bytes,
+            sha256 = m.probe.sha256, licence = "CC0-1.0", urls = m.probe.urls)
+    }
+
+    private fun installedFile(e: PackEntry?): File? {
+        e ?: return null
+        val have = installedPacks.entry(e.id) ?: return null
+        if (!have.sha256.equals(e.sha256, ignoreCase = true)) return null
+        return File(dir, have.file).takeIf { it.isFile }
+    }
+
+    override fun available(): Boolean = manifest != null
+
+    override fun downloadBytes(body: Body): Long? {
+        val b = bodyEntry(body) ?: return null
+        val p = probeEntry() ?: return null
+        return b.size + (if (installedFile(p) == null) p.size else 0L)
+    }
+
+    override fun installed(body: Body): Boolean = installedFile(bodyEntry(body)) != null && installedFile(probeEntry()) != null
+
+    override fun installedBytes(): Long = installedPacks.entries().filter { it.id.startsWith("h3d-") }.sumOf { it.size }
+
+    override fun progress(): Flow<H3dProgress> =
+        runCatching { progressOf(WorkManager.getInstance(app)) }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
+            .catch { emit(H3dProgress(H3dProgress.State.IDLE)) }
+
+    override fun download(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {
+        if (bodyEntry(body) == null) return
+        val network = if (wifiOnly && !mobileDataOnce) NetworkType.UNMETERED else NetworkType.CONNECTED
+        val request = OneTimeWorkRequestBuilder<Human3dWorker>()
+            .setInputData(workDataOf(Human3dWorker.KEY_BODY to body.name))
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(network).setRequiresStorageNotLow(true).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(app).enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    override fun cancel() {
+        WorkManager.getInstance(app).cancelUniqueWork(WORK)
+    }
+
+    override suspend fun remove() {
+        cancel()
+        removals.incrementAndGet()
+        withContext(Dispatchers.IO) {
+            installLock.withLock {
+                installedPacks.entries().filter { it.id.startsWith("h3d-") }.forEach { installedPacks.remove(it.id) }
+                dir.listFiles().orEmpty().filter { it.isFile && it.name != InstalledPacks.FILE }.forEach { it.delete() }
+                tmpDir.listFiles().orEmpty().forEach { it.delete() }
+            }
+        }
+        cache = null
+    }
+
+    internal fun removals(): Int = removals.get()
+
+    @Volatile private var cache: Pair<String, HumanRenderer.Assets>? = null
+
+    override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets = withContext(Dispatchers.IO) {
+        val key = "${body.sex}$lod"
+        cache?.takeIf { it.first == key }?.let { return@withContext it.second }
+        val m = manifest ?: throw IOException("no 3D packs in this build")
+        val zip = installedFile(bodyEntry(body)) ?: throw IOException("body not installed")
+        val probe = installedFile(probeEntry()) ?: throw IOException("studio light not installed")
+        val pin = m.bodies.getValue(body.sex).lods.getOrNull(lod) ?: m.bodies.getValue(body.sex).lods.first()
+        val (meshBytes, albedoBytes) = readZip(zip, pin.file)
+        m.verify(pin, meshBytes)
+        val probeBytes = probe.readBytes()
+        m.verify(m.probe, probeBytes)
+        val assets = HumanRenderer.Assets(KMesh.read(meshBytes), body.sex, Ktx1.read(albedoBytes), StudioProbe.read(probeBytes))
+        cache = key to assets
+        assets
+    }
+
+    /**
+     * Checks a downloaded body zip before it is installed: only plain entry names, every LOD the manifest pins
+     * present with its SHA-256 and readable, and a readable albedo. A probe file must parse.
+     */
+    fun validate(entry: PackEntry, file: File): Boolean {
+        if (entry.id == PROBE_ID) return runCatching { StudioProbe.read(file.readBytes()) }.isSuccess
+        val m = manifest ?: return false
+        val body = Body.entries.firstOrNull { "h3d-body-${it.sex}" == entry.id } ?: return false
+        return runCatching {
+            ZipFile(file).use { z ->
+                for (e in z.entries()) if (!PackDownloader.isPlainName(e.name) || e.isDirectory) return false
+                for (lod in m.bodies.getValue(body.sex).lods) {
+                    val bytes = z.getInputStream(z.getEntry(lod.file) ?: return false).use { it.readBytes() }
+                    m.verify(lod, bytes)
+                    KMesh.read(bytes)
+                }
+                Ktx1.read(z.getInputStream(z.getEntry(ALBEDO) ?: return false).use { it.readBytes() })
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    private fun readZip(zip: File, lodFile: String): Pair<ByteArray, ByteArray> = ZipFile(zip).use { z ->
+        val mesh = z.getInputStream(z.getEntry(lodFile) ?: throw IOException("no $lodFile")).use { it.readBytes() }
+        val albedo = z.getInputStream(z.getEntry(ALBEDO) ?: throw IOException("no albedo")).use { it.readBytes() }
+        mesh to albedo
+    }
+
+    companion object {
+        const val WORK = "human3d-body"
+        const val PROBE_ID = "h3d-probe"
+        const val ALBEDO = "albedo.ktx"
+        const val MANIFEST_ASSET = "human3d/human3d-manifest.json"
+
+        @Volatile private var instance: Human3dPacks? = null
+
+        fun get(context: Context): Human3dPacks =
+            instance ?: synchronized(this) { instance ?: Human3dPacks(context.applicationContext).also { instance = it } }
+
+        /** Tests: replace the instance. */
+        fun setForTest(p: Human3dPacks?) { instance = p }
+
+        /** The URL guard's state; the downloader refuses unless INSTALLED. Tests replace it. */
+        @Volatile var guardState: () -> NetGuard.State = { NetGuard.state }
+
+        /** The download client; tests replace it. */
+        @Volatile var fetcherFactory: (Context) -> Fetcher = { ctx ->
+            SafeHttp(runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0")
+        }
+
+        fun bundledManifest(context: Context): Human3dManifest? = runCatching {
+            Human3dManifest.parse(context.assets.open(MANIFEST_ASSET).use { it.readBytes() }.decodeToString())
+        }.getOrNull()
+
+        internal fun progressOf(wm: WorkManager): Flow<H3dProgress> = wm.getWorkInfosForUniqueWorkFlow(WORK).map { infos ->
+            val info = infos.lastOrNull() ?: return@map H3dProgress(H3dProgress.State.IDLE)
+            val done = info.progress.getLong(Human3dWorker.KEY_DONE, 0)
+            val total = info.progress.getLong(Human3dWorker.KEY_TOTAL, 0)
+            when (info.state) {
+                WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> H3dProgress(H3dProgress.State.WAITING, done, total)
+                WorkInfo.State.RUNNING -> H3dProgress(H3dProgress.State.RUNNING, done, total)
+                WorkInfo.State.SUCCEEDED -> H3dProgress(H3dProgress.State.DONE, total, total)
+                WorkInfo.State.FAILED -> H3dProgress(H3dProgress.State.FAILED, error = errorOf(info.outputData.getString(Human3dWorker.KEY_ERROR)))
+                WorkInfo.State.CANCELLED -> H3dProgress(H3dProgress.State.IDLE)
+            }
+        }
+
+        internal fun errorOf(s: String?): H3dError = when {
+            s == null -> H3dError.OTHER
+            s.startsWith("bad") -> H3dError.CHECK
+            s.startsWith("space") -> H3dError.SPACE
+            s.startsWith("paused") || s.startsWith("host") -> H3dError.NETWORK
+            else -> H3dError.OTHER
+        }
+    }
+}
+
+/**
+ * Downloads the studio light (if missing) and one body pack. Started only by [Human3dPacks.download]; nothing at app
+ * start, no periodic work.
+ */
+class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val packs = Human3dPacks.get(applicationContext)
+        val body = inputData.getString(KEY_BODY)?.let { v -> Body.entries.firstOrNull { it.name == v } }
+            ?: return Result.failure(workDataOf(KEY_ERROR to "no body"))
+        val entries = listOfNotNull(packs.probeEntry(), packs.bodyEntry(body))
+        if (entries.size != 2) return Result.failure(workDataOf(KEY_ERROR to "no packs in this build"))
+        val total = entries.sumOf { it.size }
+        val removalsAtStart = packs.removals()
+        val downloader = PackDownloader(
+            Human3dPacks.fetcherFactory(applicationContext), packs.dir, packs.tmpDir, Human3dPacks.guardState, installed = packs.installedPacks,
+        )
+        var before = 0L
+        var lastReport = 0L
+        return try {
+            packs.installLock.withLock {
+                for (e in entries) {
+                    if (packs.removals() != removalsAtStart) return@withLock Result.failure(workDataOf(KEY_ERROR to "removed"))
+                    val have = packs.installedPacks.entry(e.id)
+                    if (have == null || !have.sha256.equals(e.sha256, ignoreCase = true) || !File(packs.dir, have.file).isFile) {
+                        downloader.install(
+                            e, Human3dManifest.VERSION,
+                            validate = { packs.validate(e, it) },
+                            onProgress = { done, _ ->
+                                val now = SystemClock.elapsedRealtime()
+                                if (now - lastReport > 250) {
+                                    lastReport = now
+                                    setProgressAsync(workDataOf(KEY_DONE to before + done, KEY_TOTAL to total))
+                                }
+                            },
+                        )
+                    }
+                    before += e.size
+                }
+                setProgressAsync(workDataOf(KEY_DONE to total, KEY_TOTAL to total))
+                Result.success()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: AllowedHosts.Refused) {
+            Result.failure(workDataOf(KEY_ERROR to "host: ${e.message}"))
+        } catch (e: PackDownloader.Refused) {
+            val space = e.message?.contains("space", ignoreCase = true) == true
+            Result.failure(workDataOf(KEY_ERROR to (if (space) "space: " else "refused: ") + e.message))
+        } catch (e: PackDownloader.BadFile) {
+            if (runAttemptCount < 1) Result.retry() else Result.failure(workDataOf(KEY_ERROR to "bad: ${e.message}"))
+        } catch (e: Human3dPackException) {
+            Result.failure(workDataOf(KEY_ERROR to "bad: ${e.message}"))
+        } catch (e: IOException) {
+            if (runAttemptCount + 1 < MAX_ATTEMPTS) {
+                Result.retry()
+            } else {
+                packs.tmpDir.listFiles().orEmpty().forEach { it.delete() }
+                Result.failure(workDataOf(KEY_ERROR to "paused: ${e.message}"))
+            }
+        }
+    }
+
+    companion object {
+        const val KEY_BODY = "body"
+        const val KEY_DONE = "done"
+        const val KEY_TOTAL = "total"
+        const val KEY_ERROR = "error"
+        const val MAX_ATTEMPTS = 10
+    }
+}

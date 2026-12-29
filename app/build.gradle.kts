@@ -158,6 +158,7 @@ dependencies {
     implementation(project(":core:net"))
     implementation(project(":core:update"))
     implementation(project(":feature:diet"))
+    implementation(project(":feature:human3d"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

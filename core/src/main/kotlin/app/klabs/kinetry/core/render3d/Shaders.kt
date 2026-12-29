@@ -110,16 +110,18 @@ void main() {
     vec3 v = normalize(uEye - vPos);
     vec4 tex = texture(uAlbedo, vUv);
     vec3 albedo = tex.rgb;
+    // the baked skin reads a little orange under the studio light: take 15 % of its saturation off
+    float luma = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
     // skin tone by shader (R6): only where the albedo reads as skin (warm, red over blue); clothes and hair keep theirs
     vec3 s = sqrt(albedo);
     float skin = smoothstep(0.05, 0.13, s.r - s.b) * smoothstep(0.30, 0.45, s.r);
+    albedo = mix(albedo, vec3(luma), 0.15 * skin);
     albedo *= mix(vec3(1.0), uTone, skin);
     // cloth (leggings, top) is a little glossier than skin
     float rough = mix(0.62, 0.52, skin);
     float nv = clamp(dot(n, v), 1e-3, 1.0);
     vec3 irr = max(irradiance(n), vec3(0.0));
-    // a little extra red in lit skin: a cheap nod to light scattering under the skin
-    vec3 diffuse = albedo * irr * (1.0 + skin * vec3(0.06, 0.015, 0.0));
+    vec3 diffuse = albedo * irr;
     vec3 r = reflect(-v, n);
     vec3 pre = textureLod(uEnv, r, rough * uEnvMaxLod).rgb;
     vec2 ab = envBrdf(rough, nv);

@@ -63,8 +63,8 @@ class HumanRenderer(private val gl: Gles) {
     private var uFlContact = 0; private var uFlViewport = 0; private var uFlTop = 0; private var uFlBottom = 0
     private var uBkViewport = 0; private var uBkTop = 0; private var uBkBottom = 0
 
-    /** Fit sphere of the current clip: x, y, z, r. */
-    val fit = FloatArray(4)
+    /** Fit of the current clip ([PosedBody.clipBounds]): sphere x, y, z, r, then cylinder y0, y1, rxz. */
+    val fit = FloatArray(7)
     private val light = FloatArray(3)
     private val rect = FloatArray(4)
     private val contact = FloatArray(18)
@@ -248,7 +248,7 @@ class HumanRenderer(private val gl: Gles) {
     fun draw(framebuffer: Int, width: Int, height: Int, camera: OrbitCamera, look: Look) {
         if (!ready || !poseValid) throw RenderException("draw before pose")
         camera.aspect = width.toFloat() / height.coerceAtLeast(1)
-        camera.setFit(fit[0], fit[1], fit[2], fit[3])
+        camera.setFit(fit)
         camera.viewProj(vp, 0, eye)
         gl.bindFramebuffer(GL.FRAMEBUFFER, framebuffer)
         gl.viewport(0, 0, width, height)

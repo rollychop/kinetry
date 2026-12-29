@@ -269,6 +269,8 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_motion">Reduce motion</string>
     <string name="settings_motion_sub">Stops looping figures and slides. System follows your phone\'s setting.</string>
+    <string name="settings_3d">3D view</string>
+    <string name="licences_3d">3D view (downloaded)</string>
     <string name="settings_data">Data</string>
     <string name="settings_export">Export CSV or JSON</string>
     <string name="settings_import">Import</string>

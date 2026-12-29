@@ -1,0 +1,526 @@
+package app.klabs.kinetry.human3d
+
+import android.text.format.Formatter
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.render3d.HumanRenderer
+import app.klabs.kinetry.core.render3d.OrbitCamera
+import app.klabs.kinetry.core.render3d.ViewerController
+import app.klabs.kinetry.ui.kit.KtButton
+import app.klabs.kinetry.ui.kit.KtButtonStyle
+import app.klabs.kinetry.ui.kit.KtCard
+import app.klabs.kinetry.ui.kit.KtChip
+import app.klabs.kinetry.ui.kit.KtIconButton
+import app.klabs.kinetry.ui.kit.KtIcons
+import app.klabs.kinetry.ui.kit.KtRow
+import app.klabs.kinetry.ui.kit.KtSegmented
+import app.klabs.kinetry.ui.kit.screenMargin
+import app.klabs.kinetry.ui.theme.Kt
+import app.klabs.kinetry.ui.theme.KtShape
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+
+/**
+ * The detail screen's top tile for the squat family (M2): a Drawing | 3D switch over either the existing 2D
+ * drawing ([drawing]) or the 3D view. The first time 3D is picked it shows the setup card (body, Female
+ * preselected; the download's size; Wi-Fi only; Download / Not now). Nothing downloads before that tap. Exercises
+ * without a 3D clip, phones without GLES 3 and builds without pinned packs show only the drawing.
+ */
+@Composable
+fun Human3dHeader(
+    exerciseName: String,
+    archetype: String?,
+    /** The exercise uses a weight the 3D view doesn't hold yet (props come in M3): says so under the view. */
+    withoutWeight: Boolean,
+    modifier: Modifier = Modifier,
+    source: BodyPackSource? = null,
+    store: Human3dSettingsStore? = null,
+    /** Tests: force GLES 3 support on or off. */
+    gles3: Boolean? = null,
+    /** Tests: open the full-screen viewer at once. */
+    fullScreenOpen: Boolean = false,
+    drawing: @Composable (Modifier) -> Unit,
+) {
+    val clip = Human3d.clipFor(archetype)
+    if (clip == null) { drawing(modifier); return }
+    val context = LocalContext.current
+    val src = source ?: remember { Human3dPacks.get(context) }
+    val st = store ?: remember { Human3dSettingsStore.get(context) }
+    val settingsFlow = remember(st) { st.settings }
+    val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = null)
+    val progressFlow: Flow<H3dProgress> = remember(src) { src.progress() }
+    val progress by progressFlow.collectAsStateWithLifecycle(initialValue = H3dProgress(H3dProgress.State.IDLE))
+    val hasGl = gles3 ?: remember { Human3d.gles3(context) }
+    var failed by remember { mutableStateOf(Human3d.failedThisSession) }
+    var picked by rememberSaveable { mutableStateOf<Body?>(null) }
+    val scope = rememberCoroutineScope()
+    val s = settings
+    if (s == null) { drawing(modifier); return }
+    val tile = tileFor(s, picked, hasGl, failed, src.available(), src::installed, src::downloadBytes, progress)
+    if (tile is H3dTile.Unavailable && !tile.failed) { drawing(modifier); return }
+    var show3d by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val view3d = show3d ?: (s.prefer3d && tile is H3dTile.Ready)
+    val margin = screenMargin()
+    Column(modifier) {
+        KtSegmented(
+            listOf(false to stringResource(R.string.h3d_tab_drawing), true to stringResource(R.string.h3d_tab_3d)),
+            view3d,
+            { v ->
+                show3d = v
+                scope.launch { st.update { it.copy(prefer3d = v) } }
+            },
+            Modifier.padding(start = margin, end = margin, bottom = 12.dp),
+            role = Role.Tab,
+        )
+        if (!view3d) {
+            drawing(Modifier)
+        } else when (tile) {
+            is H3dTile.Unavailable -> {
+                drawing(Modifier)
+                Text(
+                    stringResource(R.string.h3d_unavailable), style = Kt.type.bodyS, color = Kt.colors.inkMuted,
+                    modifier = Modifier.padding(start = margin, end = margin, top = 8.dp),
+                )
+            }
+            is H3dTile.Setup -> SetupCard(
+                tile, onPick = { picked = it },
+                onDownload = { body, wifi ->
+                    picked = body
+                    scope.launch { st.update { it.copy(body = body, wifiOnly = wifi, prefer3d = true) } }
+                    src.download(body, wifi, mobileDataOnce = false)
+                },
+                onWifi = { wifi -> scope.launch { st.update { it.copy(wifiOnly = wifi) } } },
+                onNotNow = {
+                    show3d = false
+                    scope.launch { st.update { it.copy(prefer3d = false) } }
+                },
+            )
+            is H3dTile.Waiting -> ProgressCard(
+                waiting = true, done = 0, total = 0,
+                onMobileData = { src.download(tile.body, wifiOnly = true, mobileDataOnce = true) },
+                onCancel = { src.cancel() },
+            )
+            is H3dTile.Downloading -> ProgressCard(waiting = false, done = tile.done, total = tile.total, onMobileData = null, onCancel = { src.cancel() })
+            is H3dTile.Ready -> Viewer3dCard(
+                exerciseName, clip, tile.body, s, src, withoutWeight, fullScreenOpen,
+                onFailed = {
+                    Human3d.failedThisSession = true
+                    failed = true
+                },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SetupCard(
+    tile: H3dTile.Setup,
+    onPick: (Body) -> Unit,
+    onDownload: (Body, Boolean) -> Unit,
+    onWifi: (Boolean) -> Unit,
+    onNotNow: () -> Unit,
+) {
+    val c = Kt.colors
+    val context = LocalContext.current
+    var wifi by rememberSaveable(tile.wifiOnly) { mutableStateOf(tile.wifiOnly) }
+    KtCard(Modifier.padding(horizontal = screenMargin()), padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.h3d_setup_title), style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.h3d_setup_body), style = Kt.type.bodyS, color = c.inkMuted)
+            Text(stringResource(R.string.h3d_body_title), style = Kt.type.label, color = c.ink)
+            KtSegmented(
+                listOf(Body.FEMALE to stringResource(R.string.h3d_body_female), Body.MALE to stringResource(R.string.h3d_body_male)),
+                tile.body, onPick,
+            )
+            Text(stringResource(R.string.h3d_body_note), style = Kt.type.bodyS, color = c.inkMuted)
+            KtRow(
+                stringResource(R.string.h3d_wifi_only), checked = wifi,
+                onCheckedChange = { wifi = it; onWifi(it) }, horizontalPadding = 0.dp,
+            )
+            tile.error?.let {
+                Text(
+                    stringResource(errorText(it)), style = Kt.type.bodyS, color = c.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val size = tile.bytes?.let { Formatter.formatShortFileSize(context, it) }
+                KtButton(
+                    when {
+                        tile.error != null -> stringResource(R.string.h3d_try_again)
+                        size != null -> stringResource(R.string.h3d_download_size, size)
+                        else -> stringResource(R.string.h3d_download)
+                    },
+                    { onDownload(tile.body, wifi) },
+                    enabled = tile.bytes != null,
+                )
+                KtButton(stringResource(R.string.h3d_not_now), onNotNow, style = KtButtonStyle.Ghost)
+            }
+        }
+    }
+}
+
+internal fun errorText(e: H3dError): Int = when (e) {
+    H3dError.CHECK -> R.string.h3d_failed_check
+    H3dError.NETWORK -> R.string.h3d_failed_network
+    H3dError.SPACE -> R.string.h3d_failed_space
+    H3dError.OTHER -> R.string.h3d_failed_other
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProgressCard(waiting: Boolean, done: Long, total: Long, onMobileData: (() -> Unit)?, onCancel: () -> Unit) {
+    val c = Kt.colors
+    val context = LocalContext.current
+    KtCard(Modifier.padding(horizontal = screenMargin()), padding = 20.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val text = if (waiting) stringResource(R.string.h3d_waiting_wifi) else stringResource(
+                R.string.h3d_downloading, Formatter.formatShortFileSize(context, done), Formatter.formatShortFileSize(context, total),
+            )
+            Text(text, style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            val f = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
+            Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(c.surfaceSunk)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(CircleShape).background(c.accent))
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (onMobileData != null) KtButton(stringResource(R.string.h3d_use_mobile), onMobileData, style = KtButtonStyle.Outlined)
+                KtButton(stringResource(R.string.h3d_cancel), onCancel, style = KtButtonStyle.Ghost)
+            }
+        }
+    }
+}
+
+/** Backdrop colour the card shows before the first frame (and behind the surface): the studio's floor tone. */
+@Composable
+internal fun backdropColor(): Color {
+    val l = if (Kt.colors.isDark) HumanRenderer.Look.DARK else HumanRenderer.Look.LIGHT
+    return Color(l.bottom[0], l.bottom[1], l.bottom[2])
+}
+
+@Composable
+private fun Viewer3dCard(
+    exerciseName: String,
+    clip: Clip3d,
+    body: Body,
+    settings: Human3dSettings,
+    src: BodyPackSource,
+    withoutWeight: Boolean,
+    fullScreenOpen: Boolean,
+    onFailed: () -> Unit,
+) {
+    val context = LocalContext.current
+    val tier = remember(settings.quality) { Human3d.tier(context, settings.quality) }
+    val assets by produceState<Result<HumanRenderer.Assets>?>(null, body, tier.lod) { value = runCatching { src.load(body, tier.lod) } }
+    val hub = remember(clip) { WakeHub() }
+    val reduce = Kt.reduceMotion
+    val controller = remember(clip) { ViewerController(clip, reduce) { hub.wake() } }
+    LaunchedEffect(reduce) { controller.instantMoves = reduce }
+    var firstFrame by remember(body, tier) { mutableStateOf(false) }
+    var full by rememberSaveable { mutableStateOf(fullScreenOpen) }
+    val look = if (Kt.colors.isDark) HumanRenderer.Look.DARK else HumanRenderer.Look.LIGHT
+    val margin = screenMargin()
+    val c = Kt.colors
+    LaunchedEffect(assets) { if (assets?.isFailure == true) onFailed() }
+    val ui = rememberViewerUi(controller)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            Modifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f).clip(KtShape.card).background(backdropColor()),
+        ) {
+            val a = assets?.getOrNull()
+            if (a != null) {
+                val degPerPx = with(LocalDensity.current) { 0.45f / 1.dp.toPx() }
+                Human3dSurface(
+                    a, controller, hub, embedded = true, tier = tier, look = look, tone = settings.skinTone, active = !full,
+                    onFirstFrame = { firstFrame = true }, onFailure = { onFailed() },
+                    modifier = Modifier.matchParentSize()
+                        .pointerInput(controller) {
+                            val tracker = VelocityTracker()
+                            detectHorizontalDragGestures(
+                                onDragStart = { tracker.resetTracking() },
+                                onDragEnd = { controller.fling(tracker.calculateVelocity().x * degPerPx) },
+                            ) { change, dx ->
+                                change.consume()
+                                tracker.addPosition(change.uptimeMillis, change.position)
+                                controller.drag(dx * degPerPx, 0f)
+                            }
+                        }
+                        .viewerSemantics(exerciseName, controller, ui),
+                )
+            }
+            if (!firstFrame) {
+                Text(
+                    stringResource(R.string.h3d_loading), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                )
+            }
+            Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PlayControls(controller, ui)
+                KtIconButton(FullScreenIcon, stringResource(R.string.h3d_full_screen), { full = true }, background = c.surface)
+            }
+        }
+        val notes = buildList {
+            if (withoutWeight) add(stringResource(R.string.h3d_without_weight))
+            add(stringResource(R.string.h3d_hint_inline))
+            if (ui.hot) add(stringResource(R.string.h3d_hot))
+        }
+        Text(notes.joinToString(" "), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
+    }
+    val a = assets?.getOrNull()
+    if (full && a != null) {
+        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, onClose = { full = false }, onFailed = onFailed)
+    }
+}
+
+/** What the controls and TalkBack read from the controller (polled: the GL thread owns the camera). */
+internal class ViewerUi {
+    var playing by mutableStateOf(true)
+    var half by mutableStateOf(false)
+    var facing by mutableStateOf(OrbitCamera.Preset.THREE_QUARTER)
+    var hot by mutableStateOf(false)
+}
+
+@Composable
+private fun rememberViewerUi(controller: ViewerController): ViewerUi {
+    val ui = remember(controller) { ViewerUi() }
+    LaunchedEffect(controller) {
+        while (true) {
+            ui.playing = controller.playing
+            ui.half = controller.halfSpeed
+            ui.facing = controller.facing
+            ui.hot = !controller.motionAllowed
+            delay(300)
+        }
+    }
+    return ui
+}
+
+@Composable
+private fun facingWord(p: OrbitCamera.Preset): String = stringResource(
+    when (p) {
+        OrbitCamera.Preset.FRONT -> R.string.h3d_facing_front
+        OrbitCamera.Preset.THREE_QUARTER -> R.string.h3d_facing_three_quarter
+        OrbitCamera.Preset.SIDE -> R.string.h3d_facing_side
+        OrbitCamera.Preset.BACK -> R.string.h3d_facing_back
+        OrbitCamera.Preset.TOP -> R.string.h3d_facing_top
+    },
+)
+
+@Composable
+private fun presetLabel(p: OrbitCamera.Preset): String = stringResource(
+    when (p) {
+        OrbitCamera.Preset.FRONT -> R.string.h3d_preset_front
+        OrbitCamera.Preset.THREE_QUARTER -> R.string.h3d_preset_three_quarter
+        OrbitCamera.Preset.SIDE -> R.string.h3d_preset_side
+        OrbitCamera.Preset.BACK -> R.string.h3d_preset_back
+        OrbitCamera.Preset.TOP -> R.string.h3d_preset_top
+    },
+)
+
+/** TalkBack: what the view shows, and actions to turn it, jump to a side and play or pause (R8, M2). */
+@Composable
+private fun Modifier.viewerSemantics(exerciseName: String, controller: ViewerController, ui: ViewerUi): Modifier {
+    val state = when {
+        !ui.playing -> stringResource(R.string.h3d_state_paused)
+        ui.half -> stringResource(R.string.h3d_state_half)
+        else -> stringResource(R.string.h3d_state_playing)
+    }
+    val desc = stringResource(R.string.h3d_view_desc, exerciseName, facingWord(ui.facing), state)
+    val left = stringResource(R.string.h3d_turn_left); val right = stringResource(R.string.h3d_turn_right)
+    val presets = OrbitCamera.Preset.entries.map { p -> stringResource(R.string.h3d_show_from, presetLabel(p)) to p }
+    val playLabel = stringResource(if (ui.playing) R.string.h3d_pause else R.string.h3d_play)
+    val actions = buildList {
+        add(CustomAccessibilityAction(left) { controller.rotate(-45f); true })
+        add(CustomAccessibilityAction(right) { controller.rotate(45f); true })
+        for ((label, p) in presets) add(CustomAccessibilityAction(label) { controller.preset(p); true })
+        add(CustomAccessibilityAction(playLabel) { controller.setPlaying(!controller.playing); true })
+    }
+    return this.semantics {
+        contentDescription = desc
+        customActions = actions
+    }
+}
+
+@Composable
+private fun PlayControls(controller: ViewerController, ui: ViewerUi) {
+    val c = Kt.colors
+    KtIconButton(
+        if (ui.playing) KtIcons.Pause else KtIcons.Play,
+        stringResource(if (ui.playing) R.string.h3d_pause else R.string.h3d_play),
+        { controller.setPlaying(!ui.playing); ui.playing = !ui.playing },
+        background = c.surface,
+    )
+    HalfSpeedToggle(ui.half) { v -> controller.setHalfSpeed(v); ui.half = v }
+    KtIconButton(Icons.Filled.Refresh, stringResource(R.string.h3d_reset), { controller.reset() }, background = c.surface)
+}
+
+/** "½×" as a 48dp round toggle (on: ink fill). */
+@Composable
+private fun HalfSpeedToggle(on: Boolean, onChange: (Boolean) -> Unit) {
+    val c = Kt.colors
+    val label = stringResource(R.string.h3d_half_speed)
+    val stateText = stringResource(if (on) R.string.h3d_on else R.string.h3d_off)
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).background(if (on) c.ink else c.surface)
+            .clickable(role = Role.Switch) { onChange(!on) }
+            .semantics(mergeDescendants = true) { contentDescription = label; stateDescription = stateText },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("½×", style = Kt.type.label, color = if (on) c.bg else c.ink)
+    }
+}
+
+/** Full screen (R8): every gesture is the view's: drag turns (both ways), pinch zooms to 3×, double-tap resets. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FullScreenViewer(
+    exerciseName: String,
+    assets: HumanRenderer.Assets,
+    controller: ViewerController,
+    hub: WakeHub,
+    tier: app.klabs.kinetry.core.render3d.RenderTier,
+    look: HumanRenderer.Look,
+    tone: Int,
+    ui: ViewerUi,
+    onClose: () -> Unit,
+    onFailed: () -> Unit,
+) {
+    val c = Kt.colors
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Box(Modifier.fillMaxSize().background(backdropColor())) {
+            val degPerPx = with(LocalDensity.current) { 0.4f / 1.dp.toPx() }
+            Human3dSurface(
+                assets, controller, hub, embedded = false, tier = tier, look = look, tone = tone, active = true,
+                onFirstFrame = {}, onFailure = { onClose(); onFailed() },
+                modifier = Modifier.fillMaxSize()
+                    .pointerInput(controller) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            val tracker = VelocityTracker()
+                            var multi = false
+                            do {
+                                val event = awaitPointerEvent()
+                                if (event.changes.size > 1) multi = true
+                                val zoom = event.calculateZoom()
+                                val pan = event.calculatePan()
+                                if (zoom != 1f) controller.zoom(zoom)
+                                if (pan != Offset.Zero) controller.drag(pan.x * degPerPx, pan.y * degPerPx)
+                                event.changes.firstOrNull()?.let { tracker.addPosition(it.uptimeMillis, it.position) }
+                                event.changes.forEach { if (it.positionChanged()) it.consume() }
+                            } while (event.changes.any { it.pressed })
+                            if (!multi) {
+                                val v = tracker.calculateVelocity().x * degPerPx
+                                if (kotlin.math.abs(v) > 30f) controller.fling(v)
+                            }
+                        }
+                    }
+                    .pointerInput(controller) { detectTapGestures(onDoubleTap = { controller.reset() }) }
+                    .viewerSemantics(exerciseName, controller, ui),
+            )
+            Row(
+                Modifier.align(Alignment.TopStart).fillMaxWidth().statusBarsPadding().padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                KtIconButton(Icons.Filled.Close, stringResource(R.string.h3d_close), onClose, background = c.surface)
+                Text(exerciseName, style = Kt.type.titleS, color = c.ink, maxLines = 2, modifier = Modifier.weight(1f))
+            }
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (p in OrbitCamera.Preset.entries) {
+                        KtChip(presetLabel(p), { controller.preset(p) }, selected = ui.facing == p, description = stringResource(R.string.h3d_show_from, presetLabel(p)), role = Role.Button)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { PlayControls(controller, ui) }
+                Text(
+                    stringResource(R.string.h3d_hint_full), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(max = 420.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Four corner brackets: open full screen (drawn like KtIcons: 24dp grid, 1.75dp round stroke). */
+internal val FullScreenIcon: ImageVector by lazy {
+    ImageVector.Builder("FullScreen", 24.dp, 24.dp, 24f, 24f).path(
+        fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.75f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+    ) {
+        moveTo(4f, 9f); lineTo(4f, 4f); lineTo(9f, 4f)
+        moveTo(15f, 4f); lineTo(20f, 4f); lineTo(20f, 9f)
+        moveTo(20f, 15f); lineTo(20f, 20f); lineTo(15f, 20f)
+        moveTo(9f, 20f); lineTo(4f, 20f); lineTo(4f, 15f)
+    }.build()
+}

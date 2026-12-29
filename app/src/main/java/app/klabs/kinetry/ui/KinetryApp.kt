@@ -118,6 +118,8 @@ object Routes {
     const val LOGGED = "logged/{id}"
     const val BUILDER = "builder/{id}"
     const val REPLAY = "replay/{id}"
+    /** Settings → 3D view. */
+    const val H3D_SETTINGS = "settings_3d"
     /** Debug builds only: Settings → Developer → Update simulator. */
     const val DEV_UPDATES = "dev_updates"
 
@@ -544,10 +546,14 @@ fun KinetryApp(
                         onMoreApps = { nav.navigate(Routes.MORE_APPS) },
                         data = data,
                         onDiet = { nav.navigate(DietRoutes.SETTINGS) },
+                        on3d = { nav.navigate(Routes.H3D_SETTINGS) },
                         onUpdateSimulator = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DEV_UPDATES) }) else null,
                         onSoundLab = if (BuildConfig.DEBUG) ({ nav.navigate(Routes.DEV_SOUND_LAB) }) else null,
                         cueSampler = cueSampler,
                     )
+                }
+                composable(Routes.H3D_SETTINGS) {
+                    app.klabs.kinetry.human3d.Human3dSettingsScreen(onBack = { nav.popBackStack() })
                 }
                 if (BuildConfig.DEBUG) {
                     composable(Routes.DEV_UPDATES) { app.klabs.kinetry.update.UpdateSimulatorScreen(onBack = { nav.popBackStack() }) }

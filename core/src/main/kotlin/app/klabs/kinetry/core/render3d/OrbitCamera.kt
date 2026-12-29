@@ -93,7 +93,17 @@ class OrbitCamera {
     /** True while the camera still moves by itself (fling or glide): the view must keep drawing. */
     val moving: Boolean get() = glide || abs(yawVelocity) > 0.5f
 
-    fun setFit(x: Float, y: Float, z: Float, r: Float) { cx = x; cy = y; cz = z; radius = r.coerceAtLeast(0.2f) }
+    /** Upright cylinder around the fit centre's vertical axis that holds the clip: half height and x-z radius. */
+    var halfHeight = 0.9f; var radiusXZ = 0.5f
+
+    fun setFit(x: Float, y: Float, z: Float, r: Float) { cx = x; cy = y; cz = z; radius = r.coerceAtLeast(0.2f); halfHeight = radius; radiusXZ = radius }
+
+    /** The fit from [PosedBody.clipBounds]' 7 values: sphere for the distance floor, cylinder for framing. */
+    fun setFit(b: FloatArray) {
+        setFit(b[0], (b[4] + b[5]) / 2, b[2], b[3])
+        halfHeight = ((b[5] - b[4]) / 2).coerceAtLeast(0.1f)
+        radiusXZ = b[6].coerceAtLeast(0.1f)
+    }
 
     /** A drag of [dYaw], [dPitch] degrees; stops any fling or glide. */
     fun drag(dYaw: Float, dPitch: Float) {
@@ -154,12 +164,30 @@ class OrbitCamera {
         }
     }
 
-    /** The distance at 1× that fits the sphere in both the vertical and horizontal field of view. */
+    /**
+     * The distance at 1× that fits the clip's cylinder in both the vertical and horizontal field of view at this
+     * pitch (a cylinder about the vertical axis looks the same from every yaw, so turning never changes the size):
+     * every point of its top and bottom rims must project inside the view. Allocation-free.
+     */
     fun fitDistance(): Float {
         val half = (fovYDeg * PI.toFloat() / 180f) / 2f
-        val halfX = atan(tan(half) * aspect)
-        val h = min(half, halfX)
-        return radius / sin(h) * FIT_MARGIN
+        val ty = tan(half)
+        val tx = ty * aspect
+        val pr = pitch * PI.toFloat() / 180f
+        val sp = sin(pr); val cp = cos(pr)
+        var d = 0f
+        for (rim in 0 until 2) {
+            val y = if (rim == 0) -halfHeight else halfHeight
+            for (k in 0 until RIM_SAMPLES) {
+                val a = 2f * PI.toFloat() * k / RIM_SAMPLES
+                // camera frame at yaw 0: right = +x, up = (0, cp, -sp), toward the camera = (0, sp, cp)
+                val x = radiusXZ * cos(a); val z = radiusXZ * sin(a)
+                val up = y * cp - z * sp
+                val toward = y * sp + z * cp
+                d = maxOf(d, toward + kotlin.math.abs(x) / tx, toward + kotlin.math.abs(up) / ty)
+            }
+        }
+        return d * FIT_MARGIN
     }
 
     /** Camera distance from the fit centre: the fit distance over the zoom, never inside the body. */
@@ -213,7 +241,8 @@ class OrbitCamera {
         const val MIN_ZOOM = 0.6f
         const val MAX_ZOOM = 3f
         const val MIN_DIST = 0.6f
-        const val FIT_MARGIN = 1.04f
+        const val FIT_MARGIN = 1.06f
+        private const val RIM_SAMPLES = 24
         const val FLING_TAU = 0.45f
         const val GLIDE_TAU = 0.12f
         const val MAX_FLING = 720f

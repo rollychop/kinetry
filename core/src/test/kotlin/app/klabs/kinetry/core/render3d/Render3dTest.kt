@@ -94,15 +94,18 @@ class Render3dTest {
     @Test fun clipBoundsHoldEveryVertexOfEveryFrame() {
         val body = PosedBody(H3dPacks.mesh("m"), "m")
         for (clip in SquatClips.ALL) {
-            val s = FloatArray(4)
+            val s = FloatArray(7)
             body.clipBounds(clip, 24, s)
             assertTrue(s[3] in 0.8f..1.3f)
+            assertTrue("the cylinder sits on the floor", s[4] in -0.01f..0.02f)
+            assertTrue(s[6] <= s[3])
             for (k in 0 until 40) {
                 body.update(clip, clip.period * k / 40.0 + 0.013)
                 for (i in 0 until body.mesh.vertexCount) {
                     val dx = body.vertices[6 * i] - s[0]; val dy = body.vertices[6 * i + 1] - s[1]; val dz = body.vertices[6 * i + 2] - s[2]
                     // sampled 24 times, checked at 40 others: 3 cm of slack between samples
                     assertTrue("${clip.id} vertex $i outside the fit", sqrt(dx * dx + dy * dy + dz * dz) <= s[3] + 0.03f)
+                    assertTrue("${clip.id} vertex $i outside the cylinder", sqrt(dx * dx + dz * dz) <= s[6] + 0.03f && body.vertices[6 * i + 1] <= s[5] + 0.03f)
                 }
             }
         }

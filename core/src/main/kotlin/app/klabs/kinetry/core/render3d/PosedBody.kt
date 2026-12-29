@@ -128,8 +128,9 @@ class PosedBody(val mesh: KMesh, sex: String) {
     }
 
     /**
-     * The bounding sphere of every vertex over [samples] evenly spaced times of [clip] (auto-framing, R8), as
-     * centre x, y, z, radius into [out]. Uses the AABB's centre. Allocates nothing; poses the body as a side effect.
+     * Auto-framing (R8) over [samples] evenly spaced times of [clip], into [out] (7 values): the bounding sphere of
+     * every vertex (centre x, y, z at the AABB's centre, radius), then the upright cylinder around the same vertical
+     * axis (lowest y, highest y, radius in x-z). Allocates nothing; poses the body as a side effect.
      */
     fun clipBounds(clip: Clip3d, samples: Int, out: FloatArray) {
         var x0 = Double.MAX_VALUE; var y0 = Double.MAX_VALUE; var z0 = Double.MAX_VALUE
@@ -147,6 +148,7 @@ class PosedBody(val mesh: KMesh, sex: String) {
         }
         val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2; val cz = (z0 + z1) / 2
         var r2 = 0.0
+        var rxz2 = 0.0
         for (s in 0 until samples) {
             motion.evaluate(clip, clip.period * s / samples, pose)
             deformer.deform(pose, boneM)
@@ -155,9 +157,12 @@ class PosedBody(val mesh: KMesh, sex: String) {
                 val dx = p[3 * i] - cx; val dy = p[3 * i + 1] - cy; val dz = p[3 * i + 2] - cz
                 val d = dx * dx + dy * dy + dz * dz
                 if (d > r2) r2 = d
+                val h = dx * dx + dz * dz
+                if (h > rxz2) rxz2 = h
             }
         }
         out[0] = cx.toFloat(); out[1] = cy.toFloat(); out[2] = cz.toFloat(); out[3] = sqrt(r2).toFloat()
+        out[4] = y0.toFloat(); out[5] = y1.toFloat(); out[6] = sqrt(rxz2).toFloat()
     }
 
     /** Lowest point of each foot area for the floor's contact shading: ankle and toe joints (x, y, z) x 4. */

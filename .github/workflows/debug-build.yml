@@ -80,7 +80,7 @@ jobs:
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :core:test :core:net:test :core:update:testDebugUnitTest :feature:diet:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease 2>&1 | tee build.log
+          ./gradlew --no-daemon --stacktrace :core:test :core:net:test :core:update:testDebugUnitTest :feature:diet:testDebugUnitTest :feature:human3d:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease 2>&1 | tee build.log
 
       # The unit tests' results, kept before the screenshot step re-runs :app:testDebugUnitTest over them.
       - name: Keep the unit test results

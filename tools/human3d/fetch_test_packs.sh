@@ -15,6 +15,8 @@ for sx, b in sorted(m["bodies"].items()):
     print(b["zip"]["sha256"], b["zip"]["urls"][0])
     fx = b["lods"][0]["fixtures"]
     print(fx["sha256"], fx["urls"][0])
+# the studio light, for the M2 renderer's tests
+print(m["probe"]["sha256"], m["probe"]["urls"][0])
 PYEOF
 while read -r sha url; do
   f="$OUT/$(basename "$url")"

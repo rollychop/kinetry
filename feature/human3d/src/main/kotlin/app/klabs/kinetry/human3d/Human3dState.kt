@@ -1,0 +1,68 @@
+package app.klabs.kinetry.human3d
+
+import android.app.ActivityManager
+import android.content.Context
+import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.render3d.RenderTier
+
+/** Which exercises show in 3D, and whether this phone can. */
+object Human3d {
+    /** M2: the squat family's hero clips, by the exercise's glyph archetype; every other exercise keeps the drawing. */
+    fun clipFor(archetype: String?): Clip3d? = archetype?.let { SquatClips.BY_ARCHETYPE[it] }
+
+    /** GLES 3.0 or newer (every API 28 phone should have it; without it the drawing stays). */
+    fun gles3(context: Context): Boolean {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false
+        return am.deviceConfigurationInfo.reqGlEsVersion >= 0x30000
+    }
+
+    fun tier(context: Context, quality: Quality): RenderTier = when (quality) {
+        Quality.HIGH -> RenderTier.HIGH
+        Quality.SAVER -> RenderTier.LOW
+        Quality.AUTO -> {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            val mem = ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
+            RenderTier.auto(mem.totalMem, am?.isLowRamDevice ?: true)
+        }
+    }
+
+    /** Set when the GL side failed once in this process: the drawing shows, with a short note. */
+    @Volatile var failedThisSession = false
+}
+
+/** What the 3D tile shows. */
+sealed interface H3dTile {
+    /** No GLES 3, no packs in this build, or the GL side failed: the drawing only. */
+    data class Unavailable(val failed: Boolean) : H3dTile
+    /** First open, or the chosen body isn't downloaded: body pick, size, Wi-Fi only, Download / Not now. */
+    data class Setup(val body: Body, val bytes: Long?, val wifiOnly: Boolean, val error: H3dError?) : H3dTile
+    data class Waiting(val body: Body, val wifiOnly: Boolean) : H3dTile
+    data class Downloading(val body: Body, val done: Long, val total: Long) : H3dTile
+    data class Ready(val body: Body) : H3dTile
+}
+
+/**
+ * The tile for the current settings and files (pure, so it is unit-tested). [picked] is the body chosen on the
+ * setup card before it is saved; the saved body wins once there is one.
+ */
+fun tileFor(
+    settings: Human3dSettings,
+    picked: Body?,
+    gles3: Boolean,
+    failed: Boolean,
+    available: Boolean,
+    installed: (Body) -> Boolean,
+    bytes: (Body) -> Long?,
+    progress: H3dProgress,
+): H3dTile {
+    if (!gles3 || !available || failed) return H3dTile.Unavailable(failed)
+    val body = settings.body ?: picked ?: Body.FEMALE
+    if (settings.body != null && installed(body)) return H3dTile.Ready(body)
+    return when (progress.state) {
+        H3dProgress.State.WAITING -> H3dTile.Waiting(body, settings.wifiOnly)
+        H3dProgress.State.RUNNING -> H3dTile.Downloading(body, progress.done, progress.total)
+        H3dProgress.State.FAILED -> H3dTile.Setup(body, bytes(body), settings.wifiOnly, progress.error)
+        else -> H3dTile.Setup(body, bytes(body), settings.wifiOnly, null)
+    }
+}

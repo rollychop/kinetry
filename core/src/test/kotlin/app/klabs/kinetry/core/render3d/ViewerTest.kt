@@ -46,6 +46,27 @@ class ViewerTest {
         }
     }
 
+    @Test fun theCylinderFitKeepsItsSizeAsTheViewTurnsAndFillsTheFrame() {
+        val c = OrbitCamera().apply { setFit(floatArrayOf(0f, 0.85f, 0f, 1.0f, 0f, 1.7f, 0.45f)); aspect = 4f / 3f }
+        val d0 = c.distance()
+        c.drag(137f, 0f)
+        assertEquals("yaw never changes the framing", d0, c.distance(), 1e-4f)
+        // the body's top and bottom are near the frame's edges at 1x (no wasted margin) yet inside
+        val vp = FloatArray(16); val eye = FloatArray(3); val out = FloatArray(4)
+        c.viewProj(vp, 0, eye)
+        var top = -1f; var bottom = 1f
+        for (k in 0 until 36) {
+            val a = Math.toRadians(k * 10.0)
+            for (y in listOf(0f, 1.7f)) {
+                Mat4.transform(vp, 0, 0.45f * kotlin.math.cos(a).toFloat(), y, 0.45f * kotlin.math.sin(a).toFloat(), out)
+                val ny = out[1] / out[3]; val nx = out[0] / out[3]
+                assertTrue(abs(nx) <= 1f && abs(ny) <= 1f)
+                top = maxOf(top, ny); bottom = minOf(bottom, ny)
+            }
+        }
+        assertTrue("fills $bottom..$top", top - bottom > 1.6f)
+    }
+
     @Test fun presetsTakeTheShortWayAndFlingsStop() {
         val c = OrbitCamera()
         c.drag(700f, 0f) // yaw 730
