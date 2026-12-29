@@ -67,8 +67,8 @@ interface BodyPackSource {
     /** Deletes every 3D file (both bodies and the studio light) and any part-downloaded file. */
     suspend fun remove()
     /**
-     * Reads [body]'s [lod] mesh, maps (albedo, skin mask), parts (eyes, hair) and the probe from disk, every file
-     * checked against its pin.
+     * Reads [body]'s [lod] mesh, maps (albedo, skin mask; the normal map on LOD0 only), parts (eyes, hair) and the
+     * probe from disk, every file checked against its pin.
      */
     suspend fun load(body: Body, lod: Int): HumanRenderer.Assets
 }
@@ -186,9 +186,11 @@ class Human3dPacks(
                 HumanRenderer.Part(k, mesh, tex(b.partTextures[kind] ?: throw IOException("no map for $kind")))
             }
             val mask = b.textures.firstOrNull { it.file == SKIN_MASK }?.let { tex(it.file) }
+            // the skin's normal map (human3d-v3): the high tier only (LOD0), and only when the pack has one
+            val normal = if (lod == 0) b.textures.firstOrNull { it.file == NORMAL_MAP }?.let { tex(it.file) } else null
             HumanRenderer.Assets(
                 KMesh.read(meshBytes), body.sex, tex(ALBEDO), StudioProbe.read(probeBytes),
-                skinMask = mask, skinSrgb = b.skinSrgb.takeIf { it.size == 3 }?.toIntArray(), parts = parts,
+                skinMask = mask, skinSrgb = b.skinSrgb.takeIf { it.size == 3 }?.toIntArray(), parts = parts, normalMap = normal,
             )
         }
         cache = key to assets
@@ -229,6 +231,7 @@ class Human3dPacks(
         const val PROBE_ID = "h3d-probe"
         const val ALBEDO = "albedo.ktx"
         const val SKIN_MASK = "skinmask.ktx"
+        const val NORMAL_MAP = "normal.ktx"
         const val MANIFEST_ASSET = "human3d/human3d-manifest.json"
 
         @Volatile private var instance: Human3dPacks? = null

@@ -113,7 +113,7 @@ class Render3dTest {
     }
 
     /** A body's full v2 assets, as the app loads them: LOD, albedo, skin mask + colour, eyes and hair. */
-    private fun assets(sex: String, lod: Int = 0): HumanRenderer.Assets {
+    private fun assets(sex: String, lod: Int = 0, normal: Boolean = false): HumanRenderer.Assets {
         val skin = when (sex) { "f" -> intArrayOf(196, 148, 120); else -> intArrayOf(182, 134, 106) }
         return HumanRenderer.Assets(
             H3dPacks.mesh(sex, lod), sex, Ktx1.read(bytes("body-$sex/albedo.ktx")), StudioProbe.read(bytes("studio-probe.kprb")),
@@ -122,12 +122,13 @@ class Render3dTest {
                 HumanRenderer.Part(HumanRenderer.Part.Kind.HAIR, KMesh.read(bytes("body-$sex/body-$sex-hair.kmesh")), Ktx1.read(bytes("body-$sex/hair.ktx"))),
                 HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, KMesh.read(bytes("body-$sex/body-$sex-eyes.kmesh")), Ktx1.read(bytes("body-$sex/eyes.ktx"))),
             ),
+            normalMap = if (normal) Ktx1.read(bytes("body-$sex/normal.ktx")) else null,
         )
     }
 
-    private fun renderer(gl: FakeGles, sex: String = "f"): HumanRenderer {
+    private fun renderer(gl: FakeGles, sex: String = "f", normal: Boolean = false): HumanRenderer {
         val r = HumanRenderer(gl)
-        r.setup(assets(sex))
+        r.setup(assets(sex, normal = normal))
         return r
     }
 
@@ -255,20 +256,22 @@ class Render3dTest {
         val gl = FakeGles()
         val r = renderer(gl)
         r.setClip(SquatClips.GOBLET)
-        val cam = OrbitCamera()
         val ctl = ViewerController(SquatClips.GOBLET, reduceMotion = false)
         var t = 1_000_000_000L
-        repeat(200) { val d = ctl.frame(t); if (d.pose) r.pose(ctl.time); r.draw(0, 640, 480, cam, HumanRenderer.Look.LIGHT); t += 16_666_667L }
+        // measured while the camera follows a part (a double-tap on the body, then the squat plays)
+        ctl.doubleTap(0f, 0.2f)
+        repeat(1000) { val d = ctl.frame(t); if (d.pose) r.pose(ctl.time); r.draw(0, 640, 480, ctl.camera, HumanRenderer.Look.LIGHT); t += 16_666_667L }
         val mx = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
         val id = Thread.currentThread().id
         val before = mx.getThreadAllocatedBytes(id)
         repeat(300) {
             val d = ctl.frame(t)
             if (d.pose) r.pose(ctl.time)
-            if (d.draw) r.draw(0, 640, 480, cam, HumanRenderer.Look.LIGHT)
+            if (d.draw) r.draw(0, 640, 480, ctl.camera, HumanRenderer.Look.LIGHT)
             t += 16_666_667L
         }
         val bytes = mx.getThreadAllocatedBytes(id) - before
+        assertTrue("the camera follows a part", ctl.camera.followTri >= 0)
         assertTrue("$bytes B over 300 frames", bytes < 1024)
         println("render3d: $bytes B allocated over 300 animated frames")
     }
@@ -283,6 +286,113 @@ class Render3dTest {
         assertFalse("the skin is found by the mask, not by colour", Shaders.BODY_FS.contains("s.r - s.b"))
         assertTrue(Shaders.HAIR_FS.contains("#define HAIR 1") && Shaders.HAIR_FS.contains("uTexSize"))
         assertTrue("every program writes sRGB itself or is a mask", Shaders.BODY_FS.contains("toSrgb("))
+    }
+
+    @Test fun theNormalMapIsLinearEtc2AndOnlyTheHighTierDrawsIt() {
+        for (sex in listOf("f", "m")) {
+            val n = Ktx1.read(bytes("body-$sex/normal.ktx"))
+            assertEquals(GL.COMPRESSED_RGB8_ETC2, n.internalFormat)
+            assertEquals(1024, n.width); assertEquals(11, n.levels.size)
+        }
+        val gl = FakeGles()
+        val r = renderer(gl, normal = true)
+        r.setClip(SquatClips.BODYWEIGHT); r.pose(0.0)
+        r.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT)
+        val bodyProgram = gl.programs.first { gl.programSources(it).contains("#define SKIN 1") }
+        assertTrue("the skin samples the map", gl.programSources(bodyProgram).contains("#define NORMAL_MAP 1"))
+        assertTrue("uploaded linear, never as sRGB", GL.COMPRESSED_RGB8_ETC2 in gl.compressedFormats && GL.COMPRESSED_SRGB8_ETC2 in gl.compressedFormats)
+        // without a map (the low tier, or a v2 pack) the skin program has no map at all
+        val plain = FakeGles()
+        renderer(plain).also { it.setClip(SquatClips.BODYWEIGHT); it.pose(0.0); it.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT) }
+        assertFalse(plain.programs.any { plain.programSources(it).contains("#define NORMAL_MAP") })
+        assertTrue(Shaders.BODY_NORMAL_FS.contains("#define NORMAL_MAP 1") && !Shaders.BODY_FS.contains("#define NORMAL_MAP"))
+        assertFalse("no discard", Shaders.BODY_NORMAL_FS.contains("discard"))
+    }
+
+    @Test fun hairCardsLightRoundTheHeadsCentre() {
+        for (sex in listOf("f", "m")) {
+            val a = assets(sex)
+            val c = FloatArray(3)
+            HumanRenderer.headCenter(a.parts, c)
+            val hair = a.parts.first { it.kind == HumanRenderer.Part.Kind.HAIR }.mesh
+            var near = 0
+            for (i in 0 until hair.vertexCount) {
+                val dx = hair.positions[3 * i] - c[0]; val dy = hair.positions[3 * i + 1] - c[1]; val dz = hair.positions[3 * i + 2] - c[2]
+                if (sqrt(dx * dx + dy * dy + dz * dz) in 0.05..0.16) near++
+            }
+            // most cards sit on the scalp, 5-16 cm out from the centre (the ponytail's tail hangs further)
+            assertTrue("$sex: $near of ${hair.vertexCount} hair vertices round the centre", near > hair.vertexCount * 0.6)
+        }
+        assertTrue(Shaders.HAIR_VS.contains("vRadial") && Shaders.HAIR_FS.contains("HAIR_ROUND"))
+        assertFalse("the body keeps its own vertex shader", Shaders.BODY_VS.contains("#define HAIR"))
+        assertTrue(Shaders.HAIR_VS.contains("#define HAIR 1"))
+        assertTrue(HumanRenderer.HAIR_SPECULAR <= 0.25f && HumanRenderer.HAIR_ROUGHNESS >= 0.75f)
+    }
+
+    @Test fun aDoubleTapOnTheFaceZoomsToItFollowsItAndASecondOneComesBack() {
+        val gl = FakeGles()
+        val r = renderer(gl)
+        val ctl = ViewerController(SquatClips.BODYWEIGHT, reduceMotion = false)
+        ctl.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
+        var t = 1_000_000_000L
+        fun run(play: Boolean): Int {
+            var n = 0
+            do {
+                t += 16_666_667L
+                val d = ctl.frame(t)
+                if (d.pose) r.pose(ctl.time)
+                if (d.draw) r.draw(0, 540, 1080, ctl.camera, HumanRenderer.Look.LIGHT)
+                n++
+            } while ((ctl.camera.moving || ctl.camera.pickPending || play) && n < 240)
+            return n
+        }
+        r.setClip(SquatClips.BODYWEIGHT)
+        ctl.setPlaying(false)
+        run(false)
+        val j = r.body.joints
+        val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
+        ctl.camera.viewProj(vp, 0, e)
+        Mat4.transform(vp, 0, j[15].toFloat(), j[16].toFloat() + 0.05f, j[17].toFloat() + 0.09f, q)
+        ctl.doubleTap(q[0] / q[3], q[1] / q[3])
+        val frames = run(false)
+        val cam = ctl.camera
+        assertTrue("follows a body point", cam.followTri >= 0)
+        assertEquals(3f, cam.zoom, 1e-3f)
+        assertTrue("settles in under a second ($frames frames)", frames < 60)
+        val tx = cam.cx + cam.offX; val ty = cam.cy + cam.offY; val tz = cam.cz + cam.offZ
+        val dh = sqrt((tx - j[15]) * (tx - j[15]) + (ty - j[16]) * (ty - j[16]) + (tz - j[17]) * (tz - j[17]))
+        assertTrue("the target is the face, $dh m from the head joint", dh < 0.15)
+        // the head goes down in the squat: the camera follows it
+        ctl.setPlaying(true)
+        val y0 = ty
+        repeat(70) { t += 16_666_667L; val d = ctl.frame(t); if (d.pose) r.pose(ctl.time); if (d.draw) r.draw(0, 540, 1080, ctl.camera, HumanRenderer.Look.LIGHT) }
+        assertTrue("the target went down with the head (${cam.cy + cam.offY} vs $y0)", cam.cy + cam.offY < y0 - 0.1f)
+        ctl.setPlaying(false)
+        run(false)
+        // a second double-tap on the same part (the view's centre now) goes back to the default view
+        ctl.doubleTap(0f, 0f)
+        run(false)
+        assertEquals(-1, cam.followTri); assertEquals(1f, cam.zoom, 1e-3f); assertEquals(0f, cam.offY, 1e-3f)
+        // off the body (the backdrop's corner): a reset, no focus
+        ctl.doubleTap(0.95f, 0.95f)
+        run(false)
+        assertEquals(-1, cam.followTri); assertEquals(1f, cam.zoom, 1e-3f)
+    }
+
+    @Test fun theRaycastHitsTheNearestSideOfTheBody() {
+        val a = assets("f")
+        val body = PosedBody(a.mesh, "f")
+        body.update(SquatClips.BODYWEIGHT, 0.0)
+        val hit = FloatArray(4)
+        val j = body.joints
+        // from 2 m in front of the pelvis straight back: hits the front at the belly, not the back
+        val o = floatArrayOf(j[0].toFloat(), j[1].toFloat(), j[2].toFloat() + 2f)
+        assertTrue(body.raycast(o, floatArrayOf(0f, 0f, -1f), hit))
+        val p = FloatArray(3)
+        body.surfacePoint(hit[0].toInt(), hit[1], hit[2], 0f, p)
+        assertTrue("front surface (z ${p[2]})", p[2] > j[2] + 0.05)
+        assertEquals(2f - (p[2] - j[2].toFloat()), hit[3], 1e-3f)
+        assertFalse(body.raycast(floatArrayOf(3f, 1f, 3f), floatArrayOf(0f, 0f, 1f), hit))
     }
 
     private fun expectFormatError(block: () -> Unit) {

@@ -25,7 +25,9 @@ class HumanRenderer(private val gl: Gles) {
     /**
      * What a body needs to draw: its mesh (one LOD), sex (for the balance tables), albedo and the studio probe; from
      * human3d-v2 also the skin mask (R11) with the albedo's own skin colour (sRGB, for the tone ratio) and the rigid
-     * parts (eyes, hair cards). Without a mask the skin keeps the painted colour (no tint).
+     * parts (eyes, hair cards). Without a mask the skin keeps the painted colour (no tint). From human3d-v3 an
+     * optional tangent-space [normalMap] (linear ETC2, green = +v): the loader passes it on the high tier only, and
+     * without it the skin draws with the mesh normals (no cost).
      */
     class Assets(
         val mesh: KMesh,
@@ -35,6 +37,7 @@ class HumanRenderer(private val gl: Gles) {
         val skinMask: Ktx1? = null,
         val skinSrgb: IntArray? = null,
         val parts: List<Part> = emptyList(),
+        val normalMap: Ktx1? = null,
     )
 
     /** A rigid part of the body pack and its map: eyes (opaque, glossy) or hair cards (alpha, two-sided, matte). */
@@ -65,7 +68,7 @@ class HumanRenderer(private val gl: Gles) {
     private var progEye = 0; private var progHair = 0; private var progHairCut = 0
     private var vaoBody = 0; private var vaoFloor = 0; private var vaoEmpty = 0
     private var vboDyn = 0; private var vboUv = 0; private var ibo = 0; private var vboFloor = 0
-    private var texAlbedo = 0; private var texEnv = 0; private var texMask = 0
+    private var texAlbedo = 0; private var texEnv = 0; private var texMask = 0; private var texNormal = 0
     /** Per part: kind, VAO, its two buffers + index buffer, texture, index count, winding; drawn eyes then hair. */
     private var partKind = IntArray(0); private var partVao = IntArray(0); private var partBuf = IntArray(0)
     private var partTex = IntArray(0); private var partCount = IntArray(0); private var partCcw = BooleanArray(0)
@@ -83,7 +86,9 @@ class HumanRenderer(private val gl: Gles) {
     // uniform locations
     private var uBodyVP = 0; private var uBodyEye = 0; private var uBodySh = 0; private var uBodyTone = 0; private var uBodyExp = 0
     private var uBodyLod = 0; private var uBodyAlbedo = 0; private var uBodyEnv = 0; private var uBodyModel = 0; private var uBodyMat = 0
-    private var uBodyMask = 0
+    private var uBodyMask = 0; private var uBodyNormal = 0
+    /** The head's centre in bind space (the hair cards' round-normal origin). */
+    private val hairCenter = FloatArray(3)
     /** Uniform locations of the eye (0), hair (1) and cut hair (2) programs, [SurfaceU] order. */
     private val uPart = Array(3) { IntArray(SurfaceU.N) }
     private var uShLight = 0; private var uShRect = 0; private var uShModel = 0
@@ -112,10 +117,10 @@ class HumanRenderer(private val gl: Gles) {
         vertexCount = a.mesh.vertexCount
         indexCount = a.mesh.indices.size
         progBack = program(Shaders.BACKDROP_VS, Shaders.BACKDROP_FS, "backdrop")
-        progBody = program(Shaders.BODY_VS, Shaders.BODY_FS, "body")
+        progBody = program(Shaders.BODY_VS, if (a.normalMap != null) Shaders.BODY_NORMAL_FS else Shaders.BODY_FS, "body")
         progEye = program(Shaders.BODY_VS, Shaders.EYE_FS, "eyes")
-        progHair = program(Shaders.BODY_VS, Shaders.HAIR_FS, "hair")
-        progHairCut = program(Shaders.BODY_VS, Shaders.HAIR_CUT_FS, "hair cut")
+        progHair = program(Shaders.HAIR_VS, Shaders.HAIR_FS, "hair")
+        progHairCut = program(Shaders.HAIR_VS, Shaders.HAIR_CUT_FS, "hair cut")
         progShadow = program(Shaders.SHADOW_VS, Shaders.SHADOW_FS, "shadow")
         progBlur = program(Shaders.BACKDROP_VS, Shaders.BLUR_FS, "blur")
         progFloor = program(Shaders.FLOOR_VS, Shaders.FLOOR_FS, "floor")
@@ -160,6 +165,11 @@ class HumanRenderer(private val gl: Gles) {
             gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER, GL.NEAREST)
             gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, GL.NEAREST)
         }
+        // normal map: linear (never the sRGB twin), only when the loader passed one
+        a.normalMap?.let { k ->
+            if (k.internalFormat != GL.COMPRESSED_RGB8_ETC2) throw RenderException("normal map format 0x${k.internalFormat.toString(16)}")
+            texNormal = upload(k, srgb = false)
+        }
         a.skinSrgb?.let { c -> if (c.size == 3) for (k in 0 until 3) skinLin[k] = srgbToLinear(c[k] / 255f).coerceAtLeast(1e-3f) }
         setTone(toneIndex)
 
@@ -198,6 +208,8 @@ class HumanRenderer(private val gl: Gles) {
             partTexSize[i] = part.texture.width.toFloat()
             if (part.kind == Part.Kind.HAIR && !part.texture.hasAlpha) throw RenderException("hair map has no alpha")
         }
+
+        headCenter(parts, hairCenter)
 
         // probe: RGB9E5 cube with its prefiltered levels
         val p = a.probe
@@ -332,6 +344,11 @@ class HumanRenderer(private val gl: Gles) {
         if (!ready || !poseValid) throw RenderException("draw before pose")
         camera.aspect = width.toFloat() / height.coerceAtLeast(1)
         camera.setFit(fit)
+        if (camera.pickPending) pick(camera)
+        if (camera.followTri >= 0) {
+            body.surfacePoint(camera.followTri, camera.followU, camera.followV, FOCUS_DEPTH, hit)
+            camera.followPoint(hit[0], hit[1], hit[2])
+        }
         camera.viewProj(vp, 0, eye)
         gl.bindFramebuffer(GL.FRAMEBUFFER, framebuffer)
         gl.viewport(0, 0, width, height)
@@ -379,6 +396,7 @@ class HumanRenderer(private val gl: Gles) {
         gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texAlbedo); gl.uniform1i(uBodyAlbedo, 0)
         gl.activeTexture(GL.TEXTURE0 + 1); gl.bindTexture(GL.TEXTURE_CUBE_MAP, texEnv); gl.uniform1i(uBodyEnv, 1)
         gl.activeTexture(GL.TEXTURE0 + 2); gl.bindTexture(GL.TEXTURE_2D, texMask); gl.uniform1i(uBodyMask, 2)
+        if (texNormal != 0) { gl.activeTexture(GL.TEXTURE0 + 3); gl.bindTexture(GL.TEXTURE_2D, texNormal); gl.uniform1i(uBodyNormal, 3) }
         gl.bindVertexArray(vaoBody)
         gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
 
@@ -401,6 +419,7 @@ class HumanRenderer(private val gl: Gles) {
             if (hair) {
                 gl.uniform3f(u[SurfaceU.MAT], HAIR_ROUGHNESS, HAIR_SPECULAR, 1f)
                 gl.uniform2f(u[SurfaceU.TEX_SIZE], partTexSize[i], partTexSize[i])
+                gl.uniform3f(u[SurfaceU.CENTER], hairCenter[0], hairCenter[1], hairCenter[2])
                 gl.disable(GL.CULL_FACE)
                 if (msaa) gl.enable(GL.SAMPLE_ALPHA_TO_COVERAGE)
                 // the window keeps alpha 1: coverage only blends colour
@@ -421,6 +440,30 @@ class HumanRenderer(private val gl: Gles) {
         gl.activeTexture(GL.TEXTURE0)
     }
 
+    private val rayO = FloatArray(3)
+    private val rayD = FloatArray(3)
+    /** Hit test: triangle, u, v, distance. */
+    private val hit = FloatArray(4)
+
+    /**
+     * A double-tap (M2 zoom focus): the ray through the tap hits the posed body → glide to that part at 3× and follow
+     * it, unless it is the part already in focus (then back to the default view); a tap off the body resets.
+     */
+    private fun pick(camera: OrbitCamera) {
+        val instant = camera.pickInstant
+        camera.ray(camera.pickX, camera.pickY, rayO, rayD)
+        camera.pickDone()
+        if (!body.raycast(rayO, rayD, hit)) { camera.reset(instant); return }
+        val tri = hit[0].toInt(); val u = hit[1]; val v = hit[2]
+        if (camera.zoom > 1.5f || camera.followTri >= 0) {
+            // the same part again: within 12 cm of where the camera looks now
+            body.surfacePoint(tri, u, v, FOCUS_DEPTH, hit)
+            val dx = hit[0] - camera.cx - camera.offX; val dy = hit[1] - camera.cy - camera.offY; val dz = hit[2] - camera.cz - camera.offZ
+            if (dx * dx + dy * dy + dz * dz < SAME_PART * SAME_PART) { camera.reset(instant); return }
+        }
+        camera.focusOn(tri, u, v, instant)
+    }
+
     private fun upload(k: Ktx1, srgb: Boolean): Int {
         val t = gl.genTexture()
         gl.bindTexture(GL.TEXTURE_2D, t)
@@ -438,9 +481,9 @@ class HumanRenderer(private val gl: Gles) {
     /** Uniform slots shared by the eye and hair programs. */
     private object SurfaceU {
         const val VP = 0; const val MODEL = 1; const val EYE = 2; const val SH = 3; const val EXPOSURE = 4; const val ENV_LOD = 5
-        const val ALBEDO = 6; const val ENV = 7; const val MAT = 8; const val TEX_SIZE = 9
-        const val N = 10
-        val NAMES = arrayOf("uViewProj", "uModel", "uEye", "uSh", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv", "uMat", "uTexSize")
+        const val ALBEDO = 6; const val ENV = 7; const val MAT = 8; const val TEX_SIZE = 9; const val CENTER = 10
+        const val N = 11
+        val NAMES = arrayOf("uViewProj", "uModel", "uEye", "uSh", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv", "uMat", "uTexSize", "uCenter")
     }
 
     /** Throws [RenderException] if GL reports an error (the watchdog's check). */
@@ -462,6 +505,8 @@ class HumanRenderer(private val gl: Gles) {
         for (b in intArrayOf(vboDyn, vboUv, ibo, vboFloor) + partBuf) gl.deleteBuffer(b)
         for (v in intArrayOf(vaoBody, vaoFloor, vaoEmpty) + partVao) gl.deleteVertexArray(v)
         for (t in intArrayOf(texAlbedo, texMask, texEnv, texShadow[0], texShadow[1]) + partTex) gl.deleteTexture(t)
+        if (texNormal != 0) gl.deleteTexture(texNormal)
+        texNormal = 0
         for (f in fboShadow) gl.deleteFramebuffer(f)
     }
 
@@ -470,7 +515,7 @@ class HumanRenderer(private val gl: Gles) {
         uBodyVP = u(progBody, "uViewProj"); uBodyEye = u(progBody, "uEye"); uBodySh = u(progBody, "uSh")
         uBodyTone = u(progBody, "uTone"); uBodyExp = u(progBody, "uExposure"); uBodyLod = u(progBody, "uEnvMaxLod")
         uBodyAlbedo = u(progBody, "uAlbedo"); uBodyEnv = u(progBody, "uEnv"); uBodyModel = u(progBody, "uModel")
-        uBodyMat = u(progBody, "uMat"); uBodyMask = u(progBody, "uMask")
+        uBodyMat = u(progBody, "uMat"); uBodyMask = u(progBody, "uMask"); uBodyNormal = u(progBody, "uNormal")
         for ((k, prog) in intArrayOf(progEye, progHair, progHairCut).withIndex()) for (j in 0 until SurfaceU.N) uPart[k][j] = u(prog, SurfaceU.NAMES[j])
         uShLight = u(progShadow, "uLight"); uShRect = u(progShadow, "uRect"); uShModel = u(progShadow, "uModel")
         uBlurSrc = u(progBlur, "uSrc"); uBlurStep = u(progBlur, "uStep")
@@ -520,6 +565,10 @@ class HumanRenderer(private val gl: Gles) {
         const val FLOOR = 40f
         /** A hair below the soles, so the planted soles never fight the floor for depth. */
         const val FLOOR_Y = -0.0015f
+        /** The followed point sits this far under the skin (metres), about a limb's middle: the orbit turns round the part. */
+        const val FOCUS_DEPTH = 0.05f
+        /** A double-tap this close (metres) to the point in focus means "zoom back out". */
+        const val SAME_PART = 0.12f
         const val KEY_YAW = 30f
         const val KEY_ELEVATION = 62f
         /** Height at which an ankle / toe / wrist point starts and stops darkening the floor, and the blob radius. */
@@ -528,9 +577,33 @@ class HumanRenderer(private val gl: Gles) {
         private val CONTACT_HAND = floatArrayOf(0.05f, 0.15f, 0.06f)
 
         private val IDENTITY = floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
-        /** Hair cards: matte, low specular (flat cards show plates under a sharp highlight; v2 pack note). */
-        const val HAIR_ROUGHNESS = 0.7f
-        const val HAIR_SPECULAR = 0.35f
+        /**
+         * Hair cards: matte, low specular (flat cards show plates under a sharp highlight; v2/v3 pack notes). The
+         * shader also rounds their normals toward the head's centre and fades the grazing rim.
+         */
+        const val HAIR_ROUGHNESS = 0.78f
+        const val HAIR_SPECULAR = 0.22f
+
+        /**
+         * The head's centre in bind space (the body faces +Z, y up): 2 cm above and 8.5 cm behind the eyes' centroid
+         * (a head is about 19 cm deep, the eyes sit at its front); with no eyes, the middle of the hair's box.
+         */
+        fun headCenter(parts: List<Part>, out: FloatArray) {
+            val eyes = parts.firstOrNull { it.kind == Part.Kind.EYES }?.mesh
+            if (eyes != null && eyes.vertexCount > 0) {
+                var x = 0.0; var y = 0.0; var z = 0.0
+                for (i in 0 until eyes.vertexCount) { x += eyes.positions[3 * i]; y += eyes.positions[3 * i + 1]; z += eyes.positions[3 * i + 2] }
+                val n = eyes.vertexCount.toDouble()
+                out[0] = (x / n).toFloat(); out[1] = (y / n).toFloat() + 0.02f; out[2] = (z / n).toFloat() - 0.085f
+                return
+            }
+            val hair = parts.firstOrNull { it.kind == Part.Kind.HAIR }?.mesh ?: run { out.fill(0f); return }
+            for (k in 0 until 3) {
+                var lo = Double.MAX_VALUE; var hi = -Double.MAX_VALUE
+                for (i in 0 until hair.vertexCount) { val c = hair.positions[3 * i + k]; if (c < lo) lo = c; if (c > hi) hi = c }
+                out[k] = ((lo + hi) / 2).toFloat()
+            }
+        }
         /** Eyes: glossy (the catchlight), and a little less diffuse light (the lids shade them). */
         const val EYE_ROUGHNESS = 0.12f
         const val EYE_DIFFUSE = 0.85f

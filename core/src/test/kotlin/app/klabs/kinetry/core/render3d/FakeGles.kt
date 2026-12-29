@@ -39,7 +39,11 @@ class FakeGles : Gles {
     override fun getShaderCompiled(shader: Int) = !failCompile(sources[shader].orEmpty())
     override fun getShaderInfoLog(shader: Int) = "0:1: fake compile error"
     override fun deleteShader(shader: Int) { deleted++ }
-    override fun createProgram() = next++
+    /** Every program made, in order. */
+    val programs = ArrayList<Int>()
+    /** Every compressed format uploaded. */
+    val compressedFormats = HashSet<Int>()
+    override fun createProgram() = next++.also { programs += it }
     override fun attachShader(program: Int, shader: Int) { attached.getOrPut(program) { ArrayList() }.add(shader) }
     override fun linkProgram(program: Int) {}
     override fun getProgramLinked(program: Int) = true
@@ -76,6 +80,7 @@ class FakeGles : Gles {
         if (data != null) check(data.remaining() == width * height * 4) { "texImage2D $width x $height got ${data.remaining()} bytes" }
     }
     override fun compressedTexImage2D(target: Int, level: Int, internalFormat: Int, width: Int, height: Int, data: Buffer) {
+        compressedFormats += internalFormat
         check(data.remaining() == Ktx1.levelBytes(internalFormat, width, height)) { "level of 0x${internalFormat.toString(16)} $width x $height" }
     }
     override fun genFramebuffer() = next++

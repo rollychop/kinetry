@@ -144,4 +144,98 @@ class ViewerTest {
         assertFalse(d.keepTicking)
         assertEquals(0.0, v.time, 0.0)
     }
+
+    // ---- zoom focus (M2 review): pinch toward a point, 3x frames a face, never inside the clip's cylinder ----
+
+    private val standing = floatArrayOf(0f, 0.86f, 0f, 1.0f, 0f, 1.72f, 0.36f)
+
+    private fun ndc(c: OrbitCamera, x: Float, y: Float, z: Float): FloatArray {
+        val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
+        c.viewProj(vp, 0, e)
+        Mat4.transform(vp, 0, x, y, z, q)
+        return floatArrayOf(q[0] / q[3], q[1] / q[3])
+    }
+
+    @Test fun aPinchZoomsTowardTheFingersAndZoomingOutComesHome() {
+        val c = OrbitCamera().apply { setFit(standing); aspect = 0.5f; preset(OrbitCamera.Preset.FRONT, true) }
+        // the point under the fingers: on the plane through the target, at NDC (0.3, 0.6)
+        val o = FloatArray(3); val d = FloatArray(3)
+        c.ray(0.3f, 0.6f, o, d)
+        val dist = c.distance()
+        val fwd = FloatArray(3); c.ray(0f, 0f, FloatArray(3), fwd)
+        val t = dist / (d[0] * fwd[0] + d[1] * fwd[1] + d[2] * fwd[2])
+        val px = o[0] + d[0] * t; val py = o[1] + d[1] * t; val pz = o[2] + d[2] * t
+        var z = 1f
+        repeat(8) {
+            c.zoomAt(1.12f, 0.3f, 0.6f); z *= 1.12f
+            val n = ndc(c, px, py, pz)
+            assertEquals("x stays under the fingers at ${c.zoom}x", 0.3f, n[0], 0.02f)
+            assertEquals("y stays under the fingers at ${c.zoom}x", 0.6f, n[1], 0.02f)
+        }
+        assertTrue("the target moved toward the point", c.offY > 0.1f)
+        // zooming out pulls it home: at 1x the target is the fit centre again
+        while (c.zoom > 1f) c.zoomAt(0.9f, -0.8f, -0.8f)
+        assertEquals(0f, c.offX, 1e-6f); assertEquals(0f, c.offY, 1e-6f); assertEquals(0f, c.offZ, 1e-6f)
+    }
+
+    @Test fun threeTimesFramesTheFaceOfAStandingBody() {
+        for (aspect in listOf(0.46f, 4f / 3f, 2f)) {
+            val c = OrbitCamera().apply { setFit(standing); this.aspect = aspect; preset(OrbitCamera.Preset.FRONT, true) }
+            c.setZoom(3f)
+            c.setTarget(0f, 1.6f, 0.03f, instant = true)
+            val top = ndc(c, 0f, 1.72f, 0.0f); val chin = ndc(c, 0f, 1.47f, 0.08f)
+            val left = ndc(c, -0.08f, 1.6f, 0.05f); val right = ndc(c, 0.08f, 1.6f, 0.05f)
+            for (p in listOf(top, chin, left, right)) assertTrue("aspect $aspect: ${p.toList()} in view", abs(p[0]) < 1f && abs(p[1]) < 1f)
+            assertTrue("aspect $aspect: the face fills the view (${top[1] - chin[1]})", top[1] - chin[1] > 0.9f)
+        }
+    }
+
+    @Test fun theCameraStaysOutsideTheClipsCylinderWhereverItLooks() {
+        val c = OrbitCamera().apply { setFit(standing); aspect = 0.5f }
+        val rnd = java.util.Random(7)
+        val e = FloatArray(3)
+        repeat(4000) {
+            c.drag(rnd.nextFloat() * 360f, (rnd.nextFloat() - 0.5f) * 200f)
+            c.setZoom(0.6f + rnd.nextFloat() * 2.4f)
+            c.setTarget((rnd.nextFloat() - 0.5f) * 2f, rnd.nextFloat() * 2f, (rnd.nextFloat() - 0.5f) * 2f, instant = true)
+            c.eye(e)
+            val h = kotlin.math.sqrt(e[0] * e[0] + e[2] * e[2])
+            assertTrue("eye $h m from the axis at y ${e[1]}", h >= 0.36f + OrbitCamera.CYL_MARGIN - 1e-3f || e[1] >= 1.72f + OrbitCamera.CYL_MARGIN - 1e-3f)
+        }
+    }
+
+    @Test fun glidesStartAndStopSmoothlyWithoutOvershoot() {
+        val c = OrbitCamera().apply { setFit(standing); aspect = 0.5f }
+        c.setZoom(3f); c.setTarget(0f, 1.6f, 0.05f, instant = true)
+        c.reset(instant = false)
+        var prev = c.zoom; var prevV = 0f; var maxJump = 0f; var frames = 0; var firstSpeed = Float.NaN
+        while (c.moving && frames < 300) {
+            c.step(1 / 60f); frames++
+            val v = (c.zoom - prev) * 60f
+            assertTrue("zoom only goes down (${c.zoom})", c.zoom <= prev + 1e-5f)
+            maxJump = maxOf(maxJump, abs(v - prevV))
+            if (firstSpeed.isNaN()) firstSpeed = abs(v)
+            prev = c.zoom; prevV = v
+        }
+        assertEquals(1f, c.zoom, 1e-4f); assertEquals(0f, c.offY, 1e-4f)
+        assertTrue("settles in under a second ($frames frames)", frames < 60)
+        // a spring, not an exponential: the speed builds up over a few frames instead of jumping at once (an
+        // exponential glide with a 0.12 s time constant would start at about 15 x/s)
+        assertTrue("first frame at $firstSpeed x/s", firstSpeed < 3f)
+        assertTrue("speed changes by at most $maxJump x/s a frame", maxJump < 5f)
+    }
+
+    @Test fun aDoubleTapIsHandedToTheRendererAndKeepsTheClockTicking() {
+        val v = ViewerController(clip, reduceMotion = false)
+        v.setPlaying(false)
+        var t = 1_000_000_000L
+        v.frame(t); t += 16_666_667L
+        v.doubleTap(0.1f, 0.4f)
+        val d = v.frame(t)
+        assertTrue(d.draw && d.keepTicking && v.camera.pickPending)
+        assertEquals(0.4f, v.camera.pickY)
+        v.camera.pickDone(); v.reset()
+        v.frame(t + 16_666_667L)
+        assertFalse(v.camera.pickPending)
+    }
 }

@@ -42,8 +42,12 @@ out vec4 oColor;
 void main() { oColor = vec4(backdrop(), 1.0); }
 """
 
-    /** Body and its rigid parts: [aPos] in bind space for parts, posed world space for the body ([uModel] = I). */
-    val BODY_VS = HEAD + """
+    /**
+     * Body and its rigid parts: [aPos] in bind space for parts, posed world space for the body ([uModel] = I). The
+     * hair's variant also gives each card a direction out from the head's centre ([uCenter], bind space), which the
+     * fragment shader blends into the card's flat normal so neighbouring cards shade alike (no "plates").
+     */
+    private fun surfaceVs(hair: Boolean) = HEAD + (if (hair) "#define HAIR 1\n" else "") + """
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec2 aUv;
@@ -52,16 +56,26 @@ uniform mat4 uModel;
 out vec3 vPos;
 out vec3 vNormal;
 out vec2 vUv;
+#ifdef HAIR
+uniform vec3 uCenter;
+out vec3 vRadial;
+#endif
 void main() {
     vec4 p = uModel * vec4(aPos, 1.0);
     vPos = p.xyz;
     // skinning matrices are rigid (rotation + translation): the 3x3 turns normals as is
     vNormal = mat3(uModel) * aNormal;
+#ifdef HAIR
+    vRadial = mat3(uModel) * (aPos - uCenter);
+#endif
     // the pack's maps are stored top row first (v = 1 at the top)
     vUv = vec2(aUv.x, 1.0 - aUv.y);
     gl_Position = uViewProj * p;
 }
 """
+
+    val BODY_VS = surfaceVs(hair = false)
+    val HAIR_VS = surfaceVs(hair = true)
 
     /**
      * One lighting model, three surfaces (a define each): SKIN (the body: skin found by the pack's mask, tinted to the
@@ -69,7 +83,8 @@ void main() {
      * the flat cards don't show plates). Hair uses alpha-to-coverage (R10: no `discard`); only [HAIR_CUT_FS], for a
      * surface the EGL fallback left without MSAA, cuts at alpha 0.5. [uMat] = roughness, specular scale, diffuse scale.
      */
-    private fun surfaceFs(kind: String, cut: Boolean = false) = (HEAD + "#define $kind 1\n" + SRGB + """
+    private fun surfaceFs(kind: String, cut: Boolean = false, normalMap: Boolean = false) =
+        (HEAD + "#define $kind 1\n" + (if (normalMap) "#define NORMAL_MAP 1\n" else "") + SRGB + """
 in vec3 vPos;
 in vec3 vNormal;
 in vec2 vUv;
@@ -84,10 +99,38 @@ uniform vec3 uMat;
 uniform sampler2D uMask;
 uniform vec3 uTone;
 #endif
+#ifdef NORMAL_MAP
+uniform sampler2D uNormal;
+#endif
 #ifdef HAIR
+const float HAIR_ROUND = 0.55;
 uniform vec2 uTexSize;
+in vec3 vRadial;
 #endif
 out vec4 oColor;
+
+#ifdef NORMAL_MAP
+// The pack's tangent-space normal map (linear, green = +v): the frame comes from the screen derivatives of the
+// position and the pack's own (u, v), so no tangent attribute is needed. T along +u made normal to N, B = N x T on
+// +v's side, as the bake built it (MikkTSpace-style).
+vec3 mapNormal(vec3 n, vec3 p, vec2 uv) {
+    vec3 dp1 = dFdx(p); vec3 dp2 = dFdy(p);
+    vec2 duv1 = dFdx(uv); vec2 duv2 = dFdy(uv);
+    vec3 dp2perp = cross(dp2, n);
+    vec3 dp1perp = cross(n, dp1);
+    vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
+    vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
+    t -= n * dot(n, t);
+    float tl = dot(t, t);
+    // a degenerate frame (no UV change across the pixel): keep the mesh normal
+    if (tl < 1e-20) return n;
+    t *= inversesqrt(tl);
+    vec3 bb = cross(n, t);
+    if (dot(bb, b) < 0.0) bb = -bb;
+    vec3 m = texture(uNormal, vUv).xyz * 2.0 - 1.0;
+    return normalize(t * m.x + bb * m.y + n * max(m.z, 0.05));
+}
+#endif
 
 vec3 irradiance(vec3 n) {
     return uSh[0] * 0.282095
@@ -144,8 +187,19 @@ void main() {
     rough = mix(0.62, 0.52, skin);
 #endif
     vec3 n = normalize(vNormal);
-    if (!gl_FrontFacing) n = -n;
     vec3 v = normalize(uEye - vPos);
+#ifdef HAIR
+    // a card's two sides face opposite ways: light both like the side that faces out from the head, and bend the
+    // flat card normal toward the head's round shape, so neighbouring cards don't light as separate plates
+    vec3 radial = normalize(vRadial);
+    if (dot(n, radial) < 0.0) n = -n;
+    n = normalize(mix(n, radial, HAIR_ROUND));
+#else
+    if (!gl_FrontFacing) n = -n;
+#endif
+#ifdef NORMAL_MAP
+    n = mapNormal(n, vPos, vec2(vUv.x, 1.0 - vUv.y));
+#endif
     float nv = clamp(dot(n, v), 1e-3, 1.0);
     vec3 irr = max(irradiance(n), vec3(0.0));
     vec3 diffuse = albedo * irr * uMat.z;
@@ -153,6 +207,10 @@ void main() {
     vec3 pre = textureLod(uEnv, r, rough * uEnvMaxLod).rgb;
     vec2 ab = envBrdf(rough, nv);
     vec3 spec = pre * (0.028 * ab.x + ab.y) * uMat.y;
+#ifdef HAIR
+    // a softer rim: cards seen edge-on catch the grazing Fresnel as bright slivers; let it fade at grazing angles
+    spec *= smoothstep(0.0, 0.45, nv);
+#endif
     // a dim floor below: less light from the lower hemisphere on downward-facing surfaces (horizon occlusion)
     float horizon = clamp(1.0 + 1.1 * dot(r, n), 0.0, 1.0);
     vec3 c = (diffuse + spec * horizon * horizon) * uExposure;
@@ -166,6 +224,8 @@ void main() {
     )
 
     val BODY_FS = surfaceFs("SKIN")
+    /** The skin with the pack's normal map (human3d-v3, the high tier only). */
+    val BODY_NORMAL_FS = surfaceFs("SKIN", normalMap = true)
     val EYE_FS = surfaceFs("EYE")
     val HAIR_FS = surfaceFs("HAIR")
     val HAIR_CUT_FS = surfaceFs("HAIR", cut = true)

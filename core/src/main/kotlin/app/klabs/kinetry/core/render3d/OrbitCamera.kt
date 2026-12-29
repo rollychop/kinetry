@@ -5,6 +5,7 @@ import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -65,10 +66,16 @@ object Mat4 {
 }
 
 /**
- * The 360° orbit camera (R8 + Plan v2): yaw unlimited with fling inertia, pitch −5…85°, zoom 0.6–3× of the
- * auto-fit distance (the whole clip's bounding sphere fits the view at 1×), a distance floor so the camera never
- * enters the body, presets and a reset that glide (or jump with Reduce motion). The body faces +Z; yaw 0 looks at
- * its front, yaw 90 at its left side. Pure maths: the GL thread steps it once per frame with the frame's time.
+ * The 360° orbit camera (R8 + Plan v2): yaw unlimited with fling inertia, pitch −5…85°, zoom 0.6–3× (at 1× the whole
+ * clip fits the view; 3× comes close enough to frame a face, [CLOSE_HALF_VIEW]), presets and a reset. The body faces
+ * +Z; yaw 0 looks at its front, yaw 90 at its left side. Pure maths: the GL thread steps it once per frame.
+ *
+ * Zoom focus (M2 review): the camera looks at a **target** that may sit off the fit centre (an offset kept inside
+ * the clip's cylinder). A pinch zooms toward the point between the fingers ([zoomAt]: that point stays under them);
+ * zooming back out to 1× brings the target home. A double-tap on the body ([pick], then [focusOn]) glides to that
+ * part at 3× and follows it while the move plays; a double-tap off the body or [reset] glides back. Every glide is a
+ * critically damped spring (smooth start and stop, no overshoot), or a jump with Reduce motion. The camera always
+ * stays outside the clip's cylinder (every vertex of every frame is inside it), so it never enters the body.
  */
 class OrbitCamera {
     enum class Preset(val yaw: Float, val pitch: Float) {
@@ -87,50 +94,110 @@ class OrbitCamera {
     var fovYDeg = 30f
     var aspect = 1f
 
-    private var glide = false
-    private var glideYaw = 0f; private var glidePitch = 0f; private var glideZoom = 1f
+    /** The target's offset from the fit centre (world, metres). */
+    var offX = 0f; private set
+    var offY = 0f; private set
+    var offZ = 0f; private set
+
+    // spring state: value goals and velocities (yaw, pitch, zoom, offset x, y, z)
+    private val goal = FloatArray(6)
+    private val vel = FloatArray(6)
+    private val cur = FloatArray(6)
+    private var springing = false
+
+    /** A body triangle the camera follows ([focusOn]); -1 when none. Read by the renderer each frame. */
+    var followTri = -1; private set
+    /** Barycentric weights of the followed point in [followTri] (the third is 1 − both). */
+    var followU = 0f; private set
+    var followV = 0f; private set
+
+    /** A double-tap waiting for the renderer's hit test: NDC x, y ([pick]); NaN when none. */
+    var pickX = Float.NaN; private set
+    var pickY = Float.NaN; private set
+    /** The pick's move jumps (Reduce motion). */
+    var pickInstant = false; private set
+    val pickPending: Boolean get() = !pickX.isNaN()
 
     /** True while the camera still moves by itself (fling or glide): the view must keep drawing. */
-    val moving: Boolean get() = glide || abs(yawVelocity) > 0.5f
+    val moving: Boolean get() = springing || abs(yawVelocity) > 0.5f
 
-    /** Upright cylinder around the fit centre's vertical axis that holds the clip: half height and x-z radius. */
+    /** Upright cylinder around the fit centre's vertical axis that holds the clip: lowest and highest y, x-z radius. */
     var halfHeight = 0.9f; var radiusXZ = 0.5f
+    var bottomY = 0f; var topY = 1.8f
 
-    /**
-     * Review renders only (tools/render-test close-ups): look at this point (x, y, z) from this distance in place of
-     * the fit centre and the zoomed fit distance. The app never sets it.
-     */
-    var focus: FloatArray? = null
-
-    fun setFit(x: Float, y: Float, z: Float, r: Float) { cx = x; cy = y; cz = z; radius = r.coerceAtLeast(0.2f); halfHeight = radius; radiusXZ = radius }
+    fun setFit(x: Float, y: Float, z: Float, r: Float) {
+        cx = x; cy = y; cz = z; radius = r.coerceAtLeast(0.2f); halfHeight = radius; radiusXZ = radius
+        bottomY = y - radius; topY = y + radius
+    }
 
     /** The fit from [PosedBody.clipBounds]' 7 values: sphere for the distance floor, cylinder for framing. */
     fun setFit(b: FloatArray) {
         setFit(b[0], (b[4] + b[5]) / 2, b[2], b[3])
         halfHeight = ((b[5] - b[4]) / 2).coerceAtLeast(0.1f)
         radiusXZ = b[6].coerceAtLeast(0.1f)
+        bottomY = cy - halfHeight; topY = cy + halfHeight
     }
 
-    /** A drag of [dYaw], [dPitch] degrees; stops any fling or glide. */
+    /** A drag of [dYaw], [dPitch] degrees; stops any fling and the turn part of a glide (zoom and target go on). */
     fun drag(dYaw: Float, dPitch: Float) {
-        glide = false
         yawVelocity = 0f
         yaw += dYaw
         pitch = (pitch + dPitch).coerceIn(MIN_PITCH, MAX_PITCH)
+        goal[0] = yaw; vel[0] = 0f; goal[1] = pitch; vel[1] = 0f
     }
 
     /** Lift-off with this yaw speed (degrees per second). */
     fun fling(yawSpeed: Float) {
-        glide = false
+        goal[0] = yaw; vel[0] = 0f
         yawVelocity = yawSpeed.coerceIn(-MAX_FLING, MAX_FLING)
     }
 
-    fun zoomBy(factor: Float) {
-        glide = false
-        zoom = (zoom * factor).coerceIn(MIN_ZOOM, MAX_ZOOM)
+    /** Zooms by [factor] about the view's centre. */
+    fun zoomBy(factor: Float) = zoomAt(factor, 0f, 0f)
+
+    /**
+     * A pinch step: zooms by [factor] toward the point under ([nx], [ny]) in normalised device coordinates (−1…1, y
+     * up), which stays under the fingers; zooming out pulls the target back home, reaching the fit centre at 1×.
+     * Stops a glide of zoom and target and any follow.
+     */
+    fun zoomAt(factor: Float, nx: Float, ny: Float) {
+        stopFollow()
+        val z0 = zoom
+        val z1 = (zoom * factor).coerceIn(MIN_ZOOM, MAX_ZOOM)
+        if (z1 > z0) {
+            val d0 = baseDistance(z0)
+            val half = (fovYDeg * PI.toFloat() / 180f) / 2f
+            val ty = tan(half); val tx = ty * aspect
+            val yr = yaw * PI.toFloat() / 180f; val pr = pitch * PI.toFloat() / 180f
+            // camera basis: right = (cos yaw, 0, −sin yaw), up = (−sin p sin yaw, cos p, −sin p cos yaw)
+            val sx = nx.coerceIn(-1f, 1f) * tx * d0; val sy = ny.coerceIn(-1f, 1f) * ty * d0
+            val px = cos(yr) * sx - sin(pr) * sin(yr) * sy
+            val py = cos(pr) * sy
+            val pz = -sin(yr) * sx - sin(pr) * cos(yr) * sy
+            val k = 1f - baseDistance(z1) / d0
+            offX += px * k; offY += py * k; offZ += pz * k
+        } else if (z1 < z0) {
+            val s = if (z0 > 1f) ((z1 - 1f) / (z0 - 1f)).coerceIn(0f, 1f) else 0f
+            offX *= s; offY *= s; offZ *= s
+        }
+        zoom = z1
+        clampOffset()
+        for (i in 2 until 6) vel[i] = 0f
+        goal[2] = zoom; goal[3] = offX; goal[4] = offY; goal[5] = offZ
+        springing = !settled()
     }
 
-    fun setZoom(z: Float) { zoom = z.coerceIn(MIN_ZOOM, MAX_ZOOM) }
+    fun setZoom(z: Float) {
+        zoom = z.coerceIn(MIN_ZOOM, MAX_ZOOM); goal[2] = zoom; vel[2] = 0f
+        if (zoom <= 1f) { offX = 0f; offY = 0f; offZ = 0f; for (i in 3 until 6) { goal[i] = 0f; vel[i] = 0f } }
+    }
+
+    /** Points the camera at world ([x], [y], [z]) (kept inside the clip's cylinder): a glide, or a jump with [instant]. */
+    fun setTarget(x: Float, y: Float, z: Float, instant: Boolean) {
+        targetGoal(x, y, z)
+        if (instant) { offX = goal[3]; offY = goal[4]; offZ = goal[5]; for (i in 3 until 6) vel[i] = 0f }
+        springing = !settled()
+    }
 
     /** Turns the view by [deg] (TalkBack's rotate actions): a glide, or a jump with [instant]. */
     fun rotateBy(deg: Float, instant: Boolean) = goTo(yaw + deg, pitch, zoom, instant)
@@ -138,33 +205,106 @@ class OrbitCamera {
     fun preset(p: Preset, instant: Boolean) {
         // the nearest equivalent yaw, so a preset never spins the long way round
         val target = yaw + wrap180(p.yaw - yaw)
-        goTo(target, p.pitch, zoom, instant)
+        goTo(target, p.pitch, goal[2], instant)
     }
 
-    fun reset(instant: Boolean) = goTo(yaw + wrap180(DEFAULT_YAW - yaw), DEFAULT_PITCH, 1f, instant)
+    /** Back to the default view: three-quarter, 1×, the target home, no follow. */
+    fun reset(instant: Boolean) {
+        stopFollow()
+        goal[3] = 0f; goal[4] = 0f; goal[5] = 0f
+        if (instant) { offX = 0f; offY = 0f; offZ = 0f; for (i in 3 until 6) vel[i] = 0f }
+        goTo(yaw + wrap180(DEFAULT_YAW - yaw), DEFAULT_PITCH, 1f, instant)
+    }
+
+    /** A double-tap at ([nx], [ny]) (NDC): the renderer hit-tests it at its next draw and calls [focusOn] or [reset]. */
+    fun pick(nx: Float, ny: Float, instant: Boolean) { pickX = nx; pickY = ny; pickInstant = instant }
+
+    /** The renderer took the pick. */
+    fun pickDone() { pickX = Float.NaN; pickY = Float.NaN }
+
+    /**
+     * Glides to 3× on the body point in triangle [tri] at barycentric ([u], [v]) and follows it as the body moves
+     * (the renderer feeds its posed position through [followPoint]); with [instant], jumps at the next point.
+     * A double-tap on the part already in focus at 3× goes back ([reset]).
+     */
+    fun focusOn(tri: Int, u: Float, v: Float, instant: Boolean) {
+        followTri = tri; followU = u; followV = v
+        jumpToFollow = instant
+        goal[2] = FOCUS_ZOOM
+        if (instant) { zoom = FOCUS_ZOOM; vel[2] = 0f }
+        springing = !settled()
+    }
+
+    private var jumpToFollow = false
+
+    /** The followed point's posed position this frame (world); sets the target's goal (or the target, once, after an instant focus). */
+    fun followPoint(x: Float, y: Float, z: Float) {
+        if (followTri < 0) return
+        targetGoal(x, y, z)
+        if (jumpToFollow) { offX = goal[3]; offY = goal[4]; offZ = goal[5]; for (i in 3 until 6) vel[i] = 0f; jumpToFollow = false }
+        springing = !settled()
+    }
+
+    private fun stopFollow() { followTri = -1; jumpToFollow = false }
+
+    private fun targetGoal(x: Float, y: Float, z: Float) {
+        var ox = x - cx; var oz = z - cz
+        val h = sqrt(ox * ox + oz * oz)
+        if (h > radiusXZ) { ox *= radiusXZ / h; oz *= radiusXZ / h }
+        goal[3] = ox; goal[4] = y.coerceIn(bottomY, topY) - cy; goal[5] = oz
+    }
+
+    private fun clampOffset() {
+        val h = sqrt(offX * offX + offZ * offZ)
+        if (h > radiusXZ) { offX *= radiusXZ / h; offZ *= radiusXZ / h }
+        offY = (cy + offY).coerceIn(bottomY, topY) - cy
+    }
 
     private fun goTo(y: Float, p: Float, z: Float, instant: Boolean) {
         yawVelocity = 0f
+        goal[0] = y; goal[1] = p.coerceIn(MIN_PITCH, MAX_PITCH); goal[2] = z.coerceIn(MIN_ZOOM, MAX_ZOOM)
         if (instant) {
-            yaw = y; pitch = p.coerceIn(MIN_PITCH, MAX_PITCH); zoom = z.coerceIn(MIN_ZOOM, MAX_ZOOM); glide = false
-        } else {
-            glideYaw = y; glidePitch = p.coerceIn(MIN_PITCH, MAX_PITCH); glideZoom = z.coerceIn(MIN_ZOOM, MAX_ZOOM); glide = true
+            yaw = goal[0]; pitch = goal[1]; zoom = goal[2]
+            for (i in 0 until 3) vel[i] = 0f
         }
+        springing = !settled()
     }
+
+    private fun settled(): Boolean {
+        load()
+        for (i in 0 until 6) {
+            val eps = if (i < 2) 0.05f else if (i == 2) 0.001f else 0.0005f
+            if (abs(goal[i] - cur[i]) > eps || abs(vel[i]) > 20f * eps) return false
+        }
+        return true
+    }
+
+    private fun load() { cur[0] = yaw; cur[1] = pitch; cur[2] = zoom; cur[3] = offX; cur[4] = offY; cur[5] = offZ }
 
     /** Advances fling and glide by [dt] seconds. */
     fun step(dt: Float) {
         val t = dt.coerceIn(0f, 0.1f)
-        if (glide) {
-            val k = 1f - exp(-t / GLIDE_TAU)
-            yaw += (glideYaw - yaw) * k
-            pitch += (glidePitch - pitch) * k
-            zoom += (glideZoom - zoom) * k
-            if (abs(glideYaw - yaw) < 0.05f && abs(glidePitch - pitch) < 0.05f && abs(glideZoom - zoom) < 0.001f) {
-                yaw = glideYaw; pitch = glidePitch; zoom = glideZoom; glide = false
+        if (springing) {
+            load()
+            // exact critically damped step: x(t) = g + (c1 + c2 t) e^(−ωt)
+            val e = exp(-GLIDE_OMEGA * t)
+            for (i in 0 until 6) {
+                val c1 = cur[i] - goal[i]
+                val c2 = vel[i] + GLIDE_OMEGA * c1
+                cur[i] = goal[i] + (c1 + c2 * t) * e
+                vel[i] = (c2 - GLIDE_OMEGA * (c1 + c2 * t)) * e
             }
-        } else if (yawVelocity != 0f) {
+            yaw = cur[0]; pitch = cur[1].coerceIn(MIN_PITCH, MAX_PITCH); zoom = cur[2].coerceIn(MIN_ZOOM, MAX_ZOOM)
+            offX = cur[3]; offY = cur[4]; offZ = cur[5]
+            if (settled()) {
+                yaw = goal[0]; pitch = goal[1]; zoom = goal[2]; offX = goal[3]; offY = goal[4]; offZ = goal[5]
+                for (i in 0 until 6) vel[i] = 0f
+                springing = false
+            }
+        }
+        if (yawVelocity != 0f) {
             yaw += yawVelocity * t
+            goal[0] = yaw
             yawVelocity *= exp(-t / FLING_TAU)
             if (abs(yawVelocity) <= 0.5f) yawVelocity = 0f
         }
@@ -196,22 +336,70 @@ class OrbitCamera {
         return d * FIT_MARGIN
     }
 
-    /** Camera distance from the fit centre: the fit distance over the zoom, never inside the body. */
-    fun distance(): Float = (fitDistance() / zoom).coerceAtLeast(minDistance())
+    /**
+     * The distance a zoom asks for: the fit distance over the zoom up to 1×; above it a log-linear glide from the fit
+     * distance to the close distance at 3×, the nearer of a third of the fit distance and the one where the view is
+     * [CLOSE_HALF_VIEW] × 2 tall (head and neck), so 3× frames a face in portrait and landscape alike.
+     */
+    fun baseDistance(z: Float = zoom): Float {
+        val fit = fitDistance()
+        if (z <= 1f) return fit / z
+        val ty = tan((fovYDeg * PI.toFloat() / 180f) / 2f)
+        val close = minOf(fit / MAX_ZOOM, CLOSE_HALF_VIEW / ty)
+        val k = ((z - 1f) / (MAX_ZOOM - 1f)).coerceIn(0f, 1f)
+        return fit * exp(k * ln(close / fit))
+    }
 
-    /** The camera stays outside the clip's bounding sphere (which holds every vertex of every frame): never in the body. */
-    fun minDistance(): Float = maxOf(MIN_DIST, 1.12f * radius)
+    /**
+     * Camera distance from the target: [baseDistance], pushed back where needed so the eye stays outside the clip's
+     * cylinder (by [CYL_MARGIN]) or above its top; at least [MIN_DIST].
+     */
+    fun distance(): Float {
+        var d = baseDistance().coerceAtLeast(MIN_DIST)
+        val yr = yaw * PI.toFloat() / 180f; val pr = pitch * PI.toFloat() / 180f
+        val c = cos(pr); val sp = sin(pr)
+        val ux = sin(yr); val uz = cos(yr)
+        val r = radiusXZ + CYL_MARGIN
+        // horizontal: |off + d c u| >= r
+        val b = 2f * c * (offX * ux + offZ * uz)
+        val a = c * c
+        val k = offX * offX + offZ * offZ - r * r
+        val disc = b * b - 4f * a * k
+        val dSide = if (a < 1e-6f) Float.MAX_VALUE else if (disc < 0f) 0f else (-b + sqrt(disc)) / (2f * a)
+        // or over the top: cy + offY + d sp >= topY + margin
+        val dTop = if (sp > 1e-3f) (topY + CYL_MARGIN - cy - offY) / sp else Float.MAX_VALUE
+        val need = minOf(dSide, maxOf(dTop, 0f))
+        if (need > d) d = need
+        return d
+    }
+
+    /** The eye's least distance from the target at this view (the floor [distance] applies). */
+    fun minDistance(): Float = MIN_DIST
 
     /** Eye position into [out] (x, y, z). */
     fun eye(out: FloatArray) {
-        // plain ifs, no nullable Float: nothing boxed per frame
-        val f = focus
-        val d = if (f != null) f[3] else distance()
-        val tx = if (f != null) f[0] else cx; val ty = if (f != null) f[1] else cy; val tz = if (f != null) f[2] else cz
+        val d = distance()
         val yr = yaw * PI.toFloat() / 180f; val pr = pitch * PI.toFloat() / 180f
-        out[0] = tx + d * cos(pr) * sin(yr)
-        out[1] = ty + d * sin(pr)
-        out[2] = tz + d * cos(pr) * cos(yr)
+        out[0] = cx + offX + d * cos(pr) * sin(yr)
+        out[1] = cy + offY + d * sin(pr)
+        out[2] = cz + offZ + d * cos(pr) * cos(yr)
+    }
+
+    /**
+     * The ray through ([nx], [ny]) (NDC) of the current view: origin (the eye) into [o], unit direction into [dir].
+     * Uses [aspect] as last set (the renderer sets it every draw).
+     */
+    fun ray(nx: Float, ny: Float, o: FloatArray, dir: FloatArray) {
+        eye(o)
+        val ty = tan((fovYDeg * PI.toFloat() / 180f) / 2f); val tx = ty * aspect
+        val yr = yaw * PI.toFloat() / 180f; val pr = pitch * PI.toFloat() / 180f
+        // forward = −(cos p sin y, sin p, cos p cos y); right = (cos y, 0, −sin y); up = (−sin p sin y, cos p, −sin p cos y)
+        val sx = nx * tx; val sy = ny * ty
+        var x = -cos(pr) * sin(yr) + cos(yr) * sx - sin(pr) * sin(yr) * sy
+        var y = -sin(pr) + cos(pr) * sy
+        var z = -cos(pr) * cos(yr) - sin(yr) * sx - sin(pr) * cos(yr) * sy
+        val l = sqrt(x * x + y * y + z * z); x /= l; y /= l; z /= l
+        dir[0] = x; dir[1] = y; dir[2] = z
     }
 
     private val eyeTmp = FloatArray(3)
@@ -225,9 +413,7 @@ class OrbitCamera {
         // the floor runs under the camera: a near plane past it would cut the floor (and its shadow) off with a line
         val near = 0.1f
         val far = d + 12f * radius + 20f
-        val f = focus
-        if (f == null) Mat4.lookAt(v, 0, eyeTmp[0], eyeTmp[1], eyeTmp[2], cx, cy, cz, 0f, 1f, 0f)
-        else Mat4.lookAt(v, 0, eyeTmp[0], eyeTmp[1], eyeTmp[2], f[0], f[1], f[2], 0f, 1f, 0f)
+        Mat4.lookAt(v, 0, eyeTmp[0], eyeTmp[1], eyeTmp[2], cx + offX, cy + offY, cz + offZ, 0f, 1f, 0f)
         Mat4.perspective(p, 0, fovYDeg * PI.toFloat() / 180f, aspect, near, far)
         Mat4.mul(p, 0, v, 0, out, o)
         eyeOut[0] = eyeTmp[0]; eyeOut[1] = eyeTmp[1]; eyeOut[2] = eyeTmp[2]
@@ -245,6 +431,8 @@ class OrbitCamera {
         }
     }
 
+    init { load(); System.arraycopy(cur, 0, goal, 0, 6) }
+
     companion object {
         const val DEFAULT_YAW = 30f
         const val DEFAULT_PITCH = 8f
@@ -252,11 +440,18 @@ class OrbitCamera {
         const val MAX_PITCH = 85f
         const val MIN_ZOOM = 0.6f
         const val MAX_ZOOM = 3f
-        const val MIN_DIST = 0.6f
+        /** A double-tap on the body zooms to this. */
+        const val FOCUS_ZOOM = 3f
+        /** Half the view's height at 3× (metres): about a head and neck. */
+        const val CLOSE_HALF_VIEW = 0.2f
+        const val MIN_DIST = 0.45f
+        /** The eye keeps this far outside the clip's cylinder (metres; the near plane is 0.1). */
+        const val CYL_MARGIN = 0.15f
         const val FIT_MARGIN = 1.06f
         private const val RIM_SAMPLES = 24
         const val FLING_TAU = 0.45f
-        const val GLIDE_TAU = 0.12f
+        /** The glide spring's rate (1/s): about 0.4 s to come close, 0.8 s to settle, no overshoot. */
+        const val GLIDE_OMEGA = 12f
         const val MAX_FLING = 720f
 
         fun wrap180(d: Float): Float {

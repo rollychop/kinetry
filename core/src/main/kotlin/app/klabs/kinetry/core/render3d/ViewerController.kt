@@ -53,6 +53,8 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
     private val lock = Any()
     // queued input (UI thread)
     private var qYaw = 0f; private var qPitch = 0f; private var qZoom = 1f; private var qFling = Float.NaN
+    private var qZoomX = 0f; private var qZoomY = 0f
+    private var qPickX = Float.NaN; private var qPickY = Float.NaN
     private var qPreset: OrbitCamera.Preset? = null; private var qReset = false; private var qRotate = 0f
     private var qDirty = true
     private var qPlaying: Boolean = !reduceMotion
@@ -81,10 +83,14 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
 
     fun drag(dYawDeg: Float, dPitchDeg: Float) = queue { qYaw += dYawDeg; qPitch += dPitchDeg }
     fun fling(yawDegPerSec: Float) = queue { qFling = yawDegPerSec }
-    fun zoom(factor: Float) = queue { qZoom *= factor }
+    fun zoom(factor: Float) = queue { qZoom *= factor; qZoomX = 0f; qZoomY = 0f }
+    /** A pinch step: zoom by [factor] toward ([nx], [ny]) in normalised device coordinates (−1…1, y up). */
+    fun zoomAt(factor: Float, nx: Float, ny: Float) = queue { qZoom *= factor; qZoomX = nx; qZoomY = ny }
+    /** A double-tap at ([nx], [ny]) (NDC): on the body, zoom to that part; on the part in focus or off the body, back out. */
+    fun doubleTap(nx: Float, ny: Float) = queue { qPickX = nx; qPickY = ny; qReset = false }
     fun preset(p: OrbitCamera.Preset) = queue { qPreset = p; qRotate = 0f }
     fun rotate(deg: Float) = queue { qRotate += deg }
-    fun reset() = queue { qReset = true; qPreset = null; qRotate = 0f }
+    fun reset() = queue { qReset = true; qPreset = null; qRotate = 0f; qPickX = Float.NaN }
     fun setPlaying(on: Boolean) = queue { qPlaying = on; playing = on }
     fun setHalfSpeed(on: Boolean) = queue { qHalf = on; halfSpeed = on }
     /** Draw once (surface resized, look or tone changed). */
@@ -103,14 +109,18 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
         var playNow: Boolean
         var half: Boolean
         synchronized(lock) {
-            input = qDirty || qYaw != 0f || qPitch != 0f || qZoom != 1f || !qFling.isNaN() || qPreset != null || qReset || qRotate != 0f
+            input = qDirty || qYaw != 0f || qPitch != 0f || qZoom != 1f || !qFling.isNaN() || qPreset != null || qReset || qRotate != 0f ||
+                !qPickX.isNaN()
             if (qYaw != 0f || qPitch != 0f) camera.drag(qYaw, qPitch)
-            if (qZoom != 1f) camera.zoomBy(qZoom)
+            if (qZoom != 1f) camera.zoomAt(qZoom, qZoomX, qZoomY)
             if (!qFling.isNaN()) camera.fling(qFling)
             qPreset?.let { camera.preset(it, instantMoves) }
             if (qRotate != 0f) camera.rotateBy(qRotate, instantMoves)
             if (qReset) camera.reset(instantMoves)
+            // the renderer hit-tests it at this frame's draw
+            if (!qPickX.isNaN()) camera.pick(qPickX, qPickY, instantMoves)
             qYaw = 0f; qPitch = 0f; qZoom = 1f; qFling = Float.NaN; qPreset = null; qReset = false; qRotate = 0f; qDirty = false
+            qPickX = Float.NaN
             playNow = qPlaying
             half = qHalf
         }
@@ -133,7 +143,8 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
             d.pose = false; d.draw = false
         }
         // a skipped frame that wanted to draw keeps ticking, so it draws at the next allowed vsync
-        d.keepTicking = (playNow && motionAllowed) || camera.moving || (want && !d.draw)
+        // a pick sets the camera moving at this frame's draw: keep ticking so the glide runs
+        d.keepTicking = (playNow && motionAllowed) || camera.moving || (want && !d.draw) || camera.pickPending
         if (!d.keepTicking) lastFrame = 0L
         return d
     }

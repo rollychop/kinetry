@@ -214,6 +214,52 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
         out[4] = y0.toFloat(); out[5] = y1.toFloat(); out[6] = sqrt(rxz2).toFloat()
     }
 
+    /**
+     * The first triangle the ray ([o], unit [d]) hits on the posed body (after [update]), either side: triangle index,
+     * barycentric u, v and the distance into [out]; false when it misses. Möller–Trumbore over every triangle (a tap,
+     * not per frame); allocation-free.
+     */
+    fun raycast(o: FloatArray, d: FloatArray, out: FloatArray): Boolean {
+        val idx = mesh.indices; val p = vertices
+        var best = Float.MAX_VALUE; var bt = -1; var bu = 0f; var bv = 0f
+        for (t in 0 until idx.size / 3) {
+            val a = 6 * idx[3 * t]; val b = 6 * idx[3 * t + 1]; val c = 6 * idx[3 * t + 2]
+            val e1x = p[b] - p[a]; val e1y = p[b + 1] - p[a + 1]; val e1z = p[b + 2] - p[a + 2]
+            val e2x = p[c] - p[a]; val e2y = p[c + 1] - p[a + 1]; val e2z = p[c + 2] - p[a + 2]
+            val hx = d[1] * e2z - d[2] * e2y; val hy = d[2] * e2x - d[0] * e2z; val hz = d[0] * e2y - d[1] * e2x
+            val det = e1x * hx + e1y * hy + e1z * hz
+            if (det > -1e-12f && det < 1e-12f) continue
+            val inv = 1f / det
+            val sx = o[0] - p[a]; val sy = o[1] - p[a + 1]; val sz = o[2] - p[a + 2]
+            val u = inv * (sx * hx + sy * hy + sz * hz)
+            if (u < 0f || u > 1f) continue
+            val qx = sy * e1z - sz * e1y; val qy = sz * e1x - sx * e1z; val qz = sx * e1y - sy * e1x
+            val v = inv * (d[0] * qx + d[1] * qy + d[2] * qz)
+            if (v < 0f || u + v > 1f) continue
+            val dist = inv * (e2x * qx + e2y * qy + e2z * qz)
+            if (dist > 1e-4f && dist < best) { best = dist; bt = t; bu = u; bv = v }
+        }
+        if (bt < 0) return false
+        out[0] = bt.toFloat(); out[1] = bu; out[2] = bv; out[3] = best
+        return true
+    }
+
+    /**
+     * The posed point at barycentric ([u], [v]) of triangle [tri] (the weight of its first corner is 1 − u − v),
+     * moved [depth] metres in along the interpolated normal, into [out] (x, y, z). Allocation-free.
+     */
+    fun surfacePoint(tri: Int, u: Float, v: Float, depth: Float, out: FloatArray) {
+        val idx = mesh.indices
+        val t = tri.coerceIn(0, idx.size / 3 - 1)
+        val w0 = 1f - u - v
+        for (k in 0 until 3) {
+            val a = 6 * idx[3 * t]; val b = 6 * idx[3 * t + 1]; val c = 6 * idx[3 * t + 2]
+            val pos = w0 * vertices[a + k] + u * vertices[b + k] + v * vertices[c + k]
+            val n = w0 * vertices[a + 3 + k] + u * vertices[b + 3 + k] + v * vertices[c + 3 + k]
+            out[k] = pos - depth * n
+        }
+    }
+
     /** Lowest point of each foot area for the floor's contact shading: ankle and toe joints (x, y, z) x 4. */
     fun contactPoints(out: FloatArray) {
         val j = deformer.joints
