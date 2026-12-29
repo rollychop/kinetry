@@ -133,3 +133,35 @@ For the viewer (wip/3d-viewer): draw `normal.ktx` (GL_COMPRESSED_RGB8_ETC2, not 
 (screen derivatives work: T along +u, B along +v), strength 1; hair as above.
 
 Not done: hair sway; ponytail cards still rigid; female face shape is GNM's.
+
+## v4 (human3d-v4): AO map, squat correctives, LOD0 22k, neckline, face, edges
+
+Date: 2026-12-29. Branch `wip/3d-human`. Fixes the pack-side items of reviews/3d-human-m2-ui-critique.md (#1b, #2-#10).
+
+**Published `human3d-v4` (prerelease)** from wip/3d-human by dispatch run 52621253519 (build 863d30de): build, manifest gates,
+look sheet green; verify rebuilt every file on a fresh runner with the same SHAs (also on the dry build 52615449976);
+pins committed by the publish job (4f89090d). Body zips **F 1,327,855 B, M 1,184,793 B** (cap 2.5 MB; v3 1,172,764 / 1,012,277).
+
+| Critique item | Done | Result |
+|---|---|---|
+| #3 male tee neckline jagged (front V + sternum notch, back notch) | Decoded the shipped `albedo.ktx` with our own numpy ETC2 decoder: it matches the bake PNG (43.6 dB), and the full mesh draws a smooth scoop. The cause was the LODs: the crew neck runs just under the head/torso UV seam and a decimated seam edge samples a different straight UV chord on each side. `pack.protect_spheres` now keeps every UV seam vertex within 3 rings of any garment edge (top, bottom, sleeves, hems) on both bodies (v3 did this for the female top only). | Male LOD0 front neckline is the smooth scoop of the full mesh; back the same shallow curve (local renders of the CI LOD0 with the decoded KTX). |
+| #4 faceted thigh/shoulder outlines | LOD0 22,000 triangles (was 16,000; LOD1 8,000 unchanged). GLES 3.0 has no tessellation, so the budget is in the pack. | LOD0 F 623,291 B / M 635,309 B; R13, runtime-vs-full and surface-distance gates pass. |
+| #2 puffy shoulders/upper arms from behind at the squat bottom; #5 hip mass | DQS (the swing keys' bake source) keeps a bent joint's volume by pushing the outer side out: behind the shoulder at arms-forward 135 deg (the squat arms) it pushed up to 39 mm, behind the hip at 125 deg up to 81 mm. `correctives.outer_relief`: behind each joint's frontal plane (rest position, 4 cm soft band) the source keeps 15 % (arm) / 25 % (hip) of DQS's outward push along the skinned rest normal; inward and tangential parts and everything in front (armpit, chest, groin, belly) stay DQS. Fixed per vertex, not per pose (a per-direction "outer side" made the source jumpy: sweep source speed 3.8 mm/deg, worse-than-LBS 8.2 mm); normals from the skinned rest normals (the posed surfaces' normals flip at folds: one female upper-arm vertex jumped 25 mm in 1 deg). The sweep gate compares with this same source. New gate `squat_back_bulge` (runtime vs LBS behind the joints at the squat bottom): p95 arm <= 22 mm, hip <= 40 mm. | Squat back bulge p95 arm F 26.4 -> 14.9 mm, M 28.5 -> 18.3; hip F 61.0 -> 35.3, M 52.6 -> 30.1 (v3 -> v4). Swing sweep: arm worse-than-LBS F 2.66 / M 2.69 mm (gate 3.5), exact at keys, speed within 2.5x source; R13 sections and penetration 0 mm as v3. From behind the shoulders read close to LBS (no bat outline); a moderate rounded deltoid stays. The female glute/hamstring mass is slimmer; the side stripe still hooks at the hip crease. |
+| #1b no occlusion | `ao.py`: rest-pose AO, numpy only (3 mm voxel shell of body + eyes + opaque hair cards, 48 cosine-weighted rays per vertex to 10 cm, near hits weigh fully, far fade as 1-(t/d)^2), per vertex then per texel; `ao.ktx` R11 EAC 512 with mips (~175 KB per body) in body.json `skin.ao` (optional). Use: ambient (diffuse and spec) x ao, key light x mix(1, ao, 0.5). | Dark eye sockets, nostrils, under hair, ears, armpits, groin, between fingers; open skin ~1 (vertex mean 0.86 incl. hidden vertices). |
+| #7 eyes stare | parts.py `eye_look`: sclera x (0.84, 0.80, 0.74) linear (warmer, darker), soft limbal ring, iris+pupil 8 % larger about each iris centre, and the eyeball's own AO from lids and socket (normalised to the open iris, 70 %) multiplied into eyes.ktx: the upper lid's shadow. Catchlight left to the shader (one small key highlight; a painted one would not turn with the light). | Less white around the iris, a shaded upper sclera (local face renders). |
+| #8 lips flat salmon rectangle | The v3 ellipse sat 5 mm high (upper lip and skin above it, half the lower lip). The mouth slit is now measured on the face (deepest point of the midplane profile under the nose: 35.5 mm on both bodies); upper lip with a cupid's bow, fuller lower lip, about 1 mm soft edges, corners fade, a darker line between the lips, upper lip slightly darker; tint x skin (F 1.05/0.80/0.81, M 1.01/0.88/0.87, less saturated), so it follows the tone. | Lips sit on the lips and read as lips at 3x on both bodies. |
+| #6 hard ragged hairline | Scalp paint fades over 2-8 mm (was 3-6) and its distance is broken up by strand-shaped noise; a scalp-tone underlay (skin x 0.72 over 4-12 mm of the cards) so gaps show shaded scalp. | Softer hairline edge; male hair card texture (strand direction, lighter tips) unchanged. |
+| #9 ETC2 fringe on cloth edges | Cloth/skin and stripe colour edges softened over about 2 texels before ETC2 (the normal map keeps them sharp); the albedo is encoded at EtcTool effort 100 (was 60). | Edges smooth at 3x; straps a little softer. |
+| #10 skin micro-detail read as stubble | `DETAIL_GAIN` 0.55 -> 0.28 (albedo only; the normal map's pores unchanged). | Calmer skin at 3x. |
+
+Format: kmesh unchanged (v3); manifest `human3dVersion` 4 (v3 format plus `ao.ktx`; manifest.py requires it in v4
+packs). Kotlin: `Human3dManifest.VERSION = 4`, `VERSIONS = {1, 2, 3, 4}`; ao.ktx is optional for the renderer.
+Sheet: 5 new tiles (squat back shoulders, squat back 3/4 hips, eyes, lips, hairline close); screens/3d/look-gnm-{f,m}.jpg
+refreshed. Critical look at the sheets: male LOD0 front neckline is a smooth scoop (local LOD0 render with the decoded KTX); lips sit on the lips with a soft line between them on both bodies; eyes are warmer with a shaded upper sclera; skin calmer. Still weak: from straight behind at the squat bottom both bodies keep rounded deltoid masses beside a dip at the base of the neck (smaller than v3, close to plain LBS: the shoulders sit high because the pose carries the clavicles with the 40 deg chest lean); the hairline close-up still shows the hair cards' own hard front edge (the scalp paint under it is softer); the male tee back neckline is v3's shallow V.
+
+Not done / open: male hair cards' strand direction and lighter tips; the female scalp paint leaves a faint smudge on the
+nape under the ponytail (visible only with the hair hidden); female shoulders still sit high at arms-forward (the pose's
+clavicle, not the shape); hair sway; female face shape is GNM's.
+
+For the viewer (wip/3d-viewer): merge wip/3d-human after the pins commit; read `ao.ktx` (GL_COMPRESSED_R11_EAC,
+linear) in the albedo's UVs, ambient x ao, key x mix(1, ao, 0.5); LOD0 is now 22k triangles (about 11.5k vertices).
