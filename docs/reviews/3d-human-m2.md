@@ -183,3 +183,71 @@ Looked at each:
 - **Final CI on 3ceb229f**: Debug build green (unit + Robolectric tests incl. the v2 pack checks, screenshots, size
   gate **APK +204,862 B, AAB +189,408 B** over release-16), 3D render goldens green (27 refreshed), bodies green.
   UI screens 80–89 refreshed into screens/3d-viewer/ui. `human3d-v3` (female straps) not published yet: merge it then.
+
+## v3 packs, normal map, hair, zoom focus (2026-12-29)
+
+Branch `wip/3d-viewer`: `origin/wip/3d-human` merged (43aa38d7: human3d-v3 pins caf2ffbb, Human3dManifest VERSION 3),
+then (7a608a29 … 67ef78e5):
+
+- **Normal map** (`normal.ktx`, v3): drawn on the high tier only. The loader reads it for LOD0 when the pack pins
+  it; LOD1 (low tier) and v2 packs pass none, and the skin then uses `BODY_FS` without any map code (no cost).
+  Uploaded as `COMPRESSED_RGB8_ETC2` (linear, never the sRGB twin; any other format is a RenderException). Tangent
+  frame per pixel from the screen derivatives of the position and the pack's own (u, v): T along +u made normal to
+  N, B = N × T on +v's side (green = +v, as baked), strength 1. Texels far from the map's small tilts (z < 0.6 or a
+  short vector, i.e. a gutter blended in at an island edge) fade to flat.
+- **Hair plates**: own vertex shader (`HAIR_VS`) gives each card a direction out from the head's centre (bind space:
+  2 cm above, 8.5 cm behind the eyes' centroid; hair box middle without eyes). The fragment shader lights both sides
+  of a card like the side facing out and bends the flat card normal 55 % toward that round direction, so
+  neighbouring cards no longer light as separate plates; roughness 0.78 (was 0.7), specular ×0.22 (was 0.35), and
+  the grazing Fresnel rim fades (`smoothstep(0, 0.45, n·v)`). Alpha-to-coverage under MSAA as before; cut at 0.5
+  only without MSAA.
+- **Body two-sided**: the deep squat folds a few groin triangles inside out on the v3 female LOD0 (its crotch is now
+  full resolution); culled, they opened backdrop-coloured slits along the inner-thigh crease at 2.5× (sampled
+  215/216/219 = backdrop). The body now draws without culling (back faces' normals turned); slits gone (0 backdrop
+  pixels in the knee close-up). Eyes keep culling.
+- **Zoom focus** (`OrbitCamera`): the camera looks at a target that may sit off the fit centre (kept inside the
+  clip's cylinder). Pinch zooms toward the fingers' centroid (the point under them stays put: test, ±0.02 NDC over
+  8 steps); zooming out pulls the target home, the fit centre again at 1×. **3× frames a face**: above 1× the
+  distance glides log-linearly from the fit distance to the nearer of fit/3 and the distance where the view is
+  0.4 m tall (head and neck), so portrait full screen frames the face too (test: top of head, chin and both cheeks
+  in view at aspect 0.46, 4:3 and 2:1, face > 45 % of the height). **Double-tap on the body**: a ray through the
+  tap hits the posed body (Möller–Trumbore over LOD0's triangles, once per tap, on the GL thread at the next draw);
+  the focus turns round the part's middle (the tapped skin point pulled 80 % onto the nearest skeleton segment; on
+  the head, the head's centre) and follows it while the move plays; 3× on the head, 2.5× on other parts. A second
+  double-tap on the part in focus, or one off the body, glides back to the default view; Reset does the same.
+  Glides are a critically damped spring (ω 12/s: no overshoot, smooth start, settle ≈ 0.85 s; first frame ≈ 2 ×/s
+  instead of the old exponential's ≈ 15). Reduce motion jumps. The camera never enters the body: it stays 0.15 m
+  outside the clip's cylinder or above its top (4,000 random views tested); the old sphere floor is gone (it kept
+  3× too far for a face). TalkBack gets Zoom in / Zoom out actions (EN/HI); hint text updated (EN/HI).
+- **0 B per frame** kept, measured while the camera follows a part through the goblet squat (the alloc test's
+  warm-up is 1,000 frames: with 200, JIT compilation of new code left 100–400 B of noise in the window).
+- **Render test**: close-ups now go through the app's own 3× path (`setZoom(3)` + `setTarget`, no review-only
+  `focus`); new portrait shots: 3× face, double-tap on the face, double-tap on the knee at the squat's bottom
+  (driven through `ViewerController` until it settles: 51 / 50 frames); a second orbit close up (double-tap on the
+  face, then a full turn while the squat plays: `orbit-close.mp4/gif`).
+
+**Tests**: core 1242 / 0 failed locally (new: pinch keeps the point, zoom out comes home, 3× frames a face,
+cylinder floor, spring glide, double-tap queue, normal map tier/format, hair centre, double-tap face → follow → back
+→ off-body reset → knee 2.5× at the knee's middle, raycast nearest side).
+**Goldens** refreshed with write_goldens (run 52579843191), committed d13fee99; push run on d13fee99 green (27/27);
+posters refreshed (67ef78e5). **CI on 67ef78e5**: Debug build green (unit + Robolectric + screenshots + size gate);
+3D render goldens green. Two earlier Debug runs failed only in `:core:update` PlayAppUpdater tests (5 s awaitUi
+timeouts; same flake on wip/3d-human at 15:58) and passed on rerun / the next push.
+**Size gate on 67ef78e5**: APK +222,406 B, AAB +197,680 B over release-16 (AAB inside 200 KB; APK 22 KB over the
+200 KB target, inside the 600 KB gate). Total vs release-6: APK +2,551,898, AAB +2,627,300 (≈ 373 KB left).
+
+**Look (screens/3d-viewer, cleared and re-shot)**: closeups/ (16 close-ups through the app's 3× path + 3 portrait
+zoom-focus shots), renders/, orbit.mp4/gif + 12 frames, orbit-close.mp4/gif + 12 frames, sheets (face-hair,
+knee-shoulder, zoom-focus, orbit, orbit-close, tones-dark), ui/ 80–89 + 16 from ci-screens (67ef78e5).
+Looked at each:
+- Good: the racerback top reads from every side, straps hold in the squat; hair reads as hair from back, side and
+  3/4 with no plates or dark card edges; a double-tap on the face frames it in portrait and the camera stays on
+  the head through the whole squat and a full turn; the knee double-tap shows thigh, knee and shin; glides smooth;
+  hint fits on 3 lines in Hindi and at 1.6× text.
+- Normal map: subtle, as the pack says (mean tilt 1°): skin and knit a touch less plastic up close; no seams seen.
+- Pack-side, not the viewer: male tee neckline still jagged (front notch with a pinkish patch, and a step at the back
+  right) in the viewer's close-ups; upper arms/shoulders look puffy from behind with the arms forward at the squat's
+  bottom (both bodies, "back" close-ups); female lips a flat pink patch with a hard edge; faceted LOD0 thigh
+  silhouette close up; the groin folds inside out at the squat's bottom (now hidden by two-sided drawing).
+- App, left: a tap on the ponytail cards misses the body (hits only the body mesh) and resets; double-tap zoom is
+  full screen only (the inline card keeps drag to turn; TalkBack can zoom in both).
