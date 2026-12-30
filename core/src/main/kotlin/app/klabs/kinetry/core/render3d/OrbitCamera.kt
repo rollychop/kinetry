@@ -142,6 +142,9 @@ class OrbitCamera {
     var pickInstant = false; private set
     val pickPending: Boolean get() = !pickX.isNaN()
 
+    /** The zoom a glide is heading for (the zoom itself when none). */
+    val zoomGoal: Float get() = goal[2]
+
     /** True while the camera still moves by itself (fling or glide): the view must keep drawing. */
     val moving: Boolean get() = springing || abs(yawVelocity) > 0.5f
 

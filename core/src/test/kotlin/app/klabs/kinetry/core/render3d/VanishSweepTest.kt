@@ -6,6 +6,7 @@ import app.klabs.kinetry.core.human3d.Moves3d
 import app.klabs.kinetry.core.human3d.SquatClips
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 import java.io.File
 
 /**
@@ -87,6 +88,8 @@ class VanishSweepTest {
                         // Reset brings the whole body back from the worst view
                         c.reset(false); var n = 0; while (c.moving && n < 600) { frame(1 / 60f); n++ }
                         assertTrue("$sx ${m.id} view $v after reset", inFrame(c, body) >= 0.999)
+                        assertTrue("$sx ${m.id} view $v: reset brings the target home (${c.offX}, ${c.offY}, ${c.offZ}) at ${c.zoom}x",
+                            abs(c.offX) + abs(c.offY) + abs(c.offZ) < 1e-3f && abs(c.zoom - 1f) < 1e-3f)
                     }
                 }
             }

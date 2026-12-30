@@ -409,9 +409,10 @@ class HumanRenderer(private val gl: Gles) {
             camera.followPoint(hit[0], hit[1], hit[2])
         }
         camera.viewProj(vp, 0, eye)
-        if (camera.zoom > 1f && camera.followTri < 0 && !camera.pickPending && !jointInFrame(camera)) {
+        if (camera.zoom > 1f && camera.zoomGoal > 1f && camera.followTri < 0 && !camera.pickPending && !jointInFrame(camera)) {
             // zoomed in on air (the fit's middle can sit off the body: a lunge or a front raise from the side, 3x):
             // look at the body's joint nearest to where the camera looks, so zoom never leaves the frame empty.
+            // Never while zooming back out to 1x or under (Reset, a double-tap off the body): the target goes home then.
             // A jump when nothing moves (no frame would come for a glide), else a glide with the zoom's own
             nearestJoint(camera.cx + camera.offX, camera.cy + camera.offY, camera.cz + camera.offZ, hit)
             camera.setTarget(hit[0], hit[1], hit[2], instant = !camera.moving)
