@@ -115,4 +115,34 @@ class BellHoldTest {
         }
         assertTrue(fails.isEmpty(), fails.joinToString("\n"))
     }
+
+    /** Two held dumbbells (curl, raises) keep 3 cm of air between them at every frame (from the front they read as touching closer). */
+    @Test fun twoDumbbellsKeepThreeCentimetresApart() {
+        val fails = ArrayList<String>()
+        for (sx in listOf("f", "m")) {
+            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            for (move in Moves3d.M3.filter { it.prop == Prop.DUMBBELLS }) {
+                var gap = 1e9; var at = 0.0
+                for (i in 0 until 120) {
+                    val t = move.period * i / 120
+                    body.update(move, t)
+                    val m = body.propM
+                    // bell 0's heads: hex corners and face middles on both faces of each head, against bell 1's solid
+                    for (side in listOf(-1.0, 1.0)) for (face in listOf(Dumbbell.HALF_HANDLE, Dumbbell.HALF_HANDLE + Dumbbell.PLATE_WIDTH)) for (k in 0 until 12) {
+                        val a = Math.toRadians(30.0 * k)
+                        val r = if (k % 2 == 1) Dumbbell.PLATE_RADIUS else Dumbbell.PLATE_APOTHEM
+                        val lx = side * face; val ly = r * kotlin.math.cos(a); val lz = r * kotlin.math.sin(a)
+                        val wx = m[0] * lx + m[4] * ly + m[8] * lz + m[12]
+                        val wy = m[1] * lx + m[5] * ly + m[9] * lz + m[13]
+                        val wz = m[2] * lx + m[6] * ly + m[10] * lz + m[14]
+                        val d = BellSdf.at(m, 16, wx.toDouble(), wy.toDouble(), wz.toDouble())
+                        if (d < gap) { gap = d; at = t }
+                    }
+                }
+                println("bells apart $sx ${move.id}: ${"%.1f".format(gap * 100)} cm at ${"%.2f".format(at)} s")
+                if (gap < 0.03) fails += "$sx ${move.id}: the dumbbells come ${gap * 100} cm apart at $at s"
+            }
+        }
+        assertTrue(fails.isEmpty(), fails.joinToString("\n"))
+    }
 }

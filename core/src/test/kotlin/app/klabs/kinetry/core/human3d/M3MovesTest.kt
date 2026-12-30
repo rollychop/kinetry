@@ -11,8 +11,9 @@ import kotlin.test.assertTrue
 /**
  * The M3 hard tests on the CPU-deformed LOD0 meshes of the published packs, for every M3 move ([Moves3d.M3]):
  * - contact: whatever the move plants ([Move3d.contacts]: flat feet, balls of the feet, hands, knees) does not slide:
- *   the region's vertices on the floor when it lands move less than 2 mm along the floor while they stay on it, until
- *   it lifts (hand locking for planted hands); a walk's or jog's stance foot is measured against the ground (the belt) it stands on;
+ *   each of the region's vertices moves less than 2 mm along the floor from the moment it touches it (within 1 mm)
+ *   until it lifts (hand locking for planted hands); a walk's or jog's stance foot is measured against the ground (the
+ *   belt) it stands on;
  * - nothing goes more than 2 mm through the floor;
  * - the centre of mass stays at least 2 cm inside the support polygon of what is planted (moves with
  *   [Move3d.staticBalance]);
@@ -97,7 +98,7 @@ class M3MovesTest {
                     if (move.staticBalance) minMargin = min(minMargin, motion.comMargin)
                 }
                 // contacts: every maximal run of samples with a bit set
-                var slide = 0.0; var slideWhat = ""
+                var slide = 0.0; var slideWhat = ""; var band = 0.0
                 for (bit in 0 until 8) {
                     var i = 0
                     while (i < times.size) {
@@ -107,14 +108,27 @@ class M3MovesTest {
                         val cand = reg.getValue(bit)
                         val on = cand.filter { pos[i][3 * it + 1] < CONTACT_Y }
                         if (on.isEmpty()) fails += "$sx ${move.id}: ${BITS[bit]} planted at ${"%.2f".format(times[i])} s but not on the floor"
-                        // sliding is moving along the floor while on it: a vertex that lifts (a kneecap or a ball rolling
-                        // off it) is no slide; the floor check covers going down
+                        // sliding is moving along the floor while touching it: each vertex from the sample it comes
+                        // within TOUCH_Y of the floor until it lifts (a heel or a ball rolling onto or off it), against
+                        // the ground under it (a gait's belt); the floor check covers going down
+                        for (v in cand) {
+                            var at = -1
+                            for (k in i..j) {
+                                if (pos[k][3 * v + 1] >= TOUCH_Y) { at = -1; continue }
+                                if (at < 0) { at = k; continue }
+                                val dx = pos[k][3 * v] - pos[at][3 * v]
+                                val dz = pos[k][3 * v + 2] - pos[at][3 * v + 2] + (ground[k] - ground[at])
+                                val dd = sqrt(dx * dx + dz * dz)
+                                if (dd > slide) { slide = dd; slideWhat = "${BITS[bit]} ${"%.2f".format(times[at])}-${"%.2f".format(times[k])} s" }
+                            }
+                        }
+                        // for information: the old measure (every vertex within CONTACT_Y when the region lands, a heel's
+                        // roll counted as slide)
                         for (k in i..j) for (v in on) {
                             if (pos[k][3 * v + 1] >= CONTACT_Y) continue
                             val dx = pos[k][3 * v] - pos[i][3 * v]
                             val dz = pos[k][3 * v + 2] - pos[i][3 * v + 2] + (ground[k] - ground[i])
-                            val dd = sqrt(dx * dx + dz * dz)
-                            if (dd > slide) { slide = dd; slideWhat = "${BITS[bit]} ${"%.2f".format(times[i])}-${"%.2f".format(times[k])} s" }
+                            band = maxOf(band, sqrt(dx * dx + dz * dz))
                         }
                         i = j + 1
                     }
@@ -127,7 +141,7 @@ class M3MovesTest {
                     elbow = min(elbow, Hinges.elbow(mesh, d, s) / straight[2 + s])
                 }
                 println(
-                    "m3 $sx ${move.id}: slide ${"%.2f".format(slide * 1e3)} mm ($slideWhat), lowest ${"%.2f".format(minY * 1e3)} mm ($lowWhat), " +
+                    "m3 $sx ${move.id}: slide ${"%.2f".format(slide * 1e3)} mm ($slideWhat; 6 mm band ${"%.2f".format(band * 1e3)}), lowest ${"%.2f".format(minY * 1e3)} mm ($lowWhat), " +
                         (if (move.staticBalance) "CoM margin ${"%.1f".format(minMargin * 100)} cm, " else "") +
                         "IK miss ${"%.2f".format(miss * 1e3)} mm, ${if (move.prop != Prop.NONE) "in prop $inProp, " else ""}hands ${"%.1f".format(handGap * 1e3)} mm apart, knee ${"%.3f".format(knee)}, elbow ${"%.3f".format(elbow)} at ${"%.2f".format(move.stillTime())} s",
                 )
@@ -240,8 +254,10 @@ class M3MovesTest {
     }
 
     companion object {
-        /** A planted region's vertices within this of the floor when it lands are the ones that must stay. */
+        /** A planted region must have vertices within this of the floor when it lands. */
         const val CONTACT_Y = 0.006
+        /** A vertex touches the floor within this (m): slide is measured from its touch until it lifts. */
+        const val TOUCH_Y = 0.001
         val BITS = listOf("left foot", "right foot", "left ball", "right ball", "left hand", "right hand", "left knee", "right knee")
     }
 }

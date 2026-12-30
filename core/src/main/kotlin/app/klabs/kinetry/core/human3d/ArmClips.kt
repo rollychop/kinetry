@@ -26,8 +26,8 @@ object ArmClips {
         return c
     }
 
-    /** Dumbbell curl: elbows by the sides (arms a little out so the bells clear the thighs), palms forward, up in 1.2 s, squeeze, down slowly in 2 s. */
-    val CURL = clip("curl", 1.2, 0.4, 2.0, 0.6, flex = 2.0 to 12.0, abd = 17.0 to 12.0, elbow = 12.0 to 138.0, supination = 80.0, load = 0.10)
+    /** Dumbbell curl: elbows by the sides (arms a little out so the bells clear the thighs and each other at the top), palms forward, up in 1.2 s to about 130 deg (air between the bells and the chin), squeeze, down slowly in 2 s. */
+    val CURL = clip("curl", 1.2, 0.4, 2.0, 0.6, flex = 2.0 to 12.0, abd = 17.0 to 14.5, elbow = 12.0 to 132.0, supination = 80.0, load = 0.10)
 
     /** Front raise: straight arms (elbows soft) up to shoulder height in front, palms down. */
     val FRONT_RAISE = clip("front_raise", 1.3, 0.3, 1.8, 0.6, flex = 14.0 to 88.0, abd = 14.0 to 10.0, elbow = 12.0 to 12.0, supination = -80.0, load = 0.06)

@@ -106,7 +106,7 @@ class M3BreakTest {
     // ---- contacts, slide margins, CoM and props on the mesh: 3× denser than M3MovesTest, runs across the wrap
 
     /**
-     * Both bodies, 480 samples per loop plus the keys: planted regions slide < 2 mm (the M3 gate), also in runs that
+     * Both bodies, 480 samples per loop plus the keys: planted regions slide < 2 mm (the M3 gate; each vertex from its touch, within 1 mm of the floor, until it lifts), also in runs that
      * cross the wrap (M3MovesTest splits them there); nothing goes 2 mm through the floor; static moves keep the CoM
      * 2 cm inside the support; nothing is inside a prop (a hand's skin may press 2 mm on it).
      */
@@ -144,15 +144,19 @@ class M3BreakTest {
                     // runs on the loop's circle: each starts where the sample before it is off (all on: one run from 0)
                     val starts = times.indices.filter { on[it] && !on[(it - 1 + times.size) % times.size] }.ifEmpty { listOf(0) }
                     for (s in starts) {
-                        val cand = reg.getValue(bit).filter { pos[s][3 * it + 1] < CONTACT_Y }
+                        // each vertex from its touch (within TOUCH_Y) until it lifts, against the ground under it
+                        val cand = reg.getValue(bit)
+                        val at = IntArray(cand.size) { -1 }; val atLaps = DoubleArray(cand.size)
                         var k = s; var laps = 0.0; var steps = 0
                         while (steps < times.size && on[k]) {
-                            for (v in cand) {
-                                if (pos[k][3 * v + 1] >= CONTACT_Y) continue
-                                val dx = (pos[k][3 * v] - pos[s][3 * v]).toDouble()
-                                val dz = pos[k][3 * v + 2] - pos[s][3 * v + 2] + (ground[k] + laps - ground[s])
+                            for ((ci, v) in cand.withIndex()) {
+                                if (pos[k][3 * v + 1] >= TOUCH_Y) { at[ci] = -1; continue }
+                                if (at[ci] < 0) { at[ci] = k; atLaps[ci] = laps; continue }
+                                val a0 = at[ci]
+                                val dx = (pos[k][3 * v] - pos[a0][3 * v]).toDouble()
+                                val dz = pos[k][3 * v + 2] - pos[a0][3 * v + 2] + (ground[k] + laps - ground[a0] - atLaps[ci])
                                 val d = sqrt(dx * dx + dz * dz)
-                                if (d > slide) { slide = d; slideWhat = "${M3MovesTest.BITS[bit]} ${"%.3f".format(times[s])}->${"%.3f".format(times[k])} s" }
+                                if (d > slide) { slide = d; slideWhat = "${M3MovesTest.BITS[bit]} ${"%.3f".format(times[a0])}->${"%.3f".format(times[k])} s" }
                             }
                             val nk = (k + 1) % times.size
                             if (nk == 0) laps += belt * move.period
@@ -518,6 +522,7 @@ class M3BreakTest {
 
     companion object {
         const val CONTACT_Y = M3MovesTest.CONTACT_Y
+        const val TOUCH_Y = M3MovesTest.TOUCH_Y
 
         /** M3MovesTest's contact regions (bit index -> vertex ids). */
         fun regions(mesh: KMesh, frame: BodyFrame): Map<Int, IntArray> {
