@@ -196,9 +196,16 @@ fun main(args: Array<String>) {
                 val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
                 ctl.camera.viewProj(vp, 0, e)
                 val j = r.body.joints
-                // two thirds of the way from the left hip to the left knee, a little in front: the quads
-                val x = j[42] + (j[45] - j[42]) * 0.65; val y = j[43] + (j[46] - j[43]) * 0.65; val z = j[44] + (j[47] - j[44]) * 0.65
-                Mat4.transform(vp, 0, x.toFloat(), y.toFloat(), z.toFloat() + 0.06f, q)
+                // halfway from the left hip to the left knee, 7 cm out on the thigh's front (up and forward, taken off
+                // the thigh's own line so a flat thigh at the squat's bottom still points at the quads, not the kneecap)
+                val dx = j[45] - j[42]; val dy = j[46] - j[43]; val dz = j[47] - j[44]
+                val dl = Math.sqrt(dx * dx + dy * dy + dz * dz)
+                val ux = dx / dl; val uy = dy / dl; val uz = dz / dl
+                val along = uy + uz
+                var nx = -along * ux; var ny = 1.0 - along * uy; var nz = 1.0 - along * uz
+                val nl = Math.sqrt(nx * nx + ny * ny + nz * nz); nx /= nl; ny /= nl; nz /= nl
+                val x = j[42] + dx * 0.5 + nx * 0.07; val y = j[43] + dy * 0.5 + ny * 0.07; val z = j[44] + dz * 0.5 + nz * 0.07
+                Mat4.transform(vp, 0, x.toFloat(), y.toFloat(), z.toFloat(), q)
                 ctl.tapName(q[0] / q[3], q[1] / q[3])
                 nanos += 16_666_667L; ctl.frame(nanos)
                 big.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
