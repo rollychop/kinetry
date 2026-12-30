@@ -1,0 +1,76 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources NO-SOURCE
+> Task :compileKotlin
+w: file:///home/runner/work/kinetry/kinetry/core/src/main/kotlin/app/klabs/kinetry/core/cue/GuidePlan.kt:148:86 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/core/src/main/kotlin/app/klabs/kinetry/core/cue/GuidePlan.kt:196:30 Condition is always 'true'.
+
+> Task :compileJava NO-SOURCE
+> Task :classes UP-TO-DATE
+
+> Task :run
+EGL 1.5, llvmpipe (LLVM 20.1.2, 256 bits), OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5, pbuffer
+body-f LOD0: pose (CPU deform + upload + shadow mask) 10.62 ms/frame on llvmpipe
+body-m LOD0: pose (CPU deform + upload + shadow mask) 9.88 ms/frame on llvmpipe
+f-front-top body pixels 3.8 %
+f-three_quarter-top body pixels 3.5 %
+f-side-top body pixels 2.9 %
+f-back-top body pixels 4.2 %
+f-top-top body pixels 2.4 %
+f-front-bottom body pixels 2.5 %
+f-three_quarter-bottom body pixels 2.9 %
+f-side-bottom body pixels 3.6 %
+f-back-bottom body pixels 2.6 %
+f-top-bottom body pixels 4.0 %
+f-dark-bottom body pixels 2.8 %
+f-tone0-bottom body pixels 2.8 %
+f-tone1-bottom body pixels 2.8 %
+f-tone2-bottom body pixels 2.8 %
+f-tone3-bottom body pixels 2.7 %
+m-front-top body pixels 4.6 %
+m-three_quarter-top body pixels 4.4 %
+m-side-top body pixels 2.9 %
+m-back-top body pixels 5.0 %
+m-top-top body pixels 1.9 %
+m-front-bottom body pixels 3.0 %
+m-three_quarter-bottom body pixels 3.2 %
+m-side-bottom body pixels 3.6 %
+m-back-bottom body pixels 2.7 %
+m-top-bottom body pixels 3.5 %
+m-dark-bottom body pixels 3.1 %
+f-low-three_quarter-bottom body pixels 2.8 %
+f-front-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-three_quarter-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-side-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-back-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-top-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-front-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-side-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-back-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-top-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-dark-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone0-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone1-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone2-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone3-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-front-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-three_quarter-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-side-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-back-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-top-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-front-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-side-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-back-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-top-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-dark-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-low-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+double-tap on the face: settled in 51 frames at zoom 3.0 (follow true)
+double-tap on the knee: settled in 50 frames (follow true)
+render-test ok: 27 goldens
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798590717625.json
+
+BUILD SUCCESSFUL in 2m 12s
+2 actionable tasks: 2 executed
