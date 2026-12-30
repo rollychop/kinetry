@@ -14,19 +14,29 @@ import kotlin.math.sqrt
  */
 object M3Preview {
     fun sheet(mesh: KMesh, sex: String, move: Move3d, times: DoubleArray, extra: ((Motion3d, BodyDeformer) -> List<DoubleArray>)? = null, name: String = move.id) {
-        val frame = BodyFrame.of(mesh, sex)
-        val mo = Motion3d(frame)
-        val def = BodyDeformer(mesh, appRules = true)
-        val pose = Pose3d()
-        val bm = DoubleArray(12 * mesh.bones.size)
+        val body = app.klabs.kinetry.core.render3d.PosedBody(mesh, sex)
+        val mo = body.motion
+        val def = body.deformer
+        val pm = app.klabs.kinetry.core.render3d.PropMesh.dumbbell()
         val yaws = doubleArrayOf(0.0, 90.0, 35.0, 180.0)
         val cw = 260; val ch = 320
         val img = BufferedImage(cw * yaws.size, ch * times.size, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics(); g.color = Color(225, 225, 230); g.fillRect(0, 0, img.width, img.height)
         for ((ti, t) in times.withIndex()) {
-            mo.evaluate(move, t, pose)
-            def.deform(pose, bm)
-            val tris = extra?.invoke(mo, def).orEmpty()
+            body.update(move, t)
+            val tris = extra?.invoke(mo, def).orEmpty().toMutableList()
+            for (k in 0 until body.propCount) {
+                val m = body.propM; val o = 16 * k
+                fun w(i: Int, out: DoubleArray, q: Int) {
+                    val x = pm.vertices[6 * i]; val y = pm.vertices[6 * i + 1]; val z = pm.vertices[6 * i + 2]
+                    for (r in 0 until 3) out[q + r] = (m[o + r] * x + m[o + 4 + r] * y + m[o + 8 + r] * z + m[o + 12 + r]).toDouble()
+                }
+                for (tt in 0 until pm.indices.size / 3) {
+                    val e = DoubleArray(9)
+                    w(pm.indices[3 * tt].toInt(), e, 0); w(pm.indices[3 * tt + 1].toInt(), e, 3); w(pm.indices[3 * tt + 2].toInt(), e, 6)
+                    tris += e
+                }
+            }
             for ((yi, yaw) in yaws.withIndex()) draw(img, cw * yi, ch * ti, cw, ch, def.positions, mesh.indices, yaw, tris, mo)
         }
         g.color = Color.BLACK

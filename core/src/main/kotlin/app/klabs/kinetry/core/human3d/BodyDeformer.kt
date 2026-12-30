@@ -151,10 +151,55 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
         appJoints = jn; appWeights = w
     }
 
+    /** Finger curl round a handle, 0..1 (app rule; needs [prepareGrip]). */
+    var grip = 0.0
+    private var gripDelta: DoubleArray? = null
+
+    /**
+     * The fist on a handle (M3 props; the pack has no finger bones): each hand's vertices past the knuckle line are
+     * wrapped round the handle's axis (across the palm, on its surface) in the rest pose, arc length kept, so the
+     * fingers close round the bar; [grip] blends it in. Axes from [frame] ([BodyFrame.handL]).
+     */
+    fun prepareGrip(frame: BodyFrame) {
+        if (frame.handL.size != 8 || frame.handR.size != 8) return
+        val d = DoubleArray(3 * v)
+        val p = mesh.positions
+        for ((sd, h) in listOf(frame.handL, frame.handR).withIndex()) {
+            val hb = mesh.logicalBone(if (sd == 0) "wrist_l" else "wrist_r")
+            val wb = mesh.bones[hb]
+            val ax = h[0]; val ay = h[1]; val az = h[2]; val nx = h[3]; val ny = h[4]; val nz = h[5]
+            val bx = ay * nz - az * ny; val by = az * nx - ax * nz; val bz = ax * ny - ay * nx
+            val sk = GRIP_KNUCKLE * h[7]
+            val axisT = h[6] + GRIP_HANDLE_R
+            for (i in 0 until v) {
+                var hw = 0.0
+                for (k in 0 until 4) if (mesh.joints[4 * i + k] == hb) hw = mesh.weights[4 * i + k]
+                if (hw < 0.5) continue
+                val ex = p[3 * i] - wb.bindX; val ey = p[3 * i + 1] - wb.bindY; val ez = p[3 * i + 2] - wb.bindZ
+                val sAlong = ex * ax + ey * ay + ez * az - sk
+                if (sAlong <= 0) continue
+                val t = ex * nx + ey * ny + ez * nz
+                val wAcross = ex * bx + ey * by + ez * bz
+                val rho = axisT - t
+                if (rho <= 0.004) continue
+                val phi = minOf(sAlong / rho, GRIP_MAX)
+                // new = knuckle + n axisT + rho (sin phi a - cos phi n) + w b
+                val la = sk + rho * kotlin.math.sin(phi); val ln = axisT - rho * kotlin.math.cos(phi)
+                d[3 * i] = wb.bindX + la * ax + ln * nx + wAcross * bx - p[3 * i]
+                d[3 * i + 1] = wb.bindY + la * ay + ln * ny + wAcross * by - p[3 * i + 1]
+                d[3 * i + 2] = wb.bindZ + la * az + ln * nz + wAcross * bz - p[3 * i + 2]
+            }
+        }
+        gripDelta = d
+    }
+
     private fun lbs(m: DoubleArray) {
         val p = mesh.positions; val jn = appJoints; val w = appWeights
+        val gd = if (grip > 0.0) gripDelta else null
+        val g = grip
         for (i in 0 until v) {
-            val x = p[3 * i]; val y = p[3 * i + 1]; val z = p[3 * i + 2]
+            var x = p[3 * i]; var y = p[3 * i + 1]; var z = p[3 * i + 2]
+            if (gd != null) { x += g * gd[3 * i]; y += g * gd[3 * i + 1]; z += g * gd[3 * i + 2] }
             var ox = 0.0; var oy = 0.0; var oz = 0.0
             for (k in 0 until 4) {
                 val wk = w[4 * i + k]
@@ -426,6 +471,13 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
          * The runtime parent frame of shape [i]: for a hinge shape, the deformation bone with the same control as the
          * file's frame A and the largest twist fraction; for a swing shape, frame A itself (runtime.py does the same).
          */
+        /** The knuckle line, as a fraction of the hand's length from the wrist joint. */
+        const val GRIP_KNUCKLE = 0.52
+        /** A dumbbell handle's radius (m); its axis lies this far out from the palm's surface. */
+        const val GRIP_HANDLE_R = 0.016
+        /** The fingers wrap at most this far round the handle (radians). */
+        const val GRIP_MAX = 3.6
+
         fun hingeParentFrame(mesh: KMesh, i: Int): Int {
             val c = mesh.correctives[i]
             if (c.kind != 0) return c.frameA

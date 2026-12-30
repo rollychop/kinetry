@@ -58,14 +58,16 @@ class M3MovesTest {
         val fails = ArrayList<String>()
         for (sx in sexes) {
             val mesh = H3dPacks.mesh(sx)
-            val frame = BodyFrame.of(mesh, sx)
-            val motion = Motion3d(frame)
+            val body = app.klabs.kinetry.core.render3d.PosedBody(mesh, sx)
+            val frame = body.frame
+            val motion = body.motion
             val skel = Skeleton.of(mesh)
-            val d = BodyDeformer(mesh, appRules = true)
+            val d = body.deformer
             val m = DoubleArray(12 * skel.boneCount)
             val pose = Pose3d()
             val reg = regions(mesh, frame)
             val straight = DoubleArray(4)
+            d.grip = 0.0
             d.deform(PoseKeys.pose("knee0", skel), m)
             for (s in 0..1) straight[s] = Hinges.knee(mesh, d, s)
             d.deform(PoseKeys.pose("elbow0", skel), m)
@@ -76,9 +78,13 @@ class M3MovesTest {
                 val pos = Array(times.size) { DoubleArray(0) }
                 val ground = DoubleArray(times.size)
                 var minY = 1e9; var minMargin = 1e9; var lowWhat = ""; var miss = 0.0; var missAt = 0.0
+                var inProp = 0; var inPropAt = 0.0
+                val handBones = setOf(skel.logicalBone[Motion3d.WRIST_L], skel.logicalBone[Motion3d.WRIST_R])
                 for ((i, t) in times.withIndex()) {
-                    motion.evaluate(move, t, pose)
-                    d.deform(pose, m)
+                    body.update(move, t)
+                    val n = Props.inside(body, mesh) { dominant(mesh, it) !in handBones }
+                    if (n > inProp) { inProp = n; inPropAt = t; if (System.getenv("H3D_DEBUG") == "1") { println("inside ${move.id} $sx t=$t: " + Props.whoInside.keys.groupBy { skel.bones[dominant(mesh, it)].name }.mapValues { it.value.size }); } }
+                    Props.whoInside.clear()
                     pos[i] = d.positions.copyOf()
                     ground[i] = motion.groundShift
                     if (motion.ikMiss > miss) { miss = motion.ikMiss; missAt = t }
@@ -109,8 +115,7 @@ class M3MovesTest {
                     }
                 }
                 // knees and elbows at the deepest frame
-                motion.evaluate(move, move.stillTime(), pose)
-                d.deform(pose, m)
+                body.update(move, move.stillTime())
                 var knee = 1e9; var elbow = 1e9
                 for (s in 0..1) {
                     knee = min(knee, Hinges.knee(mesh, d, s) / straight[s])
@@ -119,9 +124,10 @@ class M3MovesTest {
                 println(
                     "m3 $sx ${move.id}: slide ${"%.2f".format(slide * 1e3)} mm ($slideWhat), lowest ${"%.2f".format(minY * 1e3)} mm ($lowWhat), " +
                         (if (move.staticBalance) "CoM margin ${"%.1f".format(minMargin * 100)} cm, " else "") +
-                        "IK miss ${"%.2f".format(miss * 1e3)} mm, knee ${"%.3f".format(knee)}, elbow ${"%.3f".format(elbow)} at ${"%.2f".format(move.stillTime())} s",
+                        "IK miss ${"%.2f".format(miss * 1e3)} mm, ${if (move.prop != Prop.NONE) "in prop $inProp, " else ""}knee ${"%.3f".format(knee)}, elbow ${"%.3f".format(elbow)} at ${"%.2f".format(move.stillTime())} s",
                 )
                 val id = "$sx ${move.id}"
+                if (inProp > 0) fails += "$id: $inProp body vertices inside the held prop at $inPropAt s"
                 if (miss > 0.0005) fails += "$id: a limb misses its target by ${miss * 1e3} mm at $missAt s"
                 if (slide >= 0.002) fails += "$id: contact slides ${slide * 1e3} mm ($slideWhat)"
                 if (minY < -0.002) fails += "$id: ${-minY * 1e3} mm through the floor"
@@ -229,6 +235,33 @@ class M3MovesTest {
         /** A planted region's vertices within this of the floor when it lands are the ones that must stay. */
         const val CONTACT_Y = 0.006
         val BITS = listOf("left foot", "right foot", "left ball", "right ball", "left hand", "right hand", "left knee", "right knee")
+    }
+}
+
+/** Body vertices inside a held dumbbell (handle or heads, 1 mm in from its surface) after [PosedBody.update]. */
+internal object Props {
+    val whoInside = HashMap<Int, Double>()
+    fun inside(body: app.klabs.kinetry.core.render3d.PosedBody, mesh: KMesh, counts: (Int) -> Boolean): Int {
+        var n = 0
+        val p = body.deformer.positions
+        val pm = app.klabs.kinetry.core.render3d.PropMesh
+        for (k in 0 until body.propCount) {
+            val m = body.propM; val o = 16 * k
+            for (v in 0 until mesh.vertexCount) {
+                if (!counts(v)) continue
+                val dx = p[3 * v] - m[o + 12]; val dy = p[3 * v + 1] - m[o + 13]; val dz = p[3 * v + 2] - m[o + 14]
+                // local = R^T (p - t): R's columns are m[o..o+2], m[o+4..], m[o+8..]
+                val x = dx * m[o] + dy * m[o + 1] + dz * m[o + 2]
+                val y = dx * m[o + 4] + dy * m[o + 5] + dz * m[o + 6]
+                val z = dx * m[o + 8] + dy * m[o + 9] + dz * m[o + 10]
+                val r2 = y * y + z * z; val ax = kotlin.math.abs(x)
+                val inHandle = ax < pm.HALF_HANDLE && r2 < (pm.HANDLE_RADIUS - 0.001) * (pm.HANDLE_RADIUS - 0.001)
+                val ri = pm.PLATE_RADIUS * 0.866 - 0.001
+                val inHead = ax > pm.HALF_HANDLE + 0.001 && ax < pm.HALF_HANDLE + pm.PLATE_WIDTH - 0.001 && r2 < ri * ri
+                if (inHandle || inHead) { n++; if (System.getenv("H3D_DEBUG") == "1") whoInside[v] = x }
+            }
+        }
+        return n
     }
 }
 
