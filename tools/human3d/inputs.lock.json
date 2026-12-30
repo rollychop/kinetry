@@ -1,5 +1,5 @@
 {
-  "human3dVersion": 5,
+  "human3dVersion": 6,
   "note": "Every input of the 3D human pipeline, pinned. Empty version/revision/sha256 = not pinned yet: the build resolves and prints it (discover.py) and publish refuses to run.",
   "mirrorRelease": "human3d-inputs",
   "blender": {
