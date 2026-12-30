@@ -79,7 +79,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.GaitMove
+import app.klabs.kinetry.core.human3d.Move3d
+import app.klabs.kinetry.core.human3d.Prop
 import app.klabs.kinetry.core.human3d.Human3dPackException
 import app.klabs.kinetry.core.human3d.KMeshFormatException
 import app.klabs.kinetry.core.render3d.HumanRenderer
@@ -113,9 +115,11 @@ import java.io.IOException
 fun Human3dHeader(
     exerciseName: String,
     archetype: String?,
-    /** The exercise uses a weight the 3D view doesn't hold yet (props come in M3): says so under the view. */
+    /** The exercise uses a weight; the view says so when its move holds none (the dumbbell moves draw one). */
     withoutWeight: Boolean,
     modifier: Modifier = Modifier,
+    /** The exercise's id: M3 moves play by id (lunges, push-ups, curls, walk, jog ...); the squat family also by archetype. */
+    exerciseId: String? = null,
     source: BodyPackSource? = null,
     store: H3dSettingsSource? = null,
     /** Tests: force GLES 3 support on or off. */
@@ -124,7 +128,14 @@ fun Human3dHeader(
     fullScreenOpen: Boolean = false,
     drawing: @Composable (Modifier) -> Unit,
 ) {
-    val clip = Human3d.clipFor(archetype)
+    val ref = remember(exerciseId, archetype) { Human3d.clipFor(exerciseId, archetype) }
+    if (ref == null) { drawing(modifier); return }
+    // the move itself off the main thread (a walk or jog reads and parses its gait data); the drawing shows until it is
+    // ready, and stays if its data is missing (C4)
+    val loaded by produceState(ref.now, ref) {
+        if (value == null) value = withContext(Dispatchers.Default) { runCatching { ref.load() }.getOrNull() }
+    }
+    val clip = loaded
     if (clip == null) { drawing(modifier); return }
     val context = LocalContext.current
     val src = source ?: Human3dTestHooks.source ?: remember { Human3dPacks.get(context) }
@@ -201,7 +212,7 @@ fun Human3dHeader(
             }
             is H3dTile.Downloading -> ProgressCard(waiting = null, body = tile.body, done = tile.done, total = tile.total, onMobileData = null, onCancel = { src.cancel() })
             is H3dTile.Ready -> Viewer3dCard(
-                exerciseName, clip, tile.body, s, src, withoutWeight, fullScreenOpen,
+                exerciseName, clip, tile.body, s, src, withoutWeight && clip.prop == Prop.NONE, fullScreenOpen,
                 onGlFailed = {
                     Human3d.failedThisSession = true
                     failed = true
@@ -325,7 +336,7 @@ internal fun backdropColor(): Color {
 @Composable
 private fun Viewer3dCard(
     exerciseName: String,
-    clip: Clip3d,
+    clip: Move3d,
     body: Body,
     settings: Human3dSettings,
     src: BodyPackSource,
@@ -345,8 +356,9 @@ private fun Viewer3dCard(
     val reduce = Kt.reduceMotion
     // the view survives the activity being re-created (process death) and the card scrolling away (S8)
     val saved = rememberSaveable(clip, saver = SavedView.Saver) { SavedView() }
+    val spy = LocalH3dControllerSpy.current
     val controller = remember(clip) {
-        ViewerController(clip, reduce) { hub.wake() }.also { c -> saved.applyTo(c) }
+        ViewerController(clip, reduce) { hub.wake() }.also { c -> saved.applyTo(c); spy?.invoke(c) }
     }
     LaunchedEffect(reduce) { controller.instantMoves = reduce }
     var firstFrame by remember(body, tier) { mutableStateOf(false) }
@@ -375,11 +387,11 @@ private fun Viewer3dCard(
                             val tracker = VelocityTracker()
                             detectHorizontalDragGestures(
                                 onDragStart = { tracker.resetTracking() },
-                                onDragEnd = { controller.fling(tracker.calculateVelocity().x * degPerPx) },
+                                onDragEnd = { controller.flingScreen(tracker.calculateVelocity().x, degPerPx) },
                             ) { change, dx ->
                                 change.consume()
                                 tracker.addPosition(change.uptimeMillis, change.position)
-                                controller.drag(dx * degPerPx, 0f)
+                                controller.dragScreen(dx, 0f, degPerPx)
                             }
                         }
                         .viewerSemantics(exerciseName, controller, ui),
@@ -400,14 +412,20 @@ private fun Viewer3dCard(
         }
         val notes = buildList {
             if (withoutWeight) add(stringResource(R.string.h3d_without_weight))
+            // a walk or jog plays in place: the floor moves back under the feet, as on a treadmill
+            if (clip is GaitMove) add(stringResource(R.string.h3d_in_place))
             add(stringResource(R.string.h3d_hint_inline))
             if (ui.hot) add(stringResource(R.string.h3d_hot))
         }
         Text(notes.joinToString(" "), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
+        // CC BY data (walk, jog): its credit shows wherever it plays, on its own line
+        if (clip.credit != null) {
+            Text(stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
+        }
     }
     val a = assets?.getOrNull()
     if (full && (a != null || LocalH3dPoster.current != null)) {
-        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, onClose = { full = false }, onFailed = onGlFailed)
+        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, credit = clip.credit != null, onClose = { full = false }, onFailed = onGlFailed)
     }
 }
 
@@ -429,21 +447,24 @@ internal class SavedView(
     var yaw: Float = Float.NaN,
     var pitch: Float = Float.NaN,
     var zoom: Float = 1f,
+    /** Seconds into the clip (a view paused at the bottom comes back at the bottom); NaN: not saved. */
+    var time: Float = Float.NaN,
 ) {
     fun applyTo(c: ViewerController) {
         playing?.let { if (it != c.playing) c.setPlaying(it) }
         if (half) c.setHalfSpeed(true)
         if (!yaw.isNaN() && !pitch.isNaN()) c.restore(yaw, pitch, zoom)
+        if (!time.isNaN()) c.seek(time.toDouble())
     }
 
     fun readFrom(c: ViewerController) {
-        playing = c.playing; half = c.halfSpeed; yaw = c.yawNow; pitch = c.pitchNow; zoom = c.zoomNow
+        playing = c.playing; half = c.halfSpeed; yaw = c.yawNow; pitch = c.pitchNow; zoom = c.zoomNow; time = c.time.toFloat()
     }
 
     companion object {
         val Saver: androidx.compose.runtime.saveable.Saver<SavedView, Any> = androidx.compose.runtime.saveable.listSaver(
-            save = { listOf(it.playing?.let { p -> if (p) 1f else 0f } ?: -1f, if (it.half) 1f else 0f, it.yaw, it.pitch, it.zoom) },
-            restore = { l -> SavedView(if (l[0] < 0f) null else l[0] > 0.5f, l[1] > 0.5f, l[2], l[3], l[4]) },
+            save = { listOf(it.playing?.let { p -> if (p) 1f else 0f } ?: -1f, if (it.half) 1f else 0f, it.yaw, it.pitch, it.zoom, it.time) },
+            restore = { l -> SavedView(if (l[0] < 0f) null else l[0] > 0.5f, l[1] > 0.5f, l[2], l[3], l[4], l.getOrElse(5) { Float.NaN }) },
         )
     }
 }
@@ -502,8 +523,8 @@ private fun Modifier.viewerSemantics(exerciseName: String, controller: ViewerCon
     val presets = OrbitCamera.Preset.entries.map { p -> stringResource(R.string.h3d_show_from, facingWord(p)) to p }
     val playLabel = stringResource(if (ui.playing) R.string.h3d_pause else R.string.h3d_play)
     val actions = buildList {
-        add(CustomAccessibilityAction(left) { controller.rotate(-45f); true })
-        add(CustomAccessibilityAction(right) { controller.rotate(45f); true })
+        add(CustomAccessibilityAction(left) { controller.turnLeft(); true })
+        add(CustomAccessibilityAction(right) { controller.turnRight(); true })
         add(CustomAccessibilityAction(zoomIn) { controller.zoom(1.5f); true })
         add(CustomAccessibilityAction(zoomOut) { controller.zoom(1f / 1.5f); true })
         for ((label, p) in presets) add(CustomAccessibilityAction(label) { controller.preset(p); true })
@@ -559,6 +580,8 @@ private fun FullScreenViewer(
     look: HumanRenderer.Look,
     tone: Int,
     ui: ViewerUi,
+    /** Show the gait data's credit (CC BY) under the controls. */
+    credit: Boolean,
     onClose: () -> Unit,
     onFailed: () -> Unit,
 ) {
@@ -592,13 +615,13 @@ private fun FullScreenViewer(
                                         controller.zoom(zoom)
                                     }
                                 }
-                                if (pan != Offset.Zero) controller.drag(pan.x * degPerPx, pan.y * degPerPx)
+                                if (pan != Offset.Zero) controller.dragScreen(pan.x, pan.y, degPerPx)
                                 event.changes.firstOrNull()?.let { tracker.addPosition(it.uptimeMillis, it.position) }
                                 event.changes.forEach { if (it.positionChanged()) it.consume() }
                             } while (event.changes.any { it.pressed })
                             if (!multi) {
-                                val v = tracker.calculateVelocity().x * degPerPx
-                                if (kotlin.math.abs(v) > 30f) controller.fling(v)
+                                val vx = tracker.calculateVelocity().x
+                                if (kotlin.math.abs(vx * degPerPx) > 30f) controller.flingScreen(vx, degPerPx)
                             }
                         }
                     }
@@ -654,6 +677,12 @@ private fun FullScreenViewer(
                     stringResource(R.string.h3d_hint_full), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
                     modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp).alpha(hintAlpha),
                 )
+                if (credit) {
+                    Text(
+                        stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp),
+                    )
+                }
             }
         }
     }

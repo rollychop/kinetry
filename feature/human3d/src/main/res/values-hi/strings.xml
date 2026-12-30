@@ -39,6 +39,7 @@
     <string name="h3d_full_screen">पूरी स्क्रीन</string>
     <string name="h3d_close">बंद करें</string>
     <string name="h3d_without_weight">वज़न के बिना दिखाया गया है।</string>
+    <string name="h3d_in_place">एक ही जगह पर दिखाया गया है, जैसे ट्रेडमिल पर।</string>
     <string name="h3d_hint_inline">घुमाने के लिए दाएँ-बाएँ खींचें। ज़ूम के लिए पूरी स्क्रीन खोलें।</string>
     <string name="h3d_hint_full">घुमाने के लिए खींचें। ज़ूम के लिए दो उँगलियों से फैलाएँ। किसी हिस्से को पास से देखने के लिए उस पर दो बार टैप करें, फिर से टैप करने पर वापस।</string>
     <string name="h3d_hot">फ़ोन ठंडा होने तक हलचल रुकी है।</string>
@@ -86,4 +87,5 @@
     <string name="h3d_credit_gnm">शरीर: Google का GNM Body v4, Apache License 2.0, बदला हुआ।</string>
     <string name="h3d_credit_skin">त्वचा का विवरण, आँखें, भौंहें और बाल: MakeHuman सिस्टम एसेट, CC0।</string>
     <string name="h3d_credit_light">स्टूडियो रोशनी: Poly Haven, CC0।</string>
+    <string name="h3d_credit_gait">चलना/जॉग: Carter et al. 2024, Univ. of Bath डेटा 1341 का औसत, CC BY 4.0।</string>
 </resources>

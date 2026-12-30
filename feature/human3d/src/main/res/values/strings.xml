@@ -43,6 +43,7 @@
     <string name="h3d_full_screen">Full screen</string>
     <string name="h3d_close">Close</string>
     <string name="h3d_without_weight">Shown without the weight.</string>
+    <string name="h3d_in_place">Shown in place, as on a treadmill.</string>
     <string name="h3d_hint_inline">Drag sideways to turn. Open full screen to zoom.</string>
     <string name="h3d_hint_full">Drag to turn. Pinch to zoom. Double-tap a part to zoom in on it, again to zoom out.</string>
     <string name="h3d_hot">The motion is paused while the phone cools down.</string>
@@ -92,4 +93,5 @@
     <string name="h3d_credit_gnm">Body: GNM Body v4 by Google, Apache License 2.0, modified.</string>
     <string name="h3d_credit_skin">Skin detail, eyes, brows and hair: MakeHuman system assets, CC0.</string>
     <string name="h3d_credit_light">Studio light: Poly Haven, CC0.</string>
+    <string name="h3d_credit_gait">Walk/jog: averaged from Carter et al. 2024, Univ. of Bath data 1341, CC BY 4.0.</string>
 </resources>

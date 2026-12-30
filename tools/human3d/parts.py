@@ -254,6 +254,198 @@ def retint(img, rgb, size, card_uv=None):
     return Image.fromarray(np.round(np.clip(out, 0, 1) * 255).astype(np.uint8), "RGBA"), info
 
 
+# v5 (M2 UI recheck 1, item 6): the cards' own front edge drew a hard, notched hairline at face zoom (the viewer
+# sharpens alpha to about one pixel for alpha-to-coverage, so a soft alpha ramp would come out as a smooth hard line
+# again). The front band now thins out strand by strand: over HAIRLINE_M from the hairline a strand texture (noise
+# smeared along the hair's flow, line integral convolution) decides which texels stay, fewer toward the edge, so the
+# hairline ends in single hairs with scalp between them. The male cap also gets strand direction: its source map is
+# a photo with blotches (it read mottled), so its broad shading is calmed and the same flow strands are laid in.
+HAIRLINE_M = {"f": 0.006, "m": 0.007}   # width of the thinning band (m)
+LIC_STEPS = 12                          # texels each way along the flow
+STRAND_GAIN = {"f": 0.0, "m": 0.45}     # strand contrast laid into the colour (luminance, x std)
+MOTTLE_KEEP = {"f": 1.0, "m": 0.45}     # power on the source's broad shading (1 = unchanged)
+TIP_LIGHT = 0.18                        # tips in the band a little lighter
+
+
+def _hair_frame(body, sex):
+    """Head centre and the flow source: the crown (short male cut: hair grows out from it) or the ponytail's tie
+    (female: hair pulled back toward it)."""
+    eyes = eye_spheres(body)
+    em = 0.5 * (eyes["l"][0] + eyes["r"][0])
+    c = em + np.array([0.0, 0.02, -0.085])
+    top = body.verts[body.segs == "head"][:, 1].max()
+    if sex == "m":
+        return c, np.array([0.0, top - 0.015, c[2] - 0.06]), 1.0
+    return c, c + np.array([0.0, 0.035, -0.095]), -1.0
+
+
+def _lic(noise, dirs, filled, steps=LIC_STEPS):
+    """Line integral convolution: each texel averages the noise along its flow line (both ways), stopping where the
+    line leaves the cards' texels; dirs are unit (row, col) steps."""
+    n = noise.shape[0]
+    rr, cc = np.nonzero(filled)
+    acc = noise[rr, cc].copy()
+    cnt = np.ones(len(rr))
+    for sgn in (1.0, -1.0):
+        r, c = rr.astype(float), cc.astype(float)
+        alive = np.ones(len(rr), bool)
+        for k in range(steps):
+            ir = np.clip(np.round(r).astype(int), 0, n - 1)
+            ic = np.clip(np.round(c).astype(int), 0, n - 1)
+            alive &= filled[ir, ic]
+            d = dirs[ir, ic]
+            r = r + sgn * d[:, 0]
+            c = c + sgn * d[:, 1]
+            ir = np.clip(np.round(r).astype(int), 0, n - 1)
+            ic = np.clip(np.round(c).astype(int), 0, n - 1)
+            alive &= filled[ir, ic] & (r >= 0) & (r < n) & (c >= 0) & (c < n)
+            w = alive * (1 - k / (steps + 1))
+            acc += w * noise[ir, ic]
+            cnt += w
+    out = np.zeros_like(noise)
+    out[rr, cc] = acc / cnt
+    return out
+
+
+def hair_look(img, hV, hT, hUV, body, sex, seed=7):
+    """The v5 hairline and strand pass on the re-tinted card texture (see HAIRLINE_M)."""
+    import bake
+    rgba = np.asarray(img.convert("RGBA"), np.float64) / 255
+    n = rgba.shape[0]
+    al = rgba[..., 3].copy()
+    lin = bake.srgb_to_lin(rgba[..., :3] * 255)
+    tri, bar = bake.rasterize(np.asarray(hUV, np.float64), n)
+    filled = tri >= 0
+    ti, b = tri[filled], bar[filled]
+    T = np.asarray(hT, np.int64)
+    P = np.einsum("tk,tkc->tc", b, hV[T[ti]])
+    Nv = rigmath.vertex_normals(hV, T)
+    Nn = _unit_rows(np.einsum("tk,tkc->tc", b, Nv[T[ti]]))
+    # flow in 3D: out from the crown (m) or back toward the tie (f), along the card
+    c, src, sgn = _hair_frame(body, sex)
+    g = sgn * (P - src)
+    g = _unit_rows(g - (g * Nn).sum(1, keepdims=True) * Nn)
+    # 3D -> texel (row, col) direction per triangle: pix = [D1 D2] pinv([E1 E2]) t
+    uv = np.asarray(hUV, np.float64)
+    pc = np.stack([uv[..., 0] * n - 0.5, n - 0.5 - uv[..., 1] * n], -1)
+    E = np.stack([hV[T[:, 1]] - hV[T[:, 0]], hV[T[:, 2]] - hV[T[:, 0]]], -1)          # (T, 3, 2)
+    D = np.stack([pc[:, 1] - pc[:, 0], pc[:, 2] - pc[:, 0]], -1)                      # (T, 2, 2)
+    G = np.einsum("tki,tkj->tij", E, E)
+    det = G[:, 0, 0] * G[:, 1, 1] - G[:, 0, 1] ** 2
+    ok = np.abs(det) > 1e-18
+    Gi = np.stack([np.stack([G[:, 1, 1], -G[:, 0, 1]], -1), np.stack([-G[:, 1, 0], G[:, 0, 0]], -1)], -2) / \
+        np.where(ok, det, 1.0)[:, None, None]
+    M = np.einsum("tij,tjk,tlk->til", D, Gi, E)                                       # (T, 2, 3)
+    pd = np.einsum("tij,tj->ti", M[ti], g)
+    pd = np.where(ok[ti][:, None], pd, 0.0)
+    pd = pd[:, ::-1]   # (col, row) -> (row, col)
+    dirs = np.zeros((n, n, 2))
+    dirs[filled] = _unit_rows(pd)
+    rng = np.random.default_rng(seed)
+    noise = rng.random((n, n))
+    s = _lic(noise, dirs, filled)
+    s2 = _lic(_lic(noise, dirs, filled, 4), dirs, filled)   # a little smoother, for the colour
+    # strand value as a rank in [0, 1] over the card texels (uniform, so a threshold is a density)
+    sv = np.zeros((n, n))
+    order = np.argsort(s[filled], kind="stable")
+    rank = np.empty(len(order))
+    rank[order] = (np.arange(len(order)) + 0.5) / len(order)
+    sv[filled] = rank
+    # the hairline: opaque texels on the face side of the head next to clear space that is outside every card or
+    # joined to it (holes between strands inside a card don't count): either the map's own alpha edge inside a card,
+    # or the mesh's open boundary where it lies on the skin (the female cap is many layered cards, each with an open
+    # edge over the others; only the bottom layer's edges are the hairline). The band's distance then grows across
+    # the cards' texels from those seeds, in 3D (it never jumps across a UV seam).
+    Pg = np.zeros((n, n, 3))
+    Pg[filled] = P
+    clear = (al < 0.5) | ~filled
+    sh8 = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1))
+    roll = lambda m, dy, dx: np.roll(np.roll(m, dy, 0), dx, 1)
+    any4 = lambda m: np.logical_or.reduce([roll(m, dy, dx) for dy, dx in sh8[:4]])
+    outside = ~filled
+    for _ in range(4 * n):
+        grown = outside | (clear & any4(outside))
+        if (grown == outside).all():
+            break
+        outside = grown
+    e = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), 1)
+    ue, cnt = np.unique(e, axis=0, return_counts=True)
+    be = ue[cnt == 1]
+    tt = np.linspace(0, 1, 6)[:, None, None]
+    bpts = (hV[be[:, 0]][None] * (1 - tt) + hV[be[:, 1]][None] * tt).reshape(-1, 3)
+    cand = filled & ~clear & any4(outside) & (Pg[..., 2] > c[2] - 0.02)
+    cr, cc_ = np.nonzero(cand)
+    Pc = Pg[cr, cc_]
+    alpha_edge = any4(outside & filled)[cr, cc_]
+    near_b = np.zeros(len(Pc), bool)
+    for i in range(0, len(Pc), 2048):
+        near_b[i:i + 2048] = np.sqrt(((Pc[i:i + 2048, None] - bpts[None]) ** 2).sum(-1).min(1)) < 0.002
+    # only where the skin just past it is bare: head vertices on the face side that no opaque hair covers (none
+    # straight out from them within 3 mm sideways, measured as arcs about the head centre; the male fringe stands
+    # 10-20 mm off the forehead, the female cap's cards lie in layers)
+    hd = np.nonzero((body.segs == "head") & (body.verts[:, 2] > c[2] - 0.04))[0]
+    Hu, Hr = _unit_rows(body.verts[hd] - c), np.linalg.norm(body.verts[hd] - c, axis=1)
+    opp = Pg[filled & (al > 0.6)][::2]
+    Ou, Or = _unit_rows(opp - c), np.linalg.norm(opp - c, axis=1)
+    covered = np.zeros(len(hd), bool)
+    for i in range(0, len(hd), 256):
+        cosm = np.clip(Hu[i:i + 256] @ Ou.T, -1, 1)
+        arc = Hr[i:i + 256, None] * np.arccos(cosm)
+        covered[i:i + 256] = ((arc < 0.003) & (Or[None] > Hr[i:i + 256, None])).any(1)
+    bu = Hu[~covered]
+    db = np.full(len(Pc), np.inf)
+    if len(bu):
+        Cu, Cr = _unit_rows(Pc - c), np.linalg.norm(Pc - c, axis=1)
+        for i in range(0, len(Pc), 2048):
+            db[i:i + 2048] = Cr[i:i + 2048] * np.arccos(np.clip(Cu[i:i + 2048] @ bu.T, -1, 1).max(1))
+    ok = (alpha_edge | near_b) & (db < 0.008)
+    seed = np.zeros((n, n), bool)
+    seed[cr[ok], cc_[ok]] = True
+    seeds = Pc[ok]
+    W = HAIRLINE_M[sex]
+    near = np.where(seed[..., None], Pg, np.inf)
+    dist = np.where(seed, 0.0, np.inf)
+    for _ in range(int(np.ceil(1.5 * W / 0.0004))):
+        for dy, dx in sh8:
+            cn = roll(near, dy, dx)
+            dd = np.linalg.norm(Pg - cn, axis=-1)
+            dd = np.where(np.isfinite(dd) & filled & roll(filled, dy, dx), dd, np.inf)
+            better = dd < dist
+            dist = np.where(better, dd, dist)
+            near = np.where(better[..., None], cn, near)
+    rho = np.where(np.isfinite(dist), smooth01(dist / W), 1.0)
+    keep = smooth01((sv + 1.15 * rho - 1.0) / 0.1 + 0.5)
+    band = filled & (rho < 1)
+    al_new = np.where(band, al * keep, al)
+    # colour: the male cap's broad shading calmed, strands laid in along the flow; tips in the band lighter
+    lum = np.einsum("hwc,c->hw", lin, [0.2126, 0.7152, 0.0722])
+    op = filled & (al > 0.5)
+    mean = max(float(lum[op].mean()), 1e-6) if op.any() else 1.0
+    low = bake.push_pull(np.where(op, lum, 0.0)[..., None], op)[..., 0]
+    low = bake.box_blur(bake.box_blur(low, 6), 6)
+    low = np.maximum(low, 1e-6)
+    detail = np.clip(lum / low, 0.2, 5.0)
+    k = MOTTLE_KEEP[sex]
+    gain = STRAND_GAIN[sex]
+    sn = np.zeros((n, n))
+    if op.any():
+        sn[filled] = (s2[filled] - s2[op].mean()) / max(float(s2[op].std()), 1e-6)
+    lum_new = mean * (low / mean) ** k * detail ** (0.4 if gain else 1.0) * np.clip(1 + gain * 0.5 * sn, 0.4, 1.8)
+    lum_new *= 1 + TIP_LIGHT * (1 - rho) * band
+    ratio = np.where(filled, lum_new / np.maximum(lum, 1e-6), 1.0)
+    col = np.clip(lin * ratio[..., None], 0, 1)
+    col = bake.push_pull(col, al_new > 0.02)
+    out = np.concatenate([bake.lin_to_srgb(col), al_new[..., None]], -1)
+    info = {"hairline_m": W, "seeds": int(len(seeds)), "band_texels": int(band.sum()),
+            "thinned_texels": int(((al > 0.5) & (al_new < 0.5)).sum()), "strand_gain": gain, "mottle_keep": k}
+    return Image.fromarray(np.round(np.clip(out, 0, 1) * 255).astype(np.uint8), "RGBA"), info
+
+
+def smooth01(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
 def eye_tint(img, rgb, size):
     """Our own iris colour: texels that are clearly coloured (the iris; the sclera and its veins are pale) take
     IRIS_SRGB times their luminance relative to the iris mean, faded by saturation; pupil and sclera kept."""
@@ -338,6 +530,8 @@ def build(body, mh, outdir):
     eye_img.save(os.path.join(outdir, "eyes.png"))
     hair_img, tinfo = retint(Image.open(os.path.join(mh, HAIR[sex] + "_diffuse.png")), HAIR_SRGB[sex], TEX_HAIR,
                              card_uv=hUV)
+    hair_img, linfo = hair_look(hair_img, hV, hT, hUV, body, sex)
+    tinfo["look"] = linfo
     hair_img.save(os.path.join(outdir, "hair.png"))
     hinfo["texture"] = tinfo
     # card vertices whose texture is opaque around them (the scalp paint follows these only)

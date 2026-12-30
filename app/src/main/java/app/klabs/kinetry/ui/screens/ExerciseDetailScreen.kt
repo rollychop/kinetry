@@ -158,11 +158,13 @@ fun ExerciseDetailScreen(
     ) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = stickyBarContentPadding()) {
             item {
-              // The squat family can also show the 3D person (M2): a Drawing | 3D switch over this tile.
+              // Exercises with a 3D move (squats, lunges, push-ups, planks, curls and raises, walk, jog) can also show the
+              // 3D person: a Drawing | 3D switch over this tile.
               app.klabs.kinetry.human3d.Human3dHeader(
                 exercise.name, exercise.glyph.archetype,
                 withoutWeight = exercise.equipment.any { it == app.klabs.kinetry.core.content.Equipment.DUMBBELL || it == app.klabs.kinetry.core.content.Equipment.KETTLEBELL || it == app.klabs.kinetry.core.content.Equipment.BARBELL },
                 fullScreenOpen = h3dFullScreen,
+                exerciseId = exercise.id,
               ) { tileModifier ->
                 Box(tileModifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f)) {
                     PoseGlyph(

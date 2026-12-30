@@ -80,10 +80,10 @@ class Human3dManifest private constructor(
     )
 
     companion object {
-        /** human3d-v4 (v3 plus an optional ao.ktx, softer squat correctives, a 22k LOD0, face and edge fixes). */
-        const val VERSION = 4
-        /** Manifest versions [parse] accepts (v3 and v4 are v2's format with one and two more textures). */
-        val VERSIONS = setOf(1, 2, 3, 4)
+        /** human3d-v5 (v4's format: feathered hairline, male hair strands, skin mask at 1024, shoulder tops, LOD0 knees). */
+        const val VERSION = 5
+        /** Manifest versions [parse] accepts (v3 to v5 are v2's format with one or two more textures). */
+        val VERSIONS = setOf(1, 2, 3, 4, 5)
         /** The only place packs come from (GitHub release assets of the app's own repository). */
         const val URL_PREFIX = "https://github.com/rollychop/kinetry/releases/download/"
         /** R5: a body pack stays at or under 2.5 MB. */

@@ -95,14 +95,14 @@ class OrbitCamera {
     var aspect = 1f
 
     /**
-     * Parts of the view's height (top, bottom; 0…0.35 each) that controls cover (full screen: the top bar, the chips
+     * Parts of the view's height (top 0…0.35, bottom 0…0.5: big text's chips, play row and credit) that controls cover (full screen: the top bar, the chips
      * and play row). The body is framed in the free band between them: an off-centre projection, so the band's
      * centre is the view's centre for fit, zoom, pinch and picks (UI critique 12).
      */
     var insetTop = 0f
         set(v) { field = v.coerceIn(0f, MAX_INSET) }
     var insetBottom = 0f
-        set(v) { field = v.coerceIn(0f, MAX_INSET) }
+        set(v) { field = v.coerceIn(0f, MAX_INSET_BOTTOM) }
     /** The free band's height as a part of the view's. */
     private val band: Float get() = 1f - insetTop - insetBottom
     /** The free band's aspect: what the framing fits. */
@@ -484,6 +484,8 @@ class OrbitCamera {
         const val GLIDE_OMEGA = 12f
         const val MAX_FLING = 720f
         const val MAX_INSET = 0.35f
+        /** The bottom bars may cover more (full screen at big text measures about 43 %); the band keeps 15 % at least. */
+        const val MAX_INSET_BOTTOM = 0.5f
         const val NEAR = 0.1f
 
         fun wrap180(d: Float): Float {

@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.render3d
 
-import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.Move3d
 
 /** Quality tiers (R10): what the device can carry. */
 enum class RenderTier(val lod: Int, val samples: Int, val fps: Int) {
@@ -38,7 +38,7 @@ object FramePolicy {
  * Rendering happens only when something changed (the clip plays, the camera moves, a resize); otherwise [frame]
  * says to stop ticking, and the next input asks for a frame again ([onWake]).
  */
-class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWake: () -> Unit = {}) {
+class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWake: () -> Unit = {}) {
     val camera = OrbitCamera()
 
     /** What the GL thread does this vsync. */
@@ -69,7 +69,7 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
 
     // GL thread state
     /** Seconds into the clip (looping). A still (Reduce motion) shows the bottom of the move. */
-    var time: Double = if (reduceMotion) bottomTime(clip) else 0.0
+    @Volatile var time: Double = if (reduceMotion) bottomTime(clip) else 0.0
         private set
     private var lastFrame = 0L
     private var lastDraw = 0L
@@ -96,8 +96,25 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
     @Volatile var yawNow = OrbitCamera.DEFAULT_YAW; private set
     @Volatile var pitchNow = OrbitCamera.DEFAULT_PITCH; private set
 
+    /** Camera degrees (yaw + moves the eye toward the body's left, +x). Gestures use [dragScreen] / [flingScreen]. */
     fun drag(dYawDeg: Float, dPitchDeg: Float) = queue { qYaw += dYawDeg; qPitch += dPitchDeg }
     fun fling(yawDegPerSec: Float) = queue { qFling = yawDegPerSec }
+
+    /**
+     * A finger drag on the view, in pixels (x right, y down): the body follows the finger like a turntable grabbed
+     * at its front (Rohit, release-17): finger right → the front of the body turns right on screen. That is the
+     * camera turning the other way ([yawForDragPx]). Finger down tips the top of the body toward the viewer (the eye
+     * rises: pitch +), as grabbing the front and pulling down would.
+     */
+    fun dragScreen(dxPx: Float, dyPx: Float, degPerPx: Float) = drag(yawForDragPx(dxPx, degPerPx), dyPx * degPerPx)
+
+    /** Lift-off at [vxPxPerSec] (finger speed, x right): the turn carries on the way the finger went. */
+    fun flingScreen(vxPxPerSec: Float, degPerPx: Float) = fling(yawForDragPx(vxPxPerSec, degPerPx))
+
+    /** TalkBack "Turn left": the front of the body turns left on screen, as a drag to the left does. */
+    fun turnLeft() = rotate(yawForDragPx(-1f, TURN_STEP_DEG))
+    /** TalkBack "Turn right": the front turns right on screen, as a drag to the right does. */
+    fun turnRight() = rotate(yawForDragPx(1f, TURN_STEP_DEG))
     fun zoom(factor: Float) = queue { qZoom *= factor; qZoomX = 0f; qZoomY = 0f }
     /** A pinch step: zoom by [factor] toward ([nx], [ny]) in normalised device coordinates (−1…1, y up). */
     fun zoomAt(factor: Float, nx: Float, ny: Float) = queue { qZoom *= factor; qZoomX = nx; qZoomY = ny }
@@ -113,6 +130,10 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
      * viewer sets them from its measured bars; the inline card leaves them at 0.
      */
     fun setInsets(top: Float, bottom: Float) = queue { qInsetTop = top; qInsetBottom = bottom; qDirty = true }
+
+    /** Jumps the clip to [t] seconds (a saved view after process death); applied at the next frame. */
+    fun seek(t: Double) = queue { qSeek = t; qDirty = true }
+    private var qSeek = Double.NaN
 
     /** Restores a saved view (process death): yaw, pitch and zoom jump there; the target goes home. */
     fun restore(yaw: Float, pitch: Float, zoom: Float) = queue { qRestore[0] = yaw; qRestore[1] = pitch; qRestore[2] = zoom; qRestoreSet = true }
@@ -217,6 +238,11 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
             qPickX = Float.NaN
             playNow = qPlaying
             half = qHalf
+            if (!qSeek.isNaN()) {
+                time = ((qSeek % clip.period) + clip.period) % clip.period
+                qSeek = Double.NaN
+                posed = false
+            }
         }
         val wasMoving = camera.moving
         camera.step(dt)
@@ -249,6 +275,15 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
     }
 
     companion object {
+        /** One TalkBack turn (degrees). */
+        const val TURN_STEP_DEG = 45f
+
+        /**
+         * Camera yaw for a finger move of [dxPx] (x right). The eye sits at yaw·(sin, cos) round the body; a point on
+         * the body's front lands at screen x ∝ −sin(yaw). So the yaw goes against the finger for the front to go with it.
+         */
+        fun yawForDragPx(dxPx: Float, degPerPx: Float): Float = -dxPx * degPerPx
+
         /** 2 ms of slack, so a 60 fps cap on a 60 Hz screen never drops a frame to vsync jitter (period unknown yet). */
         const val SLACK_NANOS = 2_000_000L
         const val VSYNC_WINDOW = 16
@@ -271,16 +306,7 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
             if (vsync <= 0L) 1_000_000_000L / cap.coerceIn(1, 120) - SLACK_NANOS
             else vsyncsPerFrame(vsync, cap) * vsync - vsync / 2
 
-        /** The deepest point of the move (the knee's largest value), for a still frame. */
-        fun bottomTime(clip: Clip3d): Double {
-            var best = 0.0; var bk = -1.0
-            val n = 200
-            for (i in 0 until n) {
-                val t = clip.period * i / n
-                val k = clip.knee.at(t)
-                if (k > bk) { bk = k; best = t }
-            }
-            return best
-        }
+        /** The deepest point of the move, for a still frame ([Move3d.stillTime]). */
+        fun bottomTime(clip: Move3d): Double = clip.stillTime()
     }
 }

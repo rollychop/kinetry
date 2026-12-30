@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.render3d
 
-import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.KMesh
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -62,13 +62,16 @@ class HumanRenderer(private val gl: Gles) {
     }
 
     lateinit var body: PosedBody; private set
-    private var clip: Clip3d? = null
+    private var clip: Move3d? = null
     private var vertexCount = 0
     private var indexCount = 0
 
     private var progBody = 0; private var progShadow = 0; private var progBlur = 0; private var progFloor = 0; private var progBack = 0
     private var progEye = 0; private var progHair = 0; private var progHairCut = 0
     private var vaoBody = 0; private var vaoFloor = 0; private var vaoEmpty = 0
+    /** Our dumbbell (M3): VAO, its buffers, index counts, and the steel and rubber colours. */
+    private var vaoProp = 0; private var vboProp = 0; private var iboProp = 0; private var propHandle = 0; private var propAll = 0
+    private var texSteel = 0; private var texRubber = 0
     private var vboDyn = 0; private var vboUv = 0; private var ibo = 0; private var vboFloor = 0
     private var texAlbedo = 0; private var texEnv = 0; private var texMask = 0; private var texNormal = 0; private var texAo = 0
     /** Per part: kind, VAO, its two buffers + index buffer, texture, index count, winding; drawn eyes then hair. */
@@ -101,6 +104,8 @@ class HumanRenderer(private val gl: Gles) {
     private var samplesFb = -1; private var samplesNow = 0
     /** The head's centre in bind space (the hair cards' round-normal origin). */
     private val hairCenter = FloatArray(3)
+    /** The ponytail's bend this frame (axis, angle: [HairSag]). */
+    private val sag = FloatArray(4)
     /** Uniform locations of the eye (0), hair (1) and cut hair (2) programs, [SurfaceU] order. */
     private val uPart = Array(3) { IntArray(SurfaceU.N) }
     private var uShLight = 0; private var uShRect = 0; private var uShModel = 0
@@ -168,6 +173,23 @@ class HumanRenderer(private val gl: Gles) {
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, GL.FLOAT, false, 8, 0)
         gl.bindVertexArray(0)
         vaoEmpty = gl.genVertexArray()
+
+        // the dumbbell, built in code (M3 props); drawn only while the move holds one
+        val pmesh = PropMesh.dumbbell()
+        vaoProp = gl.genVertexArray(); gl.bindVertexArray(vaoProp)
+        val pv = ByteBuffer.allocateDirect(4 * pmesh.vertices.size).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        pv.put(pmesh.vertices).flipped()
+        vboProp = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboProp)
+        gl.bufferData(GL.ARRAY_BUFFER, 4 * pmesh.vertices.size, pv, GL.STATIC_DRAW)
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, GL.FLOAT, false, 24, 0)
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, GL.FLOAT, false, 24, 12)
+        val pIdx = ByteBuffer.allocateDirect(2 * pmesh.indices.size).order(ByteOrder.nativeOrder()).asShortBuffer()
+        pIdx.put(pmesh.indices).flipped()
+        iboProp = gl.genBuffer(); gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, iboProp)
+        gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, 2 * pmesh.indices.size, pIdx, GL.STATIC_DRAW)
+        gl.bindVertexArray(0)
+        propHandle = pmesh.handleIndexCount; propAll = pmesh.indices.size
+        texSteel = flatRgb(STEEL); texRubber = flatRgb(RUBBER)
 
         // albedo: ETC2 with its mips, decoded as sRGB by the GPU
         texAlbedo = upload(a.albedo, srgb = true)
@@ -277,7 +299,7 @@ class HumanRenderer(private val gl: Gles) {
     }
 
     /** Picks the clip and frames it: the bounding sphere of every vertex over the loop (24 samples). */
-    fun setClip(c: Clip3d) {
+    fun setClip(c: Move3d) {
         clip = c
         body.clipBounds(c, FIT_SAMPLES, fit)
         val off = 0.35f / light[1]
@@ -335,6 +357,12 @@ class HumanRenderer(private val gl: Gles) {
             gl.uniformMatrix4fv(uShModel, partM, 16 * i)
             gl.bindVertexArray(partVao[i])
             gl.drawElements(GL.TRIANGLES, partCount[i], GL.UNSIGNED_SHORT, 0)
+        }
+        // a held dumbbell casts too
+        for (n in 0 until body.propCount) {
+            gl.uniformMatrix4fv(uShModel, body.propM, 16 * n)
+            gl.bindVertexArray(vaoProp)
+            gl.drawElements(GL.TRIANGLES, propAll, GL.UNSIGNED_SHORT, 0)
         }
         gl.disable(GL.BLEND); gl.blendEquation(GL.FUNC_ADD)
         // two separable blur rounds: about 6 cm of softness
@@ -444,6 +472,37 @@ class HumanRenderer(private val gl: Gles) {
         gl.bindVertexArray(vaoBody)
         gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
 
+        // the dumbbell(s): the eye program's plain lit surface (steel handle, rubber heads), two-sided
+        if (body.propCount > 0) {
+            val u = uPart[0]
+            gl.useProgram(progEye)
+            gl.disable(GL.CULL_FACE)
+            gl.uniformMatrix4fv(u[SurfaceU.VP], vp, 0)
+            gl.uniform3f(u[SurfaceU.EYE], eye[0], eye[1], eye[2])
+            gl.uniform3fv(u[SurfaceU.SH], 9, sh)
+            gl.uniform1f(u[SurfaceU.EXPOSURE], look.exposure * BODY_EXPOSURE)
+            gl.uniform1f(u[SurfaceU.ENV_LOD], envMaxLod)
+            gl.uniform1i(u[SurfaceU.ALBEDO], 0)
+            gl.uniform1i(u[SurfaceU.ENV], 1)
+            gl.uniform3f(u[SurfaceU.KEY_DIR], keyDir[0], keyDir[1], keyDir[2])
+            gl.uniform3f(u[SurfaceU.KEY_COL], keyCol[0], keyCol[1], keyCol[2])
+            gl.uniform1f(u[SurfaceU.AMBIENT], AMBIENT)
+            gl.uniform3f(u[SurfaceU.FILL_DIR], fillDir[0], fillDir[1], fillDir[2])
+            gl.uniform3f(u[SurfaceU.FILL_COL], fillCol[0], fillCol[1], fillCol[2])
+            gl.activeTexture(GL.TEXTURE0 + 1); gl.bindTexture(GL.TEXTURE_CUBE_MAP, texEnv)
+            gl.bindVertexArray(vaoProp)
+            for (n in 0 until body.propCount) {
+                gl.uniformMatrix4fv(u[SurfaceU.MODEL], body.propM, 16 * n)
+                gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texSteel)
+                gl.uniform3f(u[SurfaceU.MAT], 0.32f, 1.0f, 1.0f)
+                gl.drawElements(GL.TRIANGLES, propHandle, GL.UNSIGNED_SHORT, 0)
+                gl.bindTexture(GL.TEXTURE_2D, texRubber)
+                // rubber with a little sheen, so the flat hex faces and their edges catch the key (UI critique 11)
+                gl.uniform3f(u[SurfaceU.MAT], 0.48f, 0.7f, 1.0f)
+                gl.drawElements(GL.TRIANGLES, propAll - propHandle, GL.UNSIGNED_SHORT, 2 * propHandle)
+            }
+        }
+
         // parts, eyes first (opaque), then the hair cards (alpha-to-coverage under MSAA, else cut at 0.5; they write
         // depth either way, so no sorting is needed and the cards never fight over blending order)
         if (framebuffer != samplesFb && partKind.isNotEmpty()) { samplesNow = gl.getInteger(GL.SAMPLES); samplesFb = framebuffer }
@@ -470,6 +529,8 @@ class HumanRenderer(private val gl: Gles) {
                 gl.uniform3f(u[SurfaceU.MAT], HAIR_ROUGHNESS, HAIR_SPECULAR, 1f)
                 gl.uniform2f(u[SurfaceU.TEX_SIZE], partTexSize[i], partTexSize[i])
                 gl.uniform3f(u[SurfaceU.CENTER], hairCenter[0], hairCenter[1], hairCenter[2])
+                HairSag.axisAngle(partM, 16 * i, sag)
+                gl.uniform4f(u[SurfaceU.SAG], sag[0], sag[1], sag[2], sag[3])
                 gl.disable(GL.CULL_FACE)
                 if (msaa) gl.enable(GL.SAMPLE_ALPHA_TO_COVERAGE)
                 // the window keeps alpha 1: coverage only blends colour
@@ -562,10 +623,11 @@ class HumanRenderer(private val gl: Gles) {
         const val VP = 0; const val MODEL = 1; const val EYE = 2; const val SH = 3; const val EXPOSURE = 4; const val ENV_LOD = 5
         const val ALBEDO = 6; const val ENV = 7; const val MAT = 8; const val TEX_SIZE = 9; const val CENTER = 10
         const val KEY_DIR = 11; const val KEY_COL = 12; const val AMBIENT = 13; const val FILL_DIR = 14; const val FILL_COL = 15
-        const val N = 16
+        const val SAG = 16
+        const val N = 17
         val NAMES = arrayOf(
             "uViewProj", "uModel", "uEye", "uSh", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv", "uMat", "uTexSize", "uCenter",
-            "uKeyDir", "uKeyCol", "uAmbient", "uFillDir", "uFillCol",
+            "uKeyDir", "uKeyCol", "uAmbient", "uFillDir", "uFillCol", "uSag",
         )
     }
 
@@ -585,9 +647,9 @@ class HumanRenderer(private val gl: Gles) {
         if (!ready) return
         ready = false
         for (p in intArrayOf(progBody, progEye, progHair, progHairCut, progShadow, progBlur, progFloor, progBack)) gl.deleteProgram(p)
-        for (b in intArrayOf(vboDyn, vboUv, ibo, vboFloor) + partBuf) gl.deleteBuffer(b)
-        for (v in intArrayOf(vaoBody, vaoFloor, vaoEmpty) + partVao) gl.deleteVertexArray(v)
-        for (t in intArrayOf(texAlbedo, texMask, texAo, texEnv, texShadow[0], texShadow[1]) + partTex) gl.deleteTexture(t)
+        for (b in intArrayOf(vboDyn, vboUv, ibo, vboFloor, vboProp, iboProp) + partBuf) gl.deleteBuffer(b)
+        for (v in intArrayOf(vaoBody, vaoFloor, vaoEmpty, vaoProp) + partVao) gl.deleteVertexArray(v)
+        for (t in intArrayOf(texAlbedo, texMask, texAo, texEnv, texShadow[0], texShadow[1], texSteel, texRubber) + partTex) gl.deleteTexture(t)
         if (texNormal != 0) gl.deleteTexture(texNormal)
         texNormal = 0
         for (f in fboShadow) gl.deleteFramebuffer(f)
@@ -647,6 +709,17 @@ class HumanRenderer(private val gl: Gles) {
         gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, GL.NEAREST)
     }
 
+    /** A 1x1 linear RGBA texture of [c] (0..1). */
+    private fun flatRgb(c: FloatArray): Int = gl.genTexture().also {
+        gl.bindTexture(GL.TEXTURE_2D, it)
+        val z = ByteBuffer.allocateDirect(4).order(ByteOrder.nativeOrder())
+        for (k in 0 until 3) z.put(k, (c[k] * 255f + 0.5f).toInt().toByte())
+        z.put(3, 255.toByte())
+        gl.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA8, 1, 1, GL.RGBA, GL.UNSIGNED_BYTE, z)
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MIN_FILTER, GL.NEAREST)
+        gl.texParameteri(GL.TEXTURE_2D, GL.TEXTURE_MAG_FILTER, GL.NEAREST)
+    }
+
     private fun smooth(a: Float, b: Float, x: Float): Float {
         val t = ((x - a) / (b - a)).coerceIn(0f, 1f)
         return t * t * (3 - 2 * t)
@@ -679,6 +752,9 @@ class HumanRenderer(private val gl: Gles) {
         const val FILL_YAW = -140f
         const val FILL_ELEVATION = 25f
         const val FILL_RATIO = 0.3f
+        /** The dumbbell's colours (linear): brushed steel handle, dark rubber heads (not black: they read on the dark stage). */
+        private val STEEL = floatArrayOf(0.30f, 0.31f, 0.33f)
+        private val RUBBER = floatArrayOf(0.075f, 0.075f, 0.082f)
         private val FILL_TINT = floatArrayOf(0.92f, 0.97f, 1.05f)
         /** The body's exposure under the key (the lit side stays below the tone map's shoulder: UI critique 1). */
         const val BODY_EXPOSURE = 0.82f

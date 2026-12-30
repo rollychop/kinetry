@@ -59,14 +59,25 @@ out vec2 vUv;
 #ifdef HAIR
 uniform vec3 uCenter;
 out vec3 vRadial;
+""" + HairSag.GLSL + """
 #endif
 void main() {
-    vec4 p = uModel * vec4(aPos, 1.0);
+    vec3 pos = aPos;
+    vec3 nrm = aNormal;
+#ifdef HAIR
+    // the ponytail hangs toward gravity (HairSag): cards behind the skull turn about a root at the back of the head
+    vec3 root = vec3(uCenter.xy, uCenter.z - SAG_ROOT_BACK);
+    float t = clamp((root.z - aPos.z) / SAG_REACH, 0.0, 1.0);
+    float a = uSag.w * t * t * (3.0 - 2.0 * t);
+    pos = root + sagRot(aPos - root, a);
+    nrm = sagRot(aNormal, a);
+#endif
+    vec4 p = uModel * vec4(pos, 1.0);
     vPos = p.xyz;
     // skinning matrices are rigid (rotation + translation): the 3x3 turns normals as is
-    vNormal = mat3(uModel) * aNormal;
+    vNormal = mat3(uModel) * nrm;
 #ifdef HAIR
-    vRadial = mat3(uModel) * (aPos - uCenter);
+    vRadial = mat3(uModel) * (pos - uCenter);
 #endif
     // the pack's maps are stored top row first (v = 1 at the top)
     vUv = vec2(aUv.x, 1.0 - aUv.y);
@@ -198,8 +209,8 @@ void main() {
     // the pack's skin mask (1 on skin; cloth, scalp, brows 0): the tone replaces the painted skin colour (R6)
     const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
     float mask = texture(uMask, vUv).r;
-    // the mask is half the albedo's size and soft: along its edges (brows, hairline, every garment edge) it falls
-    // below 1 on texels that are still painted skin, and a dark tone left them pale there (a light ring). A texel
+    // the mask is soft (half the albedo's size on v1-v4 packs, the same 1024 from v5 on, still blurred at the edges):
+    // along its edges (brows, hairline, every garment edge) it falls below 1 on texels that are still painted skin, and a dark tone left them pale there (a light ring). A texel
     // near the skin whose colour is the painted skin's (same hue, about the same lightness) counts as skin.
     vec3 sp = uSkinPaint;
     float ls = dot(sp, LUMA);

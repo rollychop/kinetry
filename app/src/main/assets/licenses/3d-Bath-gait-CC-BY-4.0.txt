@@ -1,0 +1,10 @@
+3D view: walk and easy jog from the University of Bath
+
+Carter J, et al. (2024). University of Bath research data 1341 (researchdata.bath.ac.uk/1341).
+Licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0,
+creativecommons.org/licenses/by/4.0/).
+
+Changes: Kinetry averaged the runners' marker trials into one walk stride and one easy-jog stride
+(joint angles, foot and pelvis paths; tools/human3d/gait.py in the source repository) and fits them to
+the 3D body on the phone. Only these averages ship with the app. Nothing implies endorsement by the
+authors or the University of Bath. The data is provided as is, without warranties.

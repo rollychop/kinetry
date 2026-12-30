@@ -81,19 +81,30 @@ class H3dStringsAndCreditsTest {
     }
 
     /**
-     * The app's 3D view plays only clips whose credit it shows: today the squat family only (no credit needed);
-     * a walk or jog (Carter et al. 2024, CC BY 4.0) may only be mapped once the 3D credits name it.
+     * The app's 3D view plays only moves whose credit it shows: a walk or jog (Carter et al. 2024, CC BY 4.0) needs the
+     * gait credit in both languages, in the view (Human3dUi shows it under the view and in full screen) and on the
+     * Licences screen.
      */
     @Test fun noGaitClipPlaysWithoutItsCreditOnScreen() {
         val exercises = File(root, "app/src/main/assets/content/exercises.json").readText()
+        val ids = Regex("\"id\"\\s*:\\s*\"([a-z0-9_]+)\"").findAll(exercises).map { it.groupValues[1] }.toSet()
         val archetypes = Regex("\"archetype\"\\s*:\\s*\"([a-z0-9_]+)\"").findAll(exercises).map { it.groupValues[1] }.toSet()
-        assertTrue(archetypes.size > 20)
-        val creditsShown = strings("values").filterKeys { it.startsWith("h3d_credit_") }.values.any { "Carter" in it && "CC BY 4.0" in it }
-        for (a in archetypes) {
-            val clip = SquatClips.BY_ARCHETYPE[a] ?: continue
-            assertTrue(clip in SquatClips.ALL || creditsShown, "$a plays ${clip.id} without the gait credit on screen")
+        assertTrue(archetypes.size > 20 && ids.size > 150)
+        for (id in Moves3d.EXERCISE_IDS) assertTrue(id in ids, "$id is an exercise")
+        val gait = { m: String -> "Carter" in m && "CC BY 4.0" in m }
+        assertTrue(strings("values")["h3d_credit_gait"]?.let(gait) == true, "English gait credit")
+        assertTrue(strings("values-hi")["h3d_credit_gait"]?.let(gait) == true, "Hindi gait credit")
+        val ui = File(root, "feature/human3d/src/main/kotlin/app/klabs/kinetry/human3d/Human3dUi.kt").readText()
+        assertTrue(Regex("R\\.string\\.h3d_credit_gait").findAll(ui).count() >= 2, "the credit shows in the view and in full screen")
+        val licences = File(root, "app/src/main/java/app/klabs/kinetry/ui/Licences.kt").readText()
+        assertTrue("Carter J" in licences && "CC_BY_4" in licences, "Licences screen row")
+        var credited = 0
+        for (id in Moves3d.EXERCISE_IDS) {
+            val m = Moves3d.forExercise(id, null) ?: continue
+            val c = m.credit ?: continue
+            assertTrue(gait(c), "$id plays ${m.id} with credit $c")
+            credited++
         }
-        // the gait JSON stays out of the app's own resources until then (it rides in the body pack)
-        assertTrue(File(root, "core/src/main/resources/human3d").listFiles().orEmpty().none { it.name.startsWith("gait-") } || creditsShown)
+        assertTrue(credited == 2, "walk and jog carry the credit")
     }
 }

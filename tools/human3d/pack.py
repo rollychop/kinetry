@@ -199,6 +199,13 @@ def protect_spheres(body):
     import bake
     out = [[*map(float, body.joints[body.logical[f"elbow_{s}"]]), 0.035, 0.05] for s in ("l", "r")]
     J = {k: body.joints[i] for k, i in body.logical.items()}
+    # v5 (M2 UI recheck 1, item 4): the back of the knee and lower thigh (straight segments in the outline at the
+    # double-tap knee view) and the deltoid caps (faceted from behind at the squat bottom) keep more of the full mesh
+    # on LOD0 (6th value 0: LOD1's 8000 triangles keep their v4 spread)
+    for s in ("l", "r"):
+        sx = 1.0 if J[f"arm_{s}"][0] > 0 else -1.0
+        out.append([*map(float, J[f"knee_{s}"] + np.array([0.0, 0.03, -0.035])), 0.06, 0.10, 0])
+        out.append([*map(float, J[f"arm_{s}"] + np.array([0.02 * sx, 0.02, 0.0])), 0.06, 0.09, 0])
     seg = np.asarray(body.segs).astype(str)
     e = rigmath.edges_of(body.tris)
     # v4 (M2 UI critique #3): every garment edge, both bodies. The male crew neck runs just under the head/torso UV

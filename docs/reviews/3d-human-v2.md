@@ -166,3 +166,40 @@ clavicle, not the shape); hair sway; female face shape is GNM's.
 
 For the viewer (wip/3d-viewer): merge wip/3d-human after the pins commit; read `ao.ktx` (GL_COMPRESSED_R11_EAC,
 linear) in the albedo's UVs, ambient x ao, key x mix(1, ao, 0.5); LOD0 is now 22k triangles (about 11.5k vertices).
+
+## v5 (human3d-v5): hairline, male hair strands, shoulder tops, skin mask at 1024, LOD0 knees and caps
+
+Date: 2026-12-30. Branch `wip/3d-human` (origin/main release-17 merged first, fast-forward). Fixes the pack-side v5
+follow-ups of reviews/3d-human-m2-ui-critique.md "Recheck 1" (items 2, 4, 6, 9). Dry build run 52661223673 (8f695af9:
+build, gates, look sheet, verify green). **Published `human3d-v5` (prerelease)** by dispatch run 52670422371 (verify rebuilt every file with the same SHAs; zips identical to the dry build); pins 88e3b803.
+Body zips **F 1,364,386 B, M 1,214,736 B** (cap 2.5 MB; v4 1,327,855 / 1,184,793).
+
+| Critique item | Done | Result |
+|---|---|---|
+| #6 hard, notched front hairline (both); male cap mottled, no strand direction | parts.py `hair_look`: a strand field (white noise smeared along the hair's flow by line integral convolution; flow out from the crown for the male cut, back toward the tie for the ponytail) decides which texels of the front band stay, fewer toward the edge (band 6 mm F / 7 mm M). The viewer sharpens hair alpha to about a pixel, so a soft ramp would only draw a smooth hard line; this thins strand by strand instead. The hairline is found where opaque hair meets bare skin on the face side (arc test about the head centre: the male fringe stands 10-20 mm off the forehead, the female cap is layered cards), and the band grows over the cards' texels in 3D. Male colour: broad source shading ^0.45 (the photo blotches), strands x0.45 std laid in, tips in the band 18 % lighter. The scalp paint under the hair follows the thinner hairline (its opaque-vertex flags come from the new alpha). | Both hairlines end in single hairs over 5-7 mm with scalp between them, no straight card edge; no holes away from the hairline (a parting patch on the female cap is excluded by the bare-skin test). Male cap reads combed forward from the crown instead of mottled. |
+| #2 trapezius hump, neck sunk, high deltoid caps from behind at the squat bottom | correctives.py `top_relief`: above the shoulder joint (from 3 cm below, full 5 cm higher) the arm keys' bake source keeps only 20 % (trapezius side, torso) / 25 % (deltoid cap, torso + upper arm) of DQS's offset from LBS, every component. | Local numpy renders and the sheet's "squat back, shoulders" tile: lower shoulder line, more neck, smaller hump in side view; overhead reach unchanged. Gates: back bulge p95 arm F 13.2 / M 18.3 mm (v4 14.9 / 18.3; gate 22), hip 35.3 / 30.1; arm sweep worse-than-LBS 2.66 / 2.69 mm, speed 4.0 / 4.1 vs source 3.9 / 3.2 mm/deg (within 2.5x), exact at keys. The rounded caps with a dip below them at the sides are smaller but still there. |
+| #4 straight segments at the back of the knee/thigh, faceted caps (LOD0) | pack.protect_spheres: LOD0-only spheres behind each knee (r 6-10 cm) and on each deltoid cap (r 6-9 cm). | LOD0 gates pass: squat runtime-vs-full p99 1.17 / 1.10 mm, surface p99 1.32 / 1.27 mm; R13 knee145 LOD0 F 0.94-0.95, M 0.98, elbows 0.98-1.00; prune error 2.57 / 2.542 mm (as v4). LOD1 unchanged. |
+| #9 ETC2 specks on the skin side of garment edges (clearest on Deep) | bake.py: skin mask at the albedo's 1024 (was 512: its soft edge fell below 1 on painted skin, and the viewer kept the compressed colour there); cloth/skin edges softened on the cloth side only (skin texels keep the painted skin up to the edge; stripes as v4); make_packs.sh: albedo ETC2 with the numeric error metric (rec709 favours luma, so straddling blocks shifted skin hue). skinmask.ktx now R11 1024 with 11 mips (+~35 KB zipped). | Measured on the decoded KTX with the viewer's tint emulated on Deep (numpy), texels in a 4-texel band at cloth edges whose final colour differs from the same pipeline on the uncompressed PNG by > 0.06 / > 0.10 (sRGB): F 2119 / 527 -> 1048 / 265, M 2457 / 232 -> 1589 / 163. Crops: v4's ragged pink/white fringe on the straps and yellow/pink specks on the waistband are mostly gone; a 1-texel blend line stays (also in the uncompressed render). Albedo PSNR F 44.77 dB (v4 44.91), M 45.96 (45.66). |
+
+Format: kmesh unchanged (v3); manifest `human3dVersion` 5 = v4's format (same textures; skinmask at 1024). Kotlin:
+`Human3dManifest.VERSION = 5`, `VERSIONS = {1..5}`; Render3dTest takes a 512 or 1024 mask with its full mip chain;
+PackReadingTest accepts human3d-v5; frame-f/m.json regenerated from the v5 LOD0.
+Sheets screens/3d/look-gnm-{f,m}.jpg refreshed (Blender, uncompressed PNG textures).
+
+Looked at critically: male hairline in the sheet's "hairline, close" and "face close" tiles ends in wisps, no notched
+card edge; the cap shows strand direction (in Blender the cap still reads flat grey under the studio light). Female
+hairline: strands with darker scalp under them; the soft dark scalp paint at the forehead centre is smaller than v4.
+Squat back: improved, not fixed: both bodies keep rounded deltoid caps with a dip below them from straight behind (the
+pose raises the arms ~130 deg against the chest with no clavicle elevation). In the viewer (render-test on llvmpipe with
+the v5 pins, write run 52679599955; goldens committed 7190fbdd): the front hairline ends in fine strands on both bodies
+(female a little ragged at 3x, with less scalp paint than v4); garment edges on the Deep back close-up are cleaner (no
+purple specks at the waistband); squat back shoulders a little lower, the cap outline still notched at the sides; knee
+close-up about as v4. The male cap still reads mottled in the viewer although the map is smooth with strand lines at
+mip 2: the blotches are the card geometry's shading (the viewer bends hair normals 55 % toward the head's round shape;
+the rest varies card to card), so that fix is in the viewer (more rounding for the short cap, or smoothed hair
+normals), not the pack.
+
+Not done / open: male cap shading blotches (viewer side, above); rounder deltoid caps from behind (needs clavicle/scapula motion in the clips, M3 side), female lips
+a touch pale at 3x, face flatter than the Blender tile around the eye sockets, nape smudge under the ponytail (hair
+hidden only), hair sway. For the viewer (M3 merge): merge wip/3d-human after the pins commit, refresh goldens and
+posters; the shader comment "the mask is half the albedo's size" is out of date (now the same size).

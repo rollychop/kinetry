@@ -28,42 +28,62 @@ class Motion3d(val frame: BodyFrame) {
     val com = DoubleArray(3)
     /** Signed distance (m) of the centre of mass's floor projection inside the support polygon (+ inside). */
     var comMargin = 0.0
-        private set
+        internal set
     /** The pelvis's roll (degrees) that gives both knees the same angle on a body whose legs differ a little. */
     var pelvisRoll = 0.0
         private set
-    private var pelvisTilt = 0.0
+    internal var pelvisTilt = 0.0
     /** Support polygon (x, z pairs, counter-clockwise) of the prepared clip. */
     var support = DoubleArray(0)
-        private set
+        internal set
+    /**
+     * How far the ground has moved forward under the body since time 0 (m, +z): a walk or jog plays in place, as on a
+     * treadmill, so a stance foot moves back with the ground; 0 for every other move.
+     */
+    var groundShift = 0.0
+        internal set
+    /** Each foot's heel lift about its ball (degrees) after [evaluate] (lunges; 0 for flat feet). */
+    val footPitch = DoubleArray(2)
+    /** How far (m) the last [evaluate]'s leg and arm IK fell short of a target (0 when every limb reached). */
+    var ikMiss = 0.0
+        internal set
     /** The 2nd-toe point of each foot (x, y, z for left then right), for the knee-tracking check. */
     val toePoint = DoubleArray(6)
+    /**
+     * A dumbbell held in both hands ([BellHold], [Prop.GOBLET]) after [evaluate]: the mesh's local axes in the world
+     * (x = the handle, then y, z; 3 each) and its middle (3).
+     */
+    val bell = DoubleArray(12)
 
-    private val rest = DoubleArray(3 * N).also { for (j in 0 until N) frame.rest(j, it, 3 * j) }
-    private val mass = if (frame.sex == "m") DE_LEVA_M else DE_LEVA_F
-    private val lt = DoubleArray(2); private val ls = DoubleArray(2)
-    private val hipWidth by lazy { dist(HIP_L, HIP_R) }
-    private val lu = DoubleArray(2); private val lf = DoubleArray(2)
-    private val sideRot = DoubleArray(18) // per side: rest upper arm -> hanging at the side
-    private val hinge0 = DoubleArray(6) // per side: rest elbow hinge axis
-    private val soles = arrayOf(frame.soleL.toDoubleArray(), frame.soleR.toDoubleArray())
+    internal val rest = DoubleArray(3 * N).also { for (j in 0 until N) frame.rest(j, it, 3 * j) }
+    internal val mass = if (frame.sex == "m") DE_LEVA_M else DE_LEVA_F
+    internal val lt = DoubleArray(2); internal val ls = DoubleArray(2)
+    internal val hipWidth by lazy { dist(HIP_L, HIP_R) }
+    internal val lu = DoubleArray(2); internal val lf = DoubleArray(2)
+    internal val sideRot = DoubleArray(18) // per side: rest upper arm -> hanging at the side
+    internal val hinge0 = DoubleArray(6) // per side: rest elbow hinge axis
+    internal val soles = arrayOf(frame.soleL.toDoubleArray(), frame.soleR.toDoubleArray())
 
     // prepared per clip
     private var prepared: Clip3d? = null
+    private var standSupport = DoubleArray(0)
     private val ankle = DoubleArray(6)
     private val yaw = DoubleArray(18)
-    private val fwd = DoubleArray(6)
+    internal val fwd = DoubleArray(6)
     private var targetZ = 0.0
     private val soleCentroid = DoubleArray(4)
     private val midFoot = DoubleArray(4)
     private val pole = DoubleArray(6)
-    private val shinTilt0 = DoubleArray(2)
+    internal val shinTilt0 = DoubleArray(2)
 
     // per-frame scratch
     private val s = DoubleArray(96)
     private val m = DoubleArray(9 * 8)
     private val tmp = DoubleArray(24)
-    private var kneeNow = 0.0; private var leanNow = 0.0; private var flexNow = 0.0; private var abdNow = 0.0; private var elbowNow = 0.0
+    private var kneeNow = 0.0; private var leanNow = 0.0
+    internal var flexNow = 0.0; internal var abdNow = 0.0; internal var elbowNow = 0.0
+    /** Supination of the next [armAngles] (degrees). */
+    internal var supNow = 0.0
     private var clip: Clip3d? = null
 
     init {
@@ -83,14 +103,39 @@ class Motion3d(val frame: BodyFrame) {
         }
     }
 
-    private fun dist(a: Int, b: Int): Double {
+    internal fun dist(a: Int, b: Int): Double {
         val dx = rest[3 * b] - rest[3 * a]; val dy = rest[3 * b + 1] - rest[3 * a + 1]; val dz = rest[3 * b + 2] - rest[3 * a + 2]
         return sqrt(dx * dx + dy * dy + dz * dz)
     }
 
-    /** Fills [out] with the pose at [time] seconds of [clip] (looping) and updates the diagnostics. */
-    fun evaluate(clip: Clip3d, time: Double, out: Pose3d) {
+    private var splitSolver: SplitSolver? = null
+    private var plankSolver: PlankSolver? = null
+    private var gaitSolver: GaitSolver? = null
+
+    /** Fills [out] with the pose at [time] seconds of [move] (looping) and updates the diagnostics. */
+    fun evaluate(move: Move3d, time: Double, out: Pose3d) {
+        when (move) {
+            is Clip3d -> evaluateStanding(move, time, out)
+            is SplitClip -> (splitSolver ?: SplitSolver(this).also { splitSolver = it }).evaluate(move, time, out)
+            is PlankClip -> (plankSolver ?: PlankSolver(this).also { plankSolver = it }).evaluate(move, time, out)
+            is GaitMove -> (gaitSolver ?: GaitSolver(this).also { gaitSolver = it }).evaluate(move, time, out)
+            else -> throw IllegalArgumentException("no solver for ${move.javaClass.simpleName}")
+        }
+    }
+
+    /** Copies the solved globals and root into [out]. */
+    internal fun emit(out: Pose3d) {
+        out.clear()
+        for (j in 0 until N) out.set(j, globals, 9 * j)
+        for (k in 0 until 3) out.root[k] = joints[3 * PELVIS + k] - rest[3 * PELVIS + k]
+    }
+
+    private fun evaluateStanding(clip: Clip3d, time: Double, out: Pose3d) {
+        groundShift = 0.0
+        ikMiss = 0.0
         if (prepared !== clip) prepare(clip)
+        support = standSupport
+        footPitch[0] = 0.0; footPitch[1] = 0.0
         this.clip = clip
         kneeNow = clip.knee.at(time).coerceIn(MIN_KNEE, clip.limits.maxKnee)
         leanNow = clip.lean.at(time)
@@ -108,9 +153,7 @@ class Motion3d(val frame: BodyFrame) {
             it++
         }
         comMargin = margin(com[0], com[2])
-        out.clear()
-        for (j in 0 until N) out.set(j, globals, 9 * j)
-        for (k in 0 until 3) out.root[k] = joints[3 * PELVIS + k] - rest[3 * PELVIS + k]
+        emit(out)
     }
 
     /** Places the feet, support polygon and balance target for a clip (allocates; once per clip). */
@@ -171,7 +214,7 @@ class Motion3d(val frame: BodyFrame) {
             shinTilt0[sd] = Math.toDegrees(atan2(tmp[3] * fwd[3 * sd] + tmp[5] * fwd[3 * sd + 2], tmp[4]))
         }
         val hull = BodyFrame.hull(pts)
-        support = DoubleArray(2 * hull.size).also { for ((i, p) in hull.withIndex()) { it[2 * i] = p[0]; it[2 * i + 1] = p[1] } }
+        standSupport = DoubleArray(2 * hull.size).also { for ((i, p) in hull.withIndex()) { it[2 * i] = p[0]; it[2 * i + 1] = p[1] } }
         targetZ = (midFoot[1] + midFoot[3]) / 2
         prepared = clip
     }
@@ -216,29 +259,31 @@ class Motion3d(val frame: BodyFrame) {
         // legs: IK toward the toes
         for (sd in 0 until 2) leg(sd)
         // arms
-        for (sd in 0 until 2) {
+        val h = c.hold
+        if (h != null) holdBell(h) else for (sd in 0 until 2) {
             val a = if (sd == 0) 0 else 4
             fk(ARM_L + a)
-            if (c.hold != null) armHold(sd, c.hold) else armAngles(sd)
+            armAngles(sd)
             fk(ELBOW_L + a)
-            H3.copy9(globals, 9 * (ELBOW_L + a), globals, 9 * (WRIST_L + a))
+            supNow = c.supination
+            hand(sd)
             fk(WRIST_L + a)
         }
-        computeCom(c)
+        computeCom(c.load, if (h != null) Prop.GOBLET else c.prop, jointFeet = false)
         return com[2]
     }
 
-    private fun rotX(angle: Double, j: Int) = H3.rodrigues(1.0, 0.0, 0.0, angle, globals, 9 * j)
+    internal fun rotX(angle: Double, j: Int) = H3.rodrigues(1.0, 0.0, 0.0, angle, globals, 9 * j)
 
     /** p_j = p_parent + G_parent (rest_j - rest_parent). */
-    private fun fk(j: Int) {
+    internal fun fk(j: Int) {
         val p = PARENT[j]
         relRest(j, p, s, 90)
         H3.apply(globals, 9 * p, s, 90, s, 93)
         for (q in 0 until 3) joints[3 * j + q] = joints[3 * p + q] + s[93 + q]
     }
 
-    private fun relRest(j: Int, p: Int, out: DoubleArray, o: Int) {
+    internal fun relRest(j: Int, p: Int, out: DoubleArray, o: Int) {
         for (q in 0 until 3) out[o + q] = rest[3 * j + q] - rest[3 * p + q]
     }
 
@@ -278,8 +323,78 @@ class Motion3d(val frame: BodyFrame) {
         fk(toe)
     }
 
+    /**
+     * Two-bone IK of leg [sd] from its posed hip to the ankle at ([ax], [ay], [az]), the knee bending toward the
+     * pole direction ([px], [py], [pz]); sets the knee and ankle positions and the hip and knee rotations (each
+     * segment's hinge axis across the leg's plane, as the squat's legs).
+     */
+    internal fun legTo(sd: Int, ax: Double, ay: Double, az: Double, px: Double, py: Double, pz: Double) {
+        val o = if (sd == 0) 0 else 4
+        val hip = HIP_L + o; val kn = KNEE_L + o; val an = ANKLE_L + o
+        val hx = joints[3 * hip]; val hy = joints[3 * hip + 1]; val hz = joints[3 * hip + 2]
+        var ux = ax - hx; var uy = ay - hy; var uz = az - hz
+        var d = sqrt(ux * ux + uy * uy + uz * uz)
+        ux /= d; uy /= d; uz /= d
+        d = d.coerceIn(abs(lt[sd] - ls[sd]) + 1e-9, lt[sd] + ls[sd] - 1e-9)
+        val ca = ((lt[sd] * lt[sd] + d * d - ls[sd] * ls[sd]) / (2 * lt[sd] * d)).coerceIn(-1.0, 1.0)
+        val sa = sqrt(1 - ca * ca)
+        val fu = px * ux + py * uy + pz * uz
+        var vx = px - fu * ux; var vy = py - fu * uy; var vz = pz - fu * uz
+        val vn = sqrt(vx * vx + vy * vy + vz * vz)
+        vx /= vn; vy /= vn; vz /= vn
+        val kx = hx + lt[sd] * (ca * ux + sa * vx); val ky = hy + lt[sd] * (ca * uy + sa * vy); val kz = hz + lt[sd] * (ca * uz + sa * vz)
+        joints[3 * kn] = kx; joints[3 * kn + 1] = ky; joints[3 * kn + 2] = kz
+        val nx = vy * uz - vz * uy; val ny = vz * ux - vx * uz; val nz = vx * uy - vy * ux
+        // the ankle where the leg really ends (the target when it is in reach)
+        val dl = sqrt((ax - kx) * (ax - kx) + (ay - ky) * (ay - ky) + (az - kz) * (az - kz))
+        val qx = kx + ls[sd] * (ax - kx) / dl; val qy = ky + ls[sd] * (ay - ky) / dl; val qz = kz + ls[sd] * (az - kz) / dl
+        val miss = sqrt((ax - qx) * (ax - qx) + (ay - qy) * (ay - qy) + (az - qz) * (az - qz))
+        if (miss > ikMiss) ikMiss = miss
+        H3.alignFrames(
+            rest[3 * kn] - rest[3 * hip], rest[3 * kn + 1] - rest[3 * hip + 1], rest[3 * kn + 2] - rest[3 * hip + 2], 1.0, 0.0, 0.0,
+            kx - hx, ky - hy, kz - hz, nx, ny, nz, globals, 9 * hip, tmp,
+        )
+        H3.alignFrames(
+            rest[3 * an] - rest[3 * kn], rest[3 * an + 1] - rest[3 * kn + 1], rest[3 * an + 2] - rest[3 * kn + 2], 1.0, 0.0, 0.0,
+            qx - kx, qy - ky, qz - kz, nx, ny, nz, globals, 9 * kn, tmp,
+        )
+        joints[3 * an] = qx; joints[3 * an + 1] = qy; joints[3 * an + 2] = qz
+    }
+
+    /**
+     * Two-bone IK of arm [sd] from its posed shoulder to the wrist at ([wx], [wy], [wz]), the elbow bending toward
+     * the pole direction ([px], [py], [pz]); sets the elbow and wrist positions and the upper arm and forearm
+     * rotations about the elbow's rest hinge (as the goblet hold's arms). Records a miss in [ikMiss].
+     */
+    internal fun armTo(sd: Int, wx: Double, wy: Double, wz: Double, px: Double, py: Double, pz: Double) {
+        val a = if (sd == 0) 0 else 4
+        val sx = joints[3 * (ARM_L + a)]; val sy = joints[3 * (ARM_L + a) + 1]; val sz = joints[3 * (ARM_L + a) + 2]
+        var ux = wx - sx; var uy = wy - sy; var uz = wz - sz
+        val d0 = sqrt(ux * ux + uy * uy + uz * uz)
+        ux /= d0; uy /= d0; uz /= d0
+        val d = d0.coerceIn(abs(lu[sd] - lf[sd]) + 1e-9, lu[sd] + lf[sd] - 1e-9)
+        if (d0 - d > ikMiss) ikMiss = d0 - d
+        val ca = ((lu[sd] * lu[sd] + d * d - lf[sd] * lf[sd]) / (2 * lu[sd] * d)).coerceIn(-1.0, 1.0)
+        val sa = sqrt(1 - ca * ca)
+        val pu = px * ux + py * uy + pz * uz
+        var vx = px - pu * ux; var vy = py - pu * uy; var vz = pz - pu * uz
+        val vn = sqrt(vx * vx + vy * vy + vz * vz)
+        vx /= vn; vy /= vn; vz /= vn
+        val ex = sx + lu[sd] * (ca * ux + sa * vx); val ey = sy + lu[sd] * (ca * uy + sa * vy); val ez = sz + lu[sd] * (ca * uz + sa * vz)
+        val qx0 = sx + d * ux - ex; val qy0 = sy + d * uy - ey; val qz0 = sz + d * uz - ez
+        val ax = ex - sx; val ay = ey - sy; val az = ez - sz
+        var nx = ay * qz0 - az * qy0; var ny = az * qx0 - ax * qz0; var nz = ax * qy0 - ay * qx0
+        val nn = sqrt(nx * nx + ny * ny + nz * nz)
+        nx /= nn; ny /= nn; nz /= nn
+        val hx = hinge0[3 * sd]; val hy = hinge0[3 * sd + 1]; val hz = hinge0[3 * sd + 2]
+        relRest(ELBOW_L + a, ARM_L + a, s, 0)
+        H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, ax, ay, az, nx, ny, nz, globals, 9 * (ARM_L + a), tmp)
+        relRest(WRIST_L + a, ELBOW_L + a, s, 0)
+        H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, qx0, qy0, qz0, nx, ny, nz, globals, 9 * (ELBOW_L + a), tmp)
+    }
+
     /** Arm from the clip's angles, relative to the chest. */
-    private fun armAngles(sd: Int) {
+    internal fun armAngles(sd: Int) {
         val a = if (sd == 0) 0 else 4
         val sg = if (sd == 0) 1.0 else -1.0
         H3.rodrigues(1.0, 0.0, 0.0, -flexNow * H3.DEG, m, 0)
@@ -297,40 +412,121 @@ class Motion3d(val frame: BodyFrame) {
         H3.mul(globals, 9 * (ARM_L + a), m, 45, globals, 9 * (ELBOW_L + a))
     }
 
-    /** Wrists locked to a point in front of the chest; elbows by two-bone IK, pointing down and a little out. */
-    private fun armHold(sd: Int, hold: ChestHold) {
+    /** The hand in line with the forearm, turned about the forearm's rest axis by [supNow] (palms up +). */
+    internal fun hand(sd: Int) {
         val a = if (sd == 0) 0 else 4
+        if (supNow == 0.0) { H3.copy9(globals, 9 * (ELBOW_L + a), globals, 9 * (WRIST_L + a)); return }
         val sg = if (sd == 0) 1.0 else -1.0
-        // target in the chest frame, from the chest joint
-        s[0] = sg * hold.apart; s[1] = hold.up; s[2] = hold.forward
-        H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
-        val wx = joints[3 * SPINE3] + s[3]; val wy = joints[3 * SPINE3 + 1] + s[4]; val wz = joints[3 * SPINE3 + 2] + s[5]
-        val sx = joints[3 * (ARM_L + a)]; val sy = joints[3 * (ARM_L + a) + 1]; val sz = joints[3 * (ARM_L + a) + 2]
-        var ux = wx - sx; var uy = wy - sy; var uz = wz - sz
-        var d = sqrt(ux * ux + uy * uy + uz * uz)
-        ux /= d; uy /= d; uz /= d
-        d = d.coerceIn(abs(lu[sd] - lf[sd]) + 1e-9, lu[sd] + lf[sd] - 1e-9)
-        val ca = ((lu[sd] * lu[sd] + d * d - lf[sd] * lf[sd]) / (2 * lu[sd] * d)).coerceIn(-1.0, 1.0)
-        val sa = sqrt(1 - ca * ca)
-        // pole: down and slightly out, in the chest frame
-        s[0] = sg * 0.35; s[1] = -1.0; s[2] = 0.0
-        H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
-        val pu = s[3] * ux + s[4] * uy + s[5] * uz
-        var vx = s[3] - pu * ux; var vy = s[4] - pu * uy; var vz = s[5] - pu * uz
-        val vn = sqrt(vx * vx + vy * vy + vz * vz)
-        vx /= vn; vy /= vn; vz /= vn
-        val ex = sx + lu[sd] * (ca * ux + sa * vx); val ey = sy + lu[sd] * (ca * uy + sa * vy); val ez = sz + lu[sd] * (ca * uz + sa * vz)
-        // hinge n = unit((E - S) x (W - E))
-        val px = ex - sx; val py = ey - sy; val pz = ez - sz
-        val qx = wx - ex; val qy = wy - ey; val qz = wz - ez
-        var nx = py * qz - pz * qy; var ny = pz * qx - px * qz; var nz = px * qy - py * qx
-        val nn = sqrt(nx * nx + ny * ny + nz * nz)
-        nx /= nn; ny /= nn; nz /= nn
-        val hx = hinge0[3 * sd]; val hy = hinge0[3 * sd + 1]; val hz = hinge0[3 * sd + 2]
-        relRest(ELBOW_L + a, ARM_L + a, s, 0)
-        H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, px, py, pz, nx, ny, nz, globals, 9 * (ARM_L + a), tmp)
         relRest(WRIST_L + a, ELBOW_L + a, s, 0)
-        H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, qx, qy, qz, nx, ny, nz, globals, 9 * (ELBOW_L + a), tmp)
+        // supination turns the left forearm clockwise seen from the hand toward the elbow: +angle about -axis on the left
+        H3.rodrigues(s[0], s[1], s[2], -sg * supNow * H3.DEG, m, 54)
+        H3.mul(globals, 9 * (ELBOW_L + a), m, 54, globals, 9 * (WRIST_L + a))
+    }
+
+    private val handRot = DoubleArray(18)
+
+    /**
+     * Both hands on one upright dumbbell ([BellHold]): places the bell ([bell]), each palm on its top head, the hand's
+     * rotation from that, and reaches each wrist by IK (elbows down, or back for hanging arms).
+     */
+    private fun holdBell(h: BellHold) {
+        for (sd in 0 until 2) fk(ARM_L + (if (sd == 0) 0 else 4))
+        require(frame.handL.size >= 11 && frame.handR.size >= 11) { "bell hold: body frame without the palm profile" }
+        // the bell's frame: axis u (the handle, up), forward f; lateral = u x f (+x)
+        var ux = 0.0; var uy = 1.0; var uz = 0.0; var fx = 0.0; var fy = 0.0; var fz = 1.0
+        var bx: Double; var by: Double; var bz: Double
+        val spin: Double
+        if (h.kind == BellHold.Kind.CHEST) {
+            val k = h.follow * leanNow * H3.DEG
+            val ck = cos(k); val sk = sin(k)
+            uy = ck; uz = sk; fy = -sk; fz = ck
+            // the top head's underside middle, from the chest joint
+            bx = joints[3 * SPINE3]
+            by = joints[3 * SPINE3 + 1] + h.up * ck - h.forward * sk
+            bz = joints[3 * SPINE3 + 2] + h.up * sk + h.forward * ck
+            spin = 0.0
+            for (sd in 0 until 2) {
+                val sg = if (sd == 0) 1.0 else -1.0
+                // fingers forward, turned a little in; the palm up, tilted a little in (a cup under the head)
+                val ci = cos(CUP_TURN); val si = sin(CUP_TURN); val cn = cos(CUP_TILT); val sn = sin(CUP_TILT)
+                palm(sd, ci * fx - sg * si, ci * fy, ci * fz, cn * ux - sg * sn, cn * uy, cn * uz)
+                // the palm's middle under the head's front half, just below its underside
+                wristFromPalm(sd, sg * h.apart, CUP_FWD * fy - CUP_GAP * uy, CUP_FWD * fz - CUP_GAP * uz)
+            }
+        } else {
+            // the palms on the head's flat sides, fingers down; the wrists' offset from the head's underside middle
+            spin = 30 * H3.DEG
+            for (sd in 0 until 2) {
+                val sg = if (sd == 0) 1.0 else -1.0
+                palm(sd, 0.0, -1.0, 0.0, -sg, 0.0, 0.0)
+                wristFromPalm(sd, sg * (Dumbbell.PLATE_APOTHEM + HANG_GAP), HANG_PALM, 0.0)
+            }
+            // hung from the shoulders: the higher of the two heights that give each arm its reach (the other bends a bit)
+            bx = 0.5 * (joints[3 * ARM_L] + joints[3 * ARM_R])
+            bz = joints[3 * SPINE3 + 2] + h.forward
+            val l1 = 0.5 * (lu[0] + lu[1]); val l2 = 0.5 * (lf[0] + lf[1])
+            val reach = sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * cos(h.elbow * H3.DEG))
+            by = -1e9
+            for (sd in 0 until 2) {
+                val a = if (sd == 0) 0 else 4
+                val dx = bx + wOff[3 * sd] - joints[3 * (ARM_L + a)]; val dz = bz + wOff[3 * sd + 2] - joints[3 * (ARM_L + a) + 2]
+                val y = joints[3 * (ARM_L + a) + 1] - sqrt(maxOf(reach * reach - dx * dx - dz * dz, 0.0)) - wOff[3 * sd + 1]
+                if (y > by) by = y
+            }
+        }
+        // the bell: local x = u, y and z spun about it; middle half a handle below the top head's underside
+        val lx = uy * fz - uz * fy; val ly = uz * fx - ux * fz; val lz = ux * fy - uy * fx
+        val cs = cos(spin); val ss = sin(spin)
+        bell[0] = ux; bell[1] = uy; bell[2] = uz
+        bell[3] = cs * fx + ss * lx; bell[4] = cs * fy + ss * ly; bell[5] = cs * fz + ss * lz
+        bell[6] = -ss * fx + cs * lx; bell[7] = -ss * fy + cs * ly; bell[8] = -ss * fz + cs * lz
+        bell[9] = bx - Dumbbell.HALF_HANDLE * ux; bell[10] = by - Dumbbell.HALF_HANDLE * uy; bell[11] = bz - Dumbbell.HALF_HANDLE * uz
+        for (sd in 0 until 2) {
+            val a = if (sd == 0) 0 else 4
+            val sg = if (sd == 0) 1.0 else -1.0
+            val wx = bx + wOff[3 * sd]; val wy = by + wOff[3 * sd + 1]; val wz = bz + wOff[3 * sd + 2]
+            // elbows down and a little out (the chest frame) at the chest; back and a little out when hanging
+            if (h.kind == BellHold.Kind.CHEST) { s[0] = sg * 0.35; s[1] = -1.0; s[2] = 0.0 } else { s[0] = sg * 0.3; s[1] = 0.0; s[2] = -1.0 }
+            H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
+            armTo(sd, wx, wy, wz, s[3], s[4], s[5])
+            fk(ELBOW_L + a)
+            H3.copy9(handRot, 9 * sd, globals, 9 * (WRIST_L + a))
+            fk(WRIST_L + a)
+        }
+    }
+
+    /** Per side: the wrist joint's offset from the bell's top head's underside middle (set by [wristFromPalm]). */
+    private val wOff = DoubleArray(6)
+    /** Per side: the posed hand axis, palm normal and axis x normal, from [palm]. */
+    private val handAxes = DoubleArray(18)
+
+    /**
+     * Hand [sd]'s rotation that turns its fingers' rest direction (the finger centreline, [BodyFrame.handL]) to
+     * (fx, fy, fz) and its palm normal toward (nx, ny, nz).
+     */
+    private fun palm(sd: Int, fx: Double, fy: Double, fz: Double, nx: Double, ny: Double, nz: Double) {
+        val h = if (sd == 0) frame.handL else frame.handR
+        // the fingers' rest direction: axis + slope (axis x normal), normalised
+        val cx = h[1] * h[5] - h[2] * h[4]; val cy = h[2] * h[3] - h[0] * h[5]; val cz = h[0] * h[4] - h[1] * h[3]
+        var ax = h[0] + h[10] * cx; var ay = h[1] + h[10] * cy; var az = h[2] + h[10] * cz
+        val an = sqrt(ax * ax + ay * ay + az * az); ax /= an; ay /= an; az /= an
+        H3.alignFrames(ax, ay, az, h[3], h[4], h[5], fx, fy, fz, nx, ny, nz, handRot, 9 * sd, tmp)
+        // the posed hand axis, normal and across (axis x normal) for the palm's middle
+        s[0] = h[0]; s[1] = h[1]; s[2] = h[2]; s[3] = h[3]; s[4] = h[4]; s[5] = h[5]; s[6] = cx; s[7] = cy; s[8] = cz
+        H3.apply(handRot, 9 * sd, s, 0, handAxes, 9 * sd)
+        H3.apply(handRot, 9 * sd, s, 3, handAxes, 9 * sd + 3)
+        H3.apply(handRot, 9 * sd, s, 6, handAxes, 9 * sd + 6)
+    }
+
+    /**
+     * The wrist offset for hand [sd] whose palm's middle (its own surface, [PALM_AT] of the hand's length out, on the
+     * fingers' centreline) is at ([px], [py], [pz]) from the bell's top head's underside middle; stored in [wOff].
+     */
+    private fun wristFromPalm(sd: Int, px: Double, py: Double, pz: Double) {
+        val h = if (sd == 0) frame.handL else frame.handR
+        val al = PALM_AT * h[7]; val nl = h[8]; val bl = h[9]
+        val o = 9 * sd
+        for (k in 0 until 3) wOff[3 * sd + k] = (if (k == 0) px else if (k == 1) py else pz) - al * handAxes[o + k] - nl * handAxes[o + 3 + k] - bl * handAxes[o + 6 + k]
     }
 
     private var mx = 0.0; private var my = 0.0; private var mz = 0.0; private var mt = 0.0
@@ -342,7 +538,12 @@ class Motion3d(val frame: BodyFrame) {
         joints[3 * a + 2] + f * (joints[3 * b + 2] - joints[3 * a + 2]),
     )
 
-    private fun computeCom(c: Clip3d) {
+    /**
+     * Centre of mass of the posed joints plus [load] (fraction of body mass): at the held bell's middle ([bell]) for
+     * [Prop.GOBLET], half in each hand for [Prop.DUMBBELLS]. [jointFeet]: the feet at their posed ankle-toe middle
+     * (moves whose feet leave their rest sole); else the prepared sole centroids (planted feet).
+     */
+    internal fun computeCom(load: Double, prop: Prop, jointFeet: Boolean) {
         val tb = mass
         mx = 0.0; my = 0.0; mz = 0.0; mt = 0.0
         // head: from the vertex (straight up from the head joint at rest, turned with the head) toward the neck
@@ -378,14 +579,15 @@ class Motion3d(val frame: BodyFrame) {
             add(tb[8], joints[3 * w] + hl * dx, joints[3 * w + 1] + hl * dy, joints[3 * w + 2] + hl * dz)
             seg(tb[10], HIP_L + a, KNEE_L + a, tb[11])
             seg(tb[12], KNEE_L + a, ANKLE_L + a, tb[13])
-            add(tb[14], soleCentroid[2 * sd], 0.5 * ankle[3 * sd + 1], soleCentroid[2 * sd + 1])
+            if (jointFeet) seg(tb[14], ANKLE_L + a, TOE_L + a, 0.5)
+            else add(tb[14], soleCentroid[2 * sd], 0.5 * ankle[3 * sd + 1], soleCentroid[2 * sd + 1])
+            if (load > 0 && prop == Prop.DUMBBELLS) {
+                val hl = HAND_LEN * frame.heightM * 0.5
+                add(load / 2, joints[3 * w] + hl * dx, joints[3 * w + 1] + hl * dy, joints[3 * w + 2] + hl * dz)
+            }
         }
-        if (c.load > 0) {
-            val wl = WRIST_L; val wr = WRIST_R
-            s[0] = 0.0; s[1] = 0.0; s[2] = 0.06
-            H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
-            add(c.load, (joints[3 * wl] + joints[3 * wr]) / 2 + s[3], (joints[3 * wl + 1] + joints[3 * wr + 1]) / 2 + s[4], (joints[3 * wl + 2] + joints[3 * wr + 2]) / 2 + s[5])
-        }
+        // one bell in both hands: at its middle
+        if (load > 0 && prop == Prop.GOBLET) add(load, bell[9], bell[10], bell[11])
         com[0] = mx / mt; com[1] = my / mt; com[2] = mz / mt
     }
 
@@ -501,6 +703,19 @@ class Motion3d(val frame: BodyFrame) {
         private val UPPER_FK = intArrayOf(SPINE1, SPINE2, SPINE3, NECK, HEAD, CLAV_L, CLAV_R, HIP_L, HIP_R)
         /** Knees never fully lock (a straight leg is the IK's singular point). */
         const val MIN_KNEE = 4.0
+        /** The palm's middle on the hand's axis, as a fraction of its length from the wrist (where a bell rests). */
+        const val PALM_AT = 0.45
+        /** Goblet cup: the palms' surface this far above the head's underside (m; negative: the skin pressed on it). */
+        const val CUP_GAP = -0.003
+        /** Goblet cup: the fingers turned in from straight ahead, the palm tilted in from facing up (radians). */
+        val CUP_TURN = 20 * H3.DEG
+        val CUP_TILT = 25 * H3.DEG
+        /** Goblet cup: the palms' middles this far ahead of the handle (under the head's front half). */
+        const val CUP_FWD = 0.04
+        /** Sumo hang: the palms' middles this far above the top head's underside (on its sides). */
+        const val HANG_PALM = 0.006
+        /** Sumo hang: the palms' surface this far off the head's sides (the hooked fingers reach under it). */
+        const val HANG_GAP = 0.0025
         private const val ROLL_ITERS = 4
         /** Balance target along the foot, heel (0) to 2nd toe (1): mid-foot. */
         const val MIDFOOT = 0.45

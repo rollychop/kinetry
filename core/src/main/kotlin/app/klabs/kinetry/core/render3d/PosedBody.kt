@@ -2,10 +2,11 @@ package app.klabs.kinetry.core.render3d
 
 import app.klabs.kinetry.core.human3d.BodyDeformer
 import app.klabs.kinetry.core.human3d.BodyFrame
-import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.KMesh
 import app.klabs.kinetry.core.human3d.Motion3d
 import app.klabs.kinetry.core.human3d.Pose3d
+import app.klabs.kinetry.core.human3d.Prop
 import kotlin.math.sqrt
 
 /**
@@ -25,7 +26,7 @@ import kotlin.math.sqrt
 class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList()) {
     val frame: BodyFrame = BodyFrame.of(mesh, sex)
     val motion = Motion3d(frame)
-    val deformer = BodyDeformer(mesh)
+    val deformer = BodyDeformer(mesh, appRules = true)
     private val pose = Pose3d()
     private val boneM = DoubleArray(12 * mesh.bones.size)
     private val v = mesh.vertexCount
@@ -68,10 +69,81 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
         }
     }
 
-    /** Poses the body for [clip] at [time] seconds and fills [vertices]. */
-    fun update(clip: Clip3d, time: Double) {
+    /** Poses the body for [clip] at [time] seconds and fills [vertices] (and the props' matrices, [propM]). */
+    fun update(clip: Move3d, time: Double) {
         motion.evaluate(clip, time, pose)
+        deformer.grip = clip.grip
         update(pose)
+        props(clip.prop)
+    }
+
+    /** Model matrices (column-major mat4 each) of the props after [update]: [propCount] of them. */
+    val propM = FloatArray(32)
+    var propCount = 0
+        private set
+    /** Per hand: the grip frame in bind space (3x3 rows: handle axis, palm normal, -finger axis) and its centre. */
+    private val gripRot = DoubleArray(18)
+    private val gripAt = DoubleArray(6)
+    private val handBone = IntArray(2)
+    private val pq = DoubleArray(24)
+    private val ga = DoubleArray(13)
+
+    init {
+        deformer.prepareGrip(frame)
+        for (sd in 0 until 2) {
+            val h = if (sd == 0) frame.handL else frame.handR
+            handBone[sd] = mesh.logicalBone(if (sd == 0) "wrist_l" else "wrist_r")
+            if (h.size < 8) continue
+            val b = mesh.bones[handBone[sd]]
+            BodyDeformer.gripAxes(h, ga)
+            val ax = ga[0]; val ay = ga[1]; val az = ga[2]; val nx = ga[3]; val ny = ga[4]; val nz = ga[5]
+            val cx = ga[6]; val cy = ga[7]; val cz = ga[8]
+            // columns: handle axis (across the fingers), palm normal, minus the fingers' direction (right-handed)
+            val r = gripRot; val o = 9 * sd
+            r[o] = cx; r[o + 1] = nx; r[o + 2] = -ax
+            r[o + 3] = cy; r[o + 4] = ny; r[o + 5] = -ay
+            r[o + 6] = cz; r[o + 7] = nz; r[o + 8] = -az
+            // the handle's middle: on the fingers' centreline at the knuckles, its axis where the deformer wraps them
+            val sk = ga[12]; val t = h[6] + BodyDeformer.GRIP_HANDLE_R
+            gripAt[3 * sd] = b.bindX + ga[9] + sk * ax + t * nx; gripAt[3 * sd + 1] = b.bindY + ga[10] + sk * ay + t * ny; gripAt[3 * sd + 2] = b.bindZ + ga[11] + sk * az + t * nz
+        }
+    }
+
+    /** The props' model matrices for this pose: a dumbbell in each closed hand, or one held upright in both ([Motion3d.bell]). */
+    private fun props(prop: Prop) {
+        val m = boneM
+        when (prop) {
+            Prop.NONE -> propCount = 0
+            Prop.DUMBBELLS -> {
+                propCount = 2
+                for (sd in 0 until 2) {
+                    val b = 12 * handBone[sd]
+                    for (r in 0 until 3) {
+                        for (c in 0 until 3) pq[3 * r + c] = m[b + 4 * r] * gripRot[9 * sd + c] + m[b + 4 * r + 1] * gripRot[9 * sd + 3 + c] + m[b + 4 * r + 2] * gripRot[9 * sd + 6 + c]
+                        pq[9 + r] = m[b + 4 * r] * gripAt[3 * sd] + m[b + 4 * r + 1] * gripAt[3 * sd + 1] + m[b + 4 * r + 2] * gripAt[3 * sd + 2] + m[b + 4 * r + 3]
+                    }
+                    writeMat(pq, 16 * sd)
+                }
+            }
+            Prop.GOBLET -> {
+                propCount = 1
+                // one bell in both hands: the motion layer placed it and the palms on it (Motion3d.bell)
+                val b = motion.bell
+                for (r in 0 until 3) {
+                    pq[3 * r] = b[r]; pq[3 * r + 1] = b[3 + r]; pq[3 * r + 2] = b[6 + r]
+                    pq[9 + r] = b[9 + r]
+                }
+                writeMat(pq, 0)
+            }
+        }
+    }
+
+    /** pm (3x3 rows + translation) into [propM] at [o], column-major mat4. */
+    private fun writeMat(pm: DoubleArray, o: Int) {
+        for (c in 0 until 3) {
+            propM[o + 4 * c] = pm[c].toFloat(); propM[o + 4 * c + 1] = pm[3 + c].toFloat(); propM[o + 4 * c + 2] = pm[6 + c].toFloat(); propM[o + 4 * c + 3] = 0f
+        }
+        propM[o + 12] = pm[9].toFloat(); propM[o + 13] = pm[10].toFloat(); propM[o + 14] = pm[11].toFloat(); propM[o + 15] = 1f
     }
 
     /** Poses the body for a logical [p] and fills [vertices]. */
@@ -156,11 +228,12 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
      * every vertex (centre x, y, z at the AABB's centre, radius), then the upright cylinder around the same vertical
      * axis (lowest y, highest y, radius in x-z). Allocates nothing; poses the body as a side effect.
      */
-    fun clipBounds(clip: Clip3d, samples: Int, out: FloatArray) {
+    fun clipBounds(clip: Move3d, samples: Int, out: FloatArray) {
         var x0 = Double.MAX_VALUE; var y0 = Double.MAX_VALUE; var z0 = Double.MAX_VALUE
         var x1 = -Double.MAX_VALUE; var y1 = -Double.MAX_VALUE; var z1 = -Double.MAX_VALUE
         for (s in 0 until samples) {
             motion.evaluate(clip, clip.period * s / samples, pose)
+            deformer.grip = clip.grip
             deformer.deform(pose, boneM)
             val p = deformer.positions
             for (i in 0 until v) {
@@ -168,6 +241,15 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
                 if (x < x0) x0 = x; if (x > x1) x1 = x
                 if (y < y0) y0 = y; if (y > y1) y1 = y
                 if (z < z0) z0 = z; if (z > z1) z1 = z
+            }
+            // a prop's reach round its middle
+            props(clip.prop)
+            for (n in 0 until propCount) {
+                val r = PropMesh.REACH
+                val px = propM[16 * n + 12].toDouble(); val py = propM[16 * n + 13].toDouble(); val pz = propM[16 * n + 14].toDouble()
+                if (px - r < x0) x0 = px - r; if (px + r > x1) x1 = px + r
+                if (py - r < y0) y0 = py - r; if (py + r > y1) y1 = py + r
+                if (pz - r < z0) z0 = pz - r; if (pz + r > z1) z1 = pz + r
             }
             for (n in parts.indices) {
                 val q = parts[n].positions; val b = 12 * partBone[n]; val m = boneM
@@ -195,6 +277,14 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
                 if (d > r2) r2 = d
                 val h = dx * dx + dz * dz
                 if (h > rxz2) rxz2 = h
+            }
+            props(clip.prop)
+            for (n in 0 until propCount) {
+                val dx = propM[16 * n + 12] - cx; val dy = propM[16 * n + 13] - cy; val dz = propM[16 * n + 14] - cz
+                val d = sqrt(dx * dx + dy * dy + dz * dz) + PropMesh.REACH
+                if (d * d > r2) r2 = d * d
+                val h = sqrt(dx * dx + dz * dz) + PropMesh.REACH
+                if (h * h > rxz2) rxz2 = h * h
             }
             for (n in parts.indices) {
                 val q = parts[n].positions; val b = 12 * partBone[n]; val m = boneM

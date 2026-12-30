@@ -41,6 +41,9 @@ import java.util.concurrent.atomic.AtomicReference
  */
 val LocalH3dPoster = staticCompositionLocalOf<H3dPosters?> { null }
 
+/** Tests only: told the viewer's controller when the tile makes one (to check what gestures do to the camera). */
+val LocalH3dControllerSpy = staticCompositionLocalOf<((app.klabs.kinetry.core.render3d.ViewerController) -> Unit)?> { null }
+
 /** The inline card's (4:3) and the full-screen viewer's (portrait) test posters. */
 class H3dPosters(val inline: Painter, val full: Painter)
 

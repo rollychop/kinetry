@@ -10,7 +10,7 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 
 // :core's sources (the renderer, the body runtime, the clips) compiled here as they are for the app.
-sourceSets { main { kotlin.srcDir("../../core/src/main/kotlin") } }
+sourceSets { main { kotlin.srcDir("../../core/src/main/kotlin"); resources.srcDir("../../core/src/main/resources") } }
 
 val lwjgl = "3.3.6"
 dependencies {
