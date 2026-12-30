@@ -75,7 +75,9 @@ object Mat4 {
  * zooming back out to 1× brings the target home. A double-tap on the body ([pick], then [focusOn]) glides to that
  * part at 3× and follows it while the move plays; a double-tap off the body or [reset] glides back. Every glide is a
  * critically damped spring (smooth start and stop, no overshoot), or a jump with Reduce motion. The camera always
- * stays outside the clip's cylinder (every vertex of every frame is inside it), so it never enters the body.
+ * stays outside the clip's cylinder (every vertex of every frame is inside it), so it never enters the body, and
+ * above the floor ([EYE_FLOOR_CLEAR], [floorPitch]): the floor is drawn opaque with depth, so an eye under it hid the
+ * whole body (a push-up or plank, framed low and wide, dragged to −5° went 6-55 cm under the floor; Rohit, release-18).
  */
 class OrbitCamera {
     enum class Preset(val yaw: Float, val pitch: Float) {
@@ -150,6 +152,7 @@ class OrbitCamera {
     fun setFit(x: Float, y: Float, z: Float, r: Float) {
         cx = x; cy = y; cz = z; radius = r.coerceAtLeast(0.2f); halfHeight = radius; radiusXZ = radius
         bottomY = y - radius; topY = y + radius
+        keepAboveFloor()
     }
 
     /** The fit from [PosedBody.clipBounds]' 7 values: sphere for the distance floor, cylinder for framing. */
@@ -158,24 +161,31 @@ class OrbitCamera {
         halfHeight = ((b[5] - b[4]) / 2).coerceAtLeast(0.1f)
         radiusXZ = b[6].coerceAtLeast(0.1f)
         bottomY = cy - halfHeight; topY = cy + halfHeight
+        keepAboveFloor()
     }
 
     /** A drag of [dYaw], [dPitch] degrees; stops any fling and the turn part of a glide (zoom and target go on). */
     fun drag(dYaw: Float, dPitch: Float) {
         yawVelocity = 0f
-        yaw += dYaw
-        pitch = (pitch + dPitch).coerceIn(MIN_PITCH, MAX_PITCH)
+        // a NaN or infinite step (a bad velocity sample) is dropped: it would stick in yaw/pitch and blank the view
+        if (dYaw.isFinite()) yaw += dYaw
+        if (dPitch.isFinite()) pitch = (pitch + dPitch).coerceIn(MIN_PITCH, MAX_PITCH)
         goal[0] = yaw; vel[0] = 0f; goal[1] = pitch; vel[1] = 0f
+        keepAboveFloor()
     }
 
     /** Lift-off with this yaw speed (degrees per second). */
     fun fling(yawSpeed: Float) {
         goal[0] = yaw; vel[0] = 0f
-        yawVelocity = yawSpeed.coerceIn(-MAX_FLING, MAX_FLING)
+        yawVelocity = if (yawSpeed.isNaN()) 0f else yawSpeed.coerceIn(-MAX_FLING, MAX_FLING)
     }
 
-    /** Zooms by [factor] about the view's centre. */
-    fun zoomBy(factor: Float) = zoomAt(factor, 0f, 0f)
+    /**
+     * Zooms by [factor] about the free band's centre (the −/+ buttons, TalkBack): where the body is framed. The view's
+     * own centre sits below it in full screen (the controls cover more at the bottom), so zooming there drifted down
+     * to the feet and the floor (release-18).
+     */
+    fun zoomBy(factor: Float) = zoomAt(factor, 0f, bandCentre)
 
     /**
      * A pinch step: zooms by [factor] toward the point under ([nx], [ny]) in normalised device coordinates (−1…1, y
@@ -184,6 +194,7 @@ class OrbitCamera {
      */
     fun zoomAt(factor: Float, nx: Float, ny: Float) {
         stopFollow()
+        if (factor.isNaN() || nx.isNaN() || ny.isNaN()) return
         val z0 = zoom
         val z1 = (zoom * factor).coerceIn(MIN_ZOOM, MAX_ZOOM)
         if (z1 > z0) {
@@ -206,12 +217,15 @@ class OrbitCamera {
         clampOffset()
         for (i in 2 until 6) vel[i] = 0f
         goal[2] = zoom; goal[3] = offX; goal[4] = offY; goal[5] = offZ
+        keepAboveFloor()
         springing = !settled()
     }
 
     fun setZoom(z: Float) {
+        if (z.isNaN()) return
         zoom = z.coerceIn(MIN_ZOOM, MAX_ZOOM); goal[2] = zoom; vel[2] = 0f
         if (zoom <= 1f) { offX = 0f; offY = 0f; offZ = 0f; for (i in 3 until 6) { goal[i] = 0f; vel[i] = 0f } }
+        keepAboveFloor()
     }
 
     /** Points the camera at world ([x], [y], [z]) (kept inside the clip's cylinder): a glide, or a jump with [instant]. */
@@ -233,6 +247,12 @@ class OrbitCamera {
     /** Back to the default view: three-quarter, 1×, the target home, no follow. */
     fun reset(instant: Boolean) {
         stopFollow()
+        // whatever happened before, Reset brings the body back: a non-finite value would stay so through the glide
+        if (!yaw.isFinite() || !yawVelocity.isFinite()) { yaw = DEFAULT_YAW; yawVelocity = 0f }
+        if (!pitch.isFinite()) pitch = DEFAULT_PITCH
+        if (!zoom.isFinite()) zoom = 1f
+        if (!offX.isFinite() || !offY.isFinite() || !offZ.isFinite()) { offX = 0f; offY = 0f; offZ = 0f }
+        for (i in 0 until 6) if (!vel[i].isFinite()) vel[i] = 0f
         goal[3] = 0f; goal[4] = 0f; goal[5] = 0f
         if (instant) { offX = 0f; offY = 0f; offZ = 0f; for (i in 3 until 6) vel[i] = 0f }
         goTo(yaw + wrap180(DEFAULT_YAW - yaw), DEFAULT_PITCH, 1f, instant)
@@ -270,6 +290,7 @@ class OrbitCamera {
     private fun stopFollow() { followTri = -1; jumpToFollow = false }
 
     private fun targetGoal(x: Float, y: Float, z: Float) {
+        if (x.isNaN() || y.isNaN() || z.isNaN()) return
         var ox = x - cx; var oz = z - cz
         val h = sqrt(ox * ox + oz * oz)
         if (h > radiusXZ) { ox *= radiusXZ / h; oz *= radiusXZ / h }
@@ -284,11 +305,14 @@ class OrbitCamera {
 
     private fun goTo(y: Float, p: Float, z: Float, instant: Boolean) {
         yawVelocity = 0f
-        goal[0] = y; goal[1] = p.coerceIn(MIN_PITCH, MAX_PITCH); goal[2] = z.coerceIn(MIN_ZOOM, MAX_ZOOM)
+        goal[0] = if (y.isFinite()) y else yaw
+        goal[1] = if (p.isNaN()) pitch else p.coerceIn(MIN_PITCH, MAX_PITCH)
+        goal[2] = if (z.isNaN()) zoom else z.coerceIn(MIN_ZOOM, MAX_ZOOM)
         if (instant) {
             yaw = goal[0]; pitch = goal[1]; zoom = goal[2]
             for (i in 0 until 3) vel[i] = 0f
         }
+        keepAboveFloor()
         springing = !settled()
     }
 
@@ -330,6 +354,40 @@ class OrbitCamera {
             yawVelocity *= exp(-t / FLING_TAU)
             if (abs(yawVelocity) <= 0.5f) yawVelocity = 0f
         }
+        keepAboveFloor()
+    }
+
+    /**
+     * The lowest pitch (degrees, [MIN_PITCH]…[MAX_PITCH]) at which the eye is [EYE_FLOOR_CLEAR] above the floor for
+     * this fit, zoom, target and yaw. [MIN_PITCH] for a standing move; a few degrees up for a lying one (push-up,
+     * plank), framed from far. The first safe whole degree up from [MIN_PITCH], then a bisection inside it (the
+     * eye's height need not rise with the pitch everywhere: the distance changes with it); allocation-free.
+     */
+    fun floorPitch(): Float {
+        val need = FLOOR_LEVEL + EYE_FLOOR_CLEAR
+        if (eyeHeight(MIN_PITCH) >= need) return MIN_PITCH
+        var hi = MIN_PITCH
+        while (hi < MAX_PITCH) {
+            hi = minOf(hi + 1f, MAX_PITCH)
+            if (eyeHeight(hi) >= need) break
+        }
+        if (eyeHeight(hi) < need) return MAX_PITCH
+        var lo = hi - 1f
+        for (i in 0 until 12) {
+            val mid = (lo + hi) / 2f
+            if (eyeHeight(mid) >= need) hi = mid else lo = mid
+        }
+        return hi
+    }
+
+    /** The eye's height (world y) at pitch [p] degrees, all else as now. */
+    private fun eyeHeight(p: Float): Float = cy + offY + distance(p) * sin(p * PI.toFloat() / 180f)
+
+    /** Raises the pitch (and its glide goal) to [floorPitch] where the eye would be under or at the floor. */
+    private fun keepAboveFloor() {
+        val f = floorPitch()
+        if (pitch < f) { pitch = f; if (vel[1] < 0f) vel[1] = 0f }
+        if (goal[1] < f) goal[1] = f
     }
 
     /**
@@ -337,11 +395,11 @@ class OrbitCamera {
      * pitch (a cylinder about the vertical axis looks the same from every yaw, so turning never changes the size):
      * every point of its top and bottom rims must project inside the view. Allocation-free.
      */
-    fun fitDistance(): Float {
+    fun fitDistance(pitchDeg: Float = pitch): Float {
         val half = (fovYDeg * PI.toFloat() / 180f) / 2f
         val ty = tan(half)
         val tx = ty * fitAspect
-        val pr = pitch * PI.toFloat() / 180f
+        val pr = pitchDeg * PI.toFloat() / 180f
         val sp = sin(pr); val cp = cos(pr)
         var d = 0f
         for (rim in 0 until 2) {
@@ -363,8 +421,8 @@ class OrbitCamera {
      * distance to the close distance at 3×, the nearer of a third of the fit distance and the one where the view is
      * [CLOSE_HALF_VIEW] × 2 tall (head and neck), so 3× frames a face in portrait and landscape alike.
      */
-    fun baseDistance(z: Float = zoom): Float {
-        val fit = fitDistance()
+    fun baseDistance(z: Float = zoom, pitchDeg: Float = pitch): Float {
+        val fit = fitDistance(pitchDeg)
         if (z <= 1f) return fit / z
         val ty = tan((fovYDeg * PI.toFloat() / 180f) / 2f)
         val close = minOf(fit / MAX_ZOOM, CLOSE_HALF_VIEW / ty)
@@ -376,9 +434,9 @@ class OrbitCamera {
      * Camera distance from the target: [baseDistance], pushed back where needed so the eye stays outside the clip's
      * cylinder (by [CYL_MARGIN]) or above its top; at least [MIN_DIST].
      */
-    fun distance(): Float {
-        var d = baseDistance().coerceAtLeast(MIN_DIST)
-        val yr = yaw * PI.toFloat() / 180f; val pr = pitch * PI.toFloat() / 180f
+    fun distance(pitchDeg: Float = pitch): Float {
+        var d = baseDistance(zoom, pitchDeg).coerceAtLeast(MIN_DIST)
+        val yr = yaw * PI.toFloat() / 180f; val pr = pitchDeg * PI.toFloat() / 180f
         val c = cos(pr); val sp = sin(pr)
         val ux = sin(yr); val uz = cos(yr)
         val r = radiusXZ + CYL_MARGIN
@@ -487,6 +545,14 @@ class OrbitCamera {
         /** The bottom bars may cover more (full screen at big text measures about 43 %); the band keeps 15 % at least. */
         const val MAX_INSET_BOTTOM = 0.5f
         const val NEAR = 0.1f
+        /** The floor's top (world y): the renderer draws it a hair below, at [HumanRenderer.FLOOR_Y]. */
+        const val FLOOR_LEVEL = 0f
+        /**
+         * The eye stays at least this far (metres) above the floor, so the opaque floor can never hide the body; and
+         * with the near plane at [NEAR] the floor is never cut at the view's bottom edge, even under big-text insets
+         * (the view's lowest ray there is about 40° under the axis: 0.1 / tan 40° > [NEAR]).
+         */
+        const val EYE_FLOOR_CLEAR = 0.1f
 
         fun wrap180(d: Float): Float {
             var x = d % 360f

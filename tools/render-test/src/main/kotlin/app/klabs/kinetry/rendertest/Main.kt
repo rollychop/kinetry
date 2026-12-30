@@ -342,6 +342,46 @@ fun main(args: Array<String>) {
         big.release(); r.release()
     }
 
+    // release-18 bug (Rohit: Push-up, full screen, Back, dragged down: the body vanished, the eye was under the
+    // opaque floor): the lying moves and a few standing ones, both bodies, every side preset dragged as low as it goes,
+    // at 0.6x and 1x, and 3x with the zoom button (also from the side, where the fit's middle can be air), full screen
+    // at normal and big text: the body must be drawn in every frame
+    run {
+        val vdir = File(out, "vanish").apply { mkdirs() }
+        val tall = Target(gl, 270, 585, 2)
+        val moves = listOf(PushClips.PUSH_UP, PushClips.KNEE_PUSH_UP, PushClips.HIGH_PLANK, PushClips.FOREARM_PLANK, SquatClips.BODYWEIGHT, LungeClips.FORWARD, ArmClips.FRONT_RAISE)
+        var worst = 1.0; var worstName = ""
+        for (sex in listOf("f", "m")) {
+            val r = renderer(sex, RenderTier.LOW.lod)
+            for (m in moves) {
+                r.setClip(m); r.pose(ViewerController.bottomTime(m))
+                for ((tag, bottomInset) in listOf("full" to 0.27f, "big" to 0.44f)) {
+                    for (p in listOf(OrbitCamera.Preset.FRONT, OrbitCamera.Preset.THREE_QUARTER, OrbitCamera.Preset.SIDE, OrbitCamera.Preset.BACK)) {
+                        for (z in listOf(0.6f, 1f, 3f)) {
+                            val cam = OrbitCamera().apply { insetTop = 0.11f; insetBottom = bottomInset }
+                            cam.preset(p, instant = true)
+                            tall.render(r, cam, HumanRenderer.Look.DARK) // sets the fit and aspect, as the app's first frame
+                            if (z < 1f) cam.setZoom(z) else if (z > 1f) cam.zoomBy(z)
+                            cam.drag(0f, -500f)
+                            var img = tall.render(r, cam, HumanRenderer.Look.DARK)
+                            // a zoom glide settles over a few frames (the joint-in-frame step may glide too)
+                            var n = 0
+                            while (cam.moving && n < 120) { cam.step(1 / 30f); img = tall.render(r, cam, HumanRenderer.Look.DARK); n++ }
+                            val name = "$sex-${m.id}-$tag-${p.name.lowercase()}-z$z"
+                            val frac = bodyFraction(img)
+                            if (frac < worst) { worst = frac; worstName = name }
+                            if (frac < 0.001) failures += "vanish $name: body not drawn (${"%.3f".format(100 * frac)} % of pixels)"
+                            if (p == OrbitCamera.Preset.BACK || frac < 0.003) ImageIO.write(img, "png", File(vdir, "$name.png"))
+                        }
+                    }
+                }
+            }
+            r.release()
+        }
+        tall.release()
+        report.append("vanish check: least body share ${"%.3f".format(100 * worst)} % ($worstName)\n")
+    }
+
     // the orbit: one full turn in 6 s at 30 fps while the squat plays in real time (portrait, the full-screen viewer)
     run {
         val r = renderer("f", 0)

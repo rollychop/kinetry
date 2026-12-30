@@ -115,7 +115,8 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
     fun turnLeft() = rotate(yawForDragPx(-1f, TURN_STEP_DEG))
     /** TalkBack "Turn right": the front turns right on screen, as a drag to the right does. */
     fun turnRight() = rotate(yawForDragPx(1f, TURN_STEP_DEG))
-    fun zoom(factor: Float) = queue { qZoom *= factor; qZoomX = 0f; qZoomY = 0f }
+    /** The −/+ buttons and TalkBack: zoom by [factor] about the framed body's centre ([OrbitCamera.zoomBy]). */
+    fun zoom(factor: Float) = queue { qZoom *= factor; qZoomX = 0f; qZoomY = Float.NaN }
     /** A pinch step: zoom by [factor] toward ([nx], [ny]) in normalised device coordinates (−1…1, y up). */
     fun zoomAt(factor: Float, nx: Float, ny: Float) = queue { qZoom *= factor; qZoomX = nx; qZoomY = ny }
     /** A double-tap at ([nx], [ny]) (NDC): on the body, zoom to that part; on the part in focus or off the body, back out. */
@@ -227,7 +228,7 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
                 input = true
             }
             if (qYaw != 0f || qPitch != 0f) camera.drag(qYaw, qPitch)
-            if (qZoom != 1f) camera.zoomAt(qZoom, qZoomX, qZoomY)
+            if (qZoom != 1f) { if (qZoomY.isNaN()) camera.zoomBy(qZoom) else camera.zoomAt(qZoom, qZoomX, qZoomY) }
             if (!qFling.isNaN()) camera.fling(qFling)
             qPreset?.let { camera.preset(it, instantMoves) }
             if (qRotate != 0f) camera.rotateBy(qRotate, instantMoves)
