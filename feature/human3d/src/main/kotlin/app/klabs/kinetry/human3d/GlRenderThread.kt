@@ -125,8 +125,9 @@ class GlRenderThread(
             val d = controller.frame(this, frameTimeNanos)
             // a renderer that never posed (it just took the clock from the other surface while paused) poses first
             if (d.pose || (d.draw && !r.posed)) r.pose(controller.time)
-            if (d.draw) {
-                r.draw(0, width, height, controller.camera, look)
+            // the camera step runs under the controller's frame lock, and not at all once the other surface took over (R1-b)
+            if (d.draw && controller.aim(this, r, width, height)) {
+                r.drawAimed(0, width, height, look)
                 if (!EGL14.eglSwapBuffers(display, eglSurface)) {
                     val e = EGL14.eglGetError()
                     // the surface went away under us (it is being destroyed): stop quietly

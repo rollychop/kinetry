@@ -4,6 +4,7 @@ import app.klabs.kinetry.core.human3d.H3dPacks
 import app.klabs.kinetry.core.human3d.KMesh
 import app.klabs.kinetry.core.human3d.SquatClips
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -120,6 +121,22 @@ class PickEdgeTest {
         assertTrue("still following (${cam.followTri})", cam.followTri >= 0)
         assertTrue("the knee's part (segment ${cam.followSeg})", cam.followSeg in listOf(15, 16, 19, 20))
         assertTrue("the target moved with the knee", maxOff > 0.02f)
+    }
+
+    /** R1-b: in an inline/full-screen hand-over, only the clock owner writes the shared camera. */
+    @Test fun onlyTheClockOwnerAimsTheSharedCamera() {
+        val r = HumanRenderer(FakeGles()).also { it.setup(assets("f", 1)); it.setClip(SquatClips.BODYWEIGHT); it.pose(0.0) }
+        val ctl = ViewerController(SquatClips.BODYWEIGHT, reduceMotion = false)
+        val inline = Any(); val full = Any()
+        ctl.claim(inline)
+        assertTrue(ctl.aim(inline, r, 400, 300))
+        assertEquals(400f / 300f, ctl.camera.aspect, 1e-6f)
+        ctl.claim(full)
+        assertTrue(ctl.aim(full, r, 1080, 2000))
+        // the old owner is still mid-frame: its camera step is skipped, so the new surface keeps its aspect
+        assertFalse(ctl.aim(inline, r, 400, 300))
+        assertEquals(1080f / 2000f, ctl.camera.aspect, 1e-6f)
+        r.drawAimed(0, 1080, 2000, HumanRenderer.Look.LIGHT)
     }
 
     @Test fun reduceMotionPicksJumpInOneFrame() {

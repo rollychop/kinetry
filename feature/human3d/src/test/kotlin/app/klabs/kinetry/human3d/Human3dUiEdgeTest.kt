@@ -16,6 +16,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -94,6 +96,41 @@ class Human3dUiEdgeTest {
         rule.onNodeWithText(s(R.string.h3d_try_again)).assertIsDisplayed().performClick()
         rule.waitForIdle()
         assertEquals(Body.FEMALE, packs.inner.downloads.single().first)
+    }
+
+    /** R1-a: out of memory while loading is not a file problem: the files stay and 3D is off for the session. */
+    @Test fun aLoadThatRunsOutOfMemoryKeepsTheFilesAndShowsTheDrawing() {
+        val inner = FakePacks(installedBodies = mutableSetOf(Body.FEMALE))
+        val packs = object : BodyPackSource by inner {
+            override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets = throw OutOfMemoryError("direct buffers")
+        }
+        rule.setContent { Header(packs, FakeSettings(Human3dSettings(body = Body.FEMALE))) }
+        rule.waitForIdle()
+        assertTrue("3D off for the session", Human3d.failedThisSession)
+        assertTrue("files kept", inner.discards.isEmpty())
+        assertTrue(inner.installed(Body.FEMALE))
+        rule.onNodeWithText("DRAWING").assertIsDisplayed()
+        rule.onNodeWithText(s(R.string.h3d_unavailable)).assertIsDisplayed()
+        assertTrue(inner.downloads.isEmpty())
+    }
+
+    @Test fun fileAndFormatErrorsAreTheOnlyOnesThatRemoveTheFiles() {
+        assertTrue(isPackFileError(IOException("bent")))
+        assertTrue(isPackFileError(java.util.zip.ZipException("bad zip")))
+        assertTrue(isPackFileError(app.klabs.kinetry.core.human3d.Human3dPackException("pin")))
+        assertTrue(isPackFileError(app.klabs.kinetry.core.human3d.KMeshFormatException("kmesh")))
+        assertTrue(isPackFileError(app.klabs.kinetry.core.render3d.TextureFormatException("ktx")))
+        assertTrue(!isPackFileError(OutOfMemoryError()))
+        assertTrue(!isPackFileError(IllegalStateException("bug")))
+    }
+
+    /** UI 14 nit: with GL failed, the 3D segment is greyed and can't be picked. */
+    @Test fun aGlFailureGreysTheThreeDSegment() {
+        Human3d.failedThisSession = true
+        val packs = FakePacks(installedBodies = mutableSetOf(Body.FEMALE))
+        rule.setContent { Header(packs, FakeSettings(Human3dSettings(body = Body.FEMALE, prefer3d = true))) }
+        rule.onNodeWithText(s(R.string.h3d_tab_3d)).assertIsNotEnabled().assertIsNotSelected()
+        rule.onNodeWithText(s(R.string.h3d_unavailable)).assertIsDisplayed()
     }
 
     @Test fun aFailureEarlierInTheSessionKeepsOtherSquatsOnTheDrawing() {

@@ -148,6 +148,15 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
     fun isOwner(token: Any): Boolean = owner === token
 
     /**
+     * Runs [renderer]'s camera step ([HumanRenderer.aim]) under the frame lock, only while [token] owns the clock
+     * (R1-b): in a hand-over the old owner can still be mid-frame while the new one steps the camera. False: another
+     * thread owns it now, so skip this draw.
+     */
+    fun aim(token: Any, renderer: HumanRenderer, width: Int, height: Int): Boolean = synchronized(frameLock) {
+        if (owner !== token) false else { renderer.aim(width, height, camera); true }
+    }
+
+    /**
      * The vsync period the frames show (ns), 0 before two ticks in a row: the mean of the window's one-vsync gaps
      * (those under 1.5× the smallest; skipped vsyncs are longer, and jitter averages out).
      */

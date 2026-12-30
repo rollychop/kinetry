@@ -362,6 +362,16 @@ class HumanRenderer(private val gl: Gles) {
      * at least once since [setClip].
      */
     fun draw(framebuffer: Int, width: Int, height: Int, camera: OrbitCamera, look: Look) {
+        aim(width, height, camera)
+        drawAimed(framebuffer, width, height, look)
+    }
+
+    /**
+     * The camera part of [draw]: writes the shared camera (aspect, fit, a pending pick, the follow point) and keeps
+     * its view-projection for [drawAimed]. No GL calls. Two surfaces hand the camera over, so the GL thread runs this
+     * through [ViewerController.aim], under the controller's frame lock (R1-b).
+     */
+    fun aim(width: Int, height: Int, camera: OrbitCamera) {
         if (!ready || !poseValid) throw RenderException("draw before pose")
         camera.aspect = width.toFloat() / height.coerceAtLeast(1)
         camera.setFit(fit)
@@ -371,6 +381,11 @@ class HumanRenderer(private val gl: Gles) {
             camera.followPoint(hit[0], hit[1], hit[2])
         }
         camera.viewProj(vp, 0, eye)
+    }
+
+    /** The GL part of [draw], from the view-projection the last [aim] kept. */
+    fun drawAimed(framebuffer: Int, width: Int, height: Int, look: Look) {
+        if (!ready || !poseValid) throw RenderException("draw before pose")
         gl.bindFramebuffer(GL.FRAMEBUFFER, framebuffer)
         gl.viewport(0, 0, width, height)
         gl.depthMask(true)

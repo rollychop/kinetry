@@ -80,8 +80,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.Human3dPackException
+import app.klabs.kinetry.core.human3d.KMeshFormatException
 import app.klabs.kinetry.core.render3d.HumanRenderer
 import app.klabs.kinetry.core.render3d.OrbitCamera
+import app.klabs.kinetry.core.render3d.TextureFormatException
 import app.klabs.kinetry.core.render3d.ViewerController
 import app.klabs.kinetry.ui.kit.KtButton
 import app.klabs.kinetry.ui.kit.KtButtonStyle
@@ -98,6 +101,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 /**
  * The detail screen's top tile for the squat family (M2): a Drawing | 3D switch over either the existing 2D
@@ -158,6 +162,8 @@ fun Human3dHeader(
             },
             Modifier.padding(start = margin, end = margin, bottom = 12.dp),
             role = Role.Tab,
+            // GL failed: the 3D segment is greyed and can't be picked (UI 14 nit)
+            disabledOptions = if (glFailed) setOf(true) else emptySet(),
         )
         if (glFailed) {
             // Drawing stays selected, with the reason right under it (UI 14)
@@ -263,6 +269,14 @@ private fun SetupCard(
     }
 }
 
+/**
+ * True when a load failed because the files on the phone are bad (missing, a pin, zip, mesh or texture format error),
+ * so removing them and downloading again can help (F2). False for anything else, such as an `OutOfMemoryError` on a
+ * low-RAM phone: good files stay, and the 3D view is off for this session (R1-a).
+ */
+internal fun isPackFileError(e: Throwable): Boolean =
+    e is IOException || e is Human3dPackException || e is KMeshFormatException || e is TextureFormatException
+
 internal fun errorText(e: H3dError): Int = when (e) {
     H3dError.CHECK -> R.string.h3d_failed_check
     H3dError.NETWORK -> R.string.h3d_failed_network
@@ -317,7 +331,7 @@ private fun Viewer3dCard(
     src: BodyPackSource,
     withoutWeight: Boolean,
     fullScreenOpen: Boolean,
-    /** The GL side failed (EGL, shaders, a stuck GL error): 3D is off for this session. */
+    /** The GL side failed (EGL, shaders, a stuck GL error), or a load failed without a file error (R1-a): 3D is off for this session. */
     onGlFailed: () -> Unit,
     /** The files failed to load (pin, zip or format): they are removed and the setup card asks again (F2). */
     onPackFailed: () -> Unit,
@@ -340,7 +354,11 @@ private fun Viewer3dCard(
     val look = if (Kt.colors.isDark) HumanRenderer.Look.DARK else HumanRenderer.Look.LIGHT
     val margin = screenMargin()
     val c = Kt.colors
-    LaunchedEffect(assets) { if (assets?.isFailure == true) onPackFailed() }
+    LaunchedEffect(assets) {
+        val e = assets?.exceptionOrNull() ?: return@LaunchedEffect
+        // R1-a: only a file or format error removes the files; out of memory or anything else keeps them, 3D off for now
+        if (isPackFileError(e)) onPackFailed() else onGlFailed()
+    }
     val ui = rememberViewerUi(controller, saved)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(
