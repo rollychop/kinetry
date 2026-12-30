@@ -1,5 +1,7 @@
 package app.klabs.kinetry.core.render3d
 
+import app.klabs.kinetry.core.human3d.Dumbbell
+
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -11,13 +13,13 @@ import kotlin.math.sin
  */
 object PropMesh {
     /** Half the handle's length between the heads (m). */
-    const val HALF_HANDLE = 0.066
-    const val HANDLE_RADIUS = 0.0165
+    const val HALF_HANDLE = Dumbbell.HALF_HANDLE
+    const val HANDLE_RADIUS = Dumbbell.HANDLE_RADIUS
     /** Each head's width along the handle and its corner radius (a 9-10 kg hex dumbbell's proportions). */
-    const val PLATE_WIDTH = 0.052
-    const val PLATE_RADIUS = 0.060
+    const val PLATE_WIDTH = Dumbbell.PLATE_WIDTH
+    const val PLATE_RADIUS = Dumbbell.PLATE_RADIUS
     /** Farthest point from the middle, for the framing. */
-    const val REACH = 0.135
+    const val REACH = 0.14
 
     class Mesh(val vertices: FloatArray, val indices: ShortArray, val handleIndexCount: Int)
 

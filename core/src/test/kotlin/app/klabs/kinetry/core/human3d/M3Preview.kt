@@ -13,12 +13,13 @@ import kotlin.math.sqrt
  * without the GL renderer: orthographic views, z-buffer, the floor as a line. Writes build/m3-preview/<id>.png.
  */
 object M3Preview {
-    fun sheet(mesh: KMesh, sex: String, move: Move3d, times: DoubleArray, extra: ((Motion3d, BodyDeformer) -> List<DoubleArray>)? = null, name: String = move.id) {
+    fun sheet(mesh: KMesh, sex: String, move: Move3d, times: DoubleArray, extra: ((Motion3d, BodyDeformer) -> List<DoubleArray>)? = null, name: String = move.id,
+        focus: ((Motion3d) -> DoubleArray)? = null, zoom: Double = 1.0, yawList: DoubleArray? = null) {
         val body = app.klabs.kinetry.core.render3d.PosedBody(mesh, sex)
         val mo = body.motion
         val def = body.deformer
         val pm = app.klabs.kinetry.core.render3d.PropMesh.dumbbell()
-        val yaws = doubleArrayOf(0.0, 90.0, 35.0, 180.0)
+        val yaws = yawList ?: doubleArrayOf(0.0, 90.0, 35.0, 180.0)
         val cw = 260; val ch = 320
         val img = BufferedImage(cw * yaws.size, ch * times.size, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics(); g.color = Color(225, 225, 230); g.fillRect(0, 0, img.width, img.height)
@@ -37,7 +38,8 @@ object M3Preview {
                     tris += e
                 }
             }
-            for ((yi, yaw) in yaws.withIndex()) draw(img, cw * yi, ch * ti, cw, ch, def.positions, mesh.indices, yaw, tris, mo)
+            val fc = focus?.invoke(mo)
+            for ((yi, yaw) in yaws.withIndex()) draw(img, cw * yi, ch * ti, cw, ch, def.positions, mesh.indices, yaw, tris, mo, fc, zoom)
         }
         g.color = Color.BLACK
         for ((ti, t) in times.withIndex()) g.drawString("t=%.2f".format(t), 4, ch * ti + 14)
@@ -45,18 +47,18 @@ object M3Preview {
         ImageIO.write(img, "png", File(out, "$name-$sex.png"))
     }
 
-    private fun draw(img: BufferedImage, ox: Int, oy: Int, w: Int, h: Int, p: DoubleArray, idx: IntArray, yawDeg: Double, extra: List<DoubleArray>, mo: Motion3d) {
+    private fun draw(img: BufferedImage, ox: Int, oy: Int, w: Int, h: Int, p: DoubleArray, idx: IntArray, yawDeg: Double, extra: List<DoubleArray>, mo: Motion3d, fc: DoubleArray? = null, zoom: Double = 1.0) {
         val yaw = Math.toRadians(yawDeg); val pitch = Math.toRadians(12.0)
         val cy = cos(yaw); val sy = sin(yaw); val cp = cos(pitch); val sp = sin(pitch)
         // camera looks at the body from +Z rotated by yaw about Y, tilted down by pitch
-        val s = h / 2.1
-        val cx0 = mo.joints[0]; val cz0 = mo.joints[2]
+        val s = h / 2.1 * zoom
+        val cx0 = fc?.get(0) ?: mo.joints[0]; val cz0 = fc?.get(2) ?: mo.joints[2]
         fun proj(x: Double, y: Double, z: Double, o: DoubleArray) {
             val dx = x - cx0; val dz = z - cz0
             val xr = cy * dx - sy * dz; val zr = sy * dx + cy * dz
-            val yy = y - (if (mo.joints[1] < 0.6) 0.35 else 0.85)
+            val yy = y - (fc?.get(1) ?: if (mo.joints[1] < 0.6) 0.35 else 0.85)
             val y2 = cp * yy - sp * zr; val z2 = sp * yy + cp * zr
-            o[0] = w / 2 + xr * s; o[1] = h * 0.52 - y2 * s; o[2] = z2
+            o[0] = w / 2 + xr * s; o[1] = (if (fc != null) 0.5 else 0.52) * h - y2 * s; o[2] = z2
         }
         val zb = DoubleArray(w * h) { -1e9 }
         val a = DoubleArray(3); val b = DoubleArray(3); val c = DoubleArray(3)

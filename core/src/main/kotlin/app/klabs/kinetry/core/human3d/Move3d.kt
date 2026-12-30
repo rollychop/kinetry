@@ -42,11 +42,23 @@ abstract class Move3d(val id: String, val period: Double) {
     }
 }
 
+/** Our dumbbell's measures (m), shared by the motion layer (where the hands go), the deformer and the mesh. */
+object Dumbbell {
+    /** Half the handle's length between the heads. */
+    const val HALF_HANDLE = 0.074
+    const val HANDLE_RADIUS = 0.0165
+    /** Each head's width along the handle and its corner radius (a 9-10 kg hex dumbbell's proportions). */
+    const val PLATE_WIDTH = 0.052
+    const val PLATE_RADIUS = 0.060
+    /** A head's flat side's distance from the handle's axis (the hexagon's apothem). */
+    const val PLATE_APOTHEM = PLATE_RADIUS * 0.8660254037844386
+}
+
 /** Props the renderer draws with our own mesh (never a downloaded file). */
 enum class Prop {
     NONE,
     /** One dumbbell in each hand, the handle across the palm. */
     DUMBBELLS,
-    /** One dumbbell held upright at the chest, both palms under its top plate (goblet hold). */
+    /** One dumbbell held upright by its top head in both hands ([BellHold]: at the chest, or hanging). */
     GOBLET,
 }

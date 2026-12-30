@@ -25,9 +25,13 @@ class BodyFrame(
     val soleYL: Double,
     val soleYR: Double,
     /**
-     * Each hand at rest (M3: planted hands, held props), 8 values: the finger axis (unit, wrist toward the
-     * fingertips), the palm's normal (unit, out of the palm), how far the palm's surface lies from the wrist joint
-     * along that normal, and the hand's length from the wrist joint. Empty in old fixtures.
+     * Each hand at rest (M3: planted hands, held props), 11 values: the finger axis (unit, wrist toward the
+     * fingertips; the whole hand's long axis, thumb included), the palm's normal (unit, out of the palm), how far the
+     * hand's palm side reaches from the wrist joint along that normal (curled fingertips and thumb included), the
+     * hand's length from the wrist joint; then the palm's own surface at its middle (along the normal), and the
+     * fingers' centreline across the hand (along axis x normal): its offset at [Motion3d.PALM_AT] of the length and
+     * its slope per metre along the axis (the fingers' real direction is axis + slope (axis x normal)). Old fixtures
+     * have the first 8 or none.
      */
     val handL: List<Double> = emptyList(),
     val handR: List<Double> = emptyList(),
@@ -82,7 +86,9 @@ class BodyFrame(
         val nb = bones.mapIndexed { i, b -> BoneSpec(b.name, b.parent, b.control, b.twistDriver, b.twistFraction, newBind[b.control]) }
         val mirrored = soleL.chunked(2).map { (x, z) -> listOf(-x, z) }.asReversed().flatten()
         val y = (soleYL + soleYR) / 2
-        val hr = if (handL.size == 8) listOf(-handL[0], handL[1], handL[2], -handL[3], handL[4], handL[5], handL[6], handL[7]) else handR
+        // mirrored: axis and normal flip x; axis x normal flips with the mirror, so the centreline's offset and slope flip sign
+        val hr = if (handL.size >= 8) listOf(-handL[0], handL[1], handL[2], -handL[3], handL[4], handL[5], handL[6], handL[7]) +
+            (if (handL.size >= 11) listOf(handL[8], -handL[9], -handL[10]) else emptyList()) else handR
         return BodyFrame(sex, heightM, nb, logicalBones, soleL, mirrored, y, y, handL, hr, kneeProfile, footProfile)
     }
 
@@ -194,9 +200,27 @@ class BodyFrame(
             var curl = 0.0
             for (i in idx) if (along(i) > 0.7 * len) curl += (p[3 * i] - c[0]) * nx[0] + (p[3 * i + 1] - c[1]) * nx[1] + (p[3 * i + 2] - c[2]) * nx[2]
             if (curl < 0) for (k in 0 until 3) nx[k] = -nx[k]
+            fun normal(i: Int) = (p[3 * i] - w.bindX) * nx[0] + (p[3 * i + 1] - w.bindY) * nx[1] + (p[3 * i + 2] - w.bindZ) * nx[2]
             var drop = 0.0
-            for (i in idx) drop = max(drop, (p[3 * i] - w.bindX) * nx[0] + (p[3 * i + 1] - w.bindY) * nx[1] + (p[3 * i + 2] - w.bindZ) * nx[2])
-            return listOf(ax[0], ax[1], ax[2], nx[0], ny(nx), nx[2], drop, len)
+            for (i in idx) drop = max(drop, normal(i))
+            // the palm's own surface at its middle (between the thumb's base and the knuckles)
+            var palmN = 0.0
+            for (i in idx) { val a = along(i); if (a >= 0.40 * len && a <= 0.55 * len) palmN = max(palmN, normal(i)) }
+            // the fingers' centreline across the hand: the middle of their width in 4 slices, fitted by a line
+            val bx = doubleArrayOf(ax[1] * nx[2] - ax[2] * nx[1], ax[2] * nx[0] - ax[0] * nx[2], ax[0] * nx[1] - ax[1] * nx[0])
+            fun across(i: Int) = (p[3 * i] - w.bindX) * bx[0] + (p[3 * i + 1] - w.bindY) * bx[1] + (p[3 * i + 2] - w.bindZ) * bx[2]
+            var sx = 0.0; var sy = 0.0; var sxx = 0.0; var sxy = 0.0; var nPts = 0
+            for (k in 0 until 4) {
+                val lo = (0.55 + 0.1 * k) * len; val hi = lo + 0.1 * len
+                var mn = 1e9; var mx = -1e9
+                for (i in idx) { val a = along(i); if (a >= lo && a < hi) { val c = across(i); mn = minOf(mn, c); mx = max(mx, c) } }
+                if (mn > mx) continue
+                val x = (lo + hi) / 2; val y = (mn + mx) / 2
+                sx += x; sy += y; sxx += x * x; sxy += x * y; nPts++
+            }
+            val slope = if (nPts >= 2) (nPts * sxy - sx * sy) / (nPts * sxx - sx * sx) else 0.0
+            val offset = if (nPts >= 2) (sy - slope * sx) / nPts + slope * Motion3d.PALM_AT * len else 0.0
+            return listOf(ax[0], ax[1], ax[2], nx[0], ny(nx), nx[2], drop, len, palmN, offset, slope)
         }
 
         private fun ny(n: DoubleArray) = n[1]

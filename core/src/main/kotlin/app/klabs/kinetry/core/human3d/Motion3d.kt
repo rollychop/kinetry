@@ -49,6 +49,11 @@ class Motion3d(val frame: BodyFrame) {
         internal set
     /** The 2nd-toe point of each foot (x, y, z for left then right), for the knee-tracking check. */
     val toePoint = DoubleArray(6)
+    /**
+     * A dumbbell held in both hands ([BellHold], [Prop.GOBLET]) after [evaluate]: the mesh's local axes in the world
+     * (x = the handle, then y, z; 3 each) and its middle (3).
+     */
+    val bell = DoubleArray(12)
 
     internal val rest = DoubleArray(3 * N).also { for (j in 0 until N) frame.rest(j, it, 3 * j) }
     internal val mass = if (frame.sex == "m") DE_LEVA_M else DE_LEVA_F
@@ -254,16 +259,17 @@ class Motion3d(val frame: BodyFrame) {
         // legs: IK toward the toes
         for (sd in 0 until 2) leg(sd)
         // arms
-        for (sd in 0 until 2) {
+        val h = c.hold
+        if (h != null) holdBell(h) else for (sd in 0 until 2) {
             val a = if (sd == 0) 0 else 4
             fk(ARM_L + a)
-            if (c.hold != null) armHold(sd, c.hold) else armAngles(sd)
+            armAngles(sd)
             fk(ELBOW_L + a)
             supNow = c.supination
             hand(sd)
             fk(WRIST_L + a)
         }
-        computeCom(c.load, if (c.hold != null && c.prop == Prop.NONE) Prop.GOBLET else c.prop, jointFeet = false)
+        computeCom(c.load, if (h != null) Prop.GOBLET else c.prop, jointFeet = false)
         return com[2]
     }
 
@@ -417,40 +423,110 @@ class Motion3d(val frame: BodyFrame) {
         H3.mul(globals, 9 * (ELBOW_L + a), m, 54, globals, 9 * (WRIST_L + a))
     }
 
-    /** Wrists locked to a point in front of the chest; elbows by two-bone IK, pointing down and a little out. */
-    internal fun armHold(sd: Int, hold: ChestHold) {
-        val a = if (sd == 0) 0 else 4
-        val sg = if (sd == 0) 1.0 else -1.0
-        // target in the chest frame, from the chest joint
-        s[0] = sg * hold.apart; s[1] = hold.up; s[2] = hold.forward
-        H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
-        val wx = joints[3 * SPINE3] + s[3]; val wy = joints[3 * SPINE3 + 1] + s[4]; val wz = joints[3 * SPINE3 + 2] + s[5]
-        val sx = joints[3 * (ARM_L + a)]; val sy = joints[3 * (ARM_L + a) + 1]; val sz = joints[3 * (ARM_L + a) + 2]
-        var ux = wx - sx; var uy = wy - sy; var uz = wz - sz
-        var d = sqrt(ux * ux + uy * uy + uz * uz)
-        ux /= d; uy /= d; uz /= d
-        d = d.coerceIn(abs(lu[sd] - lf[sd]) + 1e-9, lu[sd] + lf[sd] - 1e-9)
-        val ca = ((lu[sd] * lu[sd] + d * d - lf[sd] * lf[sd]) / (2 * lu[sd] * d)).coerceIn(-1.0, 1.0)
-        val sa = sqrt(1 - ca * ca)
-        // pole: down and slightly out, in the chest frame
-        s[0] = sg * 0.35; s[1] = -1.0; s[2] = 0.0
-        H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
-        val pu = s[3] * ux + s[4] * uy + s[5] * uz
-        var vx = s[3] - pu * ux; var vy = s[4] - pu * uy; var vz = s[5] - pu * uz
-        val vn = sqrt(vx * vx + vy * vy + vz * vz)
-        vx /= vn; vy /= vn; vz /= vn
-        val ex = sx + lu[sd] * (ca * ux + sa * vx); val ey = sy + lu[sd] * (ca * uy + sa * vy); val ez = sz + lu[sd] * (ca * uz + sa * vz)
-        // hinge n = unit((E - S) x (W - E))
-        val px = ex - sx; val py = ey - sy; val pz = ez - sz
-        val qx = wx - ex; val qy = wy - ey; val qz = wz - ez
-        var nx = py * qz - pz * qy; var ny = pz * qx - px * qz; var nz = px * qy - py * qx
-        val nn = sqrt(nx * nx + ny * ny + nz * nz)
-        nx /= nn; ny /= nn; nz /= nn
-        val hx = hinge0[3 * sd]; val hy = hinge0[3 * sd + 1]; val hz = hinge0[3 * sd + 2]
-        relRest(ELBOW_L + a, ARM_L + a, s, 0)
-        H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, px, py, pz, nx, ny, nz, globals, 9 * (ARM_L + a), tmp)
-        relRest(WRIST_L + a, ELBOW_L + a, s, 0)
-        H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, qx, qy, qz, nx, ny, nz, globals, 9 * (ELBOW_L + a), tmp)
+    private val handRot = DoubleArray(18)
+
+    /**
+     * Both hands on one upright dumbbell ([BellHold]): places the bell ([bell]), each palm on its top head, the hand's
+     * rotation from that, and reaches each wrist by IK (elbows down, or back for hanging arms).
+     */
+    private fun holdBell(h: BellHold) {
+        for (sd in 0 until 2) fk(ARM_L + (if (sd == 0) 0 else 4))
+        require(frame.handL.size >= 11 && frame.handR.size >= 11) { "bell hold: body frame without the palm profile" }
+        // the bell's frame: axis u (the handle, up), forward f; lateral = u x f (+x)
+        var ux = 0.0; var uy = 1.0; var uz = 0.0; var fx = 0.0; var fy = 0.0; var fz = 1.0
+        var bx: Double; var by: Double; var bz: Double
+        val spin: Double
+        if (h.kind == BellHold.Kind.CHEST) {
+            val k = h.follow * leanNow * H3.DEG
+            val ck = cos(k); val sk = sin(k)
+            uy = ck; uz = sk; fy = -sk; fz = ck
+            // the top head's underside middle, from the chest joint
+            bx = joints[3 * SPINE3]
+            by = joints[3 * SPINE3 + 1] + h.up * ck - h.forward * sk
+            bz = joints[3 * SPINE3 + 2] + h.up * sk + h.forward * ck
+            spin = 0.0
+            for (sd in 0 until 2) {
+                val sg = if (sd == 0) 1.0 else -1.0
+                // fingers forward, turned a little in; the palm up, tilted a little in (a cup under the head)
+                val ci = cos(CUP_TURN); val si = sin(CUP_TURN); val cn = cos(CUP_TILT); val sn = sin(CUP_TILT)
+                palm(sd, ci * fx - sg * si, ci * fy, ci * fz, cn * ux - sg * sn, cn * uy, cn * uz)
+                // the palm's middle under the head's front half, just below its underside
+                wristFromPalm(sd, sg * h.apart, CUP_FWD * fy - CUP_GAP * uy, CUP_FWD * fz - CUP_GAP * uz)
+            }
+        } else {
+            // the palms on the head's flat sides, fingers down; the wrists' offset from the head's underside middle
+            spin = 30 * H3.DEG
+            for (sd in 0 until 2) {
+                val sg = if (sd == 0) 1.0 else -1.0
+                palm(sd, 0.0, -1.0, 0.0, -sg, 0.0, 0.0)
+                wristFromPalm(sd, sg * (Dumbbell.PLATE_APOTHEM + HANG_GAP), HANG_PALM, 0.0)
+            }
+            // hung from the shoulders: the higher of the two heights that give each arm its reach (the other bends a bit)
+            bx = 0.5 * (joints[3 * ARM_L] + joints[3 * ARM_R])
+            bz = joints[3 * SPINE3 + 2] + h.forward
+            val l1 = 0.5 * (lu[0] + lu[1]); val l2 = 0.5 * (lf[0] + lf[1])
+            val reach = sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * cos(h.elbow * H3.DEG))
+            by = -1e9
+            for (sd in 0 until 2) {
+                val a = if (sd == 0) 0 else 4
+                val dx = bx + wOff[3 * sd] - joints[3 * (ARM_L + a)]; val dz = bz + wOff[3 * sd + 2] - joints[3 * (ARM_L + a) + 2]
+                val y = joints[3 * (ARM_L + a) + 1] - sqrt(maxOf(reach * reach - dx * dx - dz * dz, 0.0)) - wOff[3 * sd + 1]
+                if (y > by) by = y
+            }
+        }
+        // the bell: local x = u, y and z spun about it; middle half a handle below the top head's underside
+        val lx = uy * fz - uz * fy; val ly = uz * fx - ux * fz; val lz = ux * fy - uy * fx
+        val cs = cos(spin); val ss = sin(spin)
+        bell[0] = ux; bell[1] = uy; bell[2] = uz
+        bell[3] = cs * fx + ss * lx; bell[4] = cs * fy + ss * ly; bell[5] = cs * fz + ss * lz
+        bell[6] = -ss * fx + cs * lx; bell[7] = -ss * fy + cs * ly; bell[8] = -ss * fz + cs * lz
+        bell[9] = bx - Dumbbell.HALF_HANDLE * ux; bell[10] = by - Dumbbell.HALF_HANDLE * uy; bell[11] = bz - Dumbbell.HALF_HANDLE * uz
+        for (sd in 0 until 2) {
+            val a = if (sd == 0) 0 else 4
+            val sg = if (sd == 0) 1.0 else -1.0
+            val wx = bx + wOff[3 * sd]; val wy = by + wOff[3 * sd + 1]; val wz = bz + wOff[3 * sd + 2]
+            // elbows down and a little out (the chest frame) at the chest; back and a little out when hanging
+            if (h.kind == BellHold.Kind.CHEST) { s[0] = sg * 0.35; s[1] = -1.0; s[2] = 0.0 } else { s[0] = sg * 0.3; s[1] = 0.0; s[2] = -1.0 }
+            H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
+            armTo(sd, wx, wy, wz, s[3], s[4], s[5])
+            fk(ELBOW_L + a)
+            H3.copy9(handRot, 9 * sd, globals, 9 * (WRIST_L + a))
+            fk(WRIST_L + a)
+        }
+    }
+
+    /** Per side: the wrist joint's offset from the bell's top head's underside middle (set by [wristFromPalm]). */
+    private val wOff = DoubleArray(6)
+    /** Per side: the posed hand axis, palm normal and axis x normal, from [palm]. */
+    private val handAxes = DoubleArray(18)
+
+    /**
+     * Hand [sd]'s rotation that turns its fingers' rest direction (the finger centreline, [BodyFrame.handL]) to
+     * (fx, fy, fz) and its palm normal toward (nx, ny, nz).
+     */
+    private fun palm(sd: Int, fx: Double, fy: Double, fz: Double, nx: Double, ny: Double, nz: Double) {
+        val h = if (sd == 0) frame.handL else frame.handR
+        // the fingers' rest direction: axis + slope (axis x normal), normalised
+        val cx = h[1] * h[5] - h[2] * h[4]; val cy = h[2] * h[3] - h[0] * h[5]; val cz = h[0] * h[4] - h[1] * h[3]
+        var ax = h[0] + h[10] * cx; var ay = h[1] + h[10] * cy; var az = h[2] + h[10] * cz
+        val an = sqrt(ax * ax + ay * ay + az * az); ax /= an; ay /= an; az /= an
+        H3.alignFrames(ax, ay, az, h[3], h[4], h[5], fx, fy, fz, nx, ny, nz, handRot, 9 * sd, tmp)
+        // the posed hand axis, normal and across (axis x normal) for the palm's middle
+        s[0] = h[0]; s[1] = h[1]; s[2] = h[2]; s[3] = h[3]; s[4] = h[4]; s[5] = h[5]; s[6] = cx; s[7] = cy; s[8] = cz
+        H3.apply(handRot, 9 * sd, s, 0, handAxes, 9 * sd)
+        H3.apply(handRot, 9 * sd, s, 3, handAxes, 9 * sd + 3)
+        H3.apply(handRot, 9 * sd, s, 6, handAxes, 9 * sd + 6)
+    }
+
+    /**
+     * The wrist offset for hand [sd] whose palm's middle (its own surface, [PALM_AT] of the hand's length out, on the
+     * fingers' centreline) is at ([px], [py], [pz]) from the bell's top head's underside middle; stored in [wOff].
+     */
+    private fun wristFromPalm(sd: Int, px: Double, py: Double, pz: Double) {
+        val h = if (sd == 0) frame.handL else frame.handR
+        val al = PALM_AT * h[7]; val nl = h[8]; val bl = h[9]
+        val o = 9 * sd
+        for (k in 0 until 3) wOff[3 * sd + k] = (if (k == 0) px else if (k == 1) py else pz) - al * handAxes[o + k] - nl * handAxes[o + 3 + k] - bl * handAxes[o + 6 + k]
     }
 
     private var mx = 0.0; private var my = 0.0; private var mz = 0.0; private var mt = 0.0
@@ -463,7 +539,7 @@ class Motion3d(val frame: BodyFrame) {
     )
 
     /**
-     * Centre of mass of the posed joints plus [load] (fraction of body mass): at the chest between the wrists for
+     * Centre of mass of the posed joints plus [load] (fraction of body mass): at the held bell's middle ([bell]) for
      * [Prop.GOBLET], half in each hand for [Prop.DUMBBELLS]. [jointFeet]: the feet at their posed ankle-toe middle
      * (moves whose feet leave their rest sole); else the prepared sole centroids (planted feet).
      */
@@ -510,12 +586,8 @@ class Motion3d(val frame: BodyFrame) {
                 add(load / 2, joints[3 * w] + hl * dx, joints[3 * w + 1] + hl * dy, joints[3 * w + 2] + hl * dz)
             }
         }
-        if (load > 0 && prop != Prop.DUMBBELLS) {
-            val wl = WRIST_L; val wr = WRIST_R
-            s[0] = 0.0; s[1] = 0.0; s[2] = 0.06
-            H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
-            add(load, (joints[3 * wl] + joints[3 * wr]) / 2 + s[3], (joints[3 * wl + 1] + joints[3 * wr + 1]) / 2 + s[4], (joints[3 * wl + 2] + joints[3 * wr + 2]) / 2 + s[5])
-        }
+        // one bell in both hands: at its middle
+        if (load > 0 && prop == Prop.GOBLET) add(load, bell[9], bell[10], bell[11])
         com[0] = mx / mt; com[1] = my / mt; com[2] = mz / mt
     }
 
@@ -631,6 +703,19 @@ class Motion3d(val frame: BodyFrame) {
         private val UPPER_FK = intArrayOf(SPINE1, SPINE2, SPINE3, NECK, HEAD, CLAV_L, CLAV_R, HIP_L, HIP_R)
         /** Knees never fully lock (a straight leg is the IK's singular point). */
         const val MIN_KNEE = 4.0
+        /** The palm's middle on the hand's axis, as a fraction of its length from the wrist (where a bell rests). */
+        const val PALM_AT = 0.45
+        /** Goblet cup: the palms' surface this far above the head's underside (m; negative: the skin pressed on it). */
+        const val CUP_GAP = -0.003
+        /** Goblet cup: the fingers turned in from straight ahead, the palm tilted in from facing up (radians). */
+        val CUP_TURN = 20 * H3.DEG
+        val CUP_TILT = 25 * H3.DEG
+        /** Goblet cup: the palms' middles this far ahead of the handle (under the head's front half). */
+        const val CUP_FWD = 0.04
+        /** Sumo hang: the palms' middles this far above the top head's underside (on its sides). */
+        const val HANG_PALM = 0.006
+        /** Sumo hang: the palms' surface this far off the head's sides (the hooked fingers reach under it). */
+        const val HANG_GAP = 0.0025
         private const val ROLL_ITERS = 4
         /** Balance target along the foot, heel (0) to 2nd toe (1): mid-foot. */
         const val MIDFOOT = 0.45

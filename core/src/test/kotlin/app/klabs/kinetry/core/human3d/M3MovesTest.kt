@@ -18,7 +18,8 @@ import kotlin.test.assertTrue
  *   [Move3d.staticBalance]);
  * - knees and elbows keep at least 85 % of their straight outer radius at the move's deepest frame (R13);
  * - the loop has no pop, and angular velocity is continuous at every key and the wrap (motion fixtures, no packs);
- * - a held prop has no body vertex inside it except the hands that hold it.
+ * - a held prop has no body vertex inside it (a hand's skin may press 2 mm on the steel), and the two hands never
+ *   touch or pass through each other (2 mm apart).
  */
 class M3MovesTest {
     private val sexes = listOf("f", "m")
@@ -80,9 +81,13 @@ class M3MovesTest {
                 var minY = 1e9; var minMargin = 1e9; var lowWhat = ""; var miss = 0.0; var missAt = 0.0
                 var inProp = 0; var inPropAt = 0.0
                 val handBones = setOf(skel.logicalBone[Motion3d.WRIST_L], skel.logicalBone[Motion3d.WRIST_R])
+                val handL = (0 until mesh.vertexCount).filter { dominant(mesh, it) == skel.logicalBone[Motion3d.WRIST_L] }.toIntArray()
+                val handR = (0 until mesh.vertexCount).filter { dominant(mesh, it) == skel.logicalBone[Motion3d.WRIST_R] }.toIntArray()
+                var handGap = 1.0; var handGapAt = 0.0
                 for ((i, t) in times.withIndex()) {
                     body.update(move, t)
-                    val n = Props.inside(body, mesh) { dominant(mesh, it) !in handBones }
+                    val n = Props.inside(body, mesh, isHand = { dominant(mesh, it) in handBones })
+                    if (i % 7 == 0) { val g = HandGap.of(d.positions, handL, handR); if (g < handGap) { handGap = g; handGapAt = t } }
                     if (n > inProp) { inProp = n; inPropAt = t; if (System.getenv("H3D_DEBUG") == "1") { println("inside ${move.id} $sx t=$t: " + Props.whoInside.keys.groupBy { skel.bones[dominant(mesh, it)].name }.mapValues { it.value.size }); } }
                     Props.whoInside.clear()
                     pos[i] = d.positions.copyOf()
@@ -124,10 +129,11 @@ class M3MovesTest {
                 println(
                     "m3 $sx ${move.id}: slide ${"%.2f".format(slide * 1e3)} mm ($slideWhat), lowest ${"%.2f".format(minY * 1e3)} mm ($lowWhat), " +
                         (if (move.staticBalance) "CoM margin ${"%.1f".format(minMargin * 100)} cm, " else "") +
-                        "IK miss ${"%.2f".format(miss * 1e3)} mm, ${if (move.prop != Prop.NONE) "in prop $inProp, " else ""}knee ${"%.3f".format(knee)}, elbow ${"%.3f".format(elbow)} at ${"%.2f".format(move.stillTime())} s",
+                        "IK miss ${"%.2f".format(miss * 1e3)} mm, ${if (move.prop != Prop.NONE) "in prop $inProp, " else ""}hands ${"%.1f".format(handGap * 1e3)} mm apart, knee ${"%.3f".format(knee)}, elbow ${"%.3f".format(elbow)} at ${"%.2f".format(move.stillTime())} s",
                 )
                 val id = "$sx ${move.id}"
                 if (inProp > 0) fails += "$id: $inProp body vertices inside the held prop at $inPropAt s"
+                if (handGap < 0.002) fails += "$id: the hands come within ${handGap * 1e3} mm of each other at $handGapAt s"
                 if (miss > 0.0005) fails += "$id: a limb misses its target by ${miss * 1e3} mm at $missAt s"
                 if (slide >= 0.002) fails += "$id: contact slides ${slide * 1e3} mm ($slideWhat)"
                 if (minY < -0.002) fails += "$id: ${-minY * 1e3} mm through the floor"
@@ -240,30 +246,47 @@ class M3MovesTest {
     }
 }
 
-/** Body vertices inside a held dumbbell (handle or heads, 1 mm in from its surface) after [PosedBody.update]. */
+/**
+ * Body vertices inside a held dumbbell after [PosedBody.update] ([BellSdf]): any vertex more than 1 mm inside the
+ * steel, a hand's more than 2 mm (skin pressed on the handle or a head). Every hand vertex counts, the holding hand's
+ * too; [counts] can leave vertices out.
+ */
 internal object Props {
     val whoInside = HashMap<Int, Double>()
-    fun inside(body: app.klabs.kinetry.core.render3d.PosedBody, mesh: KMesh, counts: (Int) -> Boolean): Int {
+    fun inside(body: app.klabs.kinetry.core.render3d.PosedBody, mesh: KMesh, isHand: (Int) -> Boolean, counts: (Int) -> Boolean = { true }): Int {
         var n = 0
         val p = body.deformer.positions
-        val pm = app.klabs.kinetry.core.render3d.PropMesh
         for (k in 0 until body.propCount) {
-            val m = body.propM; val o = 16 * k
             for (v in 0 until mesh.vertexCount) {
                 if (!counts(v)) continue
-                val dx = p[3 * v] - m[o + 12]; val dy = p[3 * v + 1] - m[o + 13]; val dz = p[3 * v + 2] - m[o + 14]
-                // local = R^T (p - t): R's columns are m[o..o+2], m[o+4..], m[o+8..]
-                val x = dx * m[o] + dy * m[o + 1] + dz * m[o + 2]
-                val y = dx * m[o + 4] + dy * m[o + 5] + dz * m[o + 6]
-                val z = dx * m[o + 8] + dy * m[o + 9] + dz * m[o + 10]
-                val r2 = y * y + z * z; val ax = kotlin.math.abs(x)
-                val inHandle = ax < pm.HALF_HANDLE && r2 < (pm.HANDLE_RADIUS - 0.001) * (pm.HANDLE_RADIUS - 0.001)
-                val ri = pm.PLATE_RADIUS * 0.866 - 0.001
-                val inHead = ax > pm.HALF_HANDLE + 0.001 && ax < pm.HALF_HANDLE + pm.PLATE_WIDTH - 0.001 && r2 < ri * ri
-                if (inHandle || inHead) { n++; if (System.getenv("H3D_DEBUG") == "1") whoInside[v] = x }
+                val d = BellSdf.at(body.propM, 16 * k, p[3 * v], p[3 * v + 1], p[3 * v + 2])
+                if (d < -(if (isHand(v)) 0.002 else 0.001)) { n++; if (System.getenv("H3D_DEBUG") == "1") whoInside[v] = d }
             }
         }
         return n
+    }
+}
+
+/** The smallest distance (m) between the left and the right hand's vertices (a 1 cm grid; 1 m when they are far apart). */
+internal object HandGap {
+    fun of(p: DoubleArray, left: IntArray, right: IntArray): Double {
+        val cell = 0.01
+        val grid = HashMap<Long, MutableList<Int>>()
+        fun key(x: Int, y: Int, z: Int) = (x.toLong() and 0xfffff) or ((y.toLong() and 0xfffff) shl 20) or ((z.toLong() and 0xfffff) shl 40)
+        fun c(x: Double) = kotlin.math.floor(x / cell).toInt()
+        for (v in right) grid.getOrPut(key(c(p[3 * v]), c(p[3 * v + 1]), c(p[3 * v + 2]))) { ArrayList() } += v
+        var best = 1.0
+        for (v in left) {
+            val cx = c(p[3 * v]); val cy = c(p[3 * v + 1]); val cz = c(p[3 * v + 2])
+            for (dx in -1..1) for (dy in -1..1) for (dz in -1..1) {
+                val l = grid[key(cx + dx, cy + dy, cz + dz)] ?: continue
+                for (w in l) {
+                    val ex = p[3 * v] - p[3 * w]; val ey = p[3 * v + 1] - p[3 * w + 1]; val ez = p[3 * v + 2] - p[3 * w + 2]
+                    best = minOf(best, kotlin.math.sqrt(ex * ex + ey * ey + ez * ez))
+                }
+            }
+        }
+        return best
     }
 }
 

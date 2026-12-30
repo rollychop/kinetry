@@ -12,8 +12,8 @@ package app.klabs.kinetry.core.human3d
  * @property armFlex shoulder flexion relative to the chest (0 = arm along the trunk, 90 = forward, 180 = overhead).
  * @property armAbd shoulder abduction relative to the chest.
  * @property elbow elbow flexion (0 = straight).
- * @property hold if set, the hands hold a load at the chest (goblet): wrists locked to a point in the chest frame,
- *   instead of [armFlex]/[armAbd]/[elbow].
+ * @property hold if set, both hands hold one dumbbell upright by its top head ([BellHold]: at the chest for a goblet
+ *   squat, hanging between the legs for a dumbbell sumo squat), instead of [armFlex]/[armAbd]/[elbow].
  * @property load extra mass held, as a fraction of body mass (at the hands), for the balance.
  * @property limits the R12 form checks this clip must pass.
  * @property supination forearm turn (degrees, palms forward/up +) carried by the hand bone, so the forearm's twist
@@ -31,7 +31,7 @@ class Clip3d(
     val armFlex: Curve,
     val armAbd: Curve,
     val elbow: Curve,
-    val hold: ChestHold? = null,
+    val hold: BellHold? = null,
     val load: Double = 0.0,
     val limits: FormLimits,
     val supination: Double = 0.0,
@@ -56,8 +56,26 @@ class Clip3d(
     }
 }
 
-/** Wrists held at a point in front of the chest (chest frame offsets, metres; x is outward for each hand). */
-class ChestHold(val forward: Double, val up: Double, val apart: Double)
+/**
+ * One dumbbell held upright by its top head in both hands ([Prop.GOBLET]); the motion layer places the bell, then the
+ * palms on it, then reaches the wrists by IK ([Motion3d.bell]).
+ * - [Kind.CHEST] (goblet squat): the bell against the sternum. Its top head's underside sits [up] above and [forward]
+ *   ahead of the chest joint in a frame that turns with [follow] of the chest's lean (0 upright: the bell stays at the
+ *   sternum's height through the rep; the bell tilts by the same share, pressed to the chest). Both palms cup the
+ *   head's front half from below, [apart] each side of the handle, fingers curled up round its front; elbows down.
+ * - [Kind.HANG] (dumbbell sumo squat): arms long, the bell hanging between the legs [forward] ahead of the chest joint;
+ *   the palms press on the top head's sides, the fingers hooked under it; the arms reach with elbows at [elbow] deg.
+ */
+class BellHold(
+    val kind: Kind,
+    val forward: Double,
+    val up: Double = 0.0,
+    val apart: Double = 0.0,
+    val follow: Double = 0.0,
+    val elbow: Double = 8.0,
+) {
+    enum class Kind { CHEST, HANG }
+}
 
 /**
  * R12 form limits for a clip. Depth and lean are checked at the clip's deepest frame.

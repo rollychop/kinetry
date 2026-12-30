@@ -84,33 +84,32 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
     /** Per hand: the grip frame in bind space (3x3 rows: handle axis, palm normal, -finger axis) and its centre. */
     private val gripRot = DoubleArray(18)
     private val gripAt = DoubleArray(6)
-    /** Per hand: the palm's middle in bind space (where a goblet's top plate rests). */
-    private val palmAt = DoubleArray(6)
     private val handBone = IntArray(2)
     private val pq = DoubleArray(24)
+    private val ga = DoubleArray(13)
 
     init {
         deformer.prepareGrip(frame)
         for (sd in 0 until 2) {
             val h = if (sd == 0) frame.handL else frame.handR
             handBone[sd] = mesh.logicalBone(if (sd == 0) "wrist_l" else "wrist_r")
-            if (h.size != 8) continue
+            if (h.size < 8) continue
             val b = mesh.bones[handBone[sd]]
-            val ax = h[0]; val ay = h[1]; val az = h[2]; val nx = h[3]; val ny = h[4]; val nz = h[5]
-            val cx = ay * nz - az * ny; val cy = az * nx - ax * nz; val cz = ax * ny - ay * nx
-            // columns: handle axis (across the palm), palm normal, minus the finger axis (right-handed)
+            BodyDeformer.gripAxes(h, ga)
+            val ax = ga[0]; val ay = ga[1]; val az = ga[2]; val nx = ga[3]; val ny = ga[4]; val nz = ga[5]
+            val cx = ga[6]; val cy = ga[7]; val cz = ga[8]
+            // columns: handle axis (across the fingers), palm normal, minus the fingers' direction (right-handed)
             val r = gripRot; val o = 9 * sd
             r[o] = cx; r[o + 1] = nx; r[o + 2] = -ax
             r[o + 3] = cy; r[o + 4] = ny; r[o + 5] = -ay
             r[o + 6] = cz; r[o + 7] = nz; r[o + 8] = -az
-            val sk = BodyDeformer.GRIP_KNUCKLE * h[7]; val t = h[6] + BodyDeformer.GRIP_HANDLE_R
-            gripAt[3 * sd] = b.bindX + sk * ax + t * nx; gripAt[3 * sd + 1] = b.bindY + sk * ay + t * ny; gripAt[3 * sd + 2] = b.bindZ + sk * az + t * nz
-            val pa = 0.42 * h[7]; val pn = h[6]
-            palmAt[3 * sd] = b.bindX + pa * ax + pn * nx; palmAt[3 * sd + 1] = b.bindY + pa * ay + pn * ny; palmAt[3 * sd + 2] = b.bindZ + pa * az + pn * nz
+            // the handle's middle: on the fingers' centreline at the knuckles, its axis where the deformer wraps them
+            val sk = ga[12]; val t = h[6] + BodyDeformer.GRIP_HANDLE_R
+            gripAt[3 * sd] = b.bindX + ga[9] + sk * ax + t * nx; gripAt[3 * sd + 1] = b.bindY + ga[10] + sk * ay + t * ny; gripAt[3 * sd + 2] = b.bindZ + ga[11] + sk * az + t * nz
         }
     }
 
-    /** The props' model matrices for this pose: a dumbbell in each closed hand, or one held upright under the palms. */
+    /** The props' model matrices for this pose: a dumbbell in each closed hand, or one held upright in both ([Motion3d.bell]). */
     private fun props(prop: Prop) {
         val m = boneM
         when (prop) {
@@ -128,20 +127,12 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
             }
             Prop.GOBLET -> {
                 propCount = 1
-                // the top plate rests on both palms: the dumbbell's middle half a handle plus half a plate below them,
-                // its handle upright
-                var x = 0.0; var y = 0.0; var z = 0.0
-                for (sd in 0 until 2) {
-                    val b = 12 * handBone[sd]
-                    x += 0.5 * (m[b] * palmAt[3 * sd] + m[b + 1] * palmAt[3 * sd + 1] + m[b + 2] * palmAt[3 * sd + 2] + m[b + 3])
-                    y += 0.5 * (m[b + 4] * palmAt[3 * sd] + m[b + 5] * palmAt[3 * sd + 1] + m[b + 6] * palmAt[3 * sd + 2] + m[b + 7])
-                    z += 0.5 * (m[b + 8] * palmAt[3 * sd] + m[b + 9] * palmAt[3 * sd + 1] + m[b + 10] * palmAt[3 * sd + 2] + m[b + 11])
+                // one bell in both hands: the motion layer placed it and the palms on it (Motion3d.bell)
+                val b = motion.bell
+                for (r in 0 until 3) {
+                    pq[3 * r] = b[r]; pq[3 * r + 1] = b[3 + r]; pq[3 * r + 2] = b[6 + r]
+                    pq[9 + r] = b[9 + r]
                 }
-                // rows of the rotation: local x (handle) -> up, y -> forward, z -> x
-                pq[0] = 0.0; pq[1] = 0.0; pq[2] = 1.0
-                pq[3] = 1.0; pq[4] = 0.0; pq[5] = 0.0
-                pq[6] = 0.0; pq[7] = 1.0; pq[8] = 0.0
-                pq[9] = x; pq[10] = y - PropMesh.HALF_HANDLE - PropMesh.PLATE_WIDTH / 2; pq[11] = z
                 writeMat(pq, 0)
             }
         }

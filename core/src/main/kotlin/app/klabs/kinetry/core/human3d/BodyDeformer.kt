@@ -157,26 +157,55 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
 
     /**
      * The fist on a handle (M3 props; the pack has no finger bones): each hand's vertices past the knuckle line are
-     * wrapped round the handle's axis (across the palm, on its surface) in the rest pose, arc length kept, so the
-     * fingers close round the bar; [grip] blends it in. Axes from [frame] ([BodyFrame.handL]).
+     * wrapped round the handle's axis (across the fingers, on their palm side) in the rest pose, arc length kept, so
+     * the fingers close round the bar; [grip] blends it in. Axes from [frame] ([BodyFrame.handL], [gripAxes]).
      */
     fun prepareGrip(frame: BodyFrame) {
-        if (frame.handL.size != 8 || frame.handR.size != 8) return
+        if (frame.handL.size < 8 || frame.handR.size < 8) return
         val d = DoubleArray(3 * v)
         val p = mesh.positions
+        val g = DoubleArray(13)
         for ((sd, h) in listOf(frame.handL, frame.handR).withIndex()) {
             val hb = mesh.logicalBone(if (sd == 0) "wrist_l" else "wrist_r")
             val wb = mesh.bones[hb]
-            val ax = h[0]; val ay = h[1]; val az = h[2]; val nx = h[3]; val ny = h[4]; val nz = h[5]
-            val bx = ay * nz - az * ny; val by = az * nx - ax * nz; val bz = ax * ny - ay * nx
-            val sk = GRIP_KNUCKLE * h[7]
+            gripAxes(h, g)
+            val ax = g[0]; val ay = g[1]; val az = g[2]; val nx = g[3]; val ny = g[4]; val nz = g[5]
+            val bx = g[6]; val by = g[7]; val bz = g[8]
+            val qx = wb.bindX + g[9]; val qy = wb.bindY + g[10]; val qz = wb.bindZ + g[11]
+            val sk = g[12]
             val axisT = h[6] + GRIP_HANDLE_R
+            fun handW(i: Int): Double { var hw = 0.0; for (k in 0 until 4) if (mesh.joints[4 * i + k] == hb) hw = mesh.weights[4 * i + k]; return hw }
+            // the fingers' half width (across, just past the knuckles) and the thumb's side (where the hand reaches
+            // furthest across before the knuckles)
+            var half = 0.0; var far = 0.0
             for (i in 0 until v) {
-                var hw = 0.0
-                for (k in 0 until 4) if (mesh.joints[4 * i + k] == hb) hw = mesh.weights[4 * i + k]
-                if (hw < 0.5) continue
-                val ex = p[3 * i] - wb.bindX; val ey = p[3 * i + 1] - wb.bindY; val ez = p[3 * i + 2] - wb.bindZ
-                val sAlong = ex * ax + ey * ay + ez * az - sk
+                if (handW(i) < 0.5) continue
+                val ex = p[3 * i] - qx; val ey = p[3 * i + 1] - qy; val ez = p[3 * i + 2] - qz
+                val s0 = ex * ax + ey * ay + ez * az; val w0 = ex * bx + ey * by + ez * bz
+                if (s0 > sk * 1.05 && s0 < sk * 1.45) half = maxOf(half, kotlin.math.abs(w0))
+                if (s0 < sk && kotlin.math.abs(w0) > kotlin.math.abs(far)) far = w0
+            }
+            val side = if (far < 0) -1.0 else 1.0
+            val palmT = if (h.size >= 9) h[8] else 0.7 * h[6]
+            val beta = side * THUMB_TURN
+            val cb = kotlin.math.cos(beta); val sb = kotlin.math.sin(beta)
+            for (i in 0 until v) {
+                if (handW(i) < 0.5) continue
+                val ex = p[3 * i] - qx; val ey = p[3 * i + 1] - qy; val ez = p[3 * i + 2] - qz
+                val s0 = ex * ax + ey * ay + ez * az; val w0 = ex * bx + ey * by + ez * bz
+                // the thumb (past the fingers' edge on its side): turned toward the palm side about the hand's direction
+                // through its base, so it closes over the handle instead of poking out along it; its root stays
+                val out = side * w0 - half
+                if (out > 0) {
+                    val wgt = H3.smooth(out, 0.0, THUMB_BLEND) * H3.smooth(s0, 0.3 * sk, 0.7 * sk)
+                    val t0 = ex * nx + ey * ny + ez * nz
+                    val dw = w0 - side * half; val dt = t0 - palmT
+                    val w1 = side * half + dw * cb - dt * sb; val t1 = palmT + dw * sb + dt * cb
+                    val dW = wgt * (w1 - w0); val dT = wgt * (t1 - t0)
+                    d[3 * i] = dW * bx + dT * nx; d[3 * i + 1] = dW * by + dT * ny; d[3 * i + 2] = dW * bz + dT * nz
+                    continue
+                }
+                val sAlong = s0 - sk
                 if (sAlong <= 0) continue
                 val t = ex * nx + ey * ny + ez * nz
                 val wAcross = ex * bx + ey * by + ez * bz
@@ -185,9 +214,22 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
                 val phi = minOf(sAlong / rho, GRIP_MAX)
                 // new = knuckle + n axisT + rho (sin phi a - cos phi n) + w b
                 val la = sk + rho * kotlin.math.sin(phi); val ln = axisT - rho * kotlin.math.cos(phi)
-                d[3 * i] = wb.bindX + la * ax + ln * nx + wAcross * bx - p[3 * i]
-                d[3 * i + 1] = wb.bindY + la * ay + ln * ny + wAcross * by - p[3 * i + 1]
-                d[3 * i + 2] = wb.bindZ + la * az + ln * nz + wAcross * bz - p[3 * i + 2]
+                d[3 * i] = qx + la * ax + ln * nx + wAcross * bx - p[3 * i]
+                d[3 * i + 1] = qy + la * ay + ln * ny + wAcross * by - p[3 * i + 1]
+                d[3 * i + 2] = qz + la * az + ln * nz + wAcross * bz - p[3 * i + 2]
+            }
+            // nothing of the closed hand inside the handle: push any vertex left in it (the thumb's root as it turns)
+            // out to the steel's surface, radially from the handle's axis
+            for (i in 0 until v) {
+                if (handW(i) < 0.5) continue
+                val ex = p[3 * i] + d[3 * i] - qx; val ey = p[3 * i + 1] + d[3 * i + 1] - qy; val ez = p[3 * i + 2] + d[3 * i + 2] - qz
+                val ds = ex * ax + ey * ay + ez * az - sk; val dt = ex * nx + ey * ny + ez * nz - axisT
+                val rr = kotlin.math.sqrt(ds * ds + dt * dt)
+                val want = GRIP_HANDLE_R + 0.0005
+                if (rr >= want) continue
+                val us = if (rr > 1e-6) ds / rr else 0.0; val ut = if (rr > 1e-6) dt / rr else -1.0
+                val push = want - rr
+                d[3 * i] += push * (us * ax + ut * nx); d[3 * i + 1] += push * (us * ay + ut * ny); d[3 * i + 2] += push * (us * az + ut * nz)
             }
         }
         gripDelta = d
@@ -467,16 +509,38 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
     }
 
     companion object {
+        /** The knuckle line, as a fraction of the hand's length from the wrist joint. */
+        const val GRIP_KNUCKLE = 0.52
+        /** A dumbbell handle's radius (m, the mesh's own); its axis lies this far out from the palm's surface. */
+        const val GRIP_HANDLE_R = Dumbbell.HANDLE_RADIUS
+        /** The fingers wrap at most this far round the handle (radians). */
+        const val GRIP_MAX = 3.6
+        /** The thumb turns this far toward the palm side in a full grip (radians), blended in over its first 15 mm. */
+        const val THUMB_TURN = 1.5
+        const val THUMB_BLEND = 0.015
+
         /**
          * The runtime parent frame of shape [i]: for a hinge shape, the deformation bone with the same control as the
          * file's frame A and the largest twist fraction; for a swing shape, frame A itself (runtime.py does the same).
          */
-        /** The knuckle line, as a fraction of the hand's length from the wrist joint. */
-        const val GRIP_KNUCKLE = 0.52
-        /** A dumbbell handle's radius (m); its axis lies this far out from the palm's surface. */
-        const val GRIP_HANDLE_R = 0.016
-        /** The fingers wrap at most this far round the handle (radians). */
-        const val GRIP_MAX = 3.6
+        /**
+         * A hand's grip axes from its profile ([BodyFrame.handL]) into [out] (13): the fingers' real direction (3; the
+         * centreline's, not the whole hand's long axis), the palm normal (3), across = direction x normal (3, the
+         * handle's axis), the centreline's base point from the wrist joint (3) and the knuckle line's distance along
+         * the direction from it (1). An old 8-value profile has no centreline: the long axis through the wrist.
+         */
+        fun gripAxes(h: List<Double>, out: DoubleArray) {
+            val cx = h[1] * h[5] - h[2] * h[4]; val cy = h[2] * h[3] - h[0] * h[5]; val cz = h[0] * h[4] - h[1] * h[3]
+            val slope = if (h.size >= 11) h[10] else 0.0; val off = if (h.size >= 11) h[9] else 0.0
+            val k = kotlin.math.sqrt(1 + slope * slope)
+            out[0] = (h[0] + slope * cx) / k; out[1] = (h[1] + slope * cy) / k; out[2] = (h[2] + slope * cz) / k
+            out[3] = h[3]; out[4] = h[4]; out[5] = h[5]
+            out[6] = out[1] * h[5] - out[2] * h[4]; out[7] = out[2] * h[3] - out[0] * h[5]; out[8] = out[0] * h[4] - out[1] * h[3]
+            // the centreline: wrist + s a + (off + slope (s - PALM_AT len)) c = base + (s k) direction
+            val base = off - slope * Motion3d.PALM_AT * h[7]
+            out[9] = base * cx; out[10] = base * cy; out[11] = base * cz
+            out[12] = GRIP_KNUCKLE * h[7] * k
+        }
 
         fun hingeParentFrame(mesh: KMesh, i: Int): Int {
             val c = mesh.correctives[i]
