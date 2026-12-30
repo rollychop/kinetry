@@ -61,3 +61,31 @@ Merged first: origin/wip/3d-human (human3d-v5, pins 88e3b803; d1026098: frame-f/
 | 14 | Done (GaitClip.load KDoc). | |
 | 15 | Done (renamed with #3; goldens f/m-m3-close_grip_push_up). | |
 | 16 | Done. +6 goldens: push-up top, lunge step, walk swing from the side, both bodies. Also every M3 move's loop as 1× and ½× MP4 (render CI `clips/`). | |
+
+## Fix round 2 (wip/3d-m3, fixer: Rohit's release-17 note + gait fidelity)
+
+| # | Item | Result |
+|---|---|---|
+| D1 | Drag direction ("left right rotation is wrong direction"). **Before:** both views called `controller.drag(dx * degPerPx)`, so a finger moving right raised the camera's yaw; the eye (at yaw·(sin, cos) round the body) moved right round the body and the body's front slid **left** on screen, opposite to the finger. Fling did the same (`fling(vx * degPerPx)`). TalkBack "Turn left" (`rotate(-45)`) moved the front right, matching the old drag. | 0db75436. `ViewerController.dragScreen / flingScreen / turnLeft / turnRight` map screen x to yaw = −dx (`yawForDragPx`); inline card and full screen use them. Now finger right → the front turns right with the finger (turntable grabbed at its front), fling carries on the same way, "Turn left/right" move the front left/right as a left/right drag does. Vertical drag unchanged: finger down raises the eye (pitch +), the top tips toward the viewer, which is the same grab sense (not inverted). Tests: core `DragDirectionTest` (facing point from 5 start yaws, both views' deg/px, fling 20 frames monotonic, TalkBack, vertical); `:feature:human3d` `Human3dDragTest` (real swipes on the inline card and the full-screen viewer, fling after lift-off, TalkBack actions). The old sign fails 4 of the 5 core tests. CI green on 0db75436 (Debug incl. Human3dDragTest, render goldens). No golden or screenshot changes (render tests set yaw directly). |
+| G1 | Gait knee/hip within 3° RMS of the Bath averages. | **Not done on this branch**; work in progress on `wip/3d-m3-gait` (da17fe34, not for merge). The new retarget drives both legs by FK from the data's hip/knee angles, places the pelvis so each heel-down stance leg keeps the data's hip-to-ankle length (Gauss-Newton, eased weights, arriving leg eased in before the strike), turns a heel-up foot as a toe-tip chain (ball may rise, tip lifts straight up past reach), joins swing ends in angle space, fits the data's mean pelvis tilt (7.2–7.5° walk, 13.0–13.5° jog) and the belt. Knee/hip RMS: walk 3.0–3.4 / 1.3–1.6°, jog 1.6–1.8 / 0.7–0.8° (was 9–13). Foot contact passes (slide ≤ 0.12 mm, floor ≥ −0.31 mm, IK miss 0). Still failing: angular acceleration 2–7× over the M3 limit (toe/ankle in the heel-up chain, hip/knee at the strike), the toe's velocity jump at toe-off 4–5 deg/s (gate 2), and the walk belt 4.38/4.48 km/h against the check's ≥ 4.41/4.50 (the data's angles on our legs cover less ground per stride than 5 km/h scaled by hip height). GaitFidelityTest stays at the 16° guard here. |
+
+## Recheck 1 (independent, wip/3d-m3 af37d2a5; diff c86cbb9d..af37d2a5)
+
+**Verdict: PASS.** All 4 must-fix, 12 should/minor/nit items and the drag fix verified in code; nothing blocks the merge.
+
+Checked: fresh clone /tmp/m3rc (nothing pushed from it). Core suite here on the v5 test packs (`KINETRY_H3D_REQUIRED=1`): **1325 run, 0 failed, 1 old skip**. CI on 0db75436 (Debug incl. `:feature:human3d`, render goldens) green; its unit-test XML: 2696 tests, 0 failed, 1 skip; DragDirectionTest 5/5, Human3dDragTest 3/3, BellHoldTest 2/2, M3BreakTest 15/15, M3MovesTest 3/3, GaitFidelityTest 1/1, HairSagTest 1/1, SavedViewMidClipTest 2/2. All 39 commits over origin/main are Rohit/Rohit, no AI lines.
+
+| # | Recheck |
+|---|---|
+| 1, 2 | PASS. `Motion3d.holdBell` places the bell (CHEST frame follows `follow × lean`), then each palm from the 11-value hand profile, wrists by IK; `PosedBody` draws exactly `Motion3d.bell`, so the drawn prop and the CoM load are the same object. BellHoldTest and M3BreakTest B1 pass. |
+| 3, 15 | PASS. `diamond_push_up` → `PushClips.CLOSE_GRIP` (0.80× shoulders). Hand–hand gap check on every move. |
+| 4 | PASS. `Moves3d.forExercise` returns a cheap `Move3dRef`; the walk/jog lazies load only in `ref.load()` on Dispatchers.Default inside `produceState`; a throw keeps the drawing (`runCatching`). CI checks both gait JSONs in the shrunk APK. B5 passes. |
+| 5, 6, 7 | PASS (7 partly, as stated: 3° knee/hip target is the known follow-up on wip/3d-m3-gait; guard at 16° here). |
+| 8–14, 16 | PASS. One handle radius (`Dumbbell`), `PropMesh.REACH` 0.14 ≥ √(0.126² + 0.06²) = 0.1396, +6 side goldens, 1×/½× clips. |
+| D1 drag | **PASS.** Geometry checked: the eye is at d·(cos p sin y, sin p, cos p cos y), screen right = (cos y, 0, −sin y); a body point at angle φ lands at x ∝ sin(φ − y), so a camera yaw of −Δ moves the near surface right by sin Δ. `yawForDragPx = −dx·degPerPx` is right. Inline drag, inline fling, full-screen pan and fling, TalkBack Turn left/right all go through `dragScreen/flingScreen/turnLeft/turnRight`; no old `drag(dx·…)` call is left (grep). Mutation: with the old sign DragDirectionTest fails 4 of 5 here, so the test really pins it. Human3dDragTest swipes both real views with Robolectric and checks the facing point moves with the finger, the fling keeps going after lift-off for 6 frames, and the TalkBack actions. Vertical (finger down → pitch +, top toward the viewer) is the same grab sense. |
+| M2 regressions | None found: the 27 squat goldens pass in the render CI; SavedView restore reads old 5-value bundles (`getOrElse(5)`); insets top clamp unchanged. |
+
+New, non-blocking (TODO):
+- R1-a (Minor, latent): `produceState(ref.now, ref)` keeps an unkeyed state, so if `exerciseId` changed in the same composition the old exercise's move would stay (the `value == null` guard skips the load). Not reachable today (each exercise is its own nav entry). Fix: `produceState<Move3d?>(ref.now, ref) { value = ref.now ?: …load… }`.
+- R1-b (Nit): `hingeParentFrame`'s KDoc now sits directly above `gripAxes`'s KDoc in BodyDeformer's companion (dangling again, item 13's twin).
+- R1-c (Nit): HairSag applies to every hair part; the male short hair at the back of the skull gets a few mm of bend when prone (weight ~0.07). Harmless; could gate on the part being the ponytail.

@@ -59,3 +59,24 @@ New stills, side goldens and 1×/½× clips of every move: screens/3d-m3 (re-sho
 | 11 | Done. Rubber albedo 0.075 (was 0.035) with a little sheen on the hex faces (both themes). | |
 | 12 | Done. Knee push-up shins turned in 10°: ankles together behind. | |
 | 13 | Kept (physics). | |
+
+## Recheck 1 (independent, wip/3d-m3 af37d2a5)
+
+**Verdict: PASS.** Looked at screens/3d-m3 as re-shot: sheets f/m 0–3, renders (goblet/sumo/curl side + three-quarter + dark), ui 85–86d (light, dark, big text, Hindi), and the 1× clips (contact strips of walk, jog, goblet; frame-to-frame difference over every 1× clip).
+
+| # | Recheck |
+|---|---|
+| 1 | PASS. Goblet bell upright at lower-chest height through the rep, palms under the top head, elbows down inside the knees; no longer at the lap. |
+| 1b | PASS. Sumo hangs between the legs, arms long, matches its steps. |
+| 2 | PASS (look): side still reads close to the chin, measured 9 cm clear. |
+| 3, 5 | PASS. Jog loose fists, palms in, bigger swing; walk arms relaxed, hands off the hips. Gait reads natural at 1×: heel strike, toe-off, arms opposite the legs; the 9–13° joint gap is the known follow-up (wip/3d-m3-gait). |
+| 4, 7 | PASS. 86d big text: feet clear above the chips; short credit 3 lines, EN/HI; "Shown in place, as on a treadmill." under walk/jog. |
+| 6, 8, 12 | PASS. Forearms parallel, neck neutral on planks/push-ups, knee push-up ankles together. |
+| 9 | PASS (close grip). |
+| 10, 11 | PASS. Ponytail hangs when prone; dumbbells read on the dark stage (86b dark). |
+| Drag (Rohit) | PASS by code + tests (see code review Recheck 1): the body's front follows the finger in both views, fling continues that way, TalkBack Turn left/right agree. Not seen on a phone here: real-phone item. |
+| Smoothness | No pops: every 1× clip's largest frame-to-frame change is a smooth peak (lunge step 5.3 vs median 0.9, neighbours 4.4–5.1), loop wraps ≤ the normal step (static) or about one step (walk 3.4 vs 2.9, jog 6.8 vs 4.2: the clip's own wrap frame). |
+
+Non-blocking (TODO):
+- R1-1 (Minor): goblet hands read as open trays (fingers spread, no finger bones) and the bell sits a few cm off the chest in side view; a tighter cup and ~3 cm closer would read more like "close to your chest".
+- R1-2 (Nit): curl top from the side still overlaps the chin's silhouette; a few degrees less elbow at the top or a default angle nudge.
