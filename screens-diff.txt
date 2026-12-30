@@ -1,0 +1,3 @@
+Compared 1102 screenshots (1102 base, 1102 new): 2 differences
+  changed  86c-h3d-walk-hindi.png: 1131022 pixels changed, box x58-1019 y171-2180
+  changed  86c-h3d-walk-light.png: 1117689 pixels changed, box x58-1019 y171-2173

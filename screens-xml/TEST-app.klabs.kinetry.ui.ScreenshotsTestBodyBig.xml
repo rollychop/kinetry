@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" tests="37" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:37:14.094Z" hostname="runnervmee2he" time="19.195">
+  <properties/>
+  <testcase name="bodyHideBodyFatInsight" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="9.033"/>
+  <testcase name="bodyHideWeightNoWaist" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.535"/>
+  <testcase name="measureNeck" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.609"/>
+  <testcase name="bodyNoTargetsCondition" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.379"/>
+  <testcase name="bodyLowBodyFat" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.294"/>
+  <testcase name="bodyHideTrendToo" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.336"/>
+  <testcase name="bodyInsight" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.284"/>
+  <testcase name="bodyHideWeight" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.282"/>
+  <testcase name="bodyOldReadings" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.285"/>
+  <testcase name="bodyInches" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.374"/>
+  <testcase name="bodyPounds" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.344"/>
+  <testcase name="targetsHideWeight" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.202"/>
+  <testcase name="bodyRemeasure" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.255"/>
+  <testcase name="body" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.186"/>
+  <testcase name="targetsLearning" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.17"/>
+  <testcase name="bodyHideWeightLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.295"/>
+  <testcase name="bodyTrend3m" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.255"/>
+  <testcase name="logFlag" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.338"/>
+  <testcase name="weightsTable" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.383"/>
+  <testcase name="bodyTrendPaused" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.316"/>
+  <testcase name="bodyMoreFlags" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.244"/>
+  <testcase name="bodyScaleValue" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.304"/>
+  <testcase name="bodyStaleNeck" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.172"/>
+  <testcase name="weighInSaved" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.125"/>
+  <testcase name="measure" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.177"/>
+  <testcase name="bodyEmpty" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.164"/>
+  <testcase name="bodyFlags" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.226"/>
+  <testcase name="weighIn" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.239"/>
+  <testcase name="bodyLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.395"/>
+  <testcase name="bodySheet" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.508"/>
+  <testcase name="bodyTrend" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.202"/>
+  <testcase name="bodyTrendPausedHidden" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.275"/>
+  <testcase name="weighInHidden" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.175"/>
+  <testcase name="targetsAdaptive" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.137"/>
+  <testcase name="measureHip" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.186"/>
+  <testcase name="weighInOutlier" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.268"/>
+  <testcase name="bodyEmptyLower" classname="app.klabs.kinetry.ui.ScreenshotsTestBodyBig" time="0.233"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.render3d.CameraInsetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:22:15.020Z" hostname="runnervmee2he" time="0.005">
+  <properties/>
+  <testcase name="theWholeClipStaysInTheFreeBandFromEverySide" classname="app.klabs.kinetry.core.render3d.CameraInsetTest" time="0.005"/>
+  <testcase name="insetsAreClampedAndZeroIsTheOldView" classname="app.klabs.kinetry.core.render3d.CameraInsetTest" time="0.0"/>
+  <testcase name="aPickRayGoesThroughThePixelItCameFromWithInsets" classname="app.klabs.kinetry.core.render3d.CameraInsetTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.MusclesBreakTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:21:56.193Z" hostname="runnervmee2he" time="13.767">
+  <properties/>
+  <testcase name="everyMuscleAndBoneATapCanHitHasANameInEnglishAndHindi" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.025"/>
+  <testcase name="theMuscleCreditsAndTheIllustrativeLineSayTheSameInBothLanguages" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.001"/>
+  <testcase name="cutAndBentFilesOnlyEverThrowTheFormatError" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="13.684"/>
+  <testcase name="aPackWithMoreGroupsThanTheShaderHasSlotsIsRefused" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.001"/>
+  <testcase name="pinsThatPointElsewhereOrDontFitAreRefused" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.007"/>
+  <testcase name="aPackMissingALodTheBodyHasDoesNotFit" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.001"/>
+  <testcase name="levelsForCopesWithShortOutputsUnknownGroupsAndAnEmptyPack" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.0"/>
+  <testcase name="theRealPacksStayInsideTheShadersSlotsAndEachTriangleIsOneGroupAndSide" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.032"/>
+  <testcase name="everyScreenThatShowsTheMusclesCarriesTheirCredit" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.003"/>
+  <testcase name="theLegendAgreesWithWhatTheBodyLightsForEveryExercise" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.008"/>
+  <testcase name="everyTagAloneTogetherOrTwiceLightsWithoutCrashingAndStaysInTwoLevels" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.001"/>
+  <testcase name="theCommittedPinsParseFitBothBodiesAndPointAtTheAppsOwnRelease" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.002"/>
+  <testcase name="aPackBoundToAnotherBodyVersionDoesNotFit" classname="app.klabs.kinetry.core.human3d.MusclesBreakTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

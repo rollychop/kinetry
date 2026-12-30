@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTest3dBig" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:36:35.121Z" hostname="runnervmee2he" time="16.725">
+  <properties/>
+  <testcase name="musclesDownloading" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="9.154"/>
+  <testcase name="glFailed" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.436"/>
+  <testcase name="downloading" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.867"/>
+  <testcase name="fullScreen" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.691"/>
+  <testcase name="musclesOffer" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.43"/>
+  <testcase name="waitingForAConnection" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.328"/>
+  <testcase name="waitingForWifi" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.338"/>
+  <testcase name="settingsNothingDownloaded" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.28"/>
+  <testcase name="musclesFullScreen" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.536"/>
+  <testcase name="filesRemoved" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.452"/>
+  <testcase name="curl" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.266"/>
+  <testcase name="walk" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.368"/>
+  <testcase name="settingsCredits" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.305"/>
+  <testcase name="ready" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.227"/>
+  <testcase name="failedCheck" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.333"/>
+  <testcase name="walkFullScreen" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.412"/>
+  <testcase name="drawingWithTheSwitch" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.239"/>
+  <testcase name="firstOpenCard" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.398"/>
+  <testcase name="muscles" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.427"/>
+  <testcase name="settings" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.232"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

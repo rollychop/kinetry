@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.ManifestEdgeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:21:55.141Z" hostname="runnervmee2he" time="0.152">
+  <properties/>
+  <testcase name="versionsOutsideTheKnownSetAreRefused" classname="app.klabs.kinetry.core.human3d.ManifestEdgeTest" time="0.011"/>
+  <testcase name="urlsAndNamesStayOnTheAppsOwnRelease" classname="app.klabs.kinetry.core.human3d.ManifestEdgeTest" time="0.014"/>
+  <testcase name="aV2BodyMustPinEveryMapTheLoaderOpensOnce" classname="app.klabs.kinetry.core.human3d.ManifestEdgeTest" time="0.004"/>
+  <testcase name="randomEditsOfABodyNeverEscapeAsAnotherException" classname="app.klabs.kinetry.core.human3d.ManifestEdgeTest" time="0.113"/>
+  <testcase name="sizesOverTheirCapsAreRefused" classname="app.klabs.kinetry.core.human3d.ManifestEdgeTest" time="0.01"/>
+  <testcase name="theRepoManifestParsesAndItsVersionIsKnown" classname="app.klabs.kinetry.core.human3d.ManifestEdgeTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
