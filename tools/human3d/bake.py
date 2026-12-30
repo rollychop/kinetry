@@ -16,7 +16,8 @@ What comes from where:
 - Clothes (our design, no source asset): female racerback sports top (v3: straps over the shoulders, round front
   scoop, J armholes, elastic under-bust band, 6 mm binding on every edge) + high-waist leggings, male tee + shorts;
   masks are rules on the rest-pose position and segment, so hems are straight on the body and continuous across
-  seams. Knit noise and a darker 4 mm hem band.
+  seams. Knit noise and a darker 4 mm hem band. v6: the Kinetry mark printed on both tops (logo.py), small on the
+  wearer's left chest and bigger on the upper back, placed by arc length on the rest-pose surface.
 - v2: hair is cards (parts.py); the albedo paints hair colour only on the scalp under them (scalp_alpha), brows from
   MakeHuman eyebrow010's alpha (CC0) projected front-on, soft lash lines from the eye spheres, feathered lips.
 - Skin mask (R6, --skin-mask): 1 where the shader may re-tint the skin, 0 on cloth, scalp and brows; the albedo's
@@ -669,6 +670,37 @@ def tangent_normals(body, tri, filled, Hg, Nn):
     return nt / np.linalg.norm(nt, axis=1, keepdims=True)
 
 
+def print_logo(body, n, filled, P, Nn, seg, J, g, col, knit):
+    """v6: prints the Kinetry mark (logo.py) on the top. The texel size (m) is the median spacing of neighbouring top
+    texels in the rest pose. Stops the bake when a print would come within logo.MARGIN_M of a garment edge, hem,
+    band, binding or the band's seam (it would be cut or pulled over an edge)."""
+    import logo
+    grid = np.zeros((n, n), bool)
+    grid[filled] = g["top"]
+    Pg = np.zeros((n, n, 3))
+    Pg[filled] = P
+    both = grid[:, 1:] & grid[:, :-1]
+    texel_m = float(np.median(np.linalg.norm(Pg[:, 1:][both] - Pg[:, :-1][both], axis=1)))
+    cov, prints, near = logo.place(P, Nn, seg, J, body.sex, texel_m)
+    reach = BIND_M + logo.MARGIN_M + 0.002
+    dd = np.full((n, n), 1.0)
+    dd[grid] = edge_distance(Pg, grid, filled, reach)
+    edge_d = dd[filled]
+    keep = BIND_M + logo.MARGIN_M if body.sex == "f" else logo.MARGIN_M
+    open_fabric = g["top"] & ~g["band"] & ~g["hem"] & ~g["seam"] & (edge_d > keep)
+    bad = int((near & ~open_fabric).sum())
+    if bad:
+        raise SystemExit(f"logo: {bad} texels of a print within {logo.MARGIN_M * 1000:.0f} mm of a garment edge")
+    for k in cov:
+        cov[k] = cov[k] * g["top"]
+    col = col.copy()
+    col[g["top"]] = logo.composite(col[g["top"]], {k: v[g["top"]] for k, v in cov.items()}, knit[g["top"]],
+                                   srgb_to_lin)
+    g["logo"] = (cov["figure"] + cov["accent"] + cov["ground"]) > 0.5
+    return col, {"texel_mm": round(texel_m * 1000, 3), "margin_mm": logo.MARGIN_M * 1000, "prints": prints,
+                 "ink_srgb": logo.INK, "opacity": logo.OPACITY}
+
+
 def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None):
     """Bakes at ss x the size and box-filters down in linear light: every mask edge (hems, stripes, neckline, hair
     line) is anti-aliased instead of a texel staircase."""
@@ -740,20 +772,39 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
         col[g["band"]] *= 0.9
         col[g["seam"]] *= 0.72
         g["bind"] = bind > 0.5
+    # v6: the Kinetry mark printed on the top (logo.py): small on the wearer's left chest, bigger on the upper back
+    col, logo_info = print_logo(body, n, filled, P, Nn, seg, J, g, col, knit)
     # skin mask (R6): where the shader may re-tint the skin tone (not cloth, scalp hair or brows)
     cloth = (g["top"] | g["bottom"] | g["stripe"]).astype(float)
     skin_m = (1 - cloth) * (1 - scalp) * (1 - 0.9 * brow)
 
     img = np.zeros((n, n, 3))
     img[filled] = col
+    raw = img.copy()
     img = push_pull(img, filled)
+    cg = np.zeros((n, n))
+    cg[filled] = (g["top"] | g["bottom"]).astype(float) + 2.0 * g["stripe"]
+    # v6: the back print crosses the UV seam at the spine. Near a print the gutter takes its own island's colours by
+    # dilation (12 texels) instead of push-pull's coarse block averages (a grey seam line through the print when the
+    # viewer filters across the island border), and its garment edge value too, so the edge softening below doesn't
+    # take the island border for a garment edge and blur the print there. Elsewhere the gutter is v5's.
+    lg = np.zeros((n, n), bool)
+    lg[filled] = g["logo"]
+    zone = lg.copy()
+    for _ in range(4):   # 4 rounds of a 7 x 7 box: within 12 texels of a print
+        zone = sum(np.roll(np.roll(zone, dy, 0), dx, 1) for dy in range(-3, 4) for dx in range(-3, 4)) > 0
+    zone &= ~filled
+    if zone.any():
+        dimg, dfill = dilate(raw, filled, rounds=12)
+        dcg, _ = dilate(cg[..., None], filled, rounds=12)
+        repl = zone & dfill
+        img[repl] = dimg[repl]
+        cg[repl] = dcg[repl, 0]
     down = lambda a: a.reshape(n_out, ss, n_out, ss, *a.shape[2:]).mean((1, 3))
     lin = down(img)
     # v4 (M2 UI critique #9): hard cloth/skin colour edges (straps, racerback, waistband, neckline, hems, stripes)
     # softened over about 2 texels before ETC2, whose 4x4 blocks fringed them with pink/blue specks; the normal map
     # keeps the edge sharp
-    cg = np.zeros((n, n))
-    cg[filled] = (g["top"] | g["bottom"]).astype(float) + 2.0 * g["stripe"]
     cm = down(cg)
     k3 = lambda a: sum(np.roll(np.roll(a, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
     edge = np.clip(4 * np.abs(k3(cm) - cm) + 2 * (k3(cm ** 2) - k3(cm) ** 2), 0, 1)
@@ -826,7 +877,7 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
             "skin_srgb": SKIN_SRGB[body.sex], "cloth_srgb": cl, "hair_srgb": HAIR_SRGB[body.sex],
             "skin_mask": {"size": MASK_SIZE, "mean": round(float(mask.mean() / 255), 4)},
             "texels": {k: int(np.asarray(v > 0.5).sum()) for k, v in g.items()},
-            "brow_texels": int((brow > 0.5).sum()), "scalp_texels": int((scalp > 0.5).sum())}
+            "brow_texels": int((brow > 0.5).sum()), "scalp_texels": int((scalp > 0.5).sum()), "logo": logo_info}
     if ao_info:
         info["ao"] = ao_info
     return out, masks, mask, info, nmap, aomap
