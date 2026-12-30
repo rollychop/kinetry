@@ -208,8 +208,10 @@ internal fun mb(bytes: Long): String = String.format(Locale.ROOT, "%.2f", java.m
 @Composable
 internal fun musclesDescription(mus: MusclesState, primary: List<Pair<Muscle, String>>, secondary: List<Pair<Muscle, String>>): String? {
     if (!mus.shown) return null
-    val main = primary.filter { MuscleMap.lights(it.first) }.map { it.second }
-    val also = secondary.filter { MuscleMap.lights(it.first) }.map { it.second }
+    // same lists as the legend: a tag in Main is not named again under Also (S10)
+    val (mainTags, alsoTags) = legendTags(primary, secondary)
+    val main = mainTags.map { it.second }
+    val also = alsoTags.map { it.second }
     if (main.isEmpty() && also.isEmpty()) return stringResource(R.string.h3d_view_muscles_many)
     val first = stringResource(R.string.h3d_view_muscles_main, (main.ifEmpty { also }).joinToString(", "))
     return if (main.isNotEmpty() && also.isNotEmpty()) first + " " + stringResource(R.string.h3d_view_muscles_also, also.joinToString(", ")) else first
