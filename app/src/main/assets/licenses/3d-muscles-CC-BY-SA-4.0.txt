@@ -1,7 +1,7 @@
 Licence of the 3D view's muscles pack (downloaded on its own tap; the files themselves never ship in the app).
 
 Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0.
-Modified by Kitewise for Kinetry (reduced, regrouped, fitted to the Kinetry body and rigged). Our adapted files: github.com/rollychop/kinetry/releases (muscles3d-v1), CC BY-SA 4.0.
+Modified by Kitewise for Kinetry (reduced, regrouped, fitted to the Kinetry body and rigged). Our adapted files: https://github.com/rollychop/kinetry/releases (the muscles3d release this app names in its Licences), CC BY-SA 4.0.
 
 -----
 

@@ -5,9 +5,11 @@ Builds small APK-like zips with and without anatomy data in every disguise the s
 renamed blobs by their magic, nested zips, structure names in UTF-8 and UTF-16, group table lines) and checks the
 app's own files that do ship (the trimmed muscles manifest, the muscle names EN/HI, the licence text) pass.
 """
+import bz2
 import gzip
 import io
 import json
+import lzma
 import os
 import subprocess
 import sys
@@ -107,14 +109,40 @@ class NoBySaTest(unittest.TestCase):
             self.assertNotEqual(0, no.returncode)
             self.assertIn("bad.aab!base/assets/x.bin", no.stdout)
 
-    @unittest.skip("BUG: a gzipped .kmus under a neutral name passes R16 (only zips are opened; the magic is inside the deflate stream)")
     def test_a_compressed_copy_is_found(self):
         self.assertTrue(findings({"assets/data.bin.gz": gzip.compress(KMUS + bytes(4096))}))
+        # xz and bzip2 too, and a gzip inside a zip inside the bundle
+        self.assertTrue(findings({"assets/data.xz": lzma.compress(KMUS + bytes(4096))}))
+        self.assertTrue(findings({"assets/data.bz2": bz2.compress(KMUS + bytes(4096))}))
+        self.assertTrue(findings({"assets/a.zip": zbytes({"d": gzip.compress(KMUS)})}))
 
-    @unittest.skip("BUG: the magic pins kmus version 1 / flags 0; a renamed kmus of another version or with flags passes R16")
     def test_a_renamed_kmus_of_another_version_is_found(self):
         self.assertTrue(findings({"assets/data.bin": b"KMUS\x02\x00\x00\x00" + bytes(64) + b"KEND"}))
         self.assertTrue(findings({"assets/data2.bin": b"KMUS\x01\x00\x01\x00" + bytes(64) + b"KEND"}))
+
+    def test_planted_files_every_way(self):
+        # the positive control (code review B6): a kmus, a glb, a groups.csv line and a UTF-16 structure name planted
+        # in nested zips are each found; a .kmrt fixture, glTF 1, a .gltf/.obj by name, a muscle render by name
+        rows = structure_names()
+        name = next(r[0] for r in rows if " " in r[0])
+        planted = {
+            "kmus": zbytes({"a.zip": zbytes({"x.dat": KMUS})}),
+            "glb": zbytes({"b.jar": zbytes({"m.dat": b"glTF\x02\x00\x00\x00" + bytes(40)})}),
+            "csv": zbytes({"c.zip": zbytes({"t.txt": (",".join(rows[5][:3]) + "\n").encode()})}),
+            "utf16": zbytes({"d.zip": zbytes({"e.zip": zbytes({"r.arsc": name.encode("utf-16-le")})})}),
+            "kmrt": b"KMRT\x03\x00" + bytes(40) + b"KEND",
+            "gltf1": b"glTF\x01\x00\x00\x00" + bytes(20),
+        }
+        for k, v in planted.items():
+            self.assertTrue(findings({f"assets/{k}.dat": v}), k)
+        for n in ("assets/m.gltf", "assets/m.obj", "assets/f.kmrt", "res/drawable/h3d_poster_muscles.png",
+                  "assets/mus-f-back-top.png", "assets/ecorche.bin"):
+            self.assertTrue(findings({n: b"x"}), n)
+        # ordinary files with those suffixes pass
+        self.assertEqual([], findings({"DebugProbesKt.bin": b"x", "res/drawable/ic_squat.png": b"\x89PNG"}))
+
+    def test_the_pattern_table_is_not_shrunk(self):
+        self.assertGreater(len(cnb.NEEDLES), cnb.MIN_NEEDLES)
 
 
 if __name__ == "__main__":

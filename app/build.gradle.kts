@@ -151,6 +151,26 @@ tasks.configureEach {
     }
 }
 
+// R16 (M4): no CC BY-SA anatomy data in a release APK or AAB, also on a local build for Play (code review B6). The
+// scan (tools/release/check_no_bysa.py) runs after assembleRelease and bundleRelease; a hit fails the build.
+val checkNoBySa = listOf(
+    "assembleRelease" to "outputs/apk/release/app-release.apk",
+    "bundleRelease" to "outputs/bundle/release/app-release.aab",
+).map { (after, out) ->
+    val t = tasks.register<Exec>("checkNoBySa" + after.replaceFirstChar { it.uppercase() }) {
+        group = "verification"
+        description = "Fails if the $after output holds CC BY-SA anatomy data (R16)"
+        val file = layout.buildDirectory.file(out)
+        workingDir = rootProject.projectDir
+        commandLine("python3", "-I", "tools/release/check_no_bysa.py", file.get().asFile.absolutePath)
+        onlyIf { file.get().asFile.isFile }
+    }
+    after to t
+}
+tasks.configureEach {
+    for ((after, t) in checkNoBySa) if (name == after) finalizedBy(t)
+}
+
 // Room writes each database version's schema here, for checking migrations. Keep these files in git.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
