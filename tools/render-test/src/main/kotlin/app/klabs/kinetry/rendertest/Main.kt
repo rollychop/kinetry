@@ -368,7 +368,7 @@ fun main(args: Array<String>) {
                             var n = 0
                             while (cam.moving && n < 120) { cam.step(1 / 30f); img = tall.render(r, cam, HumanRenderer.Look.DARK); n++ }
                             val name = "$sex-${m.id}-$tag-${p.name.lowercase()}-z$z"
-                            val frac = bodyFraction(img)
+                            val frac = bodyFractionDark(img)
                             if (frac < worst) { worst = frac; worstName = name }
                             if (frac < 0.001) failures += "vanish $name: body not drawn (${"%.3f".format(100 * frac)} % of pixels)"
                             if (p == OrbitCamera.Preset.BACK || frac < 0.003) ImageIO.write(img, "png", File(vdir, "$name.png"))
@@ -486,6 +486,22 @@ fun bodyFraction(img: BufferedImage): Double {
         val r = c shr 16 and 0xff; val g = c shr 8 and 0xff; val b = c and 0xff
         val sat = maxOf(r, g, b) - minOf(r, g, b)
         if (sat > 22) n++
+    }
+    return n.toDouble() / (img.width * img.height)
+}
+
+/**
+ * [bodyFraction] for the dark look close up: a 3x view can be all dark clothes (no colour), so pixels much darker or
+ * lighter than any dark-look studio pixel count too (backdrop and floor 40-63 in the largest channel, the soft shadow
+ * down to about 32; clothes under 28, lit skin and highlights over 80). An eye under the floor sees floor only.
+ */
+fun bodyFractionDark(img: BufferedImage): Double {
+    var n = 0
+    for (y in 0 until img.height) for (x in 0 until img.width) {
+        val c = img.getRGB(x, y)
+        val r = c shr 16 and 0xff; val g = c shr 8 and 0xff; val b = c and 0xff
+        val hi = maxOf(r, g, b)
+        if (hi - minOf(r, g, b) > 22 || hi < 28 || hi > 80) n++
     }
     return n.toDouble() / (img.width * img.height)
 }
