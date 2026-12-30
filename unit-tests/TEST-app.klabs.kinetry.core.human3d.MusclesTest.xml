@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.MusclesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:07:30.468Z" hostname="runnervmee2he" time="0.319">
+  <properties/>
+  <testcase name="packsAreBoundToThePinnedBodiesAndNameEveryMappedGroup" classname="app.klabs.kinetry.core.human3d.MusclesTest" time="0.052"/>
+  <testcase name="everyTaggedExerciseLightsAGroup" classname="app.klabs.kinetry.core.human3d.MusclesTest" time="0.003"/>
+  <testcase name="deformerMatchesTheReferenceRuntimeOnEveryFixturePose" classname="app.klabs.kinetry.core.human3d.MusclesTest" time="0.258"/>
+  <testcase name="levelsKeepTheStrongestAndFollowThePacksOrder" classname="app.klabs.kinetry.core.human3d.MusclesTest" time="0.001"/>
+  <testcase name="badFilesAreRefused" classname="app.klabs.kinetry.core.human3d.MusclesTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.TesterPhotoScreensTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:11:48.711Z" hostname="runnervmee2he" time="0.397">
+  <properties/>
+  <testcase name="eachSuggestionIsOneTappableNodeWithItsStrength" classname="app.klabs.kinetry.diet.d4b.TesterPhotoScreensTest" time="0.059"/>
+  <testcase name="notHereSearchOnlyBelowSuggestions" classname="app.klabs.kinetry.diet.d4b.TesterPhotoScreensTest" time="0.086"/>
+  <testcase name="takePhotoIsDisabledWhileLookingAndEnabledWhenReady" classname="app.klabs.kinetry.diet.d4b.TesterPhotoScreensTest" time="0.056"/>
+  <testcase name="searchShowsTheLabelledCameraOnlyWhenPhotoIsOn" classname="app.klabs.kinetry.diet.d4b.TesterPhotoScreensTest" time="0.079"/>
+  <testcase name="switchedOffShowsNoModelCardOrDownload" classname="app.klabs.kinetry.diet.d4b.TesterPhotoScreensTest" time="0.055"/>
+  <testcase name="thePhotoScreenShowsNoNumbersOrCalories" classname="app.klabs.kinetry.diet.d4b.TesterPhotoScreensTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
