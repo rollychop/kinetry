@@ -44,8 +44,17 @@ val LocalH3dPoster = staticCompositionLocalOf<H3dPosters?> { null }
 /** Tests only: told the viewer's controller when the tile makes one (to check what gestures do to the camera). */
 val LocalH3dControllerSpy = staticCompositionLocalOf<((app.klabs.kinetry.core.render3d.ViewerController) -> Unit)?> { null }
 
-/** The inline card's (4:3) and the full-screen viewer's (portrait) test posters. */
-class H3dPosters(val inline: Painter, val full: Painter)
+/**
+ * The inline card's (4:3) and the full-screen viewer's (portrait) test posters; [muscles] / [musclesFull] stand in
+ * for Muscles mode (M4) when the test has them.
+ */
+class H3dPosters(val inline: Painter, val full: Painter, val muscles: Painter? = null, val musclesFull: Painter? = null)
+
+/**
+ * Muscles mode for the GL thread (M4): the loaded muscles of this body's LOD, the move's highlight per group
+ * ([app.klabs.kinetry.core.human3d.MuscleMap.levelsFor], the pack's group order) and whether they show now.
+ */
+class MuscleView(val data: app.klabs.kinetry.core.human3d.KMuscles, val levels: FloatArray, val show: Boolean)
 
 /** The controller's wake hook goes to whichever GL thread is live (inline card or full screen). */
 class WakeHub {
@@ -72,10 +81,15 @@ internal fun Human3dSurface(
     onFirstFrame: () -> Unit,
     onFailure: (Throwable) -> Unit,
     modifier: Modifier = Modifier,
+    /** Muscles mode (M4), null: skin only. */
+    muscles: MuscleView? = null,
+    /** The muscles couldn't be bound to this body: the view stays on the skin. */
+    onMusclesFailed: (Throwable) -> Unit = {},
 ) {
     val poster = LocalH3dPoster.current
     if (poster != null) {
-        Image(if (embedded) poster.inline else poster.full, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
+        val mp = if (muscles?.show == true) (if (embedded) poster.muscles else poster.musclesFull) else null
+        Image(mp ?: if (embedded) poster.inline else poster.full, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
         LaunchedEffect(Unit) { onFirstFrame() }
         return
     }
@@ -89,6 +103,9 @@ internal fun Human3dSurface(
     val toneNow by rememberUpdatedState(tone)
     val first by rememberUpdatedState(onFirstFrame)
     val failure by rememberUpdatedState(onFailure)
+    val musclesNow by rememberUpdatedState(muscles)
+    val musclesFailed by rememberUpdatedState(onMusclesFailed)
+    LaunchedEffect(muscles) { thread.get()?.setMuscles(muscles) }
     LaunchedEffect(visible) {
         val t = thread.get() ?: return@LaunchedEffect
         // shown: this thread takes the controller's clock (from the full-screen viewer, say) and gets its wakes
@@ -102,6 +119,8 @@ internal fun Human3dSurface(
     val init: AndroidExternalSurfaceScope.() -> Unit = {
         onSurface { surface, w, h ->
             val t = GlRenderThread(surface, w, h, assets, controller, tier.samples, lookNow, toneNow, { first() }, { failure(it) })
+            t.onMusclesFailed = { musclesFailed(it) }
+            t.setMuscles(musclesNow)
             thread.set(t)
             if (visibleNow) hub.target = t::wake
             t.setVisible(visibleNow)

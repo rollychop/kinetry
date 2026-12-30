@@ -59,6 +59,11 @@ class GlRenderThread(
     private var frames = 0L
     private var firstShown = false
     private var toneSet = -1
+    /** Muscles mode (M4): what the UI wants and what the renderer has; applied on this thread at the next frame. */
+    @Volatile private var musclesWanted: MuscleView? = null
+    private var musclesApplied: MuscleView? = null
+    /** Called on the main thread when the muscles can't be bound to this body (a pack for another LOD or body). */
+    @Volatile var onMusclesFailed: ((Throwable) -> Unit)? = null
 
     /** Samples the EGL config really has (0 when the phone gave none). */
     @Volatile var actualSamples = 0; private set
@@ -96,6 +101,31 @@ class GlRenderThread(
     fun setLook(l: HumanRenderer.Look) { look = l; controller.invalidate() }
     fun setTone(t: Int) { tone = t; controller.invalidate() }
 
+    /** Muscles mode on, off, or its highlight changed (any thread): applied at the next frame, which poses again. */
+    fun setMuscles(v: MuscleView?) {
+        if (v === musclesWanted) return
+        musclesWanted = v
+        controller.surfaceChanged()
+    }
+
+    private fun applyMuscles(r: HumanRenderer) {
+        val want = musclesWanted
+        if (want === musclesApplied) return
+        val had = musclesApplied
+        musclesApplied = want
+        try {
+            if (want?.data !== had?.data) r.setMuscles(want?.data)
+        } catch (e: app.klabs.kinetry.core.human3d.KMeshFormatException) {
+            // a muscles file that doesn't fit this body: skin only, the UI says why (the 3D view itself carries on)
+            r.setMuscles(null)
+            r.showMuscles = false
+            onMusclesFailed?.let { cb -> main.post { cb(e) } }
+            return
+        }
+        r.setHighlight(want?.levels ?: FloatArray(0))
+        r.showMuscles = want != null && want.show
+    }
+
     private fun newRenderer() {
         val r = HumanRenderer(AndroidGles())
         renderer = r
@@ -121,6 +151,7 @@ class GlRenderThread(
         val r = renderer ?: return
         try {
             if (toneSet != tone) { r.setTone(tone); toneSet = tone }
+            applyMuscles(r)
             frameRate(controller.fpsCap)
             val d = controller.frame(this, frameTimeNanos)
             // a renderer that never posed (it just took the clock from the other surface while paused) poses first
@@ -161,6 +192,7 @@ class GlRenderThread(
         initEgl()
         newRenderer()
         toneSet = -1
+        musclesApplied = null
         controller.surfaceChanged()
         ticking = true
         choreographer?.postFrameCallback(this)

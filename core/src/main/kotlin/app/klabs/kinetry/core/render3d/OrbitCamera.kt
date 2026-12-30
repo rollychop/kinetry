@@ -267,6 +267,15 @@ class OrbitCamera {
     /** The renderer took the pick. */
     fun pickDone() { pickX = Float.NaN; pickY = Float.NaN }
 
+    /** A single tap in Muscles mode waiting for the renderer's hit test (NDC); NaN when none (M4). */
+    var nameX = Float.NaN; private set
+    var nameY = Float.NaN; private set
+    val namePending: Boolean get() = !nameX.isNaN()
+    fun requestName(nx: Float, ny: Float) { nameX = nx; nameY = ny }
+    fun nameDone() { nameX = Float.NaN; nameY = Float.NaN }
+    /** Called on the GL thread with the tapped muscle's group index and side (0 mid, 1 left, 2 right), or -1 on a miss. */
+    @Volatile var onNamed: ((group: Int, side: Int) -> Unit)? = null
+
     /**
      * Glides to [toZoom] on the body point in triangle [tri] at barycentric ([u], [v]), pulled toward its place [t]
      * on skeleton segment [seg] (the part's middle), and follows it as the body moves (the renderer feeds the posed

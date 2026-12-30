@@ -15,6 +15,8 @@ import androidx.work.workDataOf
 import app.klabs.kinetry.core.human3d.Human3dManifest
 import app.klabs.kinetry.core.human3d.Human3dPackException
 import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.KMuscles
+import app.klabs.kinetry.core.human3d.MusclesManifest
 import app.klabs.kinetry.core.render3d.HumanRenderer
 import app.klabs.kinetry.core.render3d.Ktx1
 import app.klabs.kinetry.core.render3d.StudioProbe
@@ -35,6 +37,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.lang.ref.SoftReference
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -92,6 +95,23 @@ interface BodyPackSource {
      * probe from disk, every file checked against its pin.
      */
     suspend fun load(body: Body, lod: Int): HumanRenderer.Assets
+
+    // M4 muscles pack (CC BY-SA 4.0 data, downloaded on a tap, never in the APK). Defaults: no pack.
+    /** A muscles pack for [body] is pinned in this build and bound to the pinned body. */
+    fun musclesAvailable(body: Body): Boolean = false
+    /** Bytes a [downloadMuscles] of [body] fetches. */
+    fun musclesBytes(body: Body): Long? = null
+    fun musclesInstalled(body: Body): Boolean = false
+    fun musclesProgress(): Flow<H3dProgress> = flowOf(H3dProgress(H3dProgress.State.IDLE))
+    fun downloadMuscles(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {}
+    fun cancelMuscles() {}
+    /** Forgets [body]'s muscles pack (its files failed to load). */
+    suspend fun discardMuscles(body: Body) {}
+    /** Reads [body]'s muscles for [lod], checked against their pins and bound to that LOD's skin. */
+    suspend fun loadMuscles(body: Body, lod: Int): KMuscles = throw IOException("no muscles pack")
+    /** A view starts / stops using loaded muscles; the source may drop its copy when none does. */
+    fun holdMuscles() {}
+    fun releaseMuscles() {}
 }
 
 /**
@@ -104,6 +124,7 @@ interface BodyPackSource {
 class Human3dPacks(
     context: Context,
     private val manifestSource: () -> Human3dManifest? = { bundledManifest(context) },
+    private val musclesSource: () -> MusclesManifest? = { bundledMuscles(context) },
 ) : BodyPackSource {
     private val app = context.applicationContext
     val dir = File(app.noBackupFilesDir, "human3d/packs")
@@ -113,6 +134,8 @@ class Human3dPacks(
     private val removals = AtomicInteger()
 
     val manifest: Human3dManifest? by lazy { runCatching { manifestSource() }.getOrNull() }
+    /** M4: the muscles packs' pins, when this build has them. */
+    val muscles: MusclesManifest? by lazy { runCatching { musclesSource() }.getOrNull() }
 
     /**
      * The 3D entries of installed.json as last read (S5: screens ask on every recomposition, so they read this,
@@ -135,6 +158,81 @@ class Human3dPacks(
         val b = m.bodies[body.sex] ?: return null
         return PackEntry(id = "h3d-body-${body.sex}", version = Human3dManifest.VERSION, file = b.zip.file, size = b.zip.bytes,
             sha256 = b.zip.sha256, licence = "Apache-2.0", urls = b.zip.urls)
+    }
+
+    /** The pack entry of [body]'s muscles zip (CC BY-SA 4.0), only when it was bound to the pinned body. */
+    fun musclesEntry(body: Body): PackEntry? {
+        val mm = muscles ?: return null
+        val b = mm.bodies[body.sex] ?: return null
+        val hb = manifest?.bodies?.get(body.sex) ?: return null
+        if (!mm.fits(body.sex, hb)) return null
+        return PackEntry(id = "h3d-muscles-${body.sex}", version = mm.version, file = b.zip.file, size = b.zip.bytes,
+            sha256 = b.zip.sha256, licence = "CC-BY-SA-4.0", urls = b.zip.urls)
+    }
+
+    override fun musclesAvailable(body: Body): Boolean = musclesEntry(body) != null
+    override fun musclesBytes(body: Body): Long? = musclesEntry(body)?.size
+    override fun musclesInstalled(body: Body): Boolean = installedFile(musclesEntry(body)) != null
+
+    override fun musclesProgress(): Flow<H3dProgress> =
+        runCatching { progressOf(WorkManager.getInstance(app), WORK_MUSCLES) { storageLow(dir) } }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
+            .catch { emit(H3dProgress(H3dProgress.State.IDLE)) }
+
+    override fun downloadMuscles(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {
+        if (musclesEntry(body) == null) return
+        val network = if (wifiOnly && !mobileDataOnce) NetworkType.UNMETERED else NetworkType.CONNECTED
+        val request = OneTimeWorkRequestBuilder<Human3dWorker>()
+            .setInputData(workDataOf(Human3dWorker.KEY_BODY to body.name, Human3dWorker.KEY_KIND to Human3dWorker.KIND_MUSCLES))
+            .addTag(TAG_BODY + body.name)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(network).setRequiresStorageNotLow(true).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(app).enqueueUniqueWork(WORK_MUSCLES, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    override fun cancelMuscles() {
+        runCatching { WorkManager.getInstance(app).cancelUniqueWork(WORK_MUSCLES) }
+    }
+
+    override suspend fun discardMuscles(body: Body) {
+        musclesCache = null; musclesUsers = 0
+        val e = musclesEntry(body) ?: return
+        withContext(Dispatchers.IO) {
+            installLock.withLock { installedPacks.remove(e.id) }
+            invalidate()
+        }
+    }
+
+    /**
+     * The last loaded muscles (about 3 MB on the heap), kept while a 3D view in Muscles mode holds it (the inline view
+     * hands it to full screen and back without a reload) and dropped when the last one lets go (S3); softly held, so
+     * memory pressure can take it any time.
+     */
+    @Volatile private var musclesCache: Pair<String, SoftReference<KMuscles>>? = null
+    private var musclesUsers = 0
+
+    override fun holdMuscles() { synchronized(this) { musclesUsers++ } }
+
+    override fun releaseMuscles() {
+        synchronized(this) {
+            musclesUsers = (musclesUsers - 1).coerceAtLeast(0)
+            if (musclesUsers == 0) musclesCache = null
+        }
+    }
+
+    override suspend fun loadMuscles(body: Body, lod: Int): KMuscles = withContext(Dispatchers.IO) {
+        val key = "${body.sex}$lod"
+        musclesCache?.takeIf { it.first == key }?.second?.get()?.let { return@withContext it }
+        val mm = muscles ?: throw IOException("no muscles packs in this build")
+        val hb = manifest?.bodies?.get(body.sex) ?: throw IOException("no body pins")
+        if (!mm.fits(body.sex, hb)) throw IOException("muscles not bound to this body")
+        val zip = installedFile(musclesEntry(body), fresh = true) ?: throw IOException("muscles not installed")
+        val b = mm.bodies.getValue(body.sex)
+        // fits() ties every body LOD to its own muscles LOD: never hand a LOD0 pack to a LOD1 body (S8)
+        val pin = b.lods.getOrNull(lod) ?: throw IOException("no muscles for LOD $lod")
+        val bytes = ZipFile(zip).use { z -> z.bytes(pin.file) }
+        mm.verify(pin, bytes)
+        KMuscles.read(bytes).also { musclesCache = key to SoftReference(it) }
     }
 
     fun probeEntry(): PackEntry? {
@@ -163,7 +261,7 @@ class Human3dPacks(
     override fun installedBytes(): Long = h3dEntries().sumOf { it.size }
 
     override fun progress(): Flow<H3dProgress> =
-        runCatching { progressOf(WorkManager.getInstance(app)) { storageLow(dir) } }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
+        runCatching { progressOf(WorkManager.getInstance(app), WORK) { storageLow(dir) } }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
             .catch { emit(H3dProgress(H3dProgress.State.IDLE)) }
 
     override fun download(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {
@@ -183,8 +281,11 @@ class Human3dPacks(
         runCatching { WorkManager.getInstance(app).cancelUniqueWork(WORK) }
     }
 
+    /** Cancels both downloads (Delete in Settings). */
+    private fun cancelAll() { cancel(); cancelMuscles() }
+
     override suspend fun remove() {
-        cancel()
+        cancelAll()
         removals.incrementAndGet()
         withContext(Dispatchers.IO) {
             installLock.withLock {
@@ -195,6 +296,7 @@ class Human3dPacks(
             invalidate()
         }
         cache = null
+        musclesCache = null
     }
 
     override suspend fun discard(body: Body) {
@@ -253,6 +355,7 @@ class Human3dPacks(
      */
     fun validate(entry: PackEntry, file: File): Boolean {
         if (entry.id == PROBE_ID) return runCatching { StudioProbe.read(file.readBytes()) }.isSuccess
+        if (entry.id.startsWith("h3d-muscles-")) return validateMuscles(entry, file)
         val m = manifest ?: return false
         val body = Body.entries.firstOrNull { "h3d-body-${it.sex}" == entry.id } ?: return false
         return runCatching {
@@ -272,11 +375,33 @@ class Human3dPacks(
         }.getOrDefault(false)
     }
 
+    /**
+     * A muscles zip before it is installed: plain names, the licence text and ATTRIBUTION.md present (R16), every
+     * .kmus LOD against its pin and readable.
+     */
+    private fun validateMuscles(entry: PackEntry, file: File): Boolean {
+        val mm = muscles ?: return false
+        val body = Body.entries.firstOrNull { "h3d-muscles-${it.sex}" == entry.id } ?: return false
+        return runCatching {
+            ZipFile(file).use { z ->
+                for (e in z.entries()) if (!PackDownloader.isPlainName(e.name) || e.isDirectory) return false
+                if (z.getEntry(MUSCLES_LICENCE) == null || z.getEntry(MUSCLES_ATTRIBUTION) == null) return false
+                for (lod in mm.bodies.getValue(body.sex).lods) KMuscles.read(z.bytes(lod.file).also { mm.verify(lod, it) })
+            }
+            true
+        }.getOrDefault(false)
+    }
+
     private fun ZipFile.bytes(name: String): ByteArray =
         getInputStream(getEntry(name) ?: throw IOException("no $name")).use { it.readBytes() }
 
     companion object {
         const val WORK = "human3d-body"
+        /** The muscles pack's own unique work (M4), so a body download and a muscles download never cancel each other. */
+        const val WORK_MUSCLES = "human3d-muscles"
+        const val MUSCLES_ASSET = "human3d/muscles3d-manifest.json"
+        const val MUSCLES_LICENCE = "LICENSE-CC-BY-SA-4.0.txt"
+        const val MUSCLES_ATTRIBUTION = "ATTRIBUTION.md"
         const val PROBE_ID = "h3d-probe"
         const val ALBEDO = "albedo.ktx"
         const val SKIN_MASK = "skinmask.ktx"
@@ -302,12 +427,16 @@ class Human3dPacks(
             SafeHttp(runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0")
         }
 
+        fun bundledMuscles(context: Context): MusclesManifest? = runCatching {
+            MusclesManifest.parse(context.assets.open(MUSCLES_ASSET).use { it.readBytes() }.decodeToString())
+        }.getOrNull()
+
         fun bundledManifest(context: Context): Human3dManifest? = runCatching {
             Human3dManifest.parse(context.assets.open(MANIFEST_ASSET).use { it.readBytes() }.decodeToString())
         }.getOrNull()
 
-        internal fun progressOf(wm: WorkManager, storageLow: () -> Boolean = { false }): Flow<H3dProgress> =
-            wm.getWorkInfosForUniqueWorkFlow(WORK).map { infos ->
+        internal fun progressOf(wm: WorkManager, work: String = WORK, storageLow: () -> Boolean = { false }): Flow<H3dProgress> =
+            wm.getWorkInfosForUniqueWorkFlow(work).map { infos ->
                 val info = infos.lastOrNull() ?: return@map H3dProgress(H3dProgress.State.IDLE)
                 progressOf(info, storageLow())
             }
@@ -371,8 +500,9 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val packs = Human3dPacks.get(applicationContext)
         val body = inputData.getString(KEY_BODY)?.let { v -> Body.entries.firstOrNull { it.name == v } }
             ?: return Result.failure(workDataOf(KEY_ERROR to "no body"))
-        val entries = listOfNotNull(packs.probeEntry(), packs.bodyEntry(body))
-        if (entries.size != 2) return Result.failure(workDataOf(KEY_ERROR to "no packs in this build"))
+        val muscles = inputData.getString(KEY_KIND) == KIND_MUSCLES
+        val entries = if (muscles) listOfNotNull(packs.musclesEntry(body)) else listOfNotNull(packs.probeEntry(), packs.bodyEntry(body))
+        if (entries.size != (if (muscles) 1 else 2)) return Result.failure(workDataOf(KEY_ERROR to "no packs in this build"))
         val total = entries.sumOf { it.size }
         val removalsAtStart = packs.removals()
         val downloader = PackDownloader(
@@ -433,6 +563,9 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
     companion object {
         const val KEY_BODY = "body"
+        /** "muscles": the body's muscles pack (M4); none: the body pack and the studio light. */
+        const val KEY_KIND = "kind"
+        const val KIND_MUSCLES = "muscles"
         const val KEY_DONE = "done"
         const val KEY_TOTAL = "total"
         const val KEY_ERROR = "error"

@@ -30,6 +30,10 @@ val ktForceAfterDays = (findProperty("kinetry.update.forceAfterDays") as String?
 val ktH3dRelease = Regex("\"release\"\\s*:\\s*\"([A-Za-z0-9._-]+)\"")
     .find(rootProject.file("tools/human3d/human3d-manifest.json").readText())?.groupValues?.get(1)
     ?: throw GradleException("tools/human3d/human3d-manifest.json: no release")
+// M4: the muscles pack's release (CC BY-SA 4.0, downloaded on a tap), "" before the first publish.
+val ktMusclesRelease = rootProject.file("tools/human3d/muscles3d-manifest.json").takeIf { it.isFile }?.let { f ->
+    Regex("\"release\"\\s*:\\s*\"(muscles3d-v[0-9]+)\"").find(f.readText())?.groupValues?.get(1)
+} ?: ""
 
 android {
     // Code namespace avoids "in", which is a reserved word in Kotlin.
@@ -47,6 +51,7 @@ android {
         buildConfigField("long", "BUILD_EPOCH_DAY", "${ktBuildEpochDay}L")
         buildConfigField("int", "UPDATE_FORCE_AFTER_DAYS", "$ktForceAfterDays")
         buildConfigField("String", "H3D_RELEASE", "\"$ktH3dRelease\"")
+        buildConfigField("String", "H3D_MUSCLES_RELEASE", "\"$ktMusclesRelease\"")
     }
 
     signingConfigs {
@@ -144,6 +149,26 @@ tasks.configureEach {
             }
         }
     }
+}
+
+// R16 (M4): no CC BY-SA anatomy data in a release APK or AAB, also on a local build for Play (code review B6). The
+// scan (tools/release/check_no_bysa.py) runs after assembleRelease and bundleRelease; a hit fails the build.
+val checkNoBySa = listOf(
+    "assembleRelease" to "outputs/apk/release/app-release.apk",
+    "bundleRelease" to "outputs/bundle/release/app-release.aab",
+).map { (after, out) ->
+    val t = tasks.register<Exec>("checkNoBySa" + after.replaceFirstChar { it.uppercase() }) {
+        group = "verification"
+        description = "Fails if the $after output holds CC BY-SA anatomy data (R16)"
+        val file = layout.buildDirectory.file(out)
+        workingDir = rootProject.projectDir
+        commandLine("python3", "-I", "tools/release/check_no_bysa.py", file.get().asFile.absolutePath)
+        onlyIf { file.get().asFile.isFile }
+    }
+    after to t
+}
+tasks.configureEach {
+    for ((after, t) in checkNoBySa) if (name == after) finalizedBy(t)
 }
 
 // Room writes each database version's schema here, for checking migrations. Keep these files in git.

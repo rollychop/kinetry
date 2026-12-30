@@ -121,6 +121,9 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
     fun zoomAt(factor: Float, nx: Float, ny: Float) = queue { qZoom *= factor; qZoomX = nx; qZoomY = ny }
     /** A double-tap at ([nx], [ny]) (NDC): on the body, zoom to that part; on the part in focus or off the body, back out. */
     fun doubleTap(nx: Float, ny: Float) = queue { qPickX = nx; qPickY = ny; qReset = false }
+    /** A single tap at ([nx], [ny]) (NDC) in Muscles mode: names the muscle there ([OrbitCamera.onNamed]). */
+    fun tapName(nx: Float, ny: Float) = queue { qNameX = nx; qNameY = ny; qDirty = true }
+    private var qNameX = Float.NaN; private var qNameY = Float.NaN
     fun preset(p: OrbitCamera.Preset) = queue { qPreset = p; qRotate = 0f }
     fun rotate(deg: Float) = queue { qRotate += deg }
     fun reset() = queue { qReset = true; qPreset = null; qRotate = 0f; qPickX = Float.NaN }
@@ -235,6 +238,7 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
             if (qReset) camera.reset(instantMoves)
             // the renderer hit-tests it at this frame's draw
             if (!qPickX.isNaN()) camera.pick(qPickX, qPickY, instantMoves)
+            if (!qNameX.isNaN()) { camera.requestName(qNameX, qNameY); qNameX = Float.NaN; qNameY = Float.NaN }
             qYaw = 0f; qPitch = 0f; qZoom = 1f; qFling = Float.NaN; qPreset = null; qReset = false; qRotate = 0f; qDirty = false
             qPickX = Float.NaN
             playNow = qPlaying
