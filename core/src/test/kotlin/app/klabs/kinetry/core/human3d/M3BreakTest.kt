@@ -13,7 +13,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Ignore
 import org.junit.Test
 import java.io.File
-import java.net.URLClassLoader
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -380,8 +379,7 @@ class M3BreakTest {
      */
     @Ignore("BUG: forExercise(\"brisk_walk\") parses gait-walk.json on the calling thread, the main thread in Human3dUi")
     @Test fun askingForTheWalkDoesNotParseItsDataOnTheCallersThread() {
-        val urls = System.getProperty("java.class.path").split(File.pathSeparator).filter { it.isNotEmpty() }.map { File(it).toURI().toURL() }
-        URLClassLoader(urls.toTypedArray(), ClassLoader.getPlatformClassLoader()).use { cl ->
+        IsolatedLoader().use { cl ->
             val moves = cl.loadClass("app.klabs.kinetry.core.human3d.Moves3d")
             assertTrue(moves.classLoader === cl, "isolated class loader")
             val inst = moves.getField("INSTANCE").get(null)
@@ -502,6 +500,26 @@ class M3BreakTest {
         cam.insetTop = 0.07f
         cam.insetBottom = 0.43f
         assertEquals(0.43f, cam.insetBottom, 1e-6f)
+    }
+
+    /**
+     * A fresh class loader over the test classpath (directories and jars, read as files) with only the JDK as parent,
+     * so the gait moves' lazy data starts unloaded whatever ran before in this JVM.
+     */
+    private class IsolatedLoader : ClassLoader(getPlatformClassLoader()), AutoCloseable {
+        private val entries = System.getProperty("java.class.path").split(File.pathSeparator).filter { it.isNotEmpty() }.map { File(it) }
+        private val jars = entries.filter { it.isFile }.map { java.util.zip.ZipFile(it) }
+        private fun bytes(name: String): ByteArray? {
+            for (d in entries.filter { it.isDirectory }) File(d, name).takeIf { it.isFile }?.let { return it.readBytes() }
+            for (z in jars) z.getEntry(name)?.let { e -> return z.getInputStream(e).use { it.readBytes() } }
+            return null
+        }
+        override fun findClass(name: String): Class<*> {
+            val b = bytes(name.replace('.', '/') + ".class") ?: throw ClassNotFoundException(name)
+            return defineClass(name, b, 0, b.size)
+        }
+        override fun getResourceAsStream(name: String): java.io.InputStream? = bytes(name.removePrefix("/"))?.inputStream()
+        override fun close() { for (z in jars) z.close() }
     }
 
     companion object {
