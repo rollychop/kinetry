@@ -70,3 +70,23 @@ Branch `wip/3d-muscles`, pack `muscles3d-v3`. screens/3d-muscles cleared and re-
 | 14 | Fixed | Muscles picked but not downloaded: view dimmed 20 % with a "Muscles: not downloaded" chip. |
 | 15 | - | No fix (as advised). |
 | Hindi | Fixed (all 6) | brachioradialis (अग्रबाहु, कोहनी के पास); forearm flexors/extensors अग्रबाहु के अंदर/बाहर की मांसपेशियां; forearm bones अग्रबाहु की हड्डियां; glutes (नितंब …); patella घुटने की कटोरी; illustrative "…सिर्फ़ अंदाज़े से दिखाया गया है, मापा नहीं गया।" Still for Rohit's read-through. |
+
+## Recheck 1 (independent, UI/UX + anatomy look; wip/3d-muscles b89d98bb)
+
+**Verdict: PASS** (merge OK).
+
+Looked at screens/3d-muscles as re-shot: all 21 goldens, 38 renders + 6 posters, 6 close-ups, stills from orbit-muscles-m.mp4 (1.2 fps), ui 86e-86h and 88/88b in light, dark, big text, Hindi. Code read where the screens can't show (flash, errors, progress per body).
+
+| # | Verdict | Seen |
+|---|---|---|
+| 1 Main vs Also | Fixed | Back views: glutes deep orange, hamstrings light peach, clearly apart at card size, both bodies; side: quads orange vs peach adductor strip. CI L* gaps 12.3-15.5. Legend pills filled in the same two colours, named in words. |
+| 2 Abdomen | Fixed | Front-top/bottom goldens and renders: grey segmented rectus over the belly, no red blotches, sheets no longer near-white. |
+| 3 Full screen | Fixed | 86h: Skin \| Muscles under the presets, one-line Main/Also legend (scrolls sideways), "Illustrative, not measured. Credits". |
+| 4 Big text full screen | Fixed | 86h big text: controls stay in the bottom block, body framed above, nothing over the legs; preset row scrolls. |
+| 5 Small at squat bottom | Open (accepted) | Inline card is square in Muscles mode (body a third bigger); full-screen squat bottom still smallish. Per-pose fit deferred (TODO). |
+| 6 Flecks | Mostly fixed | No rim outside the glass at the hips; pale tendon flecks on chest/front shoulder still in close-ups only. |
+| 7 Glass | Fixed | Close-ups show a pale shell over every limb; card size still reads as écorché with a soft outline (fine). |
+| 8-14 | Fixed | Offer: Download first (big text: Download on screen, Not now just below); MB both sides "0.38 of 0.98 MB" (EN/HI); "body's left side"; 88b shows credits + Delete; Settings intro "17 moves"; "Saver"; chip flash (Reduce motion: one hold); dimmed view + "Muscles: not downloaded yet" chip. |
+| Hindi | Fixed (6/6) | अग्रबाहु glosses, नितंब for glutes, घुटने की कटोरी, "सिर्फ़ अंदाज़े से दिखाया गया है". Still for Rohit's read-through. |
+
+**Nit (TODO):** at big text the "Muscles: not downloaded yet" chip wraps to two lines and covers the body's head on the inline card (86e/86f big text); cap it to one line or put it at the bottom. Open for real phone: LOD1 ≥ 30 fps in Muscles mode (real-phone 78).

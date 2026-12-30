@@ -82,3 +82,24 @@ Branch `wip/3d-muscles` (fixer; tests branch 8e2945f6 merged, every BUG test un-
 | S11 | Fixed | Python pinned 3.12.16 in muscles3d.yml. |
 
 Tests: core 1349/0 (1 old skip) locally on 69d94145; CI on the head in the HANDOFF State line.
+
+## Recheck 1 (independent, code; wip/3d-muscles b89d98bb, fix commits 9cfd1a77..b89d98bb)
+
+**Verdict: PASS** (merge OK; nits below, none blocking).
+
+**Ran.** Fresh /tmp clone; pinned packs fetched (`fetch_test_packs.sh`, every SHA OK, muscles v3 + kmrt fixtures). Core **1349 / 0 failed / 1 skipped** (the old GlyphSheet skip); MusclesBreakTest 13/13, MusclePickTest 6/6, MusclesTest 5/5, no @Ignore or skip left in the M4 tests. `python3 -I -m unittest discover -s tools/release` 46/46. Mutations: `fits` back to `size >` and the hair/eye block in `nameAt` removed → MusclesBreakTest and MusclePickTest each fail (tests pin both). CI on 0a2330c7 (last code commit; later commits docs only): Debug 52811697397 green, its R16 scan printed "no anatomy data" for the APK, AAB and debug APK (847 patterns) and the Gradle `checkNoBySa*` tasks ran after assembleRelease/bundleRelease; render goldens 52811697305 green with the Main/Also check (L* gap f glute 15.5, f vastus 13.7, m glute 15.2, m vastus 12.3, all ≥ 12, ≥ 100 px). All 18 new commits Rohit/Rohit, no AI lines.
+
+| # | Verdict | Checked |
+|---|---|---|
+| B1 | Fixed | `GATE_OUTSIDE = 0.5` over all 20 poses (19 keys + squat), both LODs, both bodies, muscles and bones; publish refuses `gate_ok` false. Manifest v3: muscles max F 0.162 / M 0.221 %, squat F 0.116 / 0.035, M 0.123 / 0.093 %. |
+| B2 | Fixed | `outside_bones_pct` per pose in the manifest and gated: max F 0.31 % (shflex45 LOD0), M 0.084 %; squat ≤ 0.028 %. |
+| B3 | Fixed | Licences3dTest: Écorché line equals inputs.lock "credit" and is in the notice; exact BodyParts3D string; pipeline uses the same two strings; CC_BY_SA_4 row version = `H3D_MUSCLES_RELEASE` = manifest release, notice links `releases/tag/<release>`; shipped licence body SHA 258ed63e, no stale version in the header. |
+| B4 | Fixed (v3) / owner | Downloaded the published v3 zips (SHAs match the pins): ATTRIBUTION.md has no "MIT", links the pinned tree 2a8bf8ed for the scripts. Upstream Écorché LICENSE.md at 320805e0 holds the suggested line verbatim; `ecorche-ATTRIBUTION.md` in the zip is byte-identical to upstream ATTRIBUTION.md. **v2 release notes still say "under MIT"** (checked): owner edits or deletes that prerelease. |
+| B5 | Fixed | LICENSE-muscle-renders.md next to goldens and posters (and in screens/3d-muscles); THIRD_PARTY_LICENSES "Muscles pack" section incl. renders; release-checklist lines (screenshots credit + scan before upload). |
+| B6 | Fixed | Scanner: KMUS/KMRT any version + KEND, glTF 1/2, .gltf/.obj/.kmrt, named .bin, gzip/xz/bzip2, muscle renders by name, `MIN_NEEDLES` 300 (847 now); planted-file tests run in Debug build. |
+| S1, S2, S5-S11 | Fixed | Props drawn opaque before the glass pre-pass (state: cull off, program/texture rebound, frontFace restored after `drawMuscles`); full-screen controls; reader refuses > 80 groups; LOD0 fallback gone; installed.json uses the muscles version; Also = secondary − primary (legend and TalkBack share `legendTags`); Python 3.12.16. |
+| S3 | Fixed (partly) | SoftReference cache dropped when no view holds it; `lbsPositions` lazy. u8 arrays not done (fine now that the cache doesn't outlive the view). |
+| S4 | Fixed | See B4: ecorche-ATTRIBUTION.md, no-warranty line, exact BodyParts3D line on its own. |
+| Tests B1-B7 | Fixed | All 7 un-ignored and passing (core, feature in CI, python). |
+
+**Nits (TODO, not blocking):** n1 `discardMuscles` sets `musclesUsers = 0` while views may still hold it, so the count can drift and drop the cache early (cache only, no wrong data). n2 the hair pick tests the card triangles, so a tap on a card's transparent edge also names nothing (safe side). n3 the in-app credit strings still say "releases (muscles3d)"; the Licences row has the exact tag link (R16 met there).

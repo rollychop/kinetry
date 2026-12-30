@@ -89,3 +89,23 @@ New, non-blocking (TODO):
 - R1-a (Minor, latent): `produceState(ref.now, ref)` keeps an unkeyed state, so if `exerciseId` changed in the same composition the old exercise's move would stay (the `value == null` guard skips the load). Not reachable today (each exercise is its own nav entry). Fix: `produceState<Move3d?>(ref.now, ref) { value = ref.now ?: …load… }`.
 - R1-b (Nit): `hingeParentFrame`'s KDoc now sits directly above `gripAxes`'s KDoc in BodyDeformer's companion (dangling again, item 13's twin).
 - R1-c (Nit): HairSag applies to every hair part; the male short hair at the back of the skull gets a few mm of bend when prone (weight ~0.07). Harmless; could gate on the part being the ponytail.
+
+## Gait recheck (wip/3d-m3-gait: code c782d7aa, goldens 32d22b3d, docs 2d00ef78) — code + motion, independent
+
+**Verdict: PASS** (merge OK; two should-fix follow-ups below, not blocking).
+
+**Ran.** Fresh clone in /tmp, pinned v5 packs fetched (`fetch_test_packs.sh`, SHA OK). Core 1325 / 0 failed / 1 skipped (the old skip). Every number in the "Gait accuracy" table reproduced exactly: knee/hip RMS walk 2.04/1.11 (f), 2.10/1.12 (m), jog 1.00/0.42, 1.20/0.54; swing knee peak 67-68 vs 69 (walk), 90-91 vs 91 (jog) at the data's time; accel 22,664 / 22,993 walk (limit 24,272), 32,191 / 33,059 jog (35,984); velocity jump at keys 0.17-0.19 deg/s; loop pop ≤ 0.0002 mm; deterministic (det 0); belt 4.52 / 4.60 km/h walk, 8.90 / 9.07 jog; slide 0.67-0.79 mm walk (≤ 9 ms just after a strike), 0.08-0.14 jog; lowest ≥ -0.32 mm; IK miss 0. First-frame solve 31-59 ms here. CI on 32d22b3d: Debug + 3D render goldens green. 5 new commits all Rohit <rollychop@gmail.com>.
+
+**Code.**
+- `PSpline`: uniform cubic B-spline weights correct, indices wrap mod m so the loop is C2 at the wrap too (pop test agrees). Bend weight tau^4 (m/P)^3 is the right discretisation of ∫(tau² f'')² dt. 300 samples over 64 (pelvis) / 96 (feet) coefficients: well determined, no ringing seen. Dense Cholesky on ≤ 197 unknowns, prepare-only.
+- `fitPelvis`: Gauss-Newton Jacobians for length and direction terms check out, including the plant (x, z) and belt columns (-u_z · time since strike). Side plants frozen by a 1e3 step damping (fine: ~1000× the data terms), belt clamped ≥ 97.5 % of the data's own heel speed. 4 fixed GN steps, no convergence check — deterministic, acceptable.
+- Order is consistent: swing residuals and `fitFeet` are computed after the pelvis fit (legs() uses the fitted loop), frames play only the loops (0 B/frame test passes).
+- Nit: `addBend` allocates small arrays per coefficient (prepare only).
+
+**Accel margin (asked: flaky?).** Not flaky run to run (pure, deterministic). But the margin is a sampling artefact: the gate steps at 240 Hz. Probe with finer steps and 4 grid offsets: walk 1.14× the limit at 480 Hz, 1.5× at 2 kHz; jog 1.22× / 1.65-1.70×. Peaks are narrow (≤ 3.6 ms over the limit) at near-straight legs (reach 0.993-0.996): walk hip_r just after the strike (0.021 s) and knee_l before the left strike (0.474 s); jog knee in terminal swing (0.300 / 0.666 s). The IK knee near full extension amplifies sub-mm ankle/pelvis ripple: played knee shows ≤ 0.6° wiggles over ~10 ms (e.g. walk knee_l 12.7→13.3→12.8 while the data falls 11.9→8.3), and the jog terminal-swing knee runs 3-4° straighter than the data for ~40 ms. At 60 fps that is ≤ 2 mm at the knee, sub-frame: not visible, and far better than main (169k at 240 Hz).
+
+**Motion (stills, sheets/gait-f-{walk,jog}-half-stills.jpg, m-m3-walk-side golden).** Walk: heel strike, flat foot, push-off and opposite arms read natural; no straight-knee snap, no foot skate visible. Jog: flight, knee drive, loose fists fine. Clips for m-* still not made by CI (f only; known).
+
+**Should-fix (TODO, not blocking).**
+1. Accel gate: sample at ≥ 1 kHz with the limit taken on the same grid (or a short smoothing window), so the margin isn't set by aliasing; then the near-straight IK spikes would need handling.
+2. Near-straight knee: fit the knee angle (or hip-ankle length) as its own loop, or soften IK above ~0.99 reach, to remove the sub-degree wiggles and the 3-4° jog terminal-swing under-flexion.
