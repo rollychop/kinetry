@@ -123,9 +123,12 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         BitmapFactory.decodeStream(javaClass.getResourceAsStream("/h3d/$name.jpg")!!).asImageBitmap(),
     )
 
-    private fun shot(name: String, before: () -> Unit = {}, content: @Composable () -> Unit) {
+    /** [poster]: the move the poster shows ("" the squat; M3: "curl", "walk"). */
+    private fun shot(name: String, before: () -> Unit = {}, poster: String = "", content: @Composable () -> Unit) {
         val dark = look.dark
-        val posters = H3dPosters(painter(if (dark) "poster-inline-dark" else "poster-inline-light"), painter(if (dark) "poster-full-dark" else "poster-full-light"))
+        val l = if (dark) "dark" else "light"
+        val pre = if (poster.isEmpty()) "poster" else "poster-$poster"
+        val posters = H3dPosters(painter("$pre-inline-$l"), painter("$pre-full-$l"))
         rule.mainClock.autoAdvance = false
         rule.setContent {
             KinetryTheme(darkTheme = dark, reduceMotion = ReduceMotionChoice.OFF) {
@@ -145,9 +148,12 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     }
 
     @Composable
-    private fun Squat(full: Boolean = false) {
+    private fun Squat(full: Boolean = false) = Detail("squat", full)
+
+    @Composable
+    private fun Detail(id: String, full: Boolean = false) {
         val repo = if (lang == "hindi") TestData.repoHi else TestData.repo
-        val e = repo.exercise("squat")!!
+        val e = repo.exercise(id)!!
         ExerciseDetailScreen(
             e, e.alternativeId?.let(repo::exercise), {}, inNextSession = false, onToggleNext = {}, onOpenExercise = {},
             onCheckForm = {}, h3dFullScreen = full,
@@ -180,6 +186,10 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     }
     @Test fun ready() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("85-h3d-ready") { Squat() } }
     @Test fun fullScreen() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("86-h3d-full-screen") { Squat(full = true) } }
+    // M3: a dumbbell move (no "without the weight" note) and the walk (the Bath credit under the view and in full screen)
+    @Test fun curl() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("87-h3d-curl", poster = "curl") { Detail("dumbbell_curl") } }
+    @Test fun walk() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("88-h3d-walk", poster = "walk") { Detail("brisk_walk") } }
+    @Test fun walkFullScreen() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("89-h3d-walk-full", poster = "walk") { Detail("brisk_walk", full = true) } }
     @Test fun glFailed() {
         hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE))
         Human3d.failedThisSession = true
