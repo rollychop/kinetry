@@ -31,9 +31,11 @@ for s in f m; do
     --mh /tmp/src/mh --parts "$PD/parts.npz" --normal "$WORK/body-$s-normal.png" \
     --ao "$WORK/body-$s-ao.png"
   # ETC2 KTX 1.1 with full mip chains (v4: the albedo at effort 100, the best block search, against ETC2 fringe on
-  # cloth edges): albedo sRGB 1024, skin mask R11 (EAC) 512, eyes sRGB 512, hair sRGB+alpha 512,
-  # v3 normal map linear RGB 1024 (numeric error metric: the channels are vector parts, not colour), v4 AO R11 512
-  for t in "albedo SRGB8 11 $WORK/body-$s-albedo.png rec709 100" "skinmask R11 10 $WORK/body-$s-skinmask.png rec709 60" \
+  # cloth edges): albedo sRGB 1024, skin mask R11 (EAC) 1024 (v5, was 512), eyes sRGB 512, hair sRGB+alpha 512,
+  # v3 normal map linear RGB 1024 (numeric error metric: the channels are vector parts, not colour), v4 AO R11 512.
+  # v5: the albedo's error metric is numeric (plain RGB error) instead of rec709, which weighs luma over chroma and
+  # so let a block straddling a garment edge shift its skin texels' hue (yellow/purple specks on the skin side).
+  for t in "albedo SRGB8 11 $WORK/body-$s-albedo.png numeric 100" "skinmask R11 11 $WORK/body-$s-skinmask.png rec709 60" \
            "eyes SRGB8 10 $PD/eyes.png rec709 60" "hair SRGBA8 10 $PD/hair.png rec709 60" \
            "normal RGB8 11 $WORK/body-$s-normal.png numeric 60" "ao R11 10 $WORK/body-$s-ao.png rec709 60"; do
     set -- $t

@@ -136,7 +136,9 @@ class Render3dTest {
         for (sex in listOf("f", "m")) {
             val mask = Ktx1.read(bytes("body-$sex/skinmask.ktx"))
             assertEquals(GL.COMPRESSED_R11_EAC, mask.internalFormat); assertEquals("the mask stays linear", GL.COMPRESSED_R11_EAC, mask.srgbFormat)
-            assertEquals(10, mask.levels.size)
+            // 512 up to human3d-v4, the albedo's 1024 from v5: a full mip chain either way
+            assertTrue("mask ${mask.width}", mask.width == 512 || mask.width == 1024)
+            assertEquals(Integer.numberOfTrailingZeros(mask.width) + 1, mask.levels.size)
             val hair = Ktx1.read(bytes("body-$sex/hair.ktx"))
             assertTrue(hair.hasAlpha); assertEquals(GL.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC, hair.srgbFormat)
             assertEquals(Ktx1.levelBytes(GL.COMPRESSED_RGBA8_ETC2_EAC, 512, 512), hair.levels[0].remaining())

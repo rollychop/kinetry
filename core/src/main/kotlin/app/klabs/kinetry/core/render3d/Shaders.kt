@@ -198,8 +198,8 @@ void main() {
     // the pack's skin mask (1 on skin; cloth, scalp, brows 0): the tone replaces the painted skin colour (R6)
     const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
     float mask = texture(uMask, vUv).r;
-    // the mask is half the albedo's size and soft: along its edges (brows, hairline, every garment edge) it falls
-    // below 1 on texels that are still painted skin, and a dark tone left them pale there (a light ring). A texel
+    // the mask is soft (half the albedo's size on v1-v4 packs, the same 1024 from v5 on, still blurred at the edges):
+    // along its edges (brows, hairline, every garment edge) it falls below 1 on texels that are still painted skin, and a dark tone left them pale there (a light ring). A texel
     // near the skin whose colour is the painted skin's (same hue, about the same lightness) counts as skin.
     vec3 sp = uSkinPaint;
     float ls = dot(sp, LUMA);

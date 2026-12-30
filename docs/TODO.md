@@ -116,7 +116,7 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [x] Review loop: code reviewer + UI/UX critic + tester (`wip/3d-viewer-tests`), fixer, recheck 1 PASS (code + look, 3f13a306), fix round 2 (R1-a, R1-b, grey 3D segment; 8cb6094e), **merged to main 7837ecb2** ("Merge realistic 3D human viewer (M0–M2)").
 - [ ] M2 leftovers after fix round 1: UI 1c (CI tile of the viewer next to the Blender sheet), UI 11 (camera target ~10 % lower at the squat bottom), ~~Deep tone reads darker under the lower exposure~~ (checked on v4 with AO: reads deep brown with form, lit cheek sRGB ≈ 86/48/29; the pale ring at mask edges fixed in 473c6bca/5b27bf6f); code nits: `zoomAt` uses `baseDistance` (drift when the cylinder floor pushes the eye back), weld hash collision chain, assets cache dropped on trim, `pip install numpy` hash lock in debug-build.yml; S11 owner call (R17 200 KB vs AAB +226 KB).
 - [x] When `human3d-v4` publishes: merge origin/wip/3d-human into wip/3d-viewer, switch pins, refresh goldens and posters (merge b7ba5bca, AO mix c43dd688, goldens 9de16684, posters 5f34cffc).
-- [ ] Pack (v5): ETC2 albedo blocks along garment edges on the skin side (yellow/purple/dark-red specks at the female waistband and band, the male shorts hem; visible at 3x, more on dark tones); skin mask at the albedo's size (1024) would sharpen tone edges further.
+- [x] (human3d-v5: skin mask at 1024, cloth-side softening, numeric ETC2 metric; Deep compression specks about halved) Pack (v5): ETC2 albedo blocks along garment edges on the skin side (yellow/purple/dark-red specks at the female waistband and band, the male shorts hem; visible at 3x, more on dark tones); skin mask at the albedo's size (1024) would sharpen tone edges further.
 - [ ] Look items that belong to the packs (v2 on `wip/3d-human`): shoulder bulge with arms forward at 140°, a hairline crack at the armpit in close views, no eyes/brows yet, skin mask (the shader guesses skin by colour until the pack carries a mask).
 - [x] Props (M3): goblet and sumo squats hold nothing yet ("Shown without the weight"). Done on wip/3d-m3 (5319ba2e): our own dumbbell mesh, held upright at the chest; the note shows only where a move holds nothing.
 - [ ] R11d emulator smoke (swiftshader, manual dispatch): not built; the llvmpipe goldens cover the shaders and the JVM tests the GL thread's logic only.
@@ -127,10 +127,11 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [x] UI 14 nit: 3D segment greyed when the 3D view can't start (8cb6094e).
 
 ### v5 follow-ups (packs, from M2 recheck 1; none blocks)
-- [ ] Hair: feather the front hairline 3–5 mm on both bodies; male hair cards get strand direction (cap reads mottled). Priority 1 (most visible in the face close-up).
-- [ ] Back of the shoulders at the squat bottom: smaller trapezius hump (male tee, neck sinks in), rounder deltoid caps (pose clavicles).
-- [ ] ETC2 specks at garment edges (bra lower edge, waistband, strap edges at 3×, clearest on Deep): dilate cloth into skin before ETC2, or more torso texels; skin mask at 1024.
-- [ ] Silhouette triangles at the back of the knee and thigh (double-tap knee) and shoulder caps from behind.
+- [x] (human3d-v5: strand-by-strand thinning over 6/7 mm, male flow strands) Hair: feather the front hairline 3–5 mm on both bodies; male hair cards get strand direction (cap reads mottled). Priority 1 (most visible in the face close-up).
+- [ ] Back of the shoulders at the squat bottom: smaller trapezius hump (male tee, neck sinks in), rounder deltoid caps (pose clavicles). v5: hump smaller and more neck (arm keys keep 20–25 % of DQS above the joint); rounded caps with a dip below them remain: needs clavicle/scapula motion in the clips.
+- [x] (human3d-v5, see the Pack (v5) item) ETC2 specks at garment edges (bra lower edge, waistband, strap edges at 3×, clearest on Deep): dilate cloth into skin before ETC2, or more torso texels; skin mask at 1024.
+- [x] (human3d-v5: LOD0 protect spheres behind the knees and on the caps; check in the viewer after the M3 merge) Silhouette triangles at the back of the knee and thigh (double-tap knee) and shoulder caps from behind.
+- [ ] Viewer (app): the male hair cap reads mottled although human3d-v5's map is smooth with strand lines: card-to-card shading (HAIR_ROUND 0.55); round the short cap more or smooth its normals.
 - [ ] Female lips a little pale-salmon at 3×; face slightly flatter than the Blender tile around the eye sockets.
 - [ ] Nape smudge under the ponytail; hair sway (later).
 - [ ] Real phone: check that the hair alpha-to-coverage path runs (check 84).
