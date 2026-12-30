@@ -53,15 +53,11 @@ def structure_names():
 
 class NoBySaTest(unittest.TestCase):
     def test_the_files_that_do_ship_pass(self):
-        # the trimmed muscles manifest the app carries (as feature/human3d's CopyMusclesManifest writes it)
-        m = json.loads(read(os.path.join(ROOT, "tools", "human3d", "muscles3d-manifest.json")))
-        trimmed = {"release": m["release"], "gate_ok": m["gate_ok"], "bodies": {
-            sx: {"zip": {k: b["zip"][k] for k in ("file", "sha256", "bytes", "urls")},
-                 "lods": [{k: l[k] for k in ("file", "sha256", "bytes", "skin_sha256")} for l in b["lods"]]}
-            for sx, b in m["bodies"].items()}}
+        # the bundled content index the app carries (feature/human3d's CopyContentIndex copies it as is): its
+        # muscles section holds only pins
         res = os.path.join(ROOT, "feature", "human3d", "src", "main", "res")
         entries = {
-            "assets/human3d/muscles3d-manifest.json": json.dumps(trimmed),
+            "assets/packs/index.json": read(os.path.join(ROOT, "tools", "content", "index-payload.json")),
             "res/values/strings.xml": read(os.path.join(res, "values", "strings.xml")),
             "res/values-hi/strings.xml": read(os.path.join(res, "values-hi", "strings.xml")),
             "assets/licenses/3d-muscles-CC-BY-SA-4.0.txt": read(os.path.join(ROOT, "app", "src", "main", "assets", "licenses", "3d-muscles-CC-BY-SA-4.0.txt")),

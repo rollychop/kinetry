@@ -2,7 +2,7 @@ import java.time.Duration
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // The 3D human viewer (M2, reviews/3d-human-critique.md): GLES 3 surface hosts, the GL thread, the body pack
-// download (tap only, GitHub release assets pinned by SHA in tools/human3d/human3d-manifest.json), and its screens.
+// download (tap only, GitHub release assets pinned by SHA in the content index, tools/content), and its screens.
 // The renderer itself is pure Kotlin in :core (render3d), shared with the llvmpipe goldens (tools/render-test).
 plugins {
     alias(libs.plugins.android.library)
@@ -11,78 +11,24 @@ plugins {
 }
 
 /**
- * Copies the pipeline's pinned manifest into the module's assets at build time, so pins are never copied by hand.
- * Only the keys the app reads (Human3dManifest) go in: the build record (drivers, identity, fit, inputs, LOD stats)
- * stays in the repo, about 19 KB less in the APK. Values are copied as they are, never rewritten.
+ * Copies the bundled content index payload (tools/content/index-payload.json, written by tools/content/build_index.py
+ * from the pinned body and muscles manifests; CI fails if it is stale) into the module's assets as packs/index.json.
+ * Copied byte for byte: the app reads exactly what the generator wrote (only pins, plain names and our credit text;
+ * no URL, no CC BY-SA data: R16, tools/release/check_no_bysa.py).
  */
-abstract class CopyHuman3dManifest : DefaultTask() {
+abstract class CopyContentIndex : DefaultTask() {
     @get:InputFile abstract val source: RegularFileProperty
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
     @TaskAction fun copy() {
-        val dir = outputDir.get().asFile.resolve("human3d")
+        val dir = outputDir.get().asFile.resolve("packs")
         dir.mkdirs()
-        @Suppress("UNCHECKED_CAST")
-        val m = groovy.json.JsonSlurper().parse(source.get().asFile) as Map<String, Any?>
-        fun pick(x: Any?, keys: List<String>): Any? =
-            (x as? Map<*, *>)?.let { o -> keys.filter { o.containsKey(it) }.associateWith { o[it] } }
-        val file = listOf("file", "sha256", "bytes", "urls")
-        val bodies = (m["bodies"] as Map<*, *>).mapValues { (_, v) ->
-            val b = v as Map<*, *>
-            linkedMapOf(
-                "sex" to b["sex"], "height_m" to b["height_m"], "zip" to pick(b["zip"], file),
-                "lods" to (b["lods"] as List<*>).map { pick(it, listOf("file", "sha256", "bytes", "tris", "bones")) },
-                "parts" to (b["parts"] as? Map<*, *>).orEmpty().filterKeys { it != "fit" }
-                    .mapValues { (_, p) -> pick(p, listOf("file", "sha256", "bytes", "texture")) },
-                "textures" to (b["textures"] as? List<*>).orEmpty().map { pick(it, file) },
-                "skin" to pick(b["skin"], listOf("albedo_skin_srgb")),
-            ).filterValues { it != null }
-        }
-        val out = linkedMapOf(
-            "human3dVersion" to m["human3dVersion"], "pinned" to m["pinned"], "release" to m["release"],
-            "bodies" to bodies, "probe" to pick(m["probe"], file), "licence" to pick(m["licence"], listOf("credits")),
-        )
-        dir.resolve("human3d-manifest.json").writeText(groovy.json.JsonOutput.toJson(out))
+        source.get().asFile.copyTo(dir.resolve("index.json"), overwrite = true)
     }
 }
 
-val copyManifest = tasks.register<CopyHuman3dManifest>("copyHuman3dManifest") {
-    source.set(rootProject.layout.projectDirectory.file("tools/human3d/human3d-manifest.json"))
-}
-
-/**
- * M4: the muscles pack's pins (tools/human3d/muscles3d-manifest.json, committed by the muscles3d publish job), trimmed
- * to what MusclesManifest reads. Only pins and our own group keys: no CC BY-SA data goes into the APK (R16, checked
- * by tools/release/check_no_bysa.py). Before the first publish the file doesn't exist and nothing is copied.
- */
-abstract class CopyMusclesManifest : DefaultTask() {
-    @get:Optional @get:InputFile abstract val source: RegularFileProperty
-    @get:OutputDirectory abstract val outputDir: DirectoryProperty
-
-    @TaskAction fun copy() {
-        val dir = outputDir.get().asFile.resolve("human3d")
-        dir.mkdirs()
-        val src = source.orNull?.asFile
-        val out = dir.resolve("muscles3d-manifest.json")
-        if (src == null || !src.isFile) { out.delete(); return }
-        @Suppress("UNCHECKED_CAST")
-        val m = groovy.json.JsonSlurper().parse(src) as Map<String, Any?>
-        fun pick(x: Any?, keys: List<String>): Any? =
-            (x as? Map<*, *>)?.let { o -> keys.filter { o.containsKey(it) }.associateWith { o[it] } }
-        val bodies = (m["bodies"] as Map<*, *>).mapValues { (_, v) ->
-            val b = v as Map<*, *>
-            linkedMapOf(
-                "zip" to pick(b["zip"], listOf("file", "sha256", "bytes", "urls")),
-                "lods" to (b["lods"] as List<*>).map { pick(it, listOf("file", "sha256", "bytes", "skin_sha256")) },
-            )
-        }
-        out.writeText(groovy.json.JsonOutput.toJson(linkedMapOf("release" to m["release"], "gate_ok" to m["gate_ok"], "bodies" to bodies)))
-    }
-}
-
-val copyMusclesManifest = tasks.register<CopyMusclesManifest>("copyMusclesManifest") {
-    val f = rootProject.layout.projectDirectory.file("tools/human3d/muscles3d-manifest.json")
-    if (f.asFile.isFile) source.set(f)
+val copyContentIndex = tasks.register<CopyContentIndex>("copyContentIndex") {
+    source.set(rootProject.layout.projectDirectory.file("tools/content/index-payload.json"))
 }
 
 android {
@@ -112,8 +58,7 @@ android {
 
 androidComponents {
     onVariants { v ->
-        v.sources.assets?.addGeneratedSourceDirectory(copyManifest, CopyHuman3dManifest::outputDir)
-        v.sources.assets?.addGeneratedSourceDirectory(copyMusclesManifest, CopyMusclesManifest::outputDir)
+        v.sources.assets?.addGeneratedSourceDirectory(copyContentIndex, CopyContentIndex::outputDir)
     }
 }
 
@@ -135,6 +80,8 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
+    // the content index tests bend payloads as JSON (no APK cost: test only)
+    testImplementation(libs.kotlinx.serialization.json)
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.work.testing)
