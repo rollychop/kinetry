@@ -217,20 +217,60 @@ fun main(args: Array<String>) {
                 report.append("tap on the $sex left thigh named $key (side ${got?.second})\n")
                 if (key == null || key !in setOf("rectus_femoris", "vastus_lateralis", "vastus_medialis", "sartorius", "adductor_longus", "tensor_fasciae_latae", "gracilis", "vastus_intermedius")) failures += "tap on the $sex thigh named $key"
             }
+            // UI critique M4 #1: Main and Also read apart on the body itself. The same muscle, light and view drawn at
+            // level 1 and at 0.5 (another group lit, so the rest is greyed as in use); its pixels are where those
+            // frames differ from one with it unlit; their mean L* must differ by MAIN_ALSO_MIN_DL
+            run {
+                val m = muscles(sex, 0)
+                val other = m.groups.indexOf("triceps")
+                for ((key, preset) in listOf("gluteus_maximus" to OrbitCamera.Preset.BACK, "vastus_lateralis" to OrbitCamera.Preset.THREE_QUARTER)) {
+                    val g = m.groups.indexOf(key)
+                    fun at(x: Float): BufferedImage {
+                        r.setHighlight(FloatArray(m.groups.size).also { it[other] = 1f; it[g] = x })
+                        r.pose(bottom)
+                        val cam = OrbitCamera(); cam.preset(preset, instant = true)
+                        return target.render(r, cam, HumanRenderer.Look.LIGHT)
+                    }
+                    val off = at(0f); val main1 = at(1f); val also1 = at(0.5f)
+                    var sm = 0.0; var sa = 0.0; var n = 0
+                    for (y in 0 until off.height) for (x in 0 until off.width) {
+                        val a = main1.getRGB(x, y); val b = also1.getRGB(x, y); val o = off.getRGB(x, y)
+                        if (rgbDist(a, o) < 30 || rgbDist(b, o) < 30) continue
+                        sm += lstar(a); sa += lstar(b); n++
+                    }
+                    val dl = if (n > 0) (sa - sm) / n else 0.0
+                    report.append("Main vs Also, $sex $key (${preset.name.lowercase()}): $n px, L* main ${"%.1f".format(sm / maxOf(n, 1))}, also ${"%.1f".format(sa / maxOf(n, 1))}, gap ${"%.1f".format(dl)}\n")
+                    if (n < 200 || dl < MAIN_ALSO_MIN_DL) failures += "Main vs Also too close on the $sex $key: L* gap ${"%.1f".format(dl)} over $n px (need $MAIN_ALSO_MIN_DL)"
+                }
+                setUp(r, muscles(sex, RenderTier.HIGH.lod))
+            }
+            // S1: a dumbbell behind or inside the glass skin shows through it (the sumo bell between the legs from
+            // behind, the goblet bell at the chest from the side), drawn opaque before the skin
+            for ((m, preset) in listOf(SquatClips.SUMO to OrbitCamera.Preset.BACK, SquatClips.GOBLET to OrbitCamera.Preset.SIDE)) {
+                r.setClip(m); r.pose(ViewerController.bottomTime(m))
+                val cam = OrbitCamera(); cam.preset(preset, instant = true)
+                val k = "mus-$sex-${m.id}-${preset.name.lowercase()}"
+                goldenSet[k] = target.render(r, cam, HumanRenderer.Look.LIGHT); musclesNew += k
+            }
+            r.setClip(clip); r.pose(bottom)
             r.checkError("muscles $sex")
             if (sex == "f") {
                 // posters for the UI screenshots: inline 4:3 and full screen, light and dark
                 val pdir = File(out, "posters").apply { mkdirs() }
                 val tall = Target(gl, 540, 1080, 4)
+                // the inline card is square in Muscles mode (UI critique M4 #5)
+                val square = Target(gl, 800, 800, 4)
                 r.pose(bottom)
                 for (look in listOf(HumanRenderer.Look.LIGHT, HumanRenderer.Look.DARK)) {
                     val l = if (look == HumanRenderer.Look.DARK) "dark" else "light"
-                    ImageIO.write(big.render(r, OrbitCamera(), look), "png", File(pdir, "h3d-poster-muscles-$l.png"))
-                    ImageIO.write(tall.render(r, OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.34f }, look), "png", File(pdir, "h3d-poster-muscles-full-$l.png"))
+                    ImageIO.write(square.render(r, OrbitCamera().apply { aspect = 1f }, look), "png", File(pdir, "h3d-poster-muscles-$l.png"))
+                    ImageIO.write(tall.render(r, OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.40f }, look), "png", File(pdir, "h3d-poster-muscles-full-$l.png"))
                 }
-                tall.release()
+                tall.release(); square.release()
+            }
+            run {
                 // the orbit in Muscles mode: one turn in 6 s while the squat plays
-                val odir = File(out, "orbit-muscles").apply { mkdirs() }
+                val odir = File(out, if (sex == "f") "orbit-muscles" else "orbit-muscles-m").apply { mkdirs() }
                 val ot = Target(gl, 540, 720, 4)
                 val ctl = ViewerController(clip, reduceMotion = false)
                 var nanos = 1_000_000_000L
@@ -243,6 +283,7 @@ fun main(args: Array<String>) {
                     nanos += 33_333_333L
                 }
                 ot.release()
+                r.setClip(clip)
             }
             target.release(); r.release()
         }
@@ -596,4 +637,17 @@ fun diff(a: BufferedImage, b: BufferedImage): Pair<Double, Int> {
         if (d > maxd) maxd = d
     }
     return n.toDouble() / (a.width * a.height) to maxd
+}
+
+/** UI critique M4 #1: Also is lighter than Main on the same muscle by at least this much (CIE L*). */
+const val MAIN_ALSO_MIN_DL = 12.0
+
+fun rgbDist(a: Int, b: Int): Int =
+    kotlin.math.abs((a shr 16 and 255) - (b shr 16 and 255)) + kotlin.math.abs((a shr 8 and 255) - (b shr 8 and 255)) + kotlin.math.abs((a and 255) - (b and 255))
+
+/** CIE L* of a display sRGB pixel. */
+fun lstar(rgb: Int): Double {
+    fun lin(c: Int): Double { val v = c / 255.0; return if (v <= 0.04045) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4) }
+    val y = 0.2126 * lin(rgb shr 16 and 255) + 0.7152 * lin(rgb shr 8 and 255) + 0.0722 * lin(rgb and 255)
+    return if (y > 216.0 / 24389) 116 * Math.cbrt(y) - 16 else y * 24389.0 / 27
 }
