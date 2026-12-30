@@ -152,7 +152,8 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [ ] **M5 3D replays** (later): WORLD `.krec` record + solver on the same body, "Depth is estimated" label, R12 foot checks on replays.
 
 ## 3D packs (plan [3d-packs-plan.md](reviews/3d-packs-plan.md); P0 report [3d-packs-p0.md](reviews/3d-packs-p0.md), branch `wip/3d-packs`)
-- [ ] **P0 review loop**: code reviewer + tester (`wip/3d-packs-tests`) on `wip/3d-packs`, fixer, recheck, merge (no UI in P0).
+- [ ] **P0 review loop**: code reviewer + tester (`wip/3d-packs-tests`) on `wip/3d-packs` done ([review](reviews/3d-packs-p0-review.md)); fix round 1 done (R-B1..R-B4, R-W1..R-W3); recheck, merge (no UI in P0).
+- [ ] **P0 review nits**: base64 is the JDK basic decoder (unpadded accepted; harmless); `ContentKeys` KDoc names ContentKeysTest (is ContentCryptoTest); `ContentIndexes.get()` reads + verifies a file on first use (move to IO in P1); `sign` holds the key and a contents:write token together (an upload job without the key would be tidier); `record` rebuilds the payload before rebase (a concurrent manifest change makes it stale; Debug `--check` catches it).
 - [ ] **Owner (Rohit): content signing key** — make the P-256 key pair, environment `content-publish` + secret `CONTENT_INDEX_KEY`, variable `CONTENT_INDEX_KID=k1`, public key into `ContentKeys.K1_SPKI` + `tools/content/keys/k1.pub.pem` ([release-checklist.md §3c](release-checklist.md)). Until then no downloaded index is trusted (placeholder).
 - [ ] **Owner decisions D1–D5** (plan §9). D1 recovery key: rotation records not built until he says.
 - [ ] **P0 follow-ups for P1/P2**: Licences shows `BuildConfig.H3D_RELEASE` (the APK's pins), not the index in use; `Human3dPacks.manifest` is read once per process (P1 sync must swap it); content-files GC (P2, when files exist); per-body `rig` hash in the body section (P2 baker writes it; moves bind to it).

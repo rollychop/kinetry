@@ -81,6 +81,26 @@ in the store ("a refusal writes nothing", "offline/never worse") that the P1 syn
 
 ## Tests added (`wip/3d-packs-tests`)
 - core `ContentReviewTest` 12: 4 @Ignore bugs (R-B1..R-B4, each verified failing when un-ignored), 8 passing gaps.
-  Packs tests locally: 45 run, 4 skipped, 0 failed.
+  Packs tests locally: 45 run, 4 skipped, 0 failed. Full core 1402, 0 failed (60 skipped: 56 no local packs + 4 new).
 - python `tools/content/test_review.py` 5: 2 skipped (R-W1, R-W2, verified failing when un-skipped), 3 passing.
   tools/content total 17 OK (2 skipped).
+
+Commit 10d326af on `wip/3d-packs-tests` (Rohit/Rohit). Not merged.
+
+## Fix round 1 (fixer, `wip/3d-packs`)
+Merged `origin/wip/3d-packs-tests` (10d326af) first (b0a41676). Every review test runs now (4 @Ignore and 2 skips
+removed); all pass. Commits Rohit/Rohit, not merged to main.
+
+| Item | Fix | Commit | Tests |
+|---|---|---|---|
+| R-B1 must | `offer()`: the envelope is the commit point. Old envelope read first (unreadable -> Refused, nothing written); new envelope written (temp + fsync + rename; temp removed on any failure); then the seq file. If the seq write fails, the old envelope is put back byte for byte (or the new one removed on a fresh install) and the offer is Refused: disk, memory and a restart all keep the old index, floor unmoved (the same index can be offered again). Only if that undo fails too does it return Accepted with memory updated (disk = memory; its seq is part of the floor). Start heals a seq file left behind the envelope (crash between the writes). File steps behind `ContentIndexStore.Files` (REAL by default) so tests plant failures. | de1abfec | review `aRefusedOfferLeavesNoNewEnvelopeOnDisk`; `ContentFixRound1Test`: failed envelope write, failed seq write restores old env, fresh install removes new env, undo fails -> Accepted + restart same + seq healed, crash heal, Same/Refused write nothing |
+| R-B2 must | `human3d()` and `muscles()` read one source: `current()` when it has body pins this build reads, else bundled. Muscles come from that index; if they're missing or don't fit its body, the other index's muscles are used only when they fit (every shared body `fits`); else that index's own (none drawn on a wrong body). | de1abfec | review `musclesFallBackTogetherWithTheirBody`; new: index with own body+muscles uses both, no muscles + same body keeps bundled, no muscles + new body gives null |
+| R-B3 should | `pick()` keeps a seen-set of formats before the support/minApp check (as `byId`), so `[4,5,4]`, `[5,5]`, `[99,99]` refuse the index. Nit fixed too: `pick()` minApp defaults to 1 like `byId`. | 515eb7ec | review `aSectionFormatListedTwiceIsRefusedInAnyOrder`; new: unreadable duplicate, muscles duplicate, section without minApp |
+| R-B4 should | Body-section credits: list of strings, at most `MAX_BODY_CREDITS` = 16, each `isPlainText(…, MAX_CREDIT 400)`; anything else refuses the index. Bundled 4 credits pass. | 515eb7ec | review `bodyCreditsPassThePlainTextChecks`; new: cap 16 ok / 17 refused, non-string, object, 401 chars, RLM, blank, credits not a list |
+| R-W1 should | `sign` and `record` jobs: `if: github.ref == 'refs/heads/main' && …` (no longer rely on `build` being skipped or the environment rule). | 494fb7bf | review `test_sign_job_checks_main_itself`; `test_every_job_checks_main` (build, sign, record) |
+| R-W2 should | `tools/content/sign/published.sh` (REST via gh + jq): only a 404 release or a missing asset count as "not published"; any other error, a failed asset download (no partial file) or an asset listed twice fails; stale files cleared first. Build job uses it (no `|| true`, no `gh release download`). `sign/above_live.sh`: right before `gh release upload`, the seq must be above both live indexes (unreadable live seq fails). | 494fb7bf | review `test_next_seq_does_not_swallow_a_failed_download`; `test_fix_round1.py` on a stub gh: 404, 502, partial assets, failed download, stale file, duplicate asset, bad repo; above-live 7/9 -> 9 refused 10 ok, nothing live, 502, bad JSON, string seq, bad seq args; workflow order check |
+| R-W3 should | Dispatch input `promote` (boolean, default false, stable only). Build job then runs `tools/content/promote.py` on the live `index-beta.json`: envelope fields exact, kid `k\d{1,3}`, signature verified by openssl with the committed `tools/content/keys/<kid>.pub.pem`, payload canonical (`build_index.canonical`), channel beta, seq below the new one; output = beta payload with only seq/channel/published changed, checked by diffing the decoded objects. Sign job unchanged (signs the payload it is given). Checklist "Publish" step updated (beta, then stable with promote). | 494fb7bf | `PromoteTest` (throwaway openssl key): exact bytes = build(seq 6, stable), beta content kept when main moved on, refusals (tampered payload, stable source, non-canonical, unknown key, kid path, extra field, v true, not JSON, seq 5/4/0/True/2^53+1, bad stamp), no live beta fails with no output; workflow checks promote input + stable-only guard |
+
+Results: core 1413 run, 0 failed (56 skipped: no local packs); packs tests 56/0 (ContentReviewTest 12, ContentFixRound1Test 11).
+Python tools/content 37/0 (was 17, 2 skipped). Not changed: nits other than pick/byId minApp (base64 strictness, KDoc
+name, `get()` on IO in P1, upload job split, `record` staleness, Licences release name) stay in TODO.
