@@ -1,0 +1,725 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon JVM discovery is an incubating feature.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources
+> Task :core:processTestResources
+> Task :core:net:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:net:processResources NO-SOURCE
+> Task :core:net:processTestResources NO-SOURCE
+> Task :core:update:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:update:preBuild UP-TO-DATE
+> Task :core:update:preDebugBuild UP-TO-DATE
+> Task :core:update:generateDebugResValues
+> Task :core:update:generateDebugResources
+> Task :core:update:packageDebugResources
+> Task :core:update:processDebugNavigationResources
+> Task :core:update:javaPreCompileDebug
+> Task :core:update:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:update:writeDebugAarMetadata
+> Task :core:update:parseDebugLocalResources
+> Task :core:update:checkDebugUnitTestAarMetadata
+> Task :core:update:compileDebugLibraryResources
+> Task :core:update:generateDebugUnitTestResValues
+> Task :core:update:generateDebugRFile
+> Task :core:update:mapDebugUnitTestSourceSetPaths
+> Task :core:update:generateDebugUnitTestResources
+> Task :core:update:extractDeepLinksDebug
+> Task :core:update:processDebugManifest
+> Task :core:update:mergeDebugUnitTestResources
+> Task :core:update:processDebugUnitTestManifest
+> Task :core:update:javaPreCompileDebugUnitTest
+> Task :core:update:generateDebugUnitTestAssets UP-TO-DATE
+> Task :core:update:mergeDebugShaders
+> Task :core:update:compileDebugShaders NO-SOURCE
+> Task :core:update:generateDebugAssets UP-TO-DATE
+> Task :core:update:mergeDebugAssets
+> Task :core:update:mergeDebugUnitTestAssets
+> Task :core:designsystem:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preDebugBuild UP-TO-DATE
+> Task :core:designsystem:generateDebugResValues
+> Task :core:designsystem:generateDebugResources
+> Task :core:designsystem:packageDebugResources
+> Task :core:designsystem:processDebugNavigationResources
+> Task :core:designsystem:parseDebugLocalResources
+> Task :core:designsystem:generateDebugRFile
+> Task :core:designsystem:javaPreCompileDebug
+> Task :feature:diet:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:diet:preBuild UP-TO-DATE
+> Task :feature:diet:preDebugBuild UP-TO-DATE
+> Task :feature:diet:generateDebugBuildConfig
+> Task :feature:diet:generateDebugResValues
+> Task :feature:diet:generateDebugResources
+> Task :core:update:processDebugUnitTestResources
+> Task :feature:diet:packageDebugResources
+> Task :core:update:packageDebugUnitTestForUnitTest
+> Task :feature:diet:processDebugNavigationResources
+> Task :core:update:generateDebugUnitTestConfig
+> Task :feature:diet:parseDebugLocalResources
+> Task :feature:diet:javaPreCompileDebug
+> Task :feature:diet:generateDebugRFile
+> Task :core:designsystem:compileDebugLibraryResources
+> Task :feature:diet:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:designsystem:writeDebugAarMetadata
+> Task :feature:diet:writeDebugAarMetadata
+> Task :feature:diet:compileDebugLibraryResources
+> Task :feature:diet:generateDebugUnitTestResValues
+> Task :feature:diet:checkDebugUnitTestAarMetadata
+> Task :feature:diet:mapDebugUnitTestSourceSetPaths
+> Task :feature:diet:generateDebugUnitTestResources
+> Task :core:designsystem:extractDeepLinksDebug
+> Task :core:designsystem:processDebugManifest
+> Task :feature:diet:extractDeepLinksDebug
+> Task :feature:diet:processDebugManifest
+> Task :feature:diet:mergeDebugUnitTestResources
+> Task :feature:diet:processDebugUnitTestManifest
+> Task :feature:diet:javaPreCompileDebugUnitTest
+> Task :core:designsystem:mergeDebugShaders
+> Task :core:designsystem:compileDebugShaders NO-SOURCE
+> Task :core:designsystem:generateDebugAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugAssets
+> Task :feature:diet:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:diet:mergeDebugShaders
+> Task :feature:diet:compileDebugShaders NO-SOURCE
+> Task :feature:diet:generateDebugAssets UP-TO-DATE
+> Task :feature:diet:mergeDebugAssets
+> Task :feature:diet:mergeDebugUnitTestAssets
+> Task :feature:human3d:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:human3d:preBuild UP-TO-DATE
+> Task :feature:human3d:preDebugBuild UP-TO-DATE
+> Task :feature:human3d:generateDebugResValues
+> Task :feature:human3d:generateDebugResources
+> Task :feature:human3d:packageDebugResources
+> Task :feature:human3d:processDebugNavigationResources
+> Task :feature:human3d:parseDebugLocalResources
+> Task :feature:human3d:generateDebugRFile
+> Task :feature:human3d:javaPreCompileDebug
+> Task :feature:human3d:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:human3d:writeDebugAarMetadata
+> Task :feature:human3d:checkDebugUnitTestAarMetadata
+> Task :feature:human3d:compileDebugLibraryResources
+> Task :feature:human3d:generateDebugUnitTestResValues
+> Task :feature:human3d:mapDebugUnitTestSourceSetPaths
+> Task :feature:human3d:generateDebugUnitTestResources
+> Task :feature:diet:processDebugUnitTestResources
+> Task :feature:diet:packageDebugUnitTestForUnitTest
+> Task :feature:diet:generateDebugUnitTestConfig
+> Task :feature:human3d:extractDeepLinksDebug
+> Task :feature:human3d:processDebugManifest
+> Task :feature:human3d:processDebugUnitTestManifest
+> Task :feature:human3d:javaPreCompileDebugUnitTest
+> Task :feature:human3d:generateDebugUnitTestAssets UP-TO-DATE
+> Task :feature:human3d:mergeDebugShaders
+> Task :feature:human3d:compileDebugShaders NO-SOURCE
+> Task :feature:human3d:mergeDebugUnitTestResources
+> Task :feature:human3d:copyHuman3dManifest
+> Task :feature:human3d:copyMusclesManifest
+> Task :feature:human3d:generateDebugAssets UP-TO-DATE
+> Task :feature:human3d:mergeDebugAssets
+> Task :feature:human3d:mergeDebugUnitTestAssets
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :feature:human3d:processDebugUnitTestResources
+> Task :app:processDebugNavigationResources
+> Task :feature:human3d:packageDebugUnitTestForUnitTest
+> Task :feature:human3d:generateDebugUnitTestConfig
+> Task :app:generateDebugResValues
+> Task :app:compileDebugNavigationResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugUnitTestManifest
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:processDebugResources
+> Task :app:checkDebugDuplicateClasses
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:mergeDebugJniLibFolders
+> Task :core:designsystem:mergeDebugJniLibFolders
+> Task :core:designsystem:mergeDebugNativeLibs NO-SOURCE
+> Task :core:designsystem:copyDebugJniLibsProjectOnly
+> Task :core:update:mergeDebugJniLibFolders
+> Task :core:update:mergeDebugNativeLibs NO-SOURCE
+> Task :core:update:copyDebugJniLibsProjectOnly
+> Task :feature:diet:mergeDebugJniLibFolders
+> Task :feature:diet:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:diet:copyDebugJniLibsProjectOnly
+> Task :feature:human3d:mergeDebugJniLibFolders
+> Task :core:net:compileKotlin
+> Task :feature:human3d:mergeDebugNativeLibs NO-SOURCE
+> Task :core:net:compileJava NO-SOURCE
+> Task :core:net:classes UP-TO-DATE
+> Task :core:net:jar
+> Task :core:compileKotlin
+> Task :feature:human3d:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :app:mergeExtDexDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preReleaseBuild
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:preReleaseBuild UP-TO-DATE
+> Task :core:designsystem:mergeReleaseShaders
+> Task :core:designsystem:compileReleaseShaders NO-SOURCE
+> Task :core:designsystem:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseAssets
+> Task :core:update:preReleaseBuild UP-TO-DATE
+> Task :core:update:mergeReleaseShaders
+> Task :core:update:compileReleaseShaders NO-SOURCE
+> Task :core:update:generateReleaseAssets UP-TO-DATE
+> Task :core:update:mergeReleaseAssets
+> Task :feature:diet:preReleaseBuild UP-TO-DATE
+> Task :feature:diet:mergeReleaseShaders
+> Task :feature:diet:compileReleaseShaders NO-SOURCE
+> Task :feature:diet:generateReleaseAssets UP-TO-DATE
+> Task :feature:diet:mergeReleaseAssets
+> Task :feature:human3d:preReleaseBuild UP-TO-DATE
+> Task :feature:human3d:mergeReleaseShaders
+> Task :feature:human3d:compileReleaseShaders NO-SOURCE
+> Task :feature:human3d:generateReleaseAssets UP-TO-DATE
+> Task :feature:human3d:mergeReleaseAssets
+> Task :app:mergeReleaseAssets
+> Task :core:designsystem:generateReleaseResValues
+> Task :core:designsystem:generateReleaseResources
+> Task :core:designsystem:packageReleaseResources
+> Task :core:designsystem:processReleaseNavigationResources
+> Task :core:designsystem:javaPreCompileRelease
+> Task :core:designsystem:parseReleaseLocalResources
+> Task :feature:diet:generateReleaseBuildConfig
+> Task :feature:diet:generateReleaseResValues
+> Task :feature:diet:generateReleaseResources
+> Task :core:designsystem:generateReleaseRFile
+> Task :feature:diet:packageReleaseResources
+> Task :feature:diet:processReleaseNavigationResources
+> Task :feature:diet:parseReleaseLocalResources
+> Task :feature:diet:javaPreCompileRelease
+> Task :feature:human3d:generateReleaseResValues
+> Task :feature:human3d:generateReleaseResources
+> Task :feature:diet:generateReleaseRFile
+> Task :feature:human3d:packageReleaseResources
+> Task :feature:human3d:processReleaseNavigationResources
+> Task :feature:human3d:javaPreCompileRelease
+> Task :core:update:generateReleaseResValues
+> Task :feature:human3d:parseReleaseLocalResources
+> Task :core:update:generateReleaseResources
+> Task :core:update:packageReleaseResources
+> Task :feature:human3d:generateReleaseRFile
+> Task :core:update:processReleaseNavigationResources
+> Task :core:update:javaPreCompileRelease
+> Task :core:update:parseReleaseLocalResources
+> Task :app:buildKotlinToolingMetadata
+> Task :core:update:generateReleaseRFile
+> Task :app:generateReleaseBuildConfig
+> Task :core:designsystem:writeReleaseAarMetadata
+> Task :core:update:writeReleaseAarMetadata
+> Task :feature:diet:writeReleaseAarMetadata
+> Task :app:checkReleaseDuplicateClasses
+> Task :feature:human3d:writeReleaseAarMetadata
+> Task :app:processReleaseNavigationResources
+> Task :app:compileReleaseNavigationResources
+> Task :app:checkReleaseAarMetadata
+> Task :app:generateReleaseResValues
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+
+> Task :core:net:compileTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardHandlerTest.kt:35:17 'constructor(p0: URL!, p1: String!, p2: URLStreamHandler!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:22:48 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:24:40 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/NetGuardOkHttpTest.kt:25:40 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:29:21 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:35:40 'constructor(p0: URL!, p1: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:35:44 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:36:40 'constructor(p0: String!, p1: String!, p2: Int, p3: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:48:22 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:51:44 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/net/src/test/kotlin/app/klabs/kinetry/net/UrlProtocolsNetGuardOkHttpTest.kt:57:59 'constructor(p0: String!): URL' is deprecated. Deprecated in Java.
+
+> Task :core:net:compileTestJava NO-SOURCE
+> Task :core:net:testClasses UP-TO-DATE
+> Task :app:mergeReleaseResources
+> Task :core:net:netGuardTest
+
+> Task :core:compileKotlin
+w: file:///home/runner/work/kinetry/kinetry/core/src/main/kotlin/app/klabs/kinetry/core/cue/GuidePlan.kt:148:86 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/core/src/main/kotlin/app/klabs/kinetry/core/cue/GuidePlan.kt:196:30 Condition is always 'true'.
+
+> Task :core:net:test
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes
+> Task :core:jar
+> Task :core:update:compileDebugKotlin
+> Task :core:update:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:update:bundleLibRuntimeToJarDebug
+> Task :core:update:bundleLibCompileToJarDebug
+
+> Task :core:update:compileDebugUnitTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/core/update/src/test/kotlin/app/klabs/kinetry/update/PlayAppUpdaterBreakTest.kt:141:23 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/core/update/src/test/kotlin/app/klabs/kinetry/update/PlayAppUpdaterBreakTest.kt:330:106 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/kinetry/kinetry/core/update/src/test/kotlin/app/klabs/kinetry/update/PlayAppUpdaterTest.kt:131:23 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :core:update:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:update:processDebugJavaRes
+> Task :core:update:processDebugUnitTestJavaRes
+> Task :core:designsystem:compileDebugKotlin
+> Task :core:compileTestKotlin
+> Task :core:update:testDebugUnitTest
+> Task :core:designsystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibRuntimeToJarDebug
+> Task :core:designsystem:processDebugJavaRes
+> Task :core:designsystem:bundleLibCompileToJarDebug
+> Task :core:designsystem:bundleLibRuntimeToDirDebug
+
+> Task :core:compileTestKotlin
+w: file:///home/runner/work/kinetry/kinetry/core/src/test/kotlin/app/klabs/kinetry/core/human3d/M3MovesTest.kt:247:46 'val id: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/src/test/kotlin/app/klabs/kinetry/core/human3d/MotionTest.kt:190:42 'val id: Long' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/kinetry/kinetry/core/src/test/kotlin/app/klabs/kinetry/core/render3d/Render3dTest.kt:267:41 'val id: Long' is deprecated. Deprecated in Java.
+
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :feature:diet:kspDebugKotlin
+> Task :core:test
+> Task :core:update:bundleLibRuntimeToDirDebug
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libmediapipe_tasks_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :core:update:compileReleaseKotlin
+> Task :core:update:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:update:mergeReleaseGeneratedProguardFiles
+> Task :core:update:exportReleaseConsumerProguardFiles
+> Task :app:packageReleaseResources
+> Task :app:parseReleaseLocalResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :core:designsystem:extractDeepLinksRelease
+> Task :core:designsystem:processReleaseManifest
+> Task :core:update:extractDeepLinksRelease
+> Task :core:update:processReleaseManifest
+> Task :feature:diet:extractDeepLinksRelease
+> Task :feature:diet:processReleaseManifest
+> Task :feature:human3d:extractDeepLinksRelease
+> Task :feature:human3d:processReleaseManifest
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
+> Task :core:update:bundleLibCompileToJarRelease
+> Task :app:javaPreCompileRelease
+> Task :core:designsystem:prepareReleaseArtProfile
+> Task :core:update:prepareReleaseArtProfile
+> Task :feature:diet:prepareReleaseArtProfile
+> Task :feature:human3d:prepareReleaseArtProfile
+> Task :app:mergeReleaseArtProfile
+> Task :core:update:bundleLibRuntimeToJarRelease
+> Task :app:extractProguardFiles
+> Task :core:update:processReleaseJavaRes
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseJniLibFolders
+> Task :core:designsystem:mergeReleaseJniLibFolders
+> Task :core:designsystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectOnly
+> Task :core:update:mergeReleaseJniLibFolders
+> Task :core:update:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:update:copyReleaseJniLibsProjectOnly
+> Task :feature:diet:mergeReleaseJniLibFolders
+> Task :feature:diet:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:diet:copyReleaseJniLibsProjectOnly
+> Task :feature:human3d:mergeReleaseJniLibFolders
+> Task :feature:human3d:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:human3d:copyReleaseJniLibsProjectOnly
+> Task :app:mergeReleaseNativeLibs
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libimage_processing_util_jni.so, libmediapipe_tasks_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :app:writeReleaseAppMetadata
+> Task :app:collectReleaseDependencies
+> Task :app:configureReleaseDependencies
+> Task :app:extractReleaseNativeSymbolTables
+> Task :core:designsystem:extractProguardFiles
+> Task :core:designsystem:prepareLintJarForPublish
+> Task :core:update:createFullJarRelease
+> Task :core:update:extractProguardFiles
+> Task :core:update:generateReleaseLintModel
+> Task :core:update:prepareLintJarForPublish
+> Task :feature:diet:extractProguardFiles
+> Task :feature:diet:prepareLintJarForPublish
+> Task :feature:human3d:extractProguardFiles
+> Task :feature:human3d:prepareLintJarForPublish
+> Task :feature:diet:checkReleaseAarMetadata
+> Task :feature:diet:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:diet:copyReleaseJniLibsProjectAndLocalJars
+> Task :feature:diet:extractDeepLinksForAarRelease
+> Task :feature:human3d:checkReleaseAarMetadata
+> Task :feature:human3d:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:human3d:copyReleaseJniLibsProjectAndLocalJars
+> Task :feature:human3d:extractDeepLinksForAarRelease
+> Task :core:designsystem:checkReleaseAarMetadata
+> Task :core:designsystem:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectAndLocalJars
+> Task :core:designsystem:extractDeepLinksForAarRelease
+> Task :core:update:checkReleaseAarMetadata
+> Task :core:update:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:update:copyReleaseJniLibsProjectAndLocalJars
+> Task :core:update:extractDeepLinksForAarRelease
+> Task :core:update:extractReleaseAnnotations
+> Task :core:update:mergeReleaseConsumerProguardFiles
+> Task :core:update:mergeReleaseJavaResource
+> Task :core:update:syncReleaseLibJars
+> Task :core:update:bundleReleaseLocalLintAar
+> Task :core:designsystem:writeReleaseLintModelMetadata
+> Task :feature:human3d:compileDebugKotlin
+> Task :feature:human3d:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:human3d:bundleLibRuntimeToJarDebug
+> Task :feature:human3d:bundleLibCompileToJarDebug
+> Task :core:designsystem:compileReleaseKotlin
+> Task :feature:human3d:processDebugJavaRes
+> Task :feature:human3d:compileDebugUnitTestKotlin
+> Task :feature:human3d:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:human3d:processDebugUnitTestJavaRes
+
+> Task :feature:human3d:testDebugUnitTest
+
+Human3dDragTest > inlineCardSwipesTurnTheFrontWithTheFinger STARTED
+
+> Task :feature:diet:compileDebugKotlin
+> Task :core:update:lintVitalAnalyzeRelease
+
+> Task :feature:human3d:testDebugUnitTest
+
+Human3dDragTest > talkBackTurnRightAndLeftMoveTheFrontRightAndLeft STARTED
+
+Human3dDragTest > fullScreenSwipesTurnTheFrontWithTheFinger STARTED
+
+Human3dHeaderTest > readyOpensIn3dWithADescriptionAndTurnActions STARTED
+
+Human3dHeaderTest > downloadingShowsProgressAndCancel STARTED
+
+Human3dHeaderTest > withoutGles3OrA3dClipOnlyTheDrawingShows STARTED
+
+Human3dHeaderTest > firstOpenShowsTheDrawingThenAsksWithFemalePreselectedAndDownloadsOnlyOnTap STARTED
+
+Human3dHeaderTest > notNowGoesBackToTheDrawingAndRemembersIt STARTED
+
+Human3dMusclesTest > anotherBodysMusclesDownloadIsNotShownAsThisBodys STARTED
+
+Human3dMusclesTest > aMusclesFileThatFailsToLoadIsRemovedAndTheUserIsToldWhy STARTED
+
+Human3dMusclesTest > theApkCarriesMusclePinsForBothBodiesOnTheAppsOwnRelease STARTED
+
+Human3dMusclesTest > skinOrMusclesIsKeptAcrossProcessDeathBothWays STARTED
+
+Human3dMusclesTest > aMusclesLoadThatRunsOutOfMemoryKeepsTheFiles STARTED
+
+Human3dMusclesTest > aMusclesDownloadFetchesOnlyThatPackAndReadsOfflineAtBothLods STARTED
+
+Human3dMusclesTest > theCreditShowsOnTheOfferTheViewAndFullScreenAndTheIllustrativeLineWhereverMusclesShow STARTED
+
+Human3dMusclesTest > aMusclesZipNeedsItsLicenceAttributionPlainNamesAndPinnedLods STARTED
+
+Human3dMusclesTest > nothingDownloadsBeforeTheTapAndTheTapKeepsTheWifiSetting STARTED
+
+Human3dMusclesTest > talkBackHearsTheMainAndAlsoMusclesByName STARTED
+
+Human3dMusclesTest > deleteOrADiscardWhileTheMusclesAreLoadedTakesThemAwayAndKeepsTheBody STARTED
+
+Human3dMusclesTest > theViewAndFullScreenCarryTheCreditAndTheIllustrativeLine STARTED
+
+Human3dMusclesTest > theViewAndFullScreenCarryTheCreditAndTheIllustrativeLine FAILED
+    java.lang.AssertionError at Human3dMusclesTest.kt:318
+
+Human3dMusclesTest > aMoveThatLightsNothingSaysSoInTheLegendAndToTalkBack STARTED
+
+Human3dMusclesTest > aCutOrBentMusclesDownloadIsNotInstalledAndTheNextTryFinishes STARTED
+
+Human3dPacksEdgeTest > aQueuedDownloadSaysWhyItWaits STARTED
+
+Human3dPacksEdgeTest > aDiskThatFillsMidDownloadSaysNotEnoughSpace STARTED
+
+Human3dPacksEdgeTest > aPinMismatchOnEveryTryEndsAsACheckErrorAndKeepsNothing STARTED
+
+Human3dPacksEdgeTest > deleteWhileTheViewHasTheBodyLoadedThenLoadingAgainFailsUntilARedownload STARTED
+
+Human3dPacksEdgeTest > aDroppedConnectionResumesWithARangeFromWhereItStopped STARTED
+
+Human3dPacksEdgeTest > withTheUrlGuardOffNothingIsFetched STARTED
+
+Human3dPacksEdgeTest > wifiOnlyIsAnUnmeteredConstraintAndMobileDataOnceLiftsIt STARTED
+
+Human3dPacksEdgeTest > noNetworkBeforeTheTapEvenWhenTheScreensAsk STARTED
+
+Human3dPacksEdgeTest > deleteWhileADownloadRunsStopsItAndLeavesNoFile STARTED
+
+Human3dPacksTest > nothingTouchesTheNetworkBeforeADownloadTap STARTED
+
+Human3dPacksTest > aZipWithAStrayPathOrAMissingLodFailsItsCheck STARTED
+
+Human3dPacksTest > aCutDownloadIsNotInstalledAndTheNextTryFinishes STARTED
+
+Human3dPacksTest > theBundledManifestPinsGitHubReleaseFilesOnly STARTED
+
+Human3dPacksTest > aFileThatFailsItsPinIsNeverKept STARTED
+
+Human3dPacksTest > aDownloadInstallsTheBodyAndLightAndWorksOffline STARTED
+
+Human3dUiEdgeTest > aLoadThatRunsOutOfMemoryKeepsTheFilesAndShowsTheDrawing STARTED
+
+Human3dUiEdgeTest > settingsShowEveryCredit STARTED
+
+Human3dUiEdgeTest > settingsToneQualityAndWifiAreSaved STARTED
+
+Human3dUiEdgeTest > talkBackCanTurnZoomJumpToEverySideAndPauseAndHearsThePause STARTED
+
+Human3dUiEdgeTest > theFullScreenViewerAndThePickedBodySurviveProcessDeath STARTED
+
+Human3dUiEdgeTest > settingsDeleteRemovesEveryFileAndSaysSo STARTED
+
+Human3dUiEdgeTest > theStoreReadsUnknownOrOutOfRangeValuesAsDefaults STARTED
+
+Human3dUiEdgeTest > aPausedViewStaysPausedAcrossProcessDeath STARTED
+
+Human3dUiEdgeTest > theSetupCardKeepsThePickedBodyAcrossProcessDeath STARTED
+
+Human3dUiEdgeTest > noGles3MeansNoTabsAndNoDownloadEvenWithAChosenBody STARTED
+
+Human3dUiEdgeTest > settingsBodyPickAsksBeforeDownloadingAndDownloadsOnlyOnTap STARTED
+
+Human3dUiEdgeTest > settingsCancelsARunningDownload STARTED
+
+Human3dUiEdgeTest > aLoadThatFailsRemovesTheFilesAndOffersTheDownloadAgain STARTED
+
+Human3dUiEdgeTest > fileAndFormatErrorsAreTheOnlyOnesThatRemoveTheFiles STARTED
+
+Human3dUiEdgeTest > aFailureEarlierInTheSessionKeepsOtherSquatsOnTheDrawing STARTED
+
+Human3dUiEdgeTest > aGlFailureGreysTheThreeDSegment STARTED
+
+SavedViewMidClipTest > pauseAndHalfSpeedSurviveProcessDeathMidClip STARTED
+
+SavedViewMidClipTest > aPausedClipKeepsItsFrameAcrossProcessDeath STARTED
+
+TileTest > downloadErrorsMapToWhatTheCardSays STARTED
+
+TileTest > waitReasonsFromWorkInfo STARTED
+
+TileTest > firstOpenAsksWithFemalePreselectedAndTheSize STARTED
+
+TileTest > exercisesWithAMoveHaveA3dClip STARTED
+
+TileTest > fixRound1WaitReasonsTheFetchedBodyAndRemovedFiles STARTED
+
+TileTest > downloadingWaitingFailedAndReady STARTED
+
+TileTest > noGlesOrNoPacksIsTheDrawingOnly STARTED
+
+62 tests completed, 1 failed
+
+> Task :feature:human3d:testDebugUnitTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_8-1798641921702.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/kinetry/kinetry/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':feature:human3d:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/kinetry/kinetry/feature/human3d/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':feature:human3d:testDebugUnitTest'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: There were failing tests. See the report at: file:///home/runner/work/kinetry/kinetry/feature/human3d/build/reports/tests/testDebugUnitTest/index.html
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleTestFailures(AbstractTestTask.java:720)
+	at org.gradle.api.tasks.testing.AbstractTestTask.handleCollectedResults(AbstractTestTask.java:545)
+	at org.gradle.api.tasks.testing.AbstractTestTask.executeTests(AbstractTestTask.java:540)
+	at org.gradle.api.tasks.testing.Test.executeTests(Test.java:718)
+	at com.android.build.gradle.tasks.factory.AndroidUnitTest.executeTests(AndroidUnitTest.java:172)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:244)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithTimeout(TimeoutStep.java:63)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:53)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:175)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 5m 4s
+292 actionable tasks: 292 executed

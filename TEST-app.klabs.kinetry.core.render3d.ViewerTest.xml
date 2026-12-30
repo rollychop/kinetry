@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.render3d.ViewerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-30T14:49:25.801Z" hostname="runnervmee2he" time="0.014">
+  <properties/>
+  <testcase name="theCameraStaysOutsideTheClipsCylinderWhereverItLooks" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.011"/>
+  <testcase name="aDoubleTapIsHandedToTheRendererAndKeepsTheClockTicking" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <testcase name="threeTimesFramesTheFaceOfAStandingBody" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.001"/>
+  <testcase name="halfSpeedAndReduceMotion" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <testcase name="theCylinderFitKeepsItsSizeAsTheViewTurnsAndFillsTheFrame" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <testcase name="theCameraNeverEntersTheBodysSphere" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.001"/>
+  <testcase name="pausedAndStillMeansNoFramesUntilAnInput" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <testcase name="aPinchZoomsTowardTheFingersAndZoomingOutComesHome" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <testcase name="presetsTakeTheShortWayAndFlingsStop" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.001"/>
+  <testcase name="glidesStartAndStopSmoothlyWithoutOvershoot" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <testcase name="pitchAndZoomStayInTheirRanges" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <testcase name="heatAndBatterySaverCapFramesAndSevereHeatHoldsTheMotion" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <testcase name="playingDrawsEveryVsyncAt60AndEveryOtherAt120" classname="app.klabs.kinetry.core.render3d.ViewerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
