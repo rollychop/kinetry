@@ -404,11 +404,13 @@ private fun Viewer3dCard(
         val notes = buildList {
             if (withoutWeight) add(stringResource(R.string.h3d_without_weight))
             add(stringResource(R.string.h3d_hint_inline))
-            // CC BY data (walk, jog): its credit shows wherever it plays
-            if (clip.credit != null) add(stringResource(R.string.h3d_credit_gait))
             if (ui.hot) add(stringResource(R.string.h3d_hot))
         }
         Text(notes.joinToString(" "), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
+        // CC BY data (walk, jog): its credit shows wherever it plays, on its own line
+        if (clip.credit != null) {
+            Text(stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
+        }
     }
     val a = assets?.getOrNull()
     if (full && (a != null || LocalH3dPoster.current != null)) {
