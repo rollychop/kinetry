@@ -8,7 +8,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -21,8 +20,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * P0 code review (reviews/3d-packs-p0-review.md): extra checks on the signed index. Tests marked @Ignore show a bug
- * the review found (must-fix / should-fix there); the fixer un-ignores them.
+ * P0 code review (reviews/3d-packs-p0-review.md): extra checks on the signed index. The first four tests showed a bug
+ * the review found (must-fix / should-fix there); fixed in fix round 1 and running since.
  */
 class ContentReviewTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -36,7 +35,6 @@ class ContentReviewTest {
     // ---- bugs ----
 
     /** R-B1: "a refusal writes nothing": a failed seq write after the envelope rename leaves the new envelope in use. */
-    @Ignore("R-B1: offer() writes index.env before seq; a failed seq write returns Refused but the new envelope is on disk and wins after restart")
     @Test fun aRefusedOfferLeavesNoNewEnvelopeOnDisk() {
         val d = dir()
         // a seq "file" that can't be replaced (a non-empty folder): the second atomic write fails
@@ -51,7 +49,6 @@ class ContentReviewTest {
     }
 
     /** R-B2: never worse: when the body pins fall back to the bundled ones, the muscles must still fit that body. */
-    @Ignore("R-B2: muscles() takes a newer index's muscles even when human3d() fell back to the bundled body, so they don't fit and the muscle view is lost")
     @Test fun musclesFallBackTogetherWithTheirBody() {
         val s = store(dir())
         val p = payload(2) { m ->
@@ -74,7 +71,6 @@ class ContentReviewTest {
     }
 
     /** R-B3: a format listed twice rejects the index wherever the duplicate stands (only "next to the best" is caught). */
-    @Ignore("R-B3: pick() only compares with the current best, so formats [4, 5, 4] are accepted")
     @Test fun aSectionFormatListedTwiceIsRefusedInAnyOrder() {
         assertFailsWith<ContentIndexException>("[5, 5]") {
             parse(payload(2) { m -> val v5 = sec(m); m["human3d"] = JsonArray(listOf(v5, v5)) })
@@ -89,7 +85,6 @@ class ContentReviewTest {
     }
 
     /** R-B4: the body section's credit lines pass the same plain-text checks as every other text (plan §4). */
-    @Ignore("R-B4: human3d section credits go to Human3dManifest unchecked (bidi/control characters, any length)")
     @Test fun bodyCreditsPassThePlainTextChecks() {
         for (bad in listOf("GNM Body \u202Eevil", "line\nbreak", "x".repeat(2000), "")) {
             assertFailsWith<ContentIndexException>(bad.take(20)) {
