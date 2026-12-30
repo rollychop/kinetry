@@ -13,7 +13,7 @@ import kotlin.math.sqrt
  * it. Joint angles (pelvis, trunk, arms) come from the data; each foot follows the data's path in the air and rolls
  * heel to ball on the moving ground in stance; the legs reach their feet by IK.
  */
-class GaitMove(val gait: GaitClip) : Move3d(gait.id, gait.stride) {
+class GaitMove(val gait: GaitClip, val arms: GaitArms = GaitArms()) : Move3d(gait.id, gait.stride) {
     override val keyTimes: DoubleArray = doubleArrayOf(0.0, gait.toeOffR * gait.stride, gait.strikeL * gait.stride, gait.toeOffL * gait.stride)
     /** Mid-stance of the right foot. */
     override fun stillTime(): Double = 0.25 * gait.toeOffR * gait.stride
@@ -36,13 +36,26 @@ class GaitMove(val gait: GaitClip) : Move3d(gait.id, gait.stride) {
         3 * best
     }
 
+    /** The hands' finger curl ([GaitArms.grip]). */
+    override val grip: Double get() = arms.grip
+
+    /** Each shoulder's mean flexion over the stride (the swing is scaled about it). */
+    internal val flexMean = DoubleArray(2).also { m ->
+        for (sd in 0 until 2) { var sum = 0.0; for (i in 0 until 100) sum += gait.at(if (sd == 0) "shoulder_flex_l" else "shoulder_flex_r", gait.stride * i / 100); m[sd] = sum / 100 }
+    }
+
     override fun contacts(time: Double): Int =
         (if (gait.leftContact(time)) FOOT_L else 0) or (if (gait.rightContact(time)) FOOT_R else 0)
 
     companion object {
-        /** The two clips (the data ships in the app's resources: human3d/gait-<id>.json). */
-        val WALK: GaitMove by lazy { GaitMove(GaitClip.load("walk")) }
-        val JOG: GaitMove by lazy { GaitMove(GaitClip.load("jog")) }
+        /**
+         * The two clips (the data ships in the app's resources: human3d/gait-<id>.json; [Moves3d.forExercise] hands out
+         * a [Move3dRef] that loads one off the main thread). The walk's arms: elbows a little straighter than the
+         * averages (a relaxed brisk walk; the markers' elbow reads high), a little more room from the hips, palms
+         * toward the thighs, a soft half curl. The jog's: loose fists, palms in, a little more swing.
+         */
+        val WALK: GaitMove by lazy { GaitMove(GaitClip.load("walk"), GaitArms(elbowScale = 0.7, abdAdd = 5.0, pronation = 25.0, grip = 0.35)) }
+        val JOG: GaitMove by lazy { GaitMove(GaitClip.load("jog"), GaitArms(swingScale = 1.35, pronation = 30.0, grip = 0.8)) }
     }
 }
 
@@ -132,7 +145,11 @@ internal class GaitSolver(private val mo: Motion3d) {
         for (sd in 0 until 2) {
             val a = if (sd == 0) 0 else 4
             val n = if (sd == 0) 0 else 1
-            mo.flexNow = g(c, SHF[n], t); mo.abdNow = g(c, SHA[n], t); mo.elbowNow = g(c, ELB[n], t); mo.supNow = 0.0
+            val arm = c.arms
+            mo.flexNow = c.flexMean[n] + arm.swingScale * (g(c, SHF[n], t) - c.flexMean[n])
+            mo.abdNow = g(c, SHA[n], t) + arm.abdAdd
+            mo.elbowNow = arm.elbowScale * g(c, ELB[n], t)
+            mo.supNow = -arm.pronation
             mo.fk(Motion3d.ARM_L + a)
             mo.armAngles(sd)
             mo.fk(Motion3d.ELBOW_L + a)
@@ -437,3 +454,16 @@ internal class GaitSolver(private val mo: Motion3d) {
         private const val LOWER = 0.02
     }
 }
+
+/**
+ * How a gait move carries its arms on top of the data's shoulder and elbow angles: the swing scaled about its mean,
+ * the elbow scaled, extra abduction (degrees, room from the hips), the forearm's pronation (degrees, palms turned
+ * toward the body +) and the fingers' curl ([Move3d.grip]).
+ */
+class GaitArms(
+    val swingScale: Double = 1.0,
+    val elbowScale: Double = 1.0,
+    val abdAdd: Double = 0.0,
+    val pronation: Double = 0.0,
+    val grip: Double = 0.0,
+)

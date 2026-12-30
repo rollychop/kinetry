@@ -63,6 +63,8 @@ class GaitClip private constructor(
     companion object {
         /** The credit every gait clip must carry (CC BY 4.0 attribution). */
         const val CREDIT_PREFIX = "Carter J, et al. (2024)"
+        /** Both clips' credit, as their data carries it ([load] checks it): known before the data is read. */
+        const val CREDIT = "Carter J, et al. (2024). University of Bath research data 1341. CC BY 4.0."
         private val JSON = Json { ignoreUnknownKeys = true }
 
         fun parse(text: String): GaitClip {
@@ -70,6 +72,7 @@ class GaitClip private constructor(
                 throw IllegalArgumentException("gait clip: ${e.javaClass.simpleName}")
             }
             require(j.credit.startsWith(CREDIT_PREFIX) && "CC BY 4.0" in j.credit) { "gait clip without its credit" }
+            require(j.credit == CREDIT) { "gait clip credit differs from GaitClip.CREDIT" }
             require(j.stride in 0.4..2.0 && j.stance in 0.2..0.8) { "gait clip timing" }
             val curves = j.curves.mapValues { (k, v) ->
                 require(v.size == 101 && v.all { it.isFinite() }) { "gait channel $k" }
@@ -88,9 +91,9 @@ class GaitClip private constructor(
         }
 
         /**
-         * The clips on the classpath (resources human3d/gait-<id>.json): "walk" (5 km/h) and "jog" (90 % of own pace).
-         * For now they sit in the test resources only, so they cost the APK nothing until walk/jog plays (M3): then
-         * they go into the body pack download (with the credit shown wherever a clip plays), read with [parse].
+         * The clips on the classpath (the app's resources human3d/gait-<id>.json, about 16 KB together; the credit is
+         * shown wherever a clip plays): "walk" (5 km/h) and "jog" (90 % of own pace). Reads and parses about 20 KB:
+         * call it off the main thread ([Move3dRef.load]). Throws [IllegalArgumentException] when the data is missing.
          */
         fun load(id: String): GaitClip {
             val s = GaitClip::class.java.getResourceAsStream("/human3d/gait-$id.json")
