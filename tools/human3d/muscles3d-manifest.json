@@ -33,7 +33,7 @@
       "squat": 1.048
      },
      "reproduce_mm": 0.0149,
-     "sha256": "f843074a7e8f89099a944b849e6cef35ee130f960a790967f82bcc5cc23182fa",
+     "sha256": "ef180cc421106114d70aa013b773332853255d6b0b009031a98367a29bdc56fd",
      "shrink_moved": 0.0863,
      "skin": "body-f-lod0.kmesh",
      "skin_sha256": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
@@ -66,7 +66,7 @@
       "squat": 1.66
      },
      "reproduce_mm": 0.015,
-     "sha256": "fe6c902ed95c6bedfb70ed1268b395df724e6f26464047672848ff161f502352",
+     "sha256": "1ecc2fb1bf8ce6b3ff15113a1e1ca4c610de5759bc8169645ee7558f032bd09d",
      "shrink_moved": 0.0853,
      "skin": "body-f-lod1.kmesh",
      "skin_sha256": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
@@ -75,11 +75,11 @@
     }
    ],
    "zip": {
-    "bytes": 966426,
+    "bytes": 979912,
     "file": "muscles-f.zip",
-    "sha256": "2366646b18fefbb1d1ff43551bca3c5a2485126ed5a4467e3866231ed5cf2509",
+    "sha256": "a900dce8170f8ff65310d24bac5afc8e978dde8623e9c9f7c2e58292fb90a4c5",
     "urls": [
-     "https://github.com/rollychop/kinetry/releases/download/muscles3d-v1/muscles-f.zip"
+     "https://github.com/rollychop/kinetry/releases/download/muscles3d-v2/muscles-f.zip"
     ]
    }
   },
@@ -116,7 +116,7 @@
       "squat": 0.608
      },
      "reproduce_mm": 0.0155,
-     "sha256": "5ba9f441b960f23295841509e8188a8218bc41dfcd8e36c7bfef89beb9238d0a",
+     "sha256": "6c0b684cf76b4009a2cd4d18809be09337c215147e4c45a803dc8f859f92e6ea",
      "shrink_moved": 0.1827,
      "skin": "body-m-lod0.kmesh",
      "skin_sha256": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
@@ -149,7 +149,7 @@
       "squat": 1.383
      },
      "reproduce_mm": 0.0154,
-     "sha256": "5f8e59f44914dfd2c6a8e6e3fb86a81e4c35ba2b63a63734ae226085f4deec5d",
+     "sha256": "9a8c71a93b099056e4d0c9bf75825cb035b984e68aa10f1ca70cff8ff7ebc3fb",
      "shrink_moved": 0.191,
      "skin": "body-m-lod1.kmesh",
      "skin_sha256": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
@@ -158,11 +158,11 @@
     }
    ],
    "zip": {
-    "bytes": 964665,
+    "bytes": 978052,
     "file": "muscles-m.zip",
-    "sha256": "10e04226be205a80e98d7804740fc34ef079019cbfe1afa5c5515122f369343a",
+    "sha256": "68c72a654bf883f3f1f0e43e9195ba5e57e58d6e2ce0faadb7f60d929f92216d",
     "urls": [
-     "https://github.com/rollychop/kinetry/releases/download/muscles3d-v1/muscles-m.zip"
+     "https://github.com/rollychop/kinetry/releases/download/muscles3d-v2/muscles-m.zip"
     ]
    }
   }
@@ -331,5 +331,5 @@
   "vastus_medialis": "m"
  },
  "problems": [],
- "release": "muscles3d-v1"
+ "release": "muscles3d-v2"
 }
