@@ -185,7 +185,7 @@ fun main(args: Array<String>) {
                 ImageIO.write(big.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(mreview, "closeup-$sex-$name.png"))
             }
             ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(mreview, "$sex-three_quarter-bottom-dark.png"))
-            // tap to name: the ray through the left knee's front at the bottom names a thigh muscle (left side)
+            // tap to name: a tap on the left thigh at the bottom names a thigh muscle (left side)
             run {
                 val ctl = ViewerController(clip, reduceMotion = true)
                 var got: Pair<Int, Int>? = null
@@ -196,15 +196,18 @@ fun main(args: Array<String>) {
                 val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
                 ctl.camera.viewProj(vp, 0, e)
                 val j = r.body.joints
-                // halfway from the left hip to the left knee, 7 cm out on the thigh's front (up and forward, taken off
-                // the thigh's own line so a flat thigh at the squat's bottom still points at the quads, not the kneecap)
-                val dx = j[45] - j[42]; val dy = j[46] - j[43]; val dz = j[47] - j[44]
-                val dl = Math.sqrt(dx * dx + dy * dy + dz * dz)
-                val ux = dx / dl; val uy = dy / dl; val uz = dz / dl
-                val along = uy + uz
-                var nx = -along * ux; var ny = 1.0 - along * uy; var nz = 1.0 - along * uz
-                val nl = Math.sqrt(nx * nx + ny * ny + nz * nz); nx /= nl; ny /= nl; nz /= nl
-                val x = j[42] + dx * 0.5 + nx * 0.07; val y = j[43] + dy * 0.5 + ny * 0.07; val z = j[44] + dz * 0.5 + nz * 0.07
+                // aim at the middle of the posed left rectus femoris (the muscle's own vertices), so the ray meets the
+                // front of the thigh on both bodies whatever the belly or the kneecap do at the squat's bottom
+                val mm = muscles(sex, 0)
+                val rf = mm.groups.indexOf("rectus_femoris")
+                val mv = r.body.muscleVertices
+                var sx = 0.0; var sy = 0.0; var sz = 0.0; var n = 0
+                for (v in 0 until mm.vertexCount) {
+                    if ((mm.group[v].toInt() and 0xFF) != rf || (mm.flags[v].toInt() and 3) != 1) continue
+                    sx += mv[6 * v]; sy += mv[6 * v + 1]; sz += mv[6 * v + 2]; n++
+                }
+                check(n > 0) { "no left rectus femoris in the $sex muscles" }
+                val x = sx / n; val y = sy / n; val z = sz / n
                 Mat4.transform(vp, 0, x.toFloat(), y.toFloat(), z.toFloat(), q)
                 ctl.tapName(q[0] / q[3], q[1] / q[3])
                 nanos += 16_666_667L; ctl.frame(nanos)
