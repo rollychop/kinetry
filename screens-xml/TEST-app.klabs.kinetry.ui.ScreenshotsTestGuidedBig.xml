@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-30T14:03:24.641Z" hostname="ip-10-0-129-11" time="13.925">
+  <properties/>
+  <testcase name="playerRep" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="8.997"/>
+  <testcase name="finishReview" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.938"/>
+  <testcase name="handsFreeLeadIn" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.257"/>
+  <testcase name="handsFreePicker" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.326"/>
+  <testcase name="handsFreeFloor" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.185"/>
+  <testcase name="handsFreePocket" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.169"/>
+  <testcase name="playerLeadIn" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.257"/>
+  <testcase name="breathSheetCustom" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.756"/>
+  <testcase name="settingsRows" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.356"/>
+  <testcase name="breathSheet" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.505"/>
+  <testcase name="moreSheet" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.632"/>
+  <testcase name="playerChip" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.307"/>
+  <testcase name="playerHeld" classname="app.klabs.kinetry.ui.ScreenshotsTestGuidedBig" time="0.238"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

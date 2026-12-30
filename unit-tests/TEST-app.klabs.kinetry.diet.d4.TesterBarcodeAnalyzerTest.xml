@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:51:01.209Z" hostname="ip-10-0-129-11" time="3.724">
+  <properties/>
+  <testcase name="theGuideBoxLimitsWhatIsRead" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="3.402"/>
+  <testcase name="anotherPackAfterResumeIsReadAtOnce" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.042"/>
+  <testcase name="afterThePackLeavesTheViewItCanBeScannedAgain" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.058"/>
+  <testcase name="eachFrameReportsItsReadTime" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.032"/>
+  <testcase name="theSamePackStillInViewAfterResumeDoesNotReopen" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.03"/>
+  <testcase name="afterCloseNoFrameIsReadAndNothingIsHandedOver" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.027"/>
+  <testcase name="framesWithoutPlanesOrWithStridePaddingAreClosedAndSafe" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.026"/>
+  <testcase name="aPauseWhileTheConfirmingFrameIsReadHandsNothingOver" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.027"/>
+  <testcase name="aCodeIsHandedOverOnceAndReadingPauses" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.026"/>
+  <testcase name="oneReadBeforeThePauseAndOneAfterResumeDoNotConfirm" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.026"/>
+  <testcase name="pausedBeforeTheFirstFrameReadsNothing" classname="app.klabs.kinetry.diet.d4.TesterBarcodeAnalyzerTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

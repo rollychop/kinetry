@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CoachPipelineTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:52:11.032Z" hostname="ip-10-0-129-11" time="0.03">
+  <properties/>
+  <testcase name="endIgnoresLaterFramesAndClosesTheDetector" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.003"/>
+  <testcase name="coachRunsOnTheOneWorkerThread" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.005"/>
+  <testcase name="inferenceTimeAndFpsAreMeasured" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.001"/>
+  <testcase name="noPersonShowsStepIntoView" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.0"/>
+  <testcase name="oneSidedHoldSaysSwitchSides" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.004"/>
+  <testcase name="nothingCountsBeforeTheCountdownEnds" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.001"/>
+  <testcase name="shallowRepsAreFlaggedWithTheDepthCue" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.004"/>
+  <testcase name="publishingIsThrottledButEveryRepIsAnEvent" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.006"/>
+  <testcase name="framesArrivingWhileBusyAreDropped" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.0"/>
+  <testcase name="aLostResultDoesNotBlockForever" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.0"/>
+  <testcase name="setupCountsDownThenCountsReps" classname="app.klabs.kinetry.camera.CoachPipelineTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

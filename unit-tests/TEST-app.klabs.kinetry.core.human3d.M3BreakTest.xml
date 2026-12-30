@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.M3BreakTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:47:36.010Z" hostname="ip-10-0-129-11" time="26.364">
+  <properties/>
+  <testcase name="gaitArmsSwingOppositeTheirLegAndStayOffTheMidline" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.014"/>
+  <testcase name="theOnScreenCreditCarriesEveryCreditedMovesFacts" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.01"/>
+  <testcase name="bigTextFullScreenInsetIsNotClamped" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.001"/>
+  <testcase name="sumoSquatHoldMatchesItsSteps" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.121"/>
+  <testcase name="curlKeepsTheBellsOffTheFace" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.369"/>
+  <testcase name="posesArePeriodicAndTheStillFrameIsInsideTheLoop" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.03"/>
+  <testcase name="dumbbellsStayRigidlyInTheHandAtEveryFrame" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="1.55"/>
+  <testcase name="gobletBellStaysAtTheChestAllRep" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.353"/>
+  <testcase name="closeGripPushUpPutsTheHandsWhereItsStepsSay" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.004"/>
+  <testcase name="askingForTheWalkDoesNotParseItsDataOnTheCallersThread" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.036"/>
+  <testcase name="everyClipWrapsCleanlyUnderTheViewerClockAtFullAndHalfSpeed" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.837"/>
+  <testcase name="everyExerciseMapsToTheRightMoveOrToNone" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.002"/>
+  <testcase name="denseSamplingKeepsContactsBalanceAndPropsInsideTheGates" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="22.21"/>
+  <testcase name="jogCarriesLooseFists" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.001"/>
+  <testcase name="heldDumbbellsNeverIntersectEachOther" classname="app.klabs.kinetry.core.human3d.M3BreakTest" time="0.826"/>
+  <system-out><![CDATA[m3t arms f walk: arm/leg correlation L -0.95 R -0.94, swing 25.5/19.5 cm, hand to midline ≥ 29.7 cm
+m3t arms f jog: arm/leg correlation L -0.82 R -0.86, swing 14.8/15.1 cm, hand to midline ≥ 22.2 cm
+m3t arms m walk: arm/leg correlation L -0.95 R -0.94, swing 25.7/19.8 cm, hand to midline ≥ 32.9 cm
+m3t arms m jog: arm/leg correlation L -0.82 R -0.86, swing 14.7/15.0 cm, hand to midline ≥ 24.7 cm
+m3t sumo f: bell middle 0.75 m, pelvis 0.88 m
+m3t sumo m: bell middle 0.77 m, pelvis 0.88 m
+m3t curl face f: head to bell 9.2 cm at 1.23 s, bell up to 5.1 cm above the shoulder joints
+m3t curl face m: head to bell 9.9 cm at 1.23 s, bell up to 6.7 cm above the shoulder joints
+m3t grip f curl: wrist→bell L 11.0–11.0 cm, R 11.1–11.1 cm
+m3t grip f front_raise: wrist→bell L 11.0–11.1 cm, R 11.1–11.1 cm
+m3t grip f lateral_raise: wrist→bell L 11.0–11.1 cm, R 11.1–11.1 cm
+m3t grip m curl: wrist→bell L 11.7–11.7 cm, R 11.7–11.7 cm
+m3t grip m front_raise: wrist→bell L 11.7–11.7 cm, R 11.7–11.7 cm
+m3t grip m lateral_raise: wrist→bell L 11.7–11.7 cm, R 11.7–11.7 cm
+m3t goblet f: bell up to 13.6 cm below spine3 at 2.01 s
+m3t goblet m: bell up to 13.6 cm below spine3 at 1.93 s
+m3t close grip f: wrists 0.80 × shoulder spacing
+m3t close grip m: wrists 0.80 × shoulder spacing
+m3t wrap f split_squat 1x: wraps 2, wrap step 0.00 mm, max step 6.06 mm
+m3t wrap f split_squat ½x: wraps 2, wrap step 0.00 mm, max step 3.03 mm
+m3t wrap f lunge 1x: wraps 2, wrap step 0.01 mm, max step 36.84 mm
+m3t wrap f lunge ½x: wraps 2, wrap step 0.00 mm, max step 18.45 mm
+m3t wrap f lunge_reverse 1x: wraps 2, wrap step 0.00 mm, max step 28.00 mm
+m3t wrap f lunge_reverse ½x: wraps 2, wrap step 0.00 mm, max step 14.02 mm
+m3t wrap f push_up 1x: wraps 2, wrap step 0.00 mm, max step 5.73 mm
+m3t wrap f push_up ½x: wraps 2, wrap step 0.00 mm, max step 2.87 mm
+m3t wrap f push_up_knees 1x: wraps 2, wrap step 0.00 mm, max step 6.54 mm
+m3t wrap f push_up_knees ½x: wraps 2, wrap step 0.00 mm, max step 3.27 mm
+m3t wrap f close_grip_push_up 1x: wraps 2, wrap step 0.00 mm, max step 4.98 mm
+m3t wrap f close_grip_push_up ½x: wraps 2, wrap step 0.00 mm, max step 2.49 mm
+m3t wrap f plank_high 1x: wraps 2, wrap step 0.00 mm, max step 0.04 mm
+m3t wrap f plank_high ½x: wraps 2, wrap step 0.00 mm, max step 0.02 mm
+m3t wrap f plank 1x: wraps 2, wrap step 0.00 mm, max step 0.06 mm
+m3t wrap f plank ½x: wraps 2, wrap step 0.00 mm, max step 0.03 mm
+m3t wrap f curl 1x: wraps 2, wrap step 0.00 mm, max step 11.44 mm
+m3t wrap f curl ½x: wraps 2, wrap step 0.00 mm, max step 5.72 mm
+m3t wrap f front_raise 1x: wraps 2, wrap step 0.00 mm, max step 10.83 mm
+m3t wrap f front_raise ½x: wraps 2, wrap step 0.00 mm, max step 5.42 mm
+m3t wrap f lateral_raise 1x: wraps 2, wrap step 0.00 mm, max step 9.33 mm
+m3t wrap f lateral_raise ½x: wraps 2, wrap step 0.00 mm, max step 4.67 mm
+m3t wrap f squat_goblet 1x: wraps 2, wrap step 0.67 mm, max step 13.14 mm
+m3t wrap f squat_goblet ½x: wraps 2, wrap step 0.35 mm, max step 6.57 mm
+m3t wrap f squat_sumo 1x: wraps 2, wrap step 0.42 mm, max step 10.32 mm
+m3t wrap f squat_sumo ½x: wraps 2, wrap step 0.22 mm, max step 5.16 mm
+m3t wrap f walk 1x: wraps 2, wrap step 24.92 mm, max step 66.94 mm
+m3t wrap f walk ½x: wraps 2, wrap step 12.86 mm, max step 33.50 mm
+m3t wrap f jog 1x: wraps 2, wrap step 47.80 mm, max step 57.19 mm
+m3t wrap f jog ½x: wraps 2, wrap step 23.91 mm, max step 28.72 mm
+m3t wrap m split_squat 1x: wraps 2, wrap step 0.00 mm, max step 6.15 mm
+m3t wrap m split_squat ½x: wraps 2, wrap step 0.00 mm, max step 3.08 mm
+m3t wrap m lunge 1x: wraps 2, wrap step 0.01 mm, max step 37.68 mm
+m3t wrap m lunge ½x: wraps 2, wrap step 0.00 mm, max step 18.87 mm
+m3t wrap m lunge_reverse 1x: wraps 2, wrap step 0.00 mm, max step 28.69 mm
+m3t wrap m lunge_reverse ½x: wraps 2, wrap step 0.00 mm, max step 14.36 mm
+m3t wrap m push_up 1x: wraps 2, wrap step 0.00 mm, max step 5.75 mm
+m3t wrap m push_up ½x: wraps 2, wrap step 0.00 mm, max step 2.88 mm
+m3t wrap m push_up_knees 1x: wraps 2, wrap step 0.00 mm, max step 6.53 mm
+m3t wrap m push_up_knees ½x: wraps 2, wrap step 0.00 mm, max step 3.27 mm
+m3t wrap m close_grip_push_up 1x: wraps 2, wrap step 0.00 mm, max step 4.99 mm
+m3t wrap m close_grip_push_up ½x: wraps 2, wrap step 0.00 mm, max step 2.50 mm
+m3t wrap m plank_high 1x: wraps 2, wrap step 0.00 mm, max step 0.04 mm
+m3t wrap m plank_high ½x: wraps 2, wrap step 0.00 mm, max step 0.02 mm
+m3t wrap m plank 1x: wraps 2, wrap step 0.00 mm, max step 0.06 mm
+m3t wrap m plank ½x: wraps 2, wrap step 0.00 mm, max step 0.03 mm
+m3t wrap m curl 1x: wraps 2, wrap step 0.00 mm, max step 11.77 mm
+m3t wrap m curl ½x: wraps 2, wrap step 0.00 mm, max step 5.89 mm
+m3t wrap m front_raise 1x: wraps 2, wrap step 0.00 mm, max step 10.86 mm
+m3t wrap m front_raise ½x: wraps 2, wrap step 0.00 mm, max step 5.43 mm
+m3t wrap m lateral_raise 1x: wraps 2, wrap step 0.00 mm, max step 9.34 mm
+m3t wrap m lateral_raise ½x: wraps 2, wrap step 0.00 mm, max step 4.67 mm
+m3t wrap m squat_goblet 1x: wraps 2, wrap step 0.71 mm, max step 13.69 mm
+m3t wrap m squat_goblet ½x: wraps 2, wrap step 0.37 mm, max step 6.84 mm
+m3t wrap m squat_sumo 1x: wraps 2, wrap step 0.45 mm, max step 11.07 mm
+m3t wrap m squat_sumo ½x: wraps 2, wrap step 0.23 mm, max step 5.54 mm
+m3t wrap m walk 1x: wraps 2, wrap step 25.22 mm, max step 68.14 mm
+m3t wrap m walk ½x: wraps 2, wrap step 13.01 mm, max step 34.09 mm
+m3t wrap m jog 1x: wraps 2, wrap step 47.78 mm, max step 58.55 mm
+m3t wrap m jog ½x: wraps 2, wrap step 23.97 mm, max step 29.41 mm
+m3t mapping: 17 of 202 exercises play in 3D, 17 moves reached
+m3t dense f split_squat: slide 0.00 mm (), lowest -0.00 mm, CoM 3.6 cm at 0.71 s
+m3t dense f lunge: slide 0.00 mm (), lowest -0.00 mm, CoM 2.2 cm at 1.51 s
+m3t dense f lunge_reverse: slide 0.00 mm (), lowest -0.00 mm, CoM 3.4 cm at 1.24 s
+m3t dense f push_up: slide 0.00 mm (left ball 0.000->1.600 s), lowest -0.08 mm, CoM 24.2 cm at 0.00 s
+m3t dense f push_up_knees: slide 0.02 mm (left knee 0.000->1.027 s), lowest 0.02 mm, CoM 21.6 cm at 0.00 s
+m3t dense f close_grip_push_up: slide 0.00 mm (left ball 0.000->1.693 s), lowest -0.08 mm, CoM 19.0 cm at 1.70 s
+m3t dense f plank_high: slide 0.00 mm (left ball 0.000->1.483 s), lowest -0.05 mm, CoM 24.2 cm at 0.00 s
+m3t dense f plank: slide 0.00 mm (left ball 0.000->1.883 s), lowest -0.09 mm, CoM 20.3 cm at 0.00 s
+m3t dense f curl: slide 0.00 mm (), lowest -0.00 mm, CoM 10.7 cm at 1.20 s, in prop 0
+m3t dense f front_raise: slide 0.00 mm (), lowest -0.00 mm, CoM 10.7 cm at 1.30 s, in prop 0
+m3t dense f lateral_raise: slide 0.00 mm (), lowest -0.00 mm, CoM 10.7 cm at 0.00 s, in prop 0
+m3t dense f squat_goblet: slide 0.00 mm (), lowest -0.00 mm, CoM 10.1 cm at 3.58 s, in prop 0
+m3t dense f squat_sumo: slide 0.00 mm (), lowest -0.00 mm, CoM 8.8 cm at 3.60 s, in prop 0
+m3t dense f walk: slide 0.12 mm (left foot 0.515->0.592 s), lowest -0.27 mm
+m3t dense f jog: slide 0.03 mm (left foot 0.369->0.393 s), lowest -0.27 mm
+m3t dense m split_squat: slide 0.00 mm (), lowest -0.00 mm, CoM 3.7 cm at 0.55 s
+m3t dense m lunge: slide 0.00 mm (), lowest -0.00 mm, CoM 2.4 cm at 1.51 s
+m3t dense m lunge_reverse: slide 0.00 mm (), lowest -0.00 mm, CoM 3.4 cm at 1.21 s
+m3t dense m push_up: slide 0.01 mm (left ball 0.000->1.600 s), lowest -0.01 mm, CoM 26.8 cm at 0.00 s
+m3t dense m push_up_knees: slide 0.38 mm (right knee 0.000->1.600 s), lowest -1.57 mm, CoM 23.4 cm at 0.48 s
+m3t dense m close_grip_push_up: slide 0.01 mm (left ball 0.000->1.693 s), lowest -0.02 mm, CoM 20.5 cm at 1.70 s
+m3t dense m plank_high: slide 0.00 mm (right ball 0.000->1.817 s), lowest -0.01 mm, CoM 26.8 cm at 0.00 s
+m3t dense m plank: slide 0.00 mm (left ball 0.000->1.867 s), lowest -0.55 mm, CoM 21.9 cm at 2.00 s
+m3t dense m curl: slide 0.00 mm (), lowest -0.00 mm, CoM 11.3 cm at 1.20 s, in prop 0
+m3t dense m front_raise: slide 0.00 mm (), lowest -0.00 mm, CoM 11.3 cm at 0.74 s, in prop 0
+m3t dense m lateral_raise: slide 0.00 mm (), lowest -0.00 mm, CoM 11.3 cm at 1.32 s, in prop 0
+m3t dense m squat_goblet: slide 0.00 mm (), lowest -0.00 mm, CoM 10.9 cm at 3.80 s, in prop 0
+m3t dense m squat_sumo: slide 0.00 mm (), lowest -0.00 mm, CoM 9.4 cm at 3.80 s, in prop 0
+m3t dense m walk: slide 0.10 mm (right foot 0.049->0.234 s), lowest -0.31 mm
+m3t dense m jog: slide 0.08 mm (left foot 0.369->0.447 s), lowest -0.31 mm
+m3t bells f curl: 0 sample points of one bell inside the other at 0.00 s
+m3t bells f front_raise: 0 sample points of one bell inside the other at 0.00 s
+m3t bells f lateral_raise: 0 sample points of one bell inside the other at 0.00 s
+m3t bells m curl: 0 sample points of one bell inside the other at 0.00 s
+m3t bells m front_raise: 0 sample points of one bell inside the other at 0.00 s
+m3t bells m lateral_raise: 0 sample points of one bell inside the other at 0.00 s
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.VoiceVideoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:52:40.898Z" hostname="ip-10-0-129-11" time="1.702">
+  <properties/>
+  <testcase name="withTalkBackAndOurVoiceTheRestTimerHasNoLiveRegion" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="1.261"/>
+  <testcase name="noVoiceAtAllIsTonesOnly" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.049"/>
+  <testcase name="theRateChangesFromTheNextLine" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.039"/>
+  <testcase name="withoutACustomTabsBrowserOnlyTheLinkIsTried" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.038"/>
+  <testcase name="noHindiVoiceFallsToEnglish" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.034"/>
+  <testcase name="theSheetIsTriedFirst" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.04"/>
+  <testcase name="hindiVoiceSpeaksHindi" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.037"/>
+  <testcase name="partialTabCarriesHeightReferrerAndPackage" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.037"/>
+  <testcase name="restTimerAnnouncesItselfWithoutOurVoice" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.116"/>
+  <testcase name="aSheetThatWontStartFallsToAFullTabThenToTheLink" classname="app.klabs.kinetry.ui.VoiceVideoTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

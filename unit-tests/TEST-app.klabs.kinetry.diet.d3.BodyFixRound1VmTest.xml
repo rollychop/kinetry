@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:50:27.741Z" hostname="ip-10-0-129-11" time="6.035">
+  <properties/>
+  <testcase name="replaceKeepsTheFlagThrottle" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.271"/>
+  <testcase name="noFastLossFlagOnMaintain" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.587"/>
+  <testcase name="oneTypoDoesNotSwitchLoseToMaintain" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.638"/>
+  <testcase name="duplicateMeasurementsInAFileImportOnce" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.268"/>
+  <testcase name="noTargetsReasonsShowNoBodyVerdicts" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.265"/>
+  <testcase name="noFlagsWithAHealthConditionOrPregnancy" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="1.147"/>
+  <testcase name="aFailedReplaceImportKeepsTheOldData" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.268"/>
+  <testcase name="fastLossAndLowIntakeShowWithALoseTarget" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.615"/>
+  <testcase name="anActivityChangeResetsAdaptiveAndAGoalOrPaceChangeKeepsIt" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.496"/>
+  <testcase name="anOldNeckIsNotCombinedAndOldReadingsNeverFeedKatch" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.267"/>
+  <testcase name="anInvalidProfileIsLeftOutAndTheRestImports" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.264"/>
+  <testcase name="hideWeightLeavesOutTheBmiOnlyEstimate" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.264"/>
+  <testcase name="noFlagsInJustTrack" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.685"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

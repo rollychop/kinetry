@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.TesterBarcodeNoNetworkTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:51:08.277Z" hostname="ip-10-0-129-11" time="3.291">
+  <properties/>
+  <testcase name="permissionScreenTouchesNoNetwork" classname="app.klabs.kinetry.diet.d4.TesterBarcodeNoNetworkTest" time="2.527"/>
+  <testcase name="scanTypeAndNotFoundTouchNoNetworkUntilDownloadIsTapped" classname="app.klabs.kinetry.diet.d4.TesterBarcodeNoNetworkTest" time="0.764"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

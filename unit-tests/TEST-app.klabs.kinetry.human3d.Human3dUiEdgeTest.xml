@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dUiEdgeTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:49:06.359Z" hostname="ip-10-0-129-11" time="1.624">
+  <properties/>
+  <testcase name="aLoadThatRunsOutOfMemoryKeepsTheFilesAndShowsTheDrawing" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.083"/>
+  <testcase name="settingsShowEveryCredit" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.181"/>
+  <testcase name="settingsToneQualityAndWifiAreSaved" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.155"/>
+  <testcase name="talkBackCanTurnZoomJumpToEverySideAndPauseAndHearsThePause" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.07"/>
+  <testcase name="theFullScreenViewerAndThePickedBodySurviveProcessDeath" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.152"/>
+  <testcase name="settingsDeleteRemovesEveryFileAndSaysSo" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.105"/>
+  <testcase name="theStoreReadsUnknownOrOutOfRangeValuesAsDefaults" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.136"/>
+  <testcase name="aPausedViewStaysPausedAcrossProcessDeath" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.104"/>
+  <testcase name="theSetupCardKeepsThePickedBodyAcrossProcessDeath" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.133"/>
+  <testcase name="noGles3MeansNoTabsAndNoDownloadEvenWithAChosenBody" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.047"/>
+  <testcase name="settingsBodyPickAsksBeforeDownloadingAndDownloadsOnlyOnTap" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.112"/>
+  <testcase name="settingsCancelsARunningDownload" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.101"/>
+  <testcase name="aLoadThatFailsRemovesTheFilesAndOffersTheDownloadAgain" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.093"/>
+  <testcase name="fileAndFormatErrorsAreTheOnlyOnesThatRemoveTheFiles" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.037"/>
+  <testcase name="aFailureEarlierInTheSessionKeepsOtherSquatsOnTheDrawing" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.058"/>
+  <testcase name="aGlFailureGreysTheThreeDSegment" classname="app.klabs.kinetry.human3d.Human3dUiEdgeTest" time="0.054"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

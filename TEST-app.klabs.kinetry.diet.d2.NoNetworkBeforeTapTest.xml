@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.NoNetworkBeforeTapTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:50:02.772Z" hostname="ip-10-0-129-11" time="0.887">
+  <properties/>
+  <testcase name="everyDietScreenOpensWithoutTouchingTheNetwork" classname="app.klabs.kinetry.diet.d2.NoNetworkBeforeTapTest" time="0.887"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

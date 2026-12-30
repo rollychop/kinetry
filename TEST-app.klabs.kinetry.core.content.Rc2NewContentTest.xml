@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.content.Rc2NewContentTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T13:47:20.418Z" hostname="ip-10-0-129-11" time="0.126">
+  <properties/>
+  <testcase name="everyNewExerciseLoads" classname="app.klabs.kinetry.core.content.Rc2NewContentTest" time="0.024"/>
+  <testcase name="everyNewExerciseHasADrawableGlyph" classname="app.klabs.kinetry.core.content.Rc2NewContentTest" time="0.047"/>
+  <testcase name="everyNewExerciseHasEnglishAndHindiText" classname="app.klabs.kinetry.core.content.Rc2NewContentTest" time="0.014"/>
+  <testcase name="newPlansReferenceRealExercisesThatFitTheirMeasure" classname="app.klabs.kinetry.core.content.Rc2NewContentTest" time="0.012"/>
+  <testcase name="noDuplicateNamesInEitherLanguage" classname="app.klabs.kinetry.core.content.Rc2NewContentTest" time="0.016"/>
+  <testcase name="newExercisesUseTheirOwnArchetypeWhenOneWasAdded" classname="app.klabs.kinetry.core.content.Rc2NewContentTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
