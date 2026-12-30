@@ -314,9 +314,14 @@ class Human3dMusclesTest {
         rule.waitForIdle()
         assertTrue("inline: illustrative", shown(illus))
         assertTrue("inline: credit", shown(credit))
-        // full screen: one line with both
-        assertTrue("full screen: illustrative + credit", rule.onAllNodesWithText(illus, substring = true).fetchSemanticsNodes().size >= 2)
-        assertTrue("full screen: credit", rule.onAllNodesWithText(credit, substring = true).fetchSemanticsNodes().size >= 2)
+        // full screen (UI critique M4 #3, #4): Skin | Muscles, the legend, "Illustrative, not measured." and a Credits
+        // tap that shows the credit (one short line, so big text never stacks words over the body)
+        assertTrue("full screen: illustrative", shown(s(R.string.h3d_illustrative_short)))
+        assertTrue("full screen: Skin | Muscles too", rule.onAllNodesWithText(s(R.string.h3d_mode_muscles)).fetchSemanticsNodes().size >= 2)
+        assertTrue("full screen: the legend too", rule.onAllNodesWithText("Quads").fetchSemanticsNodes().size >= 2)
+        rule.onNodeWithText(s(R.string.h3d_credits)).performClick()
+        rule.waitForIdle()
+        assertTrue("full screen: credit behind its tap", rule.onAllNodesWithText(credit, substring = true).fetchSemanticsNodes().size >= 2)
     }
 
     @Test fun aMoveThatLightsNothingSaysSoInTheLegendAndToTalkBack() {
