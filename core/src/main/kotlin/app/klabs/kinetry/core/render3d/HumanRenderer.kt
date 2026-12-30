@@ -409,6 +409,40 @@ class HumanRenderer(private val gl: Gles) {
             camera.followPoint(hit[0], hit[1], hit[2])
         }
         camera.viewProj(vp, 0, eye)
+        if (camera.zoom > 1f && camera.zoomGoal > 1f && camera.followTri < 0 && !camera.pickPending && !jointInFrame(camera)) {
+            // zoomed in on air (the fit's middle can sit off the body: a lunge or a front raise from the side, 3x):
+            // look at the body's joint nearest to where the camera looks, so zoom never leaves the frame empty.
+            // Never while zooming back out to 1x or under (Reset, a double-tap off the body): the target goes home then.
+            // A jump when nothing moves (no frame would come for a glide), else a glide with the zoom's own
+            nearestJoint(camera.cx + camera.offX, camera.cy + camera.offY, camera.cz + camera.offZ, hit)
+            camera.setTarget(hit[0], hit[1], hit[2], instant = !camera.moving)
+            camera.viewProj(vp, 0, eye)
+        }
+    }
+
+    private val jq = FloatArray(4)
+
+    /** Any of the pose's joints inside the free band, in front of the near plane, in this view-projection ([vp]). */
+    private fun jointInFrame(camera: OrbitCamera): Boolean {
+        val j = body.joints
+        for (i in 0 until j.size / 3) {
+            Mat4.transform(vp, 0, j[3 * i].toFloat(), j[3 * i + 1].toFloat(), j[3 * i + 2].toFloat(), jq)
+            if (jq[3] <= OrbitCamera.NEAR) continue
+            val nx = jq[0] / jq[3]; val by = camera.bandY(jq[1] / jq[3])
+            if (nx in -1f..1f && by in -1f..1f) return true
+        }
+        return false
+    }
+
+    /** The pose's joint nearest to world ([x], [y], [z]) into [out] (x, y, z). */
+    private fun nearestJoint(x: Float, y: Float, z: Float, out: FloatArray) {
+        val j = body.joints
+        var best = Float.MAX_VALUE
+        for (i in 0 until j.size / 3) {
+            val dx = j[3 * i].toFloat() - x; val dy = j[3 * i + 1].toFloat() - y; val dz = j[3 * i + 2].toFloat() - z
+            val d = dx * dx + dy * dy + dz * dz
+            if (d < best) { best = d; out[0] = j[3 * i].toFloat(); out[1] = j[3 * i + 1].toFloat(); out[2] = j[3 * i + 2].toFloat() }
+        }
     }
 
     /** The GL part of [draw], from the view-projection the last [aim] kept. */
