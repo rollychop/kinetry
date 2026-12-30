@@ -1,0 +1,36 @@
+LOD0: m 29812, b 7432, f 1600
+LOD1: m 17326, b 4448, f 700
+  fit f round 0: 1961 pairs, lambda 0.003
+  fit f round 1: 2084 pairs, lambda 0.001
+  fit f round 2: 2181 pairs, lambda 0.0002
+  shrink round 0: 1865 points
+  shrink round 1: 116 points
+  shrink round 2: 121 points
+  shrink round 3: 95 points
+f LOD0: 21621 verts, 38844 tris, 904448 B, outside {'knee90': 0.0, 'knee120': 0.0, 'knee145': 0.013, 'hipflex45': 0.265, 'hipflex90': 0.226, 'hipflex125': 0.498, 'hipabd45': 0.0, 'elbow90': 0.0, 'elbow120': 0.0, 'elbow145': 0.006, 'shabd90': 0.0, 'shabd135': 0.019, 'shabd170': 0.595, 'shflex45': 0.291, 'shflex90': 0.149, 'shflex135': 0.615, 'shflex170': 0.822, 'shcross': 0.383, 'shpush': 0.006, 'squat': 0.99}
+  shrink round 0: 1071 points
+  shrink round 1: 53 points
+  shrink round 2: 55 points
+  shrink round 3: 43 points
+f LOD1: 12555 verts, 22474 tris, 525182 B, outside {'knee90': 0.245, 'knee120': 0.327, 'knee145': 0.49, 'hipflex45': 0.385, 'hipflex90': 0.152, 'hipflex125': 0.42, 'hipabd45': 0.0, 'elbow90': 0.0, 'elbow120': 0.0, 'elbow145': 0.012, 'shabd90': 0.0, 'shabd135': 0.023, 'shabd170': 0.724, 'shflex45': 0.525, 'shflex90': 0.315, 'shflex135': 0.841, 'shflex170': 0.957, 'shcross': 0.808, 'shpush': 0.0, 'squat': 1.648}
+  fit m round 0: 2236 pairs, lambda 0.003
+  fit m round 1: 2416 pairs, lambda 0.001
+  fit m round 2: 2475 pairs, lambda 0.0002
+  shrink round 0: 3951 points
+  shrink round 1: 99 points
+  shrink round 2: 138 points
+  shrink round 3: 92 points
+m LOD0: 21621 verts, 38844 tris, 904448 B, outside {'knee90': 0.0, 'knee120': 0.0, 'knee145': 0.0, 'hipflex45': 0.039, 'hipflex90': 0.116, 'hipflex125': 0.44, 'hipabd45': 0.0, 'elbow90': 0.0, 'elbow120': 0.0, 'elbow145': 0.013, 'shabd90': 0.0, 'shabd135': 0.0, 'shabd170': 0.278, 'shflex45': 0.116, 'shflex90': 0.097, 'shflex135': 0.427, 'shflex170': 0.698, 'shcross': 0.305, 'shpush': 0.013, 'squat': 0.569}
+  shrink round 0: 2398 points
+  shrink round 1: 61 points
+  shrink round 2: 59 points
+  shrink round 3: 39 points
+m LOD1: 12555 verts, 22474 tris, 525182 B, outside {'knee90': 0.163, 'knee120': 0.256, 'knee145': 0.36, 'hipflex45': 0.035, 'hipflex90': 0.198, 'hipflex125': 0.418, 'hipabd45': 0.0, 'elbow90': 0.0, 'elbow120': 0.0, 'elbow145': 0.0, 'shabd90': 0.012, 'shabd135': 0.012, 'shabd170': 0.349, 'shflex45': 0.337, 'shflex90': 0.198, 'shflex135': 0.604, 'shflex170': 0.848, 'shcross': 0.584, 'shpush': 0.0, 'squat': 1.348}
+{
+ "problems": [
+  "f LOD0: the bind pose is reproduced to 12.5685 mm",
+  "f LOD1: the bind pose is reproduced to 19.2662 mm",
+  "m LOD0: the bind pose is reproduced to 13.566 mm",
+  "m LOD1: the bind pose is reproduced to 23.6154 mm"
+ ]
+}

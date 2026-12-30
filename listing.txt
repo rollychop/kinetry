@@ -1,0 +1,15 @@
+.:
+total 8
+-rw-r--r-- 1 runner runner 2663 Dec 30 10:56 build.log
+-rw-r--r-- 1 runner runner    0 Dec 30 10:56 listing.txt
+drwxr-xr-x 2 runner runner 4096 Dec 30 10:56 pack
+
+./pack:
+total 4700
+-rw-r--r-- 1 runner runner 904448 Dec 30 10:56 muscles-f-lod0.kmus
+-rw-r--r-- 1 runner runner 525182 Dec 30 10:56 muscles-f-lod1.kmus
+-rw-r--r-- 1 runner runner 966118 Dec 30 10:56 muscles-f.zip
+-rw-r--r-- 1 runner runner 904448 Dec 30 10:56 muscles-m-lod0.kmus
+-rw-r--r-- 1 runner runner 525182 Dec 30 10:56 muscles-m-lod1.kmus
+-rw-r--r-- 1 runner runner 964389 Dec 30 10:56 muscles-m.zip
+-rw-r--r-- 1 runner runner   8362 Dec 30 10:56 muscles3d-manifest.json
