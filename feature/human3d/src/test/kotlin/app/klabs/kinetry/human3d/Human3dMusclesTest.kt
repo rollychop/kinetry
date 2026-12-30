@@ -292,7 +292,8 @@ class Human3dMusclesTest {
         tapMuscles()
         rule.onNodeWithText(s(R.string.h3d_download_size, android.text.format.Formatter.formatShortFileSize(context, 979_912L))).performClick()
         rule.waitForIdle()
-        assertEquals(listOf(Triple(Body.FEMALE, true, false)), packs.muscleDownloads)
+        // P1: Wi-Fi only is off by default
+        assertEquals(listOf(Triple(Body.FEMALE, false, false)), packs.muscleDownloads)
     }
 
     @Test fun theCreditShowsOnTheOfferTheViewAndFullScreenAndTheIllustrativeLineWhereverMusclesShow() {
