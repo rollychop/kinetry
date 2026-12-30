@@ -15,6 +15,9 @@ class MusclesManifest private constructor(
     val bodies: Map<String, Body>,
 ) {
     class Lod(val file: String, val sha256: String, val bytes: Long, val skinSha256: String)
+
+    /** The pack's own version, the N of muscles3d-vN (installed.json keeps it, S9). */
+    val version: Int get() = release.substringAfterLast("-v").toInt()
     class Body(val zip: Human3dManifest.FileRef, val lods: List<Lod>)
 
     /** Checks an unzipped LOD against its pins. */
@@ -32,7 +35,7 @@ class MusclesManifest private constructor(
     /** True if [sex]'s muscles were bound to exactly [body]'s LODs (each LOD's skin SHA-256 equals the body's pin). */
     fun fits(sex: String, body: Human3dManifest.Body): Boolean {
         val m = bodies[sex] ?: return false
-        if (m.lods.size > body.lods.size) return false
+        if (m.lods.size != body.lods.size) return false
         return m.lods.indices.all { m.lods[it].skinSha256 == body.lods[it].sha256 }
     }
 

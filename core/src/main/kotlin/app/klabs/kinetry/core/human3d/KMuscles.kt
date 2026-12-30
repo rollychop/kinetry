@@ -53,6 +53,8 @@ class KMuscles(
         /** Depth units of the file, metres. */
         const val DEPTH_UNIT = 0.00025
         private const val MAX_BYTES = 8 shl 20
+        /** The most groups a pack may have: the muscles shader's highlight table holds this many (S6). */
+        val MAX_GROUPS = 4 * app.klabs.kinetry.core.render3d.Shaders.MUSCLE_SLOTS
 
         fun read(bytes: ByteArray): KMuscles {
             try {
@@ -80,7 +82,7 @@ class KMuscles(
             val skinV = c.u32()
             if (v <= 0 || v > 65535) fail("vertex count $v")
             if (iCount <= 0 || iCount % 3 != 0 || iCount > 3 * 200_000) fail("index count $iCount")
-            if (ng <= 0 || ng > 255) fail("group count $ng")
+            if (ng <= 0 || ng > MAX_GROUPS) fail("group count $ng (the shader holds $MAX_GROUPS)")
             if (nb <= 0 || nb > 255) fail("bone count $nb")
             if (skinV <= 0 || skinV > 65535) fail("skin vertex count $skinV")
             c.need(32)

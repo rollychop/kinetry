@@ -400,6 +400,7 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
     }
 
     private val pm = FloatArray(16)
+    private val tri3 = FloatArray(9)
     private val po = FloatArray(3)
     private val pd = FloatArray(3)
 
@@ -407,9 +408,11 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
      * Ray test against rigid part [n] (eyes, hair cards) as posed now: the ray goes into the part's bind space through
      * its bone's inverse (rigid, so the transpose), then Möller–Trumbore over its triangles, both sides. Returns the
      * distance along the ray (world units, the matrix has no scale), or -1 on a miss. Triangles count a little past
-     * their edges ([EDGE]): hair cards are thin strips, and a fingertip is wider than a strand. Allocation-free.
+     * their edges ([EDGE]): hair cards are thin strips, and a fingertip is wider than a strand. [sag] (4: axis + angle,
+     * [HairSag.axisAngle]) and [centre] (the head's centre in bind space): the hair as the vertex shader draws it,
+     * bent by gravity ([HairSag.bend]), so a tap meets the ponytail where it shows. Allocation-free.
      */
-    fun raycastPart(n: Int, o: FloatArray, d: FloatArray): Float {
+    fun raycastPart(n: Int, o: FloatArray, d: FloatArray, sag: FloatArray? = null, centre: FloatArray? = null): Float {
         partMatrix(n, pm, 0)
         val tx = o[0] - pm[12]; val ty = o[1] - pm[13]; val tz = o[2] - pm[14]
         for (r in 0 until 3) {
@@ -417,12 +420,20 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
             pd[r] = pm[4 * r] * d[0] + pm[4 * r + 1] * d[1] + pm[4 * r + 2] * d[2]
         }
         val m = parts[n]; val idx = m.indices; val p = m.positions
+        val bend = sag != null && centre != null && sag[3] != 0f
         var best = Float.MAX_VALUE
         for (t in 0 until idx.size / 3) {
             val a = 3 * idx[3 * t]; val b = 3 * idx[3 * t + 1]; val c = 3 * idx[3 * t + 2]
-            val ax = p[a].toFloat(); val ay = p[a + 1].toFloat(); val az = p[a + 2].toFloat()
-            val e1x = p[b].toFloat() - ax; val e1y = p[b + 1].toFloat() - ay; val e1z = p[b + 2].toFloat() - az
-            val e2x = p[c].toFloat() - ax; val e2y = p[c + 1].toFloat() - ay; val e2z = p[c + 2].toFloat() - az
+            if (bend) {
+                HairSag.bend(p[a].toFloat(), p[a + 1].toFloat(), p[a + 2].toFloat(), centre!!, sag!!, tri3, 0)
+                HairSag.bend(p[b].toFloat(), p[b + 1].toFloat(), p[b + 2].toFloat(), centre, sag, tri3, 3)
+                HairSag.bend(p[c].toFloat(), p[c + 1].toFloat(), p[c + 2].toFloat(), centre, sag, tri3, 6)
+            } else {
+                for (k in 0 until 3) { tri3[k] = p[a + k].toFloat(); tri3[3 + k] = p[b + k].toFloat(); tri3[6 + k] = p[c + k].toFloat() }
+            }
+            val ax = tri3[0]; val ay = tri3[1]; val az = tri3[2]
+            val e1x = tri3[3] - ax; val e1y = tri3[4] - ay; val e1z = tri3[5] - az
+            val e2x = tri3[6] - ax; val e2y = tri3[7] - ay; val e2z = tri3[8] - az
             val hx = pd[1] * e2z - pd[2] * e2y; val hy = pd[2] * e2x - pd[0] * e2z; val hz = pd[0] * e2y - pd[1] * e2x
             val det = e1x * hx + e1y * hy + e1z * hz
             if (det > -1e-12f && det < 1e-12f) continue

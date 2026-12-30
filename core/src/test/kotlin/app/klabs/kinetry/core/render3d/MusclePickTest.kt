@@ -11,7 +11,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 import kotlin.math.sqrt
@@ -139,6 +138,10 @@ class MusclePickTest {
             it.setHighlight(lv)
             it.showMuscles = true
         }
+        val partsOf = listOf(
+            HumanRenderer.Part(HumanRenderer.Part.Kind.HAIR, KMesh.read(outer.bytes("body-$sex/body-$sex-hair.kmesh")), Ktx1.read(outer.bytes("body-$sex/hair.ktx"))),
+            HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, KMesh.read(outer.bytes("body-$sex/body-$sex-eyes.kmesh")), Ktx1.read(outer.bytes("body-$sex/eyes.ktx"))),
+        )
         val ctl = ViewerController(SquatClips.BODYWEIGHT, reduceMotion = true)
         var t = 1_000_000_000L
         var named: Pair<Int, Int>? = null
@@ -179,13 +182,60 @@ class MusclePickTest {
             return named
         }
 
+        /** A hair point (as drawn) whose line of sight from the camera meets a muscle 1 cm or more behind it, no skin first. */
+        fun hairOverAMuscle(): FloatArray? {
+            val vp = FloatArray(16); val eye = FloatArray(3)
+            ctl.camera.viewProj(vp, 0, eye)
+            val m = FloatArray(16)
+            r.body.partMatrix(1, m, 0)
+            val hair = r.body.parts[1]
+            val sag = FloatArray(4); HairSag.axisAngle(m, 0, sag)
+            val c = FloatArray(3); HumanRenderer.headCenter(partsOf, c)
+            val b = FloatArray(3); val q = FloatArray(4); val d = FloatArray(3); val out = FloatArray(4)
+            var best: FloatArray? = null; var gap = 0.01f
+            for (i in 0 until hair.vertexCount step 3) {
+                HairSag.bend(hair.positions[3 * i].toFloat(), hair.positions[3 * i + 1].toFloat(), hair.positions[3 * i + 2].toFloat(), c, sag, b, 0)
+                Mat4.transform(m, 0, b[0], b[1], b[2], q)
+                for (k in 0 until 3) d[k] = q[k] - eye[k]
+                val len = kotlin.math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])
+                for (k in 0 until 3) d[k] /= len
+                if (r.body.raycast(eye, d, out) && out[3] < len + 0.005f) continue
+                if (!r.body.raycastMuscles(eye, d, out)) continue
+                if (out[2] - len > gap) { gap = out[2] - len; best = floatArrayOf(q[0], q[1], q[2]) }
+            }
+            return best
+        }
+
+        /** The hair's point nearest [eye] as drawn (bent by gravity like the hair vertex shader). */
+        fun hairNearest(eye: FloatArray): FloatArray {
+            val m = FloatArray(16)
+            r.body.partMatrix(1, m, 0)
+            val hair = r.body.parts[1]
+            val sag = FloatArray(4); HairSag.axisAngle(m, 0, sag)
+            val c = FloatArray(3); HumanRenderer.headCenter(partsOf, c)
+            val b = FloatArray(3); val q = FloatArray(4); val out = FloatArray(3)
+            var best = Float.MAX_VALUE
+            for (i in 0 until hair.vertexCount) {
+                HairSag.bend(hair.positions[3 * i].toFloat(), hair.positions[3 * i + 1].toFloat(), hair.positions[3 * i + 2].toFloat(), c, sag, b, 0)
+                Mat4.transform(m, 0, b[0], b[1], b[2], q)
+                val d = (q[0] - eye[0]) * (q[0] - eye[0]) + (q[1] - eye[1]) * (q[1] - eye[1]) + (q[2] - eye[2]) * (q[2] - eye[2])
+                if (d < best) { best = d; out[0] = q[0]; out[1] = q[1]; out[2] = q[2] }
+            }
+            return out
+        }
+
+        /** The hair's extreme point toward (dx, dy, dz) as drawn: bent by gravity like the hair vertex shader (HairSag). */
         fun hairExtreme(dx: Float, dy: Float, dz: Float): FloatArray {
             val m = FloatArray(16)
             r.body.partMatrix(1, m, 0)
             val hair = r.body.parts[1]
+            val sag = FloatArray(4); HairSag.axisAngle(m, 0, sag)
+            val c = FloatArray(3); HumanRenderer.headCenter(partsOf, c)
+            val b = FloatArray(3)
             var best = -Float.MAX_VALUE; val out = FloatArray(3); val q = FloatArray(4)
             for (i in 0 until hair.vertexCount) {
-                Mat4.transform(m, 0, hair.positions[3 * i].toFloat(), hair.positions[3 * i + 1].toFloat(), hair.positions[3 * i + 2].toFloat(), q)
+                HairSag.bend(hair.positions[3 * i].toFloat(), hair.positions[3 * i + 1].toFloat(), hair.positions[3 * i + 2].toFloat(), c, sag, b, 0)
+                Mat4.transform(m, 0, b[0], b[1], b[2], q)
                 val s = q[0] * dx + q[1] * dy + q[2] * dz
                 if (s > best) { best = s; out[0] = q[0]; out[1] = q[1]; out[2] = q[2] }
             }
@@ -246,12 +296,19 @@ class MusclePickTest {
      * only knows the skin's opaque parts (head, hands, feet), not the hair: a tap on the hair names the muscle
      * behind it.
      */
-    @Ignore("BUG: a tap on the ponytail (drawn over the back) names the trapezius behind it; nameAt ignores the hair")
     @Test fun aTapOnTheHairNamesNothing() {
         needMuscles()
-        val rig = Rig("f", 0, this)
-        rig.ctl.preset(OrbitCamera.Preset.BACK); rig.run()
-        val n = rig.tap(rig.hairExtreme(0f, -0.6f, -1f))
-        assertTrue("tail tap named ${n?.let { rig.mu.groups.getOrNull(it.first) }}", n != null && n.first < 0)
+        var tried = 0
+        for (preset in listOf(OrbitCamera.Preset.BACK, OrbitCamera.Preset.THREE_QUARTER, OrbitCamera.Preset.SIDE)) {
+            val rig = Rig("f", 0, this)
+            rig.ctl.preset(preset); rig.run()
+            // a hair point (as drawn, bent by gravity) with a muscle behind it on the same line of sight and no skin in
+            // front of it: the tap must name nothing (before the fix it named the muscle behind the hair)
+            val p = rig.hairOverAMuscle() ?: continue
+            tried++
+            val n = rig.tap(p)
+            assertTrue("$preset: hair tap named ${n?.let { rig.mu.groups.getOrNull(it.first) }}", n != null && n.first < 0)
+        }
+        assertTrue("found a hair point over a muscle", tried > 0)
     }
 }

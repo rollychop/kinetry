@@ -15,7 +15,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 import java.nio.ByteBuffer
@@ -130,11 +129,10 @@ class MusclesBreakTest {
     }
 
     /**
-     * BUG candidate: `fits` says "bound to exactly [body]'s LODs", but a pack with only LOD0 fits a two-LOD body.
+     * Was a bug (fixed in M4 fix round 1): `fits` says "bound to exactly [body]'s LODs", but a pack with only LOD0 fits a two-LOD body.
      * Then `Human3dPacks.loadMuscles(body, 1)` falls back to the LOD0 muscles (bound to the LOD0 skin), which the
      * low tier's LOD1 body refuses at checkSkin: Muscles mode quietly flips back to Skin on low-tier phones.
      */
-    @Ignore("BUG: MusclesManifest.fits accepts a pack with fewer LODs than the body; low tier then gets LOD0 muscles it can't bind")
     @Test fun aPackMissingALodTheBodyHasDoesNotFit() {
         val t = tree()
         val one = parse(edit(t, listOf("bodies", "f", "lods", 1), null))
@@ -192,7 +190,6 @@ class MusclesBreakTest {
      * fills only those; the reader takes up to 255 groups (v2 has 73). A pack with 81+ groups would index uLevel out
      * of range in the fragment shader (undefined in GLSL ES: wrong colours or a driver fault), with nothing refusing it.
      */
-    @Ignore("BUG: KMuscles.read accepts more groups (up to 255) than the shader's 80 highlight slots")
     @Test fun aPackWithMoreGroupsThanTheShaderHasSlotsIsRefused() {
         val slots = 4 * Shaders.MUSCLE_SLOTS
         KMuscles.read(kmus(slots))
@@ -362,8 +359,12 @@ class MusclesBreakTest {
         val licences = src("app/src/main/java/app/klabs/kinetry/ui/Licences.kt")
         assertTrue("offer + view credit", Regex("h3d_credit_muscles_short").findAll(panel).count() >= 2)
         assertTrue("inline illustrative", panel.contains("R.string.h3d_illustrative"))
-        assertTrue("full screen credit", ui.contains("h3d_credit_muscles_short"))
-        assertTrue("full screen illustrative", ui.contains("R.string.h3d_illustrative"))
+        // full screen (UI critique M4 #3, #4): MusclesFullControls, one short line "Illustrative, not measured" with
+        // the credit behind its Credits tap
+        val full = panel.substring(panel.indexOf("fun MusclesFullControls"))
+        assertTrue("full screen uses its muscles controls", ui.contains("MusclesFullControls("))
+        assertTrue("full screen credit", full.contains("h3d_credit_muscles_short"))
+        assertTrue("full screen illustrative", full.contains("R.string.h3d_illustrative_short"))
         assertTrue("Settings full credit", settings.contains("h3d_credit_muscles"))
         assertTrue("Licences: muscles row", licences.contains("muscles", ignoreCase = true) && licences.contains("CC BY-SA", ignoreCase = true))
         assertTrue("the licence text ships", repoFile("app/src/main/assets/licenses/3d-muscles-CC-BY-SA-4.0.txt")!!.length() > 10_000)
