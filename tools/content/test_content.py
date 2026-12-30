@@ -166,7 +166,7 @@ class WorkflowTest(unittest.TestCase):
                 self.assertNotIn("environment:", body, name)
         s = self.jobs["sign"]
         self.assertIn("environment: content-publish", s)
-        self.assertIn("if: vars.CONTENT_INDEX_KID != ''", s)
+        self.assertIn("if: github.ref == 'refs/heads/main' && vars.CONTENT_INDEX_KID != ''", s)
         self.assertIn("secrets.CONTENT_INDEX_KEY", s)
         self.assertNotIn("secrets.GITHUB_TOKEN", self.text)
 

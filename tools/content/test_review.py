@@ -1,5 +1,5 @@
-"""P0 code review checks on the publish workflow (reviews/3d-packs-p0-review.md). Skipped tests show should-fix items;
-the fixer removes the skip. python3 -I -m unittest discover -s tools/content
+"""P0 code review checks on the publish workflow (reviews/3d-packs-p0-review.md). R-W1/R-W2 were should-fix items, fixed in
+fix round 1. python3 -I -m unittest discover -s tools/content
 """
 import os
 import re
@@ -41,11 +41,9 @@ class PublishReviewTest(unittest.TestCase):
             if "$KEY" in line:
                 self.assertTrue(re.search(r'\[ -z "\$KEY" \]|printf .%s\\n. "\$KEY" >', line), line)
 
-    @unittest.skip("R-W1 should-fix: the sign job does not repeat the main-only check (relies on build being skipped + the environment's branch rule)")
     def test_sign_job_checks_main_itself(self):
         self.assertIn("refs/heads/main", job("sign").split("steps:", 1)[0])
 
-    @unittest.skip("R-W2 should-fix: a failed download of the published index is swallowed (|| true), so the next seq can be at or below the live one")
     def test_next_seq_does_not_swallow_a_failed_download(self):
         self.assertNotRegex(job("build"), r"gh release download content-index[^\n]*\|\| true")
 
