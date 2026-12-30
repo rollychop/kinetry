@@ -101,26 +101,44 @@ The final code recheck found 1 major, now fixed on main (`CameraCoachRoute`: exi
 Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, credited, never in APK/AAB, M4). **O2: ask on first open, Female preselected** — Rohit can change this. **No sound in the 3D view.**
 - [x] M0a bake-off GNM Body v4 vs MPFB (pinned inputs, licence gate 34/0, R13 metrics, Blender 4.5.18 look sheet) → **GNM picked** (pronation 0.96 vs 0.53, 4-weight prune 2.6 vs 7.8 mm, face/hands). Sheets in screens/3d.
 - [x] Pipeline `human3d.yml`: test → build (`[h3d-build]`) → verify (fresh rebuild, SHA compare) → publish (manual, off by default, refused on main) → report branch. `.kmesh` LOD0 16k / LOD1 8k, parity `.kfix`, manifest, budgets.
-- [ ] **Knee/elbow 145° collapse** (R13 outer radius 0.3 LBS, worse with delta mush): bake those keys from a volume-preserving source (ARAP or DQS as bake source only); re-measure.
-- [ ] Armpit check pose: arms down 4° → ~12° (4° sits GNM's arm inside its torso); hip crease after contact still 7 mm (F) / 24 mm (M).
+- [x] **Knee/elbow 145° collapse** (R13 outer radius 0.3 LBS, worse with delta mush): bake those keys from a volume-preserving source (ARAP or DQS as bake source only); re-measure.
+- [x] Armpit check pose: arms down 4° → ~12° (4° sits GNM's arm inside its torso); hip crease after contact still 7 mm (F) / 24 mm (M).
 - [x] Verify job green (run 52134357691: all 8 pack files rebuilt with identical SHA-256 on a fresh runner).
-- [ ] Textures: G3 skin transfer (MakeHuman CC0 skins → GNM UVs), R4 sportswear bake, G4 hair/brows/eyes, ETC2/EAC KTX with mips (etc2comp pinned), R5 budgets, R6 tone uniform.
-- [ ] Mirror CC0/Apache inputs to the `human3d-inputs` release (R3); Poly Haven studio HDRI → SH + cube (≤ 40 KB).
-- [ ] Refresh look sheets with `[h3d-sheet]` (exposure fixed, athletic male pick) for the UI critic; then publish `human3d-v1` (prerelease) and commit `tools/human3d/human3d-manifest.json`.
-- [ ] Review: `mpfb_body.py` ports MPFB's GPL macro-weighting logic (pipeline only) — mark GPL-3.0 or rewrite?
+- [x] Textures: G3 skin transfer (MakeHuman CC0 skins → GNM UVs), R4 sportswear bake, G4 hair/brows/eyes, ETC2/EAC KTX with mips (etc2comp pinned), R5 budgets, R6 tone uniform.
+- [x] Mirror CC0/Apache inputs to the `human3d-inputs` release (R3); Poly Haven studio HDRI → SH + cube (≤ 40 KB).
+- [x] Refresh look sheets with `[h3d-sheet]` (exposure fixed, athletic male pick) for the UI critic; then publish `human3d-v1` (prerelease) and commit `tools/human3d/human3d-manifest.json`.
+- [x] (mpfb_body.py removed from the pipeline) Review: `mpfb_body.py` ports MPFB's GPL macro-weighting logic (pipeline only) — mark GPL-3.0 or rewrite?
 - [ ] M1: grip/open finger morphs; corrective normal blend rule; `.kmesh` Kotlin parser + parity test against `.kfix` (≤ 1 mm, ≤ 3 mm pruned; GNM M LOD0 is 3.5 mm after u8 quantisation — check).
 - [ ] O2 extra: after the refreshed sheet Rohit may pick 1 of 3 sampled looks per body (`looks-gnm-{f,m}.json`), or leave it to us.
 
 ## 3D view M2 (branch `wip/3d-viewer`; report [3d-human-m2.md](reviews/3d-human-m2.md))
 
-- [ ] Review loop: code reviewer + UI/UX critic + tester (`wip/3d-viewer-tests`), fixer, recheck, merge (first user-visible 3D). Reviews and tests done, fix round 1 done (Dec 29, tables in the three m2 review files); recheck next.
+- [x] Review loop: code reviewer + UI/UX critic + tester (`wip/3d-viewer-tests`), fixer, recheck 1 PASS (code + look, 3f13a306), fix round 2 (R1-a, R1-b, grey 3D segment; 8cb6094e), **merged to main 7837ecb2** ("Merge realistic 3D human viewer (M0–M2)").
 - [ ] M2 leftovers after fix round 1: UI 1c (CI tile of the viewer next to the Blender sheet), UI 11 (camera target ~10 % lower at the squat bottom), ~~Deep tone reads darker under the lower exposure~~ (checked on v4 with AO: reads deep brown with form, lit cheek sRGB ≈ 86/48/29; the pale ring at mask edges fixed in 473c6bca/5b27bf6f); code nits: `zoomAt` uses `baseDistance` (drift when the cylinder floor pushes the eye back), weld hash collision chain, assets cache dropped on trim, `pip install numpy` hash lock in debug-build.yml; S11 owner call (R17 200 KB vs AAB +226 KB).
 - [x] When `human3d-v4` publishes: merge origin/wip/3d-human into wip/3d-viewer, switch pins, refresh goldens and posters (merge b7ba5bca, AO mix c43dd688, goldens 9de16684, posters 5f34cffc).
 - [ ] Pack (v5): ETC2 albedo blocks along garment edges on the skin side (yellow/purple/dark-red specks at the female waistband and band, the male shorts hem; visible at 3x, more on dark tones); skin mask at the albedo's size (1024) would sharpen tone edges further.
 - [ ] Look items that belong to the packs (v2 on `wip/3d-human`): shoulder bulge with arms forward at 140°, a hairline crack at the armpit in close views, no eyes/brows yet, skin mask (the shader guesses skin by colour until the pack carries a mask).
 - [ ] Props (M3): goblet and sumo squats hold nothing yet ("Shown without the weight").
 - [ ] R11d emulator smoke (swiftshader, manual dispatch): not built; the llvmpipe goldens cover the shaders and the JVM tests the GL thread's logic only.
-- [ ] Real-phone 74–77 and 81–83 (owner).
+- [ ] Real-phone 74–77 and 81–84 (owner).
+- [ ] Recheck 1 code nits (none blocks): S5 snapshot generation counter (a read straddling an install can store a stale list); S3 Wi-Fi only after a retry reads "waits for a connection" with no mobile-data button; watchdog `glGetError` GL_CONTEXT_LOST (0x0507) should count as a context loss; check ao.ktx's format like normal.ktx's (R11 EAC).
+- [x] R1-a load errors: only file/format errors remove the pack; OOM keeps it, 3D off for the session (8cb6094e).
+- [x] R1-b camera written under the frame lock in the inline/full-screen hand-over (`ViewerController.aim`, 8cb6094e).
+- [x] UI 14 nit: 3D segment greyed when the 3D view can't start (8cb6094e).
+
+### v5 follow-ups (packs, from M2 recheck 1; none blocks)
+- [ ] Hair: feather the front hairline 3–5 mm on both bodies; male hair cards get strand direction (cap reads mottled). Priority 1 (most visible in the face close-up).
+- [ ] Back of the shoulders at the squat bottom: smaller trapezius hump (male tee, neck sinks in), rounder deltoid caps (pose clavicles).
+- [ ] ETC2 specks at garment edges (bra lower edge, waistband, strap edges at 3×, clearest on Deep): dilate cloth into skin before ETC2, or more torso texels; skin mask at 1024.
+- [ ] Silhouette triangles at the back of the knee and thigh (double-tap knee) and shoulder caps from behind.
+- [ ] Female lips a little pale-salmon at 3×; face slightly flatter than the Blender tile around the eye sockets.
+- [ ] Nape smudge under the ponytail; hair sway (later).
+- [ ] Real phone: check that the hair alpha-to-coverage path runs (check 84).
+
+## 3D human: what's left (M3–M5; plan [3d-human-critique.md](reviews/3d-human-critique.md) "M3", "M4", "M5", "Plan v2 §3")
+- [ ] **M3 content batches** (hero clips + props: dumbbell, barbell, kettlebell, bench, box, mat, bar), each exercise switched to 3D only when its clip passes R12/R13 and the critic passes its grid: (1) push-up / plank (hand lock); (2) lunge / split squat; (3) hinge / deadlift / good morning; (4) curls / presses / rows; (5) jumping jack / jog in place (Carter 2024 jog clip, Motion3d foot locks + stance-slide check); (6) glute bridge / floor moves; (7) yoga standing poses. Accept: per-exercise QA grid (llvmpipe, key pose × 2 views), no clipping through props or the floor, report counts exercises in 3D vs 2D. Goblet/sumo props come here.
+- [ ] **M4 anatomy layer** (O1 yes): fit Écorché (CC BY-SA 4.0; credits incl. Z-Anatomy and BodyParts3D) to the GNM body, ~50 groups, Muscles mode with translucency, highlights from our tags only, legend chips, tap to name, "Illustrative, not measured" always visible, no force bars or percentages; download-only, never in APK/AAB; R16 BY-SA CI checks; ≥ 30 fps on LOD1. Real-phone 78 (female fit), 79 (TalkBack, text size, Hindi).
+- [ ] **M5 3D replays** (later): WORLD `.krec` record + solver on the same body, "Depth is estimated" label, R12 foot checks on replays.
 
 ## Ideas (owner to say go)
 - [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — superseded by the 3D human plan above (replays are M5).

@@ -63,3 +63,31 @@ Pack-side items (2, 3, 4, 5, 6 hair, 8, 9, 10, and 1b's bake) belong to the huma
 | 17 | Waiting card: "Female body, 1.2 MB, waits for Wi-Fi." (and connection / free space), Settings too. | 7a3a32c0 |
 | 18 | "The 3D person shows squat moves."; HI quality "बेहतर". | 7a3a32c0 |
 | 19 | "Skin detail, eyes, brows and hair: MakeHuman system assets, CC0." (EN/HI), Licences row and txt too; GNM named "GNM Body v4". | 7a3a32c0, 44babfda |
+
+## Recheck 1 (Dec 30; fresh critic; `wip/3d-viewer` 3f13a306, human3d-v4 packs with ao.ktx)
+
+Looked at: all of `screens/3d-viewer/` as re-shot (renders incl. back at squat bottom and Deep, closeups incl. -deep, zoom-focus, back-squat-bottom, deep-tone, views, orbit and orbit-close sheets and mp4s, ui 80–89 + 16 in light, dark, big text, Hindi) and `screens/3d/look-gnm-{f,m}.jpg` (v4 tiles). Measured: frame-to-frame change over `orbit.mp4` 1.06–3.22 (mean 2.24), largest step between neighbours 0.22, so no pops; `orbit-close.mp4` ramps smoothly through its eased zoom-in (no single-frame spike). Back silhouette width just below the shoulders (same framing, head width equal): F rest 126 px vs squat bottom 123 px, M 141 vs 134, so the bottom pose is no wider than rest.
+
+### Verdict: PASS (first merge, for Rohit to try)
+
+All four must-fixes are done. The figure reads as a lit, solid person from every preset and through the whole 360° turn, on both bodies and on Deep. The motion is smooth. What is left only shows at 2–3× zoom, so it can go to v5.
+
+| # | Was | Now | Status |
+|---|---|---|---|
+| 1 | Flat, washed-out shading | Key + wrap + cool fill + AO give form: shading under the jaw, along the nose, neck and torso sides, and the far side of the back. Cheeks no longer clip. Deep reads deep brown with form, and the pale edge ring is gone. Still a little lighter and flatter than the Blender tile at face close (mostly the eye sockets). | Fixed |
+| 2 | Puffy shoulders and arms from behind at the squat bottom | No balloon at normal distance (views-sheet, back-squat-bottom-sheet); width ≤ rest (above). Close up from behind, the male tee still shows a trapezius hump with the neck sunk into it, and faceted shoulder caps on both bodies. The Blender v4 tile shows the same shape, so this is in the pack. | Fixed for merge; v5 for the close-up shape |
+| 3 | Male tee neckline jagged | Smooth scoop at the front and 3/4, clean back neckline, on Light and Deep. | Fixed |
+| 12 | Controls cover the body | The body sits in the band above the controls with the feet and shadow clear, in light, dark, big text and Hindi. The presets are one row (big text scrolls, and the cut "Back" chip shows there is more). The hint keeps its place. | Fixed |
+| 4 | Faceted silhouettes | Better at LOD0 22k. Still a few straight segments on the back of the knee and thigh at double-tap knee, and on the shoulder caps from behind. | Improved; v5 |
+| 5 | Squat hip mass | The glute and thigh contact is softer; the groin slit no longer reads at focus. | OK |
+| 6 | Hair | Female ponytail and side are good. Both bodies still have a hard, slightly notched front hairline at face zoom, and the male cap is still mottled with little strand direction. This is the most visible thing left in the default face close-up. | Open; v5 priority 1 |
+| 7 | Eyes stare | Warmer sclera, small highlight, lid shadow. The eyes sit in the face now. | Fixed |
+| 8 | Lips | Lip line and shape now. The female lips are still a little pale-salmon at 3×. | OK |
+| 9 | ETC2 fringes | Small purple and green specks along the bra's lower edge and the waistband (clearest on Deep, closeup-f-back-deep), and a faint fringe on the strap edges at 3×. | Open; v5 |
+| 10 | Skin micro-detail | Reads as skin, not dirt. | Fixed |
+| 13–19 | Angle chip, GL failed, zoom buttons, fixtures, waiting card, copy, credits | All as in the Fix round 1 table; checked in ui 80–89. Nit on 14: the 3D segment still looks enabled (not greyed) when the drawing is shown. A tap does nothing, so this is cosmetic. | Fixed |
+
+**v5 follow-ups (pack side, none blocks merge):** (1) feather the front hairline 3–5 mm and give the male cards strand direction; (2) back-of-shoulder shape at the squat bottom: smaller trapezius hump, rounder deltoid caps (pose clavicles); (3) ETC2 specks at garment edges (dilate cloth into skin, or give the torso more texels); (4) silhouette triangles at the back of the knee; (5) grey out the 3D segment in the GL-failed state (app nit). On a real phone, check that the hair alpha-to-coverage path runs.
+
+## Fix round 2 (Dec 30, integrator; 8cb6094e)
+- Item 14 nit / v5 follow-up (5): the 3D segment is greyed and not selectable when the 3D view can't start (ui 87). Done.

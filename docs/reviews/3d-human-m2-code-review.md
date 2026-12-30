@@ -90,3 +90,48 @@ Merged `origin/wip/3d-viewer-tests` (fast-forward to 5946cd32), un-ignored all 6
 | T3 | GaitClip: to_r, hs_l, to_l present, finite, in [0, 1). | ac94c2f3 | H3dStringsAndCreditsTest un-ignored |
 | T4 | Worker: an IOException with ENOSPC / "No space left" (or its cause) fails at once as `space:` (no retries, tmp cleared); `errorOf` maps an ENOSPC message to SPACE too. | 7a3a32c0 | Human3dPacksEdgeTest `aDiskThatFillsMidDownloadSaysNotEnoughSpace` un-ignored |
 | Nits | Normal map sampled before the early return; `actualSamples` from `eglGetConfigAttrib`; WakeHub cleared on destroy; ViewUi seeded. Left: `zoomAt` uses `baseDistance` (drift only when the cylinder floor pushes back), weld hash chain, assets cache on trim, numpy hash lock in debug-build.yml. | 7a3a32c0, 23ab37c4 | — |
+
+## Recheck 1 (Dec 30, wip/3d-viewer 3f13a306; independent code reviewer)
+
+Scope: `git diff 36bfa504..origin/wip/3d-viewer` (90 files: fix round 1, tests branch, v4 merge b7ba5bca, ao.ktx,
+skin-edge paint). Ran locally: `fetch_test_packs.sh` (v4 pins: all 5 SHA OK, F 11,885 / M 11,889 verts), core-test
+**1295 tests / 0 failed / 1 skipped** (old strict elbow). CI on 5f34cffc (last code commit; 3f13a306 is docs only):
+Debug build (unit + Robolectric + screenshots + size gate) and 3D render goldens green.
+
+### Verdict: PASS (no must-fix; 2 minor items for TODO or the merge commit)
+
+| # | Status | Checked |
+|---|---|---|
+| F1 | Fixed | `vsyncsPerFrame`/`minGap` from the mean one-vsync gap (gaps < 1.5× the window minimum): 60 cap at 60/90/120/144 → 60/90/60/72, 30 cap → 30/30/30/28.8; every drawn gap the same whole count (min gap = n vsyncs − ½). A panel that switches rate after `setFrameRate` (90→60, 120→60) is followed: old short gaps make n = 1 or 2, so no frame is dropped while the window refills (worked through 11.1→16.7 ms and 8.3→16.7 ms by hand). `Surface.setFrameRate(cap, COMPATIBILITY_DEFAULT)` on API 30+ only when the cap changes, in runCatching (no effect on the inline TextureView's surface, harmless). PacingEdgeTest cases are real (±0.7 ms jitter, rate drop). |
+| F2 | Fixed | Any `load` throwable → `discard(body)` (installed.json entry + file removed under the install lock, probe kept, cache and snapshot dropped) → Setup with `H3dError.FILES` + Try again; only GL `onFailure` sets `failedThisSession`. Test drives the real UI with a failing source. |
+| F3 | Fixed | `claim/release/frame(token)` under `frameLock`; non-owner gets a shared all-false `idle` decision (never mutated). Claims happen on the GL thread when visible and set up (start, setVisible), release on hide/stop/fail; `release` ignores a non-owner. Inline `active = !full` hands over both ways; `hub.target` set only for the visible thread, cleared on its destroy (bound-reference equality is by receiver). A renderer that never posed poses before its first draw (`d.draw && !r.posed`). |
+| S1 | Fixed | 0x300E on swap: renderer + EGL released, new context/surface from the cached config, `surfaceChanged`, frame re-posted; second loss fails. Assets reused safely (GL uploads don't move buffer positions). |
+| S2 | Fixed | `stopping` checked after setup; stop's runnable runs after start's (same looper), so the window is always released; wait 2 s. |
+| S3 | Fixed | WIFI/CONNECTION/SPACE from WorkInfo + `storageLow` (Android's 10 % / 500 MB line); body tag names the fetched body; "removed" → IDLE; card + Settings EN/HI. |
+| S4/T1 | Fixed | `raycastPart`: column-major rigid inverse (transpose) is right, both-side Möller–Trumbore with 5 % margin, nearest of body vs part by distance (`hit[3]`); part hit → head segment, `focusPoint` pulls fully to the head anchor. Allocation-free. |
+| S5 | Fixed | snapshot read once, primed on IO; `load` reads fresh. See R1-a. |
+| S6 / S7 | Fixed | `GL_SAMPLES` once per framebuffer id (per renderer). 24-bit depth at every sample count before 16-bit; near = clamp(0.3 × (d − r), ≤ ½ eye height, ≥ 0.1), far = d + 6r + 8; off-centre band projection (rows 1 = b·y + c·w) matches `ray`/`zoomAt` (`bandY`, `fitAspect`). |
+| S8/T5 | Fixed | SavedView via `rememberSaveable(clip)`, polled every 300 ms, restored with `restore` (jumps, target home). |
+| S9/T6, S10 | Fixed | Licences row "GNM Body v4 by Google", version = BuildConfig.H3D_RELEASE parsed from the pinned manifest at build time (fails the build if missing) → human3d-v4; MakeHuman row/txt/Settings EN/HI name skin detail, eyes, brows, hair. THIRD_PARTY_LICENSES: GNM (Apache 2.0, modified, commit + HF revision), MakeHuman CC0, Poly Haven CC0, Carter 2024 Bath 1341 CC BY 4.0 with URL and "per-stride means derived", not yet in the app. `licence-notice.yml` is read-only on GNM (pinned commit + HF revision from inputs.lock, regex-checked SHAs, persist-credentials false); top-level NOTICE absent is what Apache §4(d) asks about. |
+| S11 | Open (owner) | APK +241,010 / AAB +226,836 B over release-16 (v4 adds ~0.1–1 KB). |
+| S12 | Fixed | PlayAppUpdater tests on virtual time; CI green. |
+| T2–T4 | Fixed | Manifest v2+ pins albedo + skinmask + every part texture, unique names; GaitClip events present, finite, in [0, 1); ENOSPC (message or cause) → `space:` once, tmp cleared, `errorOf` maps it. |
+| v4 | OK | Manifest VERSION 4 / VERSIONS {1..4}, ManifestEdgeTest refuses VERSION + 1; kmesh format unchanged (v3), so the fuzzed reader bounds stand; ao.ktx optional (pinned by SHA when listed, any tier, 1×1 white otherwise), released with the other textures, uniform per draw only; skin-edge paint: `skinLin` ≥ 1e-3 so the per-channel divides and the luma ratio are finite; highp FS. 0 B per frame holds (alloc test on v4). |
+
+### Remaining (minor, not blocking)
+
+| # | Sev | Where | Finding | Fix |
+|---|---|---|---|---|
+| R1-a | Minor | feature/human3d/…/Human3dUi.kt:~331 (`produceState … catch (e: Throwable)`) → `discard` | Every throwable from `load` deletes the body, including `OutOfMemoryError` (several MB of direct buffers on a low-RAM phone): good files are removed, the card asks for a download, and the next open fails the same way (download loop). | Discard only for `IOException`, `Human3dPackException`, KMesh/KTX format errors; an `Error` (OOM) → show the drawing with the unavailable note (or `failedThisSession`), keep the files. |
+| R1-b | Minor | core/render3d/HumanRenderer.kt:364–371 | `draw()` writes the shared camera (aspect, fit, pick, follow point) outside `frameLock`. In a hand-over the old owner can still be mid-draw (its Decision came before the claim) while the new owner's `frame()` steps the camera: one torn frame on the surface being hidden, or the new surface's first frame using the old aspect. Rare and cosmetic. | Take `frameLock` (or a camera snapshot) for the camera part of `draw`, or skip the draw when `!controller.isOwner(this)` right before it. |
+| Nits | — | — | (1) S5 snapshot: a disk read that straddles an install can store a stale list after `invalidate()` (a generation counter closes it). (2) S3: Wi-Fi only after a retry reads "waits for a connection" with no mobile-data button. (3) The watchdog's `glGetError` could see GL_CONTEXT_LOST (0x0507) before a swap reports it: count it as a context loss too. (4) ao.ktx format isn't checked like normal.ktx's (any ETC2/EAC uploads; the shader reads `.r`). Older nits as in fix round 1 (zoomAt baseDistance, weld hash chain, cache on trim, numpy lock). | TODO |
+
+## Fix round 2 (Dec 30, integrator; wip/3d-viewer 8cb6094e, merged to main 7837ecb2)
+
+| # | Status | Fix |
+|---|---|---|
+| R1-a | Fixed | `isPackFileError`: only `IOException` (incl. `ZipException`), `Human3dPackException`, `KMeshFormatException`, `TextureFormatException` remove the body's files (F2 path). Out of memory or any other throwable keeps the files and turns 3D off for the session (drawing + unavailable note). Tests: `aLoadThatRunsOutOfMemoryKeepsTheFilesAndShowsTheDrawing`, `fileAndFormatErrorsAreTheOnlyOnesThatRemoveTheFiles`. |
+| R1-b | Fixed | `HumanRenderer.draw` = `aim` (camera writes: aspect, fit, pick, follow, view-projection; no GL) + `drawAimed` (GL). The GL thread calls `ViewerController.aim(token, renderer, w, h)`, which runs `aim` under `frameLock` only while the token owns the clock; otherwise the frame is skipped. 0 B per frame (no lambda). Test: `PickEdgeTest.onlyTheClockOwnerAimsTheSharedCamera`. |
+| UI 14 nit | Fixed | `KtSegmented(disabledOptions = …)`: with GL failed the 3D segment is greyed (0.38) and not selectable. Test: `aGlFailureGreysTheThreeDSegment`. |
+
+Core 1296/0 (1 old skip). CI green on 8cb6094e (Debug build: unit + Robolectric + screenshots + size gate; 3D render goldens).
