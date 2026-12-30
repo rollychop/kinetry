@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import app.klabs.kinetry.human3d.Body
 import app.klabs.kinetry.human3d.BodyPackSource
 import app.klabs.kinetry.human3d.H3dError
@@ -248,6 +249,19 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     @Test fun settings() {
         hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE, skinTone = 1))
         shot("88-h3d-settings") { Human3dSettingsScreen(onBack = {}) }
+    }
+    // UI critique M4 #12: the credits (muscles included), the licence note and Delete, scrolled into view
+    @Test fun settingsCredits() {
+        hooks(Packs(setOf(Body.FEMALE), muscles = setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE))
+        shot("88b-h3d-settings-credits", {
+            val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+            // never scroll with the clock paused (it hangs): let it run for the scroll only
+            rule.mainClock.autoAdvance = true
+            rule.onNode(androidx.compose.ui.test.hasScrollAction())
+                .performScrollToNode(androidx.compose.ui.test.hasText(ctx.getString(app.klabs.kinetry.human3d.R.string.h3d_credit_muscles)))
+            rule.waitForIdle()
+            rule.mainClock.autoAdvance = false
+        }) { Human3dSettingsScreen(onBack = {}) }
     }
     @Test fun settingsNothingDownloaded() {
         hooks(Packs(), Human3dSettings(body = Body.MALE, quality = app.klabs.kinetry.human3d.Quality.SAVER))

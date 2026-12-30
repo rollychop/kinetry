@@ -25,9 +25,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -35,6 +37,7 @@ import androidx.compose.ui.layout.positionInParent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
@@ -386,7 +389,8 @@ private fun Viewer3dCard(
     val musclesDesc = musclesDescription(mus, primaryMuscles, secondaryMuscles)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(
-            Modifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f).clip(KtShape.card).background(backdropColor()),
+            // Muscles mode: a square card, so the body (framed by its height) is a third bigger and the muscles read (UI 5)
+            Modifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(if (mus.shown) 1f else 4f / 3f).clip(KtShape.card).background(backdropColor()),
         ) {
             val a = assets?.getOrNull()
             if (a != null || LocalH3dPoster.current != null) {
@@ -422,6 +426,15 @@ private fun Viewer3dCard(
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
             }
+            // Muscles chosen but not downloaded yet: the view still shows skin, so say so on it (UI 14)
+            if (mus.mode && !mus.installed) {
+                Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.2f)))
+                Text(
+                    stringResource(R.string.h3d_muscles_not_downloaded), style = Kt.type.label, color = c.ink,
+                    modifier = Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(10.dp)).background(c.surface)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
         }
         // the controls sit under the view, so they never cover the feet or the floor contact
         Row(Modifier.padding(horizontal = margin).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -446,7 +459,7 @@ private fun Viewer3dCard(
     val a = assets?.getOrNull()
     if (full && (a != null || LocalH3dPoster.current != null)) {
         FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, credit = clip.credit != null, onClose = { full = false }, onFailed = onGlFailed,
-            mus = mus, musclesDesc = musclesDesc)
+            mus = mus, musclesDesc = musclesDesc, primaryMuscles = primaryMuscles, secondaryMuscles = secondaryMuscles)
     }
 }
 
@@ -611,6 +624,8 @@ private fun FullScreenViewer(
     onFailed: () -> Unit,
     mus: MusclesState? = null,
     musclesDesc: String? = null,
+    primaryMuscles: List<Pair<Muscle, String>> = emptyList(),
+    secondaryMuscles: List<Pair<Muscle, String>> = emptyList(),
 ) {
     val c = Kt.colors
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -686,9 +701,14 @@ private fun FullScreenViewer(
                 KtIconButton(Icons.Filled.Close, stringResource(R.string.h3d_close), onClose, background = c.surface)
                 Text(exerciseName, style = Kt.type.titleS, color = c.ink, maxLines = 2, modifier = Modifier.weight(1f))
             }
+            // the controls never take more than 45 % of the screen (big text scrolls inside them), so the body framed
+            // above them is never under a block of words (UI 4)
+            val maxControls = with(LocalDensity.current) { (heightPx * 0.45f).toDp() }
             Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(vertical = 12.dp)
-                    .onGloballyPositioned { if (heightPx > 0) bottomPx = (heightPx - it.positionInParent().y).toInt() },
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
+                    .onGloballyPositioned { if (heightPx > 0) bottomPx = (heightPx - it.positionInParent().y).toInt() }
+                    .then(if (heightPx > 0) Modifier.heightIn(max = maxControls) else Modifier)
+                    .verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -707,26 +727,19 @@ private fun FullScreenViewer(
                     KtIconButton(MinusIcon, stringResource(R.string.h3d_zoom_out), { controller.zoom(1f / ZOOM_STEP) }, background = c.surface)
                     KtIconButton(PlusIcon, stringResource(R.string.h3d_zoom_in), { controller.zoom(ZOOM_STEP) }, background = c.surface)
                 }
-                // the hint fades after the first gesture; it keeps its place, so the framing doesn't jump
-                Text(
-                    stringResource(R.string.h3d_hint_full), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp).alpha(hintAlpha),
-                )
+                // Skin | Muscles, the one-line legend, the tapped name, "Illustrative, not measured" + Credits (UI 3)
+                if (mus != null && mus.available) MusclesFullControls(mus, primaryMuscles, secondaryMuscles)
+                // the hint fades after the first gesture; it keeps its place, so the framing doesn't jump (in Muscles
+                // mode it leaves once faded: the legend needs the room more)
+                if (!(mus?.shown == true && touched && hintAlpha == 0f)) {
+                    Text(
+                        stringResource(R.string.h3d_hint_full), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp).alpha(hintAlpha),
+                    )
+                }
                 if (credit) {
                     Text(
                         stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
-                        modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp),
-                    )
-                }
-                if (mus != null && mus.shown) {
-                    // Muscles mode: the tapped name, the "illustrative" line and the pack's credit stay visible here too
-                    mus.namedText()?.let {
-                        Text(it, style = Kt.type.label, color = c.ink, textAlign = TextAlign.Center,
-                            modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp).semantics { liveRegion = LiveRegionMode.Polite })
-                    }
-                    Text(
-                        stringResource(R.string.h3d_illustrative) + " " + stringResource(R.string.h3d_credit_muscles_short),
-                        style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp),
                     )
                 }

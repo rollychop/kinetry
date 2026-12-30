@@ -72,17 +72,17 @@
     <!-- Settings → 3D view. -->
     <string name="h3d_settings_title">3D view</string>
     <string name="h3d_settings_row_sub">Body, skin tone, quality and downloads</string>
-    <string name="h3d_settings_intro">The 3D person shows squat moves. It is drawn on your phone from files you download once.</string>
+    <string name="h3d_settings_intro">The 3D person shows 17 moves, from squats to planks, walking and jogging. It is drawn on your phone from files you download once.</string>
     <string name="h3d_skin_tone">Skin tone</string>
     <string name="h3d_tone_light">Light</string>
     <string name="h3d_tone_medium">Medium</string>
     <string name="h3d_tone_brown">Brown</string>
     <string name="h3d_tone_deep">Deep</string>
     <string name="h3d_quality">Quality</string>
-    <string name="h3d_quality_sub">Battery saver draws a lighter body at 30 frames a second.</string>
+    <string name="h3d_quality_sub">Saver draws a lighter body at 30 frames a second, to save battery.</string>
     <string name="h3d_quality_auto">Auto</string>
     <string name="h3d_quality_high">High</string>
-    <string name="h3d_quality_saver">Battery saver</string>
+    <string name="h3d_quality_saver">Saver</string>
     <string name="h3d_downloads">Downloads</string>
     <string name="h3d_files">3D files on this phone</string>
     <string name="h3d_none_installed">None</string>
@@ -99,7 +99,7 @@
     <string name="h3d_mode_skin">Skin</string>
     <string name="h3d_mode_muscles">Muscles</string>
     <string name="h3d_muscles_title">See the muscles this move works</string>
-    <string name="h3d_muscles_body">Muscles and bones under see-through skin. Tap a muscle to see its name. One more download, then it works offline.</string>
+    <string name="h3d_muscles_body">Muscles and bones under see-through skin. Works offline after.</string>
     <!-- %1$s: the download's size. -->
     <string name="h3d_muscles_waiting_wifi">Muscles, %1$s, wait for Wi-Fi.</string>
     <string name="h3d_muscles_waiting_connection">Muscles, %1$s, wait for a connection.</string>
@@ -112,8 +112,8 @@
     <string name="h3d_tap_hint">Tap a muscle to see its name.</string>
     <!-- %1$s: a muscle or bone name. -->
     <string name="h3d_tapped">Tapped: %1$s</string>
-    <string name="h3d_side_left">%1$s, left side</string>
-    <string name="h3d_side_right">%1$s, right side</string>
+    <string name="h3d_side_left">%1$s, body\'s left side</string>
+    <string name="h3d_side_right">%1$s, body\'s right side</string>
     <string name="h3d_credit_muscles_short">Muscles: Écorché, CC BY-SA 4.0, from BodyParts3D and Z-Anatomy, modified. Full credits in Settings → 3D view.</string>
     <string name="h3d_credit_muscles">Muscles and bones: Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Modified by Kitewise for Kinetry (reduced, regrouped, fitted to the Kinetry body and rigged); our adapted files are shared under CC BY-SA 4.0 at github.com/rollychop/kinetry/releases (muscles3d). The muscle data stays under CC BY-SA 4.0 whatever the app\'s terms say.</string>
     <!-- TalkBack. %1$s: plain muscle names, comma-separated. -->
@@ -196,4 +196,12 @@
     <string name="h3d_mg_shin_bones">Shin bones (tibia, fibula)</string>
     <string name="h3d_mg_ribcage">Ribs and breastbone</string>
     <string name="h3d_mg_spine">Spine</string>
+    <!-- M4 fix round 1 -->
+    <string name="h3d_downloading_mb">Downloading… %1$s of %2$s MB</string>
+    <string name="h3d_size_mb">%1$s MB</string>
+    <string name="h3d_muscles_failed_open">Muscles couldn\'t open on this phone. The skin view stays.</string>
+    <string name="h3d_illustrative_short">Illustrative, not measured.</string>
+    <string name="h3d_credits_hide">Hide credits</string>
+    <string name="h3d_legend_flash">show on the body</string>
+    <string name="h3d_muscles_not_downloaded">Muscles: not downloaded yet</string>
 </resources>
