@@ -2,6 +2,7 @@ package app.klabs.kinetry.core.render3d
 
 import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.KMuscles
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -114,6 +115,27 @@ class HumanRenderer(private val gl: Gles) {
     private var uFlContact = 0; private var uFlViewport = 0; private var uFlTop = 0; private var uFlBottom = 0
     private var uBkViewport = 0; private var uBkTop = 0; private var uBkBottom = 0
 
+    // M4 Muscles mode: the muscles' program, the glass skin's two passes, buffers, highlight table
+    private var progMuscle = 0; private var progXray = 0; private var progDepth = 0
+    private var vaoMuscle = 0; private var vboMuscleDyn = 0; private var vboMuscleStatic = 0; private var iboMuscle = 0
+    private var vboOpaque = 0
+    private var muscleVerts = 0; private var muscleIndexCount = 0
+    private var muscleDyn: FloatBuffer? = null
+    private var muscleKinds = CharArray(0)
+    private val levels = FloatArray(4 * Shaders.MUSCLE_SLOTS)
+    private var anyLit = 0f
+    private var uMu = IntArray(MuscleU.N); private var uXr = IntArray(MuscleU.N); private var uDpVP = 0; private var uDpModel = 0
+    /** Muscles mode is drawn (the layer is loaded and [showMuscles] is on). */
+    val musclesShown: Boolean get() = showMuscles && muscleVerts > 0
+
+    /**
+     * Muscles mode (M4): the muscles and bones opaque, then the skin as glass over them (R15: a depth-only pre-pass,
+     * then one colour pass with GL_EQUAL, so only the nearest skin layer blends, once, in any order). Setting it
+     * re-poses the muscles at the next [pose].
+     */
+    var showMuscles = false
+        set(v) { field = v; body.musclesOn = v; poseValid = false }
+
     /** Fit of the current clip ([PosedBody.clipBounds]): sphere x, y, z, r, then cylinder y0, y1, rxz. */
     val fit = FloatArray(7)
     private val light = FloatArray(3)
@@ -143,6 +165,9 @@ class HumanRenderer(private val gl: Gles) {
         progShadow = program(Shaders.SHADOW_VS, Shaders.SHADOW_FS, "shadow")
         progBlur = program(Shaders.BACKDROP_VS, Shaders.BLUR_FS, "blur")
         progFloor = program(Shaders.FLOOR_VS, Shaders.FLOOR_FS, "floor")
+        progMuscle = program(Shaders.MUSCLE_VS, Shaders.MUSCLE_FS, "muscles")
+        progXray = program(Shaders.XRAY_VS, Shaders.BODY_XRAY_FS, "glass skin")
+        progDepth = program(Shaders.DEPTH_VS, Shaders.DEPTH_FS, "depth")
         locations()
 
         // body buffers
@@ -162,6 +187,12 @@ class HumanRenderer(private val gl: Gles) {
         idx.flipped()
         ibo = gl.genBuffer(); gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, ibo)
         gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, 2 * indexCount, idx, GL.STATIC_DRAW)
+        // Muscles mode: how opaque the glass skin stays per vertex (head, hands, feet: 1), attribute 3
+        val op = ByteBuffer.allocateDirect(4 * vertexCount).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        op.put(opaqueSkin(a.mesh)).flipped()
+        vboOpaque = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboOpaque)
+        gl.bufferData(GL.ARRAY_BUFFER, 4 * vertexCount, op, GL.STATIC_DRAW)
+        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, GL.FLOAT, false, 4, 0)
         gl.bindVertexArray(0)
 
         // floor: one big quad, the backdrop's colour hides its far edge
@@ -327,6 +358,14 @@ class HumanRenderer(private val gl: Gles) {
         gl.bufferData(GL.ARRAY_BUFFER, 6 * 4 * vertexCount, null, GL.STREAM_DRAW)
         gl.bufferSubData(GL.ARRAY_BUFFER, 0, 6 * 4 * vertexCount, dyn)
         gl.bindBuffer(GL.ARRAY_BUFFER, 0)
+        if (musclesShown) {
+            val md = muscleDyn!!
+            md.rewound(); md.put(body.muscleVertices, 0, 6 * muscleVerts); md.flipped()
+            gl.bindBuffer(GL.ARRAY_BUFFER, vboMuscleDyn)
+            gl.bufferData(GL.ARRAY_BUFFER, 6 * 4 * muscleVerts, null, GL.STREAM_DRAW)
+            gl.bufferSubData(GL.ARRAY_BUFFER, 0, 6 * 4 * muscleVerts, md)
+            gl.bindBuffer(GL.ARRAY_BUFFER, 0)
+        }
         for (i in partKind.indices) body.partMatrix(i, partM, 16 * i)
         body.contactPoints(contact)
         for (i in 0 until 6) {
@@ -404,6 +443,7 @@ class HumanRenderer(private val gl: Gles) {
         camera.aspect = width.toFloat() / height.coerceAtLeast(1)
         camera.setFit(fit)
         if (camera.pickPending) pick(camera)
+        if (camera.namePending) nameAt(camera)
         if (camera.followTri >= 0) {
             focusPoint(camera.followTri, camera.followU, camera.followV, camera.followSeg, camera.followT, hit)
             camera.followPoint(hit[0], hit[1], hit[2])
@@ -414,6 +454,7 @@ class HumanRenderer(private val gl: Gles) {
     /** The GL part of [draw], from the view-projection the last [aim] kept. */
     fun drawAimed(framebuffer: Int, width: Int, height: Int, look: Look) {
         if (!ready || !poseValid) throw RenderException("draw before pose")
+        lookExposure = look.exposure
         gl.bindFramebuffer(GL.FRAMEBUFFER, framebuffer)
         gl.viewport(0, 0, width, height)
         gl.depthMask(true)
@@ -469,8 +510,28 @@ class HumanRenderer(private val gl: Gles) {
         gl.uniform1f(uBodyAmbient, AMBIENT)
         gl.uniform3f(uBodyFillDir, fillDir[0], fillDir[1], fillDir[2])
         gl.uniform3f(uBodyFillCol, fillCol[0], fillCol[1], fillCol[2])
-        gl.bindVertexArray(vaoBody)
-        gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
+        if (musclesShown) {
+            drawMuscles()
+            // the glass skin: depth only first (nearest skin layer), then colour where depth is equal, blended once
+            gl.useProgram(progDepth)
+            gl.uniformMatrix4fv(uDpVP, vp, 0)
+            gl.uniformMatrix4fv(uDpModel, IDENTITY, 0)
+            gl.colorMask(false, false, false, false)
+            gl.depthFunc(GL.LESS)
+            gl.bindVertexArray(vaoBody)
+            gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
+            gl.colorMask(true, true, true, false)
+            gl.depthFunc(GL.EQUAL); gl.depthMask(false)
+            gl.enable(GL.BLEND); gl.blendFunc(GL.SRC_ALPHA, GL.ONE_MINUS_SRC_ALPHA)
+            gl.useProgram(progXray)
+            skinUniforms(uXr, look)
+            gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
+            gl.disable(GL.BLEND); gl.depthMask(true); gl.depthFunc(GL.LEQUAL)
+            gl.colorMask(true, true, true, true)
+        } else {
+            gl.bindVertexArray(vaoBody)
+            gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
+        }
 
         // the dumbbell(s): the eye program's plain lit surface (steel handle, rubber heads), two-sided
         if (body.propCount > 0) {
@@ -549,6 +610,165 @@ class HumanRenderer(private val gl: Gles) {
         }
         gl.bindVertexArray(0)
         gl.activeTexture(GL.TEXTURE0)
+    }
+
+    /**
+     * Loads the muscles layer bound to this body's LOD ([KMuscles.checkSkin]), or removes it (null). GL thread, after
+     * [setup]. Muscles mode shows it once [showMuscles] is on.
+     */
+    fun setMuscles(m: KMuscles?) {
+        releaseMuscles()
+        body.attachMuscles(m)
+        if (m == null) return
+        val n = m.vertexCount
+        muscleKinds = CharArray(m.groups.size) { m.kinds[it] }
+        vaoMuscle = gl.genVertexArray(); gl.bindVertexArray(vaoMuscle)
+        muscleDyn = ByteBuffer.allocateDirect(6 * 4 * n).order(ByteOrder.nativeOrder()).asFloatBuffer()
+        vboMuscleDyn = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboMuscleDyn)
+        gl.bufferData(GL.ARRAY_BUFFER, 6 * 4 * n, null, GL.STREAM_DRAW)
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, GL.FLOAT, false, 24, 0)
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, GL.FLOAT, false, 24, 12)
+        // static: sRGB colour (3 bytes) + group (1 byte), normalised colour, group as a plain number
+        val st = ByteBuffer.allocateDirect(4 * n).order(ByteOrder.nativeOrder())
+        for (i in 0 until n) { st.put(m.colour[3 * i]); st.put(m.colour[3 * i + 1]); st.put(m.colour[3 * i + 2]); st.put(m.group[i]) }
+        st.flipped()
+        vboMuscleStatic = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboMuscleStatic)
+        gl.bufferData(GL.ARRAY_BUFFER, 4 * n, st, GL.STATIC_DRAW)
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, GL.UNSIGNED_BYTE, true, 4, 0)
+        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, GL.UNSIGNED_BYTE, false, 4, 3)
+        val ix = ByteBuffer.allocateDirect(2 * m.indices.size).order(ByteOrder.nativeOrder()).asShortBuffer()
+        for (x in m.indices) ix.put(x.toShort())
+        ix.flipped()
+        iboMuscle = gl.genBuffer(); gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, iboMuscle)
+        gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, 2 * m.indices.size, ix, GL.STATIC_DRAW)
+        gl.bindVertexArray(0)
+        muscleVerts = n; muscleIndexCount = m.indices.size
+        setHighlight(FloatArray(0))
+        poseValid = false
+    }
+
+    /**
+     * The move's highlight per group (the pack's order, [app.klabs.kinetry.core.human3d.MuscleMap.levelsFor]): 1 main,
+     * 0.5 helper, 0 unlit. Bones and fill never grey out.
+     */
+    fun setHighlight(perGroup: FloatArray) {
+        levels.fill(0f)
+        var any = false
+        for (g in 0 until minOf(muscleKinds.size, levels.size)) {
+            val l = if (g < perGroup.size) perGroup[g] else 0f
+            levels[g] = if (muscleKinds[g] != 'm') -1f else l
+            if (muscleKinds[g] == 'm' && l > 0f) any = true
+        }
+        anyLit = if (any) 1f else 0f
+    }
+
+    private fun releaseMuscles() {
+        if (vaoMuscle != 0) gl.deleteVertexArray(vaoMuscle)
+        for (b in intArrayOf(vboMuscleDyn, vboMuscleStatic, iboMuscle)) if (b != 0) gl.deleteBuffer(b)
+        vaoMuscle = 0; vboMuscleDyn = 0; vboMuscleStatic = 0; iboMuscle = 0; muscleVerts = 0; muscleIndexCount = 0
+        muscleDyn = null
+    }
+
+    private fun drawMuscles() {
+        // the meshes wind counter-clockwise outward (glTF); two-sided, back faces lit as their front would be
+        gl.disable(GL.CULL_FACE); gl.frontFace(GL.CCW)
+        gl.useProgram(progMuscle)
+        val u = uMu
+        gl.uniformMatrix4fv(u[MuscleU.VP], vp, 0)
+        gl.uniformMatrix4fv(u[MuscleU.MODEL], IDENTITY, 0)
+        gl.uniform3f(u[MuscleU.EYE], eye[0], eye[1], eye[2])
+        gl.uniform3fv(u[MuscleU.SH], 9, sh)
+        gl.uniform1f(u[MuscleU.EXPOSURE], lookExposure * BODY_EXPOSURE)
+        gl.uniform1f(u[MuscleU.ENV_LOD], envMaxLod)
+        gl.uniform1i(u[MuscleU.ENV], 1)
+        gl.uniform3f(u[MuscleU.MAT], MUSCLE_ROUGHNESS, MUSCLE_SPECULAR, 1f)
+        gl.uniform3f(u[MuscleU.KEY_DIR], keyDir[0], keyDir[1], keyDir[2])
+        gl.uniform3f(u[MuscleU.KEY_COL], keyCol[0], keyCol[1], keyCol[2])
+        gl.uniform1f(u[MuscleU.AMBIENT], MUSCLE_AMBIENT)
+        gl.uniform3f(u[MuscleU.FILL_DIR], fillDir[0], fillDir[1], fillDir[2])
+        gl.uniform3f(u[MuscleU.FILL_COL], fillCol[0], fillCol[1], fillCol[2])
+        gl.uniform4fv(u[MuscleU.LEVEL], Shaders.MUSCLE_SLOTS, levels)
+        gl.uniform1f(u[MuscleU.ANY_LIT], anyLit)
+        gl.uniform3f(u[MuscleU.HIGHLIGHT], HIGHLIGHT[0], HIGHLIGHT[1], HIGHLIGHT[2])
+        gl.bindVertexArray(vaoMuscle)
+        gl.drawElements(GL.TRIANGLES, muscleIndexCount, GL.UNSIGNED_SHORT, 0)
+    }
+
+    private var lookExposure = 1f
+
+    /** The glass skin's uniforms (the body's own, plus nothing): textures stay on the units the body bound. */
+    private fun skinUniforms(u: IntArray, look: Look) {
+        gl.uniformMatrix4fv(u[MuscleU.VP], vp, 0)
+        gl.uniformMatrix4fv(u[MuscleU.MODEL], IDENTITY, 0)
+        gl.uniform3f(u[MuscleU.EYE], eye[0], eye[1], eye[2])
+        gl.uniform3fv(u[MuscleU.SH], 9, sh)
+        gl.uniform3f(u[MuscleU.TONE], tone[0], tone[1], tone[2])
+        gl.uniform3f(u[MuscleU.SKIN], skinLin[0], skinLin[1], skinLin[2])
+        gl.uniform3f(u[MuscleU.MAT], 0.6f, 1f, 1f)
+        gl.uniform1f(u[MuscleU.EXPOSURE], look.exposure * BODY_EXPOSURE)
+        gl.uniform1f(u[MuscleU.ENV_LOD], envMaxLod)
+        gl.uniform1i(u[MuscleU.ALBEDO], 0); gl.uniform1i(u[MuscleU.ENV], 1); gl.uniform1i(u[MuscleU.MASK], 2); gl.uniform1i(u[MuscleU.AO], 4)
+        gl.uniform3f(u[MuscleU.KEY_DIR], keyDir[0], keyDir[1], keyDir[2])
+        gl.uniform3f(u[MuscleU.KEY_COL], keyCol[0], keyCol[1], keyCol[2])
+        gl.uniform1f(u[MuscleU.AMBIENT], AMBIENT)
+        gl.uniform3f(u[MuscleU.FILL_DIR], fillDir[0], fillDir[1], fillDir[2])
+        gl.uniform3f(u[MuscleU.FILL_COL], fillCol[0], fillCol[1], fillCol[2])
+    }
+
+    /** Uniform slots of the muscles and glass-skin programs. */
+    private object MuscleU {
+        const val VP = 0; const val MODEL = 1; const val EYE = 2; const val SH = 3; const val EXPOSURE = 4; const val ENV_LOD = 5
+        const val ALBEDO = 6; const val ENV = 7; const val MAT = 8; const val KEY_DIR = 9; const val KEY_COL = 10; const val AMBIENT = 11
+        const val FILL_DIR = 12; const val FILL_COL = 13; const val TONE = 14; const val SKIN = 15; const val MASK = 16; const val AO = 17
+        const val LEVEL = 18; const val ANY_LIT = 19; const val HIGHLIGHT = 20
+        const val N = 21
+        val NAMES = arrayOf(
+            "uViewProj", "uModel", "uEye", "uSh", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv", "uMat", "uKeyDir", "uKeyCol",
+            "uAmbient", "uFillDir", "uFillCol", "uTone", "uSkinPaint", "uMask", "uAo", "uLevel", "uAnyLit", "uHighlight",
+        )
+    }
+
+    private val nameHit = FloatArray(3)
+
+    /** A single tap in Muscles mode: the muscle under the finger, named through [OrbitCamera.onNamed]. */
+    private fun nameAt(camera: OrbitCamera) {
+        camera.ray(camera.nameX, camera.nameY, rayO, rayD)
+        camera.nameDone()
+        val cb = camera.onNamed ?: return
+        if (!musclesShown) return
+        // the glass skin's opaque parts (head, hands, feet) hide what is under them
+        val onBody = body.raycast(rayO, rayD, hit)
+        val hitBody = if (onBody) hit[3] else Float.MAX_VALUE
+        val onMuscle = body.raycastMuscles(rayO, rayD, nameHit)
+        if (!onMuscle) { cb(-1, 0); return }
+        if (onBody && hitBody < nameHit[2] && opaqueAt(hit[0].toInt(), hit[1], hit[2]) > 0.5f) { cb(-1, 0); return }
+        cb(nameHit[0].toInt(), nameHit[1].toInt())
+    }
+
+    private var opaque = FloatArray(0)
+
+    private fun opaqueAt(tri: Int, u: Float, v: Float): Float {
+        val ix = body.mesh.indices
+        return (1 - u - v) * opaque[ix[3 * tri]] + u * opaque[ix[3 * tri + 1]] + v * opaque[ix[3 * tri + 2]]
+    }
+
+    /** Per skin vertex: 1 on the head, hands and feet (contact segment 0), blended over a few edges into the glass. */
+    private fun opaqueSkin(m: KMesh): FloatArray {
+        val n = m.vertexCount
+        var o = FloatArray(n) { if (m.segments[it].toInt() == 0) 1f else 0f }
+        val sum = FloatArray(n); val cnt = IntArray(n)
+        val ix = m.indices
+        repeat(OPAQUE_BLEND_ROUNDS) {
+            sum.fill(0f); cnt.fill(0)
+            for (t in 0 until ix.size / 3) for (e in 0 until 3) {
+                val a = ix[3 * t + e]; val b = ix[3 * t + (e + 1) % 3]
+                sum[a] += o[b]; cnt[a]++; sum[b] += o[a]; cnt[b]++
+            }
+            o = FloatArray(n) { if (cnt[it] > 0) 0.5f * o[it] + 0.5f * sum[it] / cnt[it] else o[it] }
+        }
+        for (i in 0 until n) o[i] = smooth(0.15f, 0.85f, o[i])
+        opaque = o
+        return o
     }
 
     private val rayO = FloatArray(3)
@@ -646,8 +866,9 @@ class HumanRenderer(private val gl: Gles) {
     fun release() {
         if (!ready) return
         ready = false
-        for (p in intArrayOf(progBody, progEye, progHair, progHairCut, progShadow, progBlur, progFloor, progBack)) gl.deleteProgram(p)
-        for (b in intArrayOf(vboDyn, vboUv, ibo, vboFloor, vboProp, iboProp) + partBuf) gl.deleteBuffer(b)
+        releaseMuscles()
+        for (p in intArrayOf(progBody, progEye, progHair, progHairCut, progShadow, progBlur, progFloor, progBack, progMuscle, progXray, progDepth)) gl.deleteProgram(p)
+        for (b in intArrayOf(vboDyn, vboUv, ibo, vboFloor, vboProp, iboProp, vboOpaque) + partBuf) gl.deleteBuffer(b)
         for (v in intArrayOf(vaoBody, vaoFloor, vaoEmpty, vaoProp) + partVao) gl.deleteVertexArray(v)
         for (t in intArrayOf(texAlbedo, texMask, texAo, texEnv, texShadow[0], texShadow[1], texSteel, texRubber) + partTex) gl.deleteTexture(t)
         if (texNormal != 0) gl.deleteTexture(texNormal)
@@ -670,6 +891,8 @@ class HumanRenderer(private val gl: Gles) {
         uFlRect = u(progFloor, "uRect"); uFlStrength = u(progFloor, "uShadowStrength"); uFlContact = u(progFloor, "uContact")
         uFlViewport = u(progFloor, "uViewport"); uFlTop = u(progFloor, "uTop"); uFlBottom = u(progFloor, "uBottom")
         uBkViewport = u(progBack, "uViewport"); uBkTop = u(progBack, "uTop"); uBkBottom = u(progBack, "uBottom")
+        for (j in 0 until MuscleU.N) { uMu[j] = u(progMuscle, MuscleU.NAMES[j]); uXr[j] = u(progXray, MuscleU.NAMES[j]) }
+        uDpVP = u(progDepth, "uViewProj"); uDpModel = u(progDepth, "uModel")
     }
 
     private fun program(vs: String, fs: String, name: String): Int {
@@ -793,6 +1016,13 @@ class HumanRenderer(private val gl: Gles) {
                 out[k] = ((lo + hi) / 2).toFloat()
             }
         }
+        /** Muscles mode: wet-ish muscle (some sheen), more ambient so the deep red keeps its form, the highlight's colour (linear). */
+        const val MUSCLE_ROUGHNESS = 0.42f
+        const val MUSCLE_SPECULAR = 0.6f
+        const val MUSCLE_AMBIENT = 0.34f
+        val HIGHLIGHT = floatArrayOf(0.98f, 0.46f, 0.08f)
+        /** Rounds of blur from the opaque head, hands and feet into the glass skin (about 2–3 cm). */
+        const val OPAQUE_BLEND_ROUNDS = 4
         /** Eyes: glossy (the catchlight), and a little less diffuse light (the lids shade them). */
         const val EYE_ROUGHNESS = 0.12f
         const val EYE_DIFFUSE = 0.85f

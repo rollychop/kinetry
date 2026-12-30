@@ -4,6 +4,8 @@ import app.klabs.kinetry.core.human3d.BodyDeformer
 import app.klabs.kinetry.core.human3d.BodyFrame
 import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.KMuscles
+import app.klabs.kinetry.core.human3d.MuscleDeformer
 import app.klabs.kinetry.core.human3d.Motion3d
 import app.klabs.kinetry.core.human3d.Pose3d
 import app.klabs.kinetry.core.human3d.Prop
@@ -146,11 +148,69 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
         propM[o + 12] = pm[9].toFloat(); propM[o + 13] = pm[10].toFloat(); propM[o + 14] = pm[11].toFloat(); propM[o + 15] = 1f
     }
 
-    /** Poses the body for a logical [p] and fills [vertices]. */
+    /** Poses the body for a logical [p] and fills [vertices] (and [muscleVertices] while [musclesOn]). */
     fun update(p: Pose3d) {
+        val md = muscleDeformer
+        deformer.keepLbs = md != null && musclesOn
         deformer.deform(p, boneM)
         geometricNormals(deformer.positions)
         addDetail()
+        if (md != null && musclesOn) {
+            md.deform(boneM, deformer.lbsPositions, deformer.positions)
+            val mp = md.positions; val mn = md.normals; val out = muscleVertices
+            for (i in 0 until md.muscles.vertexCount) {
+                val o = 6 * i
+                out[o] = mp[3 * i].toFloat(); out[o + 1] = mp[3 * i + 1].toFloat(); out[o + 2] = mp[3 * i + 2].toFloat()
+                out[o + 3] = mn[3 * i]; out[o + 4] = mn[3 * i + 1]; out[o + 5] = mn[3 * i + 2]
+            }
+        }
+    }
+
+    /** The muscles layer bound to this body's LOD (M4), or null. */
+    var muscleDeformer: MuscleDeformer? = null
+        private set
+    /** Interleaved posed position + normal of the muscles, 6 floats per vertex, after [update] with [musclesOn]. */
+    var muscleVertices = FloatArray(0)
+        private set
+    /** Pose the muscles too (Muscles mode); off, they cost nothing. */
+    var musclesOn = false
+
+    /** Binds [m] (bound to this LOD's skin: [KMuscles.checkSkin]) or removes the layer (null). */
+    fun attachMuscles(m: KMuscles?) {
+        muscleDeformer = m?.let { MuscleDeformer(it, mesh) }
+        muscleVertices = FloatArray(6 * (m?.vertexCount ?: 0))
+    }
+
+    /**
+     * Ray test against the posed muscles (after [update] with [musclesOn]): the nearest triangle's group index and
+     * side into [out] (group, side, distance); false on a miss. Bones and fill count as hits (they hide what is
+     * behind them) but report their own group.
+     */
+    fun raycastMuscles(o: FloatArray, d: FloatArray, out: FloatArray): Boolean {
+        val md = muscleDeformer ?: return false
+        val idx = md.muscles.indices; val p = muscleVertices
+        var best = Float.MAX_VALUE; var bt = -1
+        for (t in 0 until idx.size / 3) {
+            val a = 6 * idx[3 * t]; val b = 6 * idx[3 * t + 1]; val c = 6 * idx[3 * t + 2]
+            val e1x = p[b] - p[a]; val e1y = p[b + 1] - p[a + 1]; val e1z = p[b + 2] - p[a + 2]
+            val e2x = p[c] - p[a]; val e2y = p[c + 1] - p[a + 1]; val e2z = p[c + 2] - p[a + 2]
+            val hx = d[1] * e2z - d[2] * e2y; val hy = d[2] * e2x - d[0] * e2z; val hz = d[0] * e2y - d[1] * e2x
+            val det = e1x * hx + e1y * hy + e1z * hz
+            if (det > -1e-12f && det < 1e-12f) continue
+            val inv = 1f / det
+            val sx = o[0] - p[a]; val sy = o[1] - p[a + 1]; val sz = o[2] - p[a + 2]
+            val u = inv * (sx * hx + sy * hy + sz * hz)
+            if (u < 0f || u > 1f) continue
+            val qx = sy * e1z - sz * e1y; val qy = sz * e1x - sx * e1z; val qz = sx * e1y - sy * e1x
+            val v = inv * (d[0] * qx + d[1] * qy + d[2] * qz)
+            if (v < 0f || u + v > 1f) continue
+            val dist = inv * (e2x * qx + e2y * qy + e2z * qz)
+            if (dist > 1e-4f && dist < best) { best = dist; bt = t }
+        }
+        if (bt < 0) return false
+        val vi = idx[3 * bt]
+        out[0] = (md.muscles.group[vi].toInt() and 0xff).toFloat(); out[1] = md.muscles.side(vi).toFloat(); out[2] = best
+        return true
     }
 
     /**

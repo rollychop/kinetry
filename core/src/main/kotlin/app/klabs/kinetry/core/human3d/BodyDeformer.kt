@@ -33,6 +33,12 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
     val positions = DoubleArray(3 * v)
     /** Posed logical joints after [deform], 3 per joint (Pose3d order). */
     val joints = DoubleArray(3 * Pose3d.N)
+    /**
+     * The LBS-only positions of the last [deform] (3 per vertex), kept while [keepLbs] is set: the muscles layer (M4)
+     * takes the skin's own pose offset (final - LBS) at each anchor.
+     */
+    val lbsPositions = DoubleArray(3 * v)
+    var keepLbs = false
     /** Corrective weights after [deform], per [KMesh.correctives] entry. */
     val shapeWeights = DoubleArray(mesh.correctives.size)
 
@@ -99,6 +105,7 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
     /** Full deformation for bone matrices [m] (12 per bone, as [Skeleton.pose] and .kfix give). */
     fun deform(m: DoubleArray) {
         lbs(m)
+        if (keepLbs) System.arraycopy(positions, 0, lbsPositions, 0, 3 * v)
         logicalJoints(m)
         addCorrectives(m, positions)
         contact()
