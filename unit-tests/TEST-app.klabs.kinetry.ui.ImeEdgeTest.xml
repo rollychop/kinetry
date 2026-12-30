@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ImeEdgeTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:31:24.875Z" hostname="runnervmee2he" time="4.555">
+  <properties/>
+  <testcase name="keyboardGrowsFieldFollows" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.703"/>
+  <testcase name="barFrameSameFrameAsTheBar" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.077"/>
+  <testcase name="barcodeNumberSheet" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.381"/>
+  <testcase name="rotationKeepsVideoLink" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.222"/>
+  <testcase name="plateSheetRename" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.306"/>
+  <testcase name="doneOnPlateNameSaves" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.207"/>
+  <testcase name="keyboardDownThenUpAgain" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.19"/>
+  <testcase name="barFrameKeyboardUp" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.085"/>
+  <testcase name="barFrameKeyboardDown" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.066"/>
+  <testcase name="doneOnBarcodeLooksUp" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.152"/>
+  <testcase name="nextOnTheLastFieldClosesTheKeyboard" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.191"/>
+  <testcase name="videoLinkDoneSaves" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.166"/>
+  <testcase name="rotationKeepsReadingsAndFieldClear" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.188"/>
+  <testcase name="libraryPickerSearch" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.402"/>
+  <testcase name="nextMovesToTheNextField" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.13"/>
+  <testcase name="moveToAnotherFieldWithKeyboardUp" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.177"/>
+  <testcase name="foodTabStickyBarSitsOnTheAppBar" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.156"/>
+  <testcase name="rotationWhileRenamingAPlate" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.149"/>
+  <testcase name="foodSearchField" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.11"/>
+  <testcase name="doneOnCustomKcalSaves" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.155"/>
+  <testcase name="doneOnEmptyCustomKcalDoesNothing" classname="app.klabs.kinetry.ui.ImeEdgeTest" time="0.341"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

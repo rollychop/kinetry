@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:47:30.117Z" hostname="runnervmee2he" time="17.809">
+  <properties/>
+  <testcase name="settingsPaused" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="10.835"/>
+  <testcase name="settingsInstalled" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.515"/>
+  <testcase name="settingsDownload" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.353"/>
+  <testcase name="settingsWaitingForWifi" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.373"/>
+  <testcase name="dietSettingsRow" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.579"/>
+  <testcase name="failed" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.502"/>
+  <testcase name="picked" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="1.183"/>
+  <testcase name="result" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.248"/>
+  <testcase name="permission" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.231"/>
+  <testcase name="settingsOff" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.238"/>
+  <testcase name="settingsNoFoodData" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.405"/>
+  <testcase name="ready" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.288"/>
+  <testcase name="noCamera" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.23"/>
+  <testcase name="looking" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.343"/>
+  <testcase name="permissionDenied" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.235"/>
+  <testcase name="settingsDownloading" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.251"/>
+  <testcase name="settingsUnavailable" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.236"/>
+  <testcase name="searchBar" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.451"/>
+  <testcase name="notFood" classname="app.klabs.kinetry.ui.ScreenshotsTestPhotoHindi" time="0.309"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

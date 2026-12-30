@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestGuided" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:46:12.370Z" hostname="runnervmee2he" time="23.124">
+  <properties/>
+  <testcase name="playerRep[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="11.823"/>
+  <testcase name="finishReview[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="1.244"/>
+  <testcase name="handsFreeLeadIn[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.36"/>
+  <testcase name="handsFreePicker[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.476"/>
+  <testcase name="handsFreeFloor[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.288"/>
+  <testcase name="handsFreePocket[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.307"/>
+  <testcase name="playerLeadIn[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.49"/>
+  <testcase name="breathSheetCustom[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="1.024"/>
+  <testcase name="settingsRows[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.411"/>
+  <testcase name="breathSheet[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.626"/>
+  <testcase name="moreSheet[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.68"/>
+  <testcase name="playerChip[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.347"/>
+  <testcase name="playerHeld[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.275"/>
+  <testcase name="playerRep[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.323"/>
+  <testcase name="finishReview[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.509"/>
+  <testcase name="handsFreeLeadIn[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.247"/>
+  <testcase name="handsFreePicker[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.279"/>
+  <testcase name="handsFreeFloor[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.232"/>
+  <testcase name="handsFreePocket[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.217"/>
+  <testcase name="playerLeadIn[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.278"/>
+  <testcase name="breathSheetCustom[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.431"/>
+  <testcase name="settingsRows[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.369"/>
+  <testcase name="breathSheet[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.595"/>
+  <testcase name="moreSheet[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.716"/>
+  <testcase name="playerChip[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.264"/>
+  <testcase name="playerHeld[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTestGuided" time="0.291"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

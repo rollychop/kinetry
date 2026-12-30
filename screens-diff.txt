@@ -1,0 +1,52 @@
+Compared 1082 screenshots (1082 base, 1102 new): 51 differences
+  added    86e-h3d-muscles-offer-big-text.png
+  added    86e-h3d-muscles-offer-dark.png
+  added    86e-h3d-muscles-offer-hindi.png
+  added    86e-h3d-muscles-offer-light.png
+  added    86f-h3d-muscles-downloading-big-text.png
+  added    86f-h3d-muscles-downloading-dark.png
+  added    86f-h3d-muscles-downloading-hindi.png
+  added    86f-h3d-muscles-downloading-light.png
+  added    86g-h3d-muscles-big-text.png
+  added    86g-h3d-muscles-dark.png
+  added    86g-h3d-muscles-hindi.png
+  added    86g-h3d-muscles-light.png
+  added    86h-h3d-muscles-full-big-text.png
+  added    86h-h3d-muscles-full-dark.png
+  added    86h-h3d-muscles-full-hindi.png
+  added    86h-h3d-muscles-full-light.png
+  added    88b-h3d-settings-credits-big-text.png
+  added    88b-h3d-settings-credits-dark.png
+  added    88b-h3d-settings-credits-hindi.png
+  added    88b-h3d-settings-credits-light.png
+  changed  85-h3d-ready-big-text.png: 183848 pixels changed, box x60-1019 y1271-1988
+  changed  85-h3d-ready-dark.png: 251432 pixels changed, box x60-1019 y1263-2173
+  changed  85-h3d-ready-hindi.png: 242336 pixels changed, box x60-1019 y1263-2180
+  changed  85-h3d-ready-light.png: 251499 pixels changed, box x60-1019 y1263-2173
+  changed  86-h3d-full-screen-big-text.png: 321889 pixels changed, box x36-1079 y1586-2061
+  changed  86-h3d-full-screen-dark.png: 310839 pixels changed, box x36-1074 y1761-2228
+  changed  86-h3d-full-screen-hindi.png: 280206 pixels changed, box x36-1043 y1695-2162
+  changed  86-h3d-full-screen-light.png: 310775 pixels changed, box x36-1074 y1761-2228
+  changed  86b-h3d-curl-big-text.png: 185500 pixels changed, box x60-1019 y1271-1988
+  changed  86b-h3d-curl-dark.png: 246014 pixels changed, box x60-1019 y1263-2173
+  changed  86b-h3d-curl-hindi.png: 241432 pixels changed, box x60-1019 y1263-2180
+  changed  86b-h3d-curl-light.png: 246057 pixels changed, box x60-1019 y1263-2173
+  changed  86c-h3d-walk-big-text.png: 197988 pixels changed, box x60-1019 y1271-1988
+  changed  86c-h3d-walk-dark.png: 223261 pixels changed, box x60-1019 y1263-2173
+  changed  86c-h3d-walk-hindi.png: 226786 pixels changed, box x60-1019 y1263-2180
+  changed  86c-h3d-walk-light.png: 223772 pixels changed, box x60-1019 y1263-2173
+  changed  86d-h3d-walk-full-big-text.png: 321905 pixels changed, box x36-1079 y1282-1757
+  changed  86d-h3d-walk-full-dark.png: 310839 pixels changed, box x36-1074 y1624-2091
+  changed  86d-h3d-walk-full-hindi.png: 280206 pixels changed, box x36-1043 y1552-2019
+  changed  86d-h3d-walk-full-light.png: 310774 pixels changed, box x36-1074 y1624-2091
+  changed  88-h3d-settings-big-text.png: 478402 pixels changed, box x60-1019 y319-2399
+  changed  88-h3d-settings-dark.png: 454350 pixels changed, box x60-1019 y303-2399
+  changed  88-h3d-settings-hindi.png: 658522 pixels changed, box x60-1019 y307-2399
+  changed  88-h3d-settings-light.png: 454842 pixels changed, box x60-1019 y303-2399
+  changed  89-h3d-settings-not-downloaded-big-text.png: 451160 pixels changed, box x60-1019 y319-2399
+  changed  89-h3d-settings-not-downloaded-dark.png: 454785 pixels changed, box x60-1019 y303-2399
+  changed  89-h3d-settings-not-downloaded-hindi.png: 671740 pixels changed, box x60-1019 y307-2399
+  changed  89-h3d-settings-not-downloaded-light.png: 455406 pixels changed, box x60-1019 y303-2399
+  changed  97e-breath-licences-dark.png: 656580 pixels changed, box x60-1019 y168-2375
+  changed  97e-breath-licences-hindi.png: 733739 pixels changed, box x60-1019 y168-2375
+  changed  97e-breath-licences-light.png: 657208 pixels changed, box x60-1019 y168-2375

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.ReplayRepositoryEdgeTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T18:31:19.426Z" hostname="runnervmee2he" time="0.422">
+  <properties/>
+  <testcase name="deletingOneSetOfManyDeletesOnlyItsReplayAndUndoDoesNotRelinkIt" classname="app.klabs.kinetry.data.ReplayRepositoryEdgeTest" time="0.073"/>
+  <testcase name="clearingMoreIdsThanSqliteTakesInOneStatementWorks" classname="app.klabs.kinetry.data.ReplayRepositoryEdgeTest" time="0.056"/>
+  <testcase name="deleteAllReplaysKeepsEverySetAndForgetsEveryLink" classname="app.klabs.kinetry.data.ReplayRepositoryEdgeTest" time="0.116"/>
+  <testcase name="deletingAMissingSessionOrSetIsHarmless" classname="app.klabs.kinetry.data.ReplayRepositoryEdgeTest" time="0.039"/>
+  <testcase name="aRowWhoseFileIsGoneDeletesCleanly" classname="app.klabs.kinetry.data.ReplayRepositoryEdgeTest" time="0.039"/>
+  <testcase name="aCameraResultWithoutAReplayHasANullIdEverywhere" classname="app.klabs.kinetry.data.ReplayRepositoryEdgeTest" time="0.043"/>
+  <testcase name="mergeImportKeepsEveryReplayAndReplaceDropsOnlyLinkedOnes" classname="app.klabs.kinetry.data.ReplayRepositoryEdgeTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
