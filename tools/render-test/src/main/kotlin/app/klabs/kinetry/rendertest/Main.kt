@@ -1,6 +1,8 @@
 package app.klabs.kinetry.rendertest
 
 import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.LungeClips
+import app.klabs.kinetry.core.human3d.PushClips
 import app.klabs.kinetry.core.human3d.ArmClips
 import app.klabs.kinetry.core.human3d.GaitMove
 import app.klabs.kinetry.core.human3d.Moves3d
@@ -109,6 +111,13 @@ fun main(args: Array<String>) {
         for (m in Moves3d.M3) {
             r.setClip(m); r.pose(ViewerController.bottomTime(m))
             goldenSet["$sex-m3-${m.id}"] = target.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT)
+        }
+        // a second pose from the side for the moves whose other half matters: the push-up's top, the lunge's step
+        // out, the walk's swing (a third of the stride on), so a hand, a foot or a swing leg that moves shows too
+        for ((m, t) in listOf(PushClips.PUSH_UP to 0.0, LungeClips.FORWARD to 0.35 * LungeClips.FORWARD.period, GaitMove.WALK to 0.33 * GaitMove.WALK.period)) {
+            r.setClip(m); r.pose(t)
+            val cam = OrbitCamera(); cam.preset(OrbitCamera.Preset.SIDE, instant = true)
+            goldenSet["$sex-m3-${m.id}-side"] = target.render(r, cam, HumanRenderer.Look.LIGHT)
         }
         r.checkError("m3 goldens $sex")
         target.release(); r.release()
@@ -310,6 +319,23 @@ fun main(args: Array<String>) {
             }
         }
         tallM3.release()
+        // M3 motion check: every move's loop, twice, at 30 fps, three-quarter (female; the male too for the held dumbbells)
+        val small = Target(gl, 360, 480, 4)
+        for (sex in listOf("f", "m")) {
+            val rr = if (sex == "f") r else renderer("m", 0)
+            for (m in Moves3d.M3) {
+                if (sex == "m" && m.prop == Prop.NONE) continue
+                val cdir = File(out, "clips/$sex-${m.id}").apply { mkdirs() }
+                rr.setClip(m)
+                val frames = minOf((2 * m.period * 30).toInt(), 999)
+                for (i in 0 until frames) {
+                    rr.pose(i / 30.0)
+                    ImageIO.write(small.render(rr, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(cdir, "f%03d.png".format(i)))
+                }
+            }
+            if (sex == "m") rr.release()
+        }
+        small.release()
         big.release(); r.release()
     }
 

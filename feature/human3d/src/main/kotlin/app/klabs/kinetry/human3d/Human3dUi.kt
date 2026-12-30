@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.klabs.kinetry.core.human3d.GaitMove
 import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.Prop
 import app.klabs.kinetry.core.human3d.Human3dPackException
@@ -410,6 +411,8 @@ private fun Viewer3dCard(
         }
         val notes = buildList {
             if (withoutWeight) add(stringResource(R.string.h3d_without_weight))
+            // a walk or jog plays in place: the floor moves back under the feet, as on a treadmill
+            if (clip is GaitMove) add(stringResource(R.string.h3d_in_place))
             add(stringResource(R.string.h3d_hint_inline))
             if (ui.hot) add(stringResource(R.string.h3d_hot))
         }

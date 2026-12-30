@@ -72,6 +72,16 @@ jobs:
             ffmpeg -loglevel error -y -framerate 30 -i $O/orbit-close/f%03d.png -c:v libx264 -pix_fmt yuv420p -crf 18 $O/orbit-close.mp4
             ffmpeg -loglevel error -y -framerate 30 -i $O/orbit-close/f%03d.png -vf "fps=15,scale=360:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" $O/orbit-close.gif
           fi
+          # M3: each move's loop twice at 30 fps; played at 30 (1x) and 15 fps (half speed); the frames are dropped after
+          if [ -d $O/clips ]; then
+            for d in $O/clips/*/; do
+              n=$(basename "$d")
+              ffmpeg -loglevel error -y -framerate 30 -i "$d/f%03d.png" -c:v libx264 -pix_fmt yuv420p -crf 20 "$O/clips/$n-1x.mp4"
+              ffmpeg -loglevel error -y -framerate 15 -i "$d/f%03d.png" -c:v libx264 -pix_fmt yuv420p -crf 20 "$O/clips/$n-half.mp4"
+              rm -rf "$d"
+            done
+            ls -l $O/clips
+          fi
       - name: Keep the output
         if: always()
         run: |
