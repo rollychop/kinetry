@@ -114,32 +114,30 @@ class BodyFrame(
             }
             val hands = listOf("l", "r").map { side -> hand(mesh, side, ::dominant) }
             // kneecap profile, measured on the deformed mesh with both knees bent 90 deg (the kneeling pose: thighs in
-            // their rest direction, shins turned straight back): the support distance in each direction, a soft max
-            // (log-sum-exp over 4 mm) against facets
+            // their rest direction, shins turned straight back): the support distance in each direction
             val kneel = Pose3d()
             val rx90 = DoubleArray(9).also { H3.rodrigues(1.0, 0.0, 0.0, Math.PI / 2, it, 0) }
             kneel.set(Pose3d.index("knee_l"), rx90); kneel.set(Pose3d.index("knee_r"), rx90)
             val def = BodyDeformer(mesh)
             def.deform(kneel, DoubleArray(12 * mesh.bones.size))
             val kp = def.positions
-            val kneeProfile = (0..12).map { step ->
+            val raw = (0..12).map { step ->
                 val a = Math.toRadians(5.0 * step)
                 val dy = -kotlin.math.sin(a); val dz = kotlin.math.cos(a)
                 listOf("knee_l", "knee_r").map { name ->
                     val j = Pose3d.index(name)
                     val jx = def.joints[3 * j]; val jy = def.joints[3 * j + 1]; val jz = def.joints[3 * j + 2]
                     var best = 0.0
-                    val ps = ArrayList<Double>()
                     for (i in 0 until v) {
                         val ex = kp[3 * i] - jx; val ey = kp[3 * i + 1] - jy; val ez = kp[3 * i + 2] - jz
                         if (ex * ex + ey * ey + ez * ez > 0.12 * 0.12) continue
-                        val pr = ey * dy + ez * dz
-                        ps += pr; if (pr > best) best = pr
+                        best = max(best, ey * dy + ez * dz)
                     }
-                    val tau = 0.004
-                    best + tau * kotlin.math.ln(ps.sumOf { kotlin.math.exp((it - best) / tau) })
+                    best
                 }.average()
             }
+            // a light 1-2-1 smoothing across the angles against facets (never below the plain support: no dipping)
+            val kneeProfile = raw.indices.map { i -> max(raw[i], (raw[maxOf(i - 1, 0)] + 2 * raw[i] + raw[minOf(i + 1, raw.size - 1)]) / 4) }
             return BodyFrame(
                 sex, maxY - minY,
                 mesh.bones.map { BoneSpec(it.name, it.parent, it.control, it.twistDriver, it.twistFraction, listOf(it.bindX, it.bindY, it.bindZ)) },
