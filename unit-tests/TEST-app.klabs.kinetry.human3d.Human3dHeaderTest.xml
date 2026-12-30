@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dHeaderTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:34:54.727Z" hostname="runnervmee2he" time="9.739">
+  <properties/>
+  <testcase name="readyOpensIn3dWithADescriptionAndTurnActions" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="8.675"/>
+  <testcase name="downloadingShowsProgressAndCancel" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.535"/>
+  <testcase name="withoutGles3OrA3dClipOnlyTheDrawingShows" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.142"/>
+  <testcase name="firstOpenShowsTheDrawingThenAsksWithFemalePreselectedAndDownloadsOnlyOnTap" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.205"/>
+  <testcase name="notNowGoesBackToTheDrawingAndRemembersIt" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.181"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

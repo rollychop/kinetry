@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.GuidedSettingsBreakTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:39:53.004Z" hostname="runnervmee2he" time="0.052">
+  <properties/>
+  <testcase name="anUnknownLevelReadsAsTheDefaultNotACrash" classname="app.klabs.kinetry.data.GuidedSettingsBreakTest" time="0.006"/>
+  <testcase name="everyEarlierLevelKeepsItsMeaning" classname="app.klabs.kinetry.data.GuidedSettingsBreakTest" time="0.029"/>
+  <testcase name="aBreathStylePickedLaterWinsOverTheGuidedMigration" classname="app.klabs.kinetry.data.GuidedSettingsBreakTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

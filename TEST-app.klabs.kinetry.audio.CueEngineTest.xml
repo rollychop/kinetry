@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.audio.CueEngineTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:39:32.992Z" hostname="runnervmee2he" time="1.444">
+  <properties/>
+  <testcase name="schedulerOwnedSpeechTakesNoFocusItself" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.191"/>
+  <testcase name="aNewOwnerStartsClean" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.075"/>
+  <testcase name="voiceOffInSettingsSilencesSpeech" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.066"/>
+  <testcase name="cueHapticsFollowTheLevel" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.077"/>
+  <testcase name="aLineIsSpokenWithDuckingFocus" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.055"/>
+  <testcase name="refusedFocusIsSilence" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.072"/>
+  <testcase name="soundSettingsDefaultsAndRoundTrip" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.125"/>
+  <testcase name="aScreensLateTeardownDoesNotWipeTheNewOwnersPlan" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.052"/>
+  <testcase name="losingFocusForGoodAbandonsAtOnce" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.051"/>
+  <testcase name="cueVolumeReachesTheVoice" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.079"/>
+  <testcase name="quietOnSilentOnlyWhenAskedFor" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.11"/>
+  <testcase name="nothingIsSpokenDuringACall" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.087"/>
+  <testcase name="androidSpeechNeverTalksIntoACall" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.083"/>
+  <testcase name="mutedMediaVolumeIsNoticed" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.051"/>
+  <testcase name="theEnginesStartAndEndReachTheScheduler" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.051"/>
+  <testcase name="soundsLoadAndPlayWithoutAScreen" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.055"/>
+  <testcase name="sideSwitchIsTwoTicks120msApart" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.045"/>
+  <testcase name="aNotificationDingDoesNotCutACount" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.069"/>
+  <testcase name="anOlderLinesLateEndDoesNotClearTheNewLine" classname="app.klabs.kinetry.audio.CueEngineTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

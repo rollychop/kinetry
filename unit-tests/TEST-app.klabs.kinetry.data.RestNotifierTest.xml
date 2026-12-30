@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.RestNotifierTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:40:04.985Z" hostname="runnervmee2he" time="0.618">
+  <properties/>
+  <testcase name="postsAnOngoingSilentCountdownAndCancelsIt" classname="app.klabs.kinetry.data.RestNotifierTest" time="0.24"/>
+  <testcase name="anAlreadyEndedRestStillPostsBriefly" classname="app.klabs.kinetry.data.RestNotifierTest" time="0.06"/>
+  <testcase name="playerPostsOnRestAndClearsOnSkipFinishAndClose" classname="app.klabs.kinetry.data.RestNotifierTest" time="0.119"/>
+  <testcase name="permissionDeniedThenGrantedMidRest" classname="app.klabs.kinetry.data.RestNotifierTest" time="0.078"/>
+  <testcase name="deniedPermissionPostsNothingAndDoesNotCrash" classname="app.klabs.kinetry.data.RestNotifierTest" time="0.038"/>
+  <testcase name="notificationsSwitchedOffPostsNothing" classname="app.klabs.kinetry.data.RestNotifierTest" time="0.031"/>
+  <testcase name="playerSaveClearsTheNotification" classname="app.klabs.kinetry.data.RestNotifierTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

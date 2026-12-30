@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:37:56.949Z" hostname="runnervmee2he" time="0.675">
+  <properties/>
+  <testcase name="theScreenshotsShowTheRealDownloadSize" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.025"/>
+  <testcase name="noManifestMeansNothingToDownload" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.025"/>
+  <testcase name="aNewModelVersionMakesTheOldFilesNotInstalled" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.05"/>
+  <testcase name="useMobileDataOnceReplacesTheWaitingDownload" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.251"/>
+  <testcase name="aTruncatedInstalledIndexMeansNoModelNotACrash" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.061"/>
+  <testcase name="theBundledManifestFailsAnyOtherPin" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.023"/>
+  <testcase name="wifiOnlyOffUsesAnyNetwork" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.027"/>
+  <testcase name="aBrokenDownloadResumesWithRange" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.037"/>
+  <testcase name="cancelStopsAQueuedDownload" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.035"/>
+  <testcase name="deleteDuringADownloadLeavesNothingInstalled" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.041"/>
+  <testcase name="wifiOnlyWaitsForAnUnmeteredNetwork" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.032"/>
+  <testcase name="anIndexForAnotherModelOnDiskIsNotUsed" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.035"/>
+  <testcase name="aSecondTapDoesNotQueueASecondDownload" classname="app.klabs.kinetry.diet.d4b.TesterVisionPacksTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

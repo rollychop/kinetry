@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.BottomBarLabelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:40:11.701Z" hostname="runnervmee2he" time="1.742">
+  <properties/>
+  <testcase name="allCases" classname="app.klabs.kinetry.diet.BottomBarLabelTest" time="1.605"/>
+  <testcase name="fitRuleNeverGoesBelowTheDefaultSize" classname="app.klabs.kinetry.diet.BottomBarLabelTest" time="0.137"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

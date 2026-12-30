@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.StickyBarTestBig" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:40:54.269Z" hostname="runnervmee2he" time="0.54">
+  <properties/>
+  <testcase name="playerStrength" classname="app.klabs.kinetry.ui.StickyBarTestBig" time="0.065"/>
+  <testcase name="firstRunBasics" classname="app.klabs.kinetry.ui.StickyBarTestBig" time="0.102"/>
+  <testcase name="theKitHelperKeepsTheLastItemClear" classname="app.klabs.kinetry.ui.StickyBarTestBig" time="0.128"/>
+  <testcase name="planBuilder" classname="app.klabs.kinetry.ui.StickyBarTestBig" time="0.168"/>
+  <testcase name="playerHold" classname="app.klabs.kinetry.ui.StickyBarTestBig" time="0.073"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

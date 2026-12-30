@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.HandsFreeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T00:41:07.251Z" hostname="runnervmee2he" time="0.848">
+  <properties/>
+  <testcase name="brightnessIsTheWindowsOwnAgainWhenTheScreenCloses" classname="app.klabs.kinetry.ui.player.HandsFreeTest" time="0.114"/>
+  <testcase name="floorDoubleTapIsDoneAndAOneSecondHoldPauses" classname="app.klabs.kinetry.ui.player.HandsFreeTest" time="0.145"/>
+  <testcase name="floorHasDoneAndPauseAsTalkBackActions" classname="app.klabs.kinetry.ui.player.HandsFreeTest" time="0.116"/>
+  <testcase name="pocketUnlockIsOneTalkBackNode" classname="app.klabs.kinetry.ui.player.HandsFreeTest" time="0.239"/>
+  <testcase name="pocketIgnoresTouchesAndUnlocksWithATwoFingerSwipeUp" classname="app.klabs.kinetry.ui.player.HandsFreeTest" time="0.234"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
