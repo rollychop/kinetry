@@ -114,8 +114,8 @@
    "lods": [
     {
      "bones": 46,
-     "bytes": 623291,
-     "corrective_verts": 22284,
+     "bytes": 650513,
+     "corrective_verts": 25015,
      "correctives": [
       "knee90_l",
       "knee90_r",
@@ -158,7 +158,7 @@
      ],
      "file": "body-f-lod0.kmesh",
      "fixtures": {
-      "bytes": 1158709,
+      "bytes": 1158325,
       "file": "body-f-lod0.kfix",
       "poses": [
        "knee145",
@@ -171,63 +171,63 @@
        "squat"
       ],
       "prune_quant_err_mm": 2.57,
-      "sha256": "a95a32effc4632318176949a44dc857ffb02d31d2529891b43b6d672a93d1d7e",
+      "sha256": "3c066ed170881c3db792a10398f666f8543c924d3182c023ec3614abca302be9",
       "urls": [
-       "https://github.com/rollychop/kinetry/releases/download/human3d-v4/body-f-lod0.kfix"
+       "https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-f-lod0.kfix"
       ]
      },
      "hausdorff_mm": {
       "rest": {
-       "max": 0.4,
-       "p99": 0.23
+       "max": 0.46,
+       "p99": 0.25
       },
       "squat": {
        "max": 8.74,
-       "p99": 1.64
+       "p99": 1.32
       }
      },
      "r13": {
       "elbow145_l": 0.9962,
       "elbow145_r": 0.9802,
-      "knee145_l": 0.945,
-      "knee145_r": 0.9203
+      "knee145_l": 0.9373,
+      "knee145_r": 0.9506
      },
      "roundtrip_pos_err_mm": 0.0132,
      "runtime_vs_full": {
       "elbow145": {
-       "max_mm": 2.33,
-       "p99_mm": 0.46
+       "max_mm": 2.32,
+       "p99_mm": 0.5
       },
       "hipabd45": {
        "max_mm": 0.56,
-       "p99_mm": 0.29
+       "p99_mm": 0.31
       },
       "hipflex125": {
        "max_mm": 8.16,
-       "p99_mm": 0.94
+       "p99_mm": 0.96
       },
       "knee145": {
        "max_mm": 3.82,
-       "p99_mm": 0.97
+       "p99_mm": 0.43
       },
       "pron90": {
        "max_mm": 0.4,
-       "p99_mm": 0.24
+       "p99_mm": 0.26
       },
       "shabd170": {
        "max_mm": 2.37,
-       "p99_mm": 0.44
+       "p99_mm": 0.42
       },
       "shflex170": {
        "max_mm": 2.57,
-       "p99_mm": 0.44
+       "p99_mm": 0.42
       },
       "squat": {
        "max_mm": 9.02,
-       "p99_mm": 1.29
+       "p99_mm": 1.17
       }
      },
-     "sha256": "620d92c15af045bb0a07f0830239e88ae444e526471b6050937f7cf594259a24",
+     "sha256": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
      "tris": 22000,
      "twist_bones": [
       "right_arm",
@@ -259,12 +259,12 @@
       "left_elbow_twist_2",
       "left_elbow_twist_3"
      ],
-     "verts": 11885
+     "verts": 11881
     },
     {
      "bones": 46,
-     "bytes": 262947,
-     "corrective_verts": 10615,
+     "bytes": 255297,
+     "corrective_verts": 9850,
      "correctives": [
       "knee90_l",
       "knee90_r",
@@ -313,7 +313,7 @@
       },
       "squat": {
        "max": 24.71,
-       "p99": 5.57
+       "p99": 5.52
       }
      },
      "r13": {
@@ -357,7 +357,7 @@
        "p99_mm": 2.87
       }
      },
-     "sha256": "52af269ef800552a5c89569ed51496da940b82bd034deabf31999745daa2fb9c",
+     "sha256": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
      "tris": 8000,
      "twist_bones": [
       "right_arm",
@@ -431,7 +431,15 @@
       ],
       "texture": {
        "cleared_texels": 5799,
-       "cover": 1.0
+       "cover": 1.0,
+       "look": {
+        "band_texels": 13950,
+        "hairline_m": 0.006,
+        "mottle_keep": 1.0,
+        "seeds": 944,
+        "strand_gain": 0.0,
+        "thinned_texels": 3943
+       }
       },
       "translate": [
        -0.0033859059402316927,
@@ -475,18 +483,18 @@
      "dist_m": 0.1,
      "file": "ao.ktx",
      "size": 512,
-     "texel_mean": 0.9075,
+     "texel_mean": 0.9085,
      "use": "multiply the ambient (diffuse and specular) by it, and the key light by mix(1, ao, 0.5)",
-     "vertex_mean": 0.8517,
-     "vertex_p05": 0.1238,
+     "vertex_mean": 0.8526,
+     "vertex_p05": 0.1274,
      "voxel_m": 0.003
     },
     "mask": "skinmask.ktx",
-    "mask_mean": 0.6506,
+    "mask_mean": 0.6514,
     "normal": {
      "file": "normal.ktx",
      "space": "tangent, x = +u, y = +v, z = out",
-     "tilt_deg_mean": 0.99,
+     "tilt_deg_mean": 1.0,
      "tilt_deg_p99": 4.74
     },
     "tint": "albedo_lin * mix(1, tone_lin / albedo_skin_lin, mask) (R6)"
@@ -496,12 +504,12 @@
     {
      "bytes": 699172,
      "file": "albedo.ktx",
-     "sha256": "f7271cf3b85e76db8f29b6488df8c204ed268cf56a76f020450ad001b5da1c03"
+     "sha256": "a54b61313ffa6b543bc3a0969904025c425de601ca102ed9459fcb95486fc9d6"
     },
     {
-     "bytes": 174880,
+     "bytes": 699172,
      "file": "skinmask.ktx",
-     "sha256": "1aea846eae204e5c3622ff8edc32656e43b33b60326e3fdc996aa9a8a92cf8e3"
+     "sha256": "95a91e3d8e5a7e9846802b1f4f3aed8491d10291bb6aef5eff0d4ed7254ad79b"
     },
     {
      "bytes": 174880,
@@ -511,25 +519,25 @@
     {
      "bytes": 349656,
      "file": "hair.ktx",
-     "sha256": "b6180b364dc6d482a823e4f7c209721d7341b8a3132546faa81e37ea73f75428"
+     "sha256": "24730bcb7c2c93780a178badedeb7e5beb430e2fbcefd3d8a7f0e3d8604174bc"
     },
     {
      "bytes": 699172,
      "file": "normal.ktx",
-     "sha256": "5288a35e3ff2e2ee5f586819d21ca4949adf4260823ce16eaebdbfa6069b49e5"
+     "sha256": "285cce566b844a1d9b2021c6d76f82795bba0acdc186a0b6df1e51ea304add2e"
     },
     {
      "bytes": 174880,
      "file": "ao.ktx",
-     "sha256": "f85d7f93693097e862a9e9018aab51c6f76f9df4f28f3dd1930c11565a8a37c4"
+     "sha256": "b302a96b9a8603e45c71e6ebeaedb2d4abad03bbefeb0540ad6c81a72fdd8bf0"
     }
    ],
    "zip": {
-    "bytes": 1327855,
+    "bytes": 1364386,
     "file": "body-f.zip",
-    "sha256": "9b74330281193f002b2353285f7d1ca45c556cbcb06f16954fe3a18c928242f0",
+    "sha256": "63d78bb9da8f152dc741a4822744b995cfede4cc105b5917e196f27643037431",
     "urls": [
-     "https://github.com/rollychop/kinetry/releases/download/human3d-v4/body-f.zip"
+     "https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-f.zip"
     ]
    }
   },
@@ -646,8 +654,8 @@
    "lods": [
     {
      "bones": 46,
-     "bytes": 635309,
-     "corrective_verts": 23477,
+     "bytes": 658355,
+     "corrective_verts": 25786,
      "correctives": [
       "knee90_l",
       "knee90_r",
@@ -690,7 +698,7 @@
      ],
      "file": "body-m-lod0.kmesh",
      "fixtures": {
-      "bytes": 1159093,
+      "bytes": 1158901,
       "file": "body-m-lod0.kfix",
       "poses": [
        "knee145",
@@ -703,63 +711,63 @@
        "squat"
       ],
       "prune_quant_err_mm": 2.542,
-      "sha256": "2b1b62d6622a2108907fcb821e53ab2a0d838785c43d40e91e2bb60fa3969dbe",
+      "sha256": "7a9b7c215eb76ce7963dcfd046d4a0bd7481dea48a41689501cb3ef77b2eb16a",
       "urls": [
-       "https://github.com/rollychop/kinetry/releases/download/human3d-v4/body-m-lod0.kfix"
+       "https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-m-lod0.kfix"
       ]
      },
      "hausdorff_mm": {
       "rest": {
-       "max": 0.41,
-       "p99": 0.24
+       "max": 0.49,
+       "p99": 0.26
       },
       "squat": {
-       "max": 11.58,
-       "p99": 1.52
+       "max": 7.63,
+       "p99": 1.27
       }
      },
      "r13": {
       "elbow145_l": 0.9884,
       "elbow145_r": 0.9904,
       "knee145_l": 0.9813,
-      "knee145_r": 0.975
+      "knee145_r": 0.9763
      },
      "roundtrip_pos_err_mm": 0.0135,
      "runtime_vs_full": {
       "elbow145": {
-       "max_mm": 2.84,
-       "p99_mm": 0.45
+       "max_mm": 2.78,
+       "p99_mm": 0.48
       },
       "hipabd45": {
-       "max_mm": 0.78,
-       "p99_mm": 0.29
+       "max_mm": 0.84,
+       "p99_mm": 0.3
       },
       "hipflex125": {
-       "max_mm": 9.52,
-       "p99_mm": 1.08
+       "max_mm": 9.17,
+       "p99_mm": 1.15
       },
       "knee145": {
-       "max_mm": 4.53,
-       "p99_mm": 0.81
+       "max_mm": 4.54,
+       "p99_mm": 0.34
       },
       "pron90": {
-       "max_mm": 0.36,
-       "p99_mm": 0.24
+       "max_mm": 0.37,
+       "p99_mm": 0.26
       },
       "shabd170": {
        "max_mm": 2.36,
-       "p99_mm": 0.45
+       "p99_mm": 0.43
       },
       "shflex170": {
        "max_mm": 2.54,
-       "p99_mm": 0.45
+       "p99_mm": 0.43
       },
       "squat": {
        "max_mm": 9.33,
-       "p99_mm": 1.2
+       "p99_mm": 1.1
       }
      },
-     "sha256": "de131759ca055830024c316fb981ba42e16827a18076977c42a6cce5ca93285a",
+     "sha256": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
      "tris": 22000,
      "twist_bones": [
       "right_arm",
@@ -791,12 +799,12 @@
       "left_elbow_twist_2",
       "left_elbow_twist_3"
      ],
-     "verts": 11889
+     "verts": 11887
     },
     {
      "bones": 46,
-     "bytes": 270561,
-     "corrective_verts": 11372,
+     "bytes": 263171,
+     "corrective_verts": 10633,
      "correctives": [
       "knee90_l",
       "knee90_r",
@@ -845,7 +853,7 @@
       },
       "squat": {
        "max": 24.13,
-       "p99": 4.94
+       "p99": 4.91
       }
      },
      "r13": {
@@ -889,7 +897,7 @@
        "p99_mm": 2.6
       }
      },
-     "sha256": "c2ea677beaa2c4dd96446a3558a39aea6762a6a63a6aed01e314d15a21ab43c5",
+     "sha256": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
      "tris": 8000,
      "twist_bones": [
       "right_arm",
@@ -963,7 +971,15 @@
       ],
       "texture": {
        "cleared_texels": 950,
-       "cover": 1.0
+       "cover": 1.0,
+       "look": {
+        "band_texels": 13307,
+        "hairline_m": 0.007,
+        "mottle_keep": 0.45,
+        "seeds": 657,
+        "strand_gain": 0.45,
+        "thinned_texels": 3306
+       }
       },
       "translate": [
        0.002660686929262912,
@@ -1007,14 +1023,14 @@
      "dist_m": 0.1,
      "file": "ao.ktx",
      "size": 512,
-     "texel_mean": 0.919,
+     "texel_mean": 0.9199,
      "use": "multiply the ambient (diffuse and specular) by it, and the key light by mix(1, ao, 0.5)",
-     "vertex_mean": 0.8623,
-     "vertex_p05": 0.0706,
+     "vertex_mean": 0.8634,
+     "vertex_p05": 0.0766,
      "voxel_m": 0.003
     },
     "mask": "skinmask.ktx",
-    "mask_mean": 0.6079,
+    "mask_mean": 0.6093,
     "normal": {
      "file": "normal.ktx",
      "space": "tangent, x = +u, y = +v, z = out",
@@ -1028,12 +1044,12 @@
     {
      "bytes": 699172,
      "file": "albedo.ktx",
-     "sha256": "0b239f78d44e9be7c6c77e27b845ba67998eb086ce2334f94257a6c20e0ec1b9"
+     "sha256": "02ac48cce298282f0cf13aec39d74e38e7a6491c56ae38ca44f66f55d251f49c"
     },
     {
-     "bytes": 174880,
+     "bytes": 699172,
      "file": "skinmask.ktx",
-     "sha256": "776d9460a121e2b66ed18f76dcd2c66af4aea17e80ef7bc57b250f87ec19fd44"
+     "sha256": "109a618990365cf0f54b9e01df26dc6a3233f04a4c7b478ce75e2036b3078e8b"
     },
     {
      "bytes": 174880,
@@ -1043,30 +1059,30 @@
     {
      "bytes": 349656,
      "file": "hair.ktx",
-     "sha256": "7756c7cc5e9cb7abf9786b59f5b227e68cb54d1a81d3fc4a764a9b1ff6c49837"
+     "sha256": "407477aa49b0d60c15f15c159e6401615d4616ea715c07d2a497cbfd2cda82aa"
     },
     {
      "bytes": 699172,
      "file": "normal.ktx",
-     "sha256": "b38ba7601e88bda24d6d440f1a9b83d3ebcf93112c5ba613fde181300ecddd17"
+     "sha256": "fb979d70dae3e153589aea5e174bae88452e9d233109b8531d234cbbec2d3e0a"
     },
     {
      "bytes": 174880,
      "file": "ao.ktx",
-     "sha256": "432f1a6c801208980dfdfa9d156bd5cac56a5979bb6a64b76a4989686c471b61"
+     "sha256": "a80a06a05b024552fa220c80ef4b620870f3e5dcdd55c7e77cb956ebf3191e11"
     }
    ],
    "zip": {
-    "bytes": 1184793,
+    "bytes": 1214736,
     "file": "body-m.zip",
-    "sha256": "7db43d522d8698ba373d02a3d7b1f40c1034f0c62aa7c35307c55b69ad7dba1e",
+    "sha256": "1c5713dda820f9eae6bf81cb985ff332eae35b19f12fb7cfa84b8488274709c2",
     "urls": [
-     "https://github.com/rollychop/kinetry/releases/download/human3d-v4/body-m.zip"
+     "https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-m.zip"
     ]
    }
   }
  },
- "human3dVersion": 4,
+ "human3dVersion": 5,
  "inputs": {
   "blender": {
    "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
@@ -1138,9 +1154,9 @@
   "file": "studio-probe.kprb",
   "sha256": "18c323067f3704bcc3803690688e43e9553fe55b3ce7fe5346d4ae824d72147a",
   "urls": [
-   "https://github.com/rollychop/kinetry/releases/download/human3d-v4/studio-probe.kprb"
+   "https://github.com/rollychop/kinetry/releases/download/human3d-v5/studio-probe.kprb"
   ]
  },
- "release": "human3d-v4",
+ "release": "human3d-v5",
  "runner": "ubuntu24 20261129.29.1"
 }
