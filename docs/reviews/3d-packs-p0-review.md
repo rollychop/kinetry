@@ -104,3 +104,38 @@ removed); all pass. Commits Rohit/Rohit, not merged to main.
 Results: core 1413 run, 0 failed (56 skipped: no local packs); packs tests 56/0 (ContentReviewTest 12, ContentFixRound1Test 11).
 Python tools/content 37/0 (was 17, 2 skipped). Not changed: nits other than pick/byId minApp (base64 strictness, KDoc
 name, `get()` on IO in P1, upload job split, `record` staleness, Licences release name) stay in TODO.
+
+## Recheck 1 (independent, `wip/3d-packs` a108da90)
+**Verdict: PASS.** Read the full diff 1a047dbf..a108da90 (16 files; main sources: only `core/packs` ContentIndex.kt +
+ContentIndexStore.kt; no app/feature/asset change). All 8 new commits Rohit/Rohit. origin/main 9ec7a4d0 is already in
+the branch.
+
+- **R-B1 OK.** Envelope = commit point; failed envelope write, failed read of the old envelope, Same and Refused write
+  nothing; failed seq write puts the old bytes back or deletes the new file. **Gap judged safe (no change):** when the
+  undo fails too, the new envelope stays and the offer is Accepted. That envelope already passed every check
+  (signature with a trusted kid, channel, parse, seq > floor), so keeping it breaks no seq/signature rule: memory =
+  disk, `floor()` counts `downloaded.seq` in this session, a restart re-verifies the file and counts its seq, and `init`
+  heals the lagging seq file. Refused here would be the original bug (refusal says old, restart reads new). Only
+  residual: if the heal also fails on every start and the stored envelope later stops loading (channel/key change in
+  an update), the floor drops back to the old seq, so an older *genuinely signed* index between the two seqs could be
+  replayed; same exposure as a crash between the writes. Nit (TODO): heal from the stored file's seq even when it is
+  not used.
+- **R-B2 OK.** Muscles come from the body's index (`bodySource`); the other index's only if every shared body fits.
+- **R-B3 OK.** Seen-set before the support/minApp check; `pick()` minApp defaults to 1.
+- **R-B4 OK.** ≤ 16 strings, each `isPlainText(…, 400)` (empty/blank/bidi/non-NFC refused); bundled 4 pass.
+- **R-W1 OK.** `sign` and `record` both check `refs/heads/main`.
+- **R-W2 OK.** `published.sh`: only HTTP 404 release / absent asset = not published; other errors, duplicate asset,
+  failed download fail (no partial file). `above_live.sh` runs in the sign job before upload (sparse checkout has
+  `tools/content/sign`; jq/gh on ubuntu-24.04).
+- **R-W3 OK.** `promote` stable-only guard; promote.py verifies the beta signature with the committed pub key, requires
+  canonical bytes, channel beta, seq below; diff limited to seq/channel/published. Nit (TODO, before a real K2):
+  promote.py doesn't consult `REVOKED`/the current `CONTENT_INDEX_KID`, so after a k1 leak a k1-signed beta whose
+  pub file is still committed would be re-signed with k2; remove or ignore revoked pub files there.
+- **Review tests fail on the old code:** main sources reverted to 1a047dbf → ContentReviewTest 4/12 fail (exactly
+  R-B1..R-B4); old workflow without the sign scripts → test_review 2/5 fail (R-W1, R-W2). On the branch all pass.
+- **Runs here:** core 1413, 0 failed (56 skipped, no local packs); packs ContentReviewTest 12/12, ContentFixRound1Test
+  11/11; python tools/content 37/37; `build_index.py --check` up to date.
+- **Empty K1:** `K1_SPKI = ""` unchanged → trusted map empty → every downloaded envelope refused (`blankKeysAreNeverTrusted`).
+- **Offline / bundled 17 moves:** no app, feature or asset change; P0 makes no request; bundled payload unchanged.
+- **Size gate:** CI c7fc6e0c (code head): APK 92,218,633 (+15,951 vs release-20), AAB 50,111,926 (−1,703); AAB
+  +2,883,906 over release-6 (~116 KB left). Met.
