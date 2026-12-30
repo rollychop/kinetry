@@ -191,6 +191,7 @@ class Human3dPacks(
     }
 
     override suspend fun discardMuscles(body: Body) {
+        musclesCache = null
         val e = musclesEntry(body) ?: return
         withContext(Dispatchers.IO) {
             installLock.withLock { installedPacks.remove(e.id) }
@@ -198,7 +199,11 @@ class Human3dPacks(
         }
     }
 
+    @Volatile private var musclesCache: Pair<String, KMuscles>? = null
+
     override suspend fun loadMuscles(body: Body, lod: Int): KMuscles = withContext(Dispatchers.IO) {
+        val key = "${body.sex}$lod"
+        musclesCache?.takeIf { it.first == key }?.let { return@withContext it.second }
         val mm = muscles ?: throw IOException("no muscles packs in this build")
         val hb = manifest?.bodies?.get(body.sex) ?: throw IOException("no body pins")
         if (!mm.fits(body.sex, hb)) throw IOException("muscles not bound to this body")
@@ -207,7 +212,7 @@ class Human3dPacks(
         val pin = b.lods.getOrNull(lod) ?: b.lods.first()
         val bytes = ZipFile(zip).use { z -> z.bytes(pin.file) }
         mm.verify(pin, bytes)
-        KMuscles.read(bytes)
+        KMuscles.read(bytes).also { musclesCache = key to it }
     }
 
     fun probeEntry(): PackEntry? {
@@ -271,6 +276,7 @@ class Human3dPacks(
             invalidate()
         }
         cache = null
+        musclesCache = null
     }
 
     override suspend fun discard(body: Body) {
