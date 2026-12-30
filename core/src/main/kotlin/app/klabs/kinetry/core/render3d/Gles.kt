@@ -167,6 +167,9 @@ object GL {
     const val SAMPLE_ALPHA_TO_COVERAGE = 0x809E
     const val LEQUAL = 0x0203
     const val LESS = 0x0201
+    const val EQUAL = 0x0202
+    const val SRC_ALPHA = 0x0302
+    const val ONE_MINUS_SRC_ALPHA = 0x0303
     const val BACK = 0x0405
     const val CW = 0x0900
     const val CCW = 0x0901

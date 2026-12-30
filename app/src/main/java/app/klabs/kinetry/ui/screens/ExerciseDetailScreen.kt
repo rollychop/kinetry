@@ -165,6 +165,9 @@ fun ExerciseDetailScreen(
                 withoutWeight = exercise.equipment.any { it == app.klabs.kinetry.core.content.Equipment.DUMBBELL || it == app.klabs.kinetry.core.content.Equipment.KETTLEBELL || it == app.klabs.kinetry.core.content.Equipment.BARBELL },
                 fullScreenOpen = h3dFullScreen,
                 exerciseId = exercise.id,
+                // Muscles mode's legend (M4): the exercise's own tags, in the app's plain names
+                primaryMuscles = exercise.primaryMuscles.map { it to app.klabs.kinetry.ui.muscleLabel(it) },
+                secondaryMuscles = exercise.secondaryMuscles.map { it to app.klabs.kinetry.ui.muscleLabel(it) },
               ) { tileModifier ->
                 Box(tileModifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f)) {
                     PoseGlyph(

@@ -102,6 +102,10 @@ jobs:
 
       # version.json for GitHub builds: {schema, versionCode, versionName, tag, certSha256}. The app builds the
       # release link from the tag itself and never opens a URL from this file.
+      # R16 (M4): no CC BY-SA anatomy data in what goes to Play or the release page.
+      - name: No CC BY-SA anatomy data in the APK or AAB
+        run: python3 -I tools/release/check_no_bysa.py app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab
+
       - name: version.json
         run: |
           VERSION="$KT_VERSION_NAME"

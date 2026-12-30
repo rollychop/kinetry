@@ -1,0 +1,187 @@
+# Écorché structure (left side or midline; the right side is the mirror) -> our group key. Ours.
+# Groups are the regions a tap names and a highlight lights; Kotlin MuscleMap.kt maps exercise tags to them.
+# Kind: m = muscle, b = bone (rigid on one bone, unless soft), f = fill (drawn, never lit or named).
+structure,group,kind
+Left rectus femoris,rectus_femoris,m
+Left vastus lateralis,vastus_lateralis,m
+Left vastus medialis,vastus_medialis,m
+Left vastus intermedius,vastus_intermedius,m
+Left semitendinosus,semitendinosus,m
+Left semimembranosus,semimembranosus,m
+Long head of left biceps femoris,biceps_femoris,m
+Short head of left biceps femoris,biceps_femoris,m
+Lateral head of left gastrocnemius,gastrocnemius,m
+Medial head of left gastrocnemius,gastrocnemius,m
+Left calcaneal tendon,gastrocnemius,m
+Left soleus,soleus,m
+Left plantaris,soleus,m
+Left tibialis posterior,deep_calf,m
+Left flexor digitorum longus,deep_calf,m
+Left flexor hallucis longus,deep_calf,m
+Left popliteus,deep_calf,m
+Left fibularis longus,fibularis,m
+Left fibularis brevis,fibularis,m
+Left fibularis tertius,fibularis,m
+Left tibialis anterior,tibialis_anterior,m
+Left extensor digitorum longus,toe_extensors,m
+Left extensor hallucis longus,toe_extensors,m
+Left gluteus maximus,gluteus_maximus,m
+Left gluteus medius,gluteus_medius,m
+Left gluteus minimus,gluteus_minimus,m
+Left piriformis,deep_rotators,m
+Left gemellus superior,deep_rotators,m
+Left gemellus inferior,deep_rotators,m
+Left obturator internus,deep_rotators,m
+Left obturator externus,deep_rotators,m
+Left quadratus femoris,deep_rotators,m
+Left adductor longus,adductor_longus,m
+Left adductor brevis,adductor_longus,m
+Left pectineus,adductor_longus,m
+Left adductor magnus,adductor_magnus,m
+Left adductor minimus,adductor_magnus,m
+Left gracilis,gracilis,m
+Left psoas major,iliopsoas,m
+Left iliacus,iliopsoas,m
+Left sartorius,sartorius,m
+Left tensor fasciae latae,tensor_fasciae_latae,m
+Left iliotibial tract,tensor_fasciae_latae,m
+Left rectus abdominis,rectus_abdominis,m
+Linea alba,rectus_abdominis,m
+Left external oblique,external_oblique,m
+Left internal oblique,internal_oblique,m
+Left transversus abdominis,transversus_abdominis,m
+Left iliocostalis lumborum,erector_spinae,m
+Left iliocostalis thoracis,erector_spinae,m
+Left longissimus thoracis,erector_spinae,m
+Left spinalis thoracis,erector_spinae,m
+Left multifidus lumborum,multifidus,m
+Left multifidus thoracis,multifidus,m
+Left rotatores,multifidus,m
+Left semispinalis thoracis,multifidus,m
+Left quadratus lumborum,quadratus_lumborum,m
+Descending part of left trapezius,trapezius_upper,m
+Transverse part of left trapezius,trapezius_middle,m
+Ascending part of left trapezius,trapezius_lower,m
+Left rhomboid major,rhomboids,m
+Left rhomboid minor,rhomboids,m
+Left latissimus dorsi,latissimus_dorsi,m
+Left teres major,teres_major,m
+Left levator scapulae,levator_scapulae,m
+Clavicular part of left pectoralis major,pec_upper,m
+Sternocostal part of left pectoralis major,pec_middle,m
+Abdominal part of left pectoralis major,pec_lower,m
+Left pectoralis minor,pec_minor,m
+Left serratus anterior,serratus_anterior,m
+Left subclavius,pec_minor,m
+Clavicular part of left deltoid,deltoid_front,m
+Acromial part of left deltoid,deltoid_side,m
+Spinal part of left deltoid,deltoid_back,m
+Left supraspinatus,supraspinatus,m
+Left infraspinatus muscle,infraspinatus,m
+Left teres minor,teres_minor,m
+Left subscapularis,subscapularis,m
+Long head of left biceps brachii,biceps,m
+Short head of left biceps brachii,biceps,m
+Left brachialis,brachialis,m
+Left coracobrachialis,coracobrachialis,m
+Long head of left triceps brachii,triceps,m
+Lateral head of left triceps brachii,triceps,m
+Medial head of left triceps brachii,triceps,m
+Left anconeus,triceps,m
+Left brachioradialis,brachioradialis,m
+Left flexor carpi radialis,forearm_flexors,m
+Humeral head of left flexor carpi ulnaris,forearm_flexors,m
+Ulnar head of left flexor carpi ulnaris,forearm_flexors,m
+Left palmaris longus,forearm_flexors,m
+Left flexor digitorum superficialis,forearm_flexors,m
+Left flexor digitorum superficialis (2),forearm_flexors,m
+Left flexor digitorum profundus,forearm_flexors,m
+Left flexor pollicis longus,forearm_flexors,m
+Left pronator quadratus,forearm_flexors,m
+Humeral head of left pronator teres,pronator_teres,m
+Ulnar head of left pronator teres,pronator_teres,m
+Left extensor carpi radialis longus,forearm_extensors,m
+Left extensor carpi radialis brevis,forearm_extensors,m
+Left extensor carpi ulnaris,forearm_extensors,m
+Left extensor carpi ulnaris (2),forearm_extensors,m
+Left extensor digitorum,forearm_extensors,m
+Left extensor digiti minimi,forearm_extensors,m
+Left abductor pollicis longus,forearm_extensors,m
+Left extensor pollicis brevis,forearm_extensors,m
+Left extensor pollicis longus,forearm_extensors,m
+Left extensor indicis,forearm_extensors,m
+Left supinator,supinator,m
+Left sternocleidomastoid,sternocleidomastoid,m
+Left splenius capitis,neck_back,m
+Left splenius cervicis,neck_back,m
+Left semispinalis capitis,neck_back,m
+Left semispinalis cervicis,neck_back,m
+Left longissimus capitis,neck_back,m
+Left longissimus cervicis,neck_back,m
+Left iliocostalis cervicis,neck_back,m
+Left multifidus cervicis,neck_back,m
+Left scalenus anterior,scalenes,m
+Left scalenus medius,scalenes,m
+Left scalenus posterior,scalenes,m
+Left sternohyoid,neck_front,m
+Left sternothyroid,neck_front,m
+Left omohyoid,neck_front,m
+Left thyrohyoid,neck_front,m
+External intercostal muscle,intercostals,f
+Left clavicle,clavicle,b
+Left scapula,scapula,b
+Left humerus,humerus,b
+Left radius,forearm_bones,b
+Left ulna,forearm_bones,b
+Left hip bone,pelvis_bone,b
+Sacrum,pelvis_bone,b
+Left femur,femur,b
+Left patella,patella,b
+Left tibia,shin_bones,b
+Left fibula,shin_bones,b
+Manubrium,ribcage,b
+Body of sternum,ribcage,b
+Xiphoid process,ribcage,b
+Left first rib,ribcage,b
+Left second rib,ribcage,b
+Left third rib,ribcage,b
+Left fourth rib,ribcage,b
+Left fifth rib,ribcage,b
+Left sixth rib,ribcage,b
+Left seventh rib,ribcage,b
+Left eighth rib,ribcage,b
+Left ninth rib,ribcage,b
+Left tenth rib,ribcage,b
+Left eleventh rib,ribcage,b
+Left twelfth rib,ribcage,b
+Left first costal cartilage,ribcage,b
+Left second costal cartilage,ribcage,b
+Left third costal cartilage,ribcage,b
+Left fourth costal cartilage,ribcage,b
+Left fifth costal cartilage,ribcage,b
+Left sixth costal cartilage,ribcage,b
+Left seventh costal cartilage,ribcage,b
+Atlas,spine,b
+Axis,spine,b
+Third cervical vertebra,spine,b
+Fourth cervical vertebra,spine,b
+Fifth cervical vertebra,spine,b
+Sixth cervical vertebra,spine,b
+Seventh cervical vertebra,spine,b
+First thoracic vertebra,spine,b
+Second thoracic vertebra,spine,b
+Third thoracic vertebra,spine,b
+Fourth thoracic vertebra,spine,b
+Fifth thoracic vertebra,spine,b
+Sixth thoracic vertebra,spine,b
+Seventh thoracic vertebra,spine,b
+Eighth thoracic vertebra,spine,b
+Ninth thoracic vertebra,spine,b
+Tenth thoracic vertebra,spine,b
+Eleventh thoracic vertebra,spine,b
+Twelfth thoracic vertebra,spine,b
+First lumbar vertebra,spine,b
+Second lumbar vertebra,spine,b
+Third lumbar vertebra,spine,b
+Fourth lumbar vertebra,spine,b
+Fifth lumbar vertebra,spine,b

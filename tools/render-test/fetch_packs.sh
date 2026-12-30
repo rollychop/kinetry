@@ -26,4 +26,25 @@ for sx in f m; do
   rm -rf "$OUT/body-$sx"; mkdir -p "$OUT/body-$sx"
   (cd "$OUT/body-$sx" && unzip -q "../body-$sx.zip")
 done
+# M4: the muscles packs (CC BY-SA 4.0), once tools/human3d/muscles3d-manifest.json pins them
+MM="$HERE/../human3d/muscles3d-manifest.json"
+if [ -f "$MM" ]; then
+  python3 -I - "$MM" > "$OUT/muscles-files.txt" <<'PYEOF'
+import json, sys
+m = json.load(open(sys.argv[1]))
+for sx, b in sorted(m["bodies"].items()):
+    print(sx, b["zip"]["sha256"], b["zip"]["urls"][0])
+PYEOF
+  while read -r sx sha url; do
+    f="$OUT/$(basename "$url")"
+    case "$url" in https://github.com/rollychop/kinetry/releases/download/*) ;; *) echo "refusing $url"; exit 1;; esac
+    if ! echo "$sha  $f" | sha256sum -c --status 2>/dev/null; then
+      curl -fsSL --retry 3 -o "$f.part" "$url"
+      mv "$f.part" "$f"
+    fi
+    echo "$sha  $f" | sha256sum -c -
+    rm -rf "$OUT/muscles-$sx"; mkdir -p "$OUT/muscles-$sx"
+    (cd "$OUT/muscles-$sx" && unzip -q "../$(basename "$url")")
+  done < "$OUT/muscles-files.txt"
+fi
 echo ok > "$OUT/RENDER-READY"

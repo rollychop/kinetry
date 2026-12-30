@@ -1,6 +1,9 @@
 package app.klabs.kinetry.rendertest
 
 import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.KMuscles
+import app.klabs.kinetry.core.human3d.MuscleMap
+import app.klabs.kinetry.core.content.Muscle
 import app.klabs.kinetry.core.human3d.LungeClips
 import app.klabs.kinetry.core.human3d.PushClips
 import app.klabs.kinetry.core.human3d.ArmClips
@@ -131,6 +134,178 @@ fun main(args: Array<String>) {
         target.release(); r.release()
     }
 
+    // M4 Muscles mode (when the muscles packs were fetched): the squat's bottom with its highlight (quads and glutes
+    // main, hamstrings and adductors helping), front, back and three-quarter, both bodies, the low tier and dark;
+    // plus the posters, a review sheet and a tap-to-name check through the viewer clock
+    val musclesNew = HashSet<String>()
+    if (File(packs, "muscles-f").isDirectory) {
+        fun muscles(sex: String, lod: Int) = KMuscles.read(File(packs, "muscles-$sex/muscles-$sex-lod$lod.kmus").readBytes())
+        val main = listOf(Muscle.QUADS, Muscle.GLUTES); val help = listOf(Muscle.HAMSTRINGS, Muscle.ADDUCTORS)
+        fun setUp(r: HumanRenderer, m: KMuscles) {
+            r.setMuscles(m)
+            r.setHighlight(FloatArray(m.groups.size).also { MuscleMap.levelsFor(m.groups, main, help, it) })
+            r.showMuscles = true
+        }
+        val mreview = File(out, "review-muscles").apply { mkdirs() }
+        val big = Target(gl, 800, 600, 4)
+        for (sex in listOf("f", "m")) {
+            val r = renderer(sex, RenderTier.HIGH.lod)
+            setUp(r, muscles(sex, RenderTier.HIGH.lod))
+            r.setClip(clip)
+            val target = Target(gl, gw, gh, RenderTier.HIGH.samples)
+            for ((tName, t) in listOf("top" to 0.0, "bottom" to bottom)) {
+                r.pose(t)
+                for (p in listOf(OrbitCamera.Preset.FRONT, OrbitCamera.Preset.THREE_QUARTER, OrbitCamera.Preset.BACK)) {
+                    val cam = OrbitCamera(); cam.preset(p, instant = true)
+                    goldenSet["mus-$sex-${p.name.lowercase()}-$tName"] = target.render(r, cam, HumanRenderer.Look.LIGHT)
+                    musclesNew += "mus-$sex-${p.name.lowercase()}-$tName"
+                }
+            }
+            goldenSet["mus-$sex-dark-bottom"] = target.render(r, OrbitCamera(), HumanRenderer.Look.DARK); musclesNew += "mus-$sex-dark-bottom"
+            // nothing lit (a full-body move): every muscle in its own colour
+            r.setHighlight(FloatArray(0)); r.pose(bottom)
+            goldenSet["mus-$sex-unlit-bottom"] = target.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT); musclesNew += "mus-$sex-unlit-bottom"
+            setUp(r, muscles(sex, RenderTier.HIGH.lod))
+            val n = 120; val t0 = System.nanoTime()
+            for (i in 0 until n) r.pose(i / 60.0)
+            report.append("body-$sex LOD0 + muscles: pose ${"%.2f".format((System.nanoTime() - t0) / 1e6 / n)} ms/frame on llvmpipe\n")
+            // the review sheet: every preset at top, middle and bottom, 800x600, plus a 3x close on the thigh and back
+            for ((tName, t) in listOf("top" to 0.0, "mid" to 1.0, "bottom" to bottom)) {
+                r.pose(t)
+                for (p in OrbitCamera.Preset.entries) {
+                    val cam = OrbitCamera(); cam.preset(p, instant = true)
+                    ImageIO.write(big.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(mreview, "$sex-${p.name.lowercase()}-$tName.png"))
+                }
+            }
+            r.pose(bottom)
+            for ((name, preset, joint) in listOf(Triple("thigh", OrbitCamera.Preset.THREE_QUARTER, 14), Triple("back", OrbitCamera.Preset.BACK, 2), Triple("shoulder", OrbitCamera.Preset.THREE_QUARTER, 7))) {
+                val j = r.body.joints
+                val cam = OrbitCamera(); cam.preset(preset, instant = true); cam.aspect = 4f / 3f; cam.setFit(r.fit); cam.setZoom(2.5f)
+                cam.setTarget(j[3 * joint].toFloat(), j[3 * joint + 1].toFloat(), j[3 * joint + 2].toFloat(), instant = true)
+                ImageIO.write(big.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(mreview, "closeup-$sex-$name.png"))
+            }
+            ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(mreview, "$sex-three_quarter-bottom-dark.png"))
+            // tap to name: a tap on the left thigh at the bottom names a thigh muscle (left side)
+            run {
+                val ctl = ViewerController(clip, reduceMotion = true)
+                var got: Pair<Int, Int>? = null
+                ctl.camera.onNamed = { g, sd -> got = g to sd }
+                var nanos = 1_000_000_000L
+                ctl.frame(nanos); r.pose(ctl.time)
+                big.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+                val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
+                ctl.camera.viewProj(vp, 0, e)
+                val j = r.body.joints
+                // aim at the middle of the posed left rectus femoris (the muscle's own vertices), so the ray meets the
+                // front of the thigh on both bodies whatever the belly or the kneecap do at the squat's bottom
+                val mm = muscles(sex, 0)
+                val rf = mm.groups.indexOf("rectus_femoris")
+                val mv = r.body.muscleVertices
+                var sx = 0.0; var sy = 0.0; var sz = 0.0; var n = 0
+                for (v in 0 until mm.vertexCount) {
+                    if ((mm.group[v].toInt() and 0xFF) != rf || (mm.flags[v].toInt() and 3) != 1) continue
+                    sx += mv[6 * v]; sy += mv[6 * v + 1]; sz += mv[6 * v + 2]; n++
+                }
+                check(n > 0) { "no left rectus femoris in the $sex muscles" }
+                val x = sx / n; val y = sy / n; val z = sz / n
+                Mat4.transform(vp, 0, x.toFloat(), y.toFloat(), z.toFloat(), q)
+                ctl.tapName(q[0] / q[3], q[1] / q[3])
+                nanos += 16_666_667L; ctl.frame(nanos)
+                big.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+                val m = muscles(sex, 0)
+                val key = got?.let { m.groups.getOrNull(it.first) }
+                report.append("tap on the $sex left thigh named $key (side ${got?.second})\n")
+                if (key == null || key !in setOf("rectus_femoris", "vastus_lateralis", "vastus_medialis", "sartorius", "adductor_longus", "tensor_fasciae_latae", "gracilis", "vastus_intermedius")) failures += "tap on the $sex thigh named $key"
+            }
+            // UI critique M4 #1: Main and Also read apart on the body itself. The same muscle, light and view drawn at
+            // level 1 and at 0.5 (another group lit, so the rest is greyed as in use); its pixels are where those
+            // frames differ from one with it unlit; their mean L* must differ by MAIN_ALSO_MIN_DL
+            run {
+                val m = muscles(sex, 0)
+                val other = m.groups.indexOf("triceps")
+                for ((key, preset) in listOf("gluteus_maximus" to OrbitCamera.Preset.BACK, "vastus_lateralis" to OrbitCamera.Preset.SIDE)) {
+                    val g = m.groups.indexOf(key)
+                    fun at(x: Float): BufferedImage {
+                        r.setHighlight(FloatArray(m.groups.size).also { it[other] = 1f; it[g] = x })
+                        r.pose(bottom)
+                        val cam = OrbitCamera(); cam.preset(preset, instant = true)
+                        return target.render(r, cam, HumanRenderer.Look.LIGHT)
+                    }
+                    val off = at(0f); val main1 = at(1f); val also1 = at(0.5f)
+                    var sm = 0.0; var sa = 0.0; var n = 0
+                    for (y in 0 until off.height) for (x in 0 until off.width) {
+                        val a = main1.getRGB(x, y); val b = also1.getRGB(x, y); val o = off.getRGB(x, y)
+                        if (rgbDist(a, o) < 30 || rgbDist(b, o) < 30) continue
+                        sm += lstar(a); sa += lstar(b); n++
+                    }
+                    val dl = if (n > 0) (sa - sm) / n else 0.0
+                    report.append("Main vs Also, $sex $key (${preset.name.lowercase()}): $n px, L* main ${"%.1f".format(sm / maxOf(n, 1))}, also ${"%.1f".format(sa / maxOf(n, 1))}, gap ${"%.1f".format(dl)}\n")
+                    if (n < 100 || dl < MAIN_ALSO_MIN_DL) failures += "Main vs Also too close on the $sex $key: L* gap ${"%.1f".format(dl)} over $n px (need $MAIN_ALSO_MIN_DL)"
+                }
+                setUp(r, muscles(sex, RenderTier.HIGH.lod))
+            }
+            // S1: a dumbbell behind or inside the glass skin shows through it (the sumo bell between the legs from
+            // behind, the goblet bell at the chest from the side), drawn opaque before the skin
+            for ((m, preset) in listOf(SquatClips.SUMO to OrbitCamera.Preset.BACK, SquatClips.GOBLET to OrbitCamera.Preset.SIDE)) {
+                r.setClip(m); r.pose(ViewerController.bottomTime(m))
+                val cam = OrbitCamera(); cam.preset(preset, instant = true)
+                val k = "mus-$sex-${m.id}-${preset.name.lowercase()}"
+                goldenSet[k] = target.render(r, cam, HumanRenderer.Look.LIGHT); musclesNew += k
+            }
+            r.setClip(clip); r.pose(bottom)
+            r.checkError("muscles $sex")
+            if (sex == "f") {
+                // posters for the UI screenshots: inline 4:3 and full screen, light and dark
+                val pdir = File(out, "posters").apply { mkdirs() }
+                val tall = Target(gl, 540, 1080, 4)
+                // the inline card is square in Muscles mode (UI critique M4 #5)
+                val square = Target(gl, 800, 800, 4)
+                r.pose(bottom)
+                for (look in listOf(HumanRenderer.Look.LIGHT, HumanRenderer.Look.DARK)) {
+                    val l = if (look == HumanRenderer.Look.DARK) "dark" else "light"
+                    ImageIO.write(square.render(r, OrbitCamera().apply { aspect = 1f }, look), "png", File(pdir, "h3d-poster-muscles-$l.png"))
+                    ImageIO.write(tall.render(r, OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.40f }, look), "png", File(pdir, "h3d-poster-muscles-full-$l.png"))
+                    // at 1.6x text the full-screen controls take their cap (45 % plus the navigation bar)
+                    ImageIO.write(tall.render(r, OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.50f }, look), "png", File(pdir, "h3d-poster-muscles-full-big-$l.png"))
+                }
+                tall.release(); square.release()
+            }
+            run {
+                // the orbit in Muscles mode: one turn in 6 s while the squat plays
+                val odir = File(out, if (sex == "f") "orbit-muscles" else "orbit-muscles-m").apply { mkdirs() }
+                val ot = Target(gl, 540, 720, 4)
+                val ctl = ViewerController(clip, reduceMotion = false)
+                var nanos = 1_000_000_000L
+                ctl.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
+                for (i in 0 until 180) {
+                    ctl.drag(2f, 0f)
+                    val d = ctl.frame(nanos)
+                    if (d.pose) r.pose(ctl.time)
+                    ImageIO.write(ot.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(odir, "f%03d.png".format(i)))
+                    nanos += 33_333_333L
+                }
+                ot.release()
+                r.setClip(clip)
+            }
+            target.release(); r.release()
+        }
+        // low tier: LOD1 body + LOD1 muscles, 2x MSAA
+        run {
+            val r = renderer("f", RenderTier.LOW.lod)
+            setUp(r, muscles("f", RenderTier.LOW.lod))
+            r.setClip(clip); r.pose(bottom)
+            val target = Target(gl, gw, gh, RenderTier.LOW.samples)
+            goldenSet["mus-f-low-three_quarter-bottom"] = target.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT); musclesNew += "mus-f-low-three_quarter-bottom"
+            val n = 120; val t0 = System.nanoTime()
+            for (i in 0 until n) r.pose(i / 60.0)
+            report.append("body-f LOD1 + muscles LOD1: pose ${"%.2f".format((System.nanoTime() - t0) / 1e6 / n)} ms/frame on llvmpipe\n")
+            target.release(); r.release()
+        }
+        big.release()
+    } else {
+        report.append("no muscles packs: Muscles mode not rendered\n")
+    }
+
     // non-empty: the body must change a good share of the frame away from the empty studio
     for ((k, img) in goldenSet) {
         val frac = bodyFraction(img)
@@ -147,6 +322,8 @@ fun main(args: Array<String>) {
         } else if (goldens.isDirectory && goldens.listFiles().orEmpty().any { it.name.endsWith(".png") }) {
             for ((k, img) in goldenSet) {
                 val f = File(goldens, "$k.png")
+                // a Muscles mode golden not committed yet (M4's first run) is reported, not failed
+                if (!f.isFile && k in musclesNew) { report.append("$k: no golden yet\n"); continue }
                 if (!f.isFile) { failures += "$k: no golden"; continue }
                 val want = ImageIO.read(f)
                 val (frac, maxd) = diff(img, want)
@@ -518,4 +695,17 @@ fun diff(a: BufferedImage, b: BufferedImage): Pair<Double, Int> {
         if (d > maxd) maxd = d
     }
     return n.toDouble() / (a.width * a.height) to maxd
+}
+
+/** UI critique M4 #1: Also is lighter than Main on the same muscle, lit and under the glass, by at least this much (CIE L*; the flat colours differ by 20). */
+const val MAIN_ALSO_MIN_DL = 12.0
+
+fun rgbDist(a: Int, b: Int): Int =
+    kotlin.math.abs((a shr 16 and 255) - (b shr 16 and 255)) + kotlin.math.abs((a shr 8 and 255) - (b shr 8 and 255)) + kotlin.math.abs((a and 255) - (b and 255))
+
+/** CIE L* of a display sRGB pixel. */
+fun lstar(rgb: Int): Double {
+    fun lin(c: Int): Double { val v = c / 255.0; return if (v <= 0.04045) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4) }
+    val y = 0.2126 * lin(rgb shr 16 and 255) + 0.7152 * lin(rgb shr 8 and 255) + 0.0722 * lin(rgb and 255)
+    return if (y > 216.0 / 24389) 116 * Math.cbrt(y) - 16 else y * 24389.0 / 27
 }

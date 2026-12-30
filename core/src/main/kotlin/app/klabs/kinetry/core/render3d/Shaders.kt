@@ -94,11 +94,26 @@ void main() {
      * the flat cards don't show plates). Hair uses alpha-to-coverage (R10: no `discard`); only [HAIR_CUT_FS], for a
      * surface the EGL fallback left without MSAA, cuts at alpha 0.5. [uMat] = roughness, specular scale, diffuse scale.
      */
-    private fun surfaceFs(kind: String, cut: Boolean = false, normalMap: Boolean = false) =
-        (HEAD + "#define $kind 1\n" + (if (normalMap) "#define NORMAL_MAP 1\n" else "") + SRGB + """
+    private fun surfaceFs(kind: String, cut: Boolean = false, normalMap: Boolean = false, xray: Boolean = false) =
+        (HEAD + "#define $kind 1\n" + (if (normalMap) "#define NORMAL_MAP 1\n" else "") + (if (xray) "#define XRAY 1\n" else "") + SRGB + """
 in vec3 vPos;
 in vec3 vNormal;
+#ifdef MUSCLE
+// M4: the muscles pack's vertex colour (linear) and group; uLevel[g / 4][g % 4] is the group's highlight (1 main,
+// 0.5 helper, 0 unlit muscle, -1 bone or fill: never greyed); uAnyLit 1 when the move lights any group
+in vec3 vColour;
+flat in int vGroup;
+uniform vec4 uLevel[MUSCLE_SLOTS];
+uniform float uAnyLit;
+uniform vec3 uHighlight;
+uniform vec3 uAlso;
+#else
 in vec2 vUv;
+#endif
+#ifdef XRAY
+// M4 Muscles mode: 1 where the skin stays opaque (head, hands, feet), 0 where it turns to glass
+in float vOpaque;
+#endif
 uniform sampler2D uAlbedo;
 uniform samplerCube uEnv;
 uniform vec3 uSh[9];
@@ -193,9 +208,29 @@ vec3 neutralTonemap(vec3 color) {
 }
 
 void main() {
+#ifdef MUSCLE
+    vec4 tex = vec4(vColour, 1.0);
+#else
     vec4 tex = texture(uAlbedo, vUv);
+#endif
     vec3 albedo = tex.rgb;
     float alpha = 1.0;
+#ifdef MUSCLE
+    float lv = uLevel[vGroup / 4][vGroup % 4];
+    // which colour a lit group takes: 1 main (uHighlight, deep orange), 0.5 also (uAlso, light peach), from a fixed
+    // palette so Main and Also read apart on every muscle whatever its own colour (UI critique M4 #1)
+    float isMain = step(0.75, lv);
+    float isAlso = step(0.25, lv) * (1.0 - isMain);
+    if (lv >= 0.0) {
+        float gl = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+        // the source's own shading (baked occlusion, belly vs tendon) stays as a multiplier on the palette colour
+        float shade = clamp(gl / 0.16, 0.7, 1.2);
+        // muscles the move doesn't light are greyed (60 % less colour, a little lighter but capped, so pale sheets
+        // don't turn white: #2), so the lit ones stand out without relying on colour alone (the legend names them)
+        vec3 grey = mix(albedo, vec3(min(gl * 1.5 + 0.02, GREY_CAP)), 0.6 * uAnyLit);
+        albedo = mix(mix(grey, uAlso * shade, isAlso), uHighlight * shade, isMain);
+    }
+#endif
 #ifdef HAIR
     // keep the cards' coverage where the mips have averaged their alpha away (far and grazing views)
     vec2 tx = vUv * uTexSize;
@@ -293,6 +328,14 @@ void main() {
     // a dim floor below: less light from the lower hemisphere on downward-facing surfaces (horizon occlusion)
     float horizon = clamp(1.0 + 1.1 * dot(r, n), 0.0, 1.0);
     vec3 c = (diffuse + spec * horizon * horizon) * uExposure;
+#ifdef MUSCLE
+    // a lit muscle glows a little, so it reads in the shadow side too
+    c += (uHighlight * (0.22 * isMain) + uAlso * (0.36 * isAlso)) * uExposure;
+#endif
+#ifdef XRAY
+    // glass skin: faint where it faces the eye, stronger at the rim (the outline stays), opaque on head, hands, feet
+    alpha = mix(XRAY_FACE + XRAY_RIM * pow(1.0 - nv, 2.0), 1.0, vOpaque);
+#endif
     oColor = vec4(toSrgb(neutralTonemap(c)), alpha);
 }
 """).replace(
@@ -308,6 +351,95 @@ void main() {
     val EYE_FS = surfaceFs("EYE")
     val HAIR_FS = surfaceFs("HAIR")
     val HAIR_CUT_FS = surfaceFs("HAIR", cut = true)
+
+    /** Group slots of the highlight table (4 groups each): up to 80 groups. */
+    const val MUSCLE_SLOTS = 20
+    /** The glass skin's alpha facing the eye and the extra at the rim (Muscles mode). */
+    // the glass skin reads over every limb, not only at the outline (UI critique M4 #7)
+    const val XRAY_FACE = 0.16f
+    const val XRAY_RIM = 0.55f
+    /** Greyed (unlit) muscles' lightness cap (linear): pale sheets stay grey, never white. */
+    const val GREY_CAP = 0.42f
+    /** Metres a muscle vertex is pushed back along the view ray per source layer over it ([KMuscles.layer], 0..3). */
+    const val MUSCLE_LAYER_PUSH = 0.003f
+
+    /** Muscles mode (M4, R15): the muscles and bones (opaque, lit like the eyes, highlighted by group). */
+    val MUSCLE_FS = surfaceFs("MUSCLE").replace("MUSCLE_SLOTS", MUSCLE_SLOTS.toString())
+        .replace("GREY_CAP", "%.3f".format(java.util.Locale.ROOT, GREY_CAP))
+    /** Muscles mode: the skin as glass, drawn once over the depth pre-pass with GL_EQUAL (only the nearest layer). */
+    val BODY_XRAY_FS = surfaceFs("SKIN", xray = true)
+        .replace("XRAY_FACE", "%.3f".format(java.util.Locale.ROOT, XRAY_FACE))
+        .replace("XRAY_RIM", "%.3f".format(java.util.Locale.ROOT, XRAY_RIM))
+
+    /** Muscles: posed position + normal per frame, the pack's sRGB colour (decoded here) and group. */
+    val MUSCLE_VS = HEAD + """
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec3 aColour;
+layout(location = 3) in float aGroup;
+layout(location = 4) in float aLayer;
+uniform mat4 uViewProj;
+uniform mat4 uModel;
+uniform vec3 uEye;
+out vec3 vPos;
+out vec3 vNormal;
+out vec3 vColour;
+flat out int vGroup;
+void main() {
+    vec4 p = uModel * vec4(aPos, 1.0);
+    vPos = p.xyz;
+    vNormal = mat3(uModel) * aNormal;
+    vec3 c = aColour;
+    vColour = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+    vGroup = int(aGroup + 0.5);
+    // the source's layer order: pushed back along the view ray (the pixel stays put), so where two sheets meet after
+    // the fit the outer one wins
+    vec3 q = p.xyz + normalize(p.xyz - uEye) * (aLayer * MUSCLE_LAYER_PUSH);
+    gl_Position = uViewProj * vec4(q, 1.0);
+}
+""".replace("MUSCLE_LAYER_PUSH", "%.4f".format(java.util.Locale.ROOT, MUSCLE_LAYER_PUSH))
+
+    /**
+     * The skin in Muscles mode: as [BODY_VS] plus the opaque factor; its position is computed exactly as [DEPTH_VS]
+     * does (invariant), so the colour pass's GL_EQUAL meets the pre-pass's depth.
+     */
+    val XRAY_VS = HEAD + """
+invariant gl_Position;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec2 aUv;
+layout(location = 3) in float aOpaque;
+uniform mat4 uViewProj;
+uniform mat4 uModel;
+out vec3 vPos;
+out vec3 vNormal;
+out vec2 vUv;
+out float vOpaque;
+void main() {
+    vec4 p = uModel * vec4(aPos, 1.0);
+    vPos = p.xyz;
+    vNormal = mat3(uModel) * aNormal;
+    vUv = vec2(aUv.x, 1.0 - aUv.y);
+    vOpaque = aOpaque;
+    gl_Position = uViewProj * p;
+}
+"""
+
+    /** Depth only (the glass skin's pre-pass). */
+    val DEPTH_VS = HEAD + """
+invariant gl_Position;
+layout(location = 0) in vec3 aPos;
+uniform mat4 uViewProj;
+uniform mat4 uModel;
+void main() {
+    vec4 p = uModel * vec4(aPos, 1.0);
+    gl_Position = uViewProj * p;
+}
+"""
+    val DEPTH_FS = HEAD + """
+out vec4 oColor;
+void main() { oColor = vec4(0.0); }
+"""
 
     val SHADOW_VS = HEAD + """
 layout(location = 0) in vec3 aPos;

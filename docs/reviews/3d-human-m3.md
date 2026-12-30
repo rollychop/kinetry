@@ -42,3 +42,29 @@ Definitions to review: dynamic-step support for the forward lunge; gait accel li
 ## Open / next
 - Critic + code review + tester loop on wip/3d-m3. Gait loads its JSON on first use on the main thread (~20 KB parse).
 - More M3 batches: hinge/deadlift (barbell prop), presses/rows, jumping jack, glute bridge/floor moves, yoga standing poses; walking lunge and bulgarian split squat (bench prop).
+
+## Gait accuracy (wip/3d-m3-gait, c782d7aa + goldens 32d22b3d; origin/main release-18 merged first, 1a7d44ec)
+Goal: knee/hip RMS ≤ 3° vs the Bath (Carter 2024) averages with every existing gate passing. Done; not merged (recheck first).
+
+**How.** The per-moment solver (FK legs from the data angles, stance feet on the belt, heel-up toe chain, swing joins) now only gives targets. On the first frame the whole cycle is fitted:
+- Pelvis: periodic cubic B-spline (C2, 64 coefficients/axis), Gauss-Newton over 300 samples of every stance leg's terms: length (weighed up as the data's knee straightens below 12°, so a landing leg keeps its bend instead of going straight), direction at 1 % (hip angle), pull to the data's place, bending penalty (τ 14 ms). Unknowns also include each foot's fore plant and the belt speed (≥ 97.5 % of the data's own heel speed on our leg). Replaces the per-moment placement + Gaussian.
+- Feet: ankle xyz, foot pitch, toe pitch = smoothing-spline fits of the solver's stance + swing (96 coeff., stance weighted 100×; τ 15 ms ankle/pitch, 20 ms toes). Frames play the loops (0 B/frame); the knee bends toward the data's FK knee.
+- `PSpline` (GaitMove.kt): periodic B-spline eval, bend penalty, dense Cholesky.
+
+**Numbers (both bodies; before → now).**
+| check | walk | jog | gate |
+|---|---|---|---|
+| knee RMS | 3.0–3.4 → **2.04 / 2.10** | 1.6–1.8 → **1.00 / 1.20** | ≤ 3 |
+| hip RMS | 1.3–1.6 → **1.11 / 1.12** | 0.7–0.8 → **0.42 / 0.54** | ≤ 3 |
+| max angular accel | 169–178k → **22.7k / 23.0k** | 84–161k → **32.2k / 33.1k** | 24.3k / 36.0k |
+| velocity jump at keys (toe-off incl.) | 2.8 → **0.17** | 5.0–5.3 → **0.19** | ≤ 2 |
+| belt | 4.38 / 4.48 → **4.52 / 4.60 km/h** | 8.90 / 9.07 | walk ≥ 4.41 / 4.50 |
+| slide / lowest | 0.10–0.12 → 0.70 / 0.79 mm; ≥ −0.31 mm | 0.10 / 0.14; ≥ −0.31 | < 2 / > −2 |
+| swing knee peak | 67–68 vs 69 at the data's time | 90–91 vs 91 | now ≤ 4°, ≤ 2 % |
+IK miss 0; CoM, dense contact, arms, wrap all pass. Core 1325/0 (1 old skip) with packs. First-frame solve ~50–65 ms warm on desktop JVM (was ~32; fitPelvis 10–20 ms).
+
+**Test tightened.** GaitFidelityTest: knee and hip ≤ 3° RMS per leg (`RMS_MAX`), swing knee peak within 4° and 2 % of the stride (was 16° / 20° / 5 %).
+
+**Self-check of the clips (stills, screens/3d-m3/sheets/gait-f-{walk,jog}-{1x,half}-stills.jpg; clips, goldens, renders refreshed).** Walk: heel strike, flat foot and push-off read clearly, knees never snap straight, arms opposite. Jog: flight phase, knee drive and fists fine; no pops at ½×. Weak: walk slide grew to ~0.8 mm (spline rounding at the heel strike, still far inside 2 mm); accel margin ~5 % (walk) / ~8 % (jog); the m-* walk/jog clips aren't made by the render CI (f only).
+
+**Goldens.** 6 gait goldens rewritten (write run 52733394159), walk posters refreshed; the other 57 bit-identical.

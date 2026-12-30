@@ -7,12 +7,13 @@ import kotlin.math.sqrt
 import kotlin.test.assertTrue
 
 /**
- * The played walk and jog against their Bath averages (Plan v2 R12), on the motion fixtures (no packs). The legs are
- * placed by IK toward the data's feet (scaled to our leg), so the knee and hip angles follow the data's shape but not
- * its exact values: the swing's peak knee flexion within 20 deg of the data's and at the same time of the stride
- * (within 5 %), the knee and hip within 16 deg RMS over the stride (now 9-13: the target of 3 is open, docs/TODO.md),
- * and the walk at its 5 km/h scaled to the body's leg (within 10 %). Each arm swings opposite its own leg
- * (M3BreakTest.gaitArmsSwingOppositeTheirLegAndStayOffTheMidline).
+ * The played walk and jog against their Bath averages (Plan v2 R12), on the motion fixtures (no packs). The legs play
+ * the data's hip and knee angles on our leg, the pelvis and the planted feet fitted over the whole cycle
+ * ([GaitSolver]): the knee and the hip within 3 deg RMS of the data over the stride (each leg), the swing's peak knee
+ * flexion within 4 deg of the data's and at the same time of the stride (within 2 %), and the walk at its 5 km/h
+ * scaled to the body's leg (within 10 %). Each arm swings opposite its own leg
+ * (M3BreakTest.gaitArmsSwingOppositeTheirLegAndStayOffTheMidline); smoothness, contact and the belt's slide are
+ * M3MovesTest's.
  */
 class GaitFidelityTest {
     private fun deg(x: Double) = Math.toDegrees(x)
@@ -55,14 +56,14 @@ class GaitFidelityTest {
             mo.evaluate(move, 0.5 * move.period, pose)
             val speed = mo.groundShift / (0.5 * move.period)
             println("gait fidelity $sx ${move.id}: knee RMS ${"%.2f".format(kneeRms)} deg, hip RMS ${"%.2f".format(hipRms)} deg, belt ${"%.2f".format(speed * 3.6)} km/h")
-            if (kneeRms > 16.0) fails += "$sx ${move.id}: knee RMS $kneeRms deg from the data"
-            if (hipRms > 16.0) fails += "$sx ${move.id}: hip RMS $hipRms deg from the data"
+            if (kneeRms > RMS_MAX) fails += "$sx ${move.id}: knee RMS $kneeRms deg from the data (max $RMS_MAX)"
+            if (hipRms > RMS_MAX) fails += "$sx ${move.id}: hip RMS $hipRms deg from the data (max $RMS_MAX)"
             for (q in 0 until 2) {
                 val ip = pk[q].indices.maxBy { pk[q][it] }; val id = dk0[q].indices.maxBy { dk0[q][it] }
                 var dt = kotlin.math.abs(ip - id).toDouble() / n; if (dt > 0.5) dt = 1 - dt
                 println("  $sx ${move.id} swing knee ${"LR"[q]}: peak ${"%.0f".format(pk[q][ip])} at ${"%.2f".format(ip.toDouble() / n)}, data ${"%.0f".format(dk0[q][id])} at ${"%.2f".format(id.toDouble() / n)}")
-                if (kotlin.math.abs(pk[q][ip] - dk0[q][id]) > 20) fails += "$sx ${move.id}: swing knee peak ${pk[q][ip]} vs the data's ${dk0[q][id]}"
-                if (dt > 0.05) fails += "$sx ${move.id}: swing knee peak ${dt * 100} % of the stride from the data's"
+                if (kotlin.math.abs(pk[q][ip] - dk0[q][id]) > 4) fails += "$sx ${move.id}: swing knee peak ${pk[q][ip]} vs the data's ${dk0[q][id]}"
+                if (dt > 0.02) fails += "$sx ${move.id}: swing knee peak ${dt * 100} % of the stride from the data's"
             }
             if (move === GaitMove.WALK) {
                 val legs = BodyFrameTest.load(sx).let { f -> val r = DoubleArray(3); f.rest(Motion3d.HIP_L, r, 0); r[1] - f.soleYL }
@@ -71,5 +72,10 @@ class GaitFidelityTest {
             }
         }
         assertTrue(fails.isEmpty(), fails.joinToString("\n"))
+    }
+
+    private companion object {
+        /** The R12 target: knee and hip within this RMS (deg) of the data, each leg, both bodies, walk and jog. */
+        const val RMS_MAX = 3.0
     }
 }

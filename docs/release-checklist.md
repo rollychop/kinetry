@@ -66,6 +66,8 @@ Higher priority only ever makes it stricter; there is no "never". The soft card 
 - [ ] **[You]** Host [privacy-policy.md](privacy-policy.md) on a page under klabs.in (for example `klabs.in/kinetry/privacy`), fill in the effective date, and enter the address in Play Console.
 - [ ] **[Build]** Link that address from Settings → Privacy once it exists.
 - [ ] **[You]** Store listing from [store-listing.md](store-listing.md): name, short and full description, contact email hello@klabs.in.
+- [ ] **[You]** Any screenshot or graphic of the 3D view's **Muscles** mode (README, store listing, feature graphic) is CC BY-SA 4.0 material: show the muscles credit with it ("Muscles: Écorché, CC BY-SA 4.0, based on BodyParts3D © DBCLS CC BY 4.0 and Z-Anatomy CC BY-SA 4.0") and say the image is under CC BY-SA 4.0 (THIRD_PARTY_LICENSES.md, "Muscles pack").
+- [ ] **[Build]** Before any upload: `python3 -I tools/release/check_no_bysa.py <the .aab> <the .apk>` must print "no anatomy data" (R16: no CC BY-SA muscle data in the app). Gradle runs it after every local `assembleRelease` / `bundleRelease` (`checkNoBySa*` tasks; needs `python3` on the PATH), and CI on every build.
 - [ ] **[You]** Store graphics: 512 × 512 icon, 1024 × 500 feature graphic, 2–8 phone screenshots (order in the store listing draft; images from `docs/screens/`). **[Build]** can make the feature graphic and crop screenshots on request.
 
 ## 6. Pricing
