@@ -76,7 +76,17 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         val p: H3dProgress = H3dProgress(H3dProgress.State.IDLE),
         /** The files on the phone fail to load (F2): the card removes them and offers the download again. */
         val failLoad: Boolean = false,
+        /** M4: the muscles pack is on the phone for these bodies, and its download state. */
+        val muscles: Set<Body> = emptySet(),
+        val mp: H3dProgress = H3dProgress(H3dProgress.State.IDLE),
     ) : BodyPackSource {
+        override fun musclesAvailable(body: Body) = true
+        override fun musclesBytes(body: Body): Long = MUSCLES_BYTES
+        override fun musclesInstalled(body: Body) = body in muscles
+        override fun musclesProgress(): Flow<H3dProgress> = MutableStateFlow(mp)
+        override fun downloadMuscles(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {}
+        // a stand-in with the pack's group names: the poster shows the muscles, the legend comes from the exercise
+        override suspend fun loadMuscles(body: Body, lod: Int): app.klabs.kinetry.core.human3d.KMuscles = tinyMuscles()
         val bodies = bodies.toMutableSet()
         override suspend fun discard(body: Body) { bodies.remove(body) }
         override fun available() = true
@@ -93,6 +103,16 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     }
 
     private companion object Pins {
+        const val MUSCLES_BYTES = 966_020L
+
+        fun tinyMuscles(): app.klabs.kinetry.core.human3d.KMuscles {
+            val groups = listOf("rectus_femoris", "gluteus_maximus", "femur")
+            return app.klabs.kinetry.core.human3d.KMuscles(
+                3, DoubleArray(9), FloatArray(9) { if (it % 3 == 2) 1f else 0f }, IntArray(12), DoubleArray(12) { if (it % 4 == 0) 1.0 else 0.0 },
+                IntArray(9), DoubleArray(9) { 1.0 / 3 }, DoubleArray(3), DoubleArray(3), ByteArray(3), ByteArray(3) { 1 }, ByteArray(9),
+                intArrayOf(0, 1, 2), groups, listOf('m', 'm', 'b'), 3, "0".repeat(64), 1,
+            )
+        }
         private val manifest: String by lazy {
             var dir: java.io.File? = java.io.File("").absoluteFile
             while (dir != null && !java.io.File(dir, "tools/human3d/human3d-manifest.json").isFile) dir = dir.parentFile
@@ -130,7 +150,13 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         val pre = if (poster.isEmpty()) "poster" else "poster-$poster"
         // at 1.6x text the full-screen poster is framed for the taller bottom bars (the live camera takes the measured inset)
         val full = if (look == Look.BIG && javaClass.getResource("/h3d/$pre-full-big-$l.jpg") != null) "$pre-full-big-$l" else "$pre-full-$l"
-        val posters = H3dPosters(painter("$pre-inline-$l"), painter(full))
+        // M4: the Muscles mode posters (llvmpipe renders of the squat's bottom with its highlight), when committed
+        val mInline = "poster-muscles-inline-$l"; val mFull = "poster-muscles-full-$l"
+        val has = { n: String -> javaClass.getResource("/h3d/$n.jpg") != null }
+        val posters = H3dPosters(
+            painter("$pre-inline-$l"), painter(full),
+            muscles = if (has(mInline)) painter(mInline) else null, musclesFull = if (has(mFull)) painter(mFull) else null,
+        )
         rule.mainClock.autoAdvance = false
         rule.setContent {
             KinetryTheme(darkTheme = dark, reduceMotion = ReduceMotionChoice.OFF) {
@@ -192,6 +218,28 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     @Test fun curl() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("86b-h3d-curl", poster = "curl") { Detail("dumbbell_curl") } }
     @Test fun walk() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("86c-h3d-walk", poster = "walk") { Detail("brisk_walk") } }
     @Test fun walkFullScreen() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("86d-h3d-walk-full", poster = "walk") { Detail("brisk_walk", full = true) } }
+    // M4 Muscles mode: the offer (the pack's own download), its progress, the view with the legend, full screen
+    private val tapMuscles: () -> Unit = {
+        val label = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getString(app.klabs.kinetry.human3d.R.string.h3d_mode_muscles)
+        rule.onNodeWithText(label).performClick()
+    }
+    @Test fun musclesOffer() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("86e-h3d-muscles-offer", tapMuscles) { Squat() } }
+    @Test fun musclesDownloading() {
+        hooks(Packs(setOf(Body.FEMALE), mp = H3dProgress(H3dProgress.State.RUNNING, 380_000, MUSCLES_BYTES)), Human3dSettings(body = Body.FEMALE))
+        shot("86f-h3d-muscles-downloading", tapMuscles) { Squat() }
+    }
+    @Test fun muscles() { hooks(Packs(setOf(Body.FEMALE), muscles = setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("86g-h3d-muscles", tapMuscles) { Squat() } }
+    @Test fun musclesFullScreen() {
+        hooks(Packs(setOf(Body.FEMALE), muscles = setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE))
+        shot("86h-h3d-muscles-full", {
+            tapMuscles()
+            rule.mainClock.advanceTimeBy(1_000)
+            val label = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+                .getString(app.klabs.kinetry.human3d.R.string.h3d_full_screen)
+            rule.onNode(androidx.compose.ui.test.hasContentDescription(label)).performClick()
+        }) { Squat() }
+    }
     @Test fun glFailed() {
         hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE))
         Human3d.failedThisSession = true
