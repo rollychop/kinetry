@@ -300,17 +300,16 @@ fun main(args: Array<String>) {
             if (sex == "m") rr.release()
         }
         // posters for the M3 UI screenshots: the curl (a dumbbell) and the walk (the credit), inline and full screen
-        val pdir = File(out, "posters")
-        val tall = Target(gl, 540, 1080, 4)
+        val tallM3 = Target(gl, 540, 1080, 4)
         for (m in listOf(ArmClips.CURL, GaitMove.WALK)) {
             r.setClip(m); r.pose(ViewerController.bottomTime(m))
             for (look in listOf(HumanRenderer.Look.LIGHT, HumanRenderer.Look.DARK)) {
                 val l = if (look == HumanRenderer.Look.DARK) "dark" else "light"
                 ImageIO.write(big.render(r, OrbitCamera(), look), "png", File(pdir, "h3d-poster-${m.id}-$l.png"))
-                ImageIO.write(tall.render(r, OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.27f }, look), "png", File(pdir, "h3d-poster-${m.id}-full-$l.png"))
+                ImageIO.write(tallM3.render(r, fullCam(), look), "png", File(pdir, "h3d-poster-${m.id}-full-$l.png"))
             }
         }
-        tall.release()
+        tallM3.release()
         big.release(); r.release()
     }
 
