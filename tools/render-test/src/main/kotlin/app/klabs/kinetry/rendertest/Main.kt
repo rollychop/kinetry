@@ -265,6 +265,8 @@ fun main(args: Array<String>) {
                     val l = if (look == HumanRenderer.Look.DARK) "dark" else "light"
                     ImageIO.write(square.render(r, OrbitCamera().apply { aspect = 1f }, look), "png", File(pdir, "h3d-poster-muscles-$l.png"))
                     ImageIO.write(tall.render(r, OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.40f }, look), "png", File(pdir, "h3d-poster-muscles-full-$l.png"))
+                    // at 1.6x text the full-screen controls take their cap (45 % plus the navigation bar)
+                    ImageIO.write(tall.render(r, OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.50f }, look), "png", File(pdir, "h3d-poster-muscles-full-big-$l.png"))
                 }
                 tall.release(); square.release()
             }

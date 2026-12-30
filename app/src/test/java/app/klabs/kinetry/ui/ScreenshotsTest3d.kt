@@ -104,7 +104,8 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
     }
 
     private companion object Pins {
-        const val MUSCLES_BYTES = 966_020L
+        /** The pinned muscles-f.zip (muscles3d-v3): the size the button shows. */
+        const val MUSCLES_BYTES = 982_457L
 
         fun tinyMuscles(): app.klabs.kinetry.core.human3d.KMuscles {
             val groups = listOf("rectus_femoris", "gluteus_maximus", "femur")
@@ -152,8 +153,9 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         // at 1.6x text the full-screen poster is framed for the taller bottom bars (the live camera takes the measured inset)
         val full = if (look == Look.BIG && javaClass.getResource("/h3d/$pre-full-big-$l.jpg") != null) "$pre-full-big-$l" else "$pre-full-$l"
         // M4: the Muscles mode posters (llvmpipe renders of the squat's bottom with its highlight), when committed
-        val mInline = "poster-muscles-inline-$l"; val mFull = "poster-muscles-full-$l"
         val has = { n: String -> javaClass.getResource("/h3d/$n.jpg") != null }
+        val mInline = "poster-muscles-inline-$l"
+        val mFull = if (look == Look.BIG && has("poster-muscles-full-big-$l")) "poster-muscles-full-big-$l" else "poster-muscles-full-$l"
         val posters = H3dPosters(
             painter("$pre-inline-$l"), painter(full),
             muscles = if (has(mInline)) painter(mInline) else null, musclesFull = if (has(mFull)) painter(mFull) else null,

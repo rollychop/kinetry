@@ -393,6 +393,7 @@ internal fun MuscleLegend(mus: MusclesState, primary: List<Pair<Muscle, String>>
  * "Illustrative, not measured. Credits" (the full credit behind the Credits tap), so big text never stacks a block of
  * words over the body.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MusclesFullControls(mus: MusclesState, primary: List<Pair<Muscle, String>>, secondary: List<Pair<Muscle, String>>) {
     val c = Kt.colors
@@ -410,8 +411,12 @@ internal fun MusclesFullControls(mus: MusclesState, primary: List<Pair<Muscle, S
             modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp).semantics { liveRegion = LiveRegionMode.Polite })
     }
     var credits by rememberSaveable { mutableStateOf(false) }
-    Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.h3d_illustrative_short), style = Kt.type.bodyS, color = c.inkMuted)
+    // the words wrap as a whole (big text: "Credits" goes under the line, never split)
+    FlowRow(
+        Modifier.padding(horizontal = 12.dp), itemVerticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    ) {
+        Text(stringResource(R.string.h3d_illustrative_short), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center)
         Text(
             stringResource(if (credits) R.string.h3d_credits_hide else R.string.h3d_credits), style = Kt.type.label, color = c.accent,
             modifier = Modifier.clickable(role = Role.Button) { credits = !credits }.heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 12.dp),
