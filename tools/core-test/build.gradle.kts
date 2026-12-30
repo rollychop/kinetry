@@ -29,5 +29,6 @@ tasks.test {
     systemProperty("kinetry.res", file("../../app/src/main/res").absolutePath)
     systemProperty("kinetry.h3d", file("../../build/h3d-test").absolutePath)
     systemProperty("kinetry.h3dFrames", file("../../core/src/test/resources/human3d").absolutePath)
+    systemProperty("kinetry.root", file("../..").absolutePath)
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
