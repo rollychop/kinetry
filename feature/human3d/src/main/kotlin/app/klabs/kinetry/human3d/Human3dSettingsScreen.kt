@@ -202,7 +202,7 @@ fun Human3dSettingsScreen(
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for (r in listOf(R.string.h3d_credit_gnm, R.string.h3d_credit_skin, R.string.h3d_credit_light, R.string.h3d_credit_gait)) {
+                        for (r in listOf(R.string.h3d_credit_gnm, R.string.h3d_credit_skin, R.string.h3d_credit_light, R.string.h3d_credit_gait, R.string.h3d_credit_muscles)) {
                             Text(stringResource(r), style = Kt.type.bodyS, color = c.ink)
                         }
                     }

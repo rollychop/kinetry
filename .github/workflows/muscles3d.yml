@@ -1,0 +1,247 @@
+name: 3D muscles pack
+
+# M4 (reviews/3d-human-critique.md R14-R16, Rohit's O1 yes): the muscles pack. The pinned Écorché model (CC BY-SA 4.0,
+# github.com/Charleeh/ecorche) is cut to our groups (tools/human3d/anatomy/groups.csv), fitted to each published body
+# pack and bound to its skin (tools/human3d/anatomy.py, numpy only), then zipped with the licence text and an
+# ATTRIBUTION.md that names the sources and our changes. The pack is a plain download from its own GitHub release
+# (muscles3d-v<N>): never in the APK/AAB (debug/release builds run tools/release/check_no_bysa.py), never encrypted.
+# Pushes touching the pipeline run its tests; "[mus-build]" in the commit message, or a manual run, also builds.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish muscles3d-v<N> (prerelease) and commit the pins (never on main)
+        type: boolean
+        default: false
+      mirror:
+        description: Mirror the pinned Écorché files to the anatomy-inputs release (never on main)
+        type: boolean
+        default: false
+  push:
+    branches: ['wip/**']
+    paths: ['tools/human3d/anatomy.py', 'tools/human3d/anatomy/**', 'tools/human3d/qem.py', 'tools/human3d/kmus.py',
+            'tools/human3d/kskel.py', 'tools/human3d/ecorche.py', '.github/workflows/muscles3d.yml']
+
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  NPY_ENABLE_CPU_FEATURES: SSE SSE2 SSE3 SSSE3 SSE41 POPCNT SSE42 AVX F16C FMA3 AVX2
+
+concurrency:
+  group: muscles3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pipeline tests
+        run: |
+          python -m pip install -q --require-hashes -r tools/human3d/requirements-test.lock
+          python -I -m unittest discover -s tools/human3d/tests -p 'test_anatomy.py' -v
+
+  build:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mus-build]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Inputs (Écorché by pinned SHA-256, the published body packs)
+        run: bash tools/human3d/anatomy/fetch_inputs.sh /tmp/eco build/h3d-test
+      - name: Build the muscles packs
+        run: |
+          set -e -o pipefail
+          python -m pip install -q --require-hashes -r tools/human3d/requirements-test.lock
+          mkdir -p dist
+          python -I tools/human3d/anatomy.py --glb /tmp/eco/model/ecorche.glb --licence /tmp/eco/LICENSES/CC-BY-SA-4.0.txt \
+            --bodies build/h3d-test --source "$GITHUB_SHA" --out dist/pack 2>&1 | tee dist/build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: muscles3d-dist
+          path: dist/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Rebuilds from scratch on a fresh runner and compares every file's SHA-256 with the build's.
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: muscles3d-dist
+          path: /tmp/first
+      - name: Rebuild and compare
+        run: |
+          set -e -o pipefail
+          bash tools/human3d/anatomy/fetch_inputs.sh /tmp/eco build/h3d-test
+          python -m pip install -q --require-hashes -r tools/human3d/requirements-test.lock
+          python -I tools/human3d/anatomy.py --glb /tmp/eco/model/ecorche.glb --licence /tmp/eco/LICENSES/CC-BY-SA-4.0.txt \
+            --bodies build/h3d-test --source "$GITHUB_SHA" --out dist/pack > /dev/null
+          ok=1
+          for f in /tmp/first/pack/*.zip /tmp/first/pack/*.kmus /tmp/first/pack/muscles3d-manifest.json; do
+            n=$(basename "$f"); a=$(sha256sum "$f" | cut -d' ' -f1); b=$(sha256sum "dist/pack/$n" | cut -d' ' -f1)
+            if [ "$a" = "$b" ]; then echo "same  $n $a"; else echo "DIFF  $n $a $b"; ok=0; fi
+          done
+          [ $ok = 1 ]
+
+  # The unmodified Écorché files we use, mirrored (BY-SA allows it) with their licence, so builds and anyone reusing
+  # our adaptation can get them from one place. Asset names never change content.
+  mirror:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.mirror
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then echo "Mirror runs on a wip/ branch."; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch from the pinned commit
+        run: MIRROR_FIRST=0 bash tools/human3d/anatomy/fetch_inputs.sh /tmp/eco ''
+      - name: Upload to anatomy-inputs
+        run: |
+          set -e
+          TAG=anatomy-inputs
+          if ! gh release view $TAG -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            C=$(python3 -I -c "import json; print(json.load(open('tools/human3d/anatomy/inputs.lock.json'))['ecorche']['commit'])")
+            { echo "Unmodified files of Écorché (github.com/Charleeh/ecorche, commit $C), mirrored for the Kinetry muscles pack pipeline (tools/human3d/anatomy.py)."; echo;
+              echo "Licence: CC BY-SA 4.0 (LICENSES-CC-BY-SA-4.0.txt). Écorché is based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. See ecorche-ATTRIBUTION.md and ecorche-LICENSE.md. Not app data."; } > /tmp/notes.md
+            gh release create $TAG -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" \
+              --title "Anatomy pipeline inputs (Écorché mirror, CC BY-SA 4.0)" --notes-file /tmp/notes.md
+          fi
+          mkdir -p /tmp/up
+          cp /tmp/eco/model/ecorche.glb /tmp/eco/model/ecorche.structures.json /tmp/up/
+          cp /tmp/eco/LICENSE.md /tmp/up/ecorche-LICENSE.md
+          cp /tmp/eco/ATTRIBUTION.md /tmp/up/ecorche-ATTRIBUTION.md
+          cp /tmp/eco/LICENSES/CC-BY-SA-4.0.txt /tmp/up/LICENSES-CC-BY-SA-4.0.txt
+          have=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name')
+          for f in /tmp/up/*; do
+            n=$(basename "$f")
+            if echo "$have" | grep -qx "$n"; then
+              gh release download $TAG -R "$GITHUB_REPOSITORY" -p "$n" -D /tmp/have --clobber
+              cmp -s "$f" "/tmp/have/$n" && { echo "same  $n"; continue; }
+              echo "$n is already mirrored with other content."; exit 1
+            fi
+            gh release upload $TAG -R "$GITHUB_REPOSITORY" "$f"
+            echo "up    $n"
+          done
+
+  publish:
+    needs: [build, verify]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then
+            echo "Publish runs on a wip/ branch; its pin commit is reviewed and merged like any change."; exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: muscles3d-dist
+          path: dist
+      - name: Refuse a failed gate
+        run: python3 -I -c "import json,sys; m=json.load(open('dist/pack/muscles3d-manifest.json')); sys.exit(0 if m['gate_ok'] else 'gate failed')"
+      - name: Publish the release
+        run: |
+          set -e
+          TAG=$(python3 -I -c "import json; print(json.load(open('dist/pack/muscles3d-manifest.json'))['release'])")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" -p muscles3d-manifest.json -D /tmp/published --clobber
+            cmp -s /tmp/published/muscles3d-manifest.json dist/pack/muscles3d-manifest.json && { echo "$TAG already published"; exit 0; }
+            echo "$TAG exists with a different manifest. Never change a muscles3d-* release; bump musclesVersion."; exit 1
+          fi
+          cd dist/pack
+          unzip -p muscles-f.zip ATTRIBUTION.md | sed 's/female body/female and male bodies/' > /tmp/notes.md
+          cp /tmp/notes.md ATTRIBUTION.md
+          unzip -p muscles-f.zip LICENSE-CC-BY-SA-4.0.txt > LICENSE-CC-BY-SA-4.0.txt
+          gh release create "$TAG" muscles-f.zip muscles-m.zip muscles3d-manifest.json ATTRIBUTION.md LICENSE-CC-BY-SA-4.0.txt \
+            --prerelease --latest=false --target "$GITHUB_SHA" --title "3D muscles ${TAG#muscles3d-} (CC BY-SA 4.0)" --notes-file /tmp/notes.md
+      - name: Verify the published files
+        run: |
+          set -e
+          python3 -I - <<'PY'
+          import hashlib, json, urllib.request
+          m = json.load(open("dist/pack/muscles3d-manifest.json"))
+          for b in m["bodies"].values():
+              d = urllib.request.urlopen(b["zip"]["urls"][0], timeout=120).read()
+              assert hashlib.sha256(d).hexdigest() == b["zip"]["sha256"], b["zip"]["file"]
+              print("ok", b["zip"]["file"])
+          PY
+      - name: Commit the pins
+        run: |
+          set -e
+          cp dist/pack/muscles3d-manifest.json tools/human3d/muscles3d-manifest.json
+          git add tools/human3d/muscles3d-manifest.json
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -m "3D muscles: pin $(python3 -I -c "import json; print(json.load(open('dist/pack/muscles3d-manifest.json'))['release'])") manifest and file hashes"
+          for i in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git -c user.name=Rohit -c user.email=rollychop@gmail.com rebase "origin/$GITHUB_REF_NAME"
+            if git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+
+  # Logs and numbers of every build on a throwaway branch (ci-output-muscles3d-<branch>).
+  report:
+    needs: build
+    if: always() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mus-build]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: muscles3d-dist
+          path: /tmp/out
+      - name: Keep the report
+        run: |
+          mkdir -p /tmp/out && cd /tmp/out
+          ls -lR > listing.txt
+          git init -q -b out
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "3D muscles output for ${GITHUB_SHA::7}" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:ci-output-muscles3d-${GITHUB_REF_NAME//\//-}"

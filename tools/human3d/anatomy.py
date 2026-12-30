@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ecorche  # noqa: E402
 import kmesh  # noqa: E402
+import kmus  # noqa: E402
 import kskel  # noqa: E402
 import qem  # noqa: E402
 import rigmath  # noqa: E402

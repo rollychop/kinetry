@@ -113,6 +113,11 @@ jobs:
         run: |
           python3 -I -c "import sys, zipfile; n = set(zipfile.ZipFile(sys.argv[1]).namelist()); miss = [f for f in ('human3d/gait-walk.json', 'human3d/gait-jog.json') if f not in n]; sys.exit('missing in the release APK - %s' % miss if miss else 0)" app/build/outputs/apk/release/app-release.apk
 
+      # R16 (M4): the muscles pack is CC BY-SA 4.0 and download-only; no anatomy file, magic or structure name may be
+      # in the APK or the AAB (tools/release/check_no_bysa.py).
+      - name: No CC BY-SA anatomy data in the APK or AAB
+        run: python3 -I tools/release/check_no_bysa.py app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab app/build/outputs/apk/debug/app-debug.apk
+
       # Size gate (tools/size/baseline.json, changed in D3 fix round 1): the release APK and AAB grow at most 600 KB
       # over the latest release-N on main (its asset sizes read here; the committed release-9 sizes if the API
       # can't be read), and at most 3 MB over release-6 (before the diet module) as a hard cap.

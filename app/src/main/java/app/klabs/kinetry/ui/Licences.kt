@@ -14,6 +14,7 @@ object Licences {
         ODBL("Open Database License 1.0"),
         MIT("MIT License"),
         CC_BY_4("CC BY 4.0"),
+        CC_BY_SA_4("CC BY-SA 4.0"),
         ALL_RIGHTS("© Kitewise, all rights reserved"),
         PLAY_CORE("Play Core SDK Terms of Service (not open source)"),
         ANDROID_SDK("Android SDK License (not open source)"),
@@ -116,7 +117,27 @@ object Licences {
             "Carter J, et al. (2024). University of Bath research data 1341 (3D walk and jog)", null, Kind.CC_BY_4,
             "researchdata.bath.ac.uk/1341", "licenses/3d-Bath-gait-CC-BY-4.0.txt",
         ),
+        // M4: the muscles pack (downloaded on its own tap, never in the app); R16's exact credit strings
+        Component(
+            "Écorché muscles and bones (3D view, Muscles)", app.klabs.kinetry.BuildConfig.H3D_MUSCLES_RELEASE.ifEmpty { null }, Kind.CC_BY_SA_4,
+            "github.com/Charleeh/ecorche", MUSCLES_LICENCE, notice = MUSCLES_NOTICE,
+        ),
     )
+
+    const val MUSCLES_LICENCE = "licenses/3d-muscles-CC-BY-SA-4.0.txt"
+
+    /**
+     * The muscles pack's credit (R16, exact strings): Écorché's own credit line, BodyParts3D's required wording, what
+     * we changed, where our adapted files are, and that the data stays under CC BY-SA whatever the app's terms say.
+     */
+    const val MUSCLES_NOTICE =
+        "Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0. Based on BodyParts3D, © The Database Center for Life " +
+            "Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0.\n" +
+            "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.\n" +
+            "Modified by Kitewise for Kinetry: reduced, regrouped, fitted to the Kinetry body and rigged. Our adapted " +
+            "files are shared under CC BY-SA 4.0 at github.com/rollychop/kinetry/releases (muscles3d), with the " +
+            "scripts that made them in the same repository (tools/human3d).\n" +
+            "The muscle data stays under CC BY-SA 4.0 whatever the app's own terms say. Illustrative, not measured."
 
     /** Fonts, software, data sources, sounds, then the 3D view: the index the licence reader route takes. */
     val all: List<Component> get() = fonts + software + data + sounds + models3d

@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.klabs.kinetry.core.content.Muscle
 import app.klabs.kinetry.core.human3d.GaitMove
 import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.Prop
@@ -126,6 +127,11 @@ fun Human3dHeader(
     gles3: Boolean? = null,
     /** Tests: open the full-screen viewer at once. */
     fullScreenOpen: Boolean = false,
+    /** The exercise's main and helper muscle tags with their plain names (the legend in Muscles mode, M4). */
+    primaryMuscles: List<Pair<Muscle, String>> = emptyList(),
+    secondaryMuscles: List<Pair<Muscle, String>> = emptyList(),
+    /** Tests: open in Muscles mode. */
+    musclesOpen: Boolean = false,
     drawing: @Composable (Modifier) -> Unit,
 ) {
     val ref = remember(exerciseId, archetype) { Human3d.clipFor(exerciseId, archetype) }
@@ -213,6 +219,7 @@ fun Human3dHeader(
             is H3dTile.Downloading -> ProgressCard(waiting = null, body = tile.body, done = tile.done, total = tile.total, onMobileData = null, onCancel = { src.cancel() })
             is H3dTile.Ready -> Viewer3dCard(
                 exerciseName, clip, tile.body, s, src, withoutWeight && clip.prop == Prop.NONE, fullScreenOpen,
+                primaryMuscles, secondaryMuscles, musclesOpen,
                 onGlFailed = {
                     Human3d.failedThisSession = true
                     failed = true
@@ -342,6 +349,9 @@ private fun Viewer3dCard(
     src: BodyPackSource,
     withoutWeight: Boolean,
     fullScreenOpen: Boolean,
+    primaryMuscles: List<Pair<Muscle, String>>,
+    secondaryMuscles: List<Pair<Muscle, String>>,
+    musclesOpen: Boolean,
     /** The GL side failed (EGL, shaders, a stuck GL error), or a load failed without a file error (R1-a): 3D is off for this session. */
     onGlFailed: () -> Unit,
     /** The files failed to load (pin, zip or format): they are removed and the setup card asks again (F2). */
@@ -372,6 +382,8 @@ private fun Viewer3dCard(
         if (isPackFileError(e)) onPackFailed() else onGlFailed()
     }
     val ui = rememberViewerUi(controller, saved)
+    val mus = rememberMuscles(src, body, tier.lod, controller, primaryMuscles, secondaryMuscles, musclesOpen, settings.wifiOnly)
+    val musclesDesc = musclesDescription(mus, primaryMuscles, secondaryMuscles)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(
             Modifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f).clip(KtShape.card).background(backdropColor()),
@@ -382,7 +394,14 @@ private fun Viewer3dCard(
                 Human3dSurface(
                     a, controller, hub, embedded = true, tier = tier, look = look, tone = settings.skinTone, active = !full,
                     onFirstFrame = { firstFrame = true }, onFailure = { onGlFailed() },
+                    muscles = mus.view, onMusclesFailed = { mus.failed(it) },
                     modifier = Modifier.matchParentSize()
+                        .pointerInput(controller, mus.shown) {
+                            // Muscles mode: a tap names the muscle under the finger
+                            if (mus.shown) detectTapGestures(onTap = { at ->
+                                if (size.width > 0 && size.height > 0) controller.tapName(2f * at.x / size.width - 1f, 1f - 2f * at.y / size.height)
+                            })
+                        }
                         .pointerInput(controller) {
                             val tracker = VelocityTracker()
                             detectHorizontalDragGestures(
@@ -394,7 +413,7 @@ private fun Viewer3dCard(
                                 controller.dragScreen(dx, 0f, degPerPx)
                             }
                         }
-                        .viewerSemantics(exerciseName, controller, ui),
+                        .viewerSemantics(exerciseName, controller, ui, musclesDesc, mus),
                 )
             }
             if (!firstFrame) {
@@ -410,6 +429,7 @@ private fun Viewer3dCard(
             Box(Modifier.weight(1f))
             KtIconButton(FullScreenIcon, stringResource(R.string.h3d_full_screen), { full = true }, background = c.surface)
         }
+        if (mus.available) MusclesPanel(mus, primaryMuscles, secondaryMuscles, Modifier.padding(horizontal = margin))
         val notes = buildList {
             if (withoutWeight) add(stringResource(R.string.h3d_without_weight))
             // a walk or jog plays in place: the floor moves back under the feet, as on a treadmill
@@ -425,7 +445,8 @@ private fun Viewer3dCard(
     }
     val a = assets?.getOrNull()
     if (full && (a != null || LocalH3dPoster.current != null)) {
-        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, credit = clip.credit != null, onClose = { full = false }, onFailed = onGlFailed)
+        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, credit = clip.credit != null, onClose = { full = false }, onFailed = onGlFailed,
+            mus = mus, musclesDesc = musclesDesc)
     }
 }
 
@@ -510,13 +531,16 @@ private fun presetLabel(p: OrbitCamera.Preset): String = stringResource(
 
 /** TalkBack: what the view shows, and actions to turn it, jump to a side and play or pause (R8, M2). */
 @Composable
-private fun Modifier.viewerSemantics(exerciseName: String, controller: ViewerController, ui: ViewerUi): Modifier {
+private fun Modifier.viewerSemantics(
+    exerciseName: String, controller: ViewerController, ui: ViewerUi, musclesDesc: String? = null, mus: MusclesState? = null,
+): Modifier {
     val state = when {
         !ui.playing -> stringResource(R.string.h3d_state_paused)
         ui.half -> stringResource(R.string.h3d_state_half)
         else -> stringResource(R.string.h3d_state_playing)
     }
-    val desc = stringResource(R.string.h3d_view_desc, exerciseName, facingWord(ui.facing), state)
+    val desc = stringResource(R.string.h3d_view_desc, exerciseName, facingWord(ui.facing), state) + (musclesDesc?.let { " $it" } ?: "")
+    val toggle = if (mus != null && mus.available && mus.installed) stringResource(if (mus.mode) R.string.h3d_show_skin else R.string.h3d_show_muscles) else null
     val left = stringResource(R.string.h3d_turn_left); val right = stringResource(R.string.h3d_turn_right)
     val zoomIn = stringResource(R.string.h3d_zoom_in); val zoomOut = stringResource(R.string.h3d_zoom_out)
     // "Show from: the front-left", in the words the description uses (the chip's own label is short: UI 13)
@@ -529,6 +553,7 @@ private fun Modifier.viewerSemantics(exerciseName: String, controller: ViewerCon
         add(CustomAccessibilityAction(zoomOut) { controller.zoom(1f / 1.5f); true })
         for ((label, p) in presets) add(CustomAccessibilityAction(label) { controller.preset(p); true })
         add(CustomAccessibilityAction(playLabel) { controller.setPlaying(!controller.playing); true })
+        if (toggle != null && mus != null) add(CustomAccessibilityAction(toggle) { mus.setMode(!mus.mode); true })
     }
     return this.semantics {
         contentDescription = desc
@@ -584,6 +609,8 @@ private fun FullScreenViewer(
     credit: Boolean,
     onClose: () -> Unit,
     onFailed: () -> Unit,
+    mus: MusclesState? = null,
+    musclesDesc: String? = null,
 ) {
     val c = Kt.colors
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -594,6 +621,7 @@ private fun FullScreenViewer(
             Human3dSurface(
                 assets, controller, hub, embedded = false, tier = tier, look = look, tone = tone, active = true,
                 onFirstFrame = {}, onFailure = { onClose(); onFailed() },
+                muscles = mus?.view, onMusclesFailed = { mus?.failed(it) },
                 modifier = Modifier.fillMaxSize()
                     .pointerInput(controller) {
                         awaitEachGesture {
@@ -625,14 +653,21 @@ private fun FullScreenViewer(
                             }
                         }
                     }
-                    .pointerInput(controller) {
-                        // on the body: zoom to that part (face, knee, shoulder…); again, or off the body: back out
-                        detectTapGestures(onDoubleTap = { at ->
-                            if (size.width > 0 && size.height > 0) controller.doubleTap(2f * at.x / size.width - 1f, 1f - 2f * at.y / size.height)
-                            else controller.reset()
-                        })
+                    .pointerInput(controller, mus?.shown) {
+                        // on the body: zoom to that part (face, knee, shoulder…); again, or off the body: back out.
+                        // Muscles mode: a single tap names the muscle under the finger
+                        val shown = mus?.shown == true
+                        detectTapGestures(
+                            onDoubleTap = { at ->
+                                if (size.width > 0 && size.height > 0) controller.doubleTap(2f * at.x / size.width - 1f, 1f - 2f * at.y / size.height)
+                                else controller.reset()
+                            },
+                            onTap = if (!shown) null else { at ->
+                                if (size.width > 0 && size.height > 0) controller.tapName(2f * at.x / size.width - 1f, 1f - 2f * at.y / size.height)
+                            },
+                        )
                     }
-                    .viewerSemantics(exerciseName, controller, ui),
+                    .viewerSemantics(exerciseName, controller, ui, musclesDesc, mus),
             )
             // the body is framed in the band between the top bar and the bottom controls (UI 12): measured here
             var topPx by remember { mutableStateOf(0) }
@@ -680,6 +715,18 @@ private fun FullScreenViewer(
                 if (credit) {
                     Text(
                         stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp),
+                    )
+                }
+                if (mus != null && mus.shown) {
+                    // Muscles mode: the tapped name, the "illustrative" line and the pack's credit stay visible here too
+                    mus.namedText()?.let {
+                        Text(it, style = Kt.type.label, color = c.ink, textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                    }
+                    Text(
+                        stringResource(R.string.h3d_illustrative) + " " + stringResource(R.string.h3d_credit_muscles_short),
+                        style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp),
                     )
                 }
