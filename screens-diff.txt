@@ -1,0 +1,9 @@
+Compared 1070 screenshots (1070 base, 1070 new): 8 differences
+  changed  83-h3d-downloading-big-text.png: 142 pixels changed, box x359-373 y642-659
+  changed  83-h3d-downloading-dark.png: 142 pixels changed, box x359-373 y506-523
+  changed  83-h3d-downloading-hindi.png: 142 pixels changed, box x359-373 y514-531
+  changed  83-h3d-downloading-light.png: 142 pixels changed, box x359-373 y506-523
+  changed  97e-breath-licences-big-text.png: 745 pixels changed, box x461-487 y1301-1344
+  changed  97e-breath-licences-dark.png: 323 pixels changed, box x339-355 y1265-1292
+  changed  97e-breath-licences-hindi.png: 323 pixels changed, box x339-355 y1319-1346
+  changed  97e-breath-licences-light.png: 323 pixels changed, box x339-355 y1265-1292

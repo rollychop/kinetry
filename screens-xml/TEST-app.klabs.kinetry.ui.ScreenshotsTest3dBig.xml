@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTest3dBig" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T05:00:09.477Z" hostname="runnervmee2he" time="17.565">
+  <properties/>
+  <testcase name="glFailed" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="11.936"/>
+  <testcase name="downloading" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="1.427"/>
+  <testcase name="fullScreen" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.779"/>
+  <testcase name="waitingForAConnection" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.449"/>
+  <testcase name="waitingForWifi" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.384"/>
+  <testcase name="settingsNothingDownloaded" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.409"/>
+  <testcase name="filesRemoved" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.392"/>
+  <testcase name="ready" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.316"/>
+  <testcase name="failedCheck" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.391"/>
+  <testcase name="drawingWithTheSwitch" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.351"/>
+  <testcase name="firstOpenCard" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.447"/>
+  <testcase name="settings" classname="app.klabs.kinetry.ui.ScreenshotsTest3dBig" time="0.283"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

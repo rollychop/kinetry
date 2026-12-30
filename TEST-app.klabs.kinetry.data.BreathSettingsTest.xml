@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.BreathSettingsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:50:38.776Z" hostname="runnervmee2he" time="0.031">
+  <properties/>
+  <testcase name="defaultsGuideTheWholeHoldWithNoRepBreath" classname="app.klabs.kinetry.data.BreathSettingsTest" time="0.009"/>
+  <testcase name="choicesSurviveARestartAndABadVoiceReadsAsDeeper" classname="app.klabs.kinetry.data.BreathSettingsTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

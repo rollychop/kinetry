@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-30T04:47:26.715Z" hostname="runnervmee2he" time="0.921">
+  <properties/>
+  <testcase name="aDamagedSafetyFileReadsAsUnanswered" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.029"/>
+  <testcase name="entriesStayOnTheirDay" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.04"/>
+  <testcase name="deleteLeavesNoSettingsInTheDataStoreFile" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.029"/>
+  <testcase name="searchWithNoPackFindsOnlyMyFoodsAndPlates" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.075"/>
+  <testcase name="plateQuickAddKeepsItsEnergyWhenEdited" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.045"/>
+  <testcase name="deleteLeavesNoTextOfTheDiaryOnDisk" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.1"/>
+  <testcase name="theSafetyAnswerIsNeverWrittenToDietDbOrDataStore" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.038"/>
+  <testcase name="searchTakesOddInputAsText" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.052"/>
+  <testcase name="customFoodsWithZeroAndHugeValues" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.033"/>
+  <testcase name="recentKeepsTheTwentyNewestDistinctFoods" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.06"/>
+  <testcase name="undoAfterDeletePutsTheSameRowBack" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.041"/>
+  <testcase name="gramEditsRecomputeFromPer100BeforeAndAfterPackRemoval" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.038"/>
+  <testcase name="deletingAPlateDeletesItsItems" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.041"/>
+  <testcase name="repeatedQuickAddKeepsItsEnergyWhenEdited" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.044"/>
+  <testcase name="deleteDietDataEmptiesEveryTableTheSafetyAnswerAndTheSettings" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.063"/>
+  <testcase name="theTableListMatchesWhatTheDeleteTestFills" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.031"/>
+  <testcase name="editingACustomFoodKeepsItsIdAndOldEntries" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.032"/>
+  <testcase name="aDeletedCustomFoodKeepsItsLogAndStillEdits" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.043"/>
+  <testcase name="editingNeverRescalesAlreadyEditedTotals" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.034"/>
+  <testcase name="aPlateLogsItsItemsInOrderEachTime" classname="app.klabs.kinetry.diet.d2.TesterDataEdgeTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
