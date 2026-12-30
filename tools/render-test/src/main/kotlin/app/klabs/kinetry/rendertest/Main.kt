@@ -380,10 +380,16 @@ fun main(args: Array<String>) {
                 Triple("shoulder", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 7, 0f)),
                 Triple("armpit", bottom, Triple(OrbitCamera.Preset.SIDE, 7, -0.05f)),
                 Triple("back", bottom, Triple(OrbitCamera.Preset.BACK, 3, 0f)),
+                // v6: the Kinetry mark on the top (target: the print's centre under the neck joint), standing and at the
+                // squat's bottom (folds)
+                Triple("logo-chest", 0.0, Triple(OrbitCamera.Preset.FRONT, 4, if (sex == "m") -0.118f else -0.128f)),
+                Triple("logo-back", 0.0, Triple(OrbitCamera.Preset.BACK, 4, if (sex == "m") -0.105f else -0.194f)),
+                Triple("logo-chest34", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 4, if (sex == "m") -0.118f else -0.128f)),
+                Triple("logo-back-bottom", bottom, Triple(OrbitCamera.Preset.BACK, 4, if (sex == "m") -0.105f else -0.194f)),
             )
             // the Deep tone (the darkest, where the baked occlusion and the lower exposure show most) on the face and
             // the back at the squat's bottom, next to the Light ones
-            val deep = setOf("face34", "back", "shoulder")
+            val deep = setOf("face34", "back", "shoulder", "logo-back")
             for (tone in listOf(0, HumanRenderer.SKIN_TONES.lastIndex)) {
                 rr.setTone(tone)
                 for ((name, t, view) in shots) {
