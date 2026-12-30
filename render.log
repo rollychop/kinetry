@@ -1,0 +1,149 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources
+> Task :compileKotlin
+w: file:///home/runner/work/kinetry/kinetry/core/src/main/kotlin/app/klabs/kinetry/core/cue/GuidePlan.kt:148:86 Condition is always 'true'.
+w: file:///home/runner/work/kinetry/kinetry/core/src/main/kotlin/app/klabs/kinetry/core/cue/GuidePlan.kt:196:30 Condition is always 'true'.
+
+> Task :compileJava NO-SOURCE
+> Task :classes
+
+> Task :run
+EGL 1.5, llvmpipe (LLVM 20.1.2, 256 bits), OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5, pbuffer
+body-f LOD0: pose (CPU deform + upload + shadow mask) 8.69 ms/frame on llvmpipe
+body-m LOD0: pose (CPU deform + upload + shadow mask) 8.23 ms/frame on llvmpipe
+f-front-top body pixels 3.7 %
+f-three_quarter-top body pixels 3.4 %
+f-side-top body pixels 3.0 %
+f-back-top body pixels 4.2 %
+f-top-top body pixels 2.4 %
+f-front-bottom body pixels 2.4 %
+f-three_quarter-bottom body pixels 2.8 %
+f-side-bottom body pixels 3.7 %
+f-back-bottom body pixels 2.6 %
+f-top-bottom body pixels 3.9 %
+f-dark-bottom body pixels 2.7 %
+f-tone0-bottom body pixels 2.7 %
+f-tone1-bottom body pixels 2.8 %
+f-tone2-bottom body pixels 2.8 %
+f-tone3-bottom body pixels 2.6 %
+m-front-top body pixels 4.5 %
+m-three_quarter-top body pixels 4.4 %
+m-side-top body pixels 2.8 %
+m-back-top body pixels 4.9 %
+m-top-top body pixels 1.9 %
+m-front-bottom body pixels 2.9 %
+m-three_quarter-bottom body pixels 3.2 %
+m-side-bottom body pixels 3.6 %
+m-back-bottom body pixels 2.6 %
+m-top-bottom body pixels 3.5 %
+m-dark-bottom body pixels 3.1 %
+f-m3-split_squat body pixels 4.5 %
+f-m3-lunge body pixels 4.2 %
+f-m3-lunge_reverse body pixels 4.3 %
+f-m3-push_up body pixels 7.2 %
+f-m3-push_up_knees body pixels 8.1 %
+f-m3-close_grip_push_up body pixels 7.0 %
+f-m3-plank_high body pixels 9.2 %
+f-m3-plank body pixels 6.8 %
+f-m3-curl body pixels 3.7 %
+f-m3-front_raise body pixels 2.9 %
+f-m3-lateral_raise body pixels 3.2 %
+f-m3-squat_goblet body pixels 3.5 %
+f-m3-squat_sumo body pixels 4.1 %
+f-m3-walk body pixels 4.6 %
+f-m3-jog body pixels 4.4 %
+f-m3-push_up-side body pixels 8.1 %
+f-m3-lunge-side body pixels 3.3 %
+f-m3-walk-side body pixels 3.3 %
+m-m3-split_squat body pixels 5.5 %
+m-m3-lunge body pixels 5.3 %
+m-m3-lunge_reverse body pixels 4.9 %
+m-m3-push_up body pixels 5.6 %
+m-m3-push_up_knees body pixels 7.5 %
+m-m3-close_grip_push_up body pixels 5.5 %
+m-m3-plank_high body pixels 7.4 %
+m-m3-plank body pixels 5.3 %
+m-m3-curl body pixels 4.4 %
+m-m3-front_raise body pixels 3.5 %
+m-m3-lateral_raise body pixels 3.7 %
+m-m3-squat_goblet body pixels 4.3 %
+m-m3-squat_sumo body pixels 4.7 %
+m-m3-walk body pixels 5.3 %
+m-m3-jog body pixels 5.1 %
+m-m3-push_up-side body pixels 8.3 %
+m-m3-lunge-side body pixels 3.6 %
+m-m3-walk-side body pixels 3.6 %
+f-low-three_quarter-bottom body pixels 2.7 %
+f-front-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-three_quarter-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-side-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-back-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-top-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-front-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-side-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-back-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-top-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-dark-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone0-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone1-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone2-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone3-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-front-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-three_quarter-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-side-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-back-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-top-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-front-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-side-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-back-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-top-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-dark-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-split_squat vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-lunge vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-lunge_reverse vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-push_up vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-push_up_knees vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-close_grip_push_up vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-plank_high vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-plank vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-curl vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-front_raise vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-lateral_raise vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-squat_goblet vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-squat_sumo vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-walk vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-jog vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-push_up-side vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-lunge-side vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-walk-side vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-split_squat vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-lunge vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-lunge_reverse vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-push_up vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-push_up_knees vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-close_grip_push_up vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-plank_high vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-plank vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-curl vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-front_raise vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-lateral_raise vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-squat_goblet vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-squat_sumo vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-walk vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-jog vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-push_up-side vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-lunge-side vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-walk-side vs golden: 0.000 % pixels over 8/255 (max 0)
+f-low-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+double-tap on the face: settled in 51 frames at zoom 3.0 (follow true)
+double-tap on the knee: settled in 50 frames (follow true)
+vanish check: least body share 0.469 % (f-plank-big-back-z0.6)
+render-test ok: 63 goldens
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798641615724.json
+
+BUILD SUCCESSFUL in 5m 33s
+3 actionable tasks: 3 executed
