@@ -35,5 +35,7 @@ tasks.test {
     // The published 3D human packs and the reference runtime's output (tools/human3d/fetch_test_packs.sh).
     systemProperty("kinetry.h3d", rootProject.file("build/h3d-test").absolutePath)
     systemProperty("kinetry.h3dFrames", rootProject.file("core/src/test/resources/human3d").absolutePath)
+    // The repository (3D content index: tools/content payload, signing script, public keys).
+    systemProperty("kinetry.root", rootProject.projectDir.absolutePath)
     System.getenv("KINETRY_H3D_REQUIRED")?.let { environment("KINETRY_H3D_REQUIRED", it) }
 }

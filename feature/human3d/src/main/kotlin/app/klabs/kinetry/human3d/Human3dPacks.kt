@@ -116,15 +116,16 @@ interface BodyPackSource {
 
 /**
  * The 3D files in `noBackupFilesDir/human3d` (never backed up), installed by [PackDownloader] with the diet packs'
- * checks: URL guard, GitHub hosts only, size caps, SHA-256 of the download against the manifest the APK carries
- * (tools/human3d/human3d-manifest.json, copied at build time), atomic rename. A body pack is a zip kept as is;
+ * checks: URL guard, GitHub hosts only, size caps, SHA-256 of the download against the pins of the content index
+ * ([ContentIndexes]: the index bundled in the APK, or a newer signed one; the app builds every URL itself), atomic
+ * rename. A body pack is a zip kept as is;
  * [validate] opens it before it is installed (plain entry names; each LOD, part and map against its pinned SHA and
  * readable). The renderer reads straight from the zip.
  */
 class Human3dPacks(
     context: Context,
-    private val manifestSource: () -> Human3dManifest? = { bundledManifest(context) },
-    private val musclesSource: () -> MusclesManifest? = { bundledMuscles(context) },
+    private val manifestSource: () -> Human3dManifest? = { ContentIndexes.get(context).human3d() },
+    private val musclesSource: () -> MusclesManifest? = { ContentIndexes.get(context).muscles() },
 ) : BodyPackSource {
     private val app = context.applicationContext
     val dir = File(app.noBackupFilesDir, "human3d/packs")
@@ -399,7 +400,6 @@ class Human3dPacks(
         const val WORK = "human3d-body"
         /** The muscles pack's own unique work (M4), so a body download and a muscles download never cancel each other. */
         const val WORK_MUSCLES = "human3d-muscles"
-        const val MUSCLES_ASSET = "human3d/muscles3d-manifest.json"
         const val MUSCLES_LICENCE = "LICENSE-CC-BY-SA-4.0.txt"
         const val MUSCLES_ATTRIBUTION = "ATTRIBUTION.md"
         const val PROBE_ID = "h3d-probe"
@@ -409,7 +409,6 @@ class Human3dPacks(
         const val AO_MAP = "ao.ktx"
         /** The work's tag that names its body: this plus [Body.name]. */
         const val TAG_BODY = "h3d-body:"
-        const val MANIFEST_ASSET = "human3d/human3d-manifest.json"
 
         @Volatile private var instance: Human3dPacks? = null
 
@@ -426,14 +425,6 @@ class Human3dPacks(
         @Volatile var fetcherFactory: (Context) -> Fetcher = { ctx ->
             SafeHttp(runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0")
         }
-
-        fun bundledMuscles(context: Context): MusclesManifest? = runCatching {
-            MusclesManifest.parse(context.assets.open(MUSCLES_ASSET).use { it.readBytes() }.decodeToString())
-        }.getOrNull()
-
-        fun bundledManifest(context: Context): Human3dManifest? = runCatching {
-            Human3dManifest.parse(context.assets.open(MANIFEST_ASSET).use { it.readBytes() }.decodeToString())
-        }.getOrNull()
 
         internal fun progressOf(wm: WorkManager, work: String = WORK, storageLow: () -> Boolean = { false }): Flow<H3dProgress> =
             wm.getWorkInfosForUniqueWorkFlow(work).map { infos ->

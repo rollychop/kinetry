@@ -47,6 +47,12 @@ jobs:
       - name: Release scripts
         run: python3 -I -m unittest discover -s tools/release -p 'test_*.py'
 
+      # The 3D content index the APK bundles is built from the pinned pack manifests (reviews/3d-packs-plan.md P0)
+      - name: Content index payload and scripts
+        run: |
+          python3 -I tools/content/build_index.py --check
+          python3 -I -m unittest discover -s tools/content -p 'test_*.py'
+
       # The same version scheme as the release workflow, so codes compare: a debug build carries the latest
       # release's number N (versionCode 1000 + N, versionName <versionBase>.N plus "-debug"), i.e. "built on
       # release N". Its own package id (.debug) and key keep it apart from release installs.

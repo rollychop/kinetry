@@ -55,6 +55,51 @@ Higher priority only ever makes it stricter; there is no "never". The soft card 
 - [ ] **[You]** What's-new text (`whats_new_item_*` strings) for each release: plain changes, no medical claims.
 - Recovery tool for emergencies: Play Console → "Prompt users to update" (dismissible, needs App Bundle and Play App Signing).
 
+## 3c. 3D content index signing key
+
+The 3D view reads its pins (body packs, muscles, later moves and props) from a content index (reviews/3d-packs-plan.md
+§3). The APK carries one (`tools/content/index-payload.json`, rebuilt by `python3 -I tools/content/build_index.py`).
+A newer index can come from GitHub only if it is signed with a key whose public half is in the app. Until you do the
+steps below the app trusts **no** key (`ContentKeys.K1_SPKI` is an empty placeholder) and uses only its bundled index,
+and the publish workflow's signing job is skipped. Nobody but you makes or holds the private key: never commit it,
+paste it in a chat or send it to anyone.
+
+- [ ] **[You]** On your own computer, outside the repo, make the key pair (P-256, ES256):
+  `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out kinetry-content-k1.pem`
+- [ ] **[You]** Its public half, two forms: `openssl pkey -in kinetry-content-k1.pem -pubout -out k1.pub.pem` and the one-line
+  form `openssl pkey -in kinetry-content-k1.pem -pubout -outform DER | base64 | tr -d '\n'`.
+- [ ] **[You]** GitHub → repository Settings → Environments → New environment **`content-publish`**. Deployment branches
+  and tags: "Selected branches and tags", add `main` only. (Optional, owner decision D4: add yourself under Required
+  reviewers, so every publish waits for your click.)
+- [ ] **[You]** In that environment add the secret **`CONTENT_INDEX_KEY`** = the whole private key file, BEGIN/END lines
+  included: `gh secret set CONTENT_INDEX_KEY --env content-publish --repo rollychop/kinetry < kinetry-content-k1.pem`.
+  An environment secret, not a repository secret: only the workflow's `sign` job (environment `content-publish`, run
+  from main) can read it, and nobody can read it back.
+- [ ] **[You]** Repository Settings → Secrets and variables → Actions → Variables: add **`CONTENT_INDEX_KID`** = `k1`
+  (`gh variable set CONTENT_INDEX_KID --body k1 --repo rollychop/kinetry`). Until it is set the `sign` job is skipped.
+- [ ] **[You or Build]** Put the public key in the app (public halves are safe to share): commit `k1.pub.pem` as
+  `tools/content/keys/k1.pub.pem` and paste the one-line form into `K1_SPKI` in
+  `core/src/main/kotlin/app/klabs/kinetry/core/packs/ContentKeys.kt` (the line marked PLACEHOLDER). `ContentCryptoTest`
+  fails if the two differ; the signing script refuses a secret that doesn't match the committed public key. Only apps
+  built after this step accept downloaded indexes.
+- [ ] **[You]** Delete the private key file from your computer (`shred -u kinetry-content-k1.pem`, or move it to your
+  password manager if you want to be able to set the secret again). If the secret is ever lost, make a new pair as `k2`
+  (secret, variable `k2`, `tools/content/keys/k2.pub.pem`, `ContentKeys`) and ship an app update; installed apps keep
+  their last good index meanwhile.
+- [ ] **[You]** Keep 2-factor sign-in on your GitHub account: a leaked key alone can't push content (the app only fetches
+  release assets of rollychop/kinetry), a leaked key plus write access to the repo can.
+- [ ] **[You]** Publish: Actions → "Content index publish" → Run workflow on `main`, channel `beta` (debug builds read
+  `index-beta.json`); once beta is checked, run it again with channel `stable` and **promote** ticked: that re-signs
+  the live beta payload as it is (only seq, channel and time change; its signature and the diff are checked), so release
+  builds get exactly what was checked. Without promote a run signs the payload built from main. Every run takes a seq
+  above every published one (it stops if it can't read what is live, and checks again right before the upload) and
+  records that seq on main (commit "Content index: seq N published").
+- [ ] **[You]** Never delete the releases `python3 -I tools/content/pinned_releases.py` lists (`content-index`, and every
+  `human3d-vN` / `muscles3d-vN` a shipped app pins). The publish workflow fails if one is gone.
+- [ ] **[You] If the key leaks:** delete the `CONTENT_INDEX_KEY` secret at once, make `k2` as above, add `"k1"` to
+  `ContentKeys.REVOKED`, ship the app update, then publish with `k2`. (Owner decision D1, a second offline recovery key
+  that can rotate the signing key without an app update, is not built yet.)
+
 ## 4. Real-phone tests
 
 - [ ] **[You]** Run the checks in [real-phone-tests.md](real-phone-tests.md) on at least one low-end and one mid-range phone, including **check 12 (zero network traffic)** and **check 21 (release build)**. Note phone, Android version and result for each.

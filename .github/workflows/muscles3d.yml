@@ -215,6 +215,9 @@ jobs:
           set -e
           cp dist/pack/muscles3d-manifest.json tools/human3d/muscles3d-manifest.json
           git add tools/human3d/muscles3d-manifest.json
+          # the bundled content index carries these pins (reviews/3d-packs-plan.md P0): keep it in step
+          python3 -I tools/content/build_index.py
+          git add tools/content/index-payload.json
           git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -m "3D muscles: pin $(python3 -I -c "import json; print(json.load(open('dist/pack/muscles3d-manifest.json'))['release'])") manifest and file hashes"
           for i in 1 2 3; do
             git fetch origin "$GITHUB_REF_NAME"
