@@ -41,7 +41,8 @@ CLOTH = {"f": {"top": (34, 104, 112), "bottom": (44, 47, 54), "stripe": (34, 104
          "m": {"top": (58, 74, 92), "bottom": (44, 47, 54), "stripe": (210, 214, 218)}}
 HAIR_SRGB = {"f": (84, 56, 38), "m": (34, 27, 22)}   # = parts.HAIR_SRGB
 LIP_TINT = {"f": np.array([1.05, 0.80, 0.81]), "m": np.array([1.01, 0.88, 0.87])}  # x skin (v4: less saturated)
-MASK_SIZE = 512
+MASK_SIZE = 1024        # v5: the albedo's size (was 512): a half-size soft mask fell below 1 on skin texels along
+                        # every garment edge, and the viewer kept their compressed colour there (specks on dark tones)
 AO_SIZE = 512           # v4: ambient occlusion map (R11 in the pack)
 DETAIL_TILE_M = 0.16    # metres covered by one tile of the skin detail block
 DETAIL_GAIN = 0.28      # high-pass luminance -> multiplicative skin detail (v4: halved, M2 UI critique #10: it read
@@ -756,7 +757,12 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
     cm = down(cg)
     k3 = lambda a: sum(np.roll(np.roll(a, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
     edge = np.clip(4 * np.abs(k3(cm) - cm) + 2 * (k3(cm ** 2) - k3(cm) ** 2), 0, 1)
-    edge = np.clip(k3(edge) * 1.5, 0, 1)[..., None]
+    edge = np.clip(k3(edge) * 1.5, 0, 1)
+    # v5 (M2 UI recheck 1, item 9): the softening only on the cloth side of a cloth/skin edge. Skin texels keep the
+    # painted skin colour right up to the edge, so the skin mask (now at this size) and the viewer's skin test agree
+    # there; a blend reaching into the skin left texels of no clear hue that ETC2 turned into yellow, purple and
+    # dark-red specks, clearest under the Deep tone. Stripes (cloth on cloth) soften on both sides as before.
+    edge = (edge * smooth(cm, 0.35, 0.65))[..., None]
     b121 = lambda a: (np.roll(a, -1, 0) + 2 * a + np.roll(a, 1, 0)) / 4
     blur = b121(b121(np.swapaxes(b121(b121(np.swapaxes(lin, 0, 1))), 0, 1)))
     lin = lin * (1 - edge) + blur * edge
