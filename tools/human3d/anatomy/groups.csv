@@ -1,4 +1,4 @@
-# Écorché structure (left side or midline; the right side is the mirror) -> our group key. Ours (MIT, like tools/).
+# Écorché structure (left side or midline; the right side is the mirror) -> our group key. Ours.
 # Groups are the regions a tap names and a highlight lights; Kotlin MuscleMap.kt maps exercise tags to them.
 # Kind: m = muscle, b = bone (rigid on one bone, unless soft), f = fill (drawn, never lit or named).
 structure,group,kind

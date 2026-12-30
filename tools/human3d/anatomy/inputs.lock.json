@@ -1,6 +1,6 @@
 {
   "_note": "M4 anatomy inputs, pinned. Écorché model files are CC BY-SA 4.0 (mirrored on the anatomy-inputs release, BY-SA allows it); its tools are MIT and not used. The body packs are our human3d release named here (Apache-2.0-derived GNM bodies). Bump musclesVersion for any change to what a pack holds.",
-  "musclesVersion": 2,
+  "musclesVersion": 3,
   "ecorche": {
     "repo": "https://github.com/Charleeh/ecorche",
     "commit": "320805e06aee51e2e6f6b22533eb2a59d43f2d4d",

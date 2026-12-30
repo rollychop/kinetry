@@ -5,6 +5,7 @@ name: 3D muscles pack
 # pack and bound to its skin (tools/human3d/anatomy.py, numpy only), then zipped with the licence text and an
 # ATTRIBUTION.md that names the sources and our changes. The pack is a plain download from its own GitHub release
 # (muscles3d-v<N>): never in the APK/AAB (debug/release builds run tools/release/check_no_bysa.py), never encrypted.
+# Python is pinned to a patch (3.12.16) so a later re-verify of a published pack rebuilds the same bytes (S11).
 # Pushes touching the pipeline run its tests; "[mus-build]" in the commit message, or a manual run, also builds.
 on:
   workflow_dispatch:
@@ -46,7 +47,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - name: Pipeline tests
         run: |
           python -m pip install -q --require-hashes -r tools/human3d/requirements-test.lock
@@ -63,7 +64,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - name: Inputs (Écorché by pinned SHA-256, the published body packs)
         run: bash tools/human3d/anatomy/fetch_inputs.sh /tmp/eco build/h3d-test
       - name: Build the muscles packs
@@ -92,7 +93,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - uses: actions/download-artifact@v4
         with:
           name: muscles3d-dist

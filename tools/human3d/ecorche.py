@@ -3,7 +3,7 @@
 The file is glTF 2.0 binary with KHR_mesh_quantization: one node per structure under a root scaled by 0.0001 (int16
 positions in units of 0.1 mm), int8 normalised normals, u8 RGBA vertex colours (tissue tint and baked AO), u16
 indices. Frame: metres, +Y up, the figure faces +Z, soles on y = 0 (the same frame as rigmath; the figure's left is
-+X). Numpy only. This module is ours (MIT, like the rest of tools/); the data it reads stays CC BY-SA 4.0.
++X). Numpy only. This module is ours (the repository has no licence of its own yet); the data it reads stays CC BY-SA 4.0.
 """
 import json
 import struct

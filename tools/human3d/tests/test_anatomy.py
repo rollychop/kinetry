@@ -135,6 +135,36 @@ class Layers(unittest.TestCase):
         self.assertEqual(int(R[0][top[0]].min()), 2)   # the inner top: middle and outer
         self.assertTrue(all(r.dtype == np.uint8 and r.max() <= anatomy.LAYER_MAX for r in R))
 
+    def test_the_rectus_sheath_goes_behind_the_rectus(self):
+        # UI critique M4 #2: the oblique's aponeurosis over the rectus abdominis does not cover it; it goes back
+        def box(z0, z1, half):
+            V = np.array([[x, y, z] for z in (z0, z1) for y in (-half, half) for x in (-half, half)], float)
+            F = np.array([[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7],
+                          [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]])
+            return V, F
+        rv, rf = box(0.0, 0.008, 0.03)
+        sv, sf = box(0.009, 0.010, 0.025)
+        parts = [{"group": "rectus_abdominis", "verts": rv, "tris": rf}, {"group": "external_oblique", "verts": sv, "tris": sf}]
+        R = anatomy.layer_ranks(parts)
+        self.assertEqual(int(R[0][rv[:, 2] == rv[:, 2].max()].max()), 0)  # the rectus' front: nothing over it
+        self.assertGreaterEqual(int(R[1][sv[:, 2] == sv[:, 2].max()].min()), 2)  # the sheath's front: behind it
+        # anything else keeps Écorché's order: the same boxes as two other muscles
+        bv, bf = box(0.009, 0.010, 0.04)
+        parts = [dict(parts[0], group="vastus_lateralis"), {"group": "rectus_femoris", "verts": bv, "tris": bf}]
+        R = anatomy.layer_ranks(parts)
+        self.assertEqual(int(R[0][rv[:, 2] == rv[:, 2].max()].min()), 1)
+        self.assertEqual(int(R[1][bv[:, 2] == bv[:, 2].max()].max()), 0)
+
+
+class Winding(unittest.TestCase):
+    def test_inside_and_outside_a_sphere(self):
+        V, F = icosphere(3)
+        w = anatomy.winding(np.array([[0, 0, 0], [0.3, 0.2, 0.1], [0, 0, 1.5], [2, 0, 0]]), V, F)
+        self.assertGreater(abs(w[0]), 0.9)
+        self.assertGreater(abs(w[1]), 0.9)
+        self.assertLess(abs(w[2]), 0.1)
+        self.assertLess(abs(w[3]), 0.1)
+
 
 class Format(unittest.TestCase):
     def synthetic(self, n=40):

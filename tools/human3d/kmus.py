@@ -1,6 +1,7 @@
 """The .kmus muscles format (little-endian): the anatomy layer of one body LOD, bound to that LOD's skin.
 Written by anatomy.py, read by the app's KMuscles.kt and the tests. The data in a .kmus is adapted from Écorché
-(CC BY-SA 4.0); this format description and code are ours (MIT, like tools/).
+(CC BY-SA 4.0); this format description and code are ours
+(the repository has no licence of its own yet).
 
 Layout (version 1)
   header  'KMUS' u16 version=1 u16 flags=0 | u32 V | u32 I | u16 groups | u16 bones | u32 skin_V

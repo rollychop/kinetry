@@ -500,10 +500,18 @@ def _ray_tris(o, d, A, E1, E2, reach):
     return ok & (u >= 0) & (u <= 1) & (v >= 0) & (u + v <= 1) & (t > 0) & (t <= reach)
 
 
+# The abdominal wall reads as muscle (UI critique M4 #2): the obliques' and transversus' aponeuroses form the rectus
+# sheath, a pale sheet over the rectus abdominis. Kept in Écorché's order the sheet covers the rectus (and the lit
+# rectus showed through it in blotches), so for the layer order the sheath does not cover the rectus, and where the
+# sheath lies over the rectus it goes one layer back (3 mm behind it on screen).
+SHEATH = {"external_oblique", "internal_oblique", "transversus_abdominis"}
+SHEATH_OVER = "rectus_abdominis"
+
+
 def layer_ranks(parts, reach=LAYER_REACH, cell=LAYER_CELL):
     """Per part, per vertex: the number (0..LAYER_MAX) of other parts the outward ray meets within reach, dilated
     within the part over LAYER_DILATE among points facing the same way (a point just outside its cover after
-    decimation keeps its neighbours' order)."""
+    decimation keeps its neighbours' order). The rectus sheath is the one exception (SHEATH)."""
     tri_part, A, B, C = [], [], [], []
     for i, p in enumerate(parts):
         T = p["tris"]
@@ -521,25 +529,37 @@ def layer_ranks(parts, reach=LAYER_REACH, cell=LAYER_CELL):
                 for z in range(lo[t, 2], hi[t, 2] + 1):
                     grid.setdefault((x, y, z), []).append(t)
     steps = np.linspace(0.0, 1.0, int(np.ceil(reach / (0.5 * cell))) + 1)
+    sheath_part = np.array([p.get("group") in SHEATH for p in parts])
+    rectus_part = np.array([p.get("group") == SHEATH_OVER for p in parts])
+
+    def hits(o, d, i):
+        cells = {tuple(c) for c in np.floor((o[None, :] + steps[:, None] * reach * d[None, :]) / cell).astype(np.int64)}
+        cand = set()
+        for c in cells:
+            cand.update(grid.get(c, ()))
+        if not cand:
+            return np.zeros(0, np.int64)
+        cand = np.fromiter(cand, np.int64)
+        cand = cand[tri_part[cand] != i]
+        if len(cand) == 0:
+            return cand
+        return np.unique(tri_part[cand[_ray_tris(o, d, A[cand], E1[cand], E2[cand], reach)]])
+
     out = []
     for i, p in enumerate(parts):
         P = p["verts"]
         N = rigmath.vertex_normals(P, p["tris"])
         raw = np.zeros(len(P), np.int64)
+        rect = rectus_part[i]
+        sheath = sheath_part[i]
         for v in range(len(P)):
-            o = P[v] + N[v] * 0.0003
-            cells = {tuple(c) for c in np.floor((o[None, :] + steps[:, None] * reach * N[v][None, :]) / cell).astype(np.int64)}
-            cand = set()
-            for c in cells:
-                cand.update(grid.get(c, ()))
-            if not cand:
-                continue
-            cand = np.fromiter(cand, np.int64)
-            cand = cand[tri_part[cand] != i]
-            if len(cand) == 0:
-                continue
-            hit = _ray_tris(o, N[v], A[cand], E1[cand], E2[cand], reach)
-            raw[v] = min(len(np.unique(tri_part[cand[hit]])), LAYER_MAX)
+            over = hits(P[v] + N[v] * 0.0003, N[v], i)
+            if rect:
+                over = over[~sheath_part[over]]
+            n = len(over)
+            if sheath and rectus_part[hits(P[v] - N[v] * 0.0003, -N[v], i)].any():
+                n = max(n, 1) + 1 if rectus_part[over].sum() == 0 else n
+            raw[v] = min(n, LAYER_MAX)
         r = raw.copy()
         if raw.any():
             for s in range(0, len(P), 1024):
@@ -889,19 +909,28 @@ def runtime_muscles(mu, km, M, skin_lbs=None, skin_final=None):
 
 # ---------------------------------------------------------------- pack build
 
+# Écorché's own suggested credit line (its LICENSE.md, verbatim) and BodyParts3D's required credit (verbatim)
+ECORCHE_CREDIT = ("Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0. Based on BodyParts3D, © The Database Center for "
+                  "Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0.")
+BP3D_CREDIT = "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International."
+
 ATTRIBUTION = """# Kinetry muscles pack ({tag}, {sex_name} body)
 
-The muscle and bone meshes in this pack (`*.kmus`) are **adapted material** under the Creative Commons
+The muscle and bone meshes in this pack (`*.kmus`) are adaptations of Écorché under the Creative Commons
 Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0, full text in `LICENSE-CC-BY-SA-4.0.txt`,
 https://creativecommons.org/licenses/by-sa/4.0/). You may copy, adapt and share them under the same licence.
 No other terms and no technical measures apply to them, whatever the terms of the app that downloads them.
 
 ## Credits
 
-- **Écorché** (github.com/Charleeh/ecorche, commit {commit}), CC BY-SA 4.0.
-- Based on **BodyParts3D**, © The Database Center for Life Science, licensed under CC Attribution 4.0
-  International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html),
-- and **Z-Anatomy**, the libre 3D atlas of anatomy, by Gauthier Kervyn, CC BY-SA 4.0 (https://www.z-anatomy.com/).
+{ecorche_credit}
+
+{bp3d_credit}
+
+Écorché: github.com/Charleeh/ecorche, commit {commit}. Its own credits, licence notices and list of changes are kept
+unchanged in `ecorche-ATTRIBUTION.md` in this pack. Z-Anatomy, the libre 3D atlas of anatomy, by Gauthier Kervyn,
+CC BY-SA 4.0 (https://www.z-anatomy.com/). BodyParts3D licence page:
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
 
 ## Modifications (by Kitewise, for Kinetry)
 
@@ -910,17 +939,25 @@ Reduced, regrouped, fitted to the Kinetry {sex_name} body and rigged:
   foot structures, fascia sheets, teeth and cartilages of the head dropped) and grouped into {n_groups} named groups;
 - the left side decimated (quadric edge collapse) to two levels of detail and mirrored to the right;
 - warped onto the Kinetry body (thin-plate spline on joint centres and skin depth) after posing that body into
-  Écorché's anatomical pose, then pushed at least 3 mm under its skin;
+  Écorché's anatomical pose, then pushed at least 3 mm under its skin, and pushed further in where any of the 19
+  corrective poses or the squat's bottom would bring a point within 1.5 mm of the skin;
 - bound to the body's skeleton (skin weights and skin offsets at the nearest skin point; bones rigid), positions
   stored in the body's rest pose;
 - each point tagged with how many structures lie over it in Écorché's own pose (0 to 3), so the viewer keeps
-  Écorché's layer order where sheets touch after the fit.
+  Écorché's layer order where sheets touch after the fit; the abdominal muscles' sheath is drawn behind the rectus
+  abdominis instead of over it.
 
-The scripts that made these changes, and the group table, are public in the Kinetry repository under MIT:
-https://github.com/rollychop/kinetry/tree/{source}/tools/human3d (anatomy.py, anatomy/groups.csv).
-The unmodified Écorché files used are mirrored at
-https://github.com/rollychop/kinetry/releases/tag/anatomy-inputs (CC BY-SA 4.0).
+## Where the files are
 
+- The modified meshes: the `*.kmus` files in this pack (format: tools/human3d/kmus.py in the repository below).
+- The unmodified Écorché files used, with Écorché's licence and attribution:
+  https://github.com/rollychop/kinetry/releases/tag/anatomy-inputs
+- The scripts that made the changes and the group table:
+  https://github.com/rollychop/kinetry/tree/{source}/tools/human3d (anatomy.py, anatomy/groups.csv).
+
+## No warranty
+
+As the licence says (section 5), the material is offered as-is, with no warranties of any kind.
 Illustrative only: not measured, not for diagnosis or treatment.
 """
 
@@ -938,35 +975,145 @@ def sha256(path):
     return hashlib.sha256(open(path, "rb").read()).hexdigest()
 
 
-def pose_checks(mu, km, parts_lod):
-    """Shrink-check in every corrective key and the squat bottom: share of superficial muscle points (not under the
-    opaque head, hands or feet) outside the posed skin, by segment-restricted nearest skin."""
+def check_poses():
     import poses
+    return poses.CORRECTIVE_KEYS + ["squat"]
+
+
+# a point the segment-restricted check puts more than this outside its own skin is checked against the whole skin
+DEEP_CHECK = 0.004
+
+
+def winding(Q, V, T, chunk=64):
+    """Generalized winding number of the closed-ish triangle mesh (V, T) at points Q (Jacobson et al. 2013): about +-1
+    inside, 0 outside, robust to the skin's small holes and to where folds pass through each other."""
+    A, B, C = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]
+    w = np.zeros(len(Q))
+    for s in range(0, len(Q), chunk):
+        q = Q[s:s + chunk, None, :]
+        a, b, c = A[None] - q, B[None] - q, C[None] - q
+        la, lb, lc = (np.linalg.norm(x, axis=2) for x in (a, b, c))
+        det = (a * np.cross(b, c)).sum(2)
+        den = la * lb * lc + (a * b).sum(2) * lc + (b * c).sum(2) * la + (c * a).sum(2) * lb
+        w[s:s + chunk] = 2 * np.arctan2(det, den).sum(1) / (4 * np.pi)
+    return w
+
+
+def posed_depths(mu, km, parts_lod, pn):
+    """Signed distance of every muscle-pack point to the nearest posed skin (segment-restricted, + outside), the skin
+    normal there, whether that skin is see-through (not the opaque head, hands or feet) and the pose's bone matrices,
+    in named pose pn.
+
+    The segment-restricted nearest skin keeps a torso muscle from reading the arm's inner skin as its own, but it also
+    calls a point outside when it sits inside the body under another segment's skin (the humeral head inside the
+    shoulder with the arm overhead, the pubis inside the groin at hip flexion: 3-9 cm "outside" its own limb's skin).
+    So every point it calls outside is checked against the whole posed skin by its winding number: only a point
+    outside the closed skin is outside (sd kept), the rest count as deep (sd set to -1 m)."""
     sizes = [len(p["verts"]) for p in parts_lod]
-    sup = (mu["flags"] & 12) == 0
-    out = {}
-    for pn in poses.CORRECTIVE_KEYS + ["squat"]:
-        M, _ = kskel.named_pose(km, pn)
-        sk = runtime.pose(km, M)
-        P, _ = runtime_muscles(mu, km, M, skin_final=sk)
-        f, _, _, sd, _ = query_parts(parts_lod, Surfaces(sk, km["tris"], km["segs"]), P, sizes)
-        vis = km["segs"][km["tris"][f]].min(1) > 0
-        m = sup & vis
+    M, _ = kskel.named_pose(km, pn)
+    sk = runtime.pose(km, M)
+    P, _ = runtime_muscles(mu, km, M, skin_final=sk)
+    f, _, _, sd, n = query_parts(parts_lod, Surfaces(sk, km["tris"], km["segs"]), P, sizes)
+    vis = km["segs"][km["tris"][f]].min(1) > 0
+    cand = np.nonzero(sd > DEEP_CHECK)[0]
+    if len(cand):
+        w = np.abs(winding(P[cand], sk, km["tris"].astype(np.int64)))
+        deep = cand[w > 0.5]
+        sd = sd.copy()
+        sd[deep] = -1.0
+    return sd, n, vis, M
+
+
+def pose_checks(mu, km, parts_lod):
+    """Shrink-check in every corrective key and the squat bottom: share of muscle points and, separately, of bone
+    points (not under the opaque head, hands or feet) outside the posed skin, by segment-restricted nearest skin."""
+    mus = (mu["flags"] & 12) == 0
+    bone = (mu["flags"] & 4) != 0
+    out, outb = {}, {}
+    for pn in check_poses():
+        sd, _, vis, _ = posed_depths(mu, km, parts_lod, pn)
+        m, b = mus & vis, bone & vis
         out[pn] = round(float((sd[m] > 0).mean() * 100), 3)
-    return out
+        outb[pn] = round(float((sd[b] > 0).mean() * 100), 3) if b.any() else 0.0
+    return out, outb
 
 
-# R16/M4 acceptance: the shrink-check's corrective poses, outside share in percent
-GATE_POSES = ["knee90", "knee145", "hipflex90", "hipflex125", "hipabd45", "elbow90", "elbow145", "shabd90",
-              "shabd170", "shflex170"]
-# per LOD: the low tier's coarser skin (8k tris) bends less smoothly overhead, so its arms show a little more
-GATE_OUTSIDE = {0: 1.0, 1: 1.5}
+# R16/M4 acceptance (reviews/3d-human-critique.md M4, research/3d-human-v2.md): in every pose the shrink-check measures
+# (the 19 corrective keys and the squat bottom), both LODs, both bodies, under 0.5 % of the muscle points and under
+# 0.5 % of the bone points sit outside the posed skin.
+GATE_OUTSIDE = 0.5
+# Pose-aware refine: points that a checked pose puts outside the skin, or closer than REFINE_MARGIN under it, are moved
+# in (in the bind pose, by the inverse of the pose's own LBS rotation, smoothly with their neighbours so the layers
+# keep their order) until every checked pose clears the gate; then the bind is redone.
+REFINE_MARGIN = 0.0015
+REFINE_ROUNDS = 8
+REFINE_SIGMA = 0.008
+
+
+def blend_rot(mu, M):
+    w = mu["weights"].astype(np.float64) / 255
+    return np.einsum("vk,vkab->vab", w, np.asarray(M, float)[mu["joints"].astype(np.int64)])[:, :, :3]
+
+
+def refine(parts, km, posed, keys, surfs, log=print, rounds=REFINE_ROUNDS):
+    """Moves points that any checked pose pushes out of the skin deeper in the bind pose (see REFINE_MARGIN). Returns
+    the parts and the share of points moved in the last round (0 once every pose clears)."""
+    out = [dict(p, verts=p["verts"].copy()) for p in parts]
+    sizes = [len(p["verts"]) for p in out]
+    share = 0.0
+    for r in range(rounds):
+        B = bind(out, km, posed, keys)
+        mu = dict(B)
+        X = B["posed"].copy()  # the bind-pose points as bound (guard lift included)
+        Rb = blend_rot(mu, posed["M"])
+        check = (mu["flags"] & 8) == 0
+        need = np.zeros(len(X))
+        vec = np.zeros_like(X)
+        worst = {}
+        for pn in check_poses():
+            sd, n, vis, M = posed_depths(mu, km, out, pn)
+            d = sd + REFINE_MARGIN
+            bad = check & vis & (d > 0)
+            worst[pn] = round(float((check & vis & (sd > 0)).sum()), 0)
+            if not bad.any():
+                continue
+            Rp = blend_rot(mu, M)
+            v = -d[:, None] * n
+            vb = np.einsum("vab,vb->va", Rb, np.linalg.solve(Rp, v[:, :, None])[:, :, 0])
+            upd = bad & (d > need)
+            need[upd], vec[upd] = d[upd], vb[upd]
+        viol = need > 0
+        share = float(viol.mean())
+        log(f"  refine round {r}: {int(viol.sum())} points too close in a pose; outside per pose {worst}")
+        if not viol.any():
+            break
+        C, need_v = X[viol], vec[viol]
+        D = np.zeros_like(X)
+        s2 = REFINE_SIGMA * REFINE_SIGMA
+        for s in range(0, len(X), 2048):
+            x = X[s:s + 2048]
+            g = np.exp(-((x[:, None, :] - C[None, :, :]) ** 2).sum(-1) / s2)
+            D[s:s + 2048] = (g @ need_v) / np.maximum(g.sum(1), 1.0)[:, None]
+        nv = np.linalg.norm(need_v, axis=1)
+        short = (D[viol] * need_v).sum(1) < nv * nv
+        Dv = D[viol]
+        Dv[short] = need_v[short]
+        D[viol] = Dv
+        X = X + D
+        o = 0
+        for p, k in zip(out, sizes):
+            p["verts"] = X[o:o + k]
+            o += k
+        # the bind pose keeps its own clearance
+        out, _ = shrink(out, surfs, rounds=2, log=lambda *_: None)
+    return out, share
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--glb", required=True, help="pinned model/ecorche.glb")
     ap.add_argument("--licence", required=True, help="pinned LICENSES/CC-BY-SA-4.0.txt")
+    ap.add_argument("--ecorche-attribution", default="", help="pinned ATTRIBUTION.md (default: next to the licence's folder)")
     ap.add_argument("--lock", default=os.path.join(HERE, "anatomy", "inputs.lock.json"))
     ap.add_argument("--bodies", required=True, help="dir with body-f/ and body-m/ (the unzipped pinned body packs)")
     ap.add_argument("--body-manifest", default=os.path.join(HERE, "human3d-manifest.json"))
@@ -976,8 +1123,11 @@ def main():
     ap.add_argument("--sexes", default="f,m")
     a = ap.parse_args()
     lock = json.load(open(a.lock))
+    if not a.ecorche_attribution:
+        a.ecorche_attribution = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(a.licence))), "ATTRIBUTION.md")
     for rel, want in lock["ecorche"]["files"].items():
-        src = a.glb if rel.endswith(".glb") else (a.licence if rel.endswith("CC-BY-SA-4.0.txt") else None)
+        src = a.glb if rel.endswith(".glb") else (a.licence if rel.endswith("CC-BY-SA-4.0.txt") else
+                                                  (a.ecorche_attribution if rel == "ATTRIBUTION.md" else None))
         if src and sha256(src) != want:
             raise SystemExit(f"{rel}: SHA-256 differs from the pin")
     os.makedirs(a.out, exist_ok=True)
@@ -1006,6 +1156,9 @@ def main():
               "bodies_release": bm["release"], "groups": keys, "kinds": kinds, "bodies": {}}
     sex_name = {"f": "female", "m": "male"}
     problems = []
+    # the app's muscles shader holds MAX_GROUPS highlight slots (Shaders.MUSCLE_SLOTS x 4); KMuscles refuses more
+    if len(keys) > MAX_GROUPS:
+        problems.append(f"{len(keys)} groups, the app's shader holds {MAX_GROUPS}")
     for sex in a.sexes.split(","):
         files = []
         body_r = {"lods": []}
@@ -1021,29 +1174,35 @@ def main():
             surfs = Surfaces(skin, km["tris"], km["segs"])
             w = warp(lods[lod], model)
             w, moved = shrink(w, surfs)
-            B = bind(w, km, {"M": M, "lbs": lbs, "skin": skin, "surfs": surfs}, keys)
+            pz = {"M": M, "lbs": lbs, "skin": skin, "surfs": surfs}
+            w, _ = refine(w, km, pz, keys, surfs)
+            B = bind(w, km, pz, keys)
             name = f"muscles-{sex}-lod{lod}.kmus"
             out = os.path.join(a.out, name)
             n = kmus.write(out, B, keys, kinds, sha256(kpath), len(km["verts"]), len(km["bones"]))
             mu = kmus.read(out)
             Pa, _ = runtime_muscles(mu, km, M, skin_lbs=lbs, skin_final=skin)
             X = B["posed"]
-            checks = pose_checks(mu, km, w)
+            checks, checks_b = pose_checks(mu, km, w)
             lr = {"file": name, "bytes": n, "sha256": sha256(out), "vertices": int(len(mu["verts"])),
                   "triangles": int(len(mu["tris"])), "skin": os.path.basename(kpath), "skin_sha256": sha256(kpath),
                   "shrink_moved": round(moved, 4), "reproduce_mm": round(float(np.abs(Pa - X).max() * 1000), 4),
-                  "outside_pct": checks}
+                  "outside_pct": checks, "outside_bones_pct": checks_b}
             body_r["lods"].append(lr)
-            print(f"{sex} LOD{lod}: {lr['vertices']} verts, {lr['triangles']} tris, {n} B, outside {checks}")
-            for pn in GATE_POSES:
-                if checks[pn] > GATE_OUTSIDE[lod]:
-                    problems.append(f"{sex} LOD{lod} {pn}: {checks[pn]} % outside the skin")
+            print(f"{sex} LOD{lod}: {lr['vertices']} verts, {lr['triangles']} tris, {n} B, outside {checks}, bones {checks_b}")
+            for pn in check_poses():
+                if checks[pn] >= GATE_OUTSIDE:
+                    problems.append(f"{sex} LOD{lod} {pn}: {checks[pn]} % of the muscle points outside the skin")
+                if checks_b[pn] >= GATE_OUTSIDE:
+                    problems.append(f"{sex} LOD{lod} {pn}: {checks_b[pn]} % of the bone points outside the skin")
             if lr["reproduce_mm"] > 0.1:
                 problems.append(f"{sex} LOD{lod}: the bind pose is reproduced to {lr['reproduce_mm']} mm")
             files.append((name, out))
         att = ATTRIBUTION.format(tag=tag, sex_name=sex_name[sex], commit=lock["ecorche"]["commit"],
-                                 n_struct=len(rows), n_groups=len(keys), source=a.source)
-        files += [("ATTRIBUTION.md", att.encode()), ("LICENSE-CC-BY-SA-4.0.txt", a.licence)]
+                                 n_struct=len(rows), n_groups=len(keys), source=a.source,
+                                 ecorche_credit=ECORCHE_CREDIT, bp3d_credit=BP3D_CREDIT)
+        files += [("ATTRIBUTION.md", att.encode()), ("LICENSE-CC-BY-SA-4.0.txt", a.licence),
+                  ("ecorche-ATTRIBUTION.md", a.ecorche_attribution)]
         zp = os.path.join(a.out, f"muscles-{sex}.zip")
         zip_files(zp, files)
         body_r["zip"] = {"file": os.path.basename(zp), "bytes": os.path.getsize(zp), "sha256": sha256(zp),
@@ -1062,6 +1221,7 @@ def main():
 
 
 ZIP_BUDGET = 1_600_000
+MAX_GROUPS = 80
 
 
 def save_parts(path, parts):

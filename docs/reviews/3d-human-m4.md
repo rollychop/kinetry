@@ -10,7 +10,7 @@ Branch `wip/3d-muscles` (from main release-18 399e0d81), pack branch `wip/3d-mus
 - Credits: short line under the view + full text in Settings → 3D view and on the Licences screen (exact Écorché, BodyParts3D © DBCLS CC BY 4.0, Z-Anatomy CC BY-SA 4.0 strings, release URL as text, "stays under CC BY-SA 4.0 whatever the app's own terms say"; licence text in assets). Delete with the 3D packs.
 - TalkBack: the view's description adds the main/also muscles and a "Show muscles / Show skin" action.
 
-## Pipeline (tools/human3d, MIT; data CC BY-SA)
+## Pipeline (tools/human3d; data CC BY-SA)
 - Écorché pinned at 320805e0 (mirror: release `anatomy-inputs`, SHA-checked); 183 structures → **73 groups** (62 muscle, 10 bone, 1 fill), `anatomy/groups.csv`; left side decimated (own QEM), mirrored.
 - R14 fit: our GNM body posed into Écorché's pose, TPS warp (joints + skin depth, 3 rounds), smooth shrink to ≥ 3 mm under the skin, bind to the body's skeleton (skin weights + skin offsets at the anchor, bones rigid), skin guard at runtime.
 - **New in v2: Écorché's layer order kept.** Each vertex counts the structures over it in Écorché's own pose (0-3, flag bits 4-5); the viewer pushes it back 3 mm per layer along the view ray (pixel unchanged), tap ranks the same. Before, the fit flattened sheets onto each other and the abdomen/back read as a patchwork (rectus through its sheath, erectors through the thoracolumbar area); now they read like the source.
