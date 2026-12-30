@@ -128,7 +128,9 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         val dark = look.dark
         val l = if (dark) "dark" else "light"
         val pre = if (poster.isEmpty()) "poster" else "poster-$poster"
-        val posters = H3dPosters(painter("$pre-inline-$l"), painter("$pre-full-$l"))
+        // at 1.6x text the full-screen poster is framed for the taller bottom bars (the live camera takes the measured inset)
+        val full = if (look == Look.BIG && javaClass.getResource("/h3d/$pre-full-big-$l.jpg") != null) "$pre-full-big-$l" else "$pre-full-$l"
+        val posters = H3dPosters(painter("$pre-inline-$l"), painter(full))
         rule.mainClock.autoAdvance = false
         rule.setContent {
             KinetryTheme(darkTheme = dark, reduceMotion = ReduceMotionChoice.OFF) {

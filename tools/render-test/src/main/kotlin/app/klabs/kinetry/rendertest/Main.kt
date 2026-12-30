@@ -316,6 +316,9 @@ fun main(args: Array<String>) {
                 val l = if (look == HumanRenderer.Look.DARK) "dark" else "light"
                 ImageIO.write(big.render(r, OrbitCamera(), look), "png", File(pdir, "h3d-poster-${m.id}-$l.png"))
                 ImageIO.write(tallM3.render(r, fullCam(), look), "png", File(pdir, "h3d-poster-${m.id}-full-$l.png"))
+                // at 1.6x text the chips, play row and credit cover about 43 % (UI critique 4): framed above them
+                val bigCam = OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.44f }
+                ImageIO.write(tallM3.render(r, bigCam, look), "png", File(pdir, "h3d-poster-${m.id}-full-big-$l.png"))
             }
         }
         tallM3.release()
