@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.render3d
 
-import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.Move3d
 
 /** Quality tiers (R10): what the device can carry. */
 enum class RenderTier(val lod: Int, val samples: Int, val fps: Int) {
@@ -38,7 +38,7 @@ object FramePolicy {
  * Rendering happens only when something changed (the clip plays, the camera moves, a resize); otherwise [frame]
  * says to stop ticking, and the next input asks for a frame again ([onWake]).
  */
-class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWake: () -> Unit = {}) {
+class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWake: () -> Unit = {}) {
     val camera = OrbitCamera()
 
     /** What the GL thread does this vsync. */
@@ -271,16 +271,7 @@ class ViewerController(val clip: Clip3d, reduceMotion: Boolean, private val onWa
             if (vsync <= 0L) 1_000_000_000L / cap.coerceIn(1, 120) - SLACK_NANOS
             else vsyncsPerFrame(vsync, cap) * vsync - vsync / 2
 
-        /** The deepest point of the move (the knee's largest value), for a still frame. */
-        fun bottomTime(clip: Clip3d): Double {
-            var best = 0.0; var bk = -1.0
-            val n = 200
-            for (i in 0 until n) {
-                val t = clip.period * i / n
-                val k = clip.knee.at(t)
-                if (k > bk) { bk = k; best = t }
-            }
-            return best
-        }
+        /** The deepest point of the move, for a still frame ([Move3d.stillTime]). */
+        fun bottomTime(clip: Move3d): Double = clip.stillTime()
     }
 }

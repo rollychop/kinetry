@@ -28,42 +28,57 @@ class Motion3d(val frame: BodyFrame) {
     val com = DoubleArray(3)
     /** Signed distance (m) of the centre of mass's floor projection inside the support polygon (+ inside). */
     var comMargin = 0.0
-        private set
+        internal set
     /** The pelvis's roll (degrees) that gives both knees the same angle on a body whose legs differ a little. */
     var pelvisRoll = 0.0
         private set
-    private var pelvisTilt = 0.0
+    internal var pelvisTilt = 0.0
     /** Support polygon (x, z pairs, counter-clockwise) of the prepared clip. */
     var support = DoubleArray(0)
-        private set
+        internal set
+    /**
+     * How far the ground has moved forward under the body since time 0 (m, +z): a walk or jog plays in place, as on a
+     * treadmill, so a stance foot moves back with the ground; 0 for every other move.
+     */
+    var groundShift = 0.0
+        internal set
+    /** Each foot's heel lift about its ball (degrees) after [evaluate] (lunges; 0 for flat feet). */
+    val footPitch = DoubleArray(2)
+    /** How far (m) the last [evaluate]'s leg and arm IK fell short of a target (0 when every limb reached). */
+    var ikMiss = 0.0
+        internal set
     /** The 2nd-toe point of each foot (x, y, z for left then right), for the knee-tracking check. */
     val toePoint = DoubleArray(6)
 
-    private val rest = DoubleArray(3 * N).also { for (j in 0 until N) frame.rest(j, it, 3 * j) }
-    private val mass = if (frame.sex == "m") DE_LEVA_M else DE_LEVA_F
-    private val lt = DoubleArray(2); private val ls = DoubleArray(2)
-    private val hipWidth by lazy { dist(HIP_L, HIP_R) }
-    private val lu = DoubleArray(2); private val lf = DoubleArray(2)
-    private val sideRot = DoubleArray(18) // per side: rest upper arm -> hanging at the side
-    private val hinge0 = DoubleArray(6) // per side: rest elbow hinge axis
-    private val soles = arrayOf(frame.soleL.toDoubleArray(), frame.soleR.toDoubleArray())
+    internal val rest = DoubleArray(3 * N).also { for (j in 0 until N) frame.rest(j, it, 3 * j) }
+    internal val mass = if (frame.sex == "m") DE_LEVA_M else DE_LEVA_F
+    internal val lt = DoubleArray(2); internal val ls = DoubleArray(2)
+    internal val hipWidth by lazy { dist(HIP_L, HIP_R) }
+    internal val lu = DoubleArray(2); internal val lf = DoubleArray(2)
+    internal val sideRot = DoubleArray(18) // per side: rest upper arm -> hanging at the side
+    internal val hinge0 = DoubleArray(6) // per side: rest elbow hinge axis
+    internal val soles = arrayOf(frame.soleL.toDoubleArray(), frame.soleR.toDoubleArray())
 
     // prepared per clip
     private var prepared: Clip3d? = null
+    private var standSupport = DoubleArray(0)
     private val ankle = DoubleArray(6)
     private val yaw = DoubleArray(18)
-    private val fwd = DoubleArray(6)
+    internal val fwd = DoubleArray(6)
     private var targetZ = 0.0
     private val soleCentroid = DoubleArray(4)
     private val midFoot = DoubleArray(4)
     private val pole = DoubleArray(6)
-    private val shinTilt0 = DoubleArray(2)
+    internal val shinTilt0 = DoubleArray(2)
 
     // per-frame scratch
     private val s = DoubleArray(96)
     private val m = DoubleArray(9 * 8)
     private val tmp = DoubleArray(24)
-    private var kneeNow = 0.0; private var leanNow = 0.0; private var flexNow = 0.0; private var abdNow = 0.0; private var elbowNow = 0.0
+    private var kneeNow = 0.0; private var leanNow = 0.0
+    internal var flexNow = 0.0; internal var abdNow = 0.0; internal var elbowNow = 0.0
+    /** Supination of the next [armAngles] (degrees). */
+    internal var supNow = 0.0
     private var clip: Clip3d? = null
 
     init {
@@ -83,14 +98,39 @@ class Motion3d(val frame: BodyFrame) {
         }
     }
 
-    private fun dist(a: Int, b: Int): Double {
+    internal fun dist(a: Int, b: Int): Double {
         val dx = rest[3 * b] - rest[3 * a]; val dy = rest[3 * b + 1] - rest[3 * a + 1]; val dz = rest[3 * b + 2] - rest[3 * a + 2]
         return sqrt(dx * dx + dy * dy + dz * dz)
     }
 
-    /** Fills [out] with the pose at [time] seconds of [clip] (looping) and updates the diagnostics. */
-    fun evaluate(clip: Clip3d, time: Double, out: Pose3d) {
+    private var splitSolver: SplitSolver? = null
+    private var plankSolver: PlankSolver? = null
+    private var gaitSolver: GaitSolver? = null
+
+    /** Fills [out] with the pose at [time] seconds of [move] (looping) and updates the diagnostics. */
+    fun evaluate(move: Move3d, time: Double, out: Pose3d) {
+        when (move) {
+            is Clip3d -> evaluateStanding(move, time, out)
+            is SplitClip -> (splitSolver ?: SplitSolver(this).also { splitSolver = it }).evaluate(move, time, out)
+            is PlankClip -> (plankSolver ?: PlankSolver(this).also { plankSolver = it }).evaluate(move, time, out)
+            is GaitMove -> (gaitSolver ?: GaitSolver(this).also { gaitSolver = it }).evaluate(move, time, out)
+            else -> throw IllegalArgumentException("no solver for ${move.javaClass.simpleName}")
+        }
+    }
+
+    /** Copies the solved globals and root into [out]. */
+    internal fun emit(out: Pose3d) {
+        out.clear()
+        for (j in 0 until N) out.set(j, globals, 9 * j)
+        for (k in 0 until 3) out.root[k] = joints[3 * PELVIS + k] - rest[3 * PELVIS + k]
+    }
+
+    private fun evaluateStanding(clip: Clip3d, time: Double, out: Pose3d) {
+        groundShift = 0.0
+        ikMiss = 0.0
         if (prepared !== clip) prepare(clip)
+        support = standSupport
+        footPitch[0] = 0.0; footPitch[1] = 0.0
         this.clip = clip
         kneeNow = clip.knee.at(time).coerceIn(MIN_KNEE, clip.limits.maxKnee)
         leanNow = clip.lean.at(time)
@@ -108,9 +148,7 @@ class Motion3d(val frame: BodyFrame) {
             it++
         }
         comMargin = margin(com[0], com[2])
-        out.clear()
-        for (j in 0 until N) out.set(j, globals, 9 * j)
-        for (k in 0 until 3) out.root[k] = joints[3 * PELVIS + k] - rest[3 * PELVIS + k]
+        emit(out)
     }
 
     /** Places the feet, support polygon and balance target for a clip (allocates; once per clip). */
@@ -171,7 +209,7 @@ class Motion3d(val frame: BodyFrame) {
             shinTilt0[sd] = Math.toDegrees(atan2(tmp[3] * fwd[3 * sd] + tmp[5] * fwd[3 * sd + 2], tmp[4]))
         }
         val hull = BodyFrame.hull(pts)
-        support = DoubleArray(2 * hull.size).also { for ((i, p) in hull.withIndex()) { it[2 * i] = p[0]; it[2 * i + 1] = p[1] } }
+        standSupport = DoubleArray(2 * hull.size).also { for ((i, p) in hull.withIndex()) { it[2 * i] = p[0]; it[2 * i + 1] = p[1] } }
         targetZ = (midFoot[1] + midFoot[3]) / 2
         prepared = clip
     }
@@ -221,24 +259,25 @@ class Motion3d(val frame: BodyFrame) {
             fk(ARM_L + a)
             if (c.hold != null) armHold(sd, c.hold) else armAngles(sd)
             fk(ELBOW_L + a)
-            H3.copy9(globals, 9 * (ELBOW_L + a), globals, 9 * (WRIST_L + a))
+            supNow = c.supination
+            hand(sd)
             fk(WRIST_L + a)
         }
-        computeCom(c)
+        computeCom(c.load, if (c.hold != null && c.prop == Prop.NONE) Prop.GOBLET else c.prop, jointFeet = false)
         return com[2]
     }
 
-    private fun rotX(angle: Double, j: Int) = H3.rodrigues(1.0, 0.0, 0.0, angle, globals, 9 * j)
+    internal fun rotX(angle: Double, j: Int) = H3.rodrigues(1.0, 0.0, 0.0, angle, globals, 9 * j)
 
     /** p_j = p_parent + G_parent (rest_j - rest_parent). */
-    private fun fk(j: Int) {
+    internal fun fk(j: Int) {
         val p = PARENT[j]
         relRest(j, p, s, 90)
         H3.apply(globals, 9 * p, s, 90, s, 93)
         for (q in 0 until 3) joints[3 * j + q] = joints[3 * p + q] + s[93 + q]
     }
 
-    private fun relRest(j: Int, p: Int, out: DoubleArray, o: Int) {
+    internal fun relRest(j: Int, p: Int, out: DoubleArray, o: Int) {
         for (q in 0 until 3) out[o + q] = rest[3 * j + q] - rest[3 * p + q]
     }
 
@@ -278,8 +317,46 @@ class Motion3d(val frame: BodyFrame) {
         fk(toe)
     }
 
+    /**
+     * Two-bone IK of leg [sd] from its posed hip to the ankle at ([ax], [ay], [az]), the knee bending toward the
+     * pole direction ([px], [py], [pz]); sets the knee and ankle positions and the hip and knee rotations (each
+     * segment's hinge axis across the leg's plane, as the squat's legs).
+     */
+    internal fun legTo(sd: Int, ax: Double, ay: Double, az: Double, px: Double, py: Double, pz: Double) {
+        val o = if (sd == 0) 0 else 4
+        val hip = HIP_L + o; val kn = KNEE_L + o; val an = ANKLE_L + o
+        val hx = joints[3 * hip]; val hy = joints[3 * hip + 1]; val hz = joints[3 * hip + 2]
+        var ux = ax - hx; var uy = ay - hy; var uz = az - hz
+        var d = sqrt(ux * ux + uy * uy + uz * uz)
+        ux /= d; uy /= d; uz /= d
+        d = d.coerceIn(abs(lt[sd] - ls[sd]) + 1e-9, lt[sd] + ls[sd] - 1e-9)
+        val ca = ((lt[sd] * lt[sd] + d * d - ls[sd] * ls[sd]) / (2 * lt[sd] * d)).coerceIn(-1.0, 1.0)
+        val sa = sqrt(1 - ca * ca)
+        val fu = px * ux + py * uy + pz * uz
+        var vx = px - fu * ux; var vy = py - fu * uy; var vz = pz - fu * uz
+        val vn = sqrt(vx * vx + vy * vy + vz * vz)
+        vx /= vn; vy /= vn; vz /= vn
+        val kx = hx + lt[sd] * (ca * ux + sa * vx); val ky = hy + lt[sd] * (ca * uy + sa * vy); val kz = hz + lt[sd] * (ca * uz + sa * vz)
+        joints[3 * kn] = kx; joints[3 * kn + 1] = ky; joints[3 * kn + 2] = kz
+        val nx = vy * uz - vz * uy; val ny = vz * ux - vx * uz; val nz = vx * uy - vy * ux
+        // the ankle where the leg really ends (the target when it is in reach)
+        val dl = sqrt((ax - kx) * (ax - kx) + (ay - ky) * (ay - ky) + (az - kz) * (az - kz))
+        val qx = kx + ls[sd] * (ax - kx) / dl; val qy = ky + ls[sd] * (ay - ky) / dl; val qz = kz + ls[sd] * (az - kz) / dl
+        val miss = sqrt((ax - qx) * (ax - qx) + (ay - qy) * (ay - qy) + (az - qz) * (az - qz))
+        if (miss > ikMiss) ikMiss = miss
+        H3.alignFrames(
+            rest[3 * kn] - rest[3 * hip], rest[3 * kn + 1] - rest[3 * hip + 1], rest[3 * kn + 2] - rest[3 * hip + 2], 1.0, 0.0, 0.0,
+            kx - hx, ky - hy, kz - hz, nx, ny, nz, globals, 9 * hip, tmp,
+        )
+        H3.alignFrames(
+            rest[3 * an] - rest[3 * kn], rest[3 * an + 1] - rest[3 * kn + 1], rest[3 * an + 2] - rest[3 * kn + 2], 1.0, 0.0, 0.0,
+            qx - kx, qy - ky, qz - kz, nx, ny, nz, globals, 9 * kn, tmp,
+        )
+        joints[3 * an] = qx; joints[3 * an + 1] = qy; joints[3 * an + 2] = qz
+    }
+
     /** Arm from the clip's angles, relative to the chest. */
-    private fun armAngles(sd: Int) {
+    internal fun armAngles(sd: Int) {
         val a = if (sd == 0) 0 else 4
         val sg = if (sd == 0) 1.0 else -1.0
         H3.rodrigues(1.0, 0.0, 0.0, -flexNow * H3.DEG, m, 0)
@@ -297,8 +374,19 @@ class Motion3d(val frame: BodyFrame) {
         H3.mul(globals, 9 * (ARM_L + a), m, 45, globals, 9 * (ELBOW_L + a))
     }
 
+    /** The hand in line with the forearm, turned about the forearm's rest axis by [supNow] (palms up +). */
+    internal fun hand(sd: Int) {
+        val a = if (sd == 0) 0 else 4
+        if (supNow == 0.0) { H3.copy9(globals, 9 * (ELBOW_L + a), globals, 9 * (WRIST_L + a)); return }
+        val sg = if (sd == 0) 1.0 else -1.0
+        relRest(WRIST_L + a, ELBOW_L + a, s, 0)
+        // supination turns the left forearm clockwise seen from the hand toward the elbow: +angle about -axis on the left
+        H3.rodrigues(s[0], s[1], s[2], -sg * supNow * H3.DEG, m, 54)
+        H3.mul(globals, 9 * (ELBOW_L + a), m, 54, globals, 9 * (WRIST_L + a))
+    }
+
     /** Wrists locked to a point in front of the chest; elbows by two-bone IK, pointing down and a little out. */
-    private fun armHold(sd: Int, hold: ChestHold) {
+    internal fun armHold(sd: Int, hold: ChestHold) {
         val a = if (sd == 0) 0 else 4
         val sg = if (sd == 0) 1.0 else -1.0
         // target in the chest frame, from the chest joint
@@ -342,7 +430,12 @@ class Motion3d(val frame: BodyFrame) {
         joints[3 * a + 2] + f * (joints[3 * b + 2] - joints[3 * a + 2]),
     )
 
-    private fun computeCom(c: Clip3d) {
+    /**
+     * Centre of mass of the posed joints plus [load] (fraction of body mass): at the chest between the wrists for
+     * [Prop.GOBLET], half in each hand for [Prop.DUMBBELLS]. [jointFeet]: the feet at their posed ankle-toe middle
+     * (moves whose feet leave their rest sole); else the prepared sole centroids (planted feet).
+     */
+    internal fun computeCom(load: Double, prop: Prop, jointFeet: Boolean) {
         val tb = mass
         mx = 0.0; my = 0.0; mz = 0.0; mt = 0.0
         // head: from the vertex (straight up from the head joint at rest, turned with the head) toward the neck
@@ -378,13 +471,18 @@ class Motion3d(val frame: BodyFrame) {
             add(tb[8], joints[3 * w] + hl * dx, joints[3 * w + 1] + hl * dy, joints[3 * w + 2] + hl * dz)
             seg(tb[10], HIP_L + a, KNEE_L + a, tb[11])
             seg(tb[12], KNEE_L + a, ANKLE_L + a, tb[13])
-            add(tb[14], soleCentroid[2 * sd], 0.5 * ankle[3 * sd + 1], soleCentroid[2 * sd + 1])
+            if (jointFeet) seg(tb[14], ANKLE_L + a, TOE_L + a, 0.5)
+            else add(tb[14], soleCentroid[2 * sd], 0.5 * ankle[3 * sd + 1], soleCentroid[2 * sd + 1])
+            if (load > 0 && prop == Prop.DUMBBELLS) {
+                val hl = HAND_LEN * frame.heightM * 0.5
+                add(load / 2, joints[3 * w] + hl * dx, joints[3 * w + 1] + hl * dy, joints[3 * w + 2] + hl * dz)
+            }
         }
-        if (c.load > 0) {
+        if (load > 0 && prop != Prop.DUMBBELLS) {
             val wl = WRIST_L; val wr = WRIST_R
             s[0] = 0.0; s[1] = 0.0; s[2] = 0.06
             H3.apply(globals, 9 * SPINE3, s, 0, s, 3)
-            add(c.load, (joints[3 * wl] + joints[3 * wr]) / 2 + s[3], (joints[3 * wl + 1] + joints[3 * wr + 1]) / 2 + s[4], (joints[3 * wl + 2] + joints[3 * wr + 2]) / 2 + s[5])
+            add(load, (joints[3 * wl] + joints[3 * wr]) / 2 + s[3], (joints[3 * wl + 1] + joints[3 * wr + 1]) / 2 + s[4], (joints[3 * wl + 2] + joints[3 * wr + 2]) / 2 + s[5])
         }
         com[0] = mx / mt; com[1] = my / mt; com[2] = mz / mt
     }

@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.render3d
 
-import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.KMesh
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -62,7 +62,7 @@ class HumanRenderer(private val gl: Gles) {
     }
 
     lateinit var body: PosedBody; private set
-    private var clip: Clip3d? = null
+    private var clip: Move3d? = null
     private var vertexCount = 0
     private var indexCount = 0
 
@@ -277,7 +277,7 @@ class HumanRenderer(private val gl: Gles) {
     }
 
     /** Picks the clip and frames it: the bounding sphere of every vertex over the loop (24 samples). */
-    fun setClip(c: Clip3d) {
+    fun setClip(c: Move3d) {
         clip = c
         body.clipBounds(c, FIT_SAMPLES, fit)
         val off = 0.35f / light[1]

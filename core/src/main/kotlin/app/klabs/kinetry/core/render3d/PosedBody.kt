@@ -2,7 +2,7 @@ package app.klabs.kinetry.core.render3d
 
 import app.klabs.kinetry.core.human3d.BodyDeformer
 import app.klabs.kinetry.core.human3d.BodyFrame
-import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.KMesh
 import app.klabs.kinetry.core.human3d.Motion3d
 import app.klabs.kinetry.core.human3d.Pose3d
@@ -25,7 +25,7 @@ import kotlin.math.sqrt
 class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList()) {
     val frame: BodyFrame = BodyFrame.of(mesh, sex)
     val motion = Motion3d(frame)
-    val deformer = BodyDeformer(mesh)
+    val deformer = BodyDeformer(mesh, appRules = true)
     private val pose = Pose3d()
     private val boneM = DoubleArray(12 * mesh.bones.size)
     private val v = mesh.vertexCount
@@ -69,7 +69,7 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
     }
 
     /** Poses the body for [clip] at [time] seconds and fills [vertices]. */
-    fun update(clip: Clip3d, time: Double) {
+    fun update(clip: Move3d, time: Double) {
         motion.evaluate(clip, time, pose)
         update(pose)
     }
@@ -156,7 +156,7 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
      * every vertex (centre x, y, z at the AABB's centre, radius), then the upright cylinder around the same vertical
      * axis (lowest y, highest y, radius in x-z). Allocates nothing; poses the body as a side effect.
      */
-    fun clipBounds(clip: Clip3d, samples: Int, out: FloatArray) {
+    fun clipBounds(clip: Move3d, samples: Int, out: FloatArray) {
         var x0 = Double.MAX_VALUE; var y0 = Double.MAX_VALUE; var z0 = Double.MAX_VALUE
         var x1 = -Double.MAX_VALUE; var y1 = -Double.MAX_VALUE; var z1 = -Double.MAX_VALUE
         for (s in 0 until samples) {

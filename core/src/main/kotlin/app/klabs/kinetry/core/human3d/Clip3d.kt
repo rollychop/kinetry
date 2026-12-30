@@ -16,10 +16,14 @@ package app.klabs.kinetry.core.human3d
  *   instead of [armFlex]/[armAbd]/[elbow].
  * @property load extra mass held, as a fraction of body mass (at the hands), for the balance.
  * @property limits the R12 form checks this clip must pass.
+ * @property supination forearm turn (degrees, palms forward/up +) carried by the hand bone, so the forearm's twist
+ *   helpers share it (a curl's palms-up grip).
+ * @property prop what the hands hold (drawn by the renderer; the CoM counts [load] there).
+ * @property grip finger curl round a handle, 0..1.
  */
 class Clip3d(
-    val id: String,
-    val period: Double,
+    id: String,
+    period: Double,
     val stance: Double,
     val toeOut: Double,
     val knee: Curve,
@@ -30,10 +34,26 @@ class Clip3d(
     val hold: ChestHold? = null,
     val load: Double = 0.0,
     val limits: FormLimits,
-) {
+    val supination: Double = 0.0,
+    override val prop: Prop = Prop.NONE,
+    override val grip: Double = 0.0,
+) : Move3d(id, period) {
     /** Times (seconds) of every key in this clip, for the continuity checks. */
-    val keyTimes: DoubleArray get() = keyTimesOf.copyOf()
+    override val keyTimes: DoubleArray get() = keyTimesOf.copyOf()
     internal var keyTimesOf: DoubleArray = DoubleArray(0)
+
+    /** The deepest point: the knee's largest value (a curl or a raise: the elbow's or the arm's). */
+    override fun stillTime(): Double {
+        var best = 0.0; var bk = -1e9
+        val n = 200
+        val useKnee = (0 until n).any { knee.at(period * it / n) - knee.at(0.0) > 10 }
+        for (i in 0 until n) {
+            val t = period * i / n
+            val k = if (useKnee) knee.at(t) else elbow.at(t) + armFlex.at(t) + armAbd.at(t)
+            if (k > bk) { bk = k; best = t }
+        }
+        return best
+    }
 }
 
 /** Wrists held at a point in front of the chest (chest frame offsets, metres; x is outward for each hand). */

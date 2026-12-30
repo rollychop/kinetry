@@ -20,8 +20,14 @@ import kotlin.math.sqrt
  * Swing shapes: v3 (kind 2) normalised RBF, weight = clamp(sum coef_i phi_i / sum phi_i, 0, 1) with
  * phi_i = exp(-(a_i^2 - min a^2) / sigma^2); v2 (kind 1) unnormalised.
  * Allocation-free after construction.
+ *
+ * [appRules] (the app and the M3 tests; off for the parity tests against runtime.py): the ball of each foot's sole
+ * follows the toes. With the heel up on the ball (a lunge's back foot, a push-up's feet) the pack's weights let the
+ * pad ahead of the toe joint follow the tilted foot, so it dipped into the floor and slid; the sole layer from 8 mm
+ * behind the toe joint forward now takes the toe bone's transform, fading out over 3.5 cm behind it and 8–25 mm up
+ * the foot. While the toes are in line with the foot (standing, squats) both transforms agree: nothing changes.
  */
-class BodyDeformer(val mesh: KMesh) {
+class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
     private val v = mesh.vertexCount
     /** Posed positions after [deform], 3 per vertex (metres). */
     val positions = DoubleArray(3 * v)
@@ -114,8 +120,39 @@ class BodyDeformer(val mesh: KMesh) {
         addCorrectives(m, out)
     }
 
+    private val appJoints: IntArray
+    private val appWeights: DoubleArray
+
+    init {
+        val jn = mesh.joints.copyOf(); val w = mesh.weights.copyOf()
+        if (appRules) {
+            val p = mesh.positions
+            for (side in listOf("l", "r")) {
+                val foot = mesh.logicalBone("ankle_$side"); val toe = mesh.logicalBone("toe_$side")
+                val tz = mesh.bones[toe].bindZ
+                var soleY = Double.MAX_VALUE
+                for (i in 0 until v) for (k in 0 until 4) if (w[4 * i + k] > 0.5 && (jn[4 * i + k] == foot || jn[4 * i + k] == toe)) soleY = minOf(soleY, p[3 * i + 1])
+                for (i in 0 until v) {
+                    var fs = -1; var ts = -1; var free = -1
+                    for (k in 0 until 4) {
+                        if (jn[4 * i + k] == foot && w[4 * i + k] > 0) fs = k
+                        if (jn[4 * i + k] == toe && w[4 * i + k] > 0) ts = k
+                        if (w[4 * i + k] == 0.0 && free < 0) free = k
+                    }
+                    if (fs < 0 || (ts < 0 && free < 0)) continue
+                    val f = H3.smooth(p[3 * i + 2], tz - 0.035, tz - 0.008) * (1 - H3.smooth(p[3 * i + 1], soleY + 0.008, soleY + 0.025))
+                    if (f <= 0) continue
+                    val moved = f * w[4 * i + fs]
+                    if (ts < 0) { ts = free; jn[4 * i + ts] = toe; w[4 * i + ts] = 0.0 }
+                    w[4 * i + fs] -= moved; w[4 * i + ts] += moved
+                }
+            }
+        }
+        appJoints = jn; appWeights = w
+    }
+
     private fun lbs(m: DoubleArray) {
-        val p = mesh.positions; val jn = mesh.joints; val w = mesh.weights
+        val p = mesh.positions; val jn = appJoints; val w = appWeights
         for (i in 0 until v) {
             val x = p[3 * i]; val y = p[3 * i + 1]; val z = p[3 * i + 2]
             var ox = 0.0; var oy = 0.0; var oz = 0.0
