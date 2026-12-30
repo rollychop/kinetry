@@ -96,8 +96,25 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
     @Volatile var yawNow = OrbitCamera.DEFAULT_YAW; private set
     @Volatile var pitchNow = OrbitCamera.DEFAULT_PITCH; private set
 
+    /** Camera degrees (yaw + moves the eye toward the body's left, +x). Gestures use [dragScreen] / [flingScreen]. */
     fun drag(dYawDeg: Float, dPitchDeg: Float) = queue { qYaw += dYawDeg; qPitch += dPitchDeg }
     fun fling(yawDegPerSec: Float) = queue { qFling = yawDegPerSec }
+
+    /**
+     * A finger drag on the view, in pixels (x right, y down): the body follows the finger like a turntable grabbed
+     * at its front (Rohit, release-17): finger right → the front of the body turns right on screen. That is the
+     * camera turning the other way ([yawForDragPx]). Finger down tips the top of the body toward the viewer (the eye
+     * rises: pitch +), as grabbing the front and pulling down would.
+     */
+    fun dragScreen(dxPx: Float, dyPx: Float, degPerPx: Float) = drag(yawForDragPx(dxPx, degPerPx), dyPx * degPerPx)
+
+    /** Lift-off at [vxPxPerSec] (finger speed, x right): the turn carries on the way the finger went. */
+    fun flingScreen(vxPxPerSec: Float, degPerPx: Float) = fling(yawForDragPx(vxPxPerSec, degPerPx))
+
+    /** TalkBack "Turn left": the front of the body turns left on screen, as a drag to the left does. */
+    fun turnLeft() = rotate(yawForDragPx(-1f, TURN_STEP_DEG))
+    /** TalkBack "Turn right": the front turns right on screen, as a drag to the right does. */
+    fun turnRight() = rotate(yawForDragPx(1f, TURN_STEP_DEG))
     fun zoom(factor: Float) = queue { qZoom *= factor; qZoomX = 0f; qZoomY = 0f }
     /** A pinch step: zoom by [factor] toward ([nx], [ny]) in normalised device coordinates (−1…1, y up). */
     fun zoomAt(factor: Float, nx: Float, ny: Float) = queue { qZoom *= factor; qZoomX = nx; qZoomY = ny }
@@ -258,6 +275,15 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
     }
 
     companion object {
+        /** One TalkBack turn (degrees). */
+        const val TURN_STEP_DEG = 45f
+
+        /**
+         * Camera yaw for a finger move of [dxPx] (x right). The eye sits at yaw·(sin, cos) round the body; a point on
+         * the body's front lands at screen x ∝ −sin(yaw). So the yaw goes against the finger for the front to go with it.
+         */
+        fun yawForDragPx(dxPx: Float, degPerPx: Float): Float = -dxPx * degPerPx
+
         /** 2 ms of slack, so a 60 fps cap on a 60 Hz screen never drops a frame to vsync jitter (period unknown yet). */
         const val SLACK_NANOS = 2_000_000L
         const val VSYNC_WINDOW = 16

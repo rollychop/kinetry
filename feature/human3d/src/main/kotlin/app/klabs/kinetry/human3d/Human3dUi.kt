@@ -356,8 +356,9 @@ private fun Viewer3dCard(
     val reduce = Kt.reduceMotion
     // the view survives the activity being re-created (process death) and the card scrolling away (S8)
     val saved = rememberSaveable(clip, saver = SavedView.Saver) { SavedView() }
+    val spy = LocalH3dControllerSpy.current
     val controller = remember(clip) {
-        ViewerController(clip, reduce) { hub.wake() }.also { c -> saved.applyTo(c) }
+        ViewerController(clip, reduce) { hub.wake() }.also { c -> saved.applyTo(c); spy?.invoke(c) }
     }
     LaunchedEffect(reduce) { controller.instantMoves = reduce }
     var firstFrame by remember(body, tier) { mutableStateOf(false) }
@@ -386,11 +387,11 @@ private fun Viewer3dCard(
                             val tracker = VelocityTracker()
                             detectHorizontalDragGestures(
                                 onDragStart = { tracker.resetTracking() },
-                                onDragEnd = { controller.fling(tracker.calculateVelocity().x * degPerPx) },
+                                onDragEnd = { controller.flingScreen(tracker.calculateVelocity().x, degPerPx) },
                             ) { change, dx ->
                                 change.consume()
                                 tracker.addPosition(change.uptimeMillis, change.position)
-                                controller.drag(dx * degPerPx, 0f)
+                                controller.dragScreen(dx, 0f, degPerPx)
                             }
                         }
                         .viewerSemantics(exerciseName, controller, ui),
@@ -522,8 +523,8 @@ private fun Modifier.viewerSemantics(exerciseName: String, controller: ViewerCon
     val presets = OrbitCamera.Preset.entries.map { p -> stringResource(R.string.h3d_show_from, facingWord(p)) to p }
     val playLabel = stringResource(if (ui.playing) R.string.h3d_pause else R.string.h3d_play)
     val actions = buildList {
-        add(CustomAccessibilityAction(left) { controller.rotate(-45f); true })
-        add(CustomAccessibilityAction(right) { controller.rotate(45f); true })
+        add(CustomAccessibilityAction(left) { controller.turnLeft(); true })
+        add(CustomAccessibilityAction(right) { controller.turnRight(); true })
         add(CustomAccessibilityAction(zoomIn) { controller.zoom(1.5f); true })
         add(CustomAccessibilityAction(zoomOut) { controller.zoom(1f / 1.5f); true })
         for ((label, p) in presets) add(CustomAccessibilityAction(label) { controller.preset(p); true })
@@ -614,13 +615,13 @@ private fun FullScreenViewer(
                                         controller.zoom(zoom)
                                     }
                                 }
-                                if (pan != Offset.Zero) controller.drag(pan.x * degPerPx, pan.y * degPerPx)
+                                if (pan != Offset.Zero) controller.dragScreen(pan.x, pan.y, degPerPx)
                                 event.changes.firstOrNull()?.let { tracker.addPosition(it.uptimeMillis, it.position) }
                                 event.changes.forEach { if (it.positionChanged()) it.consume() }
                             } while (event.changes.any { it.pressed })
                             if (!multi) {
-                                val v = tracker.calculateVelocity().x * degPerPx
-                                if (kotlin.math.abs(v) > 30f) controller.fling(v)
+                                val vx = tracker.calculateVelocity().x
+                                if (kotlin.math.abs(vx * degPerPx) > 30f) controller.flingScreen(vx, degPerPx)
                             }
                         }
                     }
