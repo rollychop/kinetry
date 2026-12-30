@@ -355,6 +355,38 @@ class Motion3d(val frame: BodyFrame) {
         joints[3 * an] = qx; joints[3 * an + 1] = qy; joints[3 * an + 2] = qz
     }
 
+    /**
+     * Two-bone IK of arm [sd] from its posed shoulder to the wrist at ([wx], [wy], [wz]), the elbow bending toward
+     * the pole direction ([px], [py], [pz]); sets the elbow and wrist positions and the upper arm and forearm
+     * rotations about the elbow's rest hinge (as the goblet hold's arms). Records a miss in [ikMiss].
+     */
+    internal fun armTo(sd: Int, wx: Double, wy: Double, wz: Double, px: Double, py: Double, pz: Double) {
+        val a = if (sd == 0) 0 else 4
+        val sx = joints[3 * (ARM_L + a)]; val sy = joints[3 * (ARM_L + a) + 1]; val sz = joints[3 * (ARM_L + a) + 2]
+        var ux = wx - sx; var uy = wy - sy; var uz = wz - sz
+        val d0 = sqrt(ux * ux + uy * uy + uz * uz)
+        ux /= d0; uy /= d0; uz /= d0
+        val d = d0.coerceIn(abs(lu[sd] - lf[sd]) + 1e-9, lu[sd] + lf[sd] - 1e-9)
+        if (d0 - d > ikMiss) ikMiss = d0 - d
+        val ca = ((lu[sd] * lu[sd] + d * d - lf[sd] * lf[sd]) / (2 * lu[sd] * d)).coerceIn(-1.0, 1.0)
+        val sa = sqrt(1 - ca * ca)
+        val pu = px * ux + py * uy + pz * uz
+        var vx = px - pu * ux; var vy = py - pu * uy; var vz = pz - pu * uz
+        val vn = sqrt(vx * vx + vy * vy + vz * vz)
+        vx /= vn; vy /= vn; vz /= vn
+        val ex = sx + lu[sd] * (ca * ux + sa * vx); val ey = sy + lu[sd] * (ca * uy + sa * vy); val ez = sz + lu[sd] * (ca * uz + sa * vz)
+        val qx0 = sx + d * ux - ex; val qy0 = sy + d * uy - ey; val qz0 = sz + d * uz - ez
+        val ax = ex - sx; val ay = ey - sy; val az = ez - sz
+        var nx = ay * qz0 - az * qy0; var ny = az * qx0 - ax * qz0; var nz = ax * qy0 - ay * qx0
+        val nn = sqrt(nx * nx + ny * ny + nz * nz)
+        nx /= nn; ny /= nn; nz /= nn
+        val hx = hinge0[3 * sd]; val hy = hinge0[3 * sd + 1]; val hz = hinge0[3 * sd + 2]
+        relRest(ELBOW_L + a, ARM_L + a, s, 0)
+        H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, ax, ay, az, nx, ny, nz, globals, 9 * (ARM_L + a), tmp)
+        relRest(WRIST_L + a, ELBOW_L + a, s, 0)
+        H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, qx0, qy0, qz0, nx, ny, nz, globals, 9 * (ELBOW_L + a), tmp)
+    }
+
     /** Arm from the clip's angles, relative to the chest. */
     internal fun armAngles(sd: Int) {
         val a = if (sd == 0) 0 else 4

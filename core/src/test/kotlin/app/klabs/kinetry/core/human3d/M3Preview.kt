@@ -44,7 +44,7 @@ object M3Preview {
         fun proj(x: Double, y: Double, z: Double, o: DoubleArray) {
             val dx = x - cx0; val dz = z - cz0
             val xr = cy * dx - sy * dz; val zr = sy * dx + cy * dz
-            val yy = y - 0.85
+            val yy = y - (if (mo.joints[1] < 0.6) 0.35 else 0.85)
             val y2 = cp * yy - sp * zr; val z2 = sp * yy + cp * zr
             o[0] = w / 2 + xr * s; o[1] = h * 0.52 - y2 * s; o[2] = z2
         }

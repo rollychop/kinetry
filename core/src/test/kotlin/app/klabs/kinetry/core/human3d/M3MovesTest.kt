@@ -11,8 +11,8 @@ import kotlin.test.assertTrue
 /**
  * The M3 hard tests on the CPU-deformed LOD0 meshes of the published packs, for every M3 move ([Moves3d.M3]):
  * - contact: whatever the move plants ([Move3d.contacts]: flat feet, balls of the feet, hands, knees) does not slide:
- *   the region's vertices on the floor when it lands stay within 2 mm until it lifts (hand locking for planted
- *   hands); a walk's or jog's stance foot is measured against the ground (the belt) it stands on;
+ *   the region's vertices on the floor when it lands move less than 2 mm along the floor while they stay on it, until
+ *   it lifts (hand locking for planted hands); a walk's or jog's stance foot is measured against the ground (the belt) it stands on;
  * - nothing goes more than 2 mm through the floor;
  * - the centre of mass stays at least 2 cm inside the support polygon of what is planted (moves with
  *   [Move3d.staticBalance]);
@@ -96,10 +96,13 @@ class M3MovesTest {
                         val cand = reg.getValue(bit)
                         val on = cand.filter { pos[i][3 * it + 1] < CONTACT_Y }
                         if (on.isEmpty()) fails += "$sx ${move.id}: ${BITS[bit]} planted at ${"%.2f".format(times[i])} s but not on the floor"
+                        // sliding is moving along the floor while on it: a vertex that lifts (a kneecap or a ball rolling
+                        // off it) is no slide; the floor check covers going down
                         for (k in i..j) for (v in on) {
-                            val dx = pos[k][3 * v] - pos[i][3 * v]; val dy = pos[k][3 * v + 1] - pos[i][3 * v + 1]
+                            if (pos[k][3 * v + 1] >= CONTACT_Y) continue
+                            val dx = pos[k][3 * v] - pos[i][3 * v]
                             val dz = pos[k][3 * v + 2] - pos[i][3 * v + 2] + (ground[k] - ground[i])
-                            val dd = sqrt(dx * dx + dy * dy + dz * dz)
+                            val dd = sqrt(dx * dx + dz * dz)
                             if (dd > slide) { slide = dd; slideWhat = "${BITS[bit]} ${"%.2f".format(times[i])}-${"%.2f".format(times[k])} s" }
                         }
                         i = j + 1

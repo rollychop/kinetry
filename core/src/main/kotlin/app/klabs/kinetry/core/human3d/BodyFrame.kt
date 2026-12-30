@@ -24,6 +24,19 @@ class BodyFrame(
     /** Lowest point of each foot's sole at rest (the bodies are not exactly symmetric). */
     val soleYL: Double,
     val soleYR: Double,
+    /**
+     * Each hand at rest (M3: planted hands, held props), 8 values: the finger axis (unit, wrist toward the
+     * fingertips), the palm's normal (unit, out of the palm), how far the palm's surface lies from the wrist joint
+     * along that normal, and the hand's length from the wrist joint. Empty in old fixtures.
+     */
+    val handL: List<Double> = emptyList(),
+    val handR: List<Double> = emptyList(),
+    /**
+     * The kneecaps' support profile for kneeling (knees bent 90 deg): for line angles 0, 5 ... 60 deg, how far the
+     * knees' surface reaches from the knee joint in the thigh's rest direction (0, -sin a, cos a) (both knees' mean;
+     * smoothed). Empty in old fixtures.
+     */
+    val kneeProfile: List<Double> = emptyList(),
 ) {
     @Serializable
     class BoneSpec(
@@ -63,7 +76,8 @@ class BodyFrame(
         val nb = bones.mapIndexed { i, b -> BoneSpec(b.name, b.parent, b.control, b.twistDriver, b.twistFraction, newBind[b.control]) }
         val mirrored = soleL.chunked(2).map { (x, z) -> listOf(-x, z) }.asReversed().flatten()
         val y = (soleYL + soleYR) / 2
-        return BodyFrame(sex, heightM, nb, logicalBones, soleL, mirrored, y, y)
+        val hr = if (handL.size == 8) listOf(-handL[0], handL[1], handL[2], -handL[3], handL[4], handL[5], handL[6], handL[7]) else handR
+        return BodyFrame(sex, heightM, nb, logicalBones, soleL, mirrored, y, y, handL, hr, kneeProfile)
     }
 
     companion object {
@@ -98,11 +112,98 @@ class BodyFrame(
                 if (pts.size < 3) throw KMeshFormatException("body frame: no sole found for foot $side")
                 hull(pts).flatMap { listOf(it[0], it[1]) }
             }
+            val hands = listOf("l", "r").map { side -> hand(mesh, side, ::dominant) }
+            // kneecap profile, measured on the deformed mesh with both knees bent 90 deg (the kneeling pose: thighs in
+            // their rest direction, shins turned straight back): the support distance in each direction, a soft max
+            // (log-sum-exp over 4 mm) against facets
+            val kneel = Pose3d()
+            val rx90 = DoubleArray(9).also { H3.rodrigues(1.0, 0.0, 0.0, Math.PI / 2, it, 0) }
+            kneel.set(Pose3d.index("knee_l"), rx90); kneel.set(Pose3d.index("knee_r"), rx90)
+            val def = BodyDeformer(mesh)
+            def.deform(kneel, DoubleArray(12 * mesh.bones.size))
+            val kp = def.positions
+            val kneeProfile = (0..12).map { step ->
+                val a = Math.toRadians(5.0 * step)
+                val dy = -kotlin.math.sin(a); val dz = kotlin.math.cos(a)
+                listOf("knee_l", "knee_r").map { name ->
+                    val j = Pose3d.index(name)
+                    val jx = def.joints[3 * j]; val jy = def.joints[3 * j + 1]; val jz = def.joints[3 * j + 2]
+                    var best = 0.0
+                    val ps = ArrayList<Double>()
+                    for (i in 0 until v) {
+                        val ex = kp[3 * i] - jx; val ey = kp[3 * i + 1] - jy; val ez = kp[3 * i + 2] - jz
+                        if (ex * ex + ey * ey + ez * ez > 0.12 * 0.12) continue
+                        val pr = ey * dy + ez * dz
+                        ps += pr; if (pr > best) best = pr
+                    }
+                    val tau = 0.004
+                    best + tau * kotlin.math.ln(ps.sumOf { kotlin.math.exp((it - best) / tau) })
+                }.average()
+            }
             return BodyFrame(
                 sex, maxY - minY,
                 mesh.bones.map { BoneSpec(it.name, it.parent, it.control, it.twistDriver, it.twistFraction, listOf(it.bindX, it.bindY, it.bindZ)) },
-                KMesh.LOGICAL.map { mesh.logicalBone(it) }, soles[0], soles[1], soleY[0], soleY[1],
+                KMesh.LOGICAL.map { mesh.logicalBone(it) }, soles[0], soles[1], soleY[0], soleY[1], hands[0], hands[1], kneeProfile,
             )
+        }
+
+        /** A hand's rest axes from its vertices (dominant bone = the hand): PCA, signs from the forearm and the curl. */
+        private fun hand(mesh: KMesh, side: String, dominant: (Int) -> Int): List<Double> {
+            val hb = mesh.logicalBone("wrist_$side"); val eb = mesh.logicalBone("elbow_$side")
+            val w = mesh.bones[hb]; val e = mesh.bones[eb]
+            val p = mesh.positions
+            val idx = (0 until mesh.vertexCount).filter { dominant(it) == hb }
+            if (idx.size < 20) throw KMeshFormatException("body frame: no hand $side")
+            val c = DoubleArray(3)
+            for (i in idx) for (k in 0 until 3) c[k] += p[3 * i + k] / idx.size
+            val cov = DoubleArray(9)
+            for (i in idx) for (a in 0 until 3) for (b in 0 until 3) cov[3 * a + b] += (p[3 * i + a] - c[a]) * (p[3 * i + b] - c[b])
+            val vec = DoubleArray(9); val ev = DoubleArray(3)
+            eigenSym3(cov, ev, vec)
+            val order = (0 until 3).sortedByDescending { ev[it] }
+            val ax = DoubleArray(3) { vec[3 * it + order[0]] }; val nx = DoubleArray(3) { vec[3 * it + order[2]] }
+            // fingers point away from the elbow
+            if (ax[0] * (w.bindX - e.bindX) + ax[1] * (w.bindY - e.bindY) + ax[2] * (w.bindZ - e.bindZ) < 0) for (k in 0 until 3) ax[k] = -ax[k]
+            fun along(i: Int) = (p[3 * i] - w.bindX) * ax[0] + (p[3 * i + 1] - w.bindY) * ax[1] + (p[3 * i + 2] - w.bindZ) * ax[2]
+            val len = idx.maxOf { along(it) }
+            // relaxed fingers curl toward the palm: the fingertips' third sits on the palm side of the hand's middle
+            var curl = 0.0
+            for (i in idx) if (along(i) > 0.7 * len) curl += (p[3 * i] - c[0]) * nx[0] + (p[3 * i + 1] - c[1]) * nx[1] + (p[3 * i + 2] - c[2]) * nx[2]
+            if (curl < 0) for (k in 0 until 3) nx[k] = -nx[k]
+            var drop = 0.0
+            for (i in idx) drop = max(drop, (p[3 * i] - w.bindX) * nx[0] + (p[3 * i + 1] - w.bindY) * nx[1] + (p[3 * i + 2] - w.bindZ) * nx[2])
+            return listOf(ax[0], ax[1], ax[2], nx[0], ny(nx), nx[2], drop, len)
+        }
+
+        private fun ny(n: DoubleArray) = n[1]
+
+        /** Eigen decomposition of a symmetric 3x3 (row-major) by Jacobi rotations: values, vectors as columns. */
+        internal fun eigenSym3(m: DoubleArray, values: DoubleArray, vectors: DoubleArray) {
+            val a = m.copyOf()
+            for (i in 0 until 9) vectors[i] = if (i % 4 == 0) 1.0 else 0.0
+            repeat(50) {
+                var p = 0; var q = 1
+                if (kotlin.math.abs(a[2]) > kotlin.math.abs(a[3 * p + q])) { p = 0; q = 2 }
+                if (kotlin.math.abs(a[5]) > kotlin.math.abs(a[3 * p + q])) { p = 1; q = 2 }
+                val apq = a[3 * p + q]
+                if (kotlin.math.abs(apq) < 1e-15) return@repeat
+                val theta = (a[3 * q + q] - a[3 * p + p]) / (2 * apq)
+                val t = kotlin.math.sign(theta).let { sg -> (if (sg == 0.0) 1.0 else sg) / (kotlin.math.abs(theta) + kotlin.math.sqrt(theta * theta + 1)) }
+                val cs = 1 / kotlin.math.sqrt(t * t + 1); val sn = t * cs
+                for (k in 0 until 3) {
+                    val akp = a[3 * k + p]; val akq = a[3 * k + q]
+                    a[3 * k + p] = cs * akp - sn * akq; a[3 * k + q] = sn * akp + cs * akq
+                }
+                for (k in 0 until 3) {
+                    val apk = a[3 * p + k]; val aqk = a[3 * q + k]
+                    a[3 * p + k] = cs * apk - sn * aqk; a[3 * q + k] = sn * apk + cs * aqk
+                }
+                for (k in 0 until 3) {
+                    val vkp = vectors[3 * k + p]; val vkq = vectors[3 * k + q]
+                    vectors[3 * k + p] = cs * vkp - sn * vkq; vectors[3 * k + q] = sn * vkp + cs * vkq
+                }
+            }
+            for (i in 0 until 3) values[i] = a[4 * i]
         }
 
         /** Convex hull (monotone chain), counter-clockwise in (x, z) seen from above (+Y). */
