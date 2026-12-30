@@ -281,7 +281,7 @@ internal class PlankSolver(private val mo: Motion3d) {
         /** The kneecap's clearance over the floor (m). */
         private const val KNEE_CLEAR = 0.0005
         /** The elbow joint's height when it rests on the floor (forearm plank, m). */
-        private const val ELBOW_FLOOR = 0.041
+        private const val ELBOW_FLOOR = 0.0425
         /** Forearm plank: the wrists this far inside the shoulders (m), and the breath's line-angle dip per unit depth. */
         private const val FOREARM_IN = 0.02
         private const val FOREARM_BREATH = 0.15
