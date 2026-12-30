@@ -330,7 +330,7 @@ void main() {
     vec3 c = (diffuse + spec * horizon * horizon) * uExposure;
 #ifdef MUSCLE
     // a lit muscle glows a little, so it reads in the shadow side too
-    c += (uHighlight * (0.22 * isMain) + uAlso * (0.30 * isAlso)) * uExposure;
+    c += (uHighlight * (0.22 * isMain) + uAlso * (0.36 * isAlso)) * uExposure;
 #endif
 #ifdef XRAY
     // glass skin: faint where it faces the eye, stronger at the rim (the outline stays), opaque on head, hands, feet

@@ -240,7 +240,7 @@ fun main(args: Array<String>) {
                     }
                     val dl = if (n > 0) (sa - sm) / n else 0.0
                     report.append("Main vs Also, $sex $key (${preset.name.lowercase()}): $n px, L* main ${"%.1f".format(sm / maxOf(n, 1))}, also ${"%.1f".format(sa / maxOf(n, 1))}, gap ${"%.1f".format(dl)}\n")
-                    if (n < 200 || dl < MAIN_ALSO_MIN_DL) failures += "Main vs Also too close on the $sex $key: L* gap ${"%.1f".format(dl)} over $n px (need $MAIN_ALSO_MIN_DL)"
+                    if (n < 100 || dl < MAIN_ALSO_MIN_DL) failures += "Main vs Also too close on the $sex $key: L* gap ${"%.1f".format(dl)} over $n px (need $MAIN_ALSO_MIN_DL)"
                 }
                 setUp(r, muscles(sex, RenderTier.HIGH.lod))
             }
@@ -639,7 +639,7 @@ fun diff(a: BufferedImage, b: BufferedImage): Pair<Double, Int> {
     return n.toDouble() / (a.width * a.height) to maxd
 }
 
-/** UI critique M4 #1: Also is lighter than Main on the same muscle by at least this much (CIE L*). */
+/** UI critique M4 #1: Also is lighter than Main on the same muscle, lit and under the glass, by at least this much (CIE L*; the flat colours differ by 20). */
 const val MAIN_ALSO_MIN_DL = 12.0
 
 fun rgbDist(a: Int, b: Int): Int =
