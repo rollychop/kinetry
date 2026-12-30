@@ -64,6 +64,7 @@ class ContentIndex private constructor(
         const val MAX_PROP_FILE = 512L * 1024
         const val MAX_TEXT = 160
         const val MAX_CREDIT = 400
+        const val MAX_BODY_CREDITS = 16
         private const val MAX_SEQ = 1L shl 53
         private val ID = Regex("[a-z][a-z0-9_]{0,47}")
         private val GROUP = Regex("[a-z][a-z0-9_]{0,31}")
@@ -137,11 +138,13 @@ class ContentIndex private constructor(
         /** The section of the highest supported format with minApp <= ours (null when none). */
         fun <T> pick(list: List<JsonElement>, supported: Set<Int>, read: (JsonObject, Int) -> T): T? {
             var best: Pair<Int, T>? = null
+            val seen = HashSet<Int>()
             for (e in list) {
                 val o = e.asObj("section")
                 val f = o.int("format")
-                if (f !in supported || o.long("minApp") > appVersion) { ignored++; continue }
-                if (best != null && best.first == f) fail("format $f listed twice")
+                // wherever it stands, and whether this build reads it or not (as [byId] does)
+                if (!seen.add(f)) fail("format $f listed twice")
+                if (f !in supported || o.long("minApp", 1) > appVersion) { ignored++; continue }
                 val v = read(o, f)
                 if (best == null || f > best.first) best = f to v
             }
@@ -159,7 +162,13 @@ class ContentIndex private constructor(
                 if (bo["rig"] != null) rigs[sex] = hex(bo, "rig", "body $sex")
                 JsonObject(bo + ("zip" to fileWithUrl(bo.obj("zip"), release)))
             })
-            val licence = JsonObject(mapOf("credits" to (o["credits"] ?: JsonArray(emptyList()))))
+            // shown on the Licences screen: the same plain-text checks as every other text (plan §4)
+            val credits = o.optArr("credits", MAX_BODY_CREDITS).map { c ->
+                val t = (c as? JsonPrimitive)?.takeIf { it.isString }?.content ?: fail("human3d credit is not a string")
+                if (!isPlainText(t, MAX_CREDIT)) fail("human3d credit: text check")
+                c
+            }
+            val licence = JsonObject(mapOf("credits" to JsonArray(credits)))
             val composed = JsonObject(mapOf(
                 "human3dVersion" to JsonPrimitive(format), "pinned" to JsonPrimitive(true), "release" to JsonPrimitive(release),
                 "bodies" to withUrls, "probe" to fileWithUrl(o.obj("probe"), release), "licence" to licence,
