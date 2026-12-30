@@ -37,6 +37,11 @@ Base app on eafbc5fb: APK +123,289 B / AAB +46,711 B over release-18 → AAB +2,
 - Good: standing front/back read as an écorché under glass; abdomen and back now clean (layer order); squat lights quads + glutes (main), hamstrings/core/adductors (also); dark look fine; low tier holds.
 - Weak: chest/shoulder at the squat bottom with arms forward still shows small deep-layer flecks (deformation, not order); IT band/knee area patchy at 3× zoom; female breast region muscles flat under the glass (anatomically right, may surprise); thin rim of muscle outside the skin at the hips at squat bottom (the ~1 % above).
 
+## UI (screens/3d-muscles/ui, Debug 9cfd1a77: 86e offer, 86f downloading, 86g view, 86h full screen, 88 settings; light/dark/big text/Hindi)
+- Legend, illustrative line and credit fit in all four; Hindi wraps cleanly; full screen keeps the hint + illustrative + credit under the controls.
+- For the critic: inline Muscles poster frames the squat bottom small in the card (same fit as the skin view); with big text the inline credit runs under the sticky bar (scrolls); Settings → 3D view big text clips "Battery saver" and still says "shows squat moves" (both from M2/M3, not M4).
+- Size gate 9cfd1a77 (final): APK +123,293 B / AAB +47,286 B over release-18; AAB +2,823,812 B over release-6.
+
 ## Not built / open
 - Legend chips don't flash their group on tap; no reduce-motion highlight pulse (none built, so nothing to reduce).
 - Hindi muscle names need Rohit's read-through.
