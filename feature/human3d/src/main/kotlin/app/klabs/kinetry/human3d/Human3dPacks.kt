@@ -37,6 +37,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.lang.ref.SoftReference
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -108,6 +109,9 @@ interface BodyPackSource {
     suspend fun discardMuscles(body: Body) {}
     /** Reads [body]'s muscles for [lod], checked against their pins and bound to that LOD's skin. */
     suspend fun loadMuscles(body: Body, lod: Int): KMuscles = throw IOException("no muscles pack")
+    /** A view starts / stops using loaded muscles; the source may drop its copy when none does. */
+    fun holdMuscles() {}
+    fun releaseMuscles() {}
 }
 
 /**
@@ -162,7 +166,7 @@ class Human3dPacks(
         val b = mm.bodies[body.sex] ?: return null
         val hb = manifest?.bodies?.get(body.sex) ?: return null
         if (!mm.fits(body.sex, hb)) return null
-        return PackEntry(id = "h3d-muscles-${body.sex}", version = Human3dManifest.VERSION, file = b.zip.file, size = b.zip.bytes,
+        return PackEntry(id = "h3d-muscles-${body.sex}", version = mm.version, file = b.zip.file, size = b.zip.bytes,
             sha256 = b.zip.sha256, licence = "CC-BY-SA-4.0", urls = b.zip.urls)
     }
 
@@ -191,7 +195,7 @@ class Human3dPacks(
     }
 
     override suspend fun discardMuscles(body: Body) {
-        musclesCache = null
+        musclesCache = null; musclesUsers = 0
         val e = musclesEntry(body) ?: return
         withContext(Dispatchers.IO) {
             installLock.withLock { installedPacks.remove(e.id) }
@@ -199,20 +203,36 @@ class Human3dPacks(
         }
     }
 
-    @Volatile private var musclesCache: Pair<String, KMuscles>? = null
+    /**
+     * The last loaded muscles (about 3 MB on the heap), kept while a 3D view in Muscles mode holds it (the inline view
+     * hands it to full screen and back without a reload) and dropped when the last one lets go (S3); softly held, so
+     * memory pressure can take it any time.
+     */
+    @Volatile private var musclesCache: Pair<String, SoftReference<KMuscles>>? = null
+    private var musclesUsers = 0
+
+    override fun holdMuscles() { synchronized(this) { musclesUsers++ } }
+
+    override fun releaseMuscles() {
+        synchronized(this) {
+            musclesUsers = (musclesUsers - 1).coerceAtLeast(0)
+            if (musclesUsers == 0) musclesCache = null
+        }
+    }
 
     override suspend fun loadMuscles(body: Body, lod: Int): KMuscles = withContext(Dispatchers.IO) {
         val key = "${body.sex}$lod"
-        musclesCache?.takeIf { it.first == key }?.let { return@withContext it.second }
+        musclesCache?.takeIf { it.first == key }?.second?.get()?.let { return@withContext it }
         val mm = muscles ?: throw IOException("no muscles packs in this build")
         val hb = manifest?.bodies?.get(body.sex) ?: throw IOException("no body pins")
         if (!mm.fits(body.sex, hb)) throw IOException("muscles not bound to this body")
         val zip = installedFile(musclesEntry(body), fresh = true) ?: throw IOException("muscles not installed")
         val b = mm.bodies.getValue(body.sex)
-        val pin = b.lods.getOrNull(lod) ?: b.lods.first()
+        // fits() ties every body LOD to its own muscles LOD: never hand a LOD0 pack to a LOD1 body (S8)
+        val pin = b.lods.getOrNull(lod) ?: throw IOException("no muscles for LOD $lod")
         val bytes = ZipFile(zip).use { z -> z.bytes(pin.file) }
         mm.verify(pin, bytes)
-        KMuscles.read(bytes).also { musclesCache = key to it }
+        KMuscles.read(bytes).also { musclesCache = key to SoftReference(it) }
     }
 
     fun probeEntry(): PackEntry? {
