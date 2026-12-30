@@ -251,3 +251,38 @@ Looked at each:
   silhouette close up; the groin folds inside out at the squat's bottom (now hidden by two-sided drawing).
 - App, left: a tap on the ponytail cards misses the body (hits only the body mesh) and resets; double-tap zoom is
   full screen only (the inline card keeps drag to turn; TalkBack can zoom in both).
+
+## v4 integration (wip/3d-viewer, Dec 30)
+
+- **Merge**: origin/wip/3d-human (f7b02572, human3d-v4 pins 4f89090d, kmesh unchanged v3, manifest
+  `human3dVersion` 4) merged as b7ba5bca (docs/HANDOFF.md conflict only). The viewer, render test and APK manifest
+  take their pins from tools/human3d/human3d-manifest.json, so the switch to v4 needed no code; Licences/BuildConfig
+  read `human3d-v4`. ManifestEdgeTest (from the tests branch) refused version 4: now refuses `VERSION + 1`.
+- **ao.ktx** (R11 EAC 512, linear): ambient (diffuse and spec) × ao, key and fill × mix(1, ao, 0.5) as the pack
+  notes say (was 0.6), on every tier (c43dd688).
+- **Deep tone check**: reads as deep brown with form under the key light and AO (lit cheek sRGB ≈ 86/48/29, p5–p95
+  luma 42–67; Light 200/162/138). No exposure change. Found and fixed an app-side bug that the dark tone showed:
+  a **pale ring along every skin-mask edge** (brows, hairline, straps, band, waistband; the mask is half the
+  albedo's size and soft, so painted-skin texels at its edge kept part of the light painted colour). Now a texel
+  next to the skin with the painted skin's hue and lightness counts as skin, a part-skin texel recolours only its
+  skin part (capped by what the texel holds), and an edge texel is never lighter than the plain scale (473c6bca,
+  5b27bf6f; new uniform `uSkinPaint`; checked first on the v4 albedo/mask PNGs in numpy, then in the CI renders).
+- **Goldens**: write_goldens run 52639904709 on 5b27bf6, committed 9de16684; push run on 5f34cffc green, 27/27 at
+  0.000 % difference. Posters refreshed (5f34cffc). Render review adds Deep close-ups (face 3/4, shoulder, back at
+  the squat bottom) and Deep full views (3/4 and back at the bottom).
+- **Tests/CI**: core 1295 / 0 failed (1 old skip) locally on the v4 packs; 0 B per frame (alloc test unchanged and
+  passing; the tone change is shader + one uniform set per draw). CI on 5f34cffc: Debug build green (unit +
+  Robolectric + screenshots + size gate), 3D render goldens green, 3D human bodies green.
+- **Size gate on 5f34cffc**: APK 91,991,602 B, +241,010 B; AAB 49,884,476 B, +226,836 B over release-16 (e75d5f03:
+  +240,918 / +225,868; the v4 manifest adds ~0.1–1 KB). S11 (200 KB target) still the owner's call.
+- **Screens** (screens/3d-viewer cleared and re-shot from ci-render 5f34cff and ci-screens 5f34cff): closeups/ (25,
+  incl. `-deep`), renders/ (45 incl. back at the squat bottom, Deep 3/4 and back, posters), orbit + orbit-close
+  mp4/gif + 12 frames each, sheets (views, face-hair, knee-shoulder-back, back-squat-bottom, deep-tone, zoom-focus,
+  orbit, orbit-close), ui/ 80–89 + 16.
+- **Looked at each**: v4 faces better (lips at the slit, warmer eyes, softer hairline); male tee neckline smooth
+  front and back; AO darkens armpits, under the chin, ears and hair line without dirtying open skin; LOD0 outlines
+  rounder; double-tap face/knee settle in 51/50 frames and follow; orbit smooth, no popping. Pack-side, left:
+  ETC2 blocks along garment edges on the skin side (yellow/purple/dark-red specks at the female waistband and band
+  bottom, male shorts hem; at 3×, stronger on dark tones; TODO v5), deltoids still faceted/puffy from behind at the
+  squat bottom, female hair cards' hard dark front edge, grey env sheen on the shoulder tops reads stronger on
+  Deep (physically from the bright studio top; left as is).
