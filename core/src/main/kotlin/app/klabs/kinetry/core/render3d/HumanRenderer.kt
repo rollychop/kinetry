@@ -104,6 +104,8 @@ class HumanRenderer(private val gl: Gles) {
     private var samplesFb = -1; private var samplesNow = 0
     /** The head's centre in bind space (the hair cards' round-normal origin). */
     private val hairCenter = FloatArray(3)
+    /** The ponytail's bend this frame (axis, angle: [HairSag]). */
+    private val sag = FloatArray(4)
     /** Uniform locations of the eye (0), hair (1) and cut hair (2) programs, [SurfaceU] order. */
     private val uPart = Array(3) { IntArray(SurfaceU.N) }
     private var uShLight = 0; private var uShRect = 0; private var uShModel = 0
@@ -495,7 +497,8 @@ class HumanRenderer(private val gl: Gles) {
                 gl.uniform3f(u[SurfaceU.MAT], 0.32f, 1.0f, 1.0f)
                 gl.drawElements(GL.TRIANGLES, propHandle, GL.UNSIGNED_SHORT, 0)
                 gl.bindTexture(GL.TEXTURE_2D, texRubber)
-                gl.uniform3f(u[SurfaceU.MAT], 0.6f, 0.45f, 1.0f)
+                // rubber with a little sheen, so the flat hex faces and their edges catch the key (UI critique 11)
+                gl.uniform3f(u[SurfaceU.MAT], 0.48f, 0.7f, 1.0f)
                 gl.drawElements(GL.TRIANGLES, propAll - propHandle, GL.UNSIGNED_SHORT, 2 * propHandle)
             }
         }
@@ -526,6 +529,8 @@ class HumanRenderer(private val gl: Gles) {
                 gl.uniform3f(u[SurfaceU.MAT], HAIR_ROUGHNESS, HAIR_SPECULAR, 1f)
                 gl.uniform2f(u[SurfaceU.TEX_SIZE], partTexSize[i], partTexSize[i])
                 gl.uniform3f(u[SurfaceU.CENTER], hairCenter[0], hairCenter[1], hairCenter[2])
+                HairSag.axisAngle(partM, 16 * i, sag)
+                gl.uniform4f(u[SurfaceU.SAG], sag[0], sag[1], sag[2], sag[3])
                 gl.disable(GL.CULL_FACE)
                 if (msaa) gl.enable(GL.SAMPLE_ALPHA_TO_COVERAGE)
                 // the window keeps alpha 1: coverage only blends colour
@@ -618,10 +623,11 @@ class HumanRenderer(private val gl: Gles) {
         const val VP = 0; const val MODEL = 1; const val EYE = 2; const val SH = 3; const val EXPOSURE = 4; const val ENV_LOD = 5
         const val ALBEDO = 6; const val ENV = 7; const val MAT = 8; const val TEX_SIZE = 9; const val CENTER = 10
         const val KEY_DIR = 11; const val KEY_COL = 12; const val AMBIENT = 13; const val FILL_DIR = 14; const val FILL_COL = 15
-        const val N = 16
+        const val SAG = 16
+        const val N = 17
         val NAMES = arrayOf(
             "uViewProj", "uModel", "uEye", "uSh", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv", "uMat", "uTexSize", "uCenter",
-            "uKeyDir", "uKeyCol", "uAmbient", "uFillDir", "uFillCol",
+            "uKeyDir", "uKeyCol", "uAmbient", "uFillDir", "uFillCol", "uSag",
         )
     }
 
@@ -746,9 +752,9 @@ class HumanRenderer(private val gl: Gles) {
         const val FILL_YAW = -140f
         const val FILL_ELEVATION = 25f
         const val FILL_RATIO = 0.3f
-        /** The dumbbell's colours (linear): brushed steel handle, near-black rubber heads. */
+        /** The dumbbell's colours (linear): brushed steel handle, dark rubber heads (not black: they read on the dark stage). */
         private val STEEL = floatArrayOf(0.30f, 0.31f, 0.33f)
-        private val RUBBER = floatArrayOf(0.035f, 0.035f, 0.04f)
+        private val RUBBER = floatArrayOf(0.075f, 0.075f, 0.082f)
         private val FILL_TINT = floatArrayOf(0.92f, 0.97f, 1.05f)
         /** The body's exposure under the key (the lit side stays below the tone map's shoulder: UI critique 1). */
         const val BODY_EXPOSURE = 0.82f
