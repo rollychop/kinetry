@@ -13,6 +13,7 @@ object Licences {
         OGL_UK_3("Open Government Licence v3.0"),
         ODBL("Open Database License 1.0"),
         MIT("MIT License"),
+        CC_BY_4("CC BY 4.0"),
         ALL_RIGHTS("© Kitewise, all rights reserved"),
         PLAY_CORE("Play Core SDK Terms of Service (not open source)"),
         ANDROID_SDK("Android SDK License (not open source)"),
@@ -110,6 +111,11 @@ object Licences {
         ),
         Component("MakeHuman system assets (skin detail, eyes, brows, hair)", null, Kind.CC0, "static.makehumancommunity.org", "licenses/3d-MakeHuman-CC0.txt"),
         Component("Poly Haven studio_small_09 (studio light)", null, Kind.CC0, "polyhaven.com", "licenses/3d-PolyHaven-CC0.txt"),
+        // the walk and easy jog (bundled, not downloaded: ~16 KB); the 3D view shows this credit while they play
+        Component(
+            "Carter J, et al. (2024). University of Bath research data 1341 (3D walk and jog)", null, Kind.CC_BY_4,
+            "researchdata.bath.ac.uk/1341", "licenses/3d-Bath-gait-CC-BY-4.0.txt",
+        ),
     )
 
     /** Fonts, software, data sources, sounds, then the 3D view: the index the licence reader route takes. */

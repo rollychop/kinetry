@@ -86,4 +86,5 @@
     <string name="h3d_credit_gnm">शरीर: Google का GNM Body v4, Apache License 2.0, बदला हुआ।</string>
     <string name="h3d_credit_skin">त्वचा का विवरण, आँखें, भौंहें और बाल: MakeHuman सिस्टम एसेट, CC0।</string>
     <string name="h3d_credit_light">स्टूडियो रोशनी: Poly Haven, CC0।</string>
+    <string name="h3d_credit_gait">चलना और जॉग: Carter J, et al. (2024), University of Bath research data 1341, CC BY 4.0, औसत लिया गया।</string>
 </resources>

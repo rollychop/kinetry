@@ -63,9 +63,12 @@ class TileTest {
         assertTrue(!Human3dPacks.isNoSpace("Connection reset"))
     }
 
-    @Test fun onlyTheSquatFamilyHasA3dClip() {
-        for (a in listOf("squat", "squat_goblet", "squat_sumo", "chair")) assertTrue(a, Human3d.clipFor(a) != null)
-        for (a in listOf("squat_front", "pushup", "split_squat", null)) assertEquals(null, Human3d.clipFor(a))
+    @Test fun exercisesWithAMoveHaveA3dClip() {
+        for (a in listOf("squat", "squat_goblet", "squat_sumo", "chair")) assertTrue(a, Human3d.clipFor(null, a) != null)
+        for (a in listOf("squat_front", "pushup", "split_squat", null)) assertEquals(null, Human3d.clipFor(null, a))
+        // M3: by exercise id; the ones without a move keep the drawing
+        for (id in listOf("lunge", "reverse_lunge", "split_squat", "push_up", "knee_push_up", "plank", "dumbbell_curl", "brisk_walk")) assertTrue(id, Human3d.clipFor(id, null) != null)
+        for (id in listOf("jump_lunge", "plank_jack", "sprint_intervals", "bulgarian_split_squat", "back_squat")) assertEquals(null, Human3d.clipFor(id, null))
     }
 
     @Test fun downloadErrorsMapToWhatTheCardSays() {
