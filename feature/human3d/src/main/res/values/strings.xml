@@ -13,7 +13,7 @@
     <string name="h3d_body_note">You can change this later in Settings → 3D view.</string>
     <string name="h3d_body_needs_download">This body isn\'t downloaded yet. It downloads when you tap Download.</string>
     <string name="h3d_wifi_only">Download on Wi-Fi only</string>
-    <string name="h3d_wifi_only_sub">Waits for Wi-Fi before it downloads.</string>
+    <string name="h3d_wifi_only_sub">Waits for Wi-Fi before it downloads. With Android\'s Data Saver on, automatic downloads wait for Wi-Fi anyway.</string>
     <string name="h3d_download_size">Download (%1$s)</string>
     <string name="h3d_download">Download</string>
     <string name="h3d_not_now">Not now</string>
@@ -72,7 +72,7 @@
     <!-- Settings → 3D view. -->
     <string name="h3d_settings_title">3D view</string>
     <string name="h3d_settings_row_sub">Body, skin tone, quality and downloads</string>
-    <string name="h3d_settings_intro">The 3D person shows 17 moves, from squats to planks, walking and jogging. It is drawn on your phone from files you download once.</string>
+    <string name="h3d_settings_intro">The 3D person shows 17 moves, from squats to planks, walking and jogging. It is drawn on your phone from files that download once and then update by themselves.</string>
     <string name="h3d_skin_tone">Skin tone</string>
     <string name="h3d_tone_light">Light</string>
     <string name="h3d_tone_medium">Medium</string>
@@ -88,7 +88,7 @@
     <string name="h3d_none_installed">None</string>
     <string name="h3d_delete">Delete 3D files</string>
     <string name="h3d_deleted">3D files deleted.</string>
-    <string name="h3d_privacy">Files come from Kinetry\'s own GitHub releases and are checked before use. Nothing is sent from your phone.</string>
+    <string name="h3d_privacy">Kinetry checks its own GitHub releases for 3D updates at most once a day when you open it, and downloads only files that changed. Every file is checked before use. Nothing is uploaded from your phone.</string>
     <string name="h3d_credits">Credits</string>
     <string name="h3d_credit_gnm">Body: GNM Body v4 by Google, Apache License 2.0, modified.</string>
     <string name="h3d_credit_skin">Skin detail, eyes, brows and hair: MakeHuman system assets, CC0.</string>
@@ -204,4 +204,16 @@
     <string name="h3d_credits_hide">Hide credits</string>
     <string name="h3d_legend_flash">show on the body</string>
     <string name="h3d_muscles_not_downloaded">Muscles: not downloaded yet</string>
+
+    <!-- P1 automatic downloads. -->
+    <string name="h3d_get_3d_size">Get 3D (%1$s)</string>
+    <string name="h3d_setup_auto_note">It downloads now and then updates by itself. You can turn this off in Settings → 3D view.</string>
+    <string name="h3d_waiting_datasaver">%1$s body, %2$s, waits for Wi-Fi because Data Saver is on.</string>
+    <string name="h3d_body_downloads_auto">This body downloads by itself. The body you have stays until the new one is in.</string>
+    <string name="h3d_auto">Automatic 3D downloads</string>
+    <string name="h3d_auto_sub">Gets the 3D files you use, and their updates, by itself. Off: only when you tap.</string>
+    <string name="h3d_check_now">Check now</string>
+    <string name="h3d_checking">Checking…</string>
+    <string name="h3d_auto_note">Kinetry checks GitHub for new 3D files at most once a day when you open it.</string>
+    <string name="h3d_last_checked">Last checked %1$s</string>
 </resources>

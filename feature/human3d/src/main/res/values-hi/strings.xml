@@ -11,7 +11,7 @@
     <string name="h3d_body_note">आप इसे बाद में सेटिंग → 3D व्यू में बदल सकते हैं।</string>
     <string name="h3d_body_needs_download">यह शरीर अभी डाउनलोड नहीं हुआ है। डाउनलोड पर टैप करने पर डाउनलोड होगा।</string>
     <string name="h3d_wifi_only">सिर्फ़ वाई-फ़ाई पर डाउनलोड करें</string>
-    <string name="h3d_wifi_only_sub">डाउनलोड से पहले वाई-फ़ाई का इंतज़ार करता है।</string>
+    <string name="h3d_wifi_only_sub">डाउनलोड से पहले वाई-फ़ाई का इंतज़ार करता है। Android का डेटा सेवर चालू हो तो अपने-आप होने वाले डाउनलोड वैसे भी वाई-फ़ाई का इंतज़ार करते हैं।</string>
     <string name="h3d_download_size">डाउनलोड करें (%1$s)</string>
     <string name="h3d_download">डाउनलोड करें</string>
     <string name="h3d_not_now">अभी नहीं</string>
@@ -66,7 +66,7 @@
 
     <string name="h3d_settings_title">3D व्यू</string>
     <string name="h3d_settings_row_sub">शरीर, त्वचा का रंग, क्वालिटी और डाउनलोड</string>
-    <string name="h3d_settings_intro">3D व्यक्ति स्क्वैट से प्लैंक, चलने और जॉगिंग तक 17 व्यायाम दिखाता है। यह एक बार डाउनलोड की गई फ़ाइलों से आपके फ़ोन पर ही बनता है।</string>
+    <string name="h3d_settings_intro">3D व्यक्ति स्क्वैट से प्लैंक, चलने और जॉगिंग तक 17 व्यायाम दिखाता है। यह आपके फ़ोन पर उन फ़ाइलों से बनता है जो एक बार डाउनलोड होती हैं और फिर अपने-आप अपडेट होती हैं।</string>
     <string name="h3d_skin_tone">त्वचा का रंग</string>
     <string name="h3d_tone_light">हल्का</string>
     <string name="h3d_tone_medium">मध्यम</string>
@@ -82,7 +82,7 @@
     <string name="h3d_none_installed">कोई नहीं</string>
     <string name="h3d_delete">3D फ़ाइलें मिटाएँ</string>
     <string name="h3d_deleted">3D फ़ाइलें मिटा दी गईं।</string>
-    <string name="h3d_privacy">फ़ाइलें Kinetry की अपनी GitHub रिलीज़ से आती हैं और इस्तेमाल से पहले जाँची जाती हैं। आपके फ़ोन से कुछ नहीं भेजा जाता।</string>
+    <string name="h3d_privacy">Kinetry खोलने पर दिन में ज़्यादा से ज़्यादा एक बार अपनी GitHub रिलीज़ में 3D अपडेट देखता है, और सिर्फ़ बदली हुई फ़ाइलें डाउनलोड करता है। हर फ़ाइल इस्तेमाल से पहले जाँची जाती है। आपके फ़ोन से कुछ भी अपलोड नहीं होता।</string>
     <string name="h3d_credits">श्रेय</string>
     <string name="h3d_credit_gnm">शरीर: Google का GNM Body v4, Apache License 2.0, बदला हुआ।</string>
     <string name="h3d_credit_skin">त्वचा का विवरण, आँखें, भौंहें और बाल: MakeHuman सिस्टम एसेट, CC0।</string>
@@ -194,4 +194,16 @@
     <string name="h3d_credits_hide">श्रेय छिपाएं</string>
     <string name="h3d_legend_flash">शरीर पर दिखाएं</string>
     <string name="h3d_muscles_not_downloaded">मांसपेशियां: अभी डाउनलोड नहीं हुईं</string>
+
+    <!-- P1 automatic downloads. -->
+    <string name="h3d_get_3d_size">3D लें (%1$s)</string>
+    <string name="h3d_setup_auto_note">यह अभी डाउनलोड होगा और फिर अपने-आप अपडेट होगा। इसे सेटिंग → 3D व्यू में बंद कर सकते हैं।</string>
+    <string name="h3d_waiting_datasaver">%1$s शरीर, %2$s, वाई-फ़ाई का इंतज़ार कर रहा है क्योंकि डेटा सेवर चालू है।</string>
+    <string name="h3d_body_downloads_auto">यह शरीर अपने-आप डाउनलोड होगा। नया आने तक आपका मौजूदा शरीर बना रहेगा।</string>
+    <string name="h3d_auto">3D फ़ाइलें अपने-आप डाउनलोड करें</string>
+    <string name="h3d_auto_sub">आप जो 3D फ़ाइलें इस्तेमाल करते हैं, वे और उनके अपडेट अपने-आप आते हैं। बंद: सिर्फ़ टैप करने पर।</string>
+    <string name="h3d_check_now">अभी जाँचें</string>
+    <string name="h3d_checking">जाँच हो रही है…</string>
+    <string name="h3d_auto_note">Kinetry खोलने पर दिन में ज़्यादा से ज़्यादा एक बार GitHub पर नई 3D फ़ाइलें देखता है।</string>
+    <string name="h3d_last_checked">पिछली जाँच %1$s</string>
 </resources>
