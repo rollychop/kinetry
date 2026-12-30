@@ -91,17 +91,64 @@ class ContentIndexStore(
      */
     fun human3d(): Human3dManifest? = bodySource()?.human3d
 
+    /** The pins an install reads from one index, as [human3d] and [muscles] would give them with that index in use. */
+    class Pins(val index: ContentIndex, val human3d: Human3dManifest?, val muscles: MusclesManifest?)
+
+    /** What [offer] would do with an envelope, without writing anything (P1 sync: download first, then commit). */
+    sealed interface Peek {
+        /** It would be accepted; these are the pins it would give. */
+        class Newer(val pins: Pins) : Peek
+        data object Same : Peek
+        data class Refused(val reason: String) : Peek
+    }
+
+    /**
+     * Checks [envelope] as [offer] does (signature, payload, channel, seq above the floor) and returns the pins it
+     * would give, writing nothing. The sync downloads the files those pins name first and offers the envelope only
+     * when they are all installed, so the files in use stay usable until the new ones are in (plan §6.4).
+     */
+    fun peek(envelope: ByteArray): Peek {
+        val idx = try {
+            ContentIndex.parse(ContentEnvelope.open(envelope, keys), appVersion, formats)
+        } catch (e: ContentIndexException) {
+            return Peek.Refused(e.message ?: "refused")
+        }
+        if (idx.channel !in channels) return Peek.Refused("channel ${idx.channel}")
+        if (downloaded?.payloadSha256 == idx.payloadSha256) return Peek.Same
+        val floor = floor()
+        if (idx.seq <= floor) return Peek.Refused("seq ${idx.seq} is not above $floor")
+        return Peek.Newer(pinsWith(idx))
+    }
+
+    /** The pins in use now. */
+    fun pins(): Pins? {
+        val c = current() ?: return null
+        return Pins(c, human3d(), muscles())
+    }
+
+    private fun pinsWith(idx: ContentIndex): Pins {
+        val b = bundledIndex
+        val cur = if (b == null || idx.seq > b.seq) idx else b
+        val src = cur.takeIf { it.human3d != null } ?: b
+        return Pins(cur, src?.human3d, musclesFor(src, cur))
+    }
+
     /**
      * The muscles pins for the body in use: muscles are bound to one body pack's skins, so they come from the same
      * index as [human3d] (when the body falls back to the bundled pins, so do the muscles). If that index's muscles
      * don't fit its body, or it has none, the other index's muscles are used when they fit it.
      */
-    fun muscles(): MusclesManifest? {
-        val src = bodySource() ?: return current()?.muscles ?: bundledIndex?.muscles
+    fun muscles(): MusclesManifest? = musclesFor(bodySource(), current())
+
+    private fun musclesFor(src: ContentIndex?, cur: ContentIndex?): MusclesManifest? {
+        src ?: return cur?.muscles ?: bundledIndex?.muscles
         val body = src.human3d ?: return src.muscles
-        val other = if (src === bundledIndex) current() else bundledIndex
+        val other = if (src === bundledIndex) cur else bundledIndex
         return listOfNotNull(src.muscles, other?.muscles).firstOrNull { fitsBody(it, body) } ?: src.muscles
     }
+
+    /** True when a downloaded index could ever be accepted (this build has a trusted key). */
+    val canUpdate: Boolean get() = keys.isNotEmpty()
 
     /** The index [human3d] reads: [current] when it has body pins this build reads, else the bundled one. */
     private fun bodySource(): ContentIndex? = current()?.takeIf { it.human3d != null } ?: bundledIndex
