@@ -512,6 +512,10 @@ class HumanRenderer(private val gl: Gles) {
         gl.uniform3f(uBodyFillCol, fillCol[0], fillCol[1], fillCol[2])
         if (musclesShown) {
             drawMuscles()
+            gl.frontFace(if (body.ccw) GL.CCW else GL.CW)
+            // a dumbbell behind or inside the glass shows through it, like the muscles (S1): opaque, before the skin
+            drawProps()
+            gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texAlbedo)
             // the glass skin: depth only first (nearest skin layer), then colour where depth is equal, blended once
             gl.useProgram(progDepth)
             gl.uniformMatrix4fv(uDpVP, vp, 0)
@@ -533,36 +537,7 @@ class HumanRenderer(private val gl: Gles) {
             gl.drawElements(GL.TRIANGLES, indexCount, GL.UNSIGNED_SHORT, 0)
         }
 
-        // the dumbbell(s): the eye program's plain lit surface (steel handle, rubber heads), two-sided
-        if (body.propCount > 0) {
-            val u = uPart[0]
-            gl.useProgram(progEye)
-            gl.disable(GL.CULL_FACE)
-            gl.uniformMatrix4fv(u[SurfaceU.VP], vp, 0)
-            gl.uniform3f(u[SurfaceU.EYE], eye[0], eye[1], eye[2])
-            gl.uniform3fv(u[SurfaceU.SH], 9, sh)
-            gl.uniform1f(u[SurfaceU.EXPOSURE], look.exposure * BODY_EXPOSURE)
-            gl.uniform1f(u[SurfaceU.ENV_LOD], envMaxLod)
-            gl.uniform1i(u[SurfaceU.ALBEDO], 0)
-            gl.uniform1i(u[SurfaceU.ENV], 1)
-            gl.uniform3f(u[SurfaceU.KEY_DIR], keyDir[0], keyDir[1], keyDir[2])
-            gl.uniform3f(u[SurfaceU.KEY_COL], keyCol[0], keyCol[1], keyCol[2])
-            gl.uniform1f(u[SurfaceU.AMBIENT], AMBIENT)
-            gl.uniform3f(u[SurfaceU.FILL_DIR], fillDir[0], fillDir[1], fillDir[2])
-            gl.uniform3f(u[SurfaceU.FILL_COL], fillCol[0], fillCol[1], fillCol[2])
-            gl.activeTexture(GL.TEXTURE0 + 1); gl.bindTexture(GL.TEXTURE_CUBE_MAP, texEnv)
-            gl.bindVertexArray(vaoProp)
-            for (n in 0 until body.propCount) {
-                gl.uniformMatrix4fv(u[SurfaceU.MODEL], body.propM, 16 * n)
-                gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texSteel)
-                gl.uniform3f(u[SurfaceU.MAT], 0.32f, 1.0f, 1.0f)
-                gl.drawElements(GL.TRIANGLES, propHandle, GL.UNSIGNED_SHORT, 0)
-                gl.bindTexture(GL.TEXTURE_2D, texRubber)
-                // rubber with a little sheen, so the flat hex faces and their edges catch the key (UI critique 11)
-                gl.uniform3f(u[SurfaceU.MAT], 0.48f, 0.7f, 1.0f)
-                gl.drawElements(GL.TRIANGLES, propAll - propHandle, GL.UNSIGNED_SHORT, 2 * propHandle)
-            }
-        }
+        if (!musclesShown) drawProps()
 
         // parts, eyes first (opaque), then the hair cards (alpha-to-coverage under MSAA, else cut at 0.5; they write
         // depth either way, so no sorting is needed and the cards never fight over blending order)
@@ -610,6 +585,39 @@ class HumanRenderer(private val gl: Gles) {
         }
         gl.bindVertexArray(0)
         gl.activeTexture(GL.TEXTURE0)
+    }
+
+    /** The dumbbell(s): the eye program's plain lit surface (steel handle, rubber heads), two-sided. */
+    private fun drawProps() {
+        if (body.propCount > 0) {
+            val u = uPart[0]
+            gl.useProgram(progEye)
+            gl.disable(GL.CULL_FACE)
+            gl.uniformMatrix4fv(u[SurfaceU.VP], vp, 0)
+            gl.uniform3f(u[SurfaceU.EYE], eye[0], eye[1], eye[2])
+            gl.uniform3fv(u[SurfaceU.SH], 9, sh)
+            gl.uniform1f(u[SurfaceU.EXPOSURE], lookExposure * BODY_EXPOSURE)
+            gl.uniform1f(u[SurfaceU.ENV_LOD], envMaxLod)
+            gl.uniform1i(u[SurfaceU.ALBEDO], 0)
+            gl.uniform1i(u[SurfaceU.ENV], 1)
+            gl.uniform3f(u[SurfaceU.KEY_DIR], keyDir[0], keyDir[1], keyDir[2])
+            gl.uniform3f(u[SurfaceU.KEY_COL], keyCol[0], keyCol[1], keyCol[2])
+            gl.uniform1f(u[SurfaceU.AMBIENT], AMBIENT)
+            gl.uniform3f(u[SurfaceU.FILL_DIR], fillDir[0], fillDir[1], fillDir[2])
+            gl.uniform3f(u[SurfaceU.FILL_COL], fillCol[0], fillCol[1], fillCol[2])
+            gl.activeTexture(GL.TEXTURE0 + 1); gl.bindTexture(GL.TEXTURE_CUBE_MAP, texEnv)
+            gl.bindVertexArray(vaoProp)
+            for (n in 0 until body.propCount) {
+                gl.uniformMatrix4fv(u[SurfaceU.MODEL], body.propM, 16 * n)
+                gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texSteel)
+                gl.uniform3f(u[SurfaceU.MAT], 0.32f, 1.0f, 1.0f)
+                gl.drawElements(GL.TRIANGLES, propHandle, GL.UNSIGNED_SHORT, 0)
+                gl.bindTexture(GL.TEXTURE_2D, texRubber)
+                // rubber with a little sheen, so the flat hex faces and their edges catch the key (UI critique 11)
+                gl.uniform3f(u[SurfaceU.MAT], 0.48f, 0.7f, 1.0f)
+                gl.drawElements(GL.TRIANGLES, propAll - propHandle, GL.UNSIGNED_SHORT, 2 * propHandle)
+            }
+        }
     }
 
     /**
@@ -694,6 +702,7 @@ class HumanRenderer(private val gl: Gles) {
         gl.uniform4fv(u[MuscleU.LEVEL], Shaders.MUSCLE_SLOTS, levels)
         gl.uniform1f(u[MuscleU.ANY_LIT], anyLit)
         gl.uniform3f(u[MuscleU.HIGHLIGHT], HIGHLIGHT[0], HIGHLIGHT[1], HIGHLIGHT[2])
+        gl.uniform3f(u[MuscleU.ALSO], ALSO[0], ALSO[1], ALSO[2])
         gl.bindVertexArray(vaoMuscle)
         gl.drawElements(GL.TRIANGLES, muscleIndexCount, GL.UNSIGNED_SHORT, 0)
     }
@@ -724,15 +733,24 @@ class HumanRenderer(private val gl: Gles) {
         const val VP = 0; const val MODEL = 1; const val EYE = 2; const val SH = 3; const val EXPOSURE = 4; const val ENV_LOD = 5
         const val ALBEDO = 6; const val ENV = 7; const val MAT = 8; const val KEY_DIR = 9; const val KEY_COL = 10; const val AMBIENT = 11
         const val FILL_DIR = 12; const val FILL_COL = 13; const val TONE = 14; const val SKIN = 15; const val MASK = 16; const val AO = 17
-        const val LEVEL = 18; const val ANY_LIT = 19; const val HIGHLIGHT = 20
-        const val N = 21
+        const val LEVEL = 18; const val ANY_LIT = 19; const val HIGHLIGHT = 20; const val ALSO = 21
+        const val N = 22
         val NAMES = arrayOf(
             "uViewProj", "uModel", "uEye", "uSh", "uExposure", "uEnvMaxLod", "uAlbedo", "uEnv", "uMat", "uKeyDir", "uKeyCol",
-            "uAmbient", "uFillDir", "uFillCol", "uTone", "uSkinPaint", "uMask", "uAo", "uLevel", "uAnyLit", "uHighlight",
+            "uAmbient", "uFillDir", "uFillCol", "uTone", "uSkinPaint", "uMask", "uAo", "uLevel", "uAnyLit", "uHighlight", "uAlso",
         )
     }
 
     private val nameHit = FloatArray(3)
+    private val pickSag = FloatArray(4)
+
+    /** The ray (rayO, rayD) against part [i] as drawn: the hair bent by gravity like its vertex shader (HairSag). */
+    private fun partHit(i: Int): Float {
+        if (partKind[i] != Part.Kind.HAIR.ordinal) return body.raycastPart(i, rayO, rayD)
+        body.partMatrix(i, partM, 16 * i)
+        HairSag.axisAngle(partM, 16 * i, pickSag)
+        return body.raycastPart(i, rayO, rayD, pickSag, hairCenter)
+    }
 
     /** A single tap in Muscles mode: the muscle under the finger, named through [OrbitCamera.onNamed]. */
     private fun nameAt(camera: OrbitCamera) {
@@ -746,6 +764,8 @@ class HumanRenderer(private val gl: Gles) {
         val onMuscle = body.raycastMuscles(rayO, rayD, nameHit)
         if (!onMuscle) { cb(-1, 0); return }
         if (onBody && hitBody < nameHit[2] && opaqueAt(hit[0].toInt(), hit[1], hit[2]) > 0.5f) { cb(-1, 0); return }
+        // the hair cards and eyes are opaque too: a tap on the ponytail over the back names nothing
+        for (i in partKind.indices) { val d = partHit(i); if (d >= 0f && d < nameHit[2]) { cb(-1, 0); return } }
         cb(nameHit[0].toInt(), nameHit[1].toInt())
     }
 
@@ -791,7 +811,7 @@ class HumanRenderer(private val gl: Gles) {
         val onBody = body.raycast(rayO, rayD, hit)
         // the hair cards and eyes count as the head (a tap on the ponytail or the crown zooms to the face: S4)
         var partDist = Float.MAX_VALUE
-        for (i in partKind.indices) { val d = body.raycastPart(i, rayO, rayD); if (d in 0f..partDist) partDist = d }
+        for (i in partKind.indices) { val d = partHit(i); if (d in 0f..partDist) partDist = d }
         val onPart = partDist < Float.MAX_VALUE && (!onBody || partDist < hit[3])
         if (!onBody && !onPart) { camera.reset(instant); return }
         val tri: Int; val u: Float; val v: Float; val seg: Int; val t: Float
@@ -1024,7 +1044,10 @@ class HumanRenderer(private val gl: Gles) {
         const val MUSCLE_ROUGHNESS = 0.42f
         const val MUSCLE_SPECULAR = 0.6f
         const val MUSCLE_AMBIENT = 0.34f
-        val HIGHLIGHT = floatArrayOf(0.98f, 0.46f, 0.08f)
+        /** Main (level 1): saturated orange, display #F79438 flat. */
+        val HIGHLIGHT = floatArrayOf(0.93f, 0.30f, 0.04f)
+        /** Also (level 0.5): pale amber, display #F9DDB0 flat; lighter than Main by more than 15 L* (UI critique M4 #1). */
+        val ALSO = floatArrayOf(0.947f, 0.723f, 0.434f)
         /** Rounds of blur from the opaque head, hands and feet into the glass skin (about 2–3 cm). */
         const val OPAQUE_BLEND_ROUNDS = 4
         /** Eyes: glossy (the catchlight), and a little less diffuse light (the lids shade them). */

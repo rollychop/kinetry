@@ -106,6 +106,7 @@ flat in int vGroup;
 uniform vec4 uLevel[MUSCLE_SLOTS];
 uniform float uAnyLit;
 uniform vec3 uHighlight;
+uniform vec3 uAlso;
 #else
 in vec2 vUv;
 #endif
@@ -216,12 +217,18 @@ void main() {
     float alpha = 1.0;
 #ifdef MUSCLE
     float lv = uLevel[vGroup / 4][vGroup % 4];
+    // which colour a lit group takes: 1 main (uHighlight, saturated orange), 0.5 also (uAlso, pale amber), from a fixed
+    // palette so Main and Also read apart on every muscle whatever its own colour (UI critique M4 #1)
+    float isMain = step(0.75, lv);
+    float isAlso = step(0.25, lv) * (1.0 - isMain);
     if (lv >= 0.0) {
-        // muscles the move doesn't light are greyed (60 % less colour, a little lighter), so the lit ones stand out
-        // without relying on colour alone (the legend names them too)
         float gl = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
-        albedo = mix(albedo, vec3(gl * 1.5 + 0.02), 0.6 * uAnyLit * (1.0 - step(0.01, lv)));
-        albedo = mix(albedo, uHighlight, 0.8 * lv);
+        // the source's own shading (baked occlusion, belly vs tendon) stays as a multiplier on the palette colour
+        float shade = clamp(gl / 0.16, 0.7, 1.2);
+        // muscles the move doesn't light are greyed (60 % less colour, a little lighter but capped, so pale sheets
+        // don't turn white: #2), so the lit ones stand out without relying on colour alone (the legend names them)
+        vec3 grey = mix(albedo, vec3(min(gl * 1.5 + 0.02, GREY_CAP)), 0.6 * uAnyLit);
+        albedo = mix(mix(grey, uAlso * shade, isAlso), uHighlight * shade, isMain);
     }
 #endif
 #ifdef HAIR
@@ -323,7 +330,7 @@ void main() {
     vec3 c = (diffuse + spec * horizon * horizon) * uExposure;
 #ifdef MUSCLE
     // a lit muscle glows a little, so it reads in the shadow side too
-    c += uHighlight * (0.22 * max(lv, 0.0)) * uExposure;
+    c += (uHighlight * (0.22 * isMain) + uAlso * (0.12 * isAlso)) * uExposure;
 #endif
 #ifdef XRAY
     // glass skin: faint where it faces the eye, stronger at the rim (the outline stays), opaque on head, hands, feet
@@ -348,13 +355,17 @@ void main() {
     /** Group slots of the highlight table (4 groups each): up to 80 groups. */
     const val MUSCLE_SLOTS = 20
     /** The glass skin's alpha facing the eye and the extra at the rim (Muscles mode). */
-    const val XRAY_FACE = 0.10f
-    const val XRAY_RIM = 0.50f
+    // the glass skin reads over every limb, not only at the outline (UI critique M4 #7)
+    const val XRAY_FACE = 0.16f
+    const val XRAY_RIM = 0.55f
+    /** Greyed (unlit) muscles' lightness cap (linear): pale sheets stay grey, never white. */
+    const val GREY_CAP = 0.42f
     /** Metres a muscle vertex is pushed back along the view ray per source layer over it ([KMuscles.layer], 0..3). */
     const val MUSCLE_LAYER_PUSH = 0.003f
 
     /** Muscles mode (M4, R15): the muscles and bones (opaque, lit like the eyes, highlighted by group). */
     val MUSCLE_FS = surfaceFs("MUSCLE").replace("MUSCLE_SLOTS", MUSCLE_SLOTS.toString())
+        .replace("GREY_CAP", "%.3f".format(java.util.Locale.ROOT, GREY_CAP))
     /** Muscles mode: the skin as glass, drawn once over the depth pre-pass with GL_EQUAL (only the nearest layer). */
     val BODY_XRAY_FS = surfaceFs("SKIN", xray = true)
         .replace("XRAY_FACE", "%.3f".format(java.util.Locale.ROOT, XRAY_FACE))
