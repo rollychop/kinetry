@@ -1,0 +1,55 @@
+{
+ "sex": "f",
+ "hair": "hair/ponytail01/ponytail01",
+ "hair_fit": {
+  "scale": [
+   1.1480459766458002,
+   1.0509896589367962,
+   0.9539333412277924
+  ],
+  "translate": [
+   -0.0033859059402316927,
+   0.8936092577077668,
+   -0.002264145439296067
+  ],
+  "min_skin_gap_mm": 1.5,
+  "verts": 3718,
+  "tris": 5352,
+  "texture": {
+   "cleared_texels": 5799,
+   "cover": 1.0,
+   "look": {
+    "hairline_m": 0.006,
+    "seeds": 944,
+    "band_texels": 13950,
+    "thinned_texels": 3943,
+    "strand_gain": 0.0,
+    "mottle_keep": 1.0
+   }
+  }
+ },
+ "eyes": {
+  "verts": 552,
+  "tris": 1060,
+  "map": "eyes/materials/brownlight_eye.png",
+  "look": {
+   "iris_scale": 1.08,
+   "sclera_mul": [
+    0.84,
+    0.8,
+    0.74
+   ],
+   "lid_ao": 0.7,
+   "ao_iris_ref": 0.8869,
+   "ao_texel_mean": 0.5612
+  }
+ },
+ "mh_files": [
+  "hair/ponytail01/ponytail01.obj",
+  "hair/ponytail01/ponytail01_diffuse.png",
+  "eyes/high-poly/high-poly.obj",
+  "eyes/materials/brownlight_eye.png",
+  "eyebrows/eyebrow010/eyebrow010.obj",
+  "eyebrows/eyebrow010/eyebrow010.png"
+ ]
+}

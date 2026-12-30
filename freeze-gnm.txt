@@ -1,0 +1,14 @@
+absl-py==2.3.0
+einops==0.8.2
+etils==1.12.2
+fsspec==2026.9.0
+immutabledict==4.2.1
+importlib_resources==6.5.2
+jaxtyping==0.3.2
+numpy==2.2.6
+pillow==11.2.1
+scipy==1.15.3
+typeguard==2.13.3
+typing_extensions==4.14.0
+wadler_lindig==0.1.8
+zipp==4.1.2

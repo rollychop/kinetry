@@ -1,0 +1,55 @@
+{
+ "sex": "m",
+ "hair": "hair/short02/short02",
+ "hair_fit": {
+  "scale": [
+   1.0044470467019546,
+   0.9793905260938002,
+   0.9543340054856457
+  ],
+  "translate": [
+   0.002660686929262912,
+   0.858003971936218,
+   -0.008729526260138641
+  ],
+  "min_skin_gap_mm": 1.49,
+  "verts": 1755,
+  "tris": 3344,
+  "texture": {
+   "cleared_texels": 950,
+   "cover": 1.0,
+   "look": {
+    "hairline_m": 0.007,
+    "seeds": 657,
+    "band_texels": 13307,
+    "thinned_texels": 3306,
+    "strand_gain": 0.45,
+    "mottle_keep": 0.45
+   }
+  }
+ },
+ "eyes": {
+  "verts": 552,
+  "tris": 1060,
+  "map": "eyes/materials/brown_eye.png",
+  "look": {
+   "iris_scale": 1.08,
+   "sclera_mul": [
+    0.84,
+    0.8,
+    0.74
+   ],
+   "lid_ao": 0.7,
+   "ao_iris_ref": 0.8731,
+   "ao_texel_mean": 0.581
+  }
+ },
+ "mh_files": [
+  "hair/short02/short02.obj",
+  "hair/short02/short02_diffuse.png",
+  "eyes/high-poly/high-poly.obj",
+  "eyes/materials/brown_eye.png",
+  "eyebrows/eyebrow010/eyebrow010.obj",
+  "eyebrows/eyebrow010/eyebrow010.png"
+ ]
+}

@@ -1,0 +1,404 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:32:49)
+OBJ import of 'gnm-f-rest-lbs.obj' took 39.00 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.77 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.11 ms
+Saved: 'work/gnm-f/png/front.png'
+Time: 00:17.15 (Saving: 00:00.04)
+
+Saved: 'work/gnm-f/png/front_lod0.png'
+Time: 00:17.19 (Saving: 00:00.03)
+
+Saved: 'work/gnm-f/png/face_lod0.png'
+Time: 00:19.94 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 37.84 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.80 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.20 ms
+Saved: 'work/gnm-f/png/side.png'
+Time: 00:17.18 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 35.95 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.80 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.12 ms
+Saved: 'work/gnm-f/png/back.png'
+Time: 00:17.59 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 36.99 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.80 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.16 ms
+Saved: 'work/gnm-f/png/three_quarter.png'
+Time: 00:17.26 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-squat-rt.obj' took 35.83 ms
+OBJ import of 'gnm-f-squat-rt-eyes.obj' took 0.82 ms
+OBJ import of 'gnm-f-squat-rt-hair.obj' took 3.15 ms
+Saved: 'work/gnm-f/png/squat_3q.png'
+Time: 00:17.43 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-squat-rt.obj' took 35.76 ms
+OBJ import of 'gnm-f-squat-rt-eyes.obj' took 0.79 ms
+OBJ import of 'gnm-f-squat-rt-hair.obj' took 3.12 ms
+Saved: 'work/gnm-f/png/squat_side.png'
+Time: 00:17.40 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-squat-lbs.obj' took 38.38 ms
+OBJ import of 'gnm-f-squat-lbs-eyes.obj' took 0.88 ms
+OBJ import of 'gnm-f-squat-lbs-hair.obj' took 3.23 ms
+Saved: 'work/gnm-f/png/knee_lbs.png'
+Time: 00:19.23 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-squat-rt.obj' took 38.90 ms
+OBJ import of 'gnm-f-squat-rt-eyes.obj' took 0.84 ms
+OBJ import of 'gnm-f-squat-rt-hair.obj' took 3.27 ms
+Saved: 'work/gnm-f/png/knee_dm.png'
+Time: 00:19.39 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-shflex170-rt.obj' took 37.11 ms
+OBJ import of 'gnm-f-shflex170-rt-eyes.obj' took 0.83 ms
+OBJ import of 'gnm-f-shflex170-rt-hair.obj' took 3.16 ms
+Saved: 'work/gnm-f/png/overhead.png'
+Time: 00:17.23 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-shflex170-lbs.obj' took 37.29 ms
+OBJ import of 'gnm-f-shflex170-lbs-eyes.obj' took 0.90 ms
+OBJ import of 'gnm-f-shflex170-lbs-hair.obj' took 3.24 ms
+Saved: 'work/gnm-f/png/shoulder_lbs.png'
+Time: 00:19.89 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-shflex170-rt.obj' took 37.57 ms
+OBJ import of 'gnm-f-shflex170-rt-eyes.obj' took 0.81 ms
+OBJ import of 'gnm-f-shflex170-rt-hair.obj' took 3.12 ms
+Saved: 'work/gnm-f/png/shoulder_dm.png'
+Time: 00:19.80 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-elbow145-rt.obj' took 37.13 ms
+OBJ import of 'gnm-f-elbow145-rt-eyes.obj' took 0.81 ms
+OBJ import of 'gnm-f-elbow145-rt-hair.obj' took 3.09 ms
+Saved: 'work/gnm-f/png/elbow_dm.png'
+Time: 00:18.55 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-pron90-lbs.obj' took 36.78 ms
+OBJ import of 'gnm-f-pron90-lbs-eyes.obj' took 0.86 ms
+OBJ import of 'gnm-f-pron90-lbs-hair.obj' took 3.20 ms
+Saved: 'work/gnm-f/png/pron_lbs.png'
+Time: 00:18.29 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-squat-rt.obj' took 37.15 ms
+OBJ import of 'gnm-f-squat-rt-eyes.obj' took 0.87 ms
+OBJ import of 'gnm-f-squat-rt-hair.obj' took 3.11 ms
+Saved: 'work/gnm-f/png/squat_front.png'
+Time: 00:17.36 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 36.79 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.81 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.11 ms
+Saved: 'work/gnm-f/png/face.png'
+Time: 00:19.20 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 35.35 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.79 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.16 ms
+Saved: 'work/gnm-f/png/face_close.png'
+Time: 00:20.84 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 35.68 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.77 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.10 ms
+Saved: 'work/gnm-f/png/head_side.png'
+Time: 00:18.53 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 36.93 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.79 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.11 ms
+Saved: 'work/gnm-f/png/head_back.png'
+Time: 00:18.22 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 35.58 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.77 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.19 ms
+Saved: 'work/gnm-f/png/face_front.png'
+Time: 00:19.38 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 36.11 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.75 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.13 ms
+Saved: 'work/gnm-f/png/hand.png'
+Time: 00:18.19 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 37.81 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.87 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.60 ms
+Saved: 'work/gnm-f/png/feet.png'
+Time: 00:17.83 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 37.59 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.78 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.13 ms
+Saved: 'work/gnm-f/png/top_front.png'
+Time: 00:19.09 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 36.82 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.82 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.22 ms
+Saved: 'work/gnm-f/png/top_back.png'
+Time: 00:19.76 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 36.07 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.81 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.25 ms
+Saved: 'work/gnm-f/png/top_3q_back.png'
+Time: 00:19.61 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 36.07 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.82 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.13 ms
+Saved: 'work/gnm-f/png/top_strap.png'
+Time: 00:21.81 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-shflex170-rt.obj' took 36.32 ms
+OBJ import of 'gnm-f-shflex170-rt-eyes.obj' took 0.80 ms
+OBJ import of 'gnm-f-shflex170-rt-hair.obj' took 3.14 ms
+Saved: 'work/gnm-f/png/overhead_back.png'
+Time: 00:18.85 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-squat-rt.obj' took 36.49 ms
+OBJ import of 'gnm-f-squat-rt-eyes.obj' took 0.81 ms
+OBJ import of 'gnm-f-squat-rt-hair.obj' took 3.15 ms
+Saved: 'work/gnm-f/png/squat_back.png'
+Time: 00:18.51 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-squat-rt.obj' took 37.73 ms
+OBJ import of 'gnm-f-squat-rt-eyes.obj' took 0.80 ms
+OBJ import of 'gnm-f-squat-rt-hair.obj' took 3.13 ms
+Saved: 'work/gnm-f/png/squat_back_sh.png'
+Time: 00:19.50 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-squat-rt.obj' took 35.82 ms
+OBJ import of 'gnm-f-squat-rt-eyes.obj' took 0.80 ms
+OBJ import of 'gnm-f-squat-rt-hair.obj' took 3.13 ms
+Saved: 'work/gnm-f/png/squat_back_hip.png'
+Time: 00:19.49 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 37.32 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.88 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.25 ms
+Saved: 'work/gnm-f/png/eyes_close.png'
+Time: 00:24.55 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 37.67 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.86 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.24 ms
+Saved: 'work/gnm-f/png/lips_close.png'
+Time: 00:24.00 (Saving: 00:00.03)
+
+OBJ import of 'gnm-f-rest-lbs.obj' took 36.61 ms
+OBJ import of 'gnm-f-rest-lbs-eyes.obj' took 0.82 ms
+OBJ import of 'gnm-f-rest-lbs-hair.obj' took 3.12 ms
+Saved: 'work/gnm-f/png/hairline.png'
+Time: 00:20.79 (Saving: 00:00.03)
+
+rendered 34 images for gnm-f
+
+Blender quit
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:32:49)
+OBJ import of 'gnm-m-rest-lbs.obj' took 36.77 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.83 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.14 ms
+Saved: 'work/gnm-m/png/front.png'
+Time: 00:16.97 (Saving: 00:00.04)
+
+Saved: 'work/gnm-m/png/front_lod0.png'
+Time: 00:16.98 (Saving: 00:00.03)
+
+Saved: 'work/gnm-m/png/face_lod0.png'
+Time: 00:19.16 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 37.04 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.81 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.09 ms
+Saved: 'work/gnm-m/png/side.png'
+Time: 00:17.07 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 37.14 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.88 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.11 ms
+Saved: 'work/gnm-m/png/back.png'
+Time: 00:17.99 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 37.66 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.87 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.16 ms
+Saved: 'work/gnm-m/png/three_quarter.png'
+Time: 00:17.64 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-squat-rt.obj' took 37.33 ms
+OBJ import of 'gnm-m-squat-rt-eyes.obj' took 0.87 ms
+OBJ import of 'gnm-m-squat-rt-hair.obj' took 2.10 ms
+Saved: 'work/gnm-m/png/squat_3q.png'
+Time: 00:17.84 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-squat-rt.obj' took 37.35 ms
+OBJ import of 'gnm-m-squat-rt-eyes.obj' took 0.83 ms
+OBJ import of 'gnm-m-squat-rt-hair.obj' took 2.11 ms
+Saved: 'work/gnm-m/png/squat_side.png'
+Time: 00:17.46 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-squat-lbs.obj' took 38.39 ms
+OBJ import of 'gnm-m-squat-lbs-eyes.obj' took 0.87 ms
+OBJ import of 'gnm-m-squat-lbs-hair.obj' took 2.12 ms
+Saved: 'work/gnm-m/png/knee_lbs.png'
+Time: 00:19.22 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-squat-rt.obj' took 38.72 ms
+OBJ import of 'gnm-m-squat-rt-eyes.obj' took 0.89 ms
+OBJ import of 'gnm-m-squat-rt-hair.obj' took 2.11 ms
+Saved: 'work/gnm-m/png/knee_dm.png'
+Time: 00:19.40 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-shflex170-rt.obj' took 36.41 ms
+OBJ import of 'gnm-m-shflex170-rt-eyes.obj' took 0.89 ms
+OBJ import of 'gnm-m-shflex170-rt-hair.obj' took 2.13 ms
+Saved: 'work/gnm-m/png/overhead.png'
+Time: 00:17.29 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-shflex170-lbs.obj' took 37.37 ms
+OBJ import of 'gnm-m-shflex170-lbs-eyes.obj' took 0.86 ms
+OBJ import of 'gnm-m-shflex170-lbs-hair.obj' took 2.13 ms
+Saved: 'work/gnm-m/png/shoulder_lbs.png'
+Time: 00:18.89 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-shflex170-rt.obj' took 36.22 ms
+OBJ import of 'gnm-m-shflex170-rt-eyes.obj' took 0.84 ms
+OBJ import of 'gnm-m-shflex170-rt-hair.obj' took 2.12 ms
+Saved: 'work/gnm-m/png/shoulder_dm.png'
+Time: 00:18.88 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-elbow145-rt.obj' took 35.22 ms
+OBJ import of 'gnm-m-elbow145-rt-eyes.obj' took 0.83 ms
+OBJ import of 'gnm-m-elbow145-rt-hair.obj' took 2.27 ms
+Saved: 'work/gnm-m/png/elbow_dm.png'
+Time: 00:18.24 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-pron90-lbs.obj' took 37.62 ms
+OBJ import of 'gnm-m-pron90-lbs-eyes.obj' took 0.88 ms
+OBJ import of 'gnm-m-pron90-lbs-hair.obj' took 2.13 ms
+Saved: 'work/gnm-m/png/pron_lbs.png'
+Time: 00:18.43 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-squat-rt.obj' took 36.59 ms
+OBJ import of 'gnm-m-squat-rt-eyes.obj' took 0.84 ms
+OBJ import of 'gnm-m-squat-rt-hair.obj' took 2.11 ms
+Saved: 'work/gnm-m/png/squat_front.png'
+Time: 00:17.65 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 36.60 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.84 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.11 ms
+Saved: 'work/gnm-m/png/face.png'
+Time: 00:19.12 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 36.15 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.86 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.14 ms
+Saved: 'work/gnm-m/png/face_close.png'
+Time: 00:20.60 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 37.05 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.82 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.12 ms
+Saved: 'work/gnm-m/png/head_side.png'
+Time: 00:18.36 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 37.09 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.84 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.17 ms
+Saved: 'work/gnm-m/png/head_back.png'
+Time: 00:18.29 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 36.32 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.83 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.13 ms
+Saved: 'work/gnm-m/png/face_front.png'
+Time: 00:19.12 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 38.20 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.86 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.13 ms
+Saved: 'work/gnm-m/png/hand.png'
+Time: 00:18.14 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 35.86 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.88 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.17 ms
+Saved: 'work/gnm-m/png/feet.png'
+Time: 00:18.64 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 36.77 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.87 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.14 ms
+Saved: 'work/gnm-m/png/top_front.png'
+Time: 00:18.60 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 38.17 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.83 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.12 ms
+Saved: 'work/gnm-m/png/top_back.png'
+Time: 00:18.75 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 37.37 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.87 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.12 ms
+Saved: 'work/gnm-m/png/top_3q_back.png'
+Time: 00:18.85 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 35.64 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.84 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.09 ms
+Saved: 'work/gnm-m/png/top_strap.png'
+Time: 00:19.51 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-shflex170-rt.obj' took 37.34 ms
+OBJ import of 'gnm-m-shflex170-rt-eyes.obj' took 0.83 ms
+OBJ import of 'gnm-m-shflex170-rt-hair.obj' took 2.16 ms
+Saved: 'work/gnm-m/png/overhead_back.png'
+Time: 00:18.35 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-squat-rt.obj' took 35.89 ms
+OBJ import of 'gnm-m-squat-rt-eyes.obj' took 0.83 ms
+OBJ import of 'gnm-m-squat-rt-hair.obj' took 2.15 ms
+Saved: 'work/gnm-m/png/squat_back.png'
+Time: 00:18.24 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-squat-rt.obj' took 38.48 ms
+OBJ import of 'gnm-m-squat-rt-eyes.obj' took 0.85 ms
+OBJ import of 'gnm-m-squat-rt-hair.obj' took 2.10 ms
+Saved: 'work/gnm-m/png/squat_back_sh.png'
+Time: 00:18.71 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-squat-rt.obj' took 37.44 ms
+OBJ import of 'gnm-m-squat-rt-eyes.obj' took 0.88 ms
+OBJ import of 'gnm-m-squat-rt-hair.obj' took 2.12 ms
+Saved: 'work/gnm-m/png/squat_back_hip.png'
+Time: 00:19.28 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 37.16 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.87 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.14 ms
+Saved: 'work/gnm-m/png/eyes_close.png'
+Time: 00:23.70 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 37.41 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.85 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.20 ms
+Saved: 'work/gnm-m/png/lips_close.png'
+Time: 00:22.85 (Saving: 00:00.03)
+
+OBJ import of 'gnm-m-rest-lbs.obj' took 36.01 ms
+OBJ import of 'gnm-m-rest-lbs-eyes.obj' took 0.89 ms
+OBJ import of 'gnm-m-rest-lbs-hair.obj' took 2.13 ms
+Saved: 'work/gnm-m/png/hairline.png'
+Time: 00:19.72 (Saving: 00:00.03)
+
+rendered 34 images for gnm-m
+
+Blender quit

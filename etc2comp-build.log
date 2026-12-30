@@ -1,0 +1,40 @@
+[  4%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/Etc/Etc.cpp.o
+[  8%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/Etc/EtcFilter.cpp.o
+[ 12%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/Etc/EtcImage.cpp.o
+[ 16%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/Etc/EtcMath.cpp.o
+[ 20%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcBlock4x4.cpp.o
+[ 24%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcBlock4x4Encoding.cpp.o
+[ 28%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcBlock4x4Encoding_ETC1.cpp.o
+[ 32%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcBlock4x4Encoding_R11.cpp.o
+[ 36%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcBlock4x4Encoding_RG11.cpp.o
+[ 40%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcBlock4x4Encoding_RGB8.cpp.o
+[ 44%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcBlock4x4Encoding_RGB8A1.cpp.o
+[ 48%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcBlock4x4Encoding_RGBA8.cpp.o
+[ 52%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcDifferentialTrys.cpp.o
+[ 56%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcIndividualTrys.cpp.o
+[ 60%] Building CXX object EtcLib/CMakeFiles/EtcLib.dir/EtcCodec/EtcSortedBlockList.cpp.o
+[ 64%] Linking CXX static library libEtcLib.a
+[ 64%] Built target EtcLib
+[ 68%] Building CXX object EtcTool/CMakeFiles/EtcTool.dir/__/third_party/lodepng/lodepng.cpp.o
+[ 72%] Building CXX object EtcTool/CMakeFiles/EtcTool.dir/EtcAnalysis.cpp.o
+[ 76%] Building CXX object EtcTool/CMakeFiles/EtcTool.dir/EtcComparison.cpp.o
+[ 80%] Building CXX object EtcTool/CMakeFiles/EtcTool.dir/EtcFile.cpp.o
+/tmp/src/etc2comp/third_party/lodepng/lodepng.cpp: In function ‘unsigned int lodepng_convert(unsigned char*, const unsigned char*, const LodePNGColorMode*, const LodePNGColorMode*, unsigned int, unsigned int)’:
+/tmp/src/etc2comp/third_party/lodepng/lodepng.cpp:3433:18: warning: comparison of integer expressions of different signedness: ‘int’ and ‘size_t’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3433 |     for(i = 0; i != numbytes; ++i) out[i] = in[i];
+      |                ~~^~~~~~~~~~~
+/tmp/src/etc2comp/third_party/lodepng/lodepng.cpp:3452:18: warning: comparison of integer expressions of different signedness: ‘int’ and ‘size_t’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3452 |     for(i = 0; i != palsize; ++i)
+      |                ~~^~~~~~~~~~
+/tmp/src/etc2comp/third_party/lodepng/lodepng.cpp:3461:18: warning: comparison of integer expressions of different signedness: ‘int’ and ‘size_t’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3461 |     for(i = 0; i != numpixels; ++i)
+      |                ~~^~~~~~~~~~~~
+/tmp/src/etc2comp/third_party/lodepng/lodepng.cpp:3479:18: warning: comparison of integer expressions of different signedness: ‘int’ and ‘size_t’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3479 |     for(i = 0; i != numpixels; ++i)
+      |                ~~^~~~~~~~~~~~
+[ 84%] Building CXX object EtcTool/CMakeFiles/EtcTool.dir/EtcFileHeader.cpp.o
+[ 88%] Building CXX object EtcTool/CMakeFiles/EtcTool.dir/EtcMemTest.cpp.o
+[ 92%] Building CXX object EtcTool/CMakeFiles/EtcTool.dir/EtcSourceImage.cpp.o
+[ 96%] Building CXX object EtcTool/CMakeFiles/EtcTool.dir/EtcTool.cpp.o
+[100%] Linking CXX executable EtcTool
+[100%] Built target EtcTool

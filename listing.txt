@@ -1,0 +1,170 @@
+.:
+total 220
+-rw-r--r-- 1 runner runner 54662 Dec 30 04:05 bakeoff.json
+-rw-r--r-- 1 runner runner  2076 Dec 30 04:05 bakeoff.log
+-rw-r--r-- 1 runner runner  2603 Dec 30 04:05 bakeoff.md
+-rw-r--r-- 1 runner runner    65 Dec 30 04:05 blender-version.txt
+-rw-r--r-- 1 runner runner 15228 Dec 30 04:05 blender.log
+drwxr-xr-x 2 runner runner  4096 Dec 30 04:05 bodies
+-rw-r--r-- 1 runner runner  2986 Dec 30 04:05 bodies.log
+-rw-r--r-- 1 runner runner  1088 Dec 30 04:05 discover.log
+-rw-r--r-- 1 runner runner  3438 Dec 30 04:05 etc2comp-build.log
+-rw-r--r-- 1 runner runner  1098 Dec 30 04:05 etc2comp-cmake.log
+-rw-r--r-- 1 runner runner   244 Dec 30 04:05 freeze-gnm.txt
+-rw-r--r-- 1 runner runner  3266 Dec 30 04:05 gate.json
+-rw-r--r-- 1 runner runner    33 Dec 30 04:05 gate.log
+-rw-r--r-- 1 runner runner  9253 Dec 30 04:05 gnm-model-card.md
+-rw-r--r-- 1 runner runner     0 Dec 30 04:05 listing.txt
+-rw-r--r-- 1 runner runner 18969 Dec 30 04:05 looks-gnm-f.json
+-rw-r--r-- 1 runner runner 18814 Dec 30 04:05 looks-gnm-m.json
+drwxr-xr-x 2 runner runner  4096 Dec 30 04:05 pack
+-rw-r--r-- 1 runner runner 21780 Dec 30 04:05 pack.log
+drwxr-xr-x 2 runner runner  4096 Dec 30 04:05 parts-f
+drwxr-xr-x 2 runner runner  4096 Dec 30 04:05 parts-m
+-rw-r--r-- 1 runner runner  1762 Dec 30 04:05 parts.log
+drwxr-xr-x 4 runner runner  4096 Dec 30 04:05 png
+-rw-r--r-- 1 runner runner  1087 Dec 30 04:05 resolved.json
+drwxr-xr-x 2 runner runner  4096 Dec 30 04:05 sheets
+
+./bodies:
+total 26288
+-rw-r--r-- 1 runner runner 13003813 Dec 30 04:05 gnm-f.npz
+-rw-r--r-- 1 runner runner 13911590 Dec 30 04:05 gnm-m.npz
+
+./pack:
+total 14984
+-rw-r--r-- 1 runner runner  699172 Dec 30 04:05 body-f-albedo.ktx
+-rw-r--r-- 1 runner runner  488203 Dec 30 04:05 body-f-albedo.png
+-rw-r--r-- 1 runner runner  174880 Dec 30 04:05 body-f-ao.ktx
+-rw-r--r-- 1 runner runner   39378 Dec 30 04:05 body-f-ao.png
+-rw-r--r-- 1 runner runner   20527 Dec 30 04:05 body-f-eyes.kmesh
+-rw-r--r-- 1 runner runner  174880 Dec 30 04:05 body-f-eyes.ktx
+-rw-r--r-- 1 runner runner  119979 Dec 30 04:05 body-f-hair.kmesh
+-rw-r--r-- 1 runner runner  349656 Dec 30 04:05 body-f-hair.ktx
+-rw-r--r-- 1 runner runner 1158325 Dec 30 04:05 body-f-lod0.kfix
+-rw-r--r-- 1 runner runner  650513 Dec 30 04:05 body-f-lod0.kmesh
+-rw-r--r-- 1 runner runner  255297 Dec 30 04:05 body-f-lod1.kmesh
+-rw-r--r-- 1 runner runner  699172 Dec 30 04:05 body-f-normal.ktx
+-rw-r--r-- 1 runner runner  720494 Dec 30 04:05 body-f-normal.png
+-rw-r--r-- 1 runner runner  699172 Dec 30 04:05 body-f-skinmask.ktx
+-rw-r--r-- 1 runner runner   41692 Dec 30 04:05 body-f-skinmask.png
+-rw-r--r-- 1 runner runner   10480 Dec 30 04:05 body-f.json
+-rw-r--r-- 1 runner runner 1364386 Dec 30 04:05 body-f.zip
+-rw-r--r-- 1 runner runner  699172 Dec 30 04:05 body-m-albedo.ktx
+-rw-r--r-- 1 runner runner  501466 Dec 30 04:05 body-m-albedo.png
+-rw-r--r-- 1 runner runner  174880 Dec 30 04:05 body-m-ao.ktx
+-rw-r--r-- 1 runner runner   36476 Dec 30 04:05 body-m-ao.png
+-rw-r--r-- 1 runner runner   20527 Dec 30 04:05 body-m-eyes.kmesh
+-rw-r--r-- 1 runner runner  174880 Dec 30 04:05 body-m-eyes.ktx
+-rw-r--r-- 1 runner runner   61555 Dec 30 04:05 body-m-hair.kmesh
+-rw-r--r-- 1 runner runner  349656 Dec 30 04:05 body-m-hair.ktx
+-rw-r--r-- 1 runner runner 1158901 Dec 30 04:05 body-m-lod0.kfix
+-rw-r--r-- 1 runner runner  658355 Dec 30 04:05 body-m-lod0.kmesh
+-rw-r--r-- 1 runner runner  263171 Dec 30 04:05 body-m-lod1.kmesh
+-rw-r--r-- 1 runner runner  699172 Dec 30 04:05 body-m-normal.ktx
+-rw-r--r-- 1 runner runner  775802 Dec 30 04:05 body-m-normal.png
+-rw-r--r-- 1 runner runner  699172 Dec 30 04:05 body-m-skinmask.ktx
+-rw-r--r-- 1 runner runner   42246 Dec 30 04:05 body-m-skinmask.png
+-rw-r--r-- 1 runner runner   10447 Dec 30 04:05 body-m.json
+-rw-r--r-- 1 runner runner 1214736 Dec 30 04:05 body-m.zip
+-rw-r--r-- 1 runner runner   26279 Dec 30 04:05 human3d-manifest.json
+-rw-r--r-- 1 runner runner     392 Dec 30 04:05 studio-probe.json
+-rw-r--r-- 1 runner runner   32892 Dec 30 04:05 studio-probe.kprb
+
+./parts-f:
+total 472
+-rw-r--r-- 1 runner runner 182583 Dec 30 04:05 eyes.png
+-rw-r--r-- 1 runner runner 293323 Dec 30 04:05 hair.png
+-rw-r--r-- 1 runner runner   1047 Dec 30 04:05 parts.json
+
+./parts-m:
+total 356
+-rw-r--r-- 1 runner runner 166648 Dec 30 04:05 eyes.png
+-rw-r--r-- 1 runner runner 188651 Dec 30 04:05 hair.png
+-rw-r--r-- 1 runner runner   1017 Dec 30 04:05 parts.json
+
+./png:
+total 8
+drwxr-xr-x 2 runner runner 4096 Dec 30 04:05 gnm-f
+drwxr-xr-x 2 runner runner 4096 Dec 30 04:05 gnm-m
+
+./png/gnm-f:
+total 14872
+-rw-r--r-- 1 runner runner 406808 Dec 30 04:05 back.png
+-rw-r--r-- 1 runner runner 449903 Dec 30 04:05 elbow_dm.png
+-rw-r--r-- 1 runner runner 458877 Dec 30 04:05 eyes_close.png
+-rw-r--r-- 1 runner runner 469247 Dec 30 04:05 face.png
+-rw-r--r-- 1 runner runner 477178 Dec 30 04:05 face_close.png
+-rw-r--r-- 1 runner runner 458233 Dec 30 04:05 face_front.png
+-rw-r--r-- 1 runner runner 475910 Dec 30 04:05 face_lod0.png
+-rw-r--r-- 1 runner runner 419168 Dec 30 04:05 feet.png
+-rw-r--r-- 1 runner runner 422861 Dec 30 04:05 front.png
+-rw-r--r-- 1 runner runner 423018 Dec 30 04:05 front_lod0.png
+-rw-r--r-- 1 runner runner 466248 Dec 30 04:05 hairline.png
+-rw-r--r-- 1 runner runner 428454 Dec 30 04:05 hand.png
+-rw-r--r-- 1 runner runner 463624 Dec 30 04:05 head_back.png
+-rw-r--r-- 1 runner runner 490566 Dec 30 04:05 head_side.png
+-rw-r--r-- 1 runner runner 458483 Dec 30 04:05 knee_dm.png
+-rw-r--r-- 1 runner runner 455302 Dec 30 04:05 knee_lbs.png
+-rw-r--r-- 1 runner runner 425893 Dec 30 04:05 lips_close.png
+-rw-r--r-- 1 runner runner  25940 Dec 30 04:05 metrics.json
+-rw-r--r-- 1 runner runner 418508 Dec 30 04:05 overhead.png
+-rw-r--r-- 1 runner runner 435894 Dec 30 04:05 overhead_back.png
+-rw-r--r-- 1 runner runner 430890 Dec 30 04:05 pron_lbs.png
+-rw-r--r-- 1 runner runner 451647 Dec 30 04:05 shoulder_dm.png
+-rw-r--r-- 1 runner runner 448160 Dec 30 04:05 shoulder_lbs.png
+-rw-r--r-- 1 runner runner 416981 Dec 30 04:05 side.png
+-rw-r--r-- 1 runner runner 428019 Dec 30 04:05 squat_3q.png
+-rw-r--r-- 1 runner runner 434607 Dec 30 04:05 squat_back.png
+-rw-r--r-- 1 runner runner 456767 Dec 30 04:05 squat_back_hip.png
+-rw-r--r-- 1 runner runner 450125 Dec 30 04:05 squat_back_sh.png
+-rw-r--r-- 1 runner runner 429707 Dec 30 04:05 squat_front.png
+-rw-r--r-- 1 runner runner 427403 Dec 30 04:05 squat_side.png
+-rw-r--r-- 1 runner runner 422391 Dec 30 04:05 three_quarter.png
+-rw-r--r-- 1 runner runner 465757 Dec 30 04:05 top_3q_back.png
+-rw-r--r-- 1 runner runner 447856 Dec 30 04:05 top_back.png
+-rw-r--r-- 1 runner runner 459246 Dec 30 04:05 top_front.png
+-rw-r--r-- 1 runner runner 452979 Dec 30 04:05 top_strap.png
+
+./png/gnm-m:
+total 14568
+-rw-r--r-- 1 runner runner 404055 Dec 30 04:05 back.png
+-rw-r--r-- 1 runner runner 444259 Dec 30 04:05 elbow_dm.png
+-rw-r--r-- 1 runner runner 454930 Dec 30 04:05 eyes_close.png
+-rw-r--r-- 1 runner runner 459353 Dec 30 04:05 face.png
+-rw-r--r-- 1 runner runner 469873 Dec 30 04:05 face_close.png
+-rw-r--r-- 1 runner runner 454843 Dec 30 04:05 face_front.png
+-rw-r--r-- 1 runner runner 462612 Dec 30 04:05 face_lod0.png
+-rw-r--r-- 1 runner runner 423166 Dec 30 04:05 feet.png
+-rw-r--r-- 1 runner runner 423849 Dec 30 04:05 front.png
+-rw-r--r-- 1 runner runner 423748 Dec 30 04:05 front_lod0.png
+-rw-r--r-- 1 runner runner 455574 Dec 30 04:05 hairline.png
+-rw-r--r-- 1 runner runner 428549 Dec 30 04:05 hand.png
+-rw-r--r-- 1 runner runner 418413 Dec 30 04:05 head_back.png
+-rw-r--r-- 1 runner runner 457022 Dec 30 04:05 head_side.png
+-rw-r--r-- 1 runner runner 442013 Dec 30 04:05 knee_dm.png
+-rw-r--r-- 1 runner runner 437433 Dec 30 04:05 knee_lbs.png
+-rw-r--r-- 1 runner runner 426558 Dec 30 04:05 lips_close.png
+-rw-r--r-- 1 runner runner  25980 Dec 30 04:05 metrics.json
+-rw-r--r-- 1 runner runner 418168 Dec 30 04:05 overhead.png
+-rw-r--r-- 1 runner runner 421820 Dec 30 04:05 overhead_back.png
+-rw-r--r-- 1 runner runner 430810 Dec 30 04:05 pron_lbs.png
+-rw-r--r-- 1 runner runner 447835 Dec 30 04:05 shoulder_dm.png
+-rw-r--r-- 1 runner runner 444814 Dec 30 04:05 shoulder_lbs.png
+-rw-r--r-- 1 runner runner 416960 Dec 30 04:05 side.png
+-rw-r--r-- 1 runner runner 425377 Dec 30 04:05 squat_3q.png
+-rw-r--r-- 1 runner runner 421781 Dec 30 04:05 squat_back.png
+-rw-r--r-- 1 runner runner 446831 Dec 30 04:05 squat_back_hip.png
+-rw-r--r-- 1 runner runner 417328 Dec 30 04:05 squat_back_sh.png
+-rw-r--r-- 1 runner runner 430249 Dec 30 04:05 squat_front.png
+-rw-r--r-- 1 runner runner 424329 Dec 30 04:05 squat_side.png
+-rw-r--r-- 1 runner runner 422167 Dec 30 04:05 three_quarter.png
+-rw-r--r-- 1 runner runner 443177 Dec 30 04:05 top_3q_back.png
+-rw-r--r-- 1 runner runner 423979 Dec 30 04:05 top_back.png
+-rw-r--r-- 1 runner runner 450142 Dec 30 04:05 top_front.png
+-rw-r--r-- 1 runner runner 443655 Dec 30 04:05 top_strap.png
+
+./sheets:
+total 684
+-rw-r--r-- 1 runner runner 358171 Dec 30 04:05 look-gnm-f.jpg
+-rw-r--r-- 1 runner runner 338572 Dec 30 04:05 look-gnm-m.jpg
