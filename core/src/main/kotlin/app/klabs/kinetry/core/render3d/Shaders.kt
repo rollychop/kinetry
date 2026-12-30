@@ -350,6 +350,8 @@ void main() {
     /** The glass skin's alpha facing the eye and the extra at the rim (Muscles mode). */
     const val XRAY_FACE = 0.10f
     const val XRAY_RIM = 0.50f
+    /** Metres a muscle vertex is pushed back along the view ray per source layer over it ([KMuscles.layer], 0..3). */
+    const val MUSCLE_LAYER_PUSH = 0.003f
 
     /** Muscles mode (M4, R15): the muscles and bones (opaque, lit like the eyes, highlighted by group). */
     val MUSCLE_FS = surfaceFs("MUSCLE").replace("MUSCLE_SLOTS", MUSCLE_SLOTS.toString())
@@ -364,8 +366,10 @@ layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColour;
 layout(location = 3) in float aGroup;
+layout(location = 4) in float aLayer;
 uniform mat4 uViewProj;
 uniform mat4 uModel;
+uniform vec3 uEye;
 out vec3 vPos;
 out vec3 vNormal;
 out vec3 vColour;
@@ -377,9 +381,12 @@ void main() {
     vec3 c = aColour;
     vColour = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
     vGroup = int(aGroup + 0.5);
-    gl_Position = uViewProj * p;
+    // the source's layer order: pushed back along the view ray (the pixel stays put), so where two sheets meet after
+    // the fit the outer one wins
+    vec3 q = p.xyz + normalize(p.xyz - uEye) * (aLayer * MUSCLE_LAYER_PUSH);
+    gl_Position = uViewProj * vec4(q, 1.0);
 }
-"""
+""".replace("MUSCLE_LAYER_PUSH", "%.4f".format(java.util.Locale.ROOT, MUSCLE_LAYER_PUSH))
 
     /**
      * The skin in Muscles mode: as [BODY_VS] plus the opaque factor; its position is computed exactly as [DEPTH_VS]

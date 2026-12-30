@@ -115,6 +115,27 @@ class Geometry(unittest.TestCase):
         self.assertLess(sd[2], 0)
 
 
+class Layers(unittest.TestCase):
+    def test_outer_sheet_is_layer_0_and_the_ones_under_it_count_up(self):
+        # three closed boxes stacked like skin layers: outer over middle over inner, 4 mm apart, all facing +z
+        def box(z0, z1, half):
+            V = np.array([[x, y, z] for z in (z0, z1) for y in (-half, half) for x in (-half, half)], float)
+            F = np.array([[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7],
+                          [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]])
+            return V, F
+        parts = []
+        for name, (z0, z1, half) in {"inner": (0.0, 0.004, 0.02), "middle": (0.004, 0.008, 0.03),
+                                     "outer": (0.008, 0.012, 0.04)}.items():
+            V, F = box(z0, z1, half)
+            parts.append({"name": name, "verts": V, "tris": F})
+        R = anatomy.layer_ranks(parts)
+        top = [P["verts"][:, 2] == P["verts"][:, 2].max() for P in parts]
+        self.assertEqual(int(R[2][top[2]].max()), 0)   # the outer box's top face: nothing over it
+        self.assertEqual(int(R[1][top[1]].min()), 1)   # the middle top: the outer box over it
+        self.assertEqual(int(R[0][top[0]].min()), 2)   # the inner top: middle and outer
+        self.assertTrue(all(r.dtype == np.uint8 and r.max() <= anatomy.LAYER_MAX for r in R))
+
+
 class Format(unittest.TestCase):
     def synthetic(self, n=40):
         rng = np.random.default_rng(3)
@@ -126,7 +147,7 @@ class Format(unittest.TestCase):
                 "transfer": rng.integers(0, 256, size=n).astype(np.uint8),
                 "depth": rng.integers(0, 256, size=n).astype(np.uint8),
                 "group": rng.integers(0, 3, size=n).astype(np.uint8),
-                "flags": rng.choice([0, 1, 2, 5, 9], size=n).astype(np.uint8),
+                "flags": rng.choice([0, 1, 2, 5, 9, 0x11, 0x2a, 0x35], size=n).astype(np.uint8),
                 "colour": rng.integers(0, 256, size=(n, 3)).astype(np.uint8),
                 "tris": rng.integers(0, n, size=(30, 3))}
 

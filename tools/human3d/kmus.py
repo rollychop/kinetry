@@ -8,7 +8,8 @@ Layout (version 1)
   vertex  i16 pos[3] (rest/bind space, quantised in the bbox) | i8 normal oct[2] | u8 joint[4] | u8 weight[4]
           (sum 255) | u16 anchor[3] (skin vertices) | u8 bary[2] (the third is 255 - both) | u8 transfer
           | u8 depth (bind-pose depth under the anchor, 0.25 mm units) | u8 group | u8 flags (bits 0-1 side 0 mid,
-          1 left, 2 right; bit 2 bone; bit 3 fill) | u8 srgb[3]
+          1 left, 2 right; bit 2 bone; bit 3 fill; bits 4-5 layer 0..3 = structures over it in the source, which the
+          renderer pushes back along the view ray; bits 6-7 zero) | u8 srgb[3]
   index   u16 * I (triangles)
   groups  per group: u8 len, key utf-8 | u8 kind ('m' muscle, 'b' bone, 'f' fill)
   trailer 'KEND'

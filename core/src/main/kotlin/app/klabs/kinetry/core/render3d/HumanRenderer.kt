@@ -628,14 +628,18 @@ class HumanRenderer(private val gl: Gles) {
         gl.bufferData(GL.ARRAY_BUFFER, 6 * 4 * n, null, GL.STREAM_DRAW)
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, GL.FLOAT, false, 24, 0)
         gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, GL.FLOAT, false, 24, 12)
-        // static: sRGB colour (3 bytes) + group (1 byte), normalised colour, group as a plain number
-        val st = ByteBuffer.allocateDirect(4 * n).order(ByteOrder.nativeOrder())
-        for (i in 0 until n) { st.put(m.colour[3 * i]); st.put(m.colour[3 * i + 1]); st.put(m.colour[3 * i + 2]); st.put(m.group[i]) }
+        // static, 8 bytes a vertex: sRGB colour (3, normalised), group (1), source layer (1), padding (3)
+        val st = ByteBuffer.allocateDirect(8 * n).order(ByteOrder.nativeOrder())
+        for (i in 0 until n) {
+            st.put(m.colour[3 * i]); st.put(m.colour[3 * i + 1]); st.put(m.colour[3 * i + 2]); st.put(m.group[i])
+            st.put(m.layer(i).toByte()); st.put(0); st.put(0); st.put(0)
+        }
         st.flipped()
         vboMuscleStatic = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboMuscleStatic)
-        gl.bufferData(GL.ARRAY_BUFFER, 4 * n, st, GL.STATIC_DRAW)
-        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, GL.UNSIGNED_BYTE, true, 4, 0)
-        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, GL.UNSIGNED_BYTE, false, 4, 3)
+        gl.bufferData(GL.ARRAY_BUFFER, 8 * n, st, GL.STATIC_DRAW)
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, GL.UNSIGNED_BYTE, true, 8, 0)
+        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 1, GL.UNSIGNED_BYTE, false, 8, 3)
+        gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, GL.UNSIGNED_BYTE, false, 8, 4)
         val ix = ByteBuffer.allocateDirect(2 * m.indices.size).order(ByteOrder.nativeOrder()).asShortBuffer()
         for (x in m.indices) ix.put(x.toShort())
         ix.flipped()

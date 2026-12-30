@@ -189,7 +189,9 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
     fun raycastMuscles(o: FloatArray, d: FloatArray, out: FloatArray): Boolean {
         val md = muscleDeformer ?: return false
         val idx = md.muscles.indices; val p = muscleVertices
-        var best = Float.MAX_VALUE; var bt = -1
+        // ranked as drawn: each triangle's hit counts its source layer's push (Shaders.MUSCLE_LAYER_PUSH) further away
+        val ms = md.muscles
+        var best = Float.MAX_VALUE; var bestRank = Float.MAX_VALUE; var bt = -1
         for (t in 0 until idx.size / 3) {
             val a = 6 * idx[3 * t]; val b = 6 * idx[3 * t + 1]; val c = 6 * idx[3 * t + 2]
             val e1x = p[b] - p[a]; val e1y = p[b + 1] - p[a + 1]; val e1z = p[b + 2] - p[a + 2]
@@ -205,7 +207,10 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
             val v = inv * (d[0] * qx + d[1] * qy + d[2] * qz)
             if (v < 0f || u + v > 1f) continue
             val dist = inv * (e2x * qx + e2y * qy + e2z * qz)
-            if (dist > 1e-4f && dist < best) { best = dist; bt = t }
+            if (dist <= 1e-4f) continue
+            val lay = (1f - u - v) * ms.layer(idx[3 * t]) + u * ms.layer(idx[3 * t + 1]) + v * ms.layer(idx[3 * t + 2])
+            val rank = dist + lay * Shaders.MUSCLE_LAYER_PUSH
+            if (rank < bestRank) { bestRank = rank; best = dist; bt = t }
         }
         if (bt < 0) return false
         val vi = idx[3 * bt]

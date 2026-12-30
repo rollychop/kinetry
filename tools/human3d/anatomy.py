@@ -475,6 +475,82 @@ def joint_pairs(L, J):
     return np.array(src), np.array(dst)
 
 
+# Layer order (Écorché's own, in its own pose): how many other structures lie over a point, counted along its outward
+# normal within LAYER_REACH. After the fit and the shrink, sheets that were millimetres apart can touch or cross
+# (the rectus sheath over rectus abdominis, pectoralis major over minor, fascia over the thigh); the renderer pushes
+# each point back along the view ray by its layer x a few mm (Shaders.MUSCLE_VS), so where two sheets meet the
+# outer one wins, as in the source, and the screen position never moves.
+LAYER_REACH = 0.025
+LAYER_MAX = 3
+LAYER_DILATE = 0.01
+LAYER_CELL = 0.0125
+
+
+def _ray_tris(o, d, A, E1, E2, reach):
+    """Möller-Trumbore: hit distances in (0, reach] of the ray o + t d against triangles (A, A+E1, A+E2)."""
+    h = np.cross(d[None, :], E2)
+    det = (E1 * h).sum(1)
+    ok = np.abs(det) > 1e-14
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    s = o[None, :] - A
+    u = inv * (s * h).sum(1)
+    q = np.cross(s, E1)
+    v = inv * (q * d[None, :]).sum(1)
+    t = inv * (q * E2).sum(1)
+    return ok & (u >= 0) & (u <= 1) & (v >= 0) & (u + v <= 1) & (t > 0) & (t <= reach)
+
+
+def layer_ranks(parts, reach=LAYER_REACH, cell=LAYER_CELL):
+    """Per part, per vertex: the number (0..LAYER_MAX) of other parts the outward ray meets within reach, dilated
+    within the part over LAYER_DILATE among points facing the same way (a point just outside its cover after
+    decimation keeps its neighbours' order)."""
+    tri_part, A, B, C = [], [], [], []
+    for i, p in enumerate(parts):
+        T = p["tris"]
+        A.append(p["verts"][T[:, 0]]); B.append(p["verts"][T[:, 1]]); C.append(p["verts"][T[:, 2]])
+        tri_part.append(np.full(len(T), i))
+    tri_part = np.concatenate(tri_part)
+    A, B, C = np.concatenate(A), np.concatenate(B), np.concatenate(C)
+    E1, E2 = B - A, C - A
+    lo = np.floor(np.minimum(np.minimum(A, B), C) / cell).astype(np.int64)
+    hi = np.floor(np.maximum(np.maximum(A, B), C) / cell).astype(np.int64)
+    grid = {}
+    for t in range(len(A)):
+        for x in range(lo[t, 0], hi[t, 0] + 1):
+            for y in range(lo[t, 1], hi[t, 1] + 1):
+                for z in range(lo[t, 2], hi[t, 2] + 1):
+                    grid.setdefault((x, y, z), []).append(t)
+    steps = np.linspace(0.0, 1.0, int(np.ceil(reach / (0.5 * cell))) + 1)
+    out = []
+    for i, p in enumerate(parts):
+        P = p["verts"]
+        N = rigmath.vertex_normals(P, p["tris"])
+        raw = np.zeros(len(P), np.int64)
+        for v in range(len(P)):
+            o = P[v] + N[v] * 0.0003
+            cells = {tuple(c) for c in np.floor((o[None, :] + steps[:, None] * reach * N[v][None, :]) / cell).astype(np.int64)}
+            cand = set()
+            for c in cells:
+                cand.update(grid.get(c, ()))
+            if not cand:
+                continue
+            cand = np.fromiter(cand, np.int64)
+            cand = cand[tri_part[cand] != i]
+            if len(cand) == 0:
+                continue
+            hit = _ray_tris(o, N[v], A[cand], E1[cand], E2[cand], reach)
+            raw[v] = min(len(np.unique(tri_part[cand[hit]])), LAYER_MAX)
+        r = raw.copy()
+        if raw.any():
+            for s in range(0, len(P), 1024):
+                d2 = ((P[s:s + 1024, None, :] - P[None, :, :]) ** 2).sum(-1)
+                # the same face of the sheet only: a thin sheet's inner face (rays into the body) keeps its own count
+                near = (d2 <= LAYER_DILATE * LAYER_DILATE) & (N[s:s + 1024] @ N.T > 0.7)
+                r[s:s + 1024] = np.where(near, raw[None, :], 0).max(1)
+        out.append(r.astype(np.uint8))
+    return out
+
+
 def fit(parts, km, sex, L, log=print, rounds=3, samples=4000):
     """Warps parts (posed Écorché, both sides) onto our body posed like Écorché. Returns the warped parts, the
     posed body and fit numbers."""
@@ -698,7 +774,8 @@ def bind(parts, km, posed, keys):
         TR.append(trq)
         DEP.append(dq)
         GRP.append(np.full(k, gi, np.uint8))
-        FLG.append(np.full(k, side | (4 if p["kind"] == "b" else 0) | (8 if p["kind"] == "f" else 0), np.uint8))
+        layer = p.get("layer_rank", np.zeros(k, np.uint8)).astype(np.uint8)
+        FLG.append((side | (4 if p["kind"] == "b" else 0) | (8 if p["kind"] == "f" else 0) | (layer << 4)).astype(np.uint8))
         COL.append(srgb8(p["colour"][:, :3]))
         base += k
     return {"verts": np.concatenate(V), "normals": np.concatenate(N), "tris": np.concatenate(F),
@@ -835,7 +912,9 @@ Reduced, regrouped, fitted to the Kinetry {sex_name} body and rigged:
 - warped onto the Kinetry body (thin-plate spline on joint centres and skin depth) after posing that body into
   Écorché's anatomical pose, then pushed at least 3 mm under its skin;
 - bound to the body's skeleton (skin weights and skin offsets at the nearest skin point; bones rigid), positions
-  stored in the body's rest pose.
+  stored in the body's rest pose;
+- each point tagged with how many structures lie over it in Écorché's own pose (0 to 3), so the viewer keeps
+  Écorché's layer order where sheets touch after the fit.
 
 The scripts that made these changes, and the group table, are public in the Kinetry repository under MIT:
 https://github.com/rollychop/kinetry/tree/{source}/tools/human3d (anatomy.py, anatomy/groups.csv).
@@ -920,6 +999,8 @@ def main():
             if cp:
                 save_parts(cp, lods[lod])
         lods[lod] = mirrored(lods[lod])
+        for p, r in zip(lods[lod], layer_ranks(lods[lod])):
+            p["layer_rank"] = r
     bm = json.load(open(a.body_manifest))
     report = {"release": tag, "ecorche": {k: lock["ecorche"][k] for k in ("repo", "commit", "files")},
               "bodies_release": bm["release"], "groups": keys, "kinds": kinds, "bodies": {}}

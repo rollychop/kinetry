@@ -39,6 +39,8 @@ class KMuscles(
 
     fun side(i: Int) = flags[i].toInt() and 3
     fun isBone(i: Int) = flags[i].toInt() and 4 != 0
+    /** How many structures lie over vertex [i] in the source (0..3); the renderer pushes it back by that many steps. */
+    fun layer(i: Int) = (flags[i].toInt() shr 4) and 3
 
     /** Throws [KMeshFormatException] unless this file was bound to [skin] (same vertex and bone counts). */
     fun checkSkin(skin: KMesh) {
@@ -118,7 +120,7 @@ class KMuscles(
                 if (g >= ng) fail("vertex $i group $g")
                 grp[i] = g.toByte()
                 val f = c.u8()
-                if (f and 3 == 3 || f and 0xf0 != 0) fail("vertex $i flags $f")
+                if (f and 3 == 3 || f and 0xc0 != 0) fail("vertex $i flags $f")
                 flg[i] = f.toByte()
                 for (k in 0 until 3) col[3 * i + k] = c.u8().toByte()
             }
