@@ -60,7 +60,12 @@ class GaitMove(val gait: GaitClip, val arms: GaitArms = GaitArms()) : Move3d(gai
     }
 }
 
-/** Poses a [GaitMove] (allocation-free per frame after its first). */
+/**
+ * Poses a [GaitMove] (allocation-free per frame after its first). The first frame solves the whole cycle once
+ * ([prepare]): the per-moment solver below (stance feet on the moving ground, swing on the data's leg, the heel-up
+ * toe chain) gives the targets, then the pelvis ([fitPelvis], with the feet's plants and the belt speed) and the
+ * feet ([fitFeet]) are fitted as smooth loops ([PSpline], C2) over the whole cycle; frames play those loops.
+ */
 internal class GaitSolver(private val mo: Motion3d) {
     private val rest = mo.rest
     private val joints = mo.joints
@@ -124,6 +129,7 @@ internal class GaitSolver(private val mo: Motion3d) {
     private fun g(c: GaitMove, n: String, t: Double) = c.gait.at(n, t)
 
     private fun pose(c: GaitMove, t: Double) {
+        if (feetFit) { fittedLegs(c, t); arms(c, t); return }
         legs(c, t)
         // swing feet: the data's own leg (FK) from the placed hip, plus the stance join's residual fading out and the
         // next one fading in, lifted where the foot would touch the floor
@@ -142,6 +148,36 @@ internal class GaitSolver(private val mo: Motion3d) {
             toe(c, sd, t)
             mo.fk(Motion3d.TOE_L + o4)
         }
+        arms(c, t)
+    }
+
+    /**
+     * The played legs: the pelvis on its fitted loop, each ankle, foot pitch and toe pitch on theirs ([fitFeet]: the
+     * solver's stance and swing, smoothed over the whole cycle), the knee bending as the data's leg bends it.
+     */
+    private fun fittedLegs(c: GaitMove, t: Double) {
+        nominal(c, t)
+        pelvisAt(t)
+        joints[0] = pel[0]; joints[1] = pel[1]; joints[2] = pel[2]
+        for (j in UPPER) mo.fk(j)
+        for (sd in 0 until 2) {
+            val o4 = if (sd == 0) 0 else 4
+            val ax = fkA[3 * sd]; val ay = fkA[3 * sd + 1]; val az = fkA[3 * sd + 2]
+            val kx = fkK[3 * sd]; val ky = fkK[3 * sd + 1]; val kz = fkK[3 * sd + 2]
+            val f = (kx * ax + ky * ay + kz * az) / (ax * ax + ay * ay + az * az)
+            mo.legTo(
+                sd, footCurve(sd, 0, t), footCurve(sd, 1, t), footCurve(sd, 2, t),
+                kx - f * ax + 1e-3 * yaw[9 * sd + 2], ky - f * ay, kz - f * az + 1e-3 * yaw[9 * sd + 8],
+            )
+            rotFoot(sd, footCurve(sd, 3, t), o, 9 * sd)
+            H3.copy9(o, 9 * sd, globals, 9 * (Motion3d.ANKLE_L + o4))
+            rotFoot(sd, footCurve(sd, 4, t), s, 36)
+            H3.copy9(s, 36, globals, 9 * (Motion3d.TOE_L + o4))
+            mo.fk(Motion3d.TOE_L + o4)
+        }
+    }
+
+    private fun arms(c: GaitMove, t: Double) {
         for (sd in 0 until 2) {
             val a = if (sd == 0) 0 else 4
             val n = if (sd == 0) 0 else 1
@@ -167,16 +203,8 @@ internal class GaitSolver(private val mo: Motion3d) {
     private fun legs(c: GaitMove, t: Double, exclude: Int = -1) {
         nominal(c, t)
         for (sd in 0 until 2) foot(c, sd, t)
-        placePelvis(c, t, exclude)
-        if (smoothed && exclude < 0) {
-            // the placement, low-passed over the loop ([prepare]): the pelvis takes no jolt from a foot's phase change
-            val u = phase(t) / prepared!!.period * NS
-            val i0 = kotlin.math.floor(u).toInt(); val f = u - i0
-            for (k in 0 until 3) {
-                val p0 = off[3 * ((i0 - 1 + NS) % NS) + k]; val p1 = off[3 * (i0 % NS) + k]; val p2 = off[3 * ((i0 + 1) % NS) + k]; val p3 = off[3 * ((i0 + 2) % NS) + k]
-                pel[k] = nom[k] + p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)))
-            }
-        }
+        // once fitted ([fitPelvis]), the pelvis follows its smooth loop: no jolt from a foot's phase change
+        if (pelvisFit && exclude < 0) pelvisAt(t) else placePelvis(c, t, exclude)
         joints[0] = pel[0]; joints[1] = pel[1]; joints[2] = pel[2]
         for (j in UPPER) mo.fk(j)
         for (sd in 0 until 2) if (onBall(sd, t)) ballAnkle(c, sd, t)
@@ -310,8 +338,20 @@ internal class GaitSolver(private val mo: Motion3d) {
         }
     }
     private val tq = DoubleArray(24); private val tw = DoubleArray(6)
-    /** The smoothed pelvis placement (offsets from [nom]) at [NS] steps over the loop, once [smoothed]. */
-    private val off = DoubleArray(3 * NS); private var smoothed = false
+    /** Per term: its leg, and the time since that leg's strike (negative before it), for the plant and belt unknowns. */
+    private val termSide = IntArray(6); private val termSince = DoubleArray(6)
+    /** Per term: the data's hip-to-ankle vector. */
+    private val tf3 = DoubleArray(18)
+    /** The least belt speed (m/s): the data's own speed on our leg less [SPEED_SLACK]. */
+    private var minBelt = 0.0
+    /** The pelvis's offset from [nom] as a smooth loop ([PSpline], [MP] coefficients per axis), once [pelvisFit]. */
+    private val pc = DoubleArray(3 * MP); private var pelvisFit = false
+    /** Per side the ankle (x, y, z), the foot's and the toes' pitch (degrees) as smooth loops ([MF] each), once [feetFit]. */
+    private val fc = DoubleArray(2 * 5 * MF); private var feetFit = false
+    private val bw = DoubleArray(4)
+
+    private fun pelvisAt(t: Double) { val p = prepared!!.period; for (k in 0 until 3) pel[k] = nom[k] + PSpline.eval(pc, k * MP, MP, p, t, bw) }
+    private fun footCurve(sd: Int, ch: Int, t: Double) = PSpline.eval(fc, (5 * sd + ch) * MF, MF, prepared!!.period, t, bw)
     private fun term(i: Int, x: Double, y: Double, z: Double, radius: Double, w: Double) {
         tq[4 * i] = x; tq[4 * i + 1] = y; tq[4 * i + 2] = z; tq[4 * i + 3] = radius; tw[i] = w
     }
@@ -417,13 +457,16 @@ internal class GaitSolver(private val mo: Motion3d) {
     /** Toe bone: flat on the ground while the foot is planted, easing into line with the foot early in the swing. */
     private fun toe(c: GaitMove, sd: Int, t: Double) {
         val o4 = if (sd == 0) 0 else 4
-        val tj = 9 * (Motion3d.TOE_L + o4)
+        rotFoot(sd, toePitch(c, sd, t), s, 36)
+        H3.copy9(s, 36, globals, 9 * (Motion3d.TOE_L + o4))
+    }
+
+    /** The toe bone's pitch (degrees, as [rotFoot] takes it) at [t]. */
+    private fun toePitch(c: GaitMove, sd: Int, t: Double): Double {
         // stance: in line with the foot while it rolls on the heel (toes up), flat once the ball takes over
         // (from heel-off, as the toe-tip chain bends them: [ballAnkle])
         if (phaseIn(t, ts[sd], te[sd])) {
-            if (onBall(sd, t)) { rotFoot(sd, qNow[sd], s, 36); H3.copy9(s, 36, globals, tj) }
-            else H3.copy9(if (phaseIn(t, ts[sd], tf[sd])) o else yaw, 9 * sd, globals, tj)
-            return
+            return if (onBall(sd, t)) qNow[sd] else if (phaseIn(t, ts[sd], tf[sd])) pNow[sd] else 0.0
         }
         val u = (phase(t - te[sd]) / (TOE_BLEND * phase(ts[sd] - te[sd]))).coerceIn(0.0, 1.0)
         val e = u * u * u * (u * (6 * u - 15) + 10)
@@ -444,8 +487,7 @@ internal class GaitSolver(private val mo: Motion3d) {
         val w = TOE_SOFT * maxOf(e, 0.05)
         val d = q - low
         val bounded = if (d >= w) q else if (d <= -w) low else (q + low) / 2 + (d * d + w * w) / (4 * w)
-        rotFoot(sd, q + e * (bounded - q), s, 36)
-        H3.copy9(s, 36, globals, tj)
+        return q + e * (bounded - q)
     }
 
     /** max(a, b) rounded where they are within [w] of each other (C1; exact outside). */
@@ -599,6 +641,7 @@ internal class GaitSolver(private val mo: Motion3d) {
 
     private fun prepare(c: GaitMove) {
         prepared = c
+        pelvisFit = false; feetFit = false
         val gc = c.gait
         val P = c.period
         val f = mo.frame
@@ -652,6 +695,7 @@ internal class GaitSolver(private val mo: Motion3d) {
             }
         }
         beltSpeed = vs / maxOf(vn, 1) * legScale
+        minBelt = (1 - SPEED_SLACK) * beltSpeed
         // the flat moment: first time after strike the pitch reaches the flat value
         for (sd in 0 until 2) {
             val dur = phase(te[sd] - ts[sd])
@@ -784,18 +828,8 @@ internal class GaitSolver(private val mo: Motion3d) {
         }
         beltSpeed = 0.5 * (lo + hi)
         settle(PLANT_ITERS)
-        // the pelvis placement over the loop, smoothed (periodic Gaussian): the legs' phase changes shift it smoothly
-        smoothed = false
-        val raw = DoubleArray(3 * NS)
-        for (i in 0 until NS) { legs(c, P * i / NS); for (k in 0 until 3) raw[3 * i + k] = pel[k] - nom[k] }
-        val sig = SMOOTH_S / P * NS
-        val half = (4 * sig).toInt() + 1
-        for (i in 0 until NS) for (k in 0 until 3) {
-            var acc = 0.0; var wsum = 0.0
-            for (j in -half..half) { val w = kotlin.math.exp(-0.5 * j * j / (sig * sig)); acc += w * raw[3 * ((i + j + NS) % NS) + k]; wsum += w }
-            off[3 * i + k] = acc / wsum
-        }
-        smoothed = SMOOTH_S > 0
+        // the pelvis over the whole loop at once: the stance legs' terms at every moment and a bending penalty
+        fitPelvis(c)
         // the swing's ends: the stance ankle against the data's leg from the placed hip, and its rate
         val h = 1e-4
         val a = DoubleArray(3)
@@ -815,6 +849,164 @@ internal class GaitSolver(private val mo: Motion3d) {
                 else { rHs[4 * sd + k] = s[40 + k]; rvHs[4 * sd + k] = (s[44 + k] - s[40 + k]) / h }
             }
         }
+        fitFeet(c)
+    }
+
+    /**
+     * The pelvis's loop ([pc]): Gauss-Newton over the whole cycle on every sample's stance terms (as [placePelvis]
+     * weighs them), its pull toward the data's place and a bending penalty ([TAU_P]), so the pelvis is C2 and gives
+     * each leg's length where it can. Starts from the per-moment placement, fitted.
+     */
+    private fun fitPelvis(c: GaitMove) {
+        val p = c.period; val m = MP; val n = 3 * m
+        val smp = DoubleArray(NFIT) { p * it / NFIT }
+        val dt = p / NFIT
+        pelvisFit = false
+        val raw = Array(3) { DoubleArray(NFIT) }
+        for (i in 0 until NFIT) { legs(c, smp[i]); for (k in 0 until 3) raw[k][i] = pel[k] - nom[k] }
+        PSpline.fit(m, p, smp, raw, DoubleArray(NFIT) { 1.0 }, TAU_P, pc, 0)
+        pelvisFit = true
+        // unknowns: the pelvis loop's coefficients, then each foot's plant (side, fore) and the belt speed
+        val nu = n + 5
+        val a = DoubleArray(nu * nu); val b = DoubleArray(nu)
+        val ji = IntArray(17); val jv = DoubleArray(17); val jr = DoubleArray(17)
+        val lam = PSpline.bend(m, p, TAU_P)
+        for (it in 0 until PELVIS_GN) {
+            a.fill(0.0); b.fill(0.0)
+            for (ax in 0 until 3) PSpline.addBend(a, nu, ax * m, m, lam, pc, b)
+            for (i in 0 until NFIT) {
+                val t = smp[i]
+                nominal(c, t)
+                for (sd in 0 until 2) foot(c, sd, t)
+                pelvisAt(t)
+                val j0 = PSpline.basis(m, p, t, bw)
+                for (ax in 0 until 3) {
+                    val x = pel[ax] - nom[ax]
+                    for (q in 0 until 4) {
+                        val iq = ax * m + (j0 + q) % m
+                        b[iq] -= PULL * dt * x * bw[q]
+                        for (r in 0 until 4) a[iq * nu + ax * m + (j0 + r) % m] += PULL * dt * bw[q] * bw[r]
+                    }
+                }
+                val nt = pelvisTerms(c, t)
+                for (k in 0 until nt) {
+                    val qx = tq[4 * k] - pel[0]; val qy = tq[4 * k + 1] - pel[1]; val qz = tq[4 * k + 2] - pel[2]
+                    val d = sqrt(qx * qx + qy * qy + qz * qz)
+                    val res = d - tq[4 * k + 3]
+                    val sd = termSide[k]
+                    val ux = qx / d; val uy = qy / d; val uz = qz / d
+                    var nj = 0
+                    for (q in 0 until 4) {
+                        ji[nj] = (j0 + q) % m; jv[nj++] = -ux * bw[q]
+                        ji[nj] = m + (j0 + q) % m; jv[nj++] = -uy * bw[q]
+                        ji[nj] = 2 * m + (j0 + q) % m; jv[nj++] = -uz * bw[q]
+                    }
+                    ji[nj] = n + 2 * sd; jv[nj++] = ux
+                    ji[nj] = n + 2 * sd + 1; jv[nj++] = uz
+                    ji[nj] = n + 4; jv[nj++] = -uz * termSince[k]
+                    val w = tw[k] * dt
+                    // a length error costs the knee more the straighter the data's knee (dk/dL ~ 1 / sin k): below
+                    // [KNEE_REF] it weighs up, so a nearly straight landing leg keeps its own bend, not pushed straight
+                    val kd = maxOf(kneeAt(sd, sqrt(tf3[3 * k] * tf3[3 * k] + tf3[3 * k + 1] * tf3[3 * k + 1] + tf3[3 * k + 2] * tf3[3 * k + 2])), KNEE_MIN * H3.DEG)
+                    val wl = w * maxOf(1.0, (kotlin.math.sin(KNEE_REF * H3.DEG) / kotlin.math.sin(kd)).let { it * it })
+                    for (e in 0 until nj) {
+                        b[ji[e]] -= wl * res * jv[e]
+                        for (f in 0 until nj) a[ji[e] * nu + ji[f]] += wl * jv[e] * jv[f]
+                    }
+                    // the leg's direction: the ankle across the data's line from the hip (its hip angle), weighed
+                    // [DIR_W] against the length (its knee); rows of (I - l l^T) times the position's Jacobian
+                    val lx = tf3[3 * k]; val ly = tf3[3 * k + 1]; val lz = tf3[3 * k + 2]
+                    val ll = sqrt(lx * lx + ly * ly + lz * lz)
+                    val nx = lx / ll; val ny = ly / ll; val nz = lz / ll
+                    val ex = qx - lx; val ey = qy - ly; val ez = qz - lz
+                    val el = ex * nx + ey * ny + ez * nz
+                    val px = ex - el * nx; val py = ey - el * ny; val pz = ez - el * nz
+                    val wd = w * DIR_W
+                    for (cmp in 0 until 3) {
+                        val pr0 = (if (cmp == 0) 1.0 else 0.0) - (if (cmp == 0) nx else if (cmp == 1) ny else nz) * nx
+                        val pr1 = (if (cmp == 1) 1.0 else 0.0) - (if (cmp == 0) nx else if (cmp == 1) ny else nz) * ny
+                        val pr2 = (if (cmp == 2) 1.0 else 0.0) - (if (cmp == 0) nx else if (cmp == 1) ny else nz) * nz
+                        var nr = 0
+                        for (q in 0 until 4) {
+                            ji[nr] = (j0 + q) % m; jr[nr++] = -pr0 * bw[q]
+                            ji[nr] = m + (j0 + q) % m; jr[nr++] = -pr1 * bw[q]
+                            ji[nr] = 2 * m + (j0 + q) % m; jr[nr++] = -pr2 * bw[q]
+                        }
+                        ji[nr] = n + 2 * sd; jr[nr++] = pr0
+                        ji[nr] = n + 2 * sd + 1; jr[nr++] = pr2
+                        ji[nr] = n + 4; jr[nr++] = -pr2 * termSince[k]
+                        val pe = if (cmp == 0) px else if (cmp == 1) py else pz
+                        for (e in 0 until nr) {
+                            b[ji[e]] -= wd * pe * jr[e]
+                            for (f in 0 until nr) a[ji[e] * nu + ji[f]] += wd * jr[e] * jr[f]
+                        }
+                    }
+                }
+            }
+            // a tiny pull on the plants and belt keeps the system definite
+            for (k in n until nu) a[k * nu + k] += 1e-9
+            // the plants' side placement stays the data's (a length alone can't tell side from fore)
+            for (sd in 0 until 2) a[(n + 2 * sd) * nu + n + 2 * sd] += 1e3
+            PSpline.solve(a, nu, b)
+            for (k in 0 until n) pc[k] += b[k]
+            for (sd in 0 until 2) { xA[sd] += b[n + 2 * sd]; zA[sd] += b[n + 2 * sd + 1] }
+            beltSpeed = maxOf(beltSpeed + b[n + 4], minBelt)
+            for (sd in 0 until 2) plantBall(sd)
+        }
+    }
+
+    /**
+     * The pelvis terms at [t] (into [tq], [tw]; [nominal] and [foot] done): each stance leg's planted ankle at the
+     * data's hip-to-ankle length (eased out before toe-off and as the heel rises), and an arriving leg's next plant
+     * eased in before its strike.
+     */
+    private fun pelvisTerms(c: GaitMove, t: Double): Int {
+        var n = 0
+        for (sd in 0 until 2) {
+            val w = weight(sd, t)
+            if (w == 0.0) continue
+            val fx = fkA[3 * sd]; val fy = fkA[3 * sd + 1]; val fz = fkA[3 * sd + 2]
+            val b = if (onBall(sd, t)) ballAt(sd, t) else 0.0
+            if (b < 1.0) { termSide[n] = sd; termSince[n] = phase(t - ts[sd]); tf3[3 * n] = fx; tf3[3 * n + 1] = fy; tf3[3 * n + 2] = fz; term(n++, ank[3 * sd] - hip[3 * sd], ank[3 * sd + 1] - hip[3 * sd + 1], ank[3 * sd + 2] - hip[3 * sd + 2], sqrt(fx * fx + fy * fy + fz * fz), w * (1 - b)) }
+        }
+        for (sd in 0 until 2) {
+            val sg = arriving(sd, t)
+            if (sg == 0.0) continue
+            val fx = fkA[3 * sd]; val fy = fkA[3 * sd + 1]; val fz = fkA[3 * sd + 2]
+            stanceAt(sd, t, maxOf(g(c, PITCH[sd], t) - pitchFlat, 0.0), true, sf, 0, extrapolate = true)
+            termSide[n] = sd; termSince[n] = phase(t - ts[sd]) - prepared!!.period; tf3[3 * n] = fx; tf3[3 * n + 1] = fy; tf3[3 * n + 2] = fz
+            term(n++, sf[0] - hip[3 * sd], sf[1] - hip[3 * sd + 1], sf[2] - hip[3 * sd + 2], sqrt(fx * fx + fy * fy + fz * fz), ARRIVE_W * sg)
+        }
+        return n
+    }
+
+    /**
+     * The feet's loops ([fc]): the solver's ankle, foot pitch and toe pitch per side over the cycle (stance on the
+     * moving ground, swing on the data's leg), fitted smooth ([TAU_F]), stance weighted [STANCE_W] so the planted foot
+     * keeps its contact while a kink at a phase change comes out round.
+     */
+    private fun fitFeet(c: GaitMove) {
+        val p = c.period
+        val smp = DoubleArray(NFIT) { p * it / NFIT }
+        feetFit = false
+        val ys = Array(10) { DoubleArray(NFIT) }
+        val ws = Array(2) { DoubleArray(NFIT) }
+        for (i in 0 until NFIT) {
+            val t = smp[i]
+            legs(c, t)
+            for (sd in 0 until 2) {
+                if (!phaseIn(t, ts[sd], te[sd])) swingAnkle(c, sd, t)
+                for (k in 0 until 3) ys[5 * sd + k][i] = ank[3 * sd + k]
+                ys[5 * sd + 3][i] = pNow[sd]
+                ys[5 * sd + 4][i] = toePitch(c, sd, t)
+                ws[sd][i] = if (phaseIn(t, ts[sd], te[sd])) STANCE_W else 1.0
+            }
+        }
+        for (sd in 0 until 2) {
+            PSpline.fit(MF, p, smp, Array(4) { ys[5 * sd + it] }, ws[sd], TAU_F, fc, 5 * sd * MF)
+            PSpline.fit(MF, p, smp, arrayOf(ys[5 * sd + 4]), ws[sd], TAU_Q, fc, (5 * sd + 4) * MF)
+        }
+        feetFit = true
     }
 
     /** The ball (toe joint) where the heel phase of foot [sd]'s stance, from its plant ([xA], [zA]), leaves it flat. */
@@ -872,16 +1064,33 @@ internal class GaitSolver(private val mo: Motion3d) {
         private const val RAMP = 0.04
         /** Gauss-Newton steps of the pelvis placement, and the pull toward the data's place (per m^2, against 1 per m^2 of leg-length error). */
         private const val GN_STEPS = 10
-        private const val PULL = 0.004
+        private const val PULL = 0.01
         /** The toe-off residual fades over this share of the swing; the strike's fades in over the last [ARRIVE]. */
         private const val DECAY = 0.5
         private const val ARRIVE = 0.3
         /** The swing's floor lift fades in and out over this share of the swing at each end. */
         private const val FLOOR_FADE = 0.12
         private const val PLANT_ITERS = 40
-        private const val NS = 256
-        /** The pelvis placement's smoothing (s, Gaussian sigma). */
-        private const val SMOOTH_S = 0.025
+        /** Samples per cycle for the whole-cycle fits; spline coefficients per pelvis axis and per foot channel. */
+        private const val NFIT = 300
+        private const val MP = 64
+        private const val MF = 96
+        /** Bending time constants (s): the pelvis's loop, the toes' pitch, the ankles' path and the feet's pitch. */
+        private const val TAU_P = 0.014
+        private const val TAU_Q = 0.02
+        private const val TAU_F = 0.015
+        /** Pelvis Gauss-Newton steps over the whole cycle; an arriving leg's weight. */
+        private const val PELVIS_GN = 4
+        private const val ARRIVE_W = 1.0
+        /** A stance leg's direction error counts this much against its length error (per m^2). */
+        private const val DIR_W = 0.01
+        /** A stance leg's length weighs up as the data's knee straightens below [KNEE_REF] degrees (counted from [KNEE_MIN]). */
+        private const val KNEE_REF = 12.0
+        private const val KNEE_MIN = 5.0
+        /** The belt may run this share below the data's own speed on our leg (the legs' fit decides within it). */
+        private const val SPEED_SLACK = 0.025
+        /** A planted foot's samples count this many times a swinging one's in the feet's fit. */
+        private const val STANCE_W = 100.0
         /** The belt search: settle steps per try, and golden-section steps. */
         private const val BELT_ITERS = 12
         private const val BELT_STEPS = 18
@@ -913,3 +1122,97 @@ class GaitArms(
     val pronation: Double = 0.0,
     val grip: Double = 0.0,
 )
+
+/**
+ * Uniform periodic cubic B-splines over a loop (C2 everywhere, the wrap included) and their smoothing least-squares
+ * fit: the curve nearest weighted samples with a penalty on its bending, so a kink in the samples comes out round.
+ */
+internal object PSpline {
+    /** The 4 basis weights at [t] into [w]; returns the first coefficient's index (the next three follow, wrapping). */
+    fun basis(m: Int, period: Double, t: Double, w: DoubleArray): Int {
+        var x = (t / period * m) % m
+        if (x < 0) x += m
+        val j = kotlin.math.floor(x).toInt().coerceIn(0, m - 1)
+        val s = x - j; val s2 = s * s; val s3 = s2 * s
+        val r = 1 - s
+        w[0] = r * r * r / 6; w[1] = (3 * s3 - 6 * s2 + 4) / 6; w[2] = (-3 * s3 + 3 * s2 + 3 * s + 1) / 6; w[3] = s3 / 6
+        return j
+    }
+
+    /** The curve with coefficients c[off until off + m] at [t] (allocation-free; [w] is scratch). */
+    fun eval(c: DoubleArray, off: Int, m: Int, period: Double, t: Double, w: DoubleArray): Double {
+        val j = basis(m, period, t, w)
+        return w[0] * c[off + j] + w[1] * c[off + (j + 1) % m] + w[2] * c[off + (j + 2) % m] + w[3] * c[off + (j + 3) % m]
+    }
+
+    /**
+     * The bending penalty lam * sum_k (c[k-1] - 2 c[k] + c[k+1])^2 of the block at [o] (m coefficients) into the normal
+     * matrix [a] (n x n, row-major); with [c] given, also its gradient at c (less) into [b], for a Gauss-Newton step.
+     */
+    fun addBend(a: DoubleArray, n: Int, o: Int, m: Int, lam: Double, c: DoubleArray? = null, b: DoubleArray? = null) {
+        val d = doubleArrayOf(1.0, -2.0, 1.0)
+        for (k in 0 until m) {
+            val idx = intArrayOf((k - 1 + m) % m, k, (k + 1) % m)
+            var dc = 0.0
+            if (c != null) for (p in 0 until 3) dc += d[p] * c[o + idx[p]]
+            for (p in 0 until 3) {
+                if (b != null) b[o + idx[p]] -= lam * d[p] * dc
+                for (q in 0 until 3) a[(o + idx[p]) * n + o + idx[q]] += lam * d[p] * d[q]
+            }
+        }
+    }
+
+    /** Solves a x = b for symmetric positive definite [a] (n x n, row-major; overwritten), [b] becoming x. */
+    fun solve(a: DoubleArray, n: Int, b: DoubleArray) {
+        for (j in 0 until n) {
+            var s = a[j * n + j]
+            for (k in 0 until j) s -= a[j * n + k] * a[j * n + k]
+            val l = sqrt(s)
+            a[j * n + j] = l
+            for (i in j + 1 until n) {
+                var t = a[i * n + j]
+                for (k in 0 until j) t -= a[i * n + k] * a[j * n + k]
+                a[i * n + j] = t / l
+            }
+        }
+        for (i in 0 until n) { var s = b[i]; for (k in 0 until i) s -= a[i * n + k] * b[k]; b[i] = s / a[i * n + i] }
+        for (i in n - 1 downTo 0) { var s = b[i]; for (k in i + 1 until n) s -= a[k * n + i] * b[k]; b[i] = s / a[i * n + i] }
+    }
+
+    /**
+     * The smoothing fit of channels [ys] sampled at [ts] with weights [ws] (per sample, shared): minimises
+     * sum_i ws_i (f(t_i) - y_i)^2 dt + lam sum_k (second difference of c)^2, with lam from the time constant [tau]
+     * (seconds: about the shortest wiggle kept). Coefficients per channel into [out] at [o] + channel * m.
+     */
+    fun fit(m: Int, period: Double, ts: DoubleArray, ys: Array<DoubleArray>, ws: DoubleArray, tau: Double, out: DoubleArray, o: Int) {
+        val dt = period / ts.size
+        val a = DoubleArray(m * m)
+        val w = DoubleArray(4)
+        val rhs = Array(ys.size) { DoubleArray(m) }
+        for (i in ts.indices) {
+            val j = basis(m, period, ts[i], w)
+            for (p in 0 until 4) {
+                val ip = (j + p) % m
+                for (ch in ys.indices) rhs[ch][ip] += ws[i] * dt * w[p] * ys[ch][i]
+                for (q in 0 until 4) a[ip * m + (j + q) % m] += ws[i] * dt * w[p] * w[q]
+            }
+        }
+        addBend(a, m, 0, m, bend(m, period, tau))
+        // one factorisation, every channel (the factor is kept in a)
+        val l = a.copyOf()
+        for (ch in ys.indices) {
+            val b = rhs[ch]
+            if (ch == 0) solve(l, m, b) else solveFactored(l, m, b)
+            System.arraycopy(b, 0, out, o + ch * m, m)
+        }
+    }
+
+    /** Forward and back substitution with the factor [solve] left in [l]. */
+    fun solveFactored(l: DoubleArray, n: Int, b: DoubleArray) {
+        for (i in 0 until n) { var s = b[i]; for (k in 0 until i) s -= l[i * n + k] * b[k]; b[i] = s / l[i * n + i] }
+        for (i in n - 1 downTo 0) { var s = b[i]; for (k in i + 1 until n) s -= l[k * n + i] * b[k]; b[i] = s / l[i * n + i] }
+    }
+
+    /** The bending weight per unit data weight for a time constant [tau] (seconds): tau^4 times (m / period)^3. */
+    fun bend(m: Int, period: Double, tau: Double): Double { val r = m / period; return tau * tau * tau * tau * r * r * r }
+}
