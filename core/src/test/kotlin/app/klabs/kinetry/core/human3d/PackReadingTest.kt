@@ -15,7 +15,7 @@ class PackReadingTest {
     @Test
     fun manifestParsesAndPinsTheDownloadedPacks() {
         val m = Human3dManifest.parse(manifestFile.readText())
-        assertTrue(m.release in setOf("human3d-v2", "human3d-v3", "human3d-v4"), m.release)
+        assertTrue(m.release in setOf("human3d-v2", "human3d-v3", "human3d-v4", "human3d-v5"), m.release)
         assertEquals(setOf("f", "m"), m.bodies.keys)
         assertTrue(m.credits.any { it.contains("GNM") })
         H3dPacks.require()
