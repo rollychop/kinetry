@@ -32,4 +32,8 @@ tasks.test {
     systemProperty("kinetry.cueGolden", rootProject.file("core/src/test/resources/cue-golden").absolutePath)
     // The app's strings, for the spoken yoga timer's EN/HI parity test.
     systemProperty("kinetry.res", rootProject.file("app/src/main/res").absolutePath)
+    // The published 3D human packs and the reference runtime's output (tools/human3d/fetch_test_packs.sh).
+    systemProperty("kinetry.h3d", rootProject.file("build/h3d-test").absolutePath)
+    systemProperty("kinetry.h3dFrames", rootProject.file("core/src/test/resources/human3d").absolutePath)
+    System.getenv("KINETRY_H3D_REQUIRED")?.let { environment("KINETRY_H3D_REQUIRED", it) }
 }

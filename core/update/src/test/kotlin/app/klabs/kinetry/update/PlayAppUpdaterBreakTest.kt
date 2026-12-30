@@ -15,11 +15,13 @@ import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.testing.FakeAppUpdateManager
 import com.google.android.play.core.install.model.ActivityResult
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -44,7 +46,12 @@ import kotlin.test.assertTrue
 class PlayAppUpdaterBreakTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /**
+     * Virtual time (M2 review S12): the controller, its store and the updater's timeouts run on a test dispatcher
+     * that only this thread advances, so nothing races the wall clock under CI load.
+     */
+    private val scheduler = TestCoroutineScheduler()
+    private val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(scheduler))
     private val fake = FakeAppUpdateManager(RuntimeEnvironment.getApplication())
     private val session = MutableStateFlow(false)
     private var day = 20_000L
@@ -102,15 +109,39 @@ class PlayAppUpdaterBreakTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
+    /** Past 100 rounds, a millisecond of real time a round, in case a library hops to a thread of its own. */
+    private fun slack(round: Int) { if (round > 100) Thread.sleep(1) }
+
+    /** Runs what is due: the main looper (Play's fake posts its callbacks there) and the test dispatcher. */
+    private fun pump() { repeat(3) { idle(); scheduler.runCurrent() } }
+
+    /**
+     * Runs [block] on the test dispatcher to its end: each round runs what is due, then moves virtual time on by
+     * [STEP_MS] (a timeout of the updater, a hung Play task). Fails after [MAX_ROUNDS] rounds.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun <T> drive(block: suspend CoroutineScope.() -> T): T {
+        val d = scope.async(block = block)
+        repeat(MAX_ROUNDS) { i ->
+            pump()
+            // let the state flows the block fed catch up before the caller reads them
+            if (d.isCompleted) { pump(); return d.getCompleted() }
+            scheduler.advanceTimeBy(STEP_MS)
+            slack(i)
+        }
+        throw AssertionError("did not finish in ${MAX_ROUNDS * STEP_MS} virtual ms")
+    }
+
+    /** Waits (in virtual time) for the UI state to satisfy [ok]. */
     private fun awaitUi(what: String, ok: (UpdateUi) -> Boolean): UpdateUi {
-        val until = System.currentTimeMillis() + 5_000
-        while (true) {
-            idle()
+        repeat(MAX_ROUNDS) {
+            pump()
             val v = c.ui.value
             if (ok(v)) return v
-            if (System.currentTimeMillis() > until) throw AssertionError("$what: last $v")
-            Thread.sleep(10)
+            scheduler.advanceTimeBy(STEP_MS)
+            slack(it)
         }
+        throw AssertionError("$what: last ${c.ui.value}")
     }
 
     private fun available(staleness: Int? = null, priority: Int = 0) {
@@ -119,12 +150,12 @@ class PlayAppUpdaterBreakTest {
         fake.setUpdatePriority(priority)
     }
 
-    private fun check(reason: CheckReason = CheckReason.COLD_START) = runBlocking { c.check(reason) }.also { idle() }
+    private fun check(reason: CheckReason = CheckReason.COLD_START) = drive { c.check(reason) }.also { idle() }
 
     private fun startFlexibleDownload() {
         // The card's Update button is only there once the UI shows a card.
         awaitUi("a card to tap") { it.decision is UpdateDecision.SoftCard || it.decision is UpdateDecision.Countdown || it.decision == UpdateDecision.Failed }
-        assertTrue(runBlocking { c.update(launcher, forced = false) })
+        assertTrue(drive { c.update(launcher, forced = false) })
         fake.userAcceptsUpdate()
         fake.downloadStarts()
         awaitUi("downloading") { it.decision == UpdateDecision.Downloading }
@@ -148,7 +179,7 @@ class PlayAppUpdaterBreakTest {
         controller(fresh = true)
         check()
         awaitUi("restart again after process death") { it.decision == UpdateDecision.Restart && it.settingsRow == SettingsRow.RESTART }
-        assertTrue(runBlocking { c.restart() })
+        assertTrue(drive { c.restart() })
         idle()
         assertTrue(fake.isInstallSplashScreenVisible)
     }
@@ -177,7 +208,7 @@ class PlayAppUpdaterBreakTest {
         available(staleness = 4)
         check()
         startFlexibleDownload()
-        assertTrue(runBlocking { c.check(CheckReason.RESUME) })
+        assertTrue(drive { c.check(CheckReason.RESUME) })
         awaitUi("still the downloading card") { it.decision == UpdateDecision.Downloading }
     }
 
@@ -186,12 +217,12 @@ class PlayAppUpdaterBreakTest {
         available(staleness = 5)
         check()
         awaitUi("soft") { it.decision is UpdateDecision.SoftCard }
-        runBlocking { c.later().join() }
+        drive { c.later().join() }
         awaitUi("snoozed") { it.decision == UpdateDecision.SettingsDot }
         controller(fresh = true)
         check()
         awaitUi("still snoozed in the new process") { it.decision == UpdateDecision.SettingsDot }
-        assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay)
+        assertEquals(day, drive { store.now() }.firstSeen.epochDay)
     }
 
     // ---- Resume rules ------------------------------------------------------------------------------------------
@@ -201,9 +232,9 @@ class PlayAppUpdaterBreakTest {
         available(staleness = 4)
         check()
         awaitUi("soft") { it.decision is UpdateDecision.SoftCard }
-        assertFalse(runBlocking { c.check(CheckReason.RESUME) }, "nothing under way")
+        assertFalse(drive { c.check(CheckReason.RESUME) }, "nothing under way")
         startFlexibleDownload()
-        assertTrue(runBlocking { c.check(CheckReason.RESUME) }, "a download is under way")
+        assertTrue(drive { c.check(CheckReason.RESUME) }, "a download is under way")
     }
 
     @Test fun theForcedScreenBypassesTheHomeThrottle() {
@@ -211,8 +242,8 @@ class PlayAppUpdaterBreakTest {
         available(staleness = 20)
         check()
         awaitUi("forced") { it.decision is UpdateDecision.Forced }
-        assertTrue(runBlocking { c.check(CheckReason.HOME) })
-        assertTrue(runBlocking { c.check(CheckReason.RESUME) })
+        assertTrue(drive { c.check(CheckReason.HOME) })
+        assertTrue(drive { c.check(CheckReason.RESUME) })
     }
 
     @Test fun anImmediateUpdateInProgressComesBackOnResume() {
@@ -220,12 +251,12 @@ class PlayAppUpdaterBreakTest {
         available(staleness = 20)
         check()
         awaitUi("forced") { it.decision is UpdateDecision.Forced }
-        assertTrue(runBlocking { c.update(launcher, forced = true) })
+        assertTrue(drive { c.update(launcher, forced = true) })
         fake.userAcceptsUpdate()
         fake.downloadStarts()
         idle()
         // The user leaves Play's screen and comes back: the app must still be held.
-        assertTrue(runBlocking { c.check(CheckReason.RESUME) })
+        assertTrue(drive { c.check(CheckReason.RESUME) })
         awaitUi("held on resume") { it.decision is UpdateDecision.Forced }
     }
 
@@ -239,7 +270,7 @@ class PlayAppUpdaterBreakTest {
         available(staleness = 20)
         check()
         awaitUi("forced") { it.decision is UpdateDecision.Forced }
-        assertTrue(runBlocking { c.update(launcher, forced = true) })
+        assertTrue(drive { c.update(launcher, forced = true) })
         fake.userAcceptsUpdate()
         fake.downloadStarts()
         idle()
@@ -247,7 +278,7 @@ class PlayAppUpdaterBreakTest {
         awaitUi("held on resume") { it.decision is UpdateDecision.Forced }
         // Over the fake, start the immediate flow again as Play's guide says (the fake itself refuses it).
         playResumesImmediate = true
-        assertTrue(runBlocking { c.update(launcher, forced = true) }, "Update now resumes Play's flow")
+        assertTrue(drive { c.update(launcher, forced = true) }, "Update now resumes Play's flow")
         assertEquals(listOf(com.google.android.play.core.install.model.AppUpdateType.IMMEDIATE), resumedTypes)
     }
 
@@ -255,12 +286,12 @@ class PlayAppUpdaterBreakTest {
         controller()
         available(staleness = 5)
         check()
-        runBlocking { c.later().join() }
+        drive { c.later().join() }
         awaitUi("snoozed") { it.decision == UpdateDecision.SettingsDot }
         day += UpdatePolicyDays.SNOOZE
         now += UpdateController.THROTTLE_MS
         fake.setClientVersionStalenessDays(5 + UpdatePolicyDays.SNOOZE)
-        assertTrue(runBlocking { c.check(CheckReason.HOME) })
+        assertTrue(drive { c.check(CheckReason.HOME) })
         awaitUi("back after the snooze") { it.decision is UpdateDecision.SoftCard }
     }
 
@@ -292,12 +323,12 @@ class PlayAppUpdaterBreakTest {
         controller()
         available(staleness = 4)
         check()
-        val before = runBlocking { store.now() }.lastCheckMs
+        val before = drive { store.now() }.lastCheckMs
         now += 1_000
         c.onFlowResult(ActivityResult.RESULT_IN_APP_UPDATE_FAILED, forced = false)
-        val until = System.currentTimeMillis() + 5_000
-        while (runBlocking { store.now() }.lastCheckMs == before && System.currentTimeMillis() < until) Thread.sleep(10)
-        assertEquals(now, runBlocking { store.now() }.lastCheckMs)
+        var rounds = 0
+        while (drive { store.now() }.lastCheckMs == before && rounds++ < MAX_ROUNDS) { pump(); scheduler.advanceTimeBy(STEP_MS) }
+        assertEquals(now, drive { store.now() }.lastCheckMs)
     }
 
     /**
@@ -314,7 +345,7 @@ class PlayAppUpdaterBreakTest {
         awaitUi("42%") { it.progress != null && it.progress!! > 0.41f }
         fake.downloadFails()
         awaitUi("failed") { it.decision == UpdateDecision.Failed }
-        assertTrue(runBlocking { c.update(launcher, forced = false) })
+        assertTrue(drive { c.update(launcher, forced = false) })
         fake.userAcceptsUpdate()
         fake.setBytesDownloaded(0)
         fake.downloadStarts()
@@ -331,7 +362,7 @@ class PlayAppUpdaterBreakTest {
         for (want in listOf<(UpdateDecision) -> Boolean>({ it is UpdateDecision.Forced })) {
             session.value = true
             awaitUi("hidden mid-session") { it.decision == UpdateDecision.None && !it.dot }
-            assertFalse(runBlocking { c.update(launcher, forced = true) }, "no flow starts mid-session")
+            assertFalse(drive { c.update(launcher, forced = true) }, "no flow starts mid-session")
             session.value = false
             awaitUi("back after the session") { want(it.decision) }
         }
@@ -347,8 +378,8 @@ class PlayAppUpdaterBreakTest {
         awaitUi("hidden while downloading") { it.decision == UpdateDecision.None }
         fake.downloadCompletes()
         idle()
-        assertFalse(runBlocking { c.restart() }, "no restart mid-session")
-        runBlocking { c.onBackground().join() }
+        assertFalse(drive { c.restart() }, "no restart mid-session")
+        drive { c.onBackground().join() }
         idle()
         assertFalse(fake.isInstallSplashScreenVisible, "no silent install mid-session")
         session.value = false
@@ -362,29 +393,29 @@ class PlayAppUpdaterBreakTest {
         hang = true
         available(staleness = 3)
         check()
-        assertNull(runBlocking { store.now() }.firstSeen.epochDay, "an unanswered check sets nothing")
+        assertNull(drive { store.now() }.firstSeen.epochDay, "an unanswered check sets nothing")
         hang = false
         check(CheckReason.MANUAL)
-        assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay)
+        assertEquals(day, drive { store.now() }.firstSeen.epochDay)
         fake.setUpdateNotAvailable()
         check(CheckReason.MANUAL)
         hang = true
         check(CheckReason.MANUAL)
-        assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay, "a failed check isn't a 'no update'")
+        assertEquals(day, drive { store.now() }.firstSeen.epochDay, "a failed check isn't a 'no update'")
         hang = false
         // The streak counts answers on different days, so no-update, failure, no-update the next day clears it.
         check(CheckReason.MANUAL)
-        assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay, "two answers the same day count once")
+        assertEquals(day, drive { store.now() }.firstSeen.epochDay, "two answers the same day count once")
         day += 1
         check(CheckReason.MANUAL)
-        assertNull(runBlocking { store.now() }.firstSeen.epochDay)
+        assertNull(drive { store.now() }.firstSeen.epochDay)
     }
 
     @Test fun clockMovedBackAfterFirstSeenDoesNotForce() {
         controller()
         available(staleness = null)
         check()
-        assertEquals(day, runBlocking { store.now() }.firstSeen.epochDay)
+        assertEquals(day, drive { store.now() }.firstSeen.epochDay)
         day -= 30
         check(CheckReason.MANUAL)
         awaitUi("clock behind first seen: not forced") { it.decision == UpdateDecision.SettingsDot }
@@ -397,22 +428,27 @@ class PlayAppUpdaterBreakTest {
         controller()
         available(staleness = 1)
         now += 400L * 24 * 60 * 60 * 1000
-        assertTrue(runBlocking { c.check(CheckReason.HOME) })
+        assertTrue(drive { c.check(CheckReason.HOME) })
         now -= 400L * 24 * 60 * 60 * 1000
-        assertTrue(runBlocking { c.check(CheckReason.HOME) }, "a check stamped in the future doesn't block checks")
+        assertTrue(drive { c.check(CheckReason.HOME) }, "a check stamped in the future doesn't block checks")
     }
 
     @Test fun aGitHubOrDebugCopyShowsNothing() {
         store = UpdateStore.forFile(tmp.newFile("g.preferences_pb").also { it.delete() }, scope)
         for (d in listOf(Distribution.GITHUB, Distribution.DEBUG)) {
             c = UpdateController(scope, NoOpAppUpdater, store, d, installed, sessionActive = session, today = { day }, nowMs = { now })
-            assertFalse(runBlocking { c.check(CheckReason.MANUAL) })
+            assertFalse(drive { c.check(CheckReason.MANUAL) })
             assertEquals(UpdateDecision.None, c.ui.value.decision)
             assertFalse(c.ui.value.dot)
-            assertFalse(runBlocking { c.restart() })
+            assertFalse(drive { c.restart() })
         }
         assertEquals(Availability.NOT_AVAILABLE, NoOpAppUpdater.state.value.availability)
         assertEquals(InstallState.NONE, NoOpAppUpdater.state.value.install)
+    }
+
+    private companion object {
+        const val STEP_MS = 10L
+        const val MAX_ROUNDS = 2_000
     }
 }
 

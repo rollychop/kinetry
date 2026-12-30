@@ -149,6 +149,8 @@ fun SettingsScreen(
     replayExplainerOpen: Boolean = false,
     /** Settings → Food and body (the diet module's settings); null hides the row. */
     onDiet: (() -> Unit)? = null,
+    /** Settings → 3D view (body, skin tone, quality, downloads); null hides the row. */
+    on3d: (() -> Unit)? = null,
     /** Debug builds: Settings → Developer → Update simulator; null hides the section. */
     onUpdateSimulator: (() -> Unit)? = null,
     /** Debug builds: Settings → Developer → Sound lab (Real breath takes); null hides the row. */
@@ -326,6 +328,18 @@ fun SettingsScreen(
                                     )
                                 }
                             },
+                        )
+                    }
+                }
+            }
+            if (on3d != null) {
+                item { Header(R.string.settings_3d) }
+                item {
+                    RowGroup(Modifier.padding(horizontal = margin)) {
+                        KtRow(
+                            stringResource(app.klabs.kinetry.human3d.R.string.h3d_settings_title),
+                            subtitle = stringResource(app.klabs.kinetry.human3d.R.string.h3d_settings_row_sub),
+                            chevron = true, onClick = on3d,
                         )
                     }
                 }
@@ -807,6 +821,15 @@ fun LicencesScreen(onBack: () -> Unit, onRead: (Int) -> Unit) {
                     Licences.sounds.forEachIndexed { i, comp ->
                         if (i > 0) RowDivider()
                         LicenceRow(comp, onClick = { onRead(Licences.fonts.size + Licences.software.size + Licences.data.size + i) })
+                    }
+                }
+            }
+            item { Header(R.string.licences_3d) }
+            item {
+                RowGroup(Modifier.padding(horizontal = margin)) {
+                    Licences.models3d.forEachIndexed { i, comp ->
+                        if (i > 0) RowDivider()
+                        LicenceRow(comp, onClick = { onRead(Licences.fonts.size + Licences.software.size + Licences.data.size + Licences.sounds.size + i) })
                     }
                 }
             }

@@ -141,6 +141,8 @@ fun ExerciseDetailScreen(
     video: app.klabs.kinetry.ui.video.FormVideoUi? = null,
     /** Tests: open with a form-video sheet showing. */
     videoSheet: app.klabs.kinetry.ui.video.VideoSheet? = null,
+    /** Tests: open the 3D view full screen (squat family, 3D downloaded). */
+    h3dFullScreen: Boolean = false,
 ) {
     val c = Kt.colors
     val margin = screenMargin()
@@ -156,7 +158,13 @@ fun ExerciseDetailScreen(
     ) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = stickyBarContentPadding()) {
             item {
-                Box(Modifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f)) {
+              // The squat family can also show the 3D person (M2): a Drawing | 3D switch over this tile.
+              app.klabs.kinetry.human3d.Human3dHeader(
+                exercise.name, exercise.glyph.archetype,
+                withoutWeight = exercise.equipment.any { it == app.klabs.kinetry.core.content.Equipment.DUMBBELL || it == app.klabs.kinetry.core.content.Equipment.KETTLEBELL || it == app.klabs.kinetry.core.content.Equipment.BARBELL },
+                fullScreenOpen = h3dFullScreen,
+              ) { tileModifier ->
+                Box(tileModifier.padding(horizontal = margin).fillMaxWidth().aspectRatio(4f / 3f)) {
                     PoseGlyph(
                         anim,
                         Modifier.fillMaxSize(),
@@ -181,6 +189,7 @@ fun ExerciseDetailScreen(
                         )
                     }
                 }
+              }
             }
             item {
                 Column(Modifier.padding(start = margin, end = margin, top = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

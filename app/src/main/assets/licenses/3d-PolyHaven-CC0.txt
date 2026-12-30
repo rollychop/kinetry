@@ -1,0 +1,8 @@
+3D view: studio light from Poly Haven
+
+The 3D view's studio light is computed from the HDRI "studio_small_09" by Poly Haven (polyhaven.com), whose
+assets are CC0 1.0 Universal (polyhaven.com/license; creativecommons.org/publicdomain/zero/1.0/): no credit is
+required. Kinetry credits it anyway.
+
+Kinetry turned the image into a small light probe (spherical harmonics and a prefiltered reflection cube,
+tools/human3d/probe.py), downloaded with the body pack. Nothing implies endorsement by Poly Haven.

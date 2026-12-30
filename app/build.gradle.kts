@@ -26,6 +26,10 @@ val ktBuildEpochDay = System.getenv("KT_BUILD_EPOCH_DAY")?.toLongOrNull()
     ?: LocalDate.now(ZoneOffset.UTC).toEpochDay()
 // N, the days before a Play update becomes compulsory when the release asked for nothing stricter.
 val ktForceAfterDays = (findProperty("kinetry.update.forceAfterDays") as String?)?.toIntOrNull() ?: 14
+// The 3D body packs' release the pinned manifest names (Licences shows it; never typed by hand).
+val ktH3dRelease = Regex("\"release\"\\s*:\\s*\"([A-Za-z0-9._-]+)\"")
+    .find(rootProject.file("tools/human3d/human3d-manifest.json").readText())?.groupValues?.get(1)
+    ?: throw GradleException("tools/human3d/human3d-manifest.json: no release")
 
 android {
     // Code namespace avoids "in", which is a reserved word in Kotlin.
@@ -42,6 +46,7 @@ android {
         versionName = ktVersionName
         buildConfigField("long", "BUILD_EPOCH_DAY", "${ktBuildEpochDay}L")
         buildConfigField("int", "UPDATE_FORCE_AFTER_DAYS", "$ktForceAfterDays")
+        buildConfigField("String", "H3D_RELEASE", "\"$ktH3dRelease\"")
     }
 
     signingConfigs {
@@ -158,6 +163,7 @@ dependencies {
     implementation(project(":core:net"))
     implementation(project(":core:update"))
     implementation(project(":feature:diet"))
+    implementation(project(":feature:human3d"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -265,6 +265,8 @@
     <string name="settings_theme_dark">गहरी</string>
     <string name="settings_motion">कम हलचल</string>
     <string name="settings_motion_sub">चलती आकृतियाँ और स्लाइड रोकता है। सिस्टम चुनने पर फ़ोन की सेटिंग मानी जाती है।</string>
+    <string name="settings_3d">3D व्यू</string>
+    <string name="licences_3d">3D व्यू (डाउनलोड किया गया)</string>
     <string name="settings_data">डेटा</string>
     <string name="settings_export">CSV या JSON में निर्यात</string>
     <string name="settings_import">आयात</string>

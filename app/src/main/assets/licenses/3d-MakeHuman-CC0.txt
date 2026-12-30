@@ -1,0 +1,10 @@
+3D view: skin detail, eyes, brows and hair from MakeHuman system assets
+
+The 3D person's skin texture carries detail transferred from the MakeHuman system assets pack, and its eyes,
+brows and hair cards are MakeHuman system assets, fitted to the GNM head and re-coloured
+(makehuman_system_assets_cc0.zip, author makehuman_system). Every asset in that pack is listed as
+CC0 1.0 Universal (creativecommons.org/publicdomain/zero/1.0/): no credit is required. Kinetry credits it anyway.
+
+The texture is in the body pack the 3D view downloads (never in the app itself). Kinetry baked the detail onto
+the GNM body's own layout and painted its own sportswear; tools/human3d in the source repository records every
+input file, its licence line and its SHA-256. Nothing implies endorsement by the MakeHuman community.

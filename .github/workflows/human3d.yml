@@ -1,0 +1,322 @@
+name: 3D human bodies
+
+# Builds the 3D human body data (reviews/3d-human-critique.md, M0): GNM Body v4 (Apache 2.0, Google; picked in the
+# M0a bake-off, whose numbers stay in reviews/3d-human-m0.md), the R13 deformation checks, the SHA-pinned body packs
+# (LODs, rig, correctives, contact data, an ETC2 albedo) and the studio light probe, plus a Blender 4.5 LTS look
+# sheet. Every input is pinned in tools/human3d/inputs.lock.json; an empty pin is resolved and printed by
+# discover.py and blocks publishing. Packs take CC0/Apache-2.0/MIT inputs only (gate.py). Nothing here goes into the
+# APK/AAB.
+# Pushes run the pipeline tests; a push whose commit message holds "[h3d-build]", or a manual run, also builds.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish human3d-v<N> (prerelease) and commit the pins (never on main)
+        type: boolean
+        default: false
+      mirror:
+        description: Mirror the data inputs to the human3d-inputs release (never on main)
+        type: boolean
+        default: false
+  push:
+    branches: [main, 'wip/**']
+    paths: ['tools/human3d/**', '.github/workflows/human3d.yml']
+
+permissions:
+  contents: read
+
+# Same bytes on every runner (the verify job compares SHAs): one BLAS thread, one OpenBLAS kernel family and NumPy's
+# SIMD dispatch held at AVX2 (runners differ in AVX-512, which changes float rounding in matmul/reductions).
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_CORETYPE: Haswell
+  NPY_ENABLE_CPU_FEATURES: SSE SSE2 SSE3 SSSE3 SSE41 POPCNT SSE42 AVX F16C FMA3 AVX2
+
+concurrency:
+  group: human3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pipeline tests
+        run: |
+          python -m pip install -q --require-hashes -r tools/human3d/requirements-test.lock
+          python -I -m unittest discover -s tools/human3d/tests -v
+
+  build:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-build]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Resolve and check the pins
+        run: |
+          set -e -o pipefail
+          mkdir -p dist work
+          python -I tools/human3d/discover.py --lock tools/human3d/inputs.lock.json --out dist/resolved.json | tee dist/discover.log
+
+      - uses: actions/cache@v4
+        with:
+          path: .h3d-cache
+          key: h3d-inputs-${{ hashFiles('tools/human3d/inputs.lock.json') }}-${{ hashFiles('dist/resolved.json') }}
+
+      - name: Fetch the pinned sources, build the bodies, licence gate
+        run: bash tools/human3d/fetch_and_build.sh dist work
+
+      # v2: eyes and hair cards (MakeHuman CC0) fitted to each head first; the look sheet and the packs use them
+      - name: Parts and deformation checks
+        run: |
+          set -e -o pipefail
+          for s in f m; do
+            /tmp/venv-gnm/bin/python -I tools/human3d/parts.py --body work/gnm-$s.npz --mh /tmp/src/mh --out work/parts-$s
+          done 2>&1 | tee dist/parts.log
+          for s in f m; do
+            /tmp/venv-gnm/bin/python -I tools/human3d/bakeoff.py --body work/gnm-$s.npz --out work/gnm-$s --parts work/parts-$s/parts.npz
+          done 2>&1 | tee dist/bakeoff.log
+          /tmp/venv-gnm/bin/python -I tools/human3d/report.py --work work --out dist
+
+      # M0 build: the picked body source (inputs.lock.json "pick"), both bodies, LOD0/LOD1 by Blender's Decimate
+      # (single thread, so the result is reproducible), albedo + ETC2 KTX, packed and checked against the budgets;
+      # the studio probe.
+      - name: Body packs
+        run: |
+          set -e -o pipefail
+          bash tools/human3d/make_packs.sh /tmp/blender/blender /tmp/venv-gnm/bin/python work dist/pack 2>&1 | tee dist/pack.log
+          [ -f dist/pack/body-f.json ] || exit 0
+          /tmp/venv-gnm/bin/python -I tools/human3d/manifest.py --packs dist/pack --lock tools/human3d/inputs.lock.json \
+            --resolved dist/resolved.json --gate dist/gate.json --blender-version "$(head -1 dist/blender-version.txt)" \
+            --runner "$ImageOS $ImageVersion" \
+            --probe dist/pack/studio-probe.kprb --metrics work/gnm-f/metrics.json --metrics work/gnm-m/metrics.json \
+            --out dist/pack/human3d-manifest.json || touch dist/manifest-failed
+
+      # About 50 minutes of Cycles on a runner: manual runs, or "[h3d-sheet]" in the commit message.
+      - name: Look sheet (Blender, Cycles CPU)
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-sheet]')
+        run: |
+          set -e -o pipefail
+          HDR=.h3d-cache/$(python3 -I -c "import json; print(json.load(open('tools/human3d/inputs.lock.json'))['hdri']['file'])")
+          for b in gnm-f gnm-m; do
+            /tmp/blender/blender -b --factory-startup --python-exit-code 1 -P tools/human3d/blender_sheet.py -- \
+              --shots work/$b/shots.json --out work/$b/png --samples 24 --lod0 22000 --res 640 \
+              --albedo work/body-${b#gnm-}-albedo.png --normal work/body-${b#gnm-}-normal.png --hdri "$HDR" \
+              --eyes-tex work/parts-${b#gnm-}/eyes.png --hair-tex work/parts-${b#gnm-}/hair.png
+          done 2>&1 | grep -v "^Fra:" | tee dist/blender.log | tail -40
+          /tmp/venv-gnm/bin/python -I tools/human3d/compose_sheet.py --work work --out dist/sheets
+          for b in gnm-f gnm-m; do mkdir -p dist/png/$b && cp work/$b/png/*.png work/$b/metrics.json dist/png/$b/; done
+          for s in f m; do mkdir -p dist/parts-$s && cp work/parts-$s/*.png work/parts-$s/parts.json dist/parts-$s/; done
+
+      # The manifest's budgets and gates fail the build here, after the look sheet (its pictures help to see why).
+      - name: Manifest gates
+        run: |
+          if [ -f dist/manifest-failed ]; then echo "manifest gates failed (see Body packs)"; exit 1; fi
+
+      # Our body files (numpy only, Apache-derived) for local metric and texture runs: report branch only.
+      - name: Keep the body files for the report
+        if: always()
+        run: mkdir -p dist/bodies && cp work/gnm-f.npz work/gnm-m.npz dist/bodies/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human3d-dist
+          path: dist/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # R3/G1: mirror the data inputs (GNM npz + licence + card, MakeHuman CC0 system assets, the Poly Haven HDRI) as
+  # assets of the human3d-inputs prerelease; builds then download from GitHub only. Asset names never change content.
+  mirror:
+    needs: test
+    if: (github.event_name == 'workflow_dispatch' && inputs.mirror) || contains(github.event.head_commit.message, '[h3d-mirror]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then echo "Mirror runs on a wip/ branch."; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and check the inputs
+        run: |
+          set -e -o pipefail
+          L=tools/human3d/inputs.lock.json
+          mkdir -p dist
+          python -I tools/human3d/discover.py --lock $L --out dist/resolved.json > dist/discover.log
+          C=$(python3 -I -c "import json; print(json.load(open('$L'))['gnmCode']['commit'])")
+          git init -q /tmp/src/gnm && git -C /tmp/src/gnm remote add origin https://github.com/google/GNM
+          git -C /tmp/src/gnm fetch -q --depth 1 origin $C && git -C /tmp/src/gnm checkout -q FETCH_HEAD
+          CARD=$(python3 -I -c "import json; print(json.load(open('dist/resolved.json'))['gnmModel']['card'])")
+          curl -fsSL --retry 3 -o dist/gnm-model-card.md "$CARD" || curl -fsSL --retry 3 -o dist/gnm-model-card.md "${CARD/\/raw\//\/resolve\/}"
+          python -I tools/human3d/mirror.py --lock $L --resolved dist/resolved.json --out /tmp/mirror
+          unzip -l /tmp/mirror/makehuman_system_assets_cc0.zip | grep -E "skins|eyebrows|eyes/|LICENSE|license" | head -200
+      - name: Upload to human3d-inputs
+        run: |
+          set -e
+          TAG=human3d-inputs
+          if ! gh release view $TAG -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            printf 'Pinned data inputs of the 3D human pipeline (tools/human3d), mirrored so builds download from GitHub only.\nGNM Body v4 by Google (Apache 2.0); MakeHuman system assets (CC0 1.0); Poly Haven HDRI (CC0 1.0). Not app data.\n' > /tmp/notes.md
+            gh release create $TAG -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" \
+              --title "3D human pipeline inputs (mirror)" --notes-file /tmp/notes.md
+          fi
+          have=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name')
+          for f in /tmp/mirror/*; do
+            n=$(basename "$f")
+            if [ "$n" != mirror.json ] && echo "$have" | grep -qx "$n"; then
+              gh release download $TAG -R "$GITHUB_REPOSITORY" -p "$n" -D /tmp/have --clobber
+              cmp -s "$f" "/tmp/have/$n" && { echo "same  $n"; continue; }
+              echo "$n is already mirrored with other content; asset names never change content."; exit 1
+            fi
+            gh release upload $TAG -R "$GITHUB_REPOSITORY" "$f" --clobber
+            echo "up    $n"
+          done
+
+  # Rebuilds the packs from scratch on a fresh runner (no renders) and compares every SHA-256 with the build's.
+  verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: human3d-dist
+          path: /tmp/first
+      - name: Rebuild and compare
+        run: |
+          set -e -o pipefail
+          shopt -s nullglob
+          if [ ! -f /tmp/first/pack/human3d-manifest.json ]; then echo "No packs in this build; nothing to verify."; exit 0; fi
+          mkdir -p dist work
+          cp /tmp/first/resolved.json /tmp/first/gnm-model-card.md dist/
+          bash tools/human3d/fetch_and_build.sh dist work
+          bash tools/human3d/make_packs.sh /tmp/blender/blender /tmp/venv-gnm/bin/python work dist/pack
+          ok=1
+          for f in /tmp/first/pack/*.zip /tmp/first/pack/*.kmesh /tmp/first/pack/*.kfix /tmp/first/pack/*.ktx /tmp/first/pack/*.kprb; do
+            n=$(basename "$f")
+            a=$(sha256sum "$f" | cut -d' ' -f1); b=$(sha256sum "dist/pack/$n" | cut -d' ' -f1)
+            if [ "$a" = "$b" ]; then echo "same  $n $a"; else echo "DIFF  $n $a $b"; ok=0; fi
+          done
+          [ $ok = 1 ]
+
+  publish:
+    needs: [build, verify]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then
+            echo "Publish runs on a wip/ branch; its pin commit is reviewed and merged like any change."; exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: human3d-dist
+          path: dist
+      - name: Refuse unpinned inputs
+        run: |
+          python3 -I -c "import json,sys; m=json.load(open('dist/pack/human3d-manifest.json')); sys.exit(0 if m['pinned'] and m['licence']['gate_ok'] and m['pick'] else 'inputs not pinned, gate failed or no pick')"
+      # Idempotent: a rerun that finds the tag with the same manifest only commits the pins; anything else stops.
+      - name: Publish the release
+        run: |
+          set -e
+          TAG=$(python3 -I -c "import json; print(json.load(open('dist/pack/human3d-manifest.json'))['release'])")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" -p human3d-manifest.json -D /tmp/published --clobber
+            cmp -s /tmp/published/human3d-manifest.json dist/pack/human3d-manifest.json && { echo "$TAG already published"; exit 0; }
+            echo "$TAG exists with a different manifest. Never change a human3d-* release; bump human3dVersion."; exit 1
+          fi
+          cd dist/pack
+          { echo "Kinetry 3D human body data $TAG (built from ${GITHUB_SHA::7}). Data only; not in the app yet."; echo;
+            cat "$GITHUB_WORKSPACE/tools/human3d/ATTRIBUTION-gnm.md"; echo; cat ../bakeoff.md; } > /tmp/notes.md
+          gh release create "$TAG" body-f.zip body-m.zip body-f-lod0.kfix body-m-lod0.kfix studio-probe.kprb human3d-manifest.json \
+            --prerelease --latest=false --target "$GITHUB_SHA" --title "3D human bodies ${TAG#human3d-}" --notes-file /tmp/notes.md
+      - name: Verify the published files
+        run: |
+          set -e
+          python3 -I - <<'PY'
+          import hashlib, json, urllib.request
+          m = json.load(open("dist/pack/human3d-manifest.json"))
+          items = [m["probe"]]
+          for b in m["bodies"].values():
+              items += [b["zip"]] + [l["fixtures"] for l in b["lods"] if "fixtures" in l]
+          for item in items:
+              d = urllib.request.urlopen(item["urls"][0], timeout=120).read()
+              assert hashlib.sha256(d).hexdigest() == item["sha256"], item["file"]
+              print("ok", item["file"])
+          PY
+      - name: Commit the pins
+        run: |
+          set -e
+          cp dist/pack/human3d-manifest.json tools/human3d/human3d-manifest.json
+          git add tools/human3d/human3d-manifest.json
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -m "3D human bodies: pin $(python3 -I -c "import json; print(json.load(open('dist/pack/human3d-manifest.json'))['release'])") manifest and file hashes"
+          for i in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git -c user.name=Rohit -c user.email=rollychop@gmail.com rebase "origin/$GITHUB_REF_NAME"
+            if git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+
+  # Logs, numbers and sheets of every build on a throwaway branch (ci-output-human3d-<branch>).
+  report:
+    needs: build
+    if: always() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[h3d-build]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: human3d-dist
+          path: /tmp/out
+      - name: Keep the report
+        run: |
+          mkdir -p /tmp/out && cd /tmp/out
+          ls -lR > listing.txt
+          git init -q -b out
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com add -A
+          git -c user.name=Rohit -c user.email=rollychop@gmail.com commit -q -m "3D human output for ${GITHUB_SHA::7}" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "out:ci-output-human3d-${GITHUB_REF_NAME//\//-}"

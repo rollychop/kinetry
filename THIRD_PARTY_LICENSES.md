@@ -129,3 +129,12 @@ Photo suggestions is off by default. Only after the user turns it on and taps Do
 - **Conversion tools** (CI only, nothing shipped): PyTorch and torchvision (BSD-3-Clause), litert-torch and litert-quantizer (Apache-2.0), TinyCLIP's open_clip fork (MIT), MediaPipe Python (Apache-2.0).
 - **Runtime**: MediaPipe Tasks Vision (Apache-2.0), already in the app for the camera coach; no new native code.
 - The dish text index (`food-vision-index-vN.bin`) is built from Kinetry's own recipe names (© Kitewise, as above).
+
+## 3D view (downloaded on request, not in the APK)
+
+The 3D view downloads two body packs and a studio light from this repository's GitHub releases `human3d-vN` (built by `tools/human3d/`, `.github/workflows/human3d.yml`; every input pinned in `tools/human3d/inputs.lock.json`), only after the 3D view's own Download tap. Each body zip carries `ATTRIBUTION.md`. The same credits are on the app's Licences screen ("3D view (downloaded)") and in Settings → 3D view.
+
+- **GNM Body v4** (Google, https://github.com/google/GNM, code at commit 69a73d4e; model `google/gnm-v4` revision 8d61589a): Apache License 2.0, Copyright Google LLC. Modified by Kinetry: body shape sampled, skin only, decimated, weights re-rigged, corrective shapes baked. The upstream repository has no NOTICE file at the pinned commit (only LICENSE; checked by `.github/workflows/licence-notice.yml`, Dec 29 2026), so there is no NOTICE text to reproduce; the licence text ships with the credits.
+- **MakeHuman system assets** (`makehuman_system_assets_cc0.zip`, https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html): CC0 1.0. Used for the skin detail transferred onto the GNM layout, and the eyes, brows and hair cards (fitted to the GNM head and re-coloured). No credit is required; Kinetry credits it.
+- **Poly Haven `studio_small_09`** (https://polyhaven.com): CC0 1.0. The studio light (spherical harmonics and a prefiltered cube) is computed from this HDRI.
+- **Carter et al. 2024, University of Bath research data 1341** (https://researchdata.bath.ac.uk/1341/): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The walk and easy-jog cycles in `core/src/test/resources/human3d/gait-{walk,jog}.json` are per-stride means derived from 10 runners' marker trials (`tools/human3d/gait.py`); credit "Carter J, et al. (2024). University of Bath research data 1341. CC BY 4.0." These cycles are not in the app yet; when the 3D view plays them, the credit shows in the view and on the Licences screen.

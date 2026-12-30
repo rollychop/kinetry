@@ -291,6 +291,8 @@ fun <T> KtSegmented(
     /** RadioButton for settings; Tab when the control switches content (detail tabs). */
     role: Role = Role.RadioButton,
     enabled: Boolean = true,
+    /** Segments shown greyed and not selectable (for example 3D when it can't start on this phone). */
+    disabledOptions: Set<T> = emptySet(),
 ) {
     val c = Kt.colors
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -315,15 +317,17 @@ fun <T> KtSegmented(
         ) {
             options.forEach { (value, label) ->
                 val on = value == selected
+                val off = value in disabledOptions
                 val bg by animateColorAsState(if (on) c.ink else Color.Transparent, Kt.calmSpec(), label = "segment")
                 Box(
                     Modifier
                         .weight(1f)
                         .heightIn(min = 42.dp)
+                        .alpha(if (off && enabled) DISABLED_ALPHA else 1f)
                         .focusRing(RoundedCornerShape(9.dp))
                         .clip(RoundedCornerShape(9.dp))
                         .background(bg)
-                        .selectable(on, enabled = enabled, role = role) { onSelect(value) }
+                        .selectable(on, enabled = enabled && !off, role = role) { onSelect(value) }
                         .padding(horizontal = 6.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {

@@ -1,0 +1,403 @@
+package app.klabs.kinetry.core.human3d
+
+import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.exp
+import kotlin.math.sqrt
+
+/**
+ * CPU reference deformation of a .kmesh body (tools/human3d/runtime.py), what the GPU path must reproduce:
+ * 1. LBS with the file's 4 u8 weights;
+ * 2. logical joints = each logical bone's matrix applied to its bind position;
+ * 3. each corrective shape: weight from its driver (hinge tent or swing RBF), delta turned by the half-way rotation
+ *    of its two frame bones, added after skinning ([correctiveOffsets] gives this part alone, for upload). M1 rule:
+ *    a hinge (knee, elbow) shape's parent frame is the parent segment's deformation bone nearest the joint (its
+ *    largest twist share, e.g. left_leg_twist_3), so the shape turns with the skin it corrects when the thigh or
+ *    upper arm is twisted (a squat's toe-out); at the bake poses that bone has no twist, so the shapes are unchanged;
+ * 4. the contact step (calf/thigh, forearm/upper arm, hip crease, armpit) with the constants stored in the file;
+ *    v3 files: the first pass's push is smoothed over the mesh's edges (smooth_rounds Jacobi rounds on the contact
+ *    segments) and the step runs again from the smoothed result.
+ * Swing shapes: v3 (kind 2) normalised RBF, weight = clamp(sum coef_i phi_i / sum phi_i, 0, 1) with
+ * phi_i = exp(-(a_i^2 - min a^2) / sigma^2); v2 (kind 1) unnormalised.
+ * Allocation-free after construction.
+ */
+class BodyDeformer(val mesh: KMesh) {
+    private val v = mesh.vertexCount
+    /** Posed positions after [deform], 3 per vertex (metres). */
+    val positions = DoubleArray(3 * v)
+    /** Posed logical joints after [deform], 3 per joint (Pose3d order). */
+    val joints = DoubleArray(3 * Pose3d.N)
+    /** Corrective weights after [deform], per [KMesh.correctives] entry. */
+    val shapeWeights = DoubleArray(mesh.correctives.size)
+
+    private val skel = Skeleton.of(mesh)
+    private val segIdx: Array<IntArray> = Array(KMesh.SEGMENTS.size) { s ->
+        (0 until v).filter { mesh.segments[it].toInt() == s }.toIntArray()
+    }
+    private val drvJoint = IntArray(mesh.correctives.size) { Pose3d.index(mesh.correctives[it].driver) }
+    /** The parent frame bone each shape is turned by at runtime ([hingeParentFrame]). */
+    private val frameA = IntArray(mesh.correctives.size) { hingeParentFrame(mesh, it) }
+    private val c = mesh.contact
+    private val soft = c.getValue("soft")
+    private val margin = c.getValue("margin")
+    private val hipR = c.getValue("hip_torso_radius")
+    private val hipFade = c.getValue("hip_fade")
+    private val hipMid0 = c.getValue("hip_mid0")
+    private val hipMid1 = c.getValue("hip_mid1")
+    private val s = DoubleArray(64)
+    private val smoothRounds = c.getValue("smooth_rounds").toInt()
+    private val smoothLambda = c.getValue("smooth_lambda")
+    // contact smoothing (v3): CSR adjacency of the unique edges, the contact-segment mask, scratch
+    private val adjStart: IntArray
+    private val adj: IntArray
+    private val inContact = BooleanArray(v) { mesh.segments[it].toInt() != 0 }
+    private val pre = DoubleArray(if (smoothRounds > 0) 3 * v else 0)
+    private val push = DoubleArray(if (smoothRounds > 0) 3 * v else 0)
+    private val acc = DoubleArray(if (smoothRounds > 0) 3 * v else 0)
+    private val angles = DoubleArray(256)
+
+    init {
+        if (smoothRounds > 0) {
+            val keys = HashSet<Long>()
+            val ix = mesh.indices
+            for (t in 0 until ix.size / 3) for (e in 0 until 3) {
+                val a = ix[3 * t + e]; val b = ix[3 * t + (e + 1) % 3]
+                if (a != b) keys += minOf(a, b).toLong() shl 32 or maxOf(a, b).toLong()
+            }
+            val deg = IntArray(v)
+            for (k in keys) { deg[(k ushr 32).toInt()]++; deg[(k and 0xffffffffL).toInt()]++ }
+            adjStart = IntArray(v + 1)
+            for (i in 0 until v) adjStart[i + 1] = adjStart[i] + deg[i]
+            adj = IntArray(adjStart[v])
+            val fill = adjStart.copyOf(v)
+            for (k in keys.sorted()) {
+                val a = (k ushr 32).toInt(); val b = (k and 0xffffffffL).toInt()
+                adj[fill[a]++] = b; adj[fill[b]++] = a
+            }
+        } else {
+            adjStart = IntArray(0); adj = IntArray(0)
+        }
+    }
+    private val frameScratch = DoubleArray(24)
+
+    private fun j(name: String) = Pose3d.index(name)
+    private val jPelvis = j("pelvis"); private val jSpine1 = j("spine1"); private val jSpine3 = j("spine3"); private val jNeck = j("neck")
+    private val jClavL = j("clav_l"); private val jClavR = j("clav_r"); private val jHipL = j("hip_l"); private val jHipR = j("hip_r")
+    // per side (0 = l, 1 = r): arm, elbow, wrist, hip, knee, ankle
+    private val sideJ = Array(2) { sd ->
+        val x = if (sd == 0) "l" else "r"
+        intArrayOf(j("arm_$x"), j("elbow_$x"), j("wrist_$x"), j("hip_$x"), j("knee_$x"), j("ankle_$x"))
+    }
+    private fun seg(name: String) = segIdx[KMesh.SEGMENTS.indexOf(name)]
+
+    /** Full deformation for bone matrices [m] (12 per bone, as [Skeleton.pose] and .kfix give). */
+    fun deform(m: DoubleArray) {
+        lbs(m)
+        logicalJoints(m)
+        addCorrectives(m, positions)
+        contact()
+    }
+
+    /** Skeleton + full deformation for a logical pose. [boneM] is scratch of 12 per bone. */
+    fun deform(pose: Pose3d, boneM: DoubleArray) {
+        skel.pose(pose, boneM, joints)
+        deform(boneM)
+    }
+
+    /**
+     * The corrective part alone: out = sum of weighted, turned deltas (3 per vertex, zero elsewhere), for a GPU path
+     * that skins on the GPU and adds this buffer. Call after the logical joints are known ([deform] or the pose).
+     */
+    fun correctiveOffsets(m: DoubleArray, out: DoubleArray) {
+        out.fill(0.0)
+        logicalJoints(m)
+        addCorrectives(m, out)
+    }
+
+    private fun lbs(m: DoubleArray) {
+        val p = mesh.positions; val jn = mesh.joints; val w = mesh.weights
+        for (i in 0 until v) {
+            val x = p[3 * i]; val y = p[3 * i + 1]; val z = p[3 * i + 2]
+            var ox = 0.0; var oy = 0.0; var oz = 0.0
+            for (k in 0 until 4) {
+                val wk = w[4 * i + k]
+                if (wk == 0.0) continue
+                val b = 12 * jn[4 * i + k]
+                ox += wk * (m[b] * x + m[b + 1] * y + m[b + 2] * z + m[b + 3])
+                oy += wk * (m[b + 4] * x + m[b + 5] * y + m[b + 6] * z + m[b + 7])
+                oz += wk * (m[b + 8] * x + m[b + 9] * y + m[b + 10] * z + m[b + 11])
+            }
+            positions[3 * i] = ox; positions[3 * i + 1] = oy; positions[3 * i + 2] = oz
+        }
+    }
+
+    private fun logicalJoints(m: DoubleArray) {
+        for (jj in 0 until Pose3d.N) {
+            val b = skel.logicalBone[jj]
+            val o = 12 * b
+            val x = skel.bind[3 * b]; val y = skel.bind[3 * b + 1]; val z = skel.bind[3 * b + 2]
+            joints[3 * jj] = m[o] * x + m[o + 1] * y + m[o + 2] * z + m[o + 3]
+            joints[3 * jj + 1] = m[o + 4] * x + m[o + 5] * y + m[o + 6] * z + m[o + 7]
+            joints[3 * jj + 2] = m[o + 8] * x + m[o + 9] * y + m[o + 10] * z + m[o + 11]
+        }
+    }
+
+    private fun addCorrectives(m: DoubleArray, out: DoubleArray) {
+        // an index loop: a List's iterator would be one allocation per frame, and ART has no escape analysis (M2)
+        for (ci in mesh.correctives.indices) {
+            val cor = mesh.correctives[ci]
+            val wt = shapeWeight(cor, drvJoint[ci])
+            shapeWeights[ci] = wt
+            if (wt <= 0) continue
+            // R_mid of the two frame bones' rotations (taken from their 3x4 rows)
+            rot3(m, frameA[ci], s, 0)
+            rot3(m, cor.frameB, s, 9)
+            H3.slerpHalf(s, 0, s, 9, s, 18, frameScratch)
+            val d = cor.deltas
+            val verts = cor.verts
+            for (k in verts.indices) {
+                val vi = verts[k]
+                val dx = d[3 * k]; val dy = d[3 * k + 1]; val dz = d[3 * k + 2]
+                out[3 * vi] += wt * (s[18] * dx + s[19] * dy + s[20] * dz)
+                out[3 * vi + 1] += wt * (s[21] * dx + s[22] * dy + s[23] * dz)
+                out[3 * vi + 2] += wt * (s[24] * dx + s[25] * dy + s[26] * dz)
+            }
+        }
+    }
+
+    private fun rot3(m: DoubleArray, bone: Int, out: DoubleArray, o: Int) {
+        val b = 12 * bone
+        for (r in 0 until 3) { out[o + 3 * r] = m[b + 4 * r]; out[o + 3 * r + 1] = m[b + 4 * r + 1]; out[o + 3 * r + 2] = m[b + 4 * r + 2] }
+    }
+
+    /** runtime.shape_weight. */
+    private fun shapeWeight(cor: KCorrective, drv: Int): Double {
+        val side = if (cor.driver.endsWith("_l")) 0 else 1
+        if (cor.kind == 0) {
+            val sj = sideJ[side]
+            val knee = cor.driver.startsWith("knee")
+            val a = if (knee) sj[3] else sj[0]; val b = if (knee) sj[4] else sj[1]; val cc = if (knee) sj[5] else sj[2]
+            val value = angle3(a, b, cc)
+            val x = if (value <= cor.key) {
+                if (cor.key > cor.lo) (value - cor.lo) / (cor.key - cor.lo) else 1.0
+            } else if (cor.hold) 1.0 else 1 - (value - cor.key) / (cor.hi - cor.key)
+            return x.coerceIn(0.0, 1.0)
+        }
+        // swing: the child segment direction in the parent frame
+        val hip = cor.driver.startsWith("hip")
+        frame(hip, s, 30)
+        val sj = sideJ[side]
+        val from = if (hip) sj[3] else sj[0]
+        val to = if (hip) sj[4] else sj[1]
+        var dx = joints[3 * to] - joints[3 * from]; var dy = joints[3 * to + 1] - joints[3 * from + 1]; var dz = joints[3 * to + 2] - joints[3 * from + 2]
+        val n = sqrt(dx * dx + dy * dy + dz * dz)
+        dx /= n; dy /= n; dz /= n
+        val vx = s[30] * dx + s[31] * dy + s[32] * dz
+        val vy = s[33] * dx + s[34] * dy + s[35] * dz
+        val vz = s[36] * dx + s[37] * dy + s[38] * dz
+        val n2 = cor.coef.size
+        if (cor.kind == 1) {
+            var sum = 0.0
+            for (i in 0 until n2) {
+                val dot = (cor.samples[3 * i] * vx + cor.samples[3 * i + 1] * vy + cor.samples[3 * i + 2] * vz).coerceIn(-1.0, 1.0)
+                val a = acos(dot) / cor.sigma
+                sum += exp(-a * a) * cor.coef[i]
+            }
+            return sum.coerceIn(0.0, 1.0)
+        }
+        var minA2 = Double.MAX_VALUE
+        for (i in 0 until n2) {
+            val dot = (cor.samples[3 * i] * vx + cor.samples[3 * i + 1] * vy + cor.samples[3 * i + 2] * vz).coerceIn(-1.0, 1.0)
+            val a = acos(dot)
+            angles[i] = a * a
+            if (a * a < minA2) minA2 = a * a
+        }
+        val s2 = cor.sigma * cor.sigma
+        var num = 0.0; var den = 0.0
+        for (i in 0 until n2) {
+            val ph = exp(-(angles[i] - minA2) / s2)
+            num += ph * cor.coef[i]; den += ph
+        }
+        return (num / den).coerceIn(0.0, 1.0)
+    }
+
+    /** Angle (radians) between segments a->b and b->c of the posed logical joints. */
+    private fun angle3(a: Int, b: Int, c: Int): Double {
+        var ux = joints[3 * b] - joints[3 * a]; var uy = joints[3 * b + 1] - joints[3 * a + 1]; var uz = joints[3 * b + 2] - joints[3 * a + 2]
+        var wx = joints[3 * c] - joints[3 * b]; var wy = joints[3 * c + 1] - joints[3 * b + 1]; var wz = joints[3 * c + 2] - joints[3 * b + 2]
+        val nu = sqrt(ux * ux + uy * uy + uz * uz); val nw = sqrt(wx * wx + wy * wy + wz * wz)
+        ux /= nu; uy /= nu; uz /= nu; wx /= nw; wy /= nw; wz /= nw
+        return acos((ux * wx + uy * wy + uz * wz).coerceIn(-1.0, 1.0))
+    }
+
+    /** correctives.frame: rows x, y, z of the pelvis (hip) or chest (arm) frame, into out[o..o+8]. */
+    private fun frame(hip: Boolean, out: DoubleArray, o: Int) {
+        val a = if (hip) jHipL else jClavL; val b = if (hip) jHipR else jClavR
+        val c0 = if (hip) jPelvis else jSpine3; val c1 = if (hip) jSpine1 else jNeck
+        var xx = joints[3 * a] - joints[3 * b]; var xy = joints[3 * a + 1] - joints[3 * b + 1]; var xz = joints[3 * a + 2] - joints[3 * b + 2]
+        val nx = sqrt(xx * xx + xy * xy + xz * xz)
+        xx /= nx; xy /= nx; xz /= nx
+        val yx = joints[3 * c1] - joints[3 * c0]; val yy = joints[3 * c1 + 1] - joints[3 * c0 + 1]; val yz = joints[3 * c1 + 2] - joints[3 * c0 + 2]
+        var zx = xy * yz - xz * yy; var zy = xz * yx - xx * yz; var zz = xx * yy - xy * yx
+        val nz = sqrt(zx * zx + zy * zy + zz * zz)
+        zx /= nz; zy /= nz; zz /= nz
+        out[o] = xx; out[o + 1] = xy; out[o + 2] = xz
+        out[o + 3] = zy * xz - zz * xy; out[o + 4] = zz * xx - zx * xz; out[o + 5] = zx * xy - zy * xx
+        out[o + 6] = zx; out[o + 7] = zy; out[o + 8] = zz
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Contact step (correctives.runtime_contact)
+
+    private val segTorso = seg("torso")
+    private val segThigh = arrayOf(seg("thigh_l"), seg("thigh_r"))
+    private val segShin = arrayOf(seg("shin_l"), seg("shin_r"))
+    private val segUpper = arrayOf(seg("upperarm_l"), seg("upperarm_r"))
+    private val segFore = arrayOf(seg("forearm_l"), seg("forearm_r"))
+    private val k = DoubleArray(12) // hinge frame: o, n, m, k
+
+    private fun contact() {
+        if (smoothRounds <= 0) { contactPass(); return }
+        System.arraycopy(positions, 0, pre, 0, 3 * v)
+        contactPass()
+        for (i in 0 until 3 * v) push[i] = positions[i] - pre[i]
+        repeat(smoothRounds) {
+            for (i in 0 until v) {
+                val st = adjStart[i]; val en = adjStart[i + 1]
+                var ax = 0.0; var ay = 0.0; var az = 0.0
+                for (q in st until en) { val nb = 3 * adj[q]; ax += push[nb]; ay += push[nb + 1]; az += push[nb + 2] }
+                val dg = maxOf(en - st, 1).toDouble()
+                acc[3 * i] = ax / dg; acc[3 * i + 1] = ay / dg; acc[3 * i + 2] = az / dg
+            }
+            for (i in 0 until v) if (inContact[i]) for (k in 0 until 3) {
+                push[3 * i + k] += smoothLambda * (acc[3 * i + k] - push[3 * i + k])
+            }
+        }
+        for (i in 0 until 3 * v) positions[i] = pre[i] + push[i]
+        contactPass()
+    }
+
+    private fun contactPass() {
+        val cw = mesh.contactWeight
+        val fade0 = c.getValue("hinge_fade0_deg"); val fade1 = c.getValue("hinge_fade1_deg")
+        val in0 = c.getValue("hinge_in0"); val in1 = c.getValue("hinge_in1")
+        for (side in 0 until 2) {
+            val sj = sideJ[side]
+            for (stem in 0 until 3) {
+                // knee (thigh, shin), elbow (upperarm, forearm), hip (torso, thigh)
+                val a: Int; val b: Int; val cc: Int
+                when (stem) {
+                    0 -> { a = sj[3]; b = sj[4]; cc = sj[5] }
+                    1 -> { a = sj[0]; b = sj[1]; cc = sj[2] }
+                    else -> { a = jSpine1; b = sj[3]; cc = sj[4] }
+                }
+                val g = H3.smooth(Math.toDegrees(angle3(a, b, cc)), fade0, fade1)
+                if (g <= 0) continue
+                hingeFrame(a, b, cc)
+                val parent = when (stem) { 0 -> segThigh[side]; 1 -> segUpper[side]; else -> segTorso }
+                val child = when (stem) { 0 -> segShin[side]; 1 -> segFore[side]; else -> segThigh[side] }
+                for (pass in 0 until 2) {
+                    val idx = if (pass == 0) child else parent
+                    val sign = if (pass == 0) 1.0 else -1.0
+                    val torso = idx === segTorso
+                    for (vi in idx) {
+                        val cwv = if (torso) torsoWeight(vi, side) else 1.0
+                        if (cwv <= 0) continue
+                        val px = positions[3 * vi] - k[0]; val py = positions[3 * vi + 1] - k[1]; val pz = positions[3 * vi + 2] - k[2]
+                        val inner = H3.smooth(px * k[6] + py * k[7] + pz * k[8], in0, in1) * cw[vi] * cwv
+                        val sd = (px * k[9] + py * k[10] + pz * k[11]) * sign
+                        val push = (H3.softFloor(sd, soft, margin) - sd) * inner * g * sign
+                        positions[3 * vi] += push * k[9]; positions[3 * vi + 1] += push * k[10]; positions[3 * vi + 2] += push * k[11]
+                    }
+                }
+            }
+            armpit(side)
+        }
+    }
+
+    /** contact_idx weight of a torso vertex at the hip crease (0 = not part of it). */
+    private fun torsoWeight(vi: Int, side: Int): Double {
+        var xx = joints[3 * jHipL] - joints[3 * jHipR]; var xy = joints[3 * jHipL + 1] - joints[3 * jHipR + 1]; var xz = joints[3 * jHipL + 2] - joints[3 * jHipR + 2]
+        val n = sqrt(xx * xx + xy * xy + xz * xz) * (if (side == 0) 1.0 else -1.0)
+        xx /= n; xy /= n; xz /= n
+        val px = positions[3 * vi] - joints[3 * jPelvis]; val py = positions[3 * vi + 1] - joints[3 * jPelvis + 1]; val pz = positions[3 * vi + 2] - joints[3 * jPelvis + 2]
+        val dx = positions[3 * vi] - k[0]; val dy = positions[3 * vi + 1] - k[1]; val dz = positions[3 * vi + 2] - k[2]
+        return H3.smooth(px * xx + py * xy + pz * xz, hipMid0, hipMid1) *
+            (1 - H3.smooth(sqrt(dx * dx + dy * dy + dz * dz), hipR - hipFade, hipR))
+    }
+
+    /** correctives.hinge_frame into k: o (0..2), n (3..5), m (6..8), k (9..11). */
+    private fun hingeFrame(a: Int, b: Int, cc: Int) {
+        val ox = joints[3 * b]; val oy = joints[3 * b + 1]; val oz = joints[3 * b + 2]
+        var px = ox - joints[3 * a]; var py = oy - joints[3 * a + 1]; var pz = oz - joints[3 * a + 2]
+        var cx = joints[3 * cc] - ox; var cy = joints[3 * cc + 1] - oy; var cz = joints[3 * cc + 2] - oz
+        var l = sqrt(px * px + py * py + pz * pz); px /= l; py /= l; pz /= l
+        l = sqrt(cx * cx + cy * cy + cz * cz); cx /= l; cy /= l; cz /= l
+        var nx = py * cz - pz * cy; var ny = pz * cx - px * cz; var nz = px * cy - py * cx
+        l = sqrt(nx * nx + ny * ny + nz * nz); nx /= l; ny /= l; nz /= l
+        var mx = cx - px; var my = cy - py; var mz = cz - pz
+        l = sqrt(mx * mx + my * my + mz * mz); mx /= l; my /= l; mz /= l
+        k[0] = ox; k[1] = oy; k[2] = oz
+        k[3] = nx; k[4] = ny; k[5] = nz
+        k[6] = mx; k[7] = my; k[8] = mz
+        k[9] = my * nz - mz * ny; k[10] = mz * nx - mx * nz; k[11] = mx * ny - my * nx
+    }
+
+    private fun armpit(side: Int) {
+        val sj = sideJ[side]
+        val sh = sj[0]; val el = sj[1]
+        var ax = joints[3 * el] - joints[3 * sh]; var ay = joints[3 * el + 1] - joints[3 * sh + 1]; var az = joints[3 * el + 2] - joints[3 * sh + 2]
+        val len = sqrt(ax * ax + ay * ay + az * az)
+        ax /= len; ay /= len; az /= len
+        frame(false, s, 40)
+        // down = -F[1]
+        val lift = Math.toDegrees(acos((-(ax * s[43] + ay * s[44] + az * s[45])).coerceIn(-1.0, 1.0)))
+        val g = 1 - H3.smooth(lift, c.getValue("armpit_fade0_deg"), c.getValue("armpit_fade1_deg"))
+        if (g <= 0) return
+        val sg = if (side == 0) 1.0 else -1.0
+        val ox = sg * s[40]; val oy = sg * s[41]; val oz = sg * s[42]
+        val d = ox * ax + oy * ay + oz * az
+        var ux = ox - ax * d; var uy = oy - ay * d; var uz = oz - az * d
+        val un = sqrt(ux * ux + uy * uy + uz * uz)
+        ux /= un; uy /= un; uz /= un
+        val wx = ay * uz - az * uy; val wy = az * ux - ax * uz; val wz = ax * uy - ay * ux
+        val r = c.getValue(if (side == 0) "arm_radius_l" else "arm_radius_r")
+        val plane = c.getValue("arm_plane")
+        val p0x = joints[3 * sh] - ux * plane * r; val p0y = joints[3 * sh + 1] - uy * plane * r; val p0z = joints[3 * sh + 2] - uz * plane * r
+        val a0 = c.getValue("armpit_along0") * len; val a1 = c.getValue("armpit_along1") * len
+        val a2 = c.getValue("armpit_along2") * len; val a3 = c.getValue("armpit_along3") * len
+        val c0 = c.getValue("armpit_across0") * r; val c1 = c.getValue("armpit_across1") * r
+        val cw = mesh.contactWeight
+        for (pass in 0 until 2) {
+            val idx = if (pass == 0) segUpper[side] else segTorso
+            val sign = if (pass == 0) 1.0 else -1.0
+            for (vi in idx) {
+                val x = positions[3 * vi]; val y = positions[3 * vi + 1]; val z = positions[3 * vi + 2]
+                val px = x - p0x; val py = y - p0y; val pz = z - p0z
+                val t = (x - joints[3 * sh]) * ax + (y - joints[3 * sh + 1]) * ay + (z - joints[3 * sh + 2]) * az
+                val along = H3.smooth(t, a0, a1) * (1 - H3.smooth(t, a2, a3))
+                val across = if (sign < 0) 1 - H3.smooth(abs(px * wx + py * wy + pz * wz), c0, c1) else 1.0
+                val sd = (px * ux + py * uy + pz * uz) * sign
+                val push = (H3.softFloor(sd, soft, margin) - sd) * along * across * g * cw[vi] * sign
+                positions[3 * vi] += push * ux; positions[3 * vi + 1] += push * uy; positions[3 * vi + 2] += push * uz
+            }
+        }
+    }
+
+    companion object {
+        /**
+         * The runtime parent frame of shape [i]: for a hinge shape, the deformation bone with the same control as the
+         * file's frame A and the largest twist fraction; for a swing shape, frame A itself (runtime.py does the same).
+         */
+        fun hingeParentFrame(mesh: KMesh, i: Int): Int {
+            val c = mesh.correctives[i]
+            if (c.kind != 0) return c.frameA
+            val ctl = mesh.bones[c.frameA].control
+            var best = c.frameA
+            for ((b, bone) in mesh.bones.withIndex()) {
+                if (bone.control == ctl && bone.twistFraction > mesh.bones[best].twistFraction) best = b
+            }
+            return best
+        }
+    }
+}

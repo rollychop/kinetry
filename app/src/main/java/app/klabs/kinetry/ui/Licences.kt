@@ -99,6 +99,19 @@ object Licences {
         Component("Breath recordings by Joseph Sardin (BigSoundBank)", null, Kind.CC0, "bigsoundbank.com", "licenses/sounds-BigSoundBank-CC0.txt"),
     )
 
-    /** Fonts, software, data sources, then sounds: the index the licence reader route takes. */
-    val all: List<Component> get() = fonts + software + data + sounds
+    /**
+     * The 3D view's downloaded body and studio light (reviews/3d-human-critique.md G7): fetched only after the 3D
+     * view's own Download tap; the body is GNM (Apache 2.0, modified, NOTICE as its licence asks).
+     */
+    val models3d = listOf(
+        Component(
+            "GNM Body v4 by Google (3D person)", app.klabs.kinetry.BuildConfig.H3D_RELEASE, Kind.APACHE_2, "github.com/google/GNM",
+            notice = "Copyright Google LLC. Modified by Kinetry: body shape sampled, skin only, decimated, weights re-rigged, corrective shapes baked.",
+        ),
+        Component("MakeHuman system assets (skin detail, eyes, brows, hair)", null, Kind.CC0, "static.makehumancommunity.org", "licenses/3d-MakeHuman-CC0.txt"),
+        Component("Poly Haven studio_small_09 (studio light)", null, Kind.CC0, "polyhaven.com", "licenses/3d-PolyHaven-CC0.txt"),
+    )
+
+    /** Fonts, software, data sources, sounds, then the 3D view: the index the licence reader route takes. */
+    val all: List<Component> get() = fonts + software + data + sounds + models3d
 }

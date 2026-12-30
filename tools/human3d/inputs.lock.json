@@ -1,0 +1,62 @@
+{
+  "human3dVersion": 4,
+  "note": "Every input of the 3D human pipeline, pinned. Empty version/revision/sha256 = not pinned yet: the build resolves and prints it (discover.py) and publish refuses to run.",
+  "mirrorRelease": "human3d-inputs",
+  "blender": {
+    "series": "4.5",
+    "version": "4.5.18",
+    "file": "blender-4.5.18-linux-x64.tar.xz",
+    "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad"
+  },
+  "gnmCode": {
+    "repo": "https://github.com/google/GNM",
+    "commit": "69a73d4e70c0daacdb2af9e71cc8e52260868781",
+    "licence": "Apache-2.0"
+  },
+  "gnmModel": {
+    "hfRepo": "google/gnm-v4",
+    "revision": "8d61589a34a9d2edbaf29a36bf280421f3aab632",
+    "path": "v4_0/gnm_body.npz",
+    "sha256": "262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353",
+    "licence": "Apache-2.0",
+    "cardSha256": "d10d5a701cd46638e3066633b4f93ccd29209210f825e69ee0c65a3cec79fceb"
+  },
+  "pick": "gnm",
+  "pickNote": "M0a bake-off (reviews/3d-human-m0.md): GNM Body v4 picked over MPFB; MPFB and its GPL-derived macro port are no longer in the pipeline (bake-off numbers kept in the report).",
+  "mhSystemAssets": {
+    "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+    "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+    "file": "makehuman_system_assets_cc0.zip",
+    "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+    "licence": "CC0-1.0",
+    "use": [
+      "skins/young_caucasian_female/young_lightskinned_female_diffuse.png",
+      "skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+      "eyes/high-poly/high-poly.obj",
+      "eyes/materials/brown_eye.png",
+      "eyes/materials/brownlight_eye.png",
+      "hair/ponytail01/ponytail01.obj",
+      "hair/ponytail01/ponytail01_diffuse.png",
+      "hair/short02/short02.obj",
+      "hair/short02/short02_diffuse.png",
+      "eyebrows/eyebrow010/eyebrow010.obj",
+      "eyebrows/eyebrow010/eyebrow010.png"
+    ],
+    "note": "Skin detail (bake.py), and since v2 the eyes, hair cards and brows (parts.py); mirrored in human3d-inputs."
+  },
+  "hdri": {
+    "name": "studio_small_09",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr",
+    "file": "studio_small_09_1k.hdr",
+    "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45",
+    "licence": "CC0-1.0",
+    "note": "Hand-picked Poly Haven studio HDRI (soft boxes, neutral); file CDN only, no API."
+  },
+  "etc2comp": {
+    "repo": "https://github.com/google/etc2comp",
+    "commit": "39422c1aa2f4889d636db5790af1d0be6ff3a226",
+    "licence": "Apache-2.0",
+    "licenseSha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+  },
+  "runner": "ubuntu-24.04"
+}

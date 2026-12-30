@@ -1,0 +1,390 @@
+package app.klabs.kinetry.rendertest
+
+import app.klabs.kinetry.core.human3d.Clip3d
+import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.render3d.GL
+import app.klabs.kinetry.core.render3d.Gles
+import app.klabs.kinetry.core.render3d.HumanRenderer
+import app.klabs.kinetry.core.render3d.Ktx1
+import app.klabs.kinetry.core.render3d.Mat4
+import app.klabs.kinetry.core.render3d.OrbitCamera
+import app.klabs.kinetry.core.render3d.RenderTier
+import app.klabs.kinetry.core.render3d.StudioProbe
+import app.klabs.kinetry.core.render3d.ViewerController
+import java.awt.image.BufferedImage
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import javax.imageio.ImageIO
+import kotlin.math.abs
+import kotlin.system.exitProcess
+
+/**
+ * Renders the 3D human with the app's own renderer on Mesa llvmpipe (R11b) and:
+ * 1. writes the golden set (5 views x squat top/bottom x both bodies, the low tier, dark look, 4 skin tones) and
+ *    compares it with tools/render-test/goldens (at most 0.5 % of pixels may differ by more than 8/255);
+ * 2. writes a 6 s orbit (one full turn while the squat plays) as frames for an MP4 + GIF (the UI critic watches it);
+ * 3. writes the posters the app's Roborazzi screenshots show in place of the GL view, and a review sheet;
+ * 4. checks GL errors, that the body is drawn (not an empty frame) and the per-frame CPU time.
+ *
+ *   run --args="<packs dir> <out dir> [goldens dir] [--write-goldens]"
+ */
+fun main(args: Array<String>) {
+    if (args.size < 2) { System.err.println("usage: <packs> <out> [goldens] [--write-goldens]"); exitProcess(2) }
+    val packs = File(args[0]); val out = File(args[1]).apply { mkdirs() }
+    val goldens = args.getOrNull(2)?.takeIf { !it.startsWith("--") }?.let(::File)
+    val writeGoldens = "--write-goldens" in args
+    println(HeadlessEgl.start())
+    val gl = LwjglGles()
+    val probe = StudioProbe.read(File(packs, "studio-probe.kprb").readBytes())
+    val failures = ArrayList<String>()
+    val report = StringBuilder()
+
+    fun renderer(sex: String, lod: Int): HumanRenderer {
+        val dir = File(packs, "body-$sex")
+        fun ktx(n: String) = Ktx1.read(File(dir, n).readBytes())
+        fun kmesh(n: String) = KMesh.read(File(dir, n).readBytes())
+        // the albedo's own skin colour, from the pack's body.json (as the manifest pins it)
+        val skin = Regex("\"albedo_skin_srgb\"\\s*:\\s*\\[\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)")
+            .find(File(dir, "body.json").readText())?.groupValues?.drop(1)?.map { it.toInt() }?.toIntArray()
+        val assets = HumanRenderer.Assets(
+            kmesh("body-$sex-lod$lod.kmesh"), sex, ktx("albedo.ktx"), probe,
+            skinMask = ktx("skinmask.ktx"), skinSrgb = skin,
+            parts = listOf(
+                HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, kmesh("body-$sex-eyes.kmesh"), ktx("eyes.ktx")),
+                HumanRenderer.Part(HumanRenderer.Part.Kind.HAIR, kmesh("body-$sex-hair.kmesh"), ktx("hair.ktx")),
+            ),
+            // as the app: the v3 normal map on the high tier (LOD0) only, when the pack has one
+            normalMap = File(dir, "normal.ktx").takeIf { lod == 0 && it.isFile }?.let { Ktx1.read(it.readBytes()) },
+            // as the app: the v4 baked occlusion on every tier, when the pack has one
+            ao = File(dir, "ao.ktx").takeIf { it.isFile }?.let { Ktx1.read(it.readBytes()) },
+        )
+        return HumanRenderer(gl).also { it.setup(assets) }
+    }
+
+    val clip = SquatClips.BODYWEIGHT
+    val bottom = ViewerController.bottomTime(clip)
+    val gw = 320; val gh = 240
+    val goldenSet = LinkedHashMap<String, BufferedImage>()
+
+    for (sex in listOf("f", "m")) {
+        val r = renderer(sex, RenderTier.HIGH.lod)
+        r.setClip(clip)
+        val target = Target(gl, gw, gh, RenderTier.HIGH.samples)
+        for ((tName, t) in listOf("top" to 0.0, "bottom" to bottom)) {
+            r.pose(t)
+            for (p in OrbitCamera.Preset.entries) {
+                val cam = OrbitCamera(); cam.preset(p, instant = true)
+                goldenSet["$sex-${p.name.lowercase()}-$tName"] = target.render(r, cam, HumanRenderer.Look.LIGHT)
+            }
+        }
+        // dark look and the four skin tones, three-quarter at the bottom
+        val cam = OrbitCamera()
+        goldenSet["$sex-dark-bottom"] = target.render(r, cam, HumanRenderer.Look.DARK)
+        if (sex == "f") {
+            for (tone in HumanRenderer.SKIN_TONES.indices) {
+                r.setTone(tone)
+                goldenSet["f-tone$tone-bottom"] = target.render(r, cam, HumanRenderer.Look.LIGHT)
+            }
+            r.setTone(0)
+        }
+        // CPU time per animated frame (pose: deformation + normals + upload + shadow) on this runner
+        val n = 120
+        val t0 = System.nanoTime()
+        for (i in 0 until n) r.pose(i / 60.0)
+        target.render(r, cam, HumanRenderer.Look.LIGHT)
+        report.append("body-$sex LOD0: pose (CPU deform + upload + shadow mask) ${"%.2f".format((System.nanoTime() - t0) / 1e6 / n)} ms/frame on llvmpipe\n")
+        r.checkError("goldens $sex")
+        target.release(); r.release()
+    }
+    // low tier: LOD1, 2x MSAA
+    run {
+        val r = renderer("f", RenderTier.LOW.lod)
+        r.setClip(clip); r.pose(bottom)
+        val target = Target(gl, gw, gh, RenderTier.LOW.samples)
+        goldenSet["f-low-three_quarter-bottom"] = target.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT)
+        target.release(); r.release()
+    }
+
+    // non-empty: the body must change a good share of the frame away from the empty studio
+    for ((k, img) in goldenSet) {
+        val frac = bodyFraction(img)
+        report.append("$k body pixels ${"%.1f".format(100 * frac)} %\n")
+        if (frac < 0.01) failures += "$k: body not drawn (${"%.2f".format(100 * frac)} % of pixels)"
+    }
+    val gdir = File(out, "goldens").apply { mkdirs() }
+    for ((k, img) in goldenSet) ImageIO.write(img, "png", File(gdir, "$k.png"))
+    if (goldens != null) {
+        if (writeGoldens) {
+            goldens.mkdirs()
+            for ((k, img) in goldenSet) ImageIO.write(img, "png", File(goldens, "$k.png"))
+            report.append("goldens written to $goldens\n")
+        } else if (goldens.isDirectory && goldens.listFiles().orEmpty().any { it.name.endsWith(".png") }) {
+            for ((k, img) in goldenSet) {
+                val f = File(goldens, "$k.png")
+                if (!f.isFile) { failures += "$k: no golden"; continue }
+                val want = ImageIO.read(f)
+                val (frac, maxd) = diff(img, want)
+                report.append("$k vs golden: ${"%.3f".format(100 * frac)} % pixels over 8/255 (max $maxd)\n")
+                if (frac > 0.005) failures += "$k differs from its golden in ${"%.2f".format(100 * frac)} % of pixels"
+            }
+        } else {
+            report.append("no goldens committed yet: compare skipped\n")
+        }
+    }
+
+    // posters for the UI screenshots (4:3 card, light and dark), and a bigger review sheet for the UI critic
+    run {
+        val r = renderer("f", 0)
+        r.setClip(clip); r.pose(0.0)
+        val big = Target(gl, 800, 600, 4)
+        val pdir = File(out, "posters").apply { mkdirs() }
+        ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(pdir, "h3d-poster-light.png"))
+        ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(pdir, "h3d-poster-dark.png"))
+        val tall = Target(gl, 540, 1080, 4)
+        // full screen frames the body between the top bar and the bottom controls, as the app does (about 11 % and 27 %)
+        fun fullCam() = OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.27f }
+        ImageIO.write(tall.render(r, fullCam(), HumanRenderer.Look.LIGHT), "png", File(pdir, "h3d-poster-full-light.png"))
+        ImageIO.write(tall.render(r, fullCam(), HumanRenderer.Look.DARK), "png", File(pdir, "h3d-poster-full-dark.png"))
+        tall.release()
+        val review = File(out, "review").apply { mkdirs() }
+        for (sex in listOf("f", "m")) {
+            val rr = if (sex == "f") r else renderer("m", 0).also { it.setClip(clip) }
+            for ((tName, t) in listOf("top" to 0.0, "mid" to 1.0, "bottom" to bottom)) {
+                rr.pose(t)
+                for (p in OrbitCamera.Preset.entries) {
+                    val cam = OrbitCamera(); cam.preset(p, instant = true)
+                    ImageIO.write(big.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "$sex-${p.name.lowercase()}-$tName.png"))
+                }
+            }
+            // close views: zoom 3x (face, knees)
+            rr.pose(bottom)
+            val cam = OrbitCamera(); cam.preset(OrbitCamera.Preset.THREE_QUARTER, true); cam.setZoom(3f)
+            ImageIO.write(big.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "$sex-zoom3-bottom.png"))
+            if (rr !== r) rr.release()
+        }
+        // close-ups through the app's own path: zoom 3x with the target on the part (what a double-tap or a pinch toward
+        // it gives), rendered at 2x and kept whole: face, hair (back, side), knee, shoulder, armpit
+        val hi = Target(gl, 1600, 1200, 4)
+        for (sex in listOf("f", "m")) {
+            val rr = if (sex == "f") r else renderer("m", 0)
+            rr.setClip(clip)
+            val shots = listOf(
+                Triple("face", 0.0, Triple(OrbitCamera.Preset.FRONT, 5, 0.06f)),
+                Triple("face34", 0.0, Triple(OrbitCamera.Preset.THREE_QUARTER, 5, 0.06f)),
+                Triple("hair-back", 0.0, Triple(OrbitCamera.Preset.BACK, 5, 0.04f)),
+                Triple("hair-side", 0.0, Triple(OrbitCamera.Preset.SIDE, 5, 0.04f)),
+                Triple("knee", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 15, 0f)),
+                Triple("shoulder", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 7, 0f)),
+                Triple("armpit", bottom, Triple(OrbitCamera.Preset.SIDE, 7, -0.05f)),
+                Triple("back", bottom, Triple(OrbitCamera.Preset.BACK, 3, 0f)),
+            )
+            // the Deep tone (the darkest, where the baked occlusion and the lower exposure show most) on the face and
+            // the back at the squat's bottom, next to the Light ones
+            val deep = setOf("face34", "back", "shoulder")
+            for (tone in listOf(0, HumanRenderer.SKIN_TONES.lastIndex)) {
+                rr.setTone(tone)
+                for ((name, t, view) in shots) {
+                    if (tone != 0 && name !in deep) continue
+                    rr.pose(t)
+                    val (preset, joint, lift) = view
+                    val j = rr.body.joints
+                    val cam = OrbitCamera(); cam.preset(preset, instant = true)
+                    cam.aspect = 4f / 3f; cam.setFit(rr.fit); cam.setZoom(3f)
+                    cam.setTarget(j[3 * joint].toFloat(), j[3 * joint + 1].toFloat() + lift, j[3 * joint + 2].toFloat(), instant = true)
+                    val suffix = if (tone == 0) "" else "-deep"
+                    ImageIO.write(hi.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(review, "closeup-$sex-$name$suffix.png"))
+                }
+                if (tone != 0) {
+                    rr.pose(bottom)
+                    ImageIO.write(big.render(rr, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(review, "$sex-three_quarter-bottom-deep.png"))
+                    val back = OrbitCamera(); back.preset(OrbitCamera.Preset.BACK, instant = true)
+                    ImageIO.write(big.render(rr, back, HumanRenderer.Look.LIGHT), "png", File(review, "$sex-back-bottom-deep.png"))
+                }
+            }
+            rr.setTone(0)
+            if (rr !== r) rr.release()
+        }
+        // the app's 3x on a standing body in the portrait full-screen view: target at the head joint (a pinch toward the
+        // face), and a double-tap on the face from the default 1x view, run through the viewer clock until it settles
+        val tallHi = Target(gl, 720, 1440, 4)
+        run {
+            r.setClip(clip); r.pose(0.0)
+            val cam = OrbitCamera(); cam.preset(OrbitCamera.Preset.FRONT, true)
+            cam.aspect = 0.5f; cam.setFit(r.fit); cam.setZoom(3f)
+            val j = r.body.joints
+            cam.setTarget(j[15].toFloat(), j[16].toFloat() + 0.06f, j[17].toFloat(), instant = true)
+            ImageIO.write(tallHi.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(review, "full-f-3x-face.png"))
+            val ctl = ViewerController(clip, reduceMotion = false)
+            ctl.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
+            var nanos = 1_000_000_000L
+            ctl.setPlaying(false)
+            // first frame: find where the face is on screen, then double-tap it
+            ctl.frame(nanos); r.pose(ctl.time)
+            tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+            val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
+            ctl.camera.viewProj(vp, 0, e)
+            Mat4.transform(vp, 0, j[15].toFloat(), j[16].toFloat() + 0.05f, j[17].toFloat() + 0.09f, q)
+            ctl.doubleTap(q[0] / q[3], q[1] / q[3])
+            var frames = 0
+            do {
+                nanos += 16_666_667L
+                val d = ctl.frame(nanos)
+                if (d.pose) r.pose(ctl.time)
+                if (d.draw) tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+                frames++
+            } while ((d.keepTicking || ctl.camera.moving) && frames < 300)
+            report.append("double-tap on the face: settled in $frames frames at zoom ${ctl.camera.zoom} (follow ${ctl.camera.followTri >= 0})\n")
+            if (ctl.camera.followTri < 0 || ctl.camera.zoom < 2.99f) failures += "double-tap on the face did not focus it"
+            ImageIO.write(tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(review, "full-f-doubletap-face.png"))
+            // and on the knee at the bottom of the squat, from the reset view
+            ctl.reset(); repeat(60) { nanos += 16_666_667L; ctl.frame(nanos) }
+            r.pose(bottom)
+            tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+            ctl.camera.viewProj(vp, 0, e)
+            val jb = r.body.joints
+            Mat4.transform(vp, 0, jb[45].toFloat(), jb[46].toFloat(), jb[47].toFloat() + 0.05f, q)
+            ctl.doubleTap(q[0] / q[3], q[1] / q[3])
+            frames = 0
+            do {
+                nanos += 16_666_667L
+                val d = ctl.frame(nanos)
+                if (d.draw) tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT)
+                frames++
+            } while ((d.keepTicking || ctl.camera.moving) && frames < 300)
+            report.append("double-tap on the knee: settled in $frames frames (follow ${ctl.camera.followTri >= 0})\n")
+            ImageIO.write(tallHi.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(review, "full-f-doubletap-knee.png"))
+        }
+        tallHi.release()
+        hi.release()
+        r.setClip(clip)
+        // every squat-family clip, three-quarter at its bottom
+        for (c in SquatClips.ALL) {
+            r.setClip(c); r.pose(ViewerController.bottomTime(c))
+            ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(review, "f-clip-${c.id}-bottom.png"))
+        }
+        big.release(); r.release()
+    }
+
+    // the orbit: one full turn in 6 s at 30 fps while the squat plays in real time (portrait, the full-screen viewer)
+    run {
+        val r = renderer("f", 0)
+        r.setClip(clip)
+        val t = Target(gl, 540, 720, 4)
+        val odir = File(out, "orbit").apply { mkdirs() }
+        val ctl = ViewerController(clip, reduceMotion = false)
+        var nanos = 1_000_000_000L
+        ctl.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
+        for (i in 0 until 180) {
+            ctl.drag(2f, 0f)
+            val d = ctl.frame(nanos)
+            if (d.pose) r.pose(ctl.time)
+            ImageIO.write(t.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(odir, "f%03d.png".format(i)))
+            nanos += 33_333_333L
+        }
+        // a second turn close up: 3x on the face (a double-tap) while the squat plays, the camera following the head
+        val cdir = File(out, "orbit-close").apply { mkdirs() }
+        val c2 = ViewerController(clip, reduceMotion = false)
+        c2.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
+        nanos = 1_000_000_000L
+        var d0 = c2.frame(nanos); r.pose(c2.time)
+        t.render(r, c2.camera, HumanRenderer.Look.LIGHT)
+        val vp = FloatArray(16); val e = FloatArray(3); val q = FloatArray(4)
+        c2.camera.viewProj(vp, 0, e)
+        val j = r.body.joints
+        Mat4.transform(vp, 0, j[15].toFloat(), j[16].toFloat() + 0.05f, j[17].toFloat() + 0.09f, q)
+        c2.doubleTap(q[0] / q[3], q[1] / q[3])
+        for (i in 0 until 180) {
+            if (i >= 15) c2.drag(2f, 0f)
+            nanos += 33_333_333L
+            d0 = c2.frame(nanos)
+            if (d0.pose) r.pose(c2.time)
+            ImageIO.write(t.render(r, c2.camera, HumanRenderer.Look.LIGHT), "png", File(cdir, "f%03d.png".format(i)))
+        }
+        t.release(); r.release()
+    }
+
+    File(out, "report.txt").writeText(report.toString() + failures.joinToString("") { "FAIL $it\n" })
+    print(report)
+    if (failures.isNotEmpty()) {
+        failures.forEach { System.err.println("FAIL $it") }
+        exitProcess(1)
+    }
+    println("render-test ok: ${goldenSet.size} goldens")
+}
+
+/** A multisampled colour + depth target resolved into a plain one for reading. */
+class Target(private val gl: Gles, val w: Int, val h: Int, samples: Int) {
+    private val msFbo = gl.genFramebuffer(); private val msColor = gl.genRenderbuffer(); private val msDepth = gl.genRenderbuffer()
+    private val fbo = gl.genFramebuffer(); private val color = gl.genRenderbuffer()
+    private val buf = ByteBuffer.allocateDirect(4 * w * h).order(ByteOrder.nativeOrder())
+
+    init {
+        val s = minOf(samples, gl.getInteger(GL.MAX_SAMPLES))
+        gl.bindRenderbuffer(GL.RENDERBUFFER, msColor)
+        gl.renderbufferStorageMultisample(GL.RENDERBUFFER, s, GL.RGBA8, w, h)
+        gl.bindRenderbuffer(GL.RENDERBUFFER, msDepth)
+        gl.renderbufferStorageMultisample(GL.RENDERBUFFER, s, GL.DEPTH_COMPONENT24, w, h)
+        gl.bindFramebuffer(GL.FRAMEBUFFER, msFbo)
+        gl.framebufferRenderbuffer(GL.FRAMEBUFFER, GL.COLOR_ATTACHMENT0, GL.RENDERBUFFER, msColor)
+        gl.framebufferRenderbuffer(GL.FRAMEBUFFER, GL.DEPTH_ATTACHMENT, GL.RENDERBUFFER, msDepth)
+        check(gl.checkFramebufferStatus(GL.FRAMEBUFFER) == GL.FRAMEBUFFER_COMPLETE) { "MSAA framebuffer incomplete" }
+        gl.bindRenderbuffer(GL.RENDERBUFFER, color)
+        gl.renderbufferStorageMultisample(GL.RENDERBUFFER, 0, GL.RGBA8, w, h)
+        gl.bindFramebuffer(GL.FRAMEBUFFER, fbo)
+        gl.framebufferRenderbuffer(GL.FRAMEBUFFER, GL.COLOR_ATTACHMENT0, GL.RENDERBUFFER, color)
+        check(gl.checkFramebufferStatus(GL.FRAMEBUFFER) == GL.FRAMEBUFFER_COMPLETE) { "resolve framebuffer incomplete" }
+        gl.bindFramebuffer(GL.FRAMEBUFFER, 0)
+    }
+
+    fun render(r: HumanRenderer, cam: OrbitCamera, look: HumanRenderer.Look): BufferedImage {
+        r.draw(msFbo, w, h, cam, look)
+        gl.bindFramebuffer(GL.READ_FRAMEBUFFER, msFbo)
+        gl.bindFramebuffer(GL.DRAW_FRAMEBUFFER, fbo)
+        gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, GL.COLOR_BUFFER_BIT, GL.NEAREST)
+        gl.bindFramebuffer(GL.READ_FRAMEBUFFER, fbo)
+        (buf as java.nio.Buffer).clear()
+        gl.readPixels(0, 0, w, h, buf)
+        r.checkError("render")
+        gl.bindFramebuffer(GL.FRAMEBUFFER, 0)
+        val img = BufferedImage(w, h, BufferedImage.TYPE_INT_RGB)
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = 4 * ((h - 1 - y) * w + x)
+            val rr = buf.get(i).toInt() and 0xff; val gg = buf.get(i + 1).toInt() and 0xff; val bb = buf.get(i + 2).toInt() and 0xff
+            img.setRGB(x, y, (rr shl 16) or (gg shl 8) or bb)
+        }
+        return img
+    }
+
+    fun release() {
+        gl.deleteFramebuffer(msFbo); gl.deleteFramebuffer(fbo)
+        gl.deleteRenderbuffer(msColor); gl.deleteRenderbuffer(msDepth); gl.deleteRenderbuffer(color)
+    }
+}
+
+/** Share of pixels that are clearly not studio grey (the body: skin and clothes have colour or are much darker). */
+fun bodyFraction(img: BufferedImage): Double {
+    var n = 0
+    for (y in 0 until img.height) for (x in 0 until img.width) {
+        val c = img.getRGB(x, y)
+        val r = c shr 16 and 0xff; val g = c shr 8 and 0xff; val b = c and 0xff
+        val sat = maxOf(r, g, b) - minOf(r, g, b)
+        if (sat > 22) n++
+    }
+    return n.toDouble() / (img.width * img.height)
+}
+
+/** (fraction of pixels whose largest channel difference is over 8, the largest difference). */
+fun diff(a: BufferedImage, b: BufferedImage): Pair<Double, Int> {
+    if (a.width != b.width || a.height != b.height) return 1.0 to 255
+    var n = 0; var maxd = 0
+    for (y in 0 until a.height) for (x in 0 until a.width) {
+        val p = a.getRGB(x, y); val q = b.getRGB(x, y)
+        var d = 0
+        for (s in intArrayOf(16, 8, 0)) d = maxOf(d, abs((p shr s and 0xff) - (q shr s and 0xff)))
+        if (d > 8) n++
+        if (d > maxd) maxd = d
+    }
+    return n.toDouble() / (a.width * a.height) to maxd
+}

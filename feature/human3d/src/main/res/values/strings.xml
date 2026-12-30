@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 3D view (M2). The detail screen's switch over the move's picture. -->
+    <string name="h3d_tab_drawing">Drawing</string>
+    <string name="h3d_tab_3d">3D</string>
+
+    <!-- First open: setup card. -->
+    <string name="h3d_setup_title">See this move in 3D</string>
+    <string name="h3d_setup_body">A 3D person does the move. Turn it all the way round, zoom in and slow it down. One download, then it works offline.</string>
+    <string name="h3d_body_title">Body</string>
+    <string name="h3d_body_female">Female</string>
+    <string name="h3d_body_male">Male</string>
+    <string name="h3d_body_note">You can change this later in Settings → 3D view.</string>
+    <string name="h3d_body_needs_download">This body isn\'t downloaded yet. It downloads when you tap Download.</string>
+    <string name="h3d_wifi_only">Download on Wi-Fi only</string>
+    <string name="h3d_wifi_only_sub">Waits for Wi-Fi before it downloads.</string>
+    <string name="h3d_download_size">Download (%1$s)</string>
+    <string name="h3d_download">Download</string>
+    <string name="h3d_not_now">Not now</string>
+    <!-- %1$s: Female or Male; %2$s: the download's size. -->
+    <string name="h3d_waiting_wifi">%1$s body, %2$s, waits for Wi-Fi.</string>
+    <string name="h3d_waiting_connection">%1$s body, %2$s, waits for a connection.</string>
+    <string name="h3d_waiting_space">%1$s body, %2$s, waits for free space on the phone.</string>
+    <string name="h3d_use_mobile">Use mobile data this time</string>
+    <string name="h3d_downloading">Downloading… %1$s of %2$s</string>
+    <string name="h3d_cancel">Cancel</string>
+    <string name="h3d_try_again">Try again</string>
+    <string name="h3d_failed_check">The download didn\'t pass its safety check, so nothing was kept. Try again.</string>
+    <string name="h3d_failed_network">The download stopped. Check your connection and try again.</string>
+    <string name="h3d_failed_space">There isn\'t enough free space for the 3D files.</string>
+    <string name="h3d_failed_files">The 3D files on this phone didn\'t pass their check, so they were removed. Download them again.</string>
+    <string name="h3d_failed_other">The download didn\'t finish. Try again.</string>
+    <string name="h3d_unavailable">The 3D view couldn\'t start on this phone, so the drawing is shown.</string>
+
+    <!-- The view and its controls. -->
+    <string name="h3d_loading">Getting the 3D view ready…</string>
+    <string name="h3d_play">Play</string>
+    <string name="h3d_pause">Pause</string>
+    <string name="h3d_half_speed">Half speed</string>
+    <string name="h3d_on">On</string>
+    <string name="h3d_off">Off</string>
+    <string name="h3d_reset">Reset view</string>
+    <string name="h3d_full_screen">Full screen</string>
+    <string name="h3d_close">Close</string>
+    <string name="h3d_without_weight">Shown without the weight.</string>
+    <string name="h3d_hint_inline">Drag sideways to turn. Open full screen to zoom.</string>
+    <string name="h3d_hint_full">Drag to turn. Pinch to zoom. Double-tap a part to zoom in on it, again to zoom out.</string>
+    <string name="h3d_hot">The motion is paused while the phone cools down.</string>
+    <string name="h3d_preset_front">Front</string>
+    <string name="h3d_preset_three_quarter">Angle</string>
+    <string name="h3d_preset_side">Side</string>
+    <string name="h3d_preset_back">Back</string>
+    <string name="h3d_preset_top">Top</string>
+
+    <!-- TalkBack. -->
+    <string name="h3d_view_desc">3D view of %1$s, seen from %2$s. %3$s</string>
+    <string name="h3d_facing_front">the front</string>
+    <string name="h3d_facing_three_quarter">the front-left</string>
+    <string name="h3d_facing_side">the left side</string>
+    <string name="h3d_facing_back">the back</string>
+    <string name="h3d_facing_top">above</string>
+    <string name="h3d_state_playing">Playing.</string>
+    <string name="h3d_state_half">Playing at half speed.</string>
+    <string name="h3d_state_paused">Paused.</string>
+    <string name="h3d_turn_left">Turn left</string>
+    <string name="h3d_turn_right">Turn right</string>
+    <string name="h3d_zoom_in">Zoom in</string>
+    <string name="h3d_zoom_out">Zoom out</string>
+    <string name="h3d_show_from">Show from: %1$s</string>
+
+    <!-- Settings → 3D view. -->
+    <string name="h3d_settings_title">3D view</string>
+    <string name="h3d_settings_row_sub">Body, skin tone, quality and downloads</string>
+    <string name="h3d_settings_intro">The 3D person shows squat moves. It is drawn on your phone from files you download once.</string>
+    <string name="h3d_skin_tone">Skin tone</string>
+    <string name="h3d_tone_light">Light</string>
+    <string name="h3d_tone_medium">Medium</string>
+    <string name="h3d_tone_brown">Brown</string>
+    <string name="h3d_tone_deep">Deep</string>
+    <string name="h3d_quality">Quality</string>
+    <string name="h3d_quality_sub">Battery saver draws a lighter body at 30 frames a second.</string>
+    <string name="h3d_quality_auto">Auto</string>
+    <string name="h3d_quality_high">High</string>
+    <string name="h3d_quality_saver">Battery saver</string>
+    <string name="h3d_downloads">Downloads</string>
+    <string name="h3d_files">3D files on this phone</string>
+    <string name="h3d_none_installed">None</string>
+    <string name="h3d_delete">Delete 3D files</string>
+    <string name="h3d_deleted">3D files deleted.</string>
+    <string name="h3d_privacy">Files come from Kinetry\'s own GitHub releases and are checked before use. Nothing is sent from your phone.</string>
+    <string name="h3d_credits">Credits</string>
+    <string name="h3d_credit_gnm">Body: GNM Body v4 by Google, Apache License 2.0, modified.</string>
+    <string name="h3d_credit_skin">Skin detail, eyes, brows and hair: MakeHuman system assets, CC0.</string>
+    <string name="h3d_credit_light">Studio light: Poly Haven, CC0.</string>
+</resources>
