@@ -49,7 +49,7 @@ New stills, side goldens and 1×/½× clips of every move: screens/3d-m3 (re-sho
 | 1b | Done. Sumo plays the hang: arms long (elbows 10°), the palms on the top head's flat sides, fingers hooked under it, bell between the legs. | B2 passes: middle 10–13 cm below the pelvis, ≥ 6.4 cm off the thighs, ≥ 11 cm off the floor. |
 | 2 | Done (optional). Curl top at 132° with 2.5° more abduction. | Head to bell 9.2/9.9 cm; bells 4.7/10.3 cm apart. |
 | 3 | Done. Jog: loose fists (grip 0.8, thumb over), palms facing in, swing ×1.35. | B4 passes; swing 15 cm, arm/leg −0.82…−0.86. |
-| 4 | Done. Bottom inset may reach 0.5 (top stays 0.35); the credit is shorter (finding 7). | B6 passes. |
+| 4 | Done. Bottom inset may reach 0.5 (top stays 0.35); the credit is shorter (finding 7). | B6 passes. ui/86d-h3d-walk-full-big-text: feet clear above the chips (its poster is framed at the 0.44 inset; the live camera takes the measured one). |
 | 5 | Done. Walk: elbows ×0.7 of the averages (16–37°), 5° more abduction (hands ≥ 33 cm apart at the midline check), palms toward the thighs, half curl. | |
 | 6 | Done. Forearms parallel (hands 2 cm inside the shoulders, fingers turned in 6°), neck neutral (finding 8). Fingers are the pack's relaxed hand (no finger bones). | |
 | 7 | Done. "Walk/jog: averaged from Carter et al. 2024, Univ. of Bath data 1341, CC BY 4.0." (EN/HI); the full credit stays in Settings and Licences. A Licences link is not added (the screen lives in the app module). | |
