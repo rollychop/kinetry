@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.PoseAnalyzerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-30T05:43:21.048Z" hostname="runnervmee2he" time="9.837">
+  <properties/>
+  <testcase name="anOddPixelStrideFallsBackToCameraXsOwnConversion" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="8.851"/>
+  <testcase name="timestampsStrictlyIncreaseEvenWhenFramesShareAMillisecond" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="0.127"/>
+  <testcase name="everyRotationTurnsTheImageTheWayTheOverlayAssumes" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="0.234"/>
+  <testcase name="framesAreClosedWhenThereIsNoDetector" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="0.083"/>
+  <testcase name="paddedRowsArePackedWithoutCameraXsAllocatingConversion" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="0.11"/>
+  <testcase name="sizeChangesMidStreamReallocateTheBitmaps" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="0.064"/>
+  <testcase name="aFrameThatCannotBeConvertedIsStillClosed" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="0.182"/>
+  <testcase name="aFrameThatCannotBeConvertedDoesNotThrow" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="0.096"/>
+  <testcase name="droppedFramesDoNotUseUpTimestampsAndAreStillClosed" classname="app.klabs.kinetry.camera.PoseAnalyzerTest" time="0.072"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.BarcodeFlowTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T05:40:17.981Z" hostname="runnervmee2he" time="3.58">
+  <properties/>
+  <testcase name="notFoundOffersAddAsMineAndScanAgain" classname="app.klabs.kinetry.diet.d4.BarcodeFlowTest" time="0.265"/>
+  <testcase name="typedNumberIsCheckedBeforeLookup" classname="app.klabs.kinetry.diet.d4.BarcodeFlowTest" time="0.748"/>
+  <testcase name="routeWithoutCameraTypesLooksUpAndLogsOnlyOnAdd" classname="app.klabs.kinetry.diet.d4.BarcodeFlowTest" time="0.905"/>
+  <testcase name="notFoundWithoutDataOffersOneOutlinedDownload" classname="app.klabs.kinetry.diet.d4.BarcodeFlowTest" time="0.252"/>
+  <testcase name="hideCaloriesShowsNoKcalOnTheProduct" classname="app.klabs.kinetry.diet.d4.BarcodeFlowTest" time="0.628"/>
+  <testcase name="barcodeDataIsOfferedAndFetchedOnlyOnTap" classname="app.klabs.kinetry.diet.d4.BarcodeFlowTest" time="0.229"/>
+  <testcase name="routeNotFoundGoesToMyFoodWithTheNumber" classname="app.klabs.kinetry.diet.d4.BarcodeFlowTest" time="0.553"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

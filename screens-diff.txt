@@ -1,0 +1,16 @@
+Compared 1070 screenshots (1070 base, 1082 new): 15 differences
+  added    86b-h3d-curl-big-text.png
+  added    86b-h3d-curl-dark.png
+  added    86b-h3d-curl-hindi.png
+  added    86b-h3d-curl-light.png
+  added    86c-h3d-walk-big-text.png
+  added    86c-h3d-walk-dark.png
+  added    86c-h3d-walk-hindi.png
+  added    86c-h3d-walk-light.png
+  added    86d-h3d-walk-full-big-text.png
+  added    86d-h3d-walk-full-dark.png
+  added    86d-h3d-walk-full-hindi.png
+  added    86d-h3d-walk-full-light.png
+  changed  97e-breath-licences-dark.png: 659572 pixels changed, box x60-1019 y168-2045
+  changed  97e-breath-licences-hindi.png: 710977 pixels changed, box x60-1019 y168-2099
+  changed  97e-breath-licences-light.png: 659878 pixels changed, box x60-1019 y168-2045

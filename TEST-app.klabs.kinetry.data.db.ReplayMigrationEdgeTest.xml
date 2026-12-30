@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.db.ReplayMigrationEdgeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T05:43:51.782Z" hostname="runnervmee2he" time="0.269">
+  <properties/>
+  <testcase name="theV2SchemaColumnIsNullableTextWithNoDefault" classname="app.klabs.kinetry.data.db.ReplayMigrationEdgeTest" time="0.118"/>
+  <testcase name="aFullVersionOneLogMigratesAndWorksWithReplays" classname="app.klabs.kinetry.data.db.ReplayMigrationEdgeTest" time="0.15"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

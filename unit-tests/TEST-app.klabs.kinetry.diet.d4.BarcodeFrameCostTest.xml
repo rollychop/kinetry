@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.BarcodeFrameCostTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T05:40:21.562Z" hostname="runnervmee2he" time="0.249">
+  <properties/>
+  <testcase name="aMissFrameAllocatesNoFullFrameCopy" classname="app.klabs.kinetry.diet.d4.BarcodeFrameCostTest" time="0.085"/>
+  <testcase name="packHeldAcrossTheProductionGuideBand" classname="app.klabs.kinetry.diet.d4.BarcodeFrameCostTest" time="0.013"/>
+  <testcase name="bandFromTheGuideBoxOnScreen" classname="app.klabs.kinetry.diet.d4.BarcodeFrameCostTest" time="0.011"/>
+  <testcase name="aMissFrameStaysUnderFortyMilliseconds" classname="app.klabs.kinetry.diet.d4.BarcodeFrameCostTest" time="0.094"/>
+  <testcase name="theBandMapsThroughEveryRotation" classname="app.klabs.kinetry.diet.d4.BarcodeFrameCostTest" time="0.028"/>
+  <testcase name="alternatingReadsAPackHeldAcrossOnEveryOtherFrameAndThenEveryFrame" classname="app.klabs.kinetry.diet.d4.BarcodeFrameCostTest" time="0.013"/>
+  <testcase name="aCodeOutsideTheBandIsNotRead" classname="app.klabs.kinetry.diet.d4.BarcodeFrameCostTest" time="0.004"/>
+  <system-out><![CDATA[barcode miss frame: 77107 bytes allocated
+barcode miss frame: median 1.89 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

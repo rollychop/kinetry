@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.RealBreathBreakTest" tests="34" skipped="0" failures="0" errors="0" timestamp="2026-12-30T05:36:07.649Z" hostname="runnervmee2he" time="5.227">
+  <properties/>
+  <testcase name="speechDucksARepExhale12Db" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.057"/>
+  <testcase name="aHoldTooShortForItsFirstBreathPlaysNoBed" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.026"/>
+  <testcase name="loopsStayUnderSixMegabytesAtHighOutputRates" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.026"/>
+  <testcase name="theSameSeedIsTheSameLoopAtEveryRate" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.791"/>
+  <testcase name="everyPhaseOfEveryPaceIsAudibleToNearItsEnd" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="1.308"/>
+  <testcase name="phaseHandlesTinyHugeAndOddLengths" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.103"/>
+  <testcase name="aShotExactlyLateMsLatePlaysAndClearStopsEverything" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.024"/>
+  <testcase name="firstMinuteStopsAtATurnForEveryPace" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.023"/>
+  <testcase name="loopsStayUnderSixMegabytesAtTheUsualOutputRates" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.023"/>
+  <testcase name="theDefaultPaceRotatesSeveralShippedTakes" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.026"/>
+  <testcase name="aStyleFallbackMidDuckChangesDepthWithoutAStep" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.036"/>
+  <testcase name="takesThatFailToDecodeGiveAirEvenIfALoopIsCached" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.022"/>
+  <testcase name="everyPaceRendersAWholeQuietEdgedLevelledLoop" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="1.62"/>
+  <testcase name="aHoldOnAirStaysOnAirAfterAPause" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.023"/>
+  <testcase name="shotsAtChunkEdgesPlayWholeAndOverlapsClipSafely" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.032"/>
+  <testcase name="aPaceChangeMidHoldFadesOutThenInWithNoClick" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.047"/>
+  <testcase name="aOneSetMoveAndTheSecondMoveStillGetTheirFirstSet" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.033"/>
+  <testcase name="aBedThatStartsDuckedRampsFromSilenceToTheDuck" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.029"/>
+  <testcase name="pauseSkipAndCloseFadeToExactSilence" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.052"/>
+  <testcase name="theFallbackDecisionIsMadeAtTheGraceEdge" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.028"/>
+  <testcase name="repExhalesFollowTheTempoAndStopAtThree" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.028"/>
+  <testcase name="renderWithoutTakesThrowsSoTheCallerFallsBackToAir" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.024"/>
+  <testcase name="aShotIsNeverStartedTwiceAcrossReplans" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.025"/>
+  <testcase name="theSoundLabIsDebugOnlyEverywhereItIsReached" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.031"/>
+  <testcase name="stretchAtTheShippedFactorsKeepsTheLevelSteady" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.062"/>
+  <testcase name="repExhalesAreReplannedWhenTheTempoChangesMidSet" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.026"/>
+  <testcase name="decodedShippedTakesFitInThreeMegabytes" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.023"/>
+  <testcase name="duckDepthChangedWhileDuckedOnTheSameBedRampsInsteadOfJumping" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.031"/>
+  <testcase name="theRepExhaleDoesNotSitOnTheSpokenNumber" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.023"/>
+  <testcase name="takePickingIsTotalAndStable" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.03"/>
+  <testcase name="customPacesAreClampedBeforeTheyReachTheRenderer" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.023"/>
+  <testcase name="aTakeWithTheShippedLeadInStillTurnsWithin350Ms" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.411"/>
+  <testcase name="closingWithAShotSoundingFadesItAndLetsTheTrackClose" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.023"/>
+  <testcase name="anyOutputRateRendersTheRightLength" classname="app.klabs.kinetry.core.cue.RealBreathBreakTest" time="0.133"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

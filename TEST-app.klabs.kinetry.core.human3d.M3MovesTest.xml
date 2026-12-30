@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.M3MovesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T05:36:53.044Z" hostname="runnervmee2he" time="10.386">
+  <properties/>
+  <testcase name="perFramePathAllocatesNothing" classname="app.klabs.kinetry.core.human3d.M3MovesTest" time="0.565"/>
+  <testcase name="smoothLoopsWithoutPops" classname="app.klabs.kinetry.core.human3d.M3MovesTest" time="1.186"/>
+  <testcase name="movesOnTheMesh" classname="app.klabs.kinetry.core.human3d.M3MovesTest" time="8.635"/>
+  <system-out><![CDATA[m3 allocation split_squat: 0 bytes over 500 frames
+m3 allocation lunge: 0 bytes over 500 frames
+m3 allocation lunge_reverse: 0 bytes over 500 frames
+m3 allocation push_up: 0 bytes over 500 frames
+m3 allocation push_up_knees: 0 bytes over 500 frames
+m3 allocation diamond_push_up: 0 bytes over 500 frames
+m3 allocation plank_high: 0 bytes over 500 frames
+m3 allocation plank: 0 bytes over 500 frames
+m3 allocation curl: 0 bytes over 500 frames
+m3 allocation front_raise: 0 bytes over 500 frames
+m3 allocation lateral_raise: 0 bytes over 500 frames
+m3 allocation squat_goblet: 0 bytes over 500 frames
+m3 allocation squat_sumo: 0 bytes over 500 frames
+m3 allocation walk: 0 bytes over 500 frames
+m3 allocation jog: 0 bytes over 500 frames
+m3 smooth f split_squat: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 205 deg/s^2 at 2.10 s, knee_l (limit 800)
+m3 smooth f lunge: pop 0.0000 mm, velocity jump 0.15 deg/s, max accel 2069 deg/s^2 at 4.61 s, knee_r (limit 5000)
+m3 smooth f lunge_reverse: pop 0.0000 mm, velocity jump 0.18 deg/s, max accel 4039 deg/s^2 at 4.65 s, ankle_r (limit 5000)
+m3 smooth f push_up: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 369 deg/s^2 at 1.80 s, arm_r (limit 800)
+m3 smooth f push_up_knees: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 466 deg/s^2 at 1.80 s, arm_l (limit 800)
+m3 smooth f diamond_push_up: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 280 deg/s^2 at 1.90 s, arm_l (limit 800)
+m3 smooth f plank_high: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 2 deg/s^2 at 0.00 s, elbow_r (limit 800)
+m3 smooth f plank: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 0 deg/s^2 at 0.00 s, pelvis (limit 800)
+m3 smooth f curl: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 562 deg/s^2 at 1.20 s, wrist_l (limit 800)
+m3 smooth f front_raise: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 261 deg/s^2 at 1.30 s, elbow_l (limit 800)
+m3 smooth f lateral_raise: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 233 deg/s^2 at 0.00 s, arm_r (limit 800)
+m3 smooth f squat_goblet: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 393 deg/s^2 at 2.30 s, hip_l (limit 800)
+m3 smooth f squat_sumo: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 319 deg/s^2 at 2.30 s, hip_l (limit 800)
+m3 smooth f walk: pop 0.0002 mm, velocity jump 0.29 deg/s, max accel 15555 deg/s^2 at 0.19 s, hip_l (limit 24272)
+m3 smooth f jog: pop 0.0003 mm, velocity jump 0.19 deg/s, max accel 33820 deg/s^2 at 0.70 s, knee_l (limit 35984)
+m3 smooth m split_squat: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 202 deg/s^2 at 2.10 s, knee_l (limit 800)
+m3 smooth m lunge: pop 0.0000 mm, velocity jump 0.16 deg/s, max accel 2070 deg/s^2 at 4.61 s, knee_r (limit 5000)
+m3 smooth m lunge_reverse: pop 0.0000 mm, velocity jump 0.17 deg/s, max accel 4034 deg/s^2 at 4.65 s, ankle_r (limit 5000)
+m3 smooth m push_up: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 384 deg/s^2 at 1.80 s, arm_l (limit 800)
+m3 smooth m push_up_knees: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 472 deg/s^2 at 1.80 s, arm_l (limit 800)
+m3 smooth m diamond_push_up: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 290 deg/s^2 at 1.90 s, arm_l (limit 800)
+m3 smooth m plank_high: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 2 deg/s^2 at 0.00 s, arm_l (limit 800)
+m3 smooth m plank: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 0 deg/s^2 at 0.00 s, pelvis (limit 800)
+m3 smooth m curl: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 562 deg/s^2 at 1.20 s, elbow_l (limit 800)
+m3 smooth m front_raise: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 261 deg/s^2 at 1.30 s, wrist_r (limit 800)
+m3 smooth m lateral_raise: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 233 deg/s^2 at 0.00 s, elbow_l (limit 800)
+m3 smooth m squat_goblet: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 482 deg/s^2 at 2.30 s, hip_l (limit 800)
+m3 smooth m squat_sumo: pop 0.0000 mm, velocity jump 0.00 deg/s, max accel 432 deg/s^2 at 2.30 s, hip_l (limit 800)
+m3 smooth m walk: pop 0.0002 mm, velocity jump 0.30 deg/s, max accel 16470 deg/s^2 at 0.42 s, knee_l (limit 24272)
+m3 smooth m jog: pop 0.0003 mm, velocity jump 0.20 deg/s, max accel 29272 deg/s^2 at 0.70 s, knee_r (limit 35984)
+m3 f split_squat: slide 0.00 mm (left ball 0.00-0.14 s), lowest -0.00 mm (left_toe_base at 1.16 s), CoM margin 3.6 cm, IK miss 0.00 mm, knee 0.972, elbow 0.992 at 1.80 s
+m3 f lunge: slide 0.00 mm (right foot 1.52-3.20 s), lowest -0.00 mm (left_toe_base at 1.12 s), CoM margin 2.2 cm, IK miss 0.00 mm, knee 0.972, elbow 0.992 at 3.33 s
+m3 f lunge_reverse: slide 0.00 mm (right ball 1.64-1.68 s), lowest -0.00 mm (right_toe_base at 0.20 s), CoM margin 3.4 cm, IK miss 0.00 mm, knee 0.974, elbow 0.992 at 3.33 s
+m3 f push_up: slide 0.00 mm (right ball 0.00-1.60 s), lowest -0.08 mm (left_toe_base at 1.60 s), CoM margin 24.3 cm, IK miss 0.00 mm, knee 0.998, elbow 0.975 at 1.60 s
+m3 f push_up_knees: slide 0.74 mm (left knee 0.00-1.60 s), lowest 0.36 mm (right_leg_twist_3 at 0.58 s), CoM margin 21.7 cm, IK miss 0.00 mm, knee 0.974, elbow 0.958 at 1.60 s
+m3 f diamond_push_up: slide 0.00 mm (left ball 0.00-1.70 s), lowest -0.08 mm (left_toe_base at 1.70 s), CoM margin 14.6 cm, IK miss 0.00 mm, knee 0.998, elbow 0.957 at 1.70 s
+m3 f plank_high: slide 0.00 mm (left ball 0.00-2.00 s), lowest -0.05 mm (left_toe_base at 2.00 s), CoM margin 24.3 cm, IK miss 0.00 mm, knee 1.002, elbow 0.983 at 2.00 s
+m3 f plank: slide 0.00 mm (), lowest -0.09 mm (left_toe_base at 0.00 s), CoM margin 22.6 cm, IK miss 0.00 mm, knee 0.994, elbow 1.059 at 0.00 s
+m3 f curl: slide 0.00 mm (left foot 0.00-0.66 s), lowest -0.00 mm (right_toe_base at 2.89 s), CoM margin 10.7 cm, IK miss 0.00 mm, in prop 0, knee 1.011, elbow 0.966 at 1.22 s
+m3 f front_raise: slide 0.00 mm (right foot 0.00-2.33 s), lowest -0.00 mm (left_toe_base at 1.73 s), CoM margin 10.7 cm, IK miss 0.00 mm, in prop 0, knee 1.011, elbow 1.077 at 1.30 s
+m3 f lateral_raise: slide 0.00 mm (left foot 0.00-0.30 s), lowest -0.00 mm (left_toe_base at 0.23 s), CoM margin 10.7 cm, IK miss 0.00 mm, in prop 0, knee 1.011, elbow 1.000 at 1.32 s
+m3 f squat_goblet: slide 0.00 mm (left foot 0.00-2.26 s), lowest -0.00 mm (left_toe_base at 0.24 s), CoM margin 10.1 cm, IK miss 0.00 mm, in prop 0, knee 0.927, elbow 0.905 at 2.02 s
+m3 f squat_sumo: slide 0.00 mm (left foot 0.00-1.42 s), lowest -0.00 mm (right_toe_base at 3.57 s), CoM margin 8.8 cm, IK miss 0.00 mm, in prop 0, knee 0.943, elbow 0.905 at 2.02 s
+m3 f walk: slide 1.83 mm (right foot 0.00-0.22 s), lowest -0.23 mm (left_foot at 0.62 s), IK miss 0.00 mm, knee 1.047, elbow 0.997 at 0.17 s
+m3 f jog: slide 0.38 mm (right foot 0.00-0.04 s), lowest -0.24 mm (left_foot at 0.37 s), IK miss 0.00 mm, knee 0.996, elbow 0.964 at 0.06 s
+m3 m split_squat: slide 0.00 mm (right foot 0.00-2.15 s), lowest -0.00 mm (right_toe_base at 0.03 s), CoM margin 3.7 cm, IK miss 0.00 mm, knee 0.962, elbow 0.998 at 1.80 s
+m3 m lunge: slide 0.00 mm (right foot 1.52-3.60 s), lowest -0.00 mm (right_toe_base at 0.44 s), CoM margin 2.4 cm, IK miss 0.00 mm, knee 0.963, elbow 0.998 at 3.33 s
+m3 m lunge_reverse: slide 0.00 mm (right ball 1.64-2.04 s), lowest -0.00 mm (right_toe_base at 0.88 s), CoM margin 3.4 cm, IK miss 0.00 mm, knee 0.966, elbow 0.998 at 3.33 s
+m3 m push_up: slide 0.01 mm (left ball 0.00-1.60 s), lowest -0.01 mm (left_toe_base at 0.00 s), CoM margin 26.8 cm, IK miss 0.00 mm, knee 0.990, elbow 0.979 at 1.60 s
+m3 m push_up_knees: slide 0.59 mm (left knee 0.00-1.92 s), lowest -0.82 mm (right_leg_twist_3 at 1.14 s), CoM margin 23.4 cm, IK miss 0.00 mm, knee 0.970, elbow 0.964 at 1.60 s
+m3 m diamond_push_up: slide 0.01 mm (right ball 0.00-1.70 s), lowest -0.01 mm (left_toe_base at 0.00 s), CoM margin 15.4 cm, IK miss 0.00 mm, knee 0.990, elbow 0.978 at 1.70 s
+m3 m plank_high: slide 0.00 mm (left ball 0.00-2.00 s), lowest -0.01 mm (left_toe_base at 0.00 s), CoM margin 26.8 cm, IK miss 0.00 mm, knee 0.983, elbow 0.992 at 2.00 s
+m3 m plank: slide 0.00 mm (), lowest 0.10 mm (left_toe_base at 0.00 s), CoM margin 24.2 cm, IK miss 0.00 mm, knee 0.990, elbow 1.033 at 0.00 s
+m3 m curl: slide 0.00 mm (right foot 0.00-3.44 s), lowest -0.00 mm (right_toe_base at 0.26 s), CoM margin 11.3 cm, IK miss 0.00 mm, in prop 0, knee 1.010, elbow 0.968 at 1.22 s
+m3 m front_raise: slide 0.00 mm (left foot 0.00-0.05 s), lowest -0.00 mm (left_foot at 3.30 s), CoM margin 11.3 cm, IK miss 0.00 mm, in prop 0, knee 1.010, elbow 1.044 at 1.30 s
+m3 m lateral_raise: slide 0.00 mm (left foot 0.00-0.03 s), lowest -0.00 mm (left_foot at 0.20 s), CoM margin 11.3 cm, IK miss 0.00 mm, in prop 0, knee 1.010, elbow 1.005 at 1.32 s
+m3 m squat_goblet: slide 0.00 mm (left foot 0.00-1.67 s), lowest -0.00 mm (right_toe_base at 0.22 s), CoM margin 10.9 cm, IK miss 0.00 mm, in prop 0, knee 0.954, elbow 0.927 at 2.02 s
+m3 m squat_sumo: slide 0.00 mm (left foot 0.00-1.45 s), lowest -0.00 mm (left_foot at 0.48 s), CoM margin 9.4 cm, IK miss 0.00 mm, in prop 0, knee 0.964, elbow 0.911 at 2.02 s
+m3 m walk: slide 1.98 mm (right foot 0.00-0.24 s), lowest -0.29 mm (left_foot at 0.66 s), IK miss 0.00 mm, knee 1.027, elbow 1.013 at 0.17 s
+m3 m jog: slide 0.45 mm (right foot 0.00-0.06 s), lowest -0.29 mm (left_foot at 0.41 s), IK miss 0.00 mm, knee 0.974, elbow 0.979 at 0.06 s
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
