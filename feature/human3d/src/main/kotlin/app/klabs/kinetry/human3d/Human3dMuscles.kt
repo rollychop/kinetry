@@ -195,11 +195,11 @@ internal fun rememberMuscles(
 
 /**
  * The highlights' colours on screen (display sRGB of the renderer's [HumanRenderer.HIGHLIGHT] and [HumanRenderer.ALSO]):
- * Main a saturated orange, Also a pale amber (lighter by more than 15 L*), so the two read apart on the body and in the
+ * Main a deep orange, Also a light peach (lighter by more than 15 L* on the body: the render test checks it), so the two read apart on the body and in the
  * legend, and the legend's words name them too (UI 1).
  */
-internal val HighlightColor = Color(0xFFF79438)
-internal val AlsoColor = Color(0xFFF9DDB0)
+internal val HighlightColor = Color(0xFFE78227)
+internal val AlsoColor = Color(0xFFFFC58A)
 
 /** Bytes as megabytes with two decimals, rounded half up (0.98 for 979,912 B): one unit for both sides (UI 10). */
 internal fun mb(bytes: Long): String = String.format(Locale.ROOT, "%.2f", java.math.BigDecimal(bytes).divide(java.math.BigDecimal(1_000_000)).setScale(2, java.math.RoundingMode.HALF_UP))
@@ -217,7 +217,7 @@ internal fun musclesDescription(mus: MusclesState, primary: List<Pair<Muscle, St
 
 /**
  * Under the inline view: Skin | Muscles, then in Muscles mode either the pack's download card or the legend (main
- * muscles in orange, helpers in pale amber, named in words so nothing relies on colour; a chip flashes its muscles on
+ * muscles in orange, helpers in light peach, named in words so nothing relies on colour; a chip flashes its muscles on
  * the body), the "illustrative" line, the tapped name and the pack's credit.
  */
 @OptIn(ExperimentalLayoutApi::class)

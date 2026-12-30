@@ -1044,10 +1044,13 @@ class HumanRenderer(private val gl: Gles) {
         const val MUSCLE_ROUGHNESS = 0.42f
         const val MUSCLE_SPECULAR = 0.6f
         const val MUSCLE_AMBIENT = 0.34f
-        /** Main (level 1): saturated orange, display #F79438 flat. */
-        val HIGHLIGHT = floatArrayOf(0.93f, 0.30f, 0.04f)
-        /** Also (level 0.5): pale amber, display #F9DDB0 flat; lighter than Main by more than 15 L* (UI critique M4 #1). */
-        val ALSO = floatArrayOf(0.947f, 0.723f, 0.434f)
+        /** Main (level 1): deep saturated orange, display #E78227 flat. */
+        val HIGHLIGHT = floatArrayOf(0.80f, 0.22f, 0.02f)
+        /**
+         * Also (level 0.5): light peach, display #FFC58A flat: lighter than Main by more than 15 L* (UI critique M4 #1)
+         * and more saturated than the ivory bones, so it reads as "lit, less" and never as bone.
+         */
+        val ALSO = floatArrayOf(1.0f, 0.558f, 0.254f)
         /** Rounds of blur from the opaque head, hands and feet into the glass skin (about 2–3 cm). */
         const val OPAQUE_BLEND_ROUNDS = 4
         /** Eyes: glossy (the catchlight), and a little less diffuse light (the lids shade them). */

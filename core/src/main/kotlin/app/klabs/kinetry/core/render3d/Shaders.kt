@@ -217,7 +217,7 @@ void main() {
     float alpha = 1.0;
 #ifdef MUSCLE
     float lv = uLevel[vGroup / 4][vGroup % 4];
-    // which colour a lit group takes: 1 main (uHighlight, saturated orange), 0.5 also (uAlso, pale amber), from a fixed
+    // which colour a lit group takes: 1 main (uHighlight, deep orange), 0.5 also (uAlso, light peach), from a fixed
     // palette so Main and Also read apart on every muscle whatever its own colour (UI critique M4 #1)
     float isMain = step(0.75, lv);
     float isAlso = step(0.25, lv) * (1.0 - isMain);
@@ -330,7 +330,7 @@ void main() {
     vec3 c = (diffuse + spec * horizon * horizon) * uExposure;
 #ifdef MUSCLE
     // a lit muscle glows a little, so it reads in the shadow side too
-    c += (uHighlight * (0.22 * isMain) + uAlso * (0.12 * isAlso)) * uExposure;
+    c += (uHighlight * (0.22 * isMain) + uAlso * (0.30 * isAlso)) * uExposure;
 #endif
 #ifdef XRAY
     // glass skin: faint where it faces the eye, stronger at the rim (the outline stays), opaque on head, hands, feet

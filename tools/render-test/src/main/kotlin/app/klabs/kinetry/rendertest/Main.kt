@@ -223,7 +223,7 @@ fun main(args: Array<String>) {
             run {
                 val m = muscles(sex, 0)
                 val other = m.groups.indexOf("triceps")
-                for ((key, preset) in listOf("gluteus_maximus" to OrbitCamera.Preset.BACK, "vastus_lateralis" to OrbitCamera.Preset.THREE_QUARTER)) {
+                for ((key, preset) in listOf("gluteus_maximus" to OrbitCamera.Preset.BACK, "vastus_lateralis" to OrbitCamera.Preset.SIDE)) {
                     val g = m.groups.indexOf(key)
                     fun at(x: Float): BufferedImage {
                         r.setHighlight(FloatArray(m.groups.size).also { it[other] = 1f; it[g] = x })
