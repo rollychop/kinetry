@@ -59,6 +59,11 @@ internal class PlankSolver(private val mo: Motion3d) {
     private val s = DoubleArray(24)
     private val tmp = DoubleArray(18)
     private val shinRot = DoubleArray(18)
+    /** The neck's and the head's lift from the body line (extension about +X), rest-relative. */
+    private val neckLift = DoubleArray(18).also {
+        H3.rodrigues(1.0, 0.0, 0.0, -NECK_LIFT, it, 0)
+        H3.rodrigues(1.0, 0.0, 0.0, -HEAD_LIFT, it, 9)
+    }
     private val footRot = DoubleArray(18)
 
     fun evaluate(c: PlankClip, t: Double, out: Pose3d) {
@@ -67,7 +72,8 @@ internal class PlankSolver(private val mo: Motion3d) {
         // the depth runs in elbow angle (the line angle is solved for it), so the elbows bend evenly; near a straight
         // arm the line angle barely changes while the elbow does most of its turning
         val d = c.depth.at(t).coerceIn(-0.2, 1.0)
-        if (c.forearms) pose(c, thetaTop + d * 0.05)
+        // a forearm plank breathes too: the depth's small swell lifts the line a few mm about the toes
+        if (c.forearms) pose(c, thetaTop + d * FOREARM_BREATH)
         else {
             val want = reach(TOP_ELBOW + d * (c.bottomElbow - TOP_ELBOW))
             pose(c, solveTheta { th -> shoulderDist(th) - want })
@@ -86,6 +92,9 @@ internal class PlankSolver(private val mo: Motion3d) {
         // standing rest turned forward by 90 - theta about +X: up -> (0, sin, cos), face -> down
         H3.rodrigues(1.0, 0.0, 0.0, PI / 2 - theta, r, 0)
         for (j in BODY) H3.copy9(r, 0, globals, 9 * j)
+        // the neck neutral: the head in line with the spine, the gaze a little ahead of the hands (not hanging)
+        H3.mul(r, 0, neckLift, 0, globals, 9 * Motion3d.NECK)
+        H3.mul(r, 0, neckLift, 9, globals, 9 * Motion3d.HEAD)
         place(Motion3d.PELVIS)
         for (j in UPPER) mo.fk(j)
         for (sd in 0 until 2) {
@@ -124,7 +133,7 @@ internal class PlankSolver(private val mo: Motion3d) {
             mo.fk(Motion3d.ARM_L + a)
             if (c.forearms) {
                 // elbow straight below the shoulder on the floor, forearm flat ahead
-                mo.armTo(sd, wrist[3 * sd], wrist[3 * sd + 1], wrist[3 * sd + 2], sg * 0.2, -1.0, -0.3)
+                mo.armTo(sd, wrist[3 * sd], wrist[3 * sd + 1], wrist[3 * sd + 2], sg * 0.05, -1.0, -0.3)
             } else {
                 val f = c.elbowFlare * H3.DEG
                 mo.armTo(sd, wrist[3 * sd], wrist[3 * sd + 1], wrist[3 * sd + 2], sg * sin(f), 0.25, -cos(f))
@@ -139,14 +148,20 @@ internal class PlankSolver(private val mo: Motion3d) {
         prepared = c
         val f = mo.frame
         val hands = listOf(f.handL, f.handR)
-        require(hands.all { it.size == 8 }) { "plank: body frame without hands" }
+        require(hands.all { it.size >= 8 }) { "plank: body frame without hands" }
         if (c.knees) {
             require(f.kneeProfile.size >= 4) { "plank: body frame without the knee profile" }
             // the shin turned straight back from the thigh (the knee bent 90 deg, as the knee profile was measured), the
             // foot pointed along it (40 deg of plantar flexion)
+            // and turned in about the thigh's line (KNEE_SHINS_IN), so the feet come together behind instead of a V
+            val yin = DoubleArray(9); val x = DoubleArray(9)
             for (sd in 0 until 2) {
-                H3.rodrigues(1.0, 0.0, 0.0, PI / 2, shinRot, 9 * sd)
-                H3.rodrigues(1.0, 0.0, 0.0, PI / 2 + 40 * H3.DEG, footRot, 9 * sd)
+                val sg = if (sd == 0) 1.0 else -1.0
+                H3.rodrigues(0.0, 1.0, 0.0, sg * KNEE_SHINS_IN, yin, 0)
+                H3.rodrigues(1.0, 0.0, 0.0, PI / 2, x, 0)
+                H3.mul(yin, 0, x, 0, shinRot, 9 * sd)
+                H3.rodrigues(1.0, 0.0, 0.0, PI / 2 + 40 * H3.DEG, x, 0)
+                H3.mul(yin, 0, x, 0, footRot, 9 * sd)
             }
         } else {
             for (k in 0 until 3) pivotRest[k] = (rest[3 * Motion3d.TOE_L + k] + rest[3 * Motion3d.TOE_R + k]) / 2
@@ -154,12 +169,15 @@ internal class PlankSolver(private val mo: Motion3d) {
             pivotAt[1] = pivotRest[1] - (f.soleYL + f.soleYR) / 2
             pivotAt[2] = 0.0
         }
-        // flat hands: the finger axis forward (turned out by handTurn), the palm down
+        // flat hands: the fingers forward (turned out by handTurn; their own direction, not the whole hand's long axis,
+        // which the thumb pulls aside), the palm down
+        val g = DoubleArray(13)
         for (sd in 0 until 2) {
             val h = hands[sd]
             val sg = if (sd == 0) 1.0 else -1.0
             val turn = sg * c.handTurn * H3.DEG
-            H3.alignFrames(h[0], h[1], h[2], h[3], h[4], h[5], sin(turn), 0.0, cos(turn), 0.0, -1.0, 0.0, handRot, 9 * sd, tmp)
+            BodyDeformer.gripAxes(h, g)
+            H3.alignFrames(g[0], g[1], g[2], h[3], h[4], h[5], sin(turn), 0.0, cos(turn), 0.0, -1.0, 0.0, handRot, 9 * sd, tmp)
         }
         val sw = mo.dist(Motion3d.ARM_L, Motion3d.ARM_R)
         // wrists: under the shoulders at the top. The top: the line angle where the arm is straight (elbow 6 deg); the
@@ -178,7 +196,8 @@ internal class PlankSolver(private val mo: Motion3d) {
                 val a = if (sd == 0) 0 else 4
                 mo.fk(Motion3d.ARM_L + a)
                 wrist[3 * sd + 2] = joints[3 * (Motion3d.ARM_L + a) + 2] + mo.lf[sd]
-                wrist[3 * sd] = joints[3 * (Motion3d.ARM_L + a)] + (if (sd == 0) 0.02 else -0.02)
+                // forearms parallel, the hands a little inside the elbows (never a V with the hands wider)
+                wrist[3 * sd] = joints[3 * (Motion3d.ARM_L + a)] - (if (sd == 0) FOREARM_IN else -FOREARM_IN)
                 wrist[3 * sd + 1] = hands[sd][6] + HAND_CLEAR
             }
             support(c)
@@ -263,5 +282,13 @@ internal class PlankSolver(private val mo: Motion3d) {
         private const val KNEE_CLEAR = 0.0005
         /** The elbow joint's height when it rests on the floor (forearm plank, m). */
         private const val ELBOW_FLOOR = 0.041
+        /** Forearm plank: the wrists this far inside the shoulders (m), and the breath's line-angle dip per unit depth. */
+        private const val FOREARM_IN = 0.02
+        private const val FOREARM_BREATH = 0.15
+        /** Knee push-up: each shin turned in about the thigh's line (radians), ankles together behind. */
+        private val KNEE_SHINS_IN = 10 * H3.DEG
+        /** Neck and head lifted from the body line (radians, extension): a neutral neck, not a hanging head. */
+        private val NECK_LIFT = 6 * H3.DEG
+        private val HEAD_LIFT = 14 * H3.DEG
     }
 }

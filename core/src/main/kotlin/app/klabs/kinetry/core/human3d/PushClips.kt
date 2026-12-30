@@ -21,18 +21,21 @@ object PushClips {
         PlankClip("push_up_knees", p, knees = true, depth = d, keys = k)
     }
 
-    /** Diamond push-up: hands together under the chest, fingers turned in, elbows tucked back. */
-    val DIAMOND: PlankClip = run {
+    /**
+     * Close-grip push-up (the catalog's "diamond_push_up"): hands just inside the shoulders (0.8 of the shoulder joints'
+     * width), fingers forward, elbows tucked close to the sides on the way down.
+     */
+    val CLOSE_GRIP: PlankClip = run {
         val p = 3.4
         val (d, k) = rep(p, 0.4, 1.3, 0.2, 1.1)
-        PlankClip("diamond_push_up", p, handWidth = 0.42, handTurn = -38.0, elbowFlare = 22.0, bottomElbow = 88.0, depth = d, keys = k)
+        PlankClip("close_grip_push_up", p, handWidth = 0.8, handTurn = 3.0, elbowFlare = 18.0, bottomElbow = 90.0, depth = d, keys = k)
     }
 
     /** High plank: the push-up's top held, with a slow breath (a 2 % dip every 4 s). */
     val HIGH_PLANK: PlankClip = PlankClip("plank_high", 4.0, depth = Curve.of(4.0, 0.0, 0.0, 2.0, 0.02), keys = doubleArrayOf(0.0, 2.0))
 
-    /** Forearm plank: elbows under the shoulders on the floor, forearms flat, the body line still. */
-    val FOREARM_PLANK: PlankClip = PlankClip("plank", 4.0, forearms = true, depth = Curve.constant(4.0, 0.0), keys = doubleArrayOf(0.0, 2.0))
+    /** Forearm plank: elbows under the shoulders on the floor, forearms flat forward and parallel, a slow breath (as the high plank). */
+    val FOREARM_PLANK: PlankClip = PlankClip("plank", 4.0, forearms = true, handTurn = -6.0, depth = Curve.of(4.0, 0.0, 0.0, 2.0, 0.02), keys = doubleArrayOf(0.0, 2.0))
 
-    val ALL: List<PlankClip> get() = listOf(PUSH_UP, KNEE_PUSH_UP, DIAMOND, HIGH_PLANK, FOREARM_PLANK)
+    val ALL: List<PlankClip> get() = listOf(PUSH_UP, KNEE_PUSH_UP, CLOSE_GRIP, HIGH_PLANK, FOREARM_PLANK)
 }
