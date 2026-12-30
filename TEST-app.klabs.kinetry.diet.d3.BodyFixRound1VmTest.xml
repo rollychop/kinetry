@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-30T11:09:29.911Z" hostname="runnervmee2he" time="5.938">
+  <properties/>
+  <testcase name="replaceKeepsTheFlagThrottle" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.273"/>
+  <testcase name="noFastLossFlagOnMaintain" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.571"/>
+  <testcase name="oneTypoDoesNotSwitchLoseToMaintain" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.634"/>
+  <testcase name="duplicateMeasurementsInAFileImportOnce" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.268"/>
+  <testcase name="noTargetsReasonsShowNoBodyVerdicts" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.267"/>
+  <testcase name="noFlagsWithAHealthConditionOrPregnancy" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="1.104"/>
+  <testcase name="aFailedReplaceImportKeepsTheOldData" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.271"/>
+  <testcase name="fastLossAndLowIntakeShowWithALoseTarget" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.614"/>
+  <testcase name="anActivityChangeResetsAdaptiveAndAGoalOrPaceChangeKeepsIt" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.474"/>
+  <testcase name="anOldNeckIsNotCombinedAndOldReadingsNeverFeedKatch" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.263"/>
+  <testcase name="anInvalidProfileIsLeftOutAndTheRestImports" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.262"/>
+  <testcase name="hideWeightLeavesOutTheBmiOnlyEstimate" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.261"/>
+  <testcase name="noFlagsInJustTrack" classname="app.klabs.kinetry.diet.d3.BodyFixRound1VmTest" time="0.676"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

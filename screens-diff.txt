@@ -1,0 +1,9 @@
+Compared 1082 screenshots (1082 base, 1082 new): 8 differences
+  changed  86c-h3d-walk-big-text.png: 248675 pixels changed, box x60-1019 y359-1078
+  changed  86c-h3d-walk-dark.png: 241932 pixels changed, box x60-1019 y351-1070
+  changed  86c-h3d-walk-hindi.png: 248675 pixels changed, box x60-1019 y351-1070
+  changed  86c-h3d-walk-light.png: 248675 pixels changed, box x60-1019 y351-1070
+  changed  86d-h3d-walk-full-big-text.png: 633235 pixels changed, box x0-1079 y0-2399
+  changed  86d-h3d-walk-full-dark.png: 735715 pixels changed, box x0-1079 y0-2399
+  changed  86d-h3d-walk-full-hindi.png: 779456 pixels changed, box x0-1079 y0-2399
+  changed  86d-h3d-walk-full-light.png: 781975 pixels changed, box x0-1079 y0-2399
