@@ -2,7 +2,9 @@ name: Content index publish
 
 # Signs and publishes the 3D content index (reviews/3d-packs-plan.md §3, docs/release-checklist.md "Content index
 # signing key"). Run by hand from main only. Three jobs:
-#   build  - checks, picks the next seq, writes the payload bytes (no key here; Python + git only)
+#   build  - checks, picks the next seq, writes the payload bytes (no key here; Python + git only): built from main,
+#            or with "promote", the live beta payload with only seq, channel and time changed (signature, canonical
+#            bytes and the diff checked by tools/content/promote.py), so stable is exactly the beta that was checked
 #   sign   - in the content-publish environment, the only job that sees the signing key: openssl + bash, nothing
 #            built or installed, actions pinned by commit; skipped while the repository variable CONTENT_INDEX_KID
 #            is unset, and signs nothing while the CONTENT_INDEX_KEY secret is missing
@@ -17,6 +19,10 @@ on:
         type: choice
         options: [beta, stable]
         default: beta
+      promote:
+        description: "stable only: re-sign the live beta payload as it is (new seq, nothing rebuilt from main)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,8 +60,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p /tmp/pub
-          gh release download content-index -p index.json -p index-beta.json -D /tmp/pub --clobber 2>/dev/null || true
+          # a release or file not there yet is normal; any other download failure stops the publish
+          bash tools/content/sign/published.sh "$GITHUB_REPOSITORY" /tmp/pub
           seq=$(python3 -I tools/content/next_seq.py tools/content/index-src.json /tmp/pub/index.json /tmp/pub/index-beta.json)
           echo "seq=$seq" >> "$GITHUB_OUTPUT"
           echo "next seq: $seq"
@@ -63,11 +69,19 @@ jobs:
         id: payload
         env:
           CHANNEL: ${{ inputs.channel }}
+          PROMOTE: ${{ inputs.promote }}
           SEQ: ${{ steps.seq.outputs.seq }}
         run: |
           set -euo pipefail
-          python3 -I tools/content/build_index.py --seq "$SEQ" --channel "$CHANNEL" \
-            --published "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --out /tmp/payload.json
+          stamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          if [ "$PROMOTE" = true ]; then
+            [ "$CHANNEL" = stable ] || { echo "::error::promote publishes stable: pick the stable channel"; exit 1; }
+            python3 -I tools/content/promote.py /tmp/pub/index-beta.json --keys tools/content/keys \
+              --seq "$SEQ" --published "$stamp" --out /tmp/payload.json
+          else
+            python3 -I tools/content/build_index.py --seq "$SEQ" --channel "$CHANNEL" \
+              --published "$stamp" --out /tmp/payload.json
+          fi
           echo "sha=$(sha256sum /tmp/payload.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "b64=$(base64 -w0 /tmp/payload.json)" >> "$GITHUB_OUTPUT"
           if [ "$CHANNEL" = stable ]; then echo "file=index.json" >> "$GITHUB_OUTPUT"; else echo "file=index-beta.json" >> "$GITHUB_OUTPUT"; fi
@@ -75,8 +89,9 @@ jobs:
 
   sign:
     needs: build
-    # skipped (not failed) until the owner sets the key id variable: docs/release-checklist.md
-    if: vars.CONTENT_INDEX_KID != ''
+    # main only (checked here too, not just through build), and skipped (not failed) until the owner sets the key id
+    # variable: docs/release-checklist.md
+    if: github.ref == 'refs/heads/main' && vars.CONTENT_INDEX_KID != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: content-publish
@@ -127,8 +142,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OUT: ${{ needs.build.outputs.file }}
+          SEQ: ${{ needs.build.outputs.seq }}
         run: |
           set -euo pipefail
+          # the seq must still be above every live index (another run may have published since build looked)
+          bash tools/content/sign/above_live.sh "$GITHUB_REPOSITORY" "$SEQ"
           gh release view content-index -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create content-index -R "$GITHUB_REPOSITORY" --prerelease --title "Content index" \
               --notes "Signed 3D content index (ES256). Apps verify it with the public key they ship; never delete this release."
@@ -136,7 +154,7 @@ jobs:
 
   record:
     needs: [build, sign]
-    if: needs.sign.outputs.signed == '1'
+    if: github.ref == 'refs/heads/main' && needs.sign.outputs.signed == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

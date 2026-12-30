@@ -74,6 +74,11 @@ def build(human3d, muscles, src, seq=None, channel="stable", published=None):
         raise SystemExit("seq must be >= 1")
     if published:
         p["published"] = published
+    return canonical(p)
+
+
+def canonical(p):
+    """The payload bytes the publish job signs: sorted keys, no spaces, UTF-8, one trailing newline."""
     return (json.dumps(p, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
 
 

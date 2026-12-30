@@ -89,8 +89,11 @@ paste it in a chat or send it to anyone.
 - [ ] **[You]** Keep 2-factor sign-in on your GitHub account: a leaked key alone can't push content (the app only fetches
   release assets of rollychop/kinetry), a leaked key plus write access to the repo can.
 - [ ] **[You]** Publish: Actions → "Content index publish" → Run workflow on `main`, channel `beta` (debug builds read
-  `index-beta.json`), then `stable` (release builds read `index.json`). Each run signs the payload built from main with
-  a seq above every published one and records that seq on main (commit "Content index: seq N published").
+  `index-beta.json`); once beta is checked, run it again with channel `stable` and **promote** ticked: that re-signs
+  the live beta payload as it is (only seq, channel and time change; its signature and the diff are checked), so release
+  builds get exactly what was checked. Without promote a run signs the payload built from main. Every run takes a seq
+  above every published one (it stops if it can't read what is live, and checks again right before the upload) and
+  records that seq on main (commit "Content index: seq N published").
 - [ ] **[You]** Never delete the releases `python3 -I tools/content/pinned_releases.py` lists (`content-index`, and every
   `human3d-vN` / `muscles3d-vN` a shipped app pins). The publish workflow fails if one is gone.
 - [ ] **[You] If the key leaks:** delete the `CONTENT_INDEX_KEY` secret at once, make `k2` as above, add `"k1"` to
