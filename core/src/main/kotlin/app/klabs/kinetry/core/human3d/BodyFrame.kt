@@ -37,6 +37,12 @@ class BodyFrame(
      * smoothed). Empty in old fixtures.
      */
     val kneeProfile: List<Double> = emptyList(),
+    /**
+     * The foot's depth for walking: for pitches -80, -77.5 ... +35 deg (toe up +), how far the rigid foot's lowest
+     * point lies below the ankle joint with the foot turned by that pitch about it (both feet's mean). The heel rocker
+     * (pitch > 0) and the swing foot's clearance use it. Empty in old fixtures.
+     */
+    val footProfile: List<Double> = emptyList(),
 ) {
     @Serializable
     class BoneSpec(
@@ -77,13 +83,17 @@ class BodyFrame(
         val mirrored = soleL.chunked(2).map { (x, z) -> listOf(-x, z) }.asReversed().flatten()
         val y = (soleYL + soleYR) / 2
         val hr = if (handL.size == 8) listOf(-handL[0], handL[1], handL[2], -handL[3], handL[4], handL[5], handL[6], handL[7]) else handR
-        return BodyFrame(sex, heightM, nb, logicalBones, soleL, mirrored, y, y, handL, hr, kneeProfile)
+        return BodyFrame(sex, heightM, nb, logicalBones, soleL, mirrored, y, y, handL, hr, kneeProfile, footProfile)
     }
 
     companion object {
         private val JSON = Json { prettyPrint = false }
         fun fromJson(s: String): BodyFrame = JSON.decodeFromString(serializer(), s)
 
+        /** [footProfile]'s first pitch and step (degrees) and its last index. */
+        const val FOOT_FROM = -80.0
+        const val FOOT_STEP = 2.5
+        const val FOOT_STEPS = 46
         /** Sole vertices: dominant bone is the foot or toe and the vertex is within this of the floor. */
         const val SOLE_HEIGHT = 0.012
 
@@ -138,10 +148,26 @@ class BodyFrame(
             }
             // a light 1-2-1 smoothing across the angles against facets (never below the plain support: no dipping)
             val kneeProfile = raw.indices.map { i -> max(raw[i], (raw[maxOf(i - 1, 0)] + 2 * raw[i] + raw[minOf(i + 1, raw.size - 1)]) / 4) }
+            val footProfile = (0..FOOT_STEPS).map { step ->
+                val a = Math.toRadians(FOOT_FROM + FOOT_STEP * step)
+                listOf("l", "r").map { side ->
+                    val ab = mesh.logicalBone("ankle_$side"); val tb = mesh.logicalBone("toe_$side")
+                    val an = mesh.bones[ab]
+                    var depth = 0.0
+                    for (i in 0 until v) {
+                        val d = dominant(i)
+                        if (d != ab && d != tb) continue
+                        val ey = mesh.positions[3 * i + 1] - an.bindY; val ez = mesh.positions[3 * i + 2] - an.bindZ
+                        // toe up by a about +X through the ankle: y' = y cos a + z sin a
+                        depth = max(depth, -(ey * kotlin.math.cos(a) + ez * kotlin.math.sin(a)))
+                    }
+                    depth
+                }.average()
+            }
             return BodyFrame(
                 sex, maxY - minY,
                 mesh.bones.map { BoneSpec(it.name, it.parent, it.control, it.twistDriver, it.twistFraction, listOf(it.bindX, it.bindY, it.bindZ)) },
-                KMesh.LOGICAL.map { mesh.logicalBone(it) }, soles[0], soles[1], soleY[0], soleY[1], hands[0], hands[1], kneeProfile,
+                KMesh.LOGICAL.map { mesh.logicalBone(it) }, soles[0], soles[1], soleY[0], soleY[1], hands[0], hands[1], kneeProfile, footProfile,
             )
         }
 

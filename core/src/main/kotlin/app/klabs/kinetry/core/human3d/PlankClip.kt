@@ -219,21 +219,9 @@ internal class PlankSolver(private val mo: Motion3d) {
     private fun kneePivot(theta: Double) {
         val prof = mo.frame.kneeProfile
         val step = 5 * H3.DEG
-        val x = (theta / step).coerceIn(0.0, (prof.size - 1).toDouble() - 1e-9)
-        val i = x.toInt(); val u = x - i
-        var integral = 0.0
-        for (k in 0 until i) integral += segment(prof, k, 1.0)
-        integral += segment(prof, i, u)
-        val p0 = prof[maxOf(i - 1, 0)]; val p1 = prof[i]; val p2 = prof[i + 1]; val p3 = prof[minOf(i + 2, prof.size - 1)]
-        val h = 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u)
+        val h = Profile.value(prof, step, theta)
         for (k in 0 until 3) pivotRest[k] = (rest[3 * Motion3d.KNEE_L + k] + rest[3 * Motion3d.KNEE_R + k]) / 2
-        pivotAt[0] = pivotRest[0]; pivotAt[1] = h + KNEE_CLEAR; pivotAt[2] = -integral * step
-    }
-
-    /** Integral over [0, u] of Catmull-Rom segment [i] of [prof] (in samples). */
-    private fun segment(prof: List<Double>, i: Int, u: Double): Double {
-        val p0 = prof[maxOf(i - 1, 0)]; val p1 = prof[i]; val p2 = prof[i + 1]; val p3 = prof[minOf(i + 2, prof.size - 1)]
-        return 0.5 * (2 * p1 * u + (-p0 + p2) * u * u / 2 + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u * u / 3 + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u * u / 4)
+        pivotAt[0] = pivotRest[0]; pivotAt[1] = h + KNEE_CLEAR; pivotAt[2] = -Profile.integral(prof, step, theta)
     }
 
     private fun reach(elbow: Double): Double {

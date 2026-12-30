@@ -181,7 +181,9 @@ class M3MovesTest {
                 r.at(move, 0.3); r.at(move, 1.234)
                 var det = 0.0
                 for (i in a.indices) det = max(det, abs(a[i] - r.m[i]))
-                val h = 1e-4
+                // a kink shows as a jump whatever the step; a smooth curve's own acceleration adds accel * h, so a
+                // short step keeps hard gait accelerations (up to ~36000 deg/s^2) from reading as a kink
+                val h = 1e-5
                 var jump = 0.0
                 for (tk in move.keyTimes + doubleArrayOf(0.0, move.period)) {
                     val wm = omega(r, move, tk - h, tk); val wp = omega(r, move, tk, tk + h)
