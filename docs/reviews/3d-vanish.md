@@ -65,3 +65,31 @@ Found on the way (same "out of frame" family):
   sized for its long side view); a framing follow-up, not a vanish.
 - A lying move's lowest pitch is now about −3° to −1° at 0.6-1x (was −5°, under the floor); the presets (6° and up)
   and every standing move's views are as before.
+
+## Recheck 1 (independent, code + visual) — PASS
+Checked `origin/wip/3d-vanish` e7aef1b8 (code d52297d6) against main 399e0d81 (branch is on main; nothing to merge).
+- **Root cause confirmed.** Old `drag` clamped pitch at a fixed −5° with no floor check; with the floor drawn opaque
+  with depth before the body, an eye under y = 0 hides the body and leaves only the shadow edge at the horizon (matches
+  Rohit's screenshot). Mutation (`keepAboveFloor` made a no-op): the sweep fails on `f push_up`, inline, Front, 0.6x,
+  eye y −0.044 at pitch −5°; CameraFloorTest fails 4/7 (eye −0.051 Front 0.6x; −0.212 after a standing → lying fit
+  switch; 0.002 under fuzz; pinch-out 0.091). So the tests really fail on the old camera.
+- **Fix.** `keepAboveFloor` is called in `drag`, `step` (glides + fling), `zoomAt`/`zoomBy`/`setZoom`, `goTo`
+  (presets, reset, turns) and both `setFit`s (the renderer's `aim` sets the fit each frame before the view-projection,
+  so the drawn view is always clamped). Pitch velocity and goal clamped too, so a glide can't pull it back under.
+  `floorPitch` scans whole degrees then bisects (handles a non-monotonic eye height), returns `MAX_PITCH` if nothing
+  is safe; no allocations. Standing moves still reach −5° (test). NaN: drag/fling/zoomAt/setZoom/goTo/targetGoal drop
+  it; `reset` repairs yaw/pitch/zoom/offsets/velocities. Zoom buttons + TalkBack go through `zoomBy` about the band
+  centre (`qZoomY = NaN` marker; both fields are set on every queue call, so no stale marker). Mutation (`zoomBy` back
+  to (0, 0)): button test fails (target y −0.278). Joint step in `HumanRenderer.aim` only above 1x with the zoom goal
+  above 1x, no follow, no pick; preallocated buffers. Mutation (step off): the sweep fails.
+- **Drag direction unchanged:** yaw path untouched (`drag` only adds finite checks); DragDirectionTest 5/5.
+- **Tests (local, fresh packs fetched + SHA-checked, `KINETRY_H3D_REQUIRED=1`, cleanTest):** core 1333 / 0 failures
+  / 1 old skip (GlyphSheetTest); CameraFloorTest 7/7, VanishSweepTest 1/1 (23 s, really ran on packs). CI on d52297d6:
+  Debug build + 3D render goldens green (goldens 63/63 identical, vanish check least body 0.469 %).
+- **Visual:** screens/3d-vanish: push-up and plank, Back, 0.6/1/3x, both bodies: body always on screen above the
+  floor with its shadow; squat unchanged; front raise 3x Back frames the thighs (body in frame, not a vanish).
+- Nits (non-blocking, TODO): (n1) the comment above the joint step in `HumanRenderer.aim` ends mid-sentence ("else a
+  glide with the zoom's own"); (n2) `targetGoal` guards NaN but not ±inf (only finite joints/hits reach it today);
+  (n3) front raise 3x from Back looks at the thighs (nearest joint to the fit centre), a face/hands pick might read
+  better; (n4) lying moves small from Front/Back at 0.6-1x in portrait (already noted).
+Verdict: **PASS**, merge to main.
