@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.UpdateA11yTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:37:30.447Z" hostname="runnervmee2he" time="1.227">
+  <properties/>
+  <testcase name="theRestartRowStays" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.161"/>
+  <testcase name="aStalledForcedDownloadLetsTheUserGo" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.215"/>
+  <testcase name="everyTargetIsAtLeast48dp" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.156"/>
+  <testcase name="forcedScreenHasAHeadingAndAPaneTitle" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.226"/>
+  <testcase name="progressIsAnnouncedOnlyAtEachQuarter" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.231"/>
+  <testcase name="continueForNowOnlyWhenItTrulyCantUpdate" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.131"/>
+  <testcase name="backSendsTheTaskToTheBack" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.104"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

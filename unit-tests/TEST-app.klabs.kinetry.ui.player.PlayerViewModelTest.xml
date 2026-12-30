@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.PlayerViewModelTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:37:27.126Z" hostname="runnervmee2he" time="0.6">
+  <properties/>
+  <testcase name="resumesTheDraftAfterTheAppWasClosed" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.091"/>
+  <testcase name="discardSavesNothing" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.086"/>
+  <testcase name="previousValuesAndProgressionComeFromHistory" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.16"/>
+  <testcase name="survivesProcessDeathThroughSavedState" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.054"/>
+  <testcase name="logSetRestNextSetFinishAndSave" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.042"/>
+  <testcase name="editAndDeleteWithUndo" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.051"/>
+  <testcase name="nextSessionListIsClearedOnceSaved" classname="app.klabs.kinetry.ui.player.PlayerViewModelTest" time="0.102"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

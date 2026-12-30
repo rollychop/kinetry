@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.SessionGuardTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:37:28.869Z" hostname="runnervmee2he" time="1.546">
+  <properties/>
+  <testcase name="workoutPlayer" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.303"/>
+  <testcase name="twoHoldersOfTheSameKindCountSeparately" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.108"/>
+  <testcase name="anAbandonedDraftHoldsNothing" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.167"/>
+  <testcase name="dietSetup" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.081"/>
+  <testcase name="deleteAllHoldsItUntilItEnds" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.128"/>
+  <testcase name="dietQuickAdd" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.131"/>
+  <testcase name="healthConnectPermissionFlow" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.188"/>
+  <testcase name="cameraCoach" classname="app.klabs.kinetry.update.SessionGuardTest" time="0.44"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

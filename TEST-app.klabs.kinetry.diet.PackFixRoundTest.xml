@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.PackFixRoundTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:31:13.821Z" hostname="runnervmee2he" time="1.041">
+  <properties/>
+  <testcase name="removeDuringAnInstallEndsWithNothingInstalledAndNothingInTmp" classname="app.klabs.kinetry.diet.PackFixRoundTest" time="0.195"/>
+  <testcase name="aWorkerThatStartsAfterARemoveInstallsNothing" classname="app.klabs.kinetry.diet.PackFixRoundTest" time="0.234"/>
+  <testcase name="closeWaitsForARunningQuery" classname="app.klabs.kinetry.diet.PackFixRoundTest" time="0.148"/>
+  <testcase name="removeDeletesThatPacksTempFilesAndStaleOnesGoAtTheNextStart" classname="app.klabs.kinetry.diet.PackFixRoundTest" time="0.067"/>
+  <testcase name="nothingIsRequestedBeforeDownloadIsTapped" classname="app.klabs.kinetry.diet.PackFixRoundTest" time="0.267"/>
+  <testcase name="openingAPackOnAHindiPhoneDoesNotChangeTheFile" classname="app.klabs.kinetry.diet.PackFixRoundTest" time="0.071"/>
+  <testcase name="aDownloadThatKeepsFailingPausesAfterMaxAttemptsAndDropsItsPart" classname="app.klabs.kinetry.diet.PackFixRoundTest" time="0.058"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

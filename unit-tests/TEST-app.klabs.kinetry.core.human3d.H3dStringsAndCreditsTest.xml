@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.H3dStringsAndCreditsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:28:47.146Z" hostname="runnervmee2he" time="0.043">
+  <properties/>
+  <testcase name="theCreditsNameEverySourceTheManifestCredits" classname="app.klabs.kinetry.core.human3d.H3dStringsAndCreditsTest" time="0.013"/>
+  <testcase name="everyGaitClipCarriesItsCcByCredit" classname="app.klabs.kinetry.core.human3d.H3dStringsAndCreditsTest" time="0.012"/>
+  <testcase name="everyStringTheCodeUsesExists" classname="app.klabs.kinetry.core.human3d.H3dStringsAndCreditsTest" time="0.004"/>
+  <testcase name="noGaitClipPlaysWithoutItsCreditOnScreen" classname="app.klabs.kinetry.core.human3d.H3dStringsAndCreditsTest" time="0.004"/>
+  <testcase name="hindiHasEveryKeyWithTheSamePlaceholders" classname="app.klabs.kinetry.core.human3d.H3dStringsAndCreditsTest" time="0.004"/>
+  <testcase name="aGaitClipWithBrokenEventsIsRefusedAsAFormatError" classname="app.klabs.kinetry.core.human3d.H3dStringsAndCreditsTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

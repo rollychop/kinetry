@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dDragTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:30:02.635Z" hostname="runnervmee2he" time="17.677">
+  <properties/>
+  <testcase name="inlineCardSwipesTurnTheFrontWithTheFinger" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="16.129"/>
+  <testcase name="talkBackTurnRightAndLeftMoveTheFrontRightAndLeft" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="0.334"/>
+  <testcase name="fullScreenSwipesTurnTheFrontWithTheFinger" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="1.213"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

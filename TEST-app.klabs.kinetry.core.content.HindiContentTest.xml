@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.content.HindiContentTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:28:26.623Z" hostname="runnervmee2he" time="0.27">
+  <properties/>
+  <testcase name="cueFileCoversEveryYogaHoldCueOnBothSides" classname="app.klabs.kinetry.core.content.HindiContentTest" time="0.081"/>
+  <testcase name="searchWorksInHindiAndByEnglishId" classname="app.klabs.kinetry.core.content.HindiContentTest" time="0.078"/>
+  <testcase name="everyExerciseIsTranslatedFieldForField" classname="app.klabs.kinetry.core.content.HindiContentTest" time="0.046"/>
+  <testcase name="everyPlanIsTranslated" classname="app.klabs.kinetry.core.content.HindiContentTest" time="0.039"/>
+  <testcase name="loadsWithNoWarnings" classname="app.klabs.kinetry.core.content.HindiContentTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

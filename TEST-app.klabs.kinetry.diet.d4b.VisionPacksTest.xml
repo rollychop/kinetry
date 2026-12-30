@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.VisionPacksTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-30T08:33:07.853Z" hostname="runnervmee2he" time="0.589">
+  <properties/>
+  <testcase name="nothingTouchesTheNetworkBeforeTheTapAndOffMeansNoWork" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.239"/>
+  <testcase name="theFoodEmbedderKeepsItsMappedModelAsAField" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.037"/>
+  <testcase name="aModelThatIsNotTfliteIsRefused" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.041"/>
+  <testcase name="pinnedManifestMustMatch" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.034"/>
+  <testcase name="aWrongHashInstallsNothing" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.054"/>
+  <testcase name="deleteRemovesEverything" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.037"/>
+  <testcase name="aBuildWithNoPinnedModelCanDownloadNothing" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.025"/>
+  <testcase name="anIndexForAnotherModelIsRefused" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.028"/>
+  <testcase name="aNewIndexAloneDoesNotDownloadTheModelAgain" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.043"/>
+  <testcase name="downloadsIndexThenModelAndInstalls" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.05"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
