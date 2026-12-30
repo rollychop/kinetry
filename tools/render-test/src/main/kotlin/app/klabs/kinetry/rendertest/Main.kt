@@ -1,7 +1,10 @@
 package app.klabs.kinetry.rendertest
 
-import app.klabs.kinetry.core.human3d.Clip3d
 import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.ArmClips
+import app.klabs.kinetry.core.human3d.GaitMove
+import app.klabs.kinetry.core.human3d.Moves3d
+import app.klabs.kinetry.core.human3d.Prop
 import app.klabs.kinetry.core.human3d.SquatClips
 import app.klabs.kinetry.core.render3d.GL
 import app.klabs.kinetry.core.render3d.Gles
@@ -96,6 +99,18 @@ fun main(args: Array<String>) {
         target.render(r, cam, HumanRenderer.Look.LIGHT)
         report.append("body-$sex LOD0: pose (CPU deform + upload + shadow mask) ${"%.2f".format((System.nanoTime() - t0) / 1e6 / n)} ms/frame on llvmpipe\n")
         r.checkError("goldens $sex")
+        target.release(); r.release()
+    }
+    // M3 moves: each at its still pose (the bottom of a lunge, push-up or curl; mid-stance for a gait), three-quarter,
+    // both bodies, so a solver change that moves a hand, a foot or a dumbbell shows as a golden diff
+    for (sex in listOf("f", "m")) {
+        val r = renderer(sex, RenderTier.HIGH.lod)
+        val target = Target(gl, gw, gh, RenderTier.HIGH.samples)
+        for (m in Moves3d.M3) {
+            r.setClip(m); r.pose(ViewerController.bottomTime(m))
+            goldenSet["$sex-m3-${m.id}"] = target.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT)
+        }
+        r.checkError("m3 goldens $sex")
         target.release(); r.release()
     }
     // low tier: LOD1, 2x MSAA
@@ -264,6 +279,38 @@ fun main(args: Array<String>) {
             r.setClip(c); r.pose(ViewerController.bottomTime(c))
             ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(review, "f-clip-${c.id}-bottom.png"))
         }
+        // M3: every move at its still pose and its start, three-quarter and side, both bodies; the dumbbell moves dark too
+        val m3 = File(out, "review-m3").apply { mkdirs() }
+        for (sex in listOf("f", "m")) {
+            val rr = if (sex == "f") r else renderer("m", 0)
+            for (m in Moves3d.M3) {
+                rr.setClip(m)
+                for ((tName, t) in listOf("still" to ViewerController.bottomTime(m), "start" to 0.0)) {
+                    rr.pose(t)
+                    for (p in listOf(OrbitCamera.Preset.THREE_QUARTER, OrbitCamera.Preset.SIDE)) {
+                        val cam = OrbitCamera(); cam.preset(p, instant = true)
+                        ImageIO.write(big.render(rr, cam, HumanRenderer.Look.LIGHT), "png", File(m3, "$sex-${m.id}-$tName-${p.name.lowercase()}.png"))
+                    }
+                }
+                if (m.prop != Prop.NONE && sex == "f") {
+                    rr.pose(ViewerController.bottomTime(m))
+                    ImageIO.write(big.render(rr, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(m3, "f-${m.id}-still-dark.png"))
+                }
+            }
+            if (sex == "m") rr.release()
+        }
+        // posters for the M3 UI screenshots: the curl (a dumbbell) and the walk (the credit), inline and full screen
+        val pdir = File(out, "posters")
+        val tall = Target(gl, 540, 1080, 4)
+        for (m in listOf(ArmClips.CURL, GaitMove.WALK)) {
+            r.setClip(m); r.pose(ViewerController.bottomTime(m))
+            for (look in listOf(HumanRenderer.Look.LIGHT, HumanRenderer.Look.DARK)) {
+                val l = if (look == HumanRenderer.Look.DARK) "dark" else "light"
+                ImageIO.write(big.render(r, OrbitCamera(), look), "png", File(pdir, "h3d-poster-${m.id}-$l.png"))
+                ImageIO.write(tall.render(r, OrbitCamera().apply { insetTop = 0.11f; insetBottom = 0.27f }, look), "png", File(pdir, "h3d-poster-${m.id}-full-$l.png"))
+            }
+        }
+        tall.release()
         big.release(); r.release()
     }
 
