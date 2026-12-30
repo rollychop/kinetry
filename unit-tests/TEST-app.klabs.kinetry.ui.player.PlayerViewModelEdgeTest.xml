@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-30T14:52:37.106Z" hostname="runnervmee2he" time="2.965">
+  <properties/>
+  <testcase name="restPlusMinusSkipAndFinishDuringRestTellTheNotification" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.093"/>
+  <testcase name="startingANewWorkoutKeepsTheUnfinishedOne" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="1.613"/>
+  <testcase name="doubleTapOnLogSetWithNoRestLogsOnce" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.133"/>
+  <testcase name="intervalsRunOnWhileInTheBackground" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.095"/>
+  <testcase name="skippingEverythingSavesNothingAndClearsTheDraft" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.066"/>
+  <testcase name="skipMoveAndJumpDuringRestEndTheAlert" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.075"/>
+  <testcase name="restoringAfterTheRestRanOutPostsNoRestAlert" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.067"/>
+  <testcase name="resumeWithABrokenDraftStartsCleanInsteadOfCrashing" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.056"/>
+  <testcase name="backInTheForegroundAfterTheRestRanOut" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.032"/>
+  <testcase name="addSetDuringRestUpdatesTheSetCountInTheNotification" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.035"/>
+  <testcase name="savingTwiceSavesOneSession" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.095"/>
+  <testcase name="sideSwitchDoesNotPostARestAlert" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.088"/>
+  <testcase name="restoredMidHoldCarriesOnTiming" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.054"/>
+  <testcase name="doubleTapOnLogSetLogsOnceWhenARestFollows" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.124"/>
+  <testcase name="customPlanDayRunsFromTheDatabase" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.106"/>
+  <testcase name="poundUserSavesTheExactKgOfWhatTheySaw" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.085"/>
+  <testcase name="savedStateWinsOverTheDraftAndTheDraftFollowsTheState" classname="app.klabs.kinetry.ui.player.PlayerViewModelEdgeTest" time="0.117"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

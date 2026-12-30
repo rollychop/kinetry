@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.PackWorkerEdgeTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T14:46:31.571Z" hostname="runnervmee2he" time="0.545">
+  <properties/>
+  <testcase name="cancelShowsIdleAndKeepsThePart" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.075"/>
+  <testcase name="mobileDataOnceReplacesTheWaitingRequestWithAnyNetwork" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.048"/>
+  <testcase name="aCutConnectionRetriesAndTheNextRunResumes" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.033"/>
+  <testcase name="aFileThatFailsTheSqliteChecksIsNeverInstalled" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.036"/>
+  <testcase name="wifiOffUsesAnyNetwork" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.037"/>
+  <testcase name="aRefusedHostFailsAtOnceWithAHostError" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.027"/>
+  <testcase name="aServerThatIgnoresRangeStillInstalls" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.033"/>
+  <testcase name="aHashMismatchRetriesOnceThenFailsWithAnErrorAndLeavesNoFile" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.024"/>
+  <testcase name="nothingIsEnqueuedUntilDownloadIsCalled" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.035"/>
+  <testcase name="reinstallingTheSamePackReopensTheNewFile" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.055"/>
+  <testcase name="unknownPackOrNoManifestFailsWithoutFetching" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.026"/>
+  <testcase name="aCorruptGzipStopsRetryingAfterAFewAttempts" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.029"/>
+  <testcase name="progressFractionIsClamped" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.027"/>
+  <testcase name="wifiOnlyWaitsForAnUnmeteredNetworkAndRepeatedTapsKeepOneDownload" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.037"/>
+  <testcase name="anOtherwiseUnexpectedErrorIsNotSwallowed" classname="app.klabs.kinetry.diet.PackWorkerEdgeTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
