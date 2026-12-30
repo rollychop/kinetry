@@ -127,7 +127,14 @@ fun Human3dHeader(
     fullScreenOpen: Boolean = false,
     drawing: @Composable (Modifier) -> Unit,
 ) {
-    val clip = remember(exerciseId, archetype) { Human3d.clipFor(exerciseId, archetype) }
+    val ref = remember(exerciseId, archetype) { Human3d.clipFor(exerciseId, archetype) }
+    if (ref == null) { drawing(modifier); return }
+    // the move itself off the main thread (a walk or jog reads and parses its gait data); the drawing shows until it is
+    // ready, and stays if its data is missing (C4)
+    val loaded by produceState(ref.now, ref) {
+        if (value == null) value = withContext(Dispatchers.Default) { runCatching { ref.load() }.getOrNull() }
+    }
+    val clip = loaded
     if (clip == null) { drawing(modifier); return }
     val context = LocalContext.current
     val src = source ?: Human3dTestHooks.source ?: remember { Human3dPacks.get(context) }
@@ -436,21 +443,24 @@ internal class SavedView(
     var yaw: Float = Float.NaN,
     var pitch: Float = Float.NaN,
     var zoom: Float = 1f,
+    /** Seconds into the clip (a view paused at the bottom comes back at the bottom); NaN: not saved. */
+    var time: Float = Float.NaN,
 ) {
     fun applyTo(c: ViewerController) {
         playing?.let { if (it != c.playing) c.setPlaying(it) }
         if (half) c.setHalfSpeed(true)
         if (!yaw.isNaN() && !pitch.isNaN()) c.restore(yaw, pitch, zoom)
+        if (!time.isNaN()) c.seek(time.toDouble())
     }
 
     fun readFrom(c: ViewerController) {
-        playing = c.playing; half = c.halfSpeed; yaw = c.yawNow; pitch = c.pitchNow; zoom = c.zoomNow
+        playing = c.playing; half = c.halfSpeed; yaw = c.yawNow; pitch = c.pitchNow; zoom = c.zoomNow; time = c.time.toFloat()
     }
 
     companion object {
         val Saver: androidx.compose.runtime.saveable.Saver<SavedView, Any> = androidx.compose.runtime.saveable.listSaver(
-            save = { listOf(it.playing?.let { p -> if (p) 1f else 0f } ?: -1f, if (it.half) 1f else 0f, it.yaw, it.pitch, it.zoom) },
-            restore = { l -> SavedView(if (l[0] < 0f) null else l[0] > 0.5f, l[1] > 0.5f, l[2], l[3], l[4]) },
+            save = { listOf(it.playing?.let { p -> if (p) 1f else 0f } ?: -1f, if (it.half) 1f else 0f, it.yaw, it.pitch, it.zoom, it.time) },
+            restore = { l -> SavedView(if (l[0] < 0f) null else l[0] > 0.5f, l[1] > 0.5f, l[2], l[3], l[4], l.getOrElse(5) { Float.NaN }) },
         )
     }
 }

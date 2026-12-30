@@ -69,7 +69,7 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
 
     // GL thread state
     /** Seconds into the clip (looping). A still (Reduce motion) shows the bottom of the move. */
-    var time: Double = if (reduceMotion) bottomTime(clip) else 0.0
+    @Volatile var time: Double = if (reduceMotion) bottomTime(clip) else 0.0
         private set
     private var lastFrame = 0L
     private var lastDraw = 0L
@@ -113,6 +113,10 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
      * viewer sets them from its measured bars; the inline card leaves them at 0.
      */
     fun setInsets(top: Float, bottom: Float) = queue { qInsetTop = top; qInsetBottom = bottom; qDirty = true }
+
+    /** Jumps the clip to [t] seconds (a saved view after process death); applied at the next frame. */
+    fun seek(t: Double) = queue { qSeek = t; qDirty = true }
+    private var qSeek = Double.NaN
 
     /** Restores a saved view (process death): yaw, pitch and zoom jump there; the target goes home. */
     fun restore(yaw: Float, pitch: Float, zoom: Float) = queue { qRestore[0] = yaw; qRestore[1] = pitch; qRestore[2] = zoom; qRestoreSet = true }
@@ -217,6 +221,11 @@ class ViewerController(val clip: Move3d, reduceMotion: Boolean, private val onWa
             qPickX = Float.NaN
             playNow = qPlaying
             half = qHalf
+            if (!qSeek.isNaN()) {
+                time = ((qSeek % clip.period) + clip.period) % clip.period
+                qSeek = Double.NaN
+                posed = false
+            }
         }
         val wasMoving = camera.moving
         camera.step(dt)

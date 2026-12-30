@@ -92,5 +92,5 @@
     <string name="h3d_credit_gnm">Body: GNM Body v4 by Google, Apache License 2.0, modified.</string>
     <string name="h3d_credit_skin">Skin detail, eyes, brows and hair: MakeHuman system assets, CC0.</string>
     <string name="h3d_credit_light">Studio light: Poly Haven, CC0.</string>
-    <string name="h3d_credit_gait">Walk and jog: Carter J, et al. (2024), University of Bath research data 1341, CC BY 4.0, averaged.</string>
+    <string name="h3d_credit_gait">Walk/jog: averaged from Carter et al. 2024, Univ. of Bath data 1341, CC BY 4.0.</string>
 </resources>

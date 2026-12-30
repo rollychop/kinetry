@@ -108,7 +108,7 @@ class M3BreakTest {
     /**
      * Both bodies, 480 samples per loop plus the keys: planted regions slide < 2 mm (the M3 gate), also in runs that
      * cross the wrap (M3MovesTest splits them there); nothing goes 2 mm through the floor; static moves keep the CoM
-     * 2 cm inside the support; nothing but the holding hand is inside a prop.
+     * 2 cm inside the support; nothing is inside a prop (a hand's skin may press 2 mm on it).
      */
     @Test fun denseSamplingKeepsContactsBalanceAndPropsInsideTheGates() {
         val fails = ArrayList<String>()
@@ -131,7 +131,7 @@ class M3BreakTest {
                     ground[i] = body.motion.groundShift
                     for (v in 0 until mesh.vertexCount) minY = min(minY, p[3 * v + 1])
                     if (move.staticBalance && body.motion.comMargin < margin) { margin = body.motion.comMargin; marginAt = t }
-                    val n = Props.inside(body, mesh) { dominant(mesh, it) !in handBones }
+                    val n = Props.inside(body, mesh, isHand = { dominant(mesh, it) in handBones })
                     if (n > inProp) { inProp = n; inPropAt = t }
                 }
                 // the belt (gait): the ground moves back at a constant speed; 0 for the others
@@ -212,7 +212,6 @@ class M3BreakTest {
      * Goblet squat ("hold one dumbbell vertically against your chest … keeping the weight close to your chest"): the
      * bell's middle stays within 15 cm below the upper-chest joint (spine3) at every frame, standing and at the bottom.
      */
-    @Ignore("BUG: goblet bell drops to the navel/lap at the bottom: 24.9 cm (f) / 25.2 cm (m) below spine3 (UI critique 1)")
     @Test fun gobletBellStaysAtTheChestAllRep() {
         val fails = ArrayList<String>()
         for (sx in sexes) {
@@ -235,7 +234,6 @@ class M3BreakTest {
      * Dumbbell sumo squat's steps: "Hold one dumbbell by the top end with both hands, arms hanging between your legs".
      * The 3D must not contradict them: at the top of the rep the bell's middle hangs below the pelvis joint.
      */
-    @Ignore("BUG: sumo squat plays the chest hold (bell 20 cm above the pelvis); its steps say arms hang between the legs (UI critique 1b)")
     @Test fun sumoSquatHoldMatchesItsSteps() {
         val steps = exercise("sumo_squat")["steps"]!!.jsonArray.joinToString(" ") { it.jsonPrimitive.content }
         assertTrue("hanging between your legs" in steps, steps)
@@ -366,7 +364,6 @@ class M3BreakTest {
     }
 
     /** A runner's hands are loose fists, not open palms (UI critique 3): the jog curls the fingers at least half way. */
-    @Ignore("BUG: jog plays open palm-up hands (grip 0.0); runners carry loose fists (UI critique 3)")
     @Test fun jogCarriesLooseFists() {
         assertTrue(GaitMove.JOG.grip >= 0.5, "jog grip ${GaitMove.JOG.grip}")
     }
@@ -377,7 +374,6 @@ class M3BreakTest {
      * main thread. Asking which move an exercise plays must not parse the gait JSON on the caller's thread: in a fresh
      * class loader, the walk's lazy data is still unloaded after forExercise("brisk_walk").
      */
-    @Ignore("BUG: forExercise(\"brisk_walk\") parses gait-walk.json on the calling thread, the main thread in Human3dUi")
     @Test fun askingForTheWalkDoesNotParseItsDataOnTheCallersThread() {
         IsolatedLoader().use { cl ->
             val moves = cl.loadClass("app.klabs.kinetry.core.human3d.Moves3d")
@@ -443,14 +439,13 @@ class M3BreakTest {
      * "Close-grip push-up" (diamond_push_up): its steps put the hands "under or just inside the shoulders"; the wrists
      * at the bottom stay at least 70 % of the shoulder joints' spacing apart.
      */
-    @Ignore("BUG: Close-grip push-up (hands under or just inside the shoulders) plays a diamond: wrists 0.42x the shoulder spacing (UI critique 9)")
     @Test fun closeGripPushUpPutsTheHandsWhereItsStepsSay() {
         val steps = exercise("diamond_push_up")["steps"]!!.jsonArray.joinToString(" ") { it.jsonPrimitive.content }
         assertTrue("just inside the shoulders" in steps, steps)
         val fails = ArrayList<String>()
         for (sx in sexes) {
             val (mo, pose) = motionRun(sx)
-            mo.evaluate(PushClips.DIAMOND, PushClips.DIAMOND.stillTime(), pose)
+            mo.evaluate(PushClips.CLOSE_GRIP, PushClips.CLOSE_GRIP.stillTime(), pose)
             val j = mo.joints
             fun dist(a: Int, b: Int) = sqrt((0..2).sumOf { (j[3 * a + it] - j[3 * b + it]).let { d -> d * d } })
             val r = dist(Motion3d.WRIST_L, Motion3d.WRIST_R) / dist(Motion3d.ARM_L, Motion3d.ARM_R)
@@ -494,7 +489,6 @@ class M3BreakTest {
      * cover about 43 % of the view's height from the bottom. The camera must frame the body above them, so the bottom
      * inset it is given must hold; OrbitCamera clamps insets to 0.35, which leaves the feet behind the controls.
      */
-    @Ignore("BUG: OrbitCamera.MAX_INSET 0.35 clamps the big-text full-screen inset (0.43): the feet sit behind the controls (UI critique 4)")
     @Test fun bigTextFullScreenInsetIsNotClamped() {
         val cam = OrbitCamera()
         cam.insetTop = 0.07f
