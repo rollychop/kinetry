@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestDietBig" tests="46" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:46:02.088Z" hostname="runnervmee2he" time="21.183">
+  <properties/>
+  <testcase name="bodyNoTargets" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="7.877"/>
+  <testcase name="customPerServing" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.667"/>
+  <testcase name="targetsNone" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.276"/>
+  <testcase name="todayCard" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.823"/>
+  <testcase name="support" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.247"/>
+  <testcase name="targets" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.276"/>
+  <testcase name="custom" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.329"/>
+  <testcase name="searchMineEmpty" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.321"/>
+  <testcase name="logDay" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.623"/>
+  <testcase name="quickAdd" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.291"/>
+  <testcase name="logPlateSheet" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.666"/>
+  <testcase name="search" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.259"/>
+  <testcase name="searchNoMatch" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.251"/>
+  <testcase name="searchMine" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.28"/>
+  <testcase name="sheetDal" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.495"/>
+  <testcase name="settingsLower" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.255"/>
+  <testcase name="logDownloading" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.35"/>
+  <testcase name="profile" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.319"/>
+  <testcase name="logHideCalories" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.351"/>
+  <testcase name="logJustTrack" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.313"/>
+  <testcase name="searchNoPack" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.206"/>
+  <testcase name="log" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.282"/>
+  <testcase name="searchRecent" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.214"/>
+  <testcase name="packs" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.193"/>
+  <testcase name="todayCardMinor" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.237"/>
+  <testcase name="targetsFloor" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.211"/>
+  <testcase name="packsEmpty" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.192"/>
+  <testcase name="searchRecentEmpty" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.246"/>
+  <testcase name="searchFavouritesEmpty" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.257"/>
+  <testcase name="setupAbout18" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.214"/>
+  <testcase name="setupAbout" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.171"/>
+  <testcase name="setupDiary" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.21"/>
+  <testcase name="setupIntro" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.202"/>
+  <testcase name="setupMinor" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.189"/>
+  <testcase name="logRestored" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.272"/>
+  <testcase name="settings" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.206"/>
+  <testcase name="setupNoWeight" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.221"/>
+  <testcase name="setupBody" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.227"/>
+  <testcase name="setupGoal" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.209"/>
+  <testcase name="sheetEdit" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.319"/>
+  <testcase name="sheetRoti" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.256"/>
+  <testcase name="settingsDelete" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.275"/>
+  <testcase name="logAbove" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.215"/>
+  <testcase name="logEmpty" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.191"/>
+  <testcase name="logLower" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.254"/>
+  <testcase name="logMinor" classname="app.klabs.kinetry.ui.ScreenshotsTestDietBig" time="0.236"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

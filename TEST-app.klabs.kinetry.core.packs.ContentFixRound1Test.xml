@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.packs.ContentFixRound1Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:30:19.499Z" hostname="runnervmee2he" time="0.115">
+  <properties/>
+  <testcase name="aFailedSeqWriteOnAFreshInstallRemovesTheNewEnvelope" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.012"/>
+  <testcase name="aFailedEnvelopeWriteRefusesAndLeavesTheOldFiles" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.015"/>
+  <testcase name="anIndexWithItsOwnBodyAndMusclesUsesBoth" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.006"/>
+  <testcase name="aSameOrRefusedOfferWritesNothing" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.012"/>
+  <testcase name="whenTheUndoFailsTooTheOfferIsAcceptedAndMemoryMatchesDisk" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.012"/>
+  <testcase name="aDuplicateFormatThisBuildCannotReadIsAlsoRefused" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.001"/>
+  <testcase name="aSectionWithoutMinAppDefaultsToOneLikeMovesDo" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.001"/>
+  <testcase name="bodyCreditsAreCappedAndMustBeText" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.004"/>
+  <testcase name="aFailedSeqWritePutsTheOldEnvelopeBack" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.022"/>
+  <testcase name="anIndexWithoutMusclesKeepsTheBundledOnesOnlyWhenTheyFit" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.014"/>
+  <testcase name="aCrashBetweenTheTwoWritesKeepsTheEnvelopeAndHealsTheSeq" classname="app.klabs.kinetry.core.packs.ContentFixRound1Test" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

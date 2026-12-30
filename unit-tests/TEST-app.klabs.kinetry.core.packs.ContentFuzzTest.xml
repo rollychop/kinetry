@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.packs.ContentFuzzTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:30:19.615Z" hostname="runnervmee2he" time="0.768">
+  <properties/>
+  <testcase name="payloadsOnlyEverParseOrThrowTheirOwnException" classname="app.klabs.kinetry.core.packs.ContentFuzzTest" time="0.363"/>
+  <testcase name="deepNestingIsRefusedNotACrash" classname="app.klabs.kinetry.core.packs.ContentFuzzTest" time="0.004"/>
+  <testcase name="envelopesOnlyEverOpenOrThrowTheirOwnException" classname="app.klabs.kinetry.core.packs.ContentFuzzTest" time="0.401"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

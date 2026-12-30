@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.BellHoldTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:29:25.173Z" hostname="runnervmee2he" time="1.899">
+  <properties/>
+  <testcase name="twoDumbbellsKeepThreeCentimetresApart" classname="app.klabs.kinetry.core.human3d.BellHoldTest" time="1.257"/>
+  <testcase name="heldBellsSitWhereTheirStepsSay" classname="app.klabs.kinetry.core.human3d.BellHoldTest" time="0.642"/>
+  <system-out><![CDATA[bells apart f curl: 4.7 cm at 1.23 s
+bells apart f front_raise: 26.0 cm at 1.30 s
+bells apart f lateral_raise: 43.4 cm at 0.00 s
+bells apart m curl: 10.3 cm at 1.23 s
+bells apart m front_raise: 32.6 cm at 1.30 s
+bells apart m lateral_raise: 49.4 cm at 0.00 s
+bell f squat_goblet: hands up to 0.0 mm in (0.00 s), palms within 3.6 mm (worst frame), body in 0 (closest 18.1 mm at 1.93 s), thighs 5.0 cm (2.22 s), top -1.6..4.3 cm from spine3, middle up to 13.6 cm below it, middle up to 22.8 cm over the pelvis, lowest 37.5 cm
+bell f squat_sumo: hands up to 0.0 mm in (0.00 s), palms within 1.7 mm (worst frame), body in 0 (closest 16.9 mm at 3.66 s), thighs 6.4 cm (3.58 s), top -36.3..-31.7 cm from spine3, middle up to 48.9 cm below it, middle up to -13.3 cm over the pelvis, lowest 12.3 cm
+bell m squat_goblet: hands up to 0.0 mm in (0.00 s), palms within 3.1 mm (worst frame), body in 0 (closest 8.7 mm at 2.01 s), thighs 2.4 cm (2.22 s), top -1.6..4.3 cm from spine3, middle up to 13.6 cm below it, middle up to 24.5 cm over the pelvis, lowest 37.7 cm
+bell m squat_sumo: hands up to 0.0 mm in (0.00 s), palms within 1.4 mm (worst frame), body in 0 (closest 24.2 mm at 3.66 s), thighs 8.4 cm (2.37 s), top -35.3..-30.5 cm from spine3, middle up to 47.9 cm below it, middle up to -10.3 cm over the pelvis, lowest 11.2 cm
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

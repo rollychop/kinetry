@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.update.UpdateA11yTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:36:29.685Z" hostname="runnervmee2he" time="1.094">
+  <properties/>
+  <testcase name="theRestartRowStays" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.242"/>
+  <testcase name="aStalledForcedDownloadLetsTheUserGo" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.138"/>
+  <testcase name="everyTargetIsAtLeast48dp" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.146"/>
+  <testcase name="forcedScreenHasAHeadingAndAPaneTitle" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.117"/>
+  <testcase name="progressIsAnnouncedOnlyAtEachQuarter" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.142"/>
+  <testcase name="continueForNowOnlyWhenItTrulyCantUpdate" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.184"/>
+  <testcase name="backSendsTheTaskToTheBack" classname="app.klabs.kinetry.update.UpdateA11yTest" time="0.123"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+]]></system-err>
+</testsuite>
