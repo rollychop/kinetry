@@ -444,7 +444,32 @@ def outer_relief(body, stem, side, lbs, src, Bm):
     n = np.einsum("vab,vb->va", Bm[:, :, :3], rigmath.vertex_normals(body.verts, body.tris))
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
     dn = np.maximum(((src - lbs) * n).sum(1), 0.0)
-    return src - ((1 - keep) * back * dn)[:, None] * n
+    out = src - ((1 - keep) * back * dn)[:, None] * n
+    if stem == "arm":
+        out = top_relief(body, side, lbs, out)
+    return out
+
+
+# v5 (M2 UI recheck 1, item 2): from behind at the squat bottom (arms forward, chest leaning 40 deg: about 130 deg of
+# flexion against the chest) the diffused-weight DQS still lifted the top of the shoulder as a whole: a trapezius
+# hump with the neck sunk between the two, and high deltoid caps. Above the shoulder joint the arm keys' bake source
+# now keeps only TOP_KEEP of DQS's offset from LBS (every component, not just the outward push): the trapezius side
+# (medial of the joint, torso) and the deltoid cap (lateral, torso and upper arm). Below the joint and in front it is
+# as v4.
+TOP_KEEP = {"trap": 0.2, "cap": 0.25}
+TOP_FROM = 0.03   # m below the joint where the cut starts ...
+TOP_BAND = 0.05   # ... and over how far up it reaches fully
+
+
+def top_relief(body, side, lbs, src):
+    j0 = body.joints[body.logical[f"arm_{side}"]]
+    V = body.verts
+    up = _smooth(V[:, 1] - (j0[1] - TOP_FROM), 0.0, TOP_BAND)
+    med = _smooth((j0[0] - V[:, 0]) * np.sign(j0[0]), -0.02, 0.03)   # 1 toward the neck, 0 out on the cap
+    seg = np.asarray(body.segs).astype(str)
+    cut_t, cut_c = 1 - TOP_KEEP["trap"], 1 - TOP_KEEP["cap"]
+    w = up * np.where(seg == "torso", cut_t * med + cut_c * (1 - med), np.where(np.char.startswith(seg, "upperarm"), cut_c, 0.0))
+    return src - w[:, None] * (src - lbs)
 
 
 def bake_targets(body, dm=None):
