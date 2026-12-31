@@ -159,6 +159,13 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [ ] **P0 follow-ups for P1/P2**: Licences shows `BuildConfig.H3D_RELEASE` (the APK's pins), not the index in use; `Human3dPacks.manifest` is read once per process (P1 sync must swap it); content-files GC (P2, when files exist); per-body `rig` hash in the body section (P2 baker writes it; moves bind to it).
 - [ ] **P1** automatic downloads, **P2** moves as data, **P3** batches, **L** logo (plan §7).
 
+### P1 automatic downloads (branch `wip/3d-auto`, report [3d-packs-p1.md](reviews/3d-packs-p1.md))
+- [ ] Review loop (code + UI/UX + tester), then merge.
+- [ ] Owner D2: first body only after the first 3D open (built) or Female in the background on first app open.
+- [ ] Owner D3: one Wi-Fi only switch for food data too (Settings → Downloads screen).
+- [ ] Muscles card in auto mode: say "Try again" rather than "Download (size)" when nothing is fetching.
+- [ ] Real-phone checks 85–89 now; 90 once the index key exists.
+
 ## Ideas (owner to say go)
 - [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — superseded by the 3D human plan above (replays are M5).
 
