@@ -112,8 +112,25 @@ class Motion3d(val frame: BodyFrame) {
     private var plankSolver: PlankSolver? = null
     private var gaitSolver: GaitSolver? = null
 
+    /** The move [evaluate] last posed: a new one starts from a clean state ([reset]). */
+    private var lastMove: Move3d? = null
+
+    /**
+     * Forgets everything a move left behind (its solver, warm starts, foot pitches, the arm angles and diagnostics), so
+     * a move's poses never depend on which move this generator played before (P2 review: the bake uses a fresh one per
+     * move; tests reuse one).
+     */
+    private fun reset() {
+        splitSolver = null; plankSolver = null; gaitSolver = null
+        prepared = null; clip = null; standSupport = DoubleArray(0); targetZ = 0.0
+        kneeNow = 0.0; leanNow = 0.0; flexNow = 0.0; abdNow = 0.0; elbowNow = 0.0; supNow = 0.0
+        comMargin = 0.0; pelvisRoll = 0.0; pelvisTilt = 0.0; support = DoubleArray(0); groundShift = 0.0; ikMiss = 0.0
+        for (a in arrayOf(joints, globals, com, footPitch, toePoint, bell, fwd, shinTilt0)) a.fill(0.0)
+    }
+
     /** Fills [out] with the pose at [time] seconds of [move] (looping) and updates the diagnostics. */
     fun evaluate(move: Move3d, time: Double, out: Pose3d) {
+        if (move !== lastMove) { reset(); lastMove = move }
         when (move) {
             is Clip3d -> evaluateStanding(move, time, out)
             is SplitClip -> (splitSolver ?: SplitSolver(this).also { splitSolver = it }).evaluate(move, time, out)
@@ -383,9 +400,10 @@ class Motion3d(val frame: BodyFrame) {
         val ex = sx + lu[sd] * (ca * ux + sa * vx); val ey = sy + lu[sd] * (ca * uy + sa * vy); val ez = sz + lu[sd] * (ca * uz + sa * vz)
         val qx0 = sx + d * ux - ex; val qy0 = sy + d * uy - ey; val qz0 = sz + d * uz - ez
         val ax = ex - sx; val ay = ey - sy; val az = ez - sz
-        var nx = ay * qz0 - az * qy0; var ny = az * qx0 - ax * qz0; var nz = ax * qy0 - ay * qx0
-        val nn = sqrt(nx * nx + ny * ny + nz * nz)
-        nx /= nn; ny /= nn; nz /= nn
+        // the bend plane's normal from the pole (v x u, as the legs'): upper arm x forearm is the same direction while
+        // the arm bends, but it vanishes as the arm goes straight, and its rounding then spun the arm about its own
+        // line (the female LOD1 push-up's left arm, P2 review)
+        val nx = vy * uz - vz * uy; val ny = vz * ux - vx * uz; val nz = vx * uy - vy * ux
         val hx = hinge0[3 * sd]; val hy = hinge0[3 * sd + 1]; val hz = hinge0[3 * sd + 2]
         relRest(ELBOW_L + a, ARM_L + a, s, 0)
         H3.alignFrames(s[0], s[1], s[2], hx, hy, hz, ax, ay, az, nx, ny, nz, globals, 9 * (ARM_L + a), tmp)
