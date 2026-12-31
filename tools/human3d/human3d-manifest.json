@@ -173,7 +173,7 @@
       "prune_quant_err_mm": 2.57,
       "sha256": "3c066ed170881c3db792a10398f666f8543c924d3182c023ec3614abca302be9",
       "urls": [
-       "https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-f-lod0.kfix"
+       "https://github.com/rollychop/kinetry/releases/download/human3d-v6/body-f-lod0.kfix"
       ]
      },
      "hausdorff_mm": {
@@ -495,7 +495,7 @@
      "file": "normal.ktx",
      "space": "tangent, x = +u, y = +v, z = out",
      "tilt_deg_mean": 1.0,
-     "tilt_deg_p99": 4.74
+     "tilt_deg_p99": 4.75
     },
     "tint": "albedo_lin * mix(1, tone_lin / albedo_skin_lin, mask) (R6)"
    },
@@ -504,7 +504,7 @@
     {
      "bytes": 699172,
      "file": "albedo.ktx",
-     "sha256": "a54b61313ffa6b543bc3a0969904025c425de601ca102ed9459fcb95486fc9d6"
+     "sha256": "336a8b8d4bab55559b2935cf7a999a487899c7574b913d5c61c783232f1362a0"
     },
     {
      "bytes": 699172,
@@ -524,7 +524,7 @@
     {
      "bytes": 699172,
      "file": "normal.ktx",
-     "sha256": "285cce566b844a1d9b2021c6d76f82795bba0acdc186a0b6df1e51ea304add2e"
+     "sha256": "2629cef5622984bafa3494b51e5d17d7c7ca6ba157961e77b5645f4cdb1a2da2"
     },
     {
      "bytes": 174880,
@@ -533,11 +533,11 @@
     }
    ],
    "zip": {
-    "bytes": 1364386,
+    "bytes": 1366270,
     "file": "body-f.zip",
-    "sha256": "63d78bb9da8f152dc741a4822744b995cfede4cc105b5917e196f27643037431",
+    "sha256": "ee68b4a79281193ea7f2a8976eae3c6f92c926c95e6b0731ea82aeb3162b4ca8",
     "urls": [
-     "https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-f.zip"
+     "https://github.com/rollychop/kinetry/releases/download/human3d-v6/body-f.zip"
     ]
    }
   },
@@ -713,7 +713,7 @@
       "prune_quant_err_mm": 2.542,
       "sha256": "7a9b7c215eb76ce7963dcfd046d4a0bd7481dea48a41689501cb3ef77b2eb16a",
       "urls": [
-       "https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-m-lod0.kfix"
+       "https://github.com/rollychop/kinetry/releases/download/human3d-v6/body-m-lod0.kfix"
       ]
      },
      "hausdorff_mm": {
@@ -1044,7 +1044,7 @@
     {
      "bytes": 699172,
      "file": "albedo.ktx",
-     "sha256": "02ac48cce298282f0cf13aec39d74e38e7a6491c56ae38ca44f66f55d251f49c"
+     "sha256": "73fe4705eb2cfb06ed26910df5b0612ca635797a06b0b4be6437a711af9b3c53"
     },
     {
      "bytes": 699172,
@@ -1064,7 +1064,7 @@
     {
      "bytes": 699172,
      "file": "normal.ktx",
-     "sha256": "fb979d70dae3e153589aea5e174bae88452e9d233109b8531d234cbbec2d3e0a"
+     "sha256": "3799530a01c76704ca598dd148d56b89fd133a378eed9ca950b1c26f508518f4"
     },
     {
      "bytes": 174880,
@@ -1073,16 +1073,16 @@
     }
    ],
    "zip": {
-    "bytes": 1214736,
+    "bytes": 1217716,
     "file": "body-m.zip",
-    "sha256": "1c5713dda820f9eae6bf81cb985ff332eae35b19f12fb7cfa84b8488274709c2",
+    "sha256": "0d372aff2c3d3f67f950a35c49f1b89349fd300949c823c59695ab6f568fa050",
     "urls": [
-     "https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-m.zip"
+     "https://github.com/rollychop/kinetry/releases/download/human3d-v6/body-m.zip"
     ]
    }
   }
  },
- "human3dVersion": 5,
+ "human3dVersion": 6,
  "inputs": {
   "blender": {
    "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
@@ -1154,9 +1154,9 @@
   "file": "studio-probe.kprb",
   "sha256": "18c323067f3704bcc3803690688e43e9553fe55b3ce7fe5346d4ae824d72147a",
   "urls": [
-   "https://github.com/rollychop/kinetry/releases/download/human3d-v5/studio-probe.kprb"
+   "https://github.com/rollychop/kinetry/releases/download/human3d-v6/studio-probe.kprb"
   ]
  },
- "release": "human3d-v5",
+ "release": "human3d-v6",
  "runner": "ubuntu24 20261129.29.1"
 }
