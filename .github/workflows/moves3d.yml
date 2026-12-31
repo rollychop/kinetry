@@ -119,7 +119,7 @@ jobs:
           set -e
           TAG=content-files
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            printf '%s\n\n%s\n' "Kinetry 3D content files: baked moves (.kmove) and prop meshes (.kprop), our own work (© Kitewise)." \
+            printf '%s\n\n%s\n' "Kinetry 3D content files: baked moves (.kmove) and prop meshes (.kprop), © Kitewise, except the walk and jog moves (walk-*, jog-*), adapted from Carter et al. 2024, University of Bath data 1341, CC BY 4.0 (credit in the app's content index)." \
               "Content-named and never changed: each file's SHA-256 is pinned in the app's content index (tools/content). Not app code; data only." > /tmp/notes.md
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" \
               --title "3D content files (moves, props)" --notes-file /tmp/notes.md

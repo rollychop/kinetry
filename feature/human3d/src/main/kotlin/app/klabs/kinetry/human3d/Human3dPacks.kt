@@ -268,10 +268,12 @@ class Human3dPacks(
         val out = ArrayList<PackEntry>()
         val props = LinkedHashSet<String>()
         for (mv in playable(body, idx, m)) {
+            // the move's data licence when it has a credit (walk and jog: CC BY 4.0, Bath gait data), else ours
+            val licence = mv.credit?.let { idx.credits[it]?.licence } ?: "Kitewise"
             for ((key, f) in mv.files.entries.sortedBy { it.key }) {
                 if (f.sex != body.sex) continue
                 out += keyed(PackEntry(id = "h3d-move-${mv.id}-$key", version = mv.format, file = f.file, size = f.bytes, sha256 = f.sha256,
-                    licence = "Kitewise", urls = listOf(f.url)))
+                    licence = licence, urls = listOf(f.url)))
             }
             props += mv.props
         }
