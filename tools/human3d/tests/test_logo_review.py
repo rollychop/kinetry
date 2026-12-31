@@ -40,6 +40,12 @@ class Ask(unittest.TestCase):
             self.assertLessEqual(p["chest"]["h"], 0.07, sex)                  # small: a left-chest logo size
             self.assertGreaterEqual(p["back"]["h"], 1.5 * p["chest"]["h"], sex)   # clearly bigger on the back
 
+    def test_back_about_twice_the_chest(self):
+        # fix round 1 (S4): Rohit asked for "bigger on the upper back"; the female back was only 1.56x her chest
+        for sex in ("m", "f"):
+            p = prints(sex)
+            self.assertGreaterEqual(p["back"]["h"], 1.85 * p["chest"]["h"], sex)
+
     def test_male_chest_on_the_wearers_left_and_backs_centred(self):
         self.assertGreater(prints("m")["chest"]["x"], 0.04)                  # body's left is +x
         for sex in ("m", "f"):
@@ -84,8 +90,9 @@ class Credit(unittest.TestCase):
 class Legibility(unittest.TestCase):
     def widths_mm(self, pr):
         mm_per_unit = pr["h"] * 1000 / BOX_H
-        out = {"figure": min(logo.MARK["ring"]["w"], logo.MARK["body"]["w"]) * mm_per_unit,
-               "accent": logo.MARK["arc"]["w"] * mm_per_unit}
+        out = {"figure": min(logo.MARK["ring"]["w"], logo.MARK["body"]["w"]) * mm_per_unit}
+        if pr.get("accent", True):
+            out["accent"] = logo.MARK["arc"]["w"] * mm_per_unit
         if pr["ground"]:
             out["ground"] = logo.GROUND_W_PRINT * mm_per_unit
         return out
@@ -95,8 +102,6 @@ class Legibility(unittest.TestCase):
             for pr in logo.PRINTS[sex]:
                 self.assertGreaterEqual(self.widths_mm(pr)["figure"], 1.5 * TEXEL_MM, (sex, pr["name"]))
 
-    @unittest.skip("BUG L-S2 (3d-logo-review): the female chest's accent arc is 2.4 mm (~1.2 texels): after ETC2 it is "
-                   "a few red/salmon specks; drop the accent on small prints or make the print bigger")
     def test_every_printed_layer_is_at_least_one_and_a_half_texels(self):
         for sex in ("m", "f"):
             for pr in logo.PRINTS[sex]:

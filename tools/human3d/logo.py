@@ -34,15 +34,18 @@ MARGIN_M = 0.008         # every print keeps >= 8 mm from any garment edge, hem,
 
 # prints (rest pose, metres): x = centre's x (body's left is +x), y = centre height relative to a joint, h = height
 # of the mark's box (its width is 0.69 h); ground False drops the thin ground line (small chest prints, where it
-# would be under two texels). Plan reviews/3d-packs-plan.md "L". Male tee: chest small on the wearer's left, upper back
+# would be under two texels); accent False drops the hip-angle arc (fix round 1, S2: on the female chest it was 2.4 mm,
+# about 1.4 texels, and ETC2 left it as red specks), so the smallest print is the figure alone in one ink. Plan reviews/3d-packs-plan.md "L". Male tee: chest small on the wearer's left, upper back
 # centred with its top about 6 cm under the back collar. Female racerback: chest centred between the front scoop and
-# the under-bust band; back on the panel under the strap junction, as big as the panel allows (the edge gate in
-# bake.py holds it 8 mm off the binding and the band seam).
+# the under-bust band, 4.6 cm (the smallest size whose figure strokes are 1.5 texels); back on the panel under the
+# strap junction, as big as the panel allows: 8.8 cm, about 1.9x the chest (fix round 1, S4: Rohit asked for "bigger on
+# the upper back"; the edge gate in bake.py holds it 8 mm off the binding and the band seam, ~1.2 mm to spare).
 PRINTS = {
     "m": [{"name": "chest", "side": 1, "x": 0.085, "joint": "neck", "dy": -0.125, "h": 0.065, "ground": False},
           {"name": "back", "side": -1, "x": 0.0, "joint": "neck", "dy": -0.14, "h": 0.150, "ground": True}],
-    "f": [{"name": "chest", "side": 1, "x": 0.0, "joint": "neck", "dy": -0.178, "h": 0.050, "ground": False},
-          {"name": "back", "side": -1, "x": 0.0, "joint": "spine3", "dy": 0.007, "h": 0.078, "ground": True}],
+    "f": [{"name": "chest", "side": 1, "x": 0.0, "joint": "neck", "dy": -0.178, "h": 0.046, "ground": False,
+           "accent": False},
+          {"name": "back", "side": -1, "x": 0.0, "joint": "spine3", "dy": 0.002, "h": 0.088, "ground": True}],
 }
 
 
@@ -105,12 +108,14 @@ def mark_sdf(X, Y):
     return {"figure": np.minimum(ring, body), "accent": accent, "ground": ground}
 
 
-def coverage(X, Y, px, ground=True):
+def coverage(X, Y, px, ground=True, accent=True):
     """Per-layer coverage in [0, 1] of logo points (X, Y), anti-aliased over px units (one texel); the accent is
     drawn over the figure (the icon draws the arc after the body), the ground under both (or not at all)."""
     d = mark_sdf(X, Y)
     if not ground:
         d["ground"] = np.full(np.shape(X), np.inf)
+    if not accent:
+        d["accent"] = np.full(np.shape(X), np.inf)
     cov = {k: np.clip(0.5 - v / np.maximum(px, 1e-9), 0, 1) for k, v in d.items()}
     cov["figure"] = cov["figure"] * (1 - cov["accent"])
     cov["ground"] = cov["ground"] * (1 - cov["accent"]) * (1 - cov["figure"])
@@ -167,7 +172,7 @@ def place(P, N, seg, J, sex, texel_m):
         cxl, cyl = (BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2
         X = cxl + side * u * s                            # front: logo x with +x (seen from the front); back: -x
         Y = cyl - v * s                                   # logo y runs down
-        cov, near = coverage(X, Y, texel_m * s, pr["ground"])
+        cov, near = coverage(X, Y, texel_m * s, pr["ground"], pr.get("accent", True))
         for k in out:
             out[k][idx] = np.maximum(out[k][idx], cov[k])
         near_all[idx] |= near < MARGIN_M * s
@@ -175,6 +180,7 @@ def place(P, N, seg, J, sex, texel_m):
         w_m = (BOX[2] - BOX[0]) / s
         info.append({"name": pr["name"], "centre_m": [round(float(x0), 4), round(float(y0), 4)],
                      "height_m": h_m, "width_m": round(float(w_m), 4), "ground": pr["ground"],
+                     "accent": pr.get("accent", True),
                      "depth_span_mm": round(float(1000 * (np.ptp(np.interp([x0 - w_m / 2, x0 + w_m / 2], bx, hx)))), 1),
                      "texels": int((cov["figure"] + cov["accent"] + cov["ground"] > 0.5).sum())})
     return out, info, near_all
