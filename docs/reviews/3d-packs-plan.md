@@ -208,7 +208,7 @@ Rule: **a file is automatic if it is ≤ 2 MB and belongs to a feature the user 
 |---|---|---|
 | Signed index | ~20-60 KB | yes, from first app open |
 | Move files + props for the chosen body | ~2-4 KB per move, props ≤ 100 KB total | yes, from first app open (tiny; makes 3D instant once a body is in) |
-| Chosen body + probe | 1.2-1.4 MB + probe | yes, once the 3D view has been opened and a body picked (D2) |
+| Chosen body + probe | 1.2-1.4 MB + probe | yes, from the first app open (D2 decided by Rohit, Dec 31, "Download by itself": the preselected body, changeable on the 3D card or in Settings; after a Delete, again on the next 3D open) |
 | Muscles pack for the chosen body | 0.98 MB | **yes**, same set as the body (< body size; a one-tap Skin/Muscles switch that then waits would feel broken). CC BY-SA file stays download-only, never in the APK; credit unchanged |
 | Other body | 1.2-1.4 MB | no; downloaded when the user switches body, old one deleted after the new one is installed |
 | Food data packs, food photo model (19 MB) | — | **no, stay on tap** (unchanged) |
@@ -321,7 +321,7 @@ other traffic), new checks for auto off / once a day / Data Saver.
 ### P2 — move the 17 existing moves, props and mappings into packs
 Build: `tools/motion` JVM module (generator moved out of `:core`), baker → `.kmove` per move per body, props baker
 (dumbbell and goblet bell as `.kprop`, our own work), `MovePlayer` in `:core`, `Moves3d` replaced by index lookups
-(exercise map, archetype map, captions, credits, muscle tags from the index; `MuscleMap.kt` data moves to the index),
+(exercise map, archetype map, captions, credits from the index; `MuscleMap.kt` stays in the app: **dropped from the plan** in P2 fix round 1, it maps the catalog's 16 muscle tags to mesh groups and covers them all, and every P3 exercise is in the catalog),
 **bundled move pack in assets for the 17 moves × 2 bodies** (same format, listed in the bundled index; replaced by
 downloaded versions when newer), `moves3d.yml` publish workflow with the pre-publish gates below, gait JSON removed from
 the APK. Step 0 of P2: a dry branch measures the AAB with the generator removed vs with the bundled pack added.
@@ -337,13 +337,20 @@ failure blocks publish):
 - contacts: planted points slide ≤ 1 mm until lift, nothing below the floor by > 0.5 mm, IK miss 0 (generator);
 - smoothness: angular velocity jump at keys ≤ 0.2 °/s, angular acceleration ≤ the move's `maxAccel`;
 - joint limits (knee ≤ 150°, dorsiflexion ≤ 38°, hip flexion ≤ 130°, elbow, spine ranges per move), CoM inside support
-  for static moves;
+  for static moves (built in P2 fix round 1: `tools/motion` MoveGatesTest, every move whose contacts never change);
 - props: hands on handles within the 2 mm band (`BellSdf`), hands ≥ 2 mm apart, no prop-body overlap; line props
   within length limits;
-- self-penetration and the knee/elbow 145 checks of the deformer, muscles outside-skin gate (M4) on 10 poses per move;
+- self-penetration and the knee/elbow 145 checks of the deformer, muscles outside-skin gate (M4) on 10 poses per move
+  (built in P2 fix round 1: MoveGatesTest, both bodies and LODs; the squat family's back ribs are capped where they are,
+  1-17 mm through the back at the bottom, a muscles pack fix);
+- no solver glitch bridged unless listed (P2 fix round 1: `MoveBaker.ALLOWED_BRIDGES`, empty; a new one fails the bake);
 - file checks: caps, finite values, text checks, rig hash = the body pack's;
 - old-reader check: the previous released app's reader (kept as a frozen test jar per format) reads the new index and
-  ignores what it can't play;
+  ignores what it can't play (built in P2 fix round 1: `tools/content/readers/reader-release-23.jar` + freeze.py,
+  OldReadersTest in moves3d test and in content-index.yml's readers job before sign);
+- P3 note: `.kmove` format 1 keeps one base rotation per joint and refuses rotation vectors over 3 rad, so a joint that
+  turns more than ~170° from its base within one loop can't be baked (check rolls and flows such as sun salutations;
+  a format 2 with per-segment bases if one needs it);
 - render goldens (front/side posters at still time) + turntable MP4 per move, for the UI critic.
 Acceptance: all 17 moves look the same as release-18/M4 (render goldens within the existing tolerance; parity numbers
 above); airplane-mode upgrade from a phone with v5 body installed keeps all 17 moves; core tests that covered the clips
@@ -446,8 +453,8 @@ the newest (format 7; v6 may be dropped once v7 is pinned, no shipped app pins v
 
 ## 8. How this fits with what's in flight
 - **M4 muscles** (`wip/3d-muscles`, fix round in progress): finish and merge as planned (its on-tap download stays until
-  P1). P0's first index includes its pins; P1 moves it into the automatic set; P2 moves `MuscleMap.kt` tags into the
-  index (per move). Muscles bind to the body mesh hash, so the logo (texture-only) doesn't touch it.
+  P1). P0's first index includes its pins; P1 moves it into the automatic set; `MuscleMap.kt` tags stay in the app
+  (dropped from P2: they are catalog tags, not motion). Muscles bind to the body mesh hash, so the logo (texture-only) doesn't touch it.
 - **Gait accuracy** (`wip/3d-m3-gait`): recheck + merge before P2, so P2 bakes the accurate walk/jog.
 - **Size cap:** release-18 AAB +2,776,526 B over release-6; with M4 +2,823,237 (≈ 177 KB left of 3,000,000). Budget:
   P0 ≤ +40 KB, P1 ≤ +30 KB, P2 ≈ 0 (≤ +10 KB), P3 0 per batch, L 0 (pack only). Leaves ≈ 100 KB after P2.
@@ -459,8 +466,10 @@ the newest (format 7; v6 may be dropped once v7 is pinned, no shipped app pins v
 - **D1 Recovery key:** keep one offline recovery key (one OpenSSL command on his laptop, private file in his password
   manager, he sends us only the public half) so a leaked signing key can be replaced without an app update? Recommended:
   yes. If no: he keeps nothing; a leak means an app update.
-- **D2 First 3D download:** start the body download when he picks a body on first open (recommended; nothing big for
-  people who never open 3D), or fetch Female in the background on app open so 3D is instant?
+- **D2 First 3D download: DECIDED** (Rohit, Dec 31, his words: "Download by itself"): on a new install the first body
+  downloads automatically, with no Get 3D tap, using the body the app preselects (Female); users can still change the
+  body. It follows the automatic rules: Automatic 3D downloads on, Wi-Fi only off by default, Data Saver waits for
+  Wi-Fi, low battery waits, Cancel holds. Built in P2 fix round 1 (`ContentSync.firstBody`).
 - **D3 One Wi-Fi only switch:** use the same switch (off by default) for the food data / photo model taps too
   (recommended, one switch), or leave the food ones as they are (on by default)?
 - **D4 Publishing new moves:** publish after our checks with no click from him (recommended, as with releases), or require

@@ -159,6 +159,12 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [ ] **P0 follow-ups for P1/P2**: Licences shows `BuildConfig.H3D_RELEASE` (the APK's pins), not the index in use; `Human3dPacks.manifest` is read once per process (P1 sync must swap it); content-files GC (P2, when files exist); per-body `rig` hash in the body section (P2 baker writes it; moves bind to it).
 - [x] **P1** automatic downloads and **L** logo: merged to main 3dc1920b (release-22).
 - [ ] **P2** moves as data, **P3** batches (plan §7; need Rohit's public key).
+- [ ] **P2 fix round 1** (`wip/3d-motion-pack`, review [3d-packs-p2-review.md](reviews/3d-packs-p2-review.md)): recheck 1 (code reviewer + UI/UX critic), then merge.
+- [ ] P2: publish the 16 rebaked push-up family + high plank files to `content-files` (moves3d.yml dispatch `publish` on the wip branch; the fix round's own dispatch was refused by the session's safety check, so it needs a go): until then the bundled index pins files that aren't published.
+- [ ] P2 owner: edit the `content-files` release notes (they say every file is © Kitewise; walk-*/jog-* are CC BY 4.0, Bath data). The text in moves3d.yml is fixed for a new release.
+- [ ] P2 found: at the squat family's bottom the muscles3d-v3 lower back ribs come 1-17 mm through the back's skin (both bodies, up to 1.6 % of bone points on LOD1); capped where it is in MoveGatesTest.KNOWN_BONES; fix in a muscles3d rebuild that refines against the baked poses, then drop the caps.
+- [ ] P2 owner (optional): bundle LOD0 moves (~126 KB gzip, both bodies; the cap allows it) so an offline upgrade keeps 3D at once? Built without: the drawing with a moves line until they arrive.
+- [ ] P2 nits left: 35 small GETs per body download (one failing asset fails the whole set; fine at this size); `.kmove` format 1 can't bake a joint turning > ~170° from its base in one loop (P3: rolls, flows).
 - [x] **L logo on the tops** (report [3d-logo.md](reviews/3d-logo.md), review [3d-logo-review.md](reviews/3d-logo-review.md)): fix round 1, `human3d-v7`, recheck 1 PASS, merged 3dc1920b (release-22). Open (non-blocking): female back ETC2 fringe on the red arc reduced, not gone; v6 prerelease unused (keep).
 - [ ] First signed index (content-index.yml): list `human3d-v5` (format 5, for release-17..21) beside the newest body release (logo review S5); never delete v5.
 
@@ -166,7 +172,7 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [x] Review loop: review FAIL (3 must, 6 should) → fix round 1 (81a195ca) → recheck 1 PASS ([3d-packs-p1-review.md](reviews/3d-packs-p1-review.md)) → merged 3dc1920b (release-22).
 - [ ] Recheck 1 nits: the `storageLow` KDoc now sits above `batteryLow` in Human3dPacks.kt (move it back); `applyToQueued` KDoc says "Running work keeps going" but auto-off cancels running automatic work too (reword).
 - [ ] Fix round 1 nits left: typed `Peek.Refused` for seq (a signed index failing parse with seq 0 counts as Same); auto retries spend the budget per attempt without re-checking it; `dataSaverOn()` is a binder call per header recomposition; a quick double body switch doesn't cancel the first download.
-- [ ] Owner D2: first body only after the first 3D open (built) or Female in the background on first app open.
+- [x] Owner D2 decided (Rohit, Dec 31: "Download by itself"): the preselected body downloads on the first app open, no Get 3D tap; built in P2 fix round 1.
 - [ ] Owner D3: one Wi-Fi only switch for food data too (Settings → Downloads screen).
 - [ ] Muscles card in auto mode: say "Try again" rather than "Download (size)" when nothing is fetching.
 - [ ] Real-phone checks 85–89b now; 90 once the index key exists.
