@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.PlayerPolishTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:44:58.017Z" hostname="runnervmee2he" time="0.721">
+  <properties/>
+  <testcase name="pausingASideSwitchPausesItsNotification" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.04"/>
+  <testcase name="theSameWorkoutAfterProcessDeathIsNotAskedAbout" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.03"/>
+  <testcase name="savingAgainWithMoreSetsKeepsTheNewSets" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.041"/>
+  <testcase name="aDraftAlreadySavedIsDroppedNotResumed" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.085"/>
+  <testcase name="saveRunsInTheAppScope" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.079"/>
+  <testcase name="aSingleMoveLeavesTheNextListAlone" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.031"/>
+  <testcase name="theResumeOrDiscardPromptComesBackAfterProcessDeath" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.233"/>
+  <testcase name="aPausedRestKeepsAPausedNotification" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.028"/>
+  <testcase name="aResumedNextWorkoutStillEmptiesTheNextList" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.06"/>
+  <testcase name="notificationsUseTheContentTheScreenHandsIn" classname="app.klabs.kinetry.ui.player.PlayerPolishTest" time="0.094"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

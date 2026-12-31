@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.render3d.CameraEdgeTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:39:26.547Z" hostname="runnervmee2he" time="0.194">
+  <properties/>
+  <testcase name="aFollowedPointOutsideTheClipIsClampedToItsCylinder" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.0"/>
+  <testcase name="aDragDuringAGlideStopsTheTurnButTheZoomGoesOn" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.0"/>
+  <testcase name="resetGoesHomeFromAnyState" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.005"/>
+  <testcase name="thePickRayGoesThroughThePixelItWasMadeFor" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.009"/>
+  <testcase name="aSurfaceOfZeroHeightOrAHugeAspectKeepsTheViewFinite" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.002"/>
+  <testcase name="anyPinchSequenceKeepsZoomAndTargetInRange" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.153"/>
+  <testcase name="aLongFlingKeepsTurningSmoothlyAndStops" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.013"/>
+  <testcase name="zoomingBackOutTo1xAlwaysComesHome" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.001"/>
+  <testcase name="facingIsRightAtAnyTurnCountBothWays" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.0"/>
+  <testcase name="presetsAndResetTakeTheShortWayAfterManyTurns" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.006"/>
+  <testcase name="thePinchPointStaysUnderTheFingersFromEverySide" classname="app.klabs.kinetry.core.render3d.CameraEdgeTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CoachAnnouncementTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:44:15.774Z" hostname="runnervmee2he" time="1.183">
+  <properties/>
+  <testcase name="cueCardAnnouncementsAreSpacedOut" classname="app.klabs.kinetry.camera.CoachAnnouncementTest" time="0.62"/>
+  <testcase name="voiceIsNeverAStream" classname="app.klabs.kinetry.camera.CoachAnnouncementTest" time="0.337"/>
+  <testcase name="eachRepIsAnnouncedOnce" classname="app.klabs.kinetry.camera.CoachAnnouncementTest" time="0.226"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

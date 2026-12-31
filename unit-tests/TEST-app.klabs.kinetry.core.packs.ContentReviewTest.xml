@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.packs.ContentReviewTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:39:26.484Z" hostname="runnervmee2he" time="0.054">
+  <properties/>
+  <testcase name="envelopeVersionMustBeTheNumberOne" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.004"/>
+  <testcase name="aStoredIndexOfAChannelThisBuildNoLongerReadsIsNotUsed" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.008"/>
+  <testcase name="seqMustBeAWholeNumberInRange" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.002"/>
+  <testcase name="theFloorHoldsWhenOnlyTheSeqFileIsLost" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.009"/>
+  <testcase name="bodyCreditsPassThePlainTextChecks" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.001"/>
+  <testcase name="aSectionFormatListedTwiceIsRefusedInAnyOrder" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.002"/>
+  <testcase name="musclesFallBackTogetherWithTheirBody" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.004"/>
+  <testcase name="aBodyZipNameWithAPathIsRefused" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.001"/>
+  <testcase name="aKidThatOnlyLooksLikeThePinnedOneIsRefused" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.01"/>
+  <testcase name="blankKeysAreNeverTrusted" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.002"/>
+  <testcase name="aRefusedOfferLeavesNoNewEnvelopeOnDisk" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.007"/>
+  <testcase name="aSectionReleaseOfTheWrongKindIsRefused" classname="app.klabs.kinetry.core.packs.ContentReviewTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

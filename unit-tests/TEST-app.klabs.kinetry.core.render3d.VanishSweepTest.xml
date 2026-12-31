@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.render3d.VanishSweepTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:39:35.163Z" hostname="runnervmee2he" time="17.858">
+  <properties/>
+  <testcase name="noDragFlingOrZoomHidesAnyMoveOnEitherBody" classname="app.klabs.kinetry.core.render3d.VanishSweepTest" time="17.858"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
