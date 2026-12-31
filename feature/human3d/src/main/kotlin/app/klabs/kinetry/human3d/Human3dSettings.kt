@@ -14,19 +14,31 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 
-/** Which body the 3D view shows (O2: asked on first open, Female preselected; changeable in Settings). */
-enum class Body(val sex: String) { FEMALE("f"), MALE("m") }
+/** Which body the 3D view shows (O2: Female preselected, changeable on the 3D card and in Settings). */
+enum class Body(val sex: String) {
+    FEMALE("f"), MALE("m");
+
+    companion object {
+        /** The body the app preselects (O2), and downloads by itself on a new install (D2). */
+        val DEFAULT = FEMALE
+    }
+}
 
 /** Settings → 3D view → Quality. Auto picks by the phone's memory ([app.klabs.kinetry.core.render3d.RenderTier.auto]). */
 enum class Quality { AUTO, HIGH, SAVER }
 
 /**
- * The 3D view's settings (DataStore file `human3d_settings`). [body] is null until the user picks one on the first
- * open of a 3D view (the setup card preselects Female): nothing big downloads before that (D2). After it, the 3D
- * files download and update by themselves while [autoDownload] is on (P1).
+ * The 3D view's settings (DataStore file `human3d_settings`). [body] is null on a new install; with [autoDownload] on
+ * the preselected body is chosen on the first app open and downloads by itself (D2, [ContentSync.firstBody]). The 3D
+ * files then download and update by themselves while [autoDownload] is on (P1).
  */
 data class Human3dSettings(
     val body: Body? = null,
+    /**
+     * A body was chosen at some point (by the user or by D2): after a Delete in Settings ([body] null again) nothing
+     * downloads by itself until the next open of a 3D view.
+     */
+    val bodyChosenOnce: Boolean = false,
     /** 0..3: Light, Medium, Brown, Deep ([app.klabs.kinetry.core.render3d.HumanRenderer.SKIN_TONES]). */
     val skinTone: Int = 0,
     val quality: Quality = Quality.AUTO,
@@ -68,6 +80,8 @@ class Human3dSettingsStore(private val store: DataStore<Preferences>) : H3dSetti
             val old = read(p)
             val n = change(old)
             if (n.body == null) p.remove(BODY) else p[BODY] = n.body.name
+            // once set, kept (a Delete clears the body, not this)
+            if (n.body != null || n.bodyChosenOnce) p[BODY_ONCE] = true
             p[TONE] = n.skinTone.coerceIn(0, 3)
             p[QUALITY] = n.quality.name
             // the two download switches are written only when they change, so a stored value is always a real
@@ -80,6 +94,8 @@ class Human3dSettingsStore(private val store: DataStore<Preferences>) : H3dSetti
 
     private fun read(p: Preferences) = Human3dSettings(
         body = p[BODY]?.let { v -> Body.entries.firstOrNull { it.name == v } },
+        // a body stored before this key (release-17..22) was chosen
+        bodyChosenOnce = p[BODY_ONCE] ?: (p[BODY] != null),
         skinTone = (p[TONE] ?: 0).coerceIn(0, 3),
         quality = p[QUALITY]?.let { v -> Quality.entries.firstOrNull { it.name == v } } ?: Quality.AUTO,
         wifiOnly = wifiOnlyOf(p),
@@ -90,6 +106,7 @@ class Human3dSettingsStore(private val store: DataStore<Preferences>) : H3dSetti
     companion object {
         const val FILE = "human3d_settings"
         private val BODY = stringPreferencesKey("body")
+        private val BODY_ONCE = booleanPreferencesKey("body_chosen_once")
         private val TONE = intPreferencesKey("skin_tone")
         private val QUALITY = stringPreferencesKey("quality")
         // Release-17..21 kept "wifi_only", written on every save (body, tone, quality), so its stored true can't be
