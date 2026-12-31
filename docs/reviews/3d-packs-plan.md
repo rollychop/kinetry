@@ -435,6 +435,12 @@ kmesh attribute — decided from the L sheets, not before.
 Delivery: published as `human3d-v6` (prerelease); reaches phones through the signed index (P0's bundled index or P1's
 sync). release-17/18 keep v5 (their pins); never delete `human3d-v5`. Credits/Licences: "Kinetry logo © Kitewise; not
 covered by the body pack's licence."
+**Fix round 1 (logo review S5): the first signed index must list `human3d-v5` beside the current body release.** The
+logo landed as format 6 (`human3d-v6`), then format 7 (`human3d-v7`, fix round 1); release-17..21 accept body formats
+{1..5} only, so an index that lists only v6/v7 gives them no body entry and they fall back to their bundled v5 section
+(fine today, but a later index that drops their bundled pins would leave them without bodies). So the first signed index
+(content-index.yml, P0/P1) carries one `human3d[]` entry per format still in use: v5 (format 5, for release-17..21) and
+the newest (format 7; v6 may be dropped once v7 is pinned, no shipped app pins v6). Never delete `human3d-v5`.
 
 ---
 
