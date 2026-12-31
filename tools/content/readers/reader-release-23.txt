@@ -1,5 +1,5 @@
-reader-release-23.jar  sha256 f41e8ba4108d4619f59f6f3d8e8674e832a712cde96d41dd63e65a28b8a6bd83
-frozen from commit 64cb6dcb (84 classes; roots: ContentIndex, KMove, KProp)
+reader-release-23.jar  sha256 3d7b3776e873ec62896b348bdf592c4c3e859053d4b885ddb16073d3ff45cdeb
+frozen from commit 8ebee1f0 (84 classes; roots: ContentIndex, KMove, KProp)
 Never edit: every later content index and move/prop file must still parse in it.
 app/klabs/kinetry/core/human3d/BakedMove
 app/klabs/kinetry/core/human3d/BakedMove$Channel
