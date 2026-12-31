@@ -280,11 +280,15 @@ class ContentIndexTest {
             val later = JsonObject(v5 + ("minApp" to JsonPrimitive(APP + 1)))
             m["human3d"] = JsonArray(listOf(v99, later))
             m["muscles"] = JsonArray(emptyList())
+            // no body this build reads, so no baked move binds to one: leave the moves out to count the bodies alone
+            m["moves"] = JsonArray(emptyList()); m["exercises"] = JsonObject(emptyMap()); m["archetypes"] = JsonObject(emptyMap())
         }
         assertEquals(ContentIndexStore.Offer.Accepted(3), s.offer(envelope(p)))
         val cur = s.current()!!
         assertNull(cur.human3d)
         assertEquals(2, cur.ignored)
+        // the moves come from the index the bodies come from: the bundled one here
+        assertEquals(s.bundledIndex!!.moves.keys, s.moves()!!.moves.keys)
         // never worse: the bundled body pins stay in use
         assertEquals(s.bundledIndex!!.human3d!!.release, s.human3d()!!.release)
         assertNotNull(s.muscles())
@@ -297,7 +301,10 @@ class ContentIndexTest {
         s.offer(envelope(two))
         assertEquals("human3d-v${Human3dManifest.VERSION}", s.current()!!.human3d!!.release)
         // a move baked for another mesh than the body's is not played: its exercise keeps the drawing
-        val withMove = payload(5) { m -> m["moves"] = JsonArray(listOf(move())); m["exercises"] = JsonObject(mapOf("squat" to JsonObject(mapOf("move" to JsonPrimitive("squat"))))) }
+        val withMove = payload(5) { m ->
+            m["moves"] = JsonArray(listOf(move(rig = "a".repeat(64)))); m["archetypes"] = JsonObject(emptyMap())
+            m["exercises"] = JsonObject(mapOf("squat" to JsonObject(mapOf("move" to JsonPrimitive("squat")))))
+        }
         assertEquals(ContentIndexStore.Offer.Accepted(5), s.offer(envelope(withMove)))
         assertTrue(s.current()!!.moves.isEmpty())
         assertTrue(s.current()!!.exercises.isEmpty())
