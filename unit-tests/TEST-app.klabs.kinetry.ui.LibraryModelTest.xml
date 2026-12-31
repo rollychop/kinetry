@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.LibraryModelTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:36:04.811Z" hostname="runnervmtxfie" time="0.074">
+  <properties/>
+  <testcase name="sheetFacetsCountAndCombine" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.009"/>
+  <testcase name="noResultsIsEmpty" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.008"/>
+  <testcase name="genericDayNamesBecomeRegions" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.007"/>
+  <testcase name="estimatesAreRoundAndSensible" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.003"/>
+  <testcase name="weekSlotsFollowTheSchedule" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.023"/>
+  <testcase name="disciplineChipFiltersAndToggles" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.0"/>
+  <testcase name="everyExerciseLandsInOneSectionInOrder" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.003"/>
+  <testcase name="todayStates" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.012"/>
+  <testcase name="searchTextGivesOneRankedGroup" classname="app.klabs.kinetry.ui.LibraryModelTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

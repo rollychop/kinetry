@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.KMeshFuzzTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:27:29.373Z" hostname="runnervmtxfie" time="0.161">
+  <properties/>
+  <testcase name="theBuiltFileReadsInBothVersions" classname="app.klabs.kinetry.core.human3d.KMeshFuzzTest" time="0.004"/>
+  <testcase name="everySingleByteFlipIsReadOrAFormatError" classname="app.klabs.kinetry.core.human3d.KMeshFuzzTest" time="0.121"/>
+  <testcase name="outOfRangeValuesAreRefused" classname="app.klabs.kinetry.core.human3d.KMeshFuzzTest" time="0.004"/>
+  <testcase name="oversizedCountsAreCaughtBeforeAnyAllocation" classname="app.klabs.kinetry.core.human3d.KMeshFuzzTest" time="0.002"/>
+  <testcase name="wrongVersionsAndFlagsAreRefused" classname="app.klabs.kinetry.core.human3d.KMeshFuzzTest" time="0.001"/>
+  <testcase name="everyTruncationIsAFormatError" classname="app.klabs.kinetry.core.human3d.KMeshFuzzTest" time="0.022"/>
+  <testcase name="nanOrInfinityInAnyFloatFieldIsRefused" classname="app.klabs.kinetry.core.human3d.KMeshFuzzTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

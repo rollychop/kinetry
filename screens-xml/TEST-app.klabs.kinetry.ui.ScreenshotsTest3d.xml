@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTest3d" tests="60" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:49:39.612Z" hostname="runnervmtxfie" time="38.371">
+  <properties/>
+  <testcase name="heldAfterCancel[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="13.856"/>
+  <testcase name="musclesDownloading[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.998"/>
+  <testcase name="glFailed[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.621"/>
+  <testcase name="downloading[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.549"/>
+  <testcase name="movesDownloading[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.436"/>
+  <testcase name="fullScreen[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.751"/>
+  <testcase name="movesAutoOff[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.422"/>
+  <testcase name="settingsDownloads[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.65"/>
+  <testcase name="waitingForBattery[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.429"/>
+  <testcase name="musclesOffer[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.514"/>
+  <testcase name="waitingForAConnection[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.406"/>
+  <testcase name="waitingForWifi[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.416"/>
+  <testcase name="settingsNothingDownloaded[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.375"/>
+  <testcase name="musclesFullScreen[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.808"/>
+  <testcase name="filesRemoved[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.503"/>
+  <testcase name="curl[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.524"/>
+  <testcase name="walk[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.552"/>
+  <testcase name="settingsCredits[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.395"/>
+  <testcase name="ready[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.51"/>
+  <testcase name="failedCheck[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.45"/>
+  <testcase name="waitingForDataSaver[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.343"/>
+  <testcase name="settingsDownloadsNoKey[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.401"/>
+  <testcase name="walkFullScreen[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.625"/>
+  <testcase name="firstOpenAutoOff[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.371"/>
+  <testcase name="movesWaiting[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.271"/>
+  <testcase name="drawingWithTheSwitch[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.27"/>
+  <testcase name="firstOpenCard[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.408"/>
+  <testcase name="muscles[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.366"/>
+  <testcase name="settings[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.392"/>
+  <testcase name="movesOnTheirWay[LIGHT]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.3"/>
+  <testcase name="heldAfterCancel[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.399"/>
+  <testcase name="musclesDownloading[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.45"/>
+  <testcase name="glFailed[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.298"/>
+  <testcase name="downloading[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.326"/>
+  <testcase name="movesDownloading[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.503"/>
+  <testcase name="fullScreen[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.594"/>
+  <testcase name="movesAutoOff[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.261"/>
+  <testcase name="settingsDownloads[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.319"/>
+  <testcase name="waitingForBattery[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.403"/>
+  <testcase name="musclesOffer[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.445"/>
+  <testcase name="waitingForAConnection[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.289"/>
+  <testcase name="waitingForWifi[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.354"/>
+  <testcase name="settingsNothingDownloaded[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.339"/>
+  <testcase name="musclesFullScreen[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.487"/>
+  <testcase name="filesRemoved[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.251"/>
+  <testcase name="curl[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.333"/>
+  <testcase name="walk[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.239"/>
+  <testcase name="settingsCredits[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.305"/>
+  <testcase name="ready[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.326"/>
+  <testcase name="failedCheck[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.354"/>
+  <testcase name="waitingForDataSaver[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.328"/>
+  <testcase name="settingsDownloadsNoKey[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.302"/>
+  <testcase name="walkFullScreen[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.427"/>
+  <testcase name="firstOpenAutoOff[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.444"/>
+  <testcase name="movesWaiting[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.31"/>
+  <testcase name="drawingWithTheSwitch[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.253"/>
+  <testcase name="firstOpenCard[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.319"/>
+  <testcase name="muscles[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.374"/>
+  <testcase name="settings[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.195"/>
+  <testcase name="movesOnTheirWay[DARK]" classname="app.klabs.kinetry.ui.ScreenshotsTest3d" time="0.197"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

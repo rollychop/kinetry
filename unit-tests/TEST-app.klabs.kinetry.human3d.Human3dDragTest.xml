@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dDragTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:29:10.972Z" hostname="runnervmtxfie" time="0.541">
+  <properties/>
+  <testcase name="inlineCardSwipesTurnTheFrontWithTheFinger" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="0.187"/>
+  <testcase name="talkBackTurnRightAndLeftMoveTheFrontRightAndLeft" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="0.08"/>
+  <testcase name="fullScreenSwipesTurnTheFrontWithTheFinger" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="0.274"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

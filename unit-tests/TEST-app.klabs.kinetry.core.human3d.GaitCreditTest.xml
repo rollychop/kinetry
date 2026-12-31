@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.GaitCreditTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:41:45.239Z" hostname="runnervmtxfie" time="0.013">
+  <properties/>
+  <testcase name="everyGaitClipCarriesItsCcByCredit" classname="app.klabs.kinetry.core.human3d.GaitCreditTest" time="0.008"/>
+  <testcase name="aGaitClipWithBrokenEventsIsRefusedAsAFormatError" classname="app.klabs.kinetry.core.human3d.GaitCreditTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

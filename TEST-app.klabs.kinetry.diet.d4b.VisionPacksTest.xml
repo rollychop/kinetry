@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.VisionPacksTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:32:01.325Z" hostname="runnervmtxfie" time="0.419">
+  <properties/>
+  <testcase name="nothingTouchesTheNetworkBeforeTheTapAndOffMeansNoWork" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.054"/>
+  <testcase name="theFoodEmbedderKeepsItsMappedModelAsAField" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.037"/>
+  <testcase name="aModelThatIsNotTfliteIsRefused" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.042"/>
+  <testcase name="pinnedManifestMustMatch" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.029"/>
+  <testcase name="aWrongHashInstallsNothing" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.04"/>
+  <testcase name="deleteRemovesEverything" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.039"/>
+  <testcase name="aBuildWithNoPinnedModelCanDownloadNothing" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.028"/>
+  <testcase name="anIndexForAnotherModelIsRefused" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.029"/>
+  <testcase name="aNewIndexAloneDoesNotDownloadTheModelAgain" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.053"/>
+  <testcase name="downloadsIndexThenModelAndInstalls" classname="app.klabs.kinetry.diet.d4b.VisionPacksTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

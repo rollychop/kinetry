@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dHeaderTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:29:11.528Z" hostname="runnervmtxfie" time="0.89">
+  <properties/>
+  <testcase name="readyOpensIn3dWithADescriptionAndTurnActions" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.142"/>
+  <testcase name="downloadingShowsProgressAndCancel" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.117"/>
+  <testcase name="withoutGles3OrA3dClipOnlyTheDrawingShows" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.064"/>
+  <testcase name="aCancelledDownloadWaitsForADownloadTap" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.156"/>
+  <testcase name="firstOpenShowsTheDrawingThenDownloadsTheFemaleBodyByItselfWithNoTap" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.186"/>
+  <testcase name="withAutomaticDownloadsOffTheSetupCardAsksAndDownloadsOnlyOnTap" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.103"/>
+  <testcase name="notNowGoesBackToTheDrawingAndRemembersIt" classname="app.klabs.kinetry.human3d.Human3dHeaderTest" time="0.121"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

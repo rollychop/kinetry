@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.TileTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:29:20.178Z" hostname="runnervmtxfie" time="0.01">
+  <properties/>
+  <testcase name="downloadErrorsMapToWhatTheCardSays" classname="app.klabs.kinetry.human3d.TileTest" time="0.004"/>
+  <testcase name="waitReasonsFromWorkInfo" classname="app.klabs.kinetry.human3d.TileTest" time="0.0"/>
+  <testcase name="exercisesWithAMoveHaveA3dClip" classname="app.klabs.kinetry.human3d.TileTest" time="0.001"/>
+  <testcase name="fixRound1WaitReasonsTheFetchedBodyAndRemovedFiles" classname="app.klabs.kinetry.human3d.TileTest" time="0.001"/>
+  <testcase name="firstOpenStartsTheFemaleBodyWithNoTapAndTheSize" classname="app.klabs.kinetry.human3d.TileTest" time="0.0"/>
+  <testcase name="downloadingWaitingFailedAndReady" classname="app.klabs.kinetry.human3d.TileTest" time="0.0"/>
+  <testcase name="noGlesOrNoPacksIsTheDrawingOnly" classname="app.klabs.kinetry.human3d.TileTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

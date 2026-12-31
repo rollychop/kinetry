@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dIndexPinsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:29:12.431Z" hostname="runnervmtxfie" time="0.251">
+  <properties/>
+  <testcase name="aNewerSignedIndexChangesThePinsWithoutAnAppUpdate" classname="app.klabs.kinetry.human3d.Human3dIndexPinsTest" time="0.039"/>
+  <testcase name="theApkCarriesTheCommittedPayloadAsIs" classname="app.klabs.kinetry.human3d.Human3dIndexPinsTest" time="0.028"/>
+  <testcase name="theShippedStoreTrustsNoKeyUntilOneIsPinned" classname="app.klabs.kinetry.human3d.Human3dIndexPinsTest" time="0.033"/>
+  <testcase name="withNoNetworkTheBundledIndexGivesRelease20sPins" classname="app.klabs.kinetry.human3d.Human3dIndexPinsTest" time="0.053"/>
+  <testcase name="anIndexThisBuildCannotReadLeavesTheBundledPins" classname="app.klabs.kinetry.human3d.Human3dIndexPinsTest" time="0.041"/>
+  <testcase name="aBadlySignedIndexIsNeverUsed" classname="app.klabs.kinetry.human3d.Human3dIndexPinsTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

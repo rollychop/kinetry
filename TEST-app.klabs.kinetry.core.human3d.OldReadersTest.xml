@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.OldReadersTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:43:08.152Z" hostname="runnervmtxfie" time="0.241">
+  <properties/>
+  <testcase name="everyFrozenReaderReadsTheCandidateIndexAndEveryFileItUses" classname="app.klabs.kinetry.core.human3d.OldReadersTest" time="0.166"/>
+  <testcase name="aFrozenReaderRefusesWhatItCannotRead" classname="app.klabs.kinetry.core.human3d.OldReadersTest" time="0.051"/>
+  <testcase name="eachFrozenReaderIsTheJarItsNoteNames" classname="app.klabs.kinetry.core.human3d.OldReadersTest" time="0.023"/>
+  <system-out><![CDATA[reader-release-23.jar: 17 moves, 1 props, 15 exercises, 69 files read
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

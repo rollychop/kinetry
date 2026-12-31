@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dMovesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:29:13.063Z" hostname="runnervmtxfie" time="0.302">
+  <properties/>
+  <testcase name="aMoveFileBentOnThePhoneIsRefused" classname="app.klabs.kinetry.human3d.Human3dMovesTest" time="0.12"/>
+  <testcase name="aMoveFileThatFailsItsChecksIsNeverInstalled" classname="app.klabs.kinetry.human3d.Human3dMovesTest" time="0.047"/>
+  <testcase name="eachBodyLodPlaysItsOwnBakeAndEachMoveOnceItsOwnFileIsIn" classname="app.klabs.kinetry.human3d.Human3dMovesTest" time="0.095"/>
+  <testcase name="everyExerciseThatPlayedIn3dStillHasItsMove" classname="app.klabs.kinetry.human3d.Human3dMovesTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

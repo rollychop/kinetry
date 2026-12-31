@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dMovesReviewTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:29:12.697Z" hostname="runnervmtxfie" time="0.356">
+  <properties/>
+  <testcase name="aMoveTheIndexNoLongerListsIsNoReasonToDeleteTheBody" classname="app.klabs.kinetry.human3d.Human3dMovesReviewTest" time="0.108"/>
+  <testcase name="theSetupCardsSizeLeavesOutMusclesThatAreAlreadyHere" classname="app.klabs.kinetry.human3d.Human3dMovesReviewTest" time="0.135"/>
+  <testcase name="aMoveANewerIndexAddsDoesNotTakeTheInstalledBodyOutOf3d" classname="app.klabs.kinetry.human3d.Human3dMovesReviewTest" time="0.113"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

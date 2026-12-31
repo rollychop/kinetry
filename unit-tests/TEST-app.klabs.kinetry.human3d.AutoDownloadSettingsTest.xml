@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.AutoDownloadSettingsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:28:49.466Z" hostname="runnervmtxfie" time="0.648">
+  <properties/>
+  <testcase name="anOldStoredTrueIsNotCarriedOver" classname="app.klabs.kinetry.human3d.AutoDownloadSettingsTest" time="0.531"/>
+  <testcase name="neverSetIsAutoOnWifiOnlyOff" classname="app.klabs.kinetry.human3d.AutoDownloadSettingsTest" time="0.006"/>
+  <testcase name="aChoiceAfterTheUpdateIsKeptAndOtherSavesDontWriteTheSwitches" classname="app.klabs.kinetry.human3d.AutoDownloadSettingsTest" time="0.093"/>
+  <testcase name="anOldStoredFalseStaysOff" classname="app.klabs.kinetry.human3d.AutoDownloadSettingsTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

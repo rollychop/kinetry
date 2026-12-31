@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.ContentSyncTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:29:09.899Z" hostname="runnervmtxfie" time="1.059">
+  <properties/>
+  <testcase name="aRefusedIndexChangesNothing" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.064"/>
+  <testcase name="noBodyChosenYetDownloadsNothingBig" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.052"/>
+  <testcase name="automaticDownloadsStayInsideTheDailyBudgetButCheckNowDoesNot" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.155"/>
+  <testcase name="aDeleteDuringACheckInstallsNothing" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.105"/>
+  <testcase name="onlyTheChangedFileDownloadsThenTheIndexIsCommittedAndTheOldFileDeleted" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.079"/>
+  <testcase name="aMissingIndexBacksOffAndChangesNothing" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.035"/>
+  <testcase name="overTheBudgetTheAutomaticSetWaitsForTheNextDay" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.056"/>
+  <testcase name="aFailedDownloadKeepsTheOldFileAndTheOldIndex" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.053"/>
+  <testcase name="noKeyInThisBuildNeverFetchesTheIndex" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.031"/>
+  <testcase name="theIndexIsCheckedAtMostOnceADay" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.048"/>
+  <testcase name="gcDeletesTheOtherBodyOnlyOnceTheChosenOneIsIn" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.136"/>
+  <testcase name="gcWithNoBodyChosenDeletesNothing" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.034"/>
+  <testcase name="anOversizeIndexIsRefusedUnread" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.031"/>
+  <testcase name="aFileInstalledBeforeP1IsFoundUnderItsPlainId" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.029"/>
+  <testcase name="fetchCappedReadsOnly200" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.032"/>
+  <testcase name="wifiOnlyAndDataSaverWaitForWifi" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.029"/>
+  <testcase name="autoOffMakesNoAutomaticRequestAndQueuesNothing" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.042"/>
+  <testcase name="theAutomaticSetQueuesTheChosenBodyUnderDataSaverForWifi" classname="app.klabs.kinetry.human3d.ContentSyncTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.GeneratorFixRound1Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:41:45.536Z" hostname="runnervmtxfie" time="9.085">
+  <properties/>
+  <testcase name="theGeneratorsPosesDoNotDependOnWhatItPlayedBefore" classname="app.klabs.kinetry.core.human3d.GeneratorFixRound1Test" time="1.664"/>
+  <testcase name="aGlitchNotOnTheAllowListFailsAndAListedOnePasses" classname="app.klabs.kinetry.core.human3d.GeneratorFixRound1Test" time="0.011"/>
+  <testcase name="noMoveOnAnyBodyNeedsABridge" classname="app.klabs.kinetry.core.human3d.GeneratorFixRound1Test" time="5.764"/>
+  <testcase name="noLimbTargetIsOutOfReach" classname="app.klabs.kinetry.core.human3d.GeneratorFixRound1Test" time="1.423"/>
+  <testcase name="theFemaleLod1PushUpsLeftElbowBendsSmoothlyFromTheTop" classname="app.klabs.kinetry.core.human3d.GeneratorFixRound1Test" time="0.222"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
