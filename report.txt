@@ -1,0 +1,185 @@
+body-f LOD0: pose (CPU deform + upload + shadow mask) 11.50 ms/frame on llvmpipe
+body-m LOD0: pose (CPU deform + upload + shadow mask) 11.06 ms/frame on llvmpipe
+body-f LOD0 + muscles: pose 11.64 ms/frame on llvmpipe
+Muscles glass vs clothes, f logo-back: 0 of 15240 px over 3/255 (max 0)
+tap on the f left thigh named vastus_lateralis (side 1)
+Main vs Also, f gluteus_maximus (back): 932 px, L* main 46.2, also 61.4, gap 15.2
+Main vs Also, f vastus_lateralis (side): 163 px, L* main 54.6, also 67.9, gap 13.3
+body-m LOD0 + muscles: pose 11.21 ms/frame on llvmpipe
+Muscles glass vs clothes, m logo-chest: 0 of 15240 px over 3/255 (max 1)
+Muscles glass vs clothes, m logo-back: 0 of 15240 px over 3/255 (max 0)
+tap on the m left thigh named vastus_lateralis (side 1)
+Main vs Also, m gluteus_maximus (back): 692 px, L* main 46.4, also 61.3, gap 14.9
+Main vs Also, m vastus_lateralis (side): 129 px, L* main 54.6, also 66.8, gap 12.2
+body-f LOD1 + muscles LOD1: pose 8.26 ms/frame on llvmpipe
+f-front-top body pixels 3.7 %
+f-three_quarter-top body pixels 3.4 %
+f-side-top body pixels 3.0 %
+f-back-top body pixels 4.1 %
+f-top-top body pixels 2.4 %
+f-front-bottom body pixels 2.4 %
+f-three_quarter-bottom body pixels 2.8 %
+f-side-bottom body pixels 3.7 %
+f-back-bottom body pixels 2.6 %
+f-top-bottom body pixels 3.9 %
+f-dark-bottom body pixels 2.7 %
+f-tone0-bottom body pixels 2.7 %
+f-tone1-bottom body pixels 2.8 %
+f-tone2-bottom body pixels 2.7 %
+f-tone3-bottom body pixels 2.6 %
+m-front-top body pixels 4.5 %
+m-three_quarter-top body pixels 4.4 %
+m-side-top body pixels 2.8 %
+m-back-top body pixels 4.8 %
+m-top-top body pixels 1.9 %
+m-front-bottom body pixels 2.9 %
+m-three_quarter-bottom body pixels 3.2 %
+m-side-bottom body pixels 3.6 %
+m-back-bottom body pixels 2.5 %
+m-top-bottom body pixels 3.4 %
+m-dark-bottom body pixels 3.1 %
+f-m3-split_squat body pixels 4.5 %
+f-m3-lunge body pixels 4.2 %
+f-m3-lunge_reverse body pixels 4.3 %
+f-m3-push_up body pixels 7.2 %
+f-m3-push_up_knees body pixels 8.1 %
+f-m3-close_grip_push_up body pixels 7.0 %
+f-m3-plank_high body pixels 9.2 %
+f-m3-plank body pixels 6.8 %
+f-m3-curl body pixels 3.7 %
+f-m3-front_raise body pixels 2.9 %
+f-m3-lateral_raise body pixels 3.2 %
+f-m3-squat_goblet body pixels 3.5 %
+f-m3-squat_sumo body pixels 4.1 %
+f-m3-walk body pixels 4.6 %
+f-m3-jog body pixels 4.4 %
+f-m3-push_up-side body pixels 8.1 %
+f-m3-lunge-side body pixels 3.3 %
+f-m3-walk-side body pixels 3.2 %
+m-m3-split_squat body pixels 5.5 %
+m-m3-lunge body pixels 5.2 %
+m-m3-lunge_reverse body pixels 4.8 %
+m-m3-push_up body pixels 5.5 %
+m-m3-push_up_knees body pixels 7.4 %
+m-m3-close_grip_push_up body pixels 5.4 %
+m-m3-plank_high body pixels 7.4 %
+m-m3-plank body pixels 5.3 %
+m-m3-curl body pixels 4.4 %
+m-m3-front_raise body pixels 3.5 %
+m-m3-lateral_raise body pixels 3.7 %
+m-m3-squat_goblet body pixels 4.3 %
+m-m3-squat_sumo body pixels 4.7 %
+m-m3-walk body pixels 5.3 %
+m-m3-jog body pixels 5.0 %
+m-m3-push_up-side body pixels 8.2 %
+m-m3-lunge-side body pixels 3.6 %
+m-m3-walk-side body pixels 3.5 %
+f-low-three_quarter-bottom body pixels 2.7 %
+mus-f-front-top body pixels 6.4 %
+mus-f-three_quarter-top body pixels 6.0 %
+mus-f-back-top body pixels 7.0 %
+mus-f-front-bottom body pixels 3.8 %
+mus-f-three_quarter-bottom body pixels 4.5 %
+mus-f-back-bottom body pixels 4.1 %
+mus-f-dark-bottom body pixels 4.4 %
+mus-f-unlit-bottom body pixels 4.5 %
+mus-f-squat_sumo-back body pixels 5.6 %
+mus-f-squat_goblet-side body pixels 5.7 %
+mus-m-front-top body pixels 6.2 %
+mus-m-three_quarter-top body pixels 5.9 %
+mus-m-back-top body pixels 6.3 %
+mus-m-front-bottom body pixels 3.5 %
+mus-m-three_quarter-bottom body pixels 4.0 %
+mus-m-back-bottom body pixels 3.4 %
+mus-m-dark-bottom body pixels 3.9 %
+mus-m-unlit-bottom body pixels 4.0 %
+mus-m-squat_sumo-back body pixels 4.7 %
+mus-m-squat_goblet-side body pixels 5.1 %
+mus-f-low-three_quarter-bottom body pixels 4.3 %
+f-front-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-three_quarter-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-side-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-back-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-top-top vs golden: 0.000 % pixels over 8/255 (max 0)
+f-front-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-side-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-back-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-top-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-dark-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone0-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone1-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone2-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-tone3-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-front-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-three_quarter-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-side-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-back-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-top-top vs golden: 0.000 % pixels over 8/255 (max 0)
+m-front-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-side-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-back-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-top-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+m-dark-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-split_squat vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-lunge vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-lunge_reverse vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-push_up vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-push_up_knees vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-close_grip_push_up vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-plank_high vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-plank vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-curl vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-front_raise vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-lateral_raise vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-squat_goblet vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-squat_sumo vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-walk vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-jog vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-push_up-side vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-lunge-side vs golden: 0.000 % pixels over 8/255 (max 0)
+f-m3-walk-side vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-split_squat vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-lunge vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-lunge_reverse vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-push_up vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-push_up_knees vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-close_grip_push_up vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-plank_high vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-plank vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-curl vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-front_raise vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-lateral_raise vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-squat_goblet vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-squat_sumo vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-walk vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-jog vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-push_up-side vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-lunge-side vs golden: 0.000 % pixels over 8/255 (max 0)
+m-m3-walk-side vs golden: 0.000 % pixels over 8/255 (max 0)
+f-low-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-front-top vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-three_quarter-top vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-back-top vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-front-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-back-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-dark-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-unlit-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-squat_sumo-back vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-squat_goblet-side vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-front-top vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-three_quarter-top vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-back-top vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-front-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-back-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-dark-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-unlit-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-squat_sumo-back vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-m-squat_goblet-side vs golden: 0.000 % pixels over 8/255 (max 0)
+mus-f-low-three_quarter-bottom vs golden: 0.000 % pixels over 8/255 (max 0)
+double-tap on the face: settled in 51 frames at zoom 3.0 (follow true)
+double-tap on the knee: settled in 50 frames (follow true)
+vanish check: least body share 0.468 % (f-plank-big-back-z0.6)
