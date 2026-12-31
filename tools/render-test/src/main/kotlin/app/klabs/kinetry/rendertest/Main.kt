@@ -652,6 +652,62 @@ fun main(args: Array<String>) {
         t.release(); r.release()
     }
 
+    // packs P3: the content batches' moves (tools/content/batches) for the UI critic, not goldens: each at its still
+    // pose, both bodies, front / side / back / three-quarter, the Muscles mode with its catalog muscles, and a turn
+    // round it as frames for a short clip (b1/<move>/)
+    val batchDir = File("tools/content/batches")
+    if (batchDir.isDirectory) {
+        val catalog = Json.parseToJsonElement(File("app/src/main/assets/content/exercises.json").readText()).let { e ->
+            (e as? kotlinx.serialization.json.JsonArray ?: e.jsonObject["exercises"]!!.jsonArray).map { it.jsonObject }
+        }.associateBy { it["id"]!!.jsonPrimitive.content }
+        fun tags(id: String, k: String) = catalog[id]?.get(k)?.jsonArray?.mapNotNull { t -> Muscle.entries.firstOrNull { it.name == t.jsonPrimitive.content.uppercase() } }.orEmpty()
+        val ids = batchDir.listFiles().orEmpty().filter { it.name.endsWith(".json") }.sortedBy { it.name }
+            .flatMap { f -> Json.parseToJsonElement(f.readText()).jsonObject["moves"]!!.jsonArray.map { it.jsonObject } }
+        val sheet = Target(gl, 480, 640, 4)
+        val clipT = Target(gl, 360, 480, 4)
+        for (mv in ids) {
+            val id = mv["id"]!!.jsonPrimitive.content
+            val dir = File(out, "b1/$id").apply { mkdirs() }
+            for (sex in listOf("f", "m")) {
+                val key = sex
+                val m = KMove.read(File("tools/content/moves/" + mv["files"]!!.jsonObject[key]!!.jsonObject["file"]!!.jsonPrimitive.content).readBytes(), id)
+                val r = renderer(sex, RenderTier.HIGH.lod)
+                r.setClip(m); r.pose(m.stillTime())
+                for (p in OrbitCamera.Preset.entries) {
+                    val cam = OrbitCamera(); cam.preset(p, instant = true); cam.aspect = 0.75f
+                    ImageIO.write(sheet.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(dir, "$sex-${p.name.lowercase()}.png"))
+                }
+                if (File(packs, "muscles-$sex").isDirectory) {
+                    val mus = KMuscles.read(File(packs, "muscles-$sex/muscles-$sex-lod0.kmus").readBytes())
+                    r.setMuscles(mus)
+                    r.setHighlight(FloatArray(mus.groups.size).also { MuscleMap.levelsFor(mus.groups, tags(id, "primaryMuscles"), tags(id, "secondaryMuscles"), it) })
+                    r.showMuscles = true
+                    for (p in listOf(OrbitCamera.Preset.THREE_QUARTER, OrbitCamera.Preset.BACK)) {
+                        val cam = OrbitCamera(); cam.preset(p, instant = true); cam.aspect = 0.75f
+                        ImageIO.write(sheet.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(dir, "$sex-muscles-${p.name.lowercase()}.png"))
+                    }
+                    r.showMuscles = false
+                }
+                // a turn round the move while it plays (4 s, 120 frames)
+                val fdir = File(dir, "orbit-$sex").apply { mkdirs() }
+                val ctl = ViewerController(m, reduceMotion = false)
+                var nanos = 1_000_000_000L
+                ctl.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
+                for (i in 0 until 120) {
+                    ctl.drag(3f, 0f)
+                    val d = ctl.frame(nanos)
+                    if (d.pose) r.pose(ctl.time)
+                    ImageIO.write(clipT.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(fdir, "f%03d.png".format(i)))
+                    nanos += 33_333_333L
+                }
+                r.checkError("b1 $id $sex")
+                r.release()
+            }
+            report.append("b1 $id: rendered\n")
+        }
+        sheet.release(); clipT.release()
+    }
+
     File(out, "report.txt").writeText(report.toString() + failures.joinToString("") { "FAIL $it\n" })
     print(report)
     if (failures.isNotEmpty()) {
