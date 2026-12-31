@@ -54,6 +54,10 @@ class BodyFrame(
         val bind: List<Double>,
     )
 
+    /** The body's mesh when made from it ([of]; not in the fixtures): the floor moves rest their skin on the floor. */
+    @kotlinx.serialization.Transient
+    var mesh: KMesh? = null
+
     fun skeleton(): Skeleton = Skeleton(
         bones.map { KBone(it.name, it.parent, it.control, it.twistDriver, it.twistFraction, it.bind[0], it.bind[1], it.bind[2]) },
         KMesh.LOGICAL.mapIndexed { i, n -> n to logicalBones[i] },
@@ -174,7 +178,7 @@ class BodyFrame(
                 sex, maxY - minY,
                 mesh.bones.map { BoneSpec(it.name, it.parent, it.control, it.twistDriver, it.twistFraction, listOf(it.bindX, it.bindY, it.bindZ)) },
                 KMesh.LOGICAL.map { mesh.logicalBone(it) }, soles[0], soles[1], soleY[0], soleY[1], hands[0], hands[1], kneeProfile, footProfile,
-            )
+            ).also { it.mesh = mesh }
         }
 
         /** A hand's rest axes from its vertices (dominant bone = the hand): PCA, signs from the forearm and the curl. */

@@ -111,6 +111,7 @@ class Motion3d(val frame: BodyFrame) {
     private var splitSolver: SplitSolver? = null
     private var plankSolver: PlankSolver? = null
     private var gaitSolver: GaitSolver? = null
+    private var poseSolver: PoseSolver? = null
 
     /** The move [evaluate] last posed: a new one starts from a clean state ([reset]). */
     private var lastMove: Move3d? = null
@@ -121,7 +122,7 @@ class Motion3d(val frame: BodyFrame) {
      * move; tests reuse one).
      */
     private fun reset() {
-        splitSolver = null; plankSolver = null; gaitSolver = null
+        splitSolver = null; plankSolver = null; gaitSolver = null; poseSolver = null
         prepared = null; clip = null; standSupport = DoubleArray(0); targetZ = 0.0
         kneeNow = 0.0; leanNow = 0.0; flexNow = 0.0; abdNow = 0.0; elbowNow = 0.0; supNow = 0.0
         comMargin = 0.0; pelvisRoll = 0.0; pelvisTilt = 0.0; support = DoubleArray(0); groundShift = 0.0; ikMiss = 0.0
@@ -136,6 +137,7 @@ class Motion3d(val frame: BodyFrame) {
             is SplitClip -> (splitSolver ?: SplitSolver(this).also { splitSolver = it }).evaluate(move, time, out)
             is PlankClip -> (plankSolver ?: PlankSolver(this).also { plankSolver = it }).evaluate(move, time, out)
             is GaitMove -> (gaitSolver ?: GaitSolver(this).also { gaitSolver = it }).evaluate(move, time, out)
+            is PoseMove -> (poseSolver ?: PoseSolver(this).also { poseSolver = it }).evaluate(move, time, out)
             else -> throw IllegalArgumentException("no solver for ${move.javaClass.simpleName}")
         }
     }
