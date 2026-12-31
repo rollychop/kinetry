@@ -43,5 +43,8 @@ tasks.test {
     systemProperty("kinetry.h3dFrames", file("../../core/src/test/resources/human3d").absolutePath)
     systemProperty("kinetry.root", file("../..").absolutePath)
     System.getenv("KINETRY_H3D_REQUIRED")?.let { environment("KINETRY_H3D_REQUIRED", it) }
+    // the old-reader gate's candidate (content-index.yml hands in the payload it is about to sign)
+    for (v in listOf("KINETRY_CANDIDATE_INDEX", "KINETRY_CANDIDATE_FILES")) System.getenv(v)?.let { environment(v, it) }
+    inputs.files(fileTree("../../tools/content/readers"))
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

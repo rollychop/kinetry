@@ -87,8 +87,32 @@ jobs:
           if [ "$CHANNEL" = stable ]; then echo "file=index.json" >> "$GITHUB_OUTPUT"; else echo "file=index-beta.json" >> "$GITHUB_OUTPUT"; fi
           sha256sum /tmp/payload.json
 
-  sign:
+  readers:
+    # the old-reader gate (packs P2 review): every frozen app reader (tools/content/readers) must read this payload and
+    # every move and prop file it uses; an older app keeps its reader, so a payload it can't read is never signed
     needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Every frozen reader reads the candidate index
+        env:
+          PAYLOAD: ${{ needs.build.outputs.payload }}
+        run: |
+          set -euo pipefail
+          echo "$PAYLOAD" | base64 -d > "$RUNNER_TEMP/candidate.json"
+          chmod +x gradlew
+          KINETRY_CANDIDATE_INDEX="$RUNNER_TEMP/candidate.json" ./gradlew --no-daemon -q -p tools/motion test --tests '*OldReadersTest*'
+
+  sign:
+    needs: [build, readers]
     # main only (checked here too, not just through build), and skipped (not failed) until the owner sets the key id
     # variable: docs/release-checklist.md
     if: github.ref == 'refs/heads/main' && vars.CONTENT_INDEX_KID != ''
