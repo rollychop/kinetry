@@ -158,6 +158,7 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [ ] **Owner decisions D1–D5** (plan §9). D1 recovery key: rotation records not built until he says.
 - [ ] **P0 follow-ups for P1/P2**: Licences shows `BuildConfig.H3D_RELEASE` (the APK's pins), not the index in use; `Human3dPacks.manifest` is read once per process (P1 sync must swap it); content-files GC (P2, when files exist); per-body `rig` hash in the body section (P2 baker writes it; moves bind to it).
 - [ ] **P1** automatic downloads, **P2** moves as data, **P3** batches, **L** logo (plan §7).
+- [ ] **L logo on the tops** (`wip/3d-logo`, report [3d-logo.md](reviews/3d-logo.md)): `human3d-v6` published (albedo + normal only, meshes = v5), pins + VERSION 6 + goldens on the branch; needs code review + UI critic + tester, then merge. Open: print faint under the Muscles glass skin (keep or hide?), print sizes (smaller than the plan's), ETC2 fringe not measured numerically.
 
 ## Ideas (owner to say go)
 - [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — superseded by the 3D human plan above (replays are M5).
