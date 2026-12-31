@@ -157,12 +157,14 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [ ] **Owner (Rohit): content signing key** — make the P-256 key pair, environment `content-publish` + secret `CONTENT_INDEX_KEY`, variable `CONTENT_INDEX_KID=k1`, public key into `ContentKeys.K1_SPKI` + `tools/content/keys/k1.pub.pem` ([release-checklist.md §3c](release-checklist.md)). Until then no downloaded index is trusted (placeholder).
 - [ ] **Owner decisions D1–D5** (plan §9). D1 recovery key: rotation records not built until he says.
 - [ ] **P0 follow-ups for P1/P2**: Licences shows `BuildConfig.H3D_RELEASE` (the APK's pins), not the index in use; `Human3dPacks.manifest` is read once per process (P1 sync must swap it); content-files GC (P2, when files exist); per-body `rig` hash in the body section (P2 baker writes it; moves bind to it).
-- [ ] **P1** automatic downloads, **P2** moves as data, **P3** batches, **L** logo (plan §7).
-- [ ] **L logo on the tops** (`wip/3d-logo`, report [3d-logo.md](reviews/3d-logo.md), review [3d-logo-review.md](reviews/3d-logo-review.md)): fix round 1 done, `human3d-v7` published (M1 Muscles glass flat cloth, S1 gutter, S2 one-ink female chest, S4 female back 8.8 cm, S5 noted); needs recheck 1, then merge. Open: female back ETC2 fringe reduced, not gone.
+- [x] **P1** automatic downloads and **L** logo: merged to main 3dc1920b (release-22).
+- [ ] **P2** moves as data, **P3** batches (plan §7; need Rohit's public key).
+- [x] **L logo on the tops** (report [3d-logo.md](reviews/3d-logo.md), review [3d-logo-review.md](reviews/3d-logo-review.md)): fix round 1, `human3d-v7`, recheck 1 PASS, merged 3dc1920b (release-22). Open (non-blocking): female back ETC2 fringe on the red arc reduced, not gone; v6 prerelease unused (keep).
 - [ ] First signed index (content-index.yml): list `human3d-v5` (format 5, for release-17..21) beside the newest body release (logo review S5); never delete v5.
 
 ### P1 automatic downloads (branch `wip/3d-auto`, report [3d-packs-p1.md](reviews/3d-packs-p1.md))
-- [ ] Review loop (code + UI/UX + tester), then merge. Review FAIL (3 must, 6 should) → fix round 1 done (81a195ca; tables in [3d-packs-p1-review.md](reviews/3d-packs-p1-review.md)); next recheck 1.
+- [x] Review loop: review FAIL (3 must, 6 should) → fix round 1 (81a195ca) → recheck 1 PASS ([3d-packs-p1-review.md](reviews/3d-packs-p1-review.md)) → merged 3dc1920b (release-22).
+- [ ] Recheck 1 nits: the `storageLow` KDoc now sits above `batteryLow` in Human3dPacks.kt (move it back); `applyToQueued` KDoc says "Running work keeps going" but auto-off cancels running automatic work too (reword).
 - [ ] Fix round 1 nits left: typed `Peek.Refused` for seq (a signed index failing parse with seq 0 counts as Same); auto retries spend the budget per attempt without re-checking it; `dataSaverOn()` is a binder call per header recomposition; a quick double body switch doesn't cancel the first download.
 - [ ] Owner D2: first body only after the first 3D open (built) or Female in the background on first app open.
 - [ ] Owner D3: one Wi-Fi only switch for food data too (Settings → Downloads screen).

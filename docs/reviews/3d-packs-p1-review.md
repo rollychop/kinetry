@@ -154,3 +154,18 @@ All 7 review tests un-ignored and passing; 13 new tests (ContentSyncFixRound1Tes
 
 ### Screens (screens/3d-auto, from CI ci-screens-wip-3d-auto, each looked at)
 81 light/big/hindi (sizes note), 81b, 82d light/big/hindi (battery), 84, 88 light/dark/big/hindi, 88c with key, 88d no key, 89. All fit; big text and Hindi wrap cleanly.
+
+## Recheck 1 (2026-12-31, independent; `wip/3d-auto` head faa2219c, diff 6286512f..faa2219c): **PASS**
+- **Review tests fail on the old code:** probe run 52886776280 (98023a3a = 6286512f + review tests without @Ignore): 97 tests, exactly the 5 bug tests failed (C-B1, C-S1, U-S1, U-B1, U-B2), guards passed. On the branch the review file differs from the probe only by the fake's new API (`canCheck() = true`, `suspend checkNow(): CheckResult`); no assertion changed. The 13 ContentSyncFixRound1Test tests call APIs the old code doesn't have (`applySwitches`, `CheckResult`, `H3dWait.BATTERY`, `held`, `TAG_AUTO`), so they can't pass there.
+- **C-B1:** `applyToQueued` cancels any unfinished `h3d-auto` body/muscles work when auto is off, and runs from every `ensureAuto` and from Settings `applySwitches` (saved first, then applied); `applySwitches(off)` also cancels `content-sync`. The auto worker reads the setting and the hold before any request (`off` → IDLE on the card). Taps untouched. OK.
+- **C-S1:** ENQUEUED job with a different network type is re-queued (REPLACE, same body/kind/auto); taps only move to CONNECTED, so "Use mobile data this time" is never undone. OK.
+- **C-S2:** `batteryLow` matches WorkManager's rule (≤ 15 %, status known); BATTERY only for an ENQUEUED job with battery-not-low; order space > battery > Wi-Fi > connection; EN+HI lines on the 3D card, Settings and muscles card. OK.
+- **C-S3:** `remove()` cancels body, muscles and `content-sync`; `check` compares `removals()` under the install lock before the first and each file: nothing installed or committed after a Delete. OK.
+- **C-S4:** `opening` turns an IOException after a resolved file vanished into `Gone`; `load`/`loadMuscles` resolve once more; a real bad pack still reaches `onPackFailed`. OK.
+- **U-B1:** Check now is `suspend` → `CheckResult`; waits ≤ 30 s on the work id; "Checking…" clears to Last checked / Couldn't check / waits line; no double tap while running. OK.
+- **U-B2:** Check now + once-a-day line only when auto is on and `canCheck()` (false while K1 is empty). OK.
+- **U-S1/U-S2/U-S3:** hold file (noBackup) set by Cancel, cleared by any tap and by Delete; body-switch text no longer promises the old body stays; setup note names 1.4 MB body + 0.98 MB muscles, Get 3D keeps 2.4 MB. OK.
+- **Screens looked at:** 81 (light, Hindi), 82d battery, 88c big text (Check now with key), 88d (no key: no Check now, privacy line stays). Fit, read well; Hindi natural.
+- **CI:** Debug 52892733847 green on 81a195ca (faa2219c is docs only). Core 1424/0 (56 skipped, no local packs) on the integration merge.
+- **Commits:** all Rohit/Rohit, no attribution lines.
+- **New nits (TODO):** the `storageLow` KDoc now sits above `batteryLow` (orphaned doc; move it back); `applyToQueued` KDoc ends "Running work keeps going" but auto-off also cancels running automatic work (the fix table says so; reword the KDoc).
