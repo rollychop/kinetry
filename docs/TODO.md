@@ -160,11 +160,12 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [ ] **P1** automatic downloads, **P2** moves as data, **P3** batches, **L** logo (plan §7).
 
 ### P1 automatic downloads (branch `wip/3d-auto`, report [3d-packs-p1.md](reviews/3d-packs-p1.md))
-- [ ] Review loop (code + UI/UX + tester), then merge.
+- [ ] Review loop (code + UI/UX + tester), then merge. Review FAIL (3 must, 6 should) → fix round 1 done (81a195ca; tables in [3d-packs-p1-review.md](reviews/3d-packs-p1-review.md)); next recheck 1.
+- [ ] Fix round 1 nits left: typed `Peek.Refused` for seq (a signed index failing parse with seq 0 counts as Same); auto retries spend the budget per attempt without re-checking it; `dataSaverOn()` is a binder call per header recomposition; a quick double body switch doesn't cancel the first download.
 - [ ] Owner D2: first body only after the first 3D open (built) or Female in the background on first app open.
 - [ ] Owner D3: one Wi-Fi only switch for food data too (Settings → Downloads screen).
 - [ ] Muscles card in auto mode: say "Try again" rather than "Download (size)" when nothing is fetching.
-- [ ] Real-phone checks 85–89 now; 90 once the index key exists.
+- [ ] Real-phone checks 85–89b now; 90 once the index key exists.
 
 ## Ideas (owner to say go)
 - [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — superseded by the 3D human plan above (replays are M5).
