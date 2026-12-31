@@ -292,9 +292,18 @@ class ContentSyncTest {
         assertNotNull(packs.installedFile(fm, fresh = true))
         assertFalse("a file no entry names is deleted", File(packs.dir, "stray.bin").exists())
         assertTrue(File(packs.dir, InstalledPacks.FILE).isFile)
-        // once it is in, the female body and its muscles go; the light stays
+        // P2: a body is in once its moves are too; the female moves stay while the male body isn't complete
+        val fMoves = packs.moveEntries(Body.FEMALE)
+        fMoves.forEach { plantCurrent(it) }
         plantCurrent(m)
         runBlocking { packs.gc(male) }
+        assertFalse("no male moves yet: not in", packs.installed(Body.MALE))
+        assertNotNull(packs.installedFile(fMoves.first(), fresh = true))
+        // once it is in, the female body, its muscles and its moves go; the light and the shared dumbbell stay
+        packs.moveEntries(Body.MALE).forEach { plantCurrent(it) }
+        runBlocking { packs.gc(male) }
+        assertNull(packs.installedFile(fMoves.first { it.id.startsWith("h3d-move-") }, fresh = true))
+        assertNotNull(packs.installedFile(packs.moveEntries(Body.MALE).first { it.id.startsWith("h3d-prop-") }, fresh = true))
         assertNull(packs.installedFile(f, fresh = true))
         assertNull(packs.installedFile(fm, fresh = true))
         assertFalse(File(packs.dir, f.file).exists())

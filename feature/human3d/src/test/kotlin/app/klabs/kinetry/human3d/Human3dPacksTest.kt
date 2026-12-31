@@ -68,7 +68,13 @@ class Human3dPacksTest {
         assumeTrue(ok)
     }
 
-    private fun bytesOf(url: String): ByteArray = File(packDir, url.substringAfterLast('/')).readBytes()
+    /** The published packs, and (P2) the baked moves and prop as committed (the content-files release's assets). */
+    private fun bytesOf(url: String): ByteArray =
+        if ("/content-files/" in url) File(root, "tools/content/moves/" + url.substringAfterLast('/')).readBytes()
+        else File(packDir, url.substringAfterLast('/')).readBytes()
+
+    /** Bytes of [body]'s move and prop files not installed yet (P2: they come with the body). */
+    private fun movesBytes(body: Body): Long = packs.moveEntries(body).filter { packs.installedFile(it, fresh = true) == null }.sumOf { it.size }
 
     @Test fun theBundledManifestPinsGitHubReleaseFilesOnly() {
         assertTrue(packs.available())
@@ -78,8 +84,10 @@ class Human3dPacksTest {
             assertTrue(e.urls.all { it.startsWith(Human3dManifest.URL_PREFIX + m.release + "/") })
             assertTrue(e.size in 1..Human3dManifest.MAX_BODY_ZIP)
         }
-        // the first download fetches the body and the studio light
-        assertEquals(packs.bodyEntry(Body.FEMALE)!!.size + packs.probeEntry()!!.size, packs.downloadBytes(Body.FEMALE))
+        // the first download fetches the body, the studio light and (P2) the body's moves and the dumbbell
+        assertEquals(35, packs.moveEntries(Body.FEMALE).size)
+        assertTrue(packs.moveEntries(Body.FEMALE).all { it.urls.single().startsWith("https://github.com/rollychop/kinetry/releases/download/content-files/") })
+        assertEquals(packs.bodyEntry(Body.FEMALE)!!.size + packs.probeEntry()!!.size + movesBytes(Body.FEMALE), packs.downloadBytes(Body.FEMALE))
     }
 
     @Test fun nothingTouchesTheNetworkBeforeADownloadTap() {
@@ -97,10 +105,11 @@ class Human3dPacksTest {
         needPacks()
         serve = ::bytesOf
         assertTrue(runWorker(Body.FEMALE) is ListenableWorker.Result.Success)
-        assertEquals(2, requests.size)
+        assertEquals("body, light, 34 moves, the dumbbell", 2 + 35, requests.size)
         assertTrue(packs.installed(Body.FEMALE))
         assertFalse("only the chosen body is fetched", packs.installed(Body.MALE))
-        assertEquals("the light isn't fetched twice", packs.bodyEntry(Body.MALE)!!.size, packs.downloadBytes(Body.MALE))
+        assertEquals("the light and the dumbbell aren't fetched twice", packs.bodyEntry(Body.MALE)!!.size + movesBytes(Body.MALE), packs.downloadBytes(Body.MALE))
+        assertEquals("all but the shared dumbbell", 34, packs.moveEntries(Body.MALE).count { packs.installedFile(it) == null })
         serve = { error("offline") }
         val a = runBlocking { packs.load(Body.FEMALE, 0) }
         assertEquals("f", a.sex)
@@ -113,6 +122,14 @@ class Human3dPacksTest {
         assertTrue(a.parts.first { it.kind == HumanRenderer.Part.Kind.HAIR }.texture.hasAlpha)
         val low = runBlocking { packs.load(Body.FEMALE, 1) }
         assertTrue(low.mesh.vertexCount < a.mesh.vertexCount)
+        // P2: the dumbbell comes from its file, and every move plays offline for each LOD from its own bake
+        assertNotNull(a.prop)
+        val refs = listOf(packs.moveFor(null, "squat"), packs.moveFor("brisk_walk", null), packs.moveFor("goblet_squat", null), packs.moveFor("push_up", null))
+        assertEquals(listOf("squat", "walk", "squat_goblet", "push_up"), refs.map { it?.id })
+        for (ref in refs.filterNotNull()) for (lod in 0..1) {
+            val m = runBlocking { packs.loadMove(Body.FEMALE, lod, ref) } as app.klabs.kinetry.core.human3d.BakedMove
+            assertEquals(packs.manifest!!.bodies.getValue("f").lods[lod].sha256, m.rig)
+        }
         // Delete takes every 3D file away
         runBlocking { packs.remove() }
         assertFalse(packs.installed(Body.FEMALE))

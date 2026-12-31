@@ -443,7 +443,9 @@ class Human3dPacks(
     suspend fun gc(s: Human3dSettings) = withContext(Dispatchers.IO) {
         val chosen = s.body ?: return@withContext
         installLock.withLock {
-            val keep = keepSet(chosen, installedFile(bodyEntry(chosen), fresh = true) != null)
+            // in = the body and (P2) every move it plays: until then the other body keeps working
+            val chosenIn = installedFile(bodyEntry(chosen), fresh = true) != null && moveEntries(chosen).all { installedFile(it, fresh = true) != null }
+            val keep = keepSet(chosen, chosenIn)
             for (e in installedPacks.entries().filter { it.id.startsWith("h3d-") }) {
                 if ((baseId(e.id) to e.sha256.lowercase()) !in keep) installedPacks.remove(e.id)
             }
