@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
  * - contacts: planted soles never sink below the floor by more than 0.5 mm; in a still-standing move they slide
  *   <= 1 mm; the contact events match the generator's;
  * - joint limits: knee <= 150 deg;
- * - file checks: caps, the rig is the body pack's LOD0 SHA-256, the committed files are exactly what the baker makes.
+ * - file checks: caps, the rig is that LOD's .kmesh SHA-256 in the body pack, the committed files are exactly what the baker makes.
  */
 class BakedMovesTest {
     /** Both bodies at both LODs: each LOD plays its own bake. */
@@ -88,10 +88,12 @@ class BakedMovesTest {
         val fails = ArrayList<String>()
         for ((sx, lod) in variants) {
             val mesh = H3dPacks.mesh(sx, lod)
-            val gen = GenBody(mesh, sx)
             val app = PosedBody(mesh, sx)
             val (moves, _, _) = Bake.moves()
             for (mv in moves) {
+                // a fresh generator per move, as the baker uses (P2 review: one reused across moves compared against
+                // another state than the one baked)
+                val gen = GenBody(mesh, sx)
                 val baked = TestMoves.load(mv.id, sx, lod)
                 // where the bake bridged a solver glitch it plays the bridge, not the generator's twitch
                 val skip = MoveBaker.glitchTimes(mv, BodyFrame.of(mesh, sx))

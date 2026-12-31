@@ -105,7 +105,7 @@ object Bake {
         for ((order, mv) in moves.withIndex()) {
             val perBody = LinkedHashMap<String, JsonElement>()
             for ((key, fr) in bodies) {
-                val r = MoveBaker.bake(mv, fr.first, fr.second)
+                val r = MoveBaker.bake(mv, fr.first, fr.second, key)
                 val name = "${mv.id}-${key.replace("_lod", "")}-${sha(r.bytes).take(8)}.kmove"
                 files[name] = r.bytes
                 perBody[key] = obj("file" to str(name), "bytes" to num(r.bytes.size), "sha256" to str(sha(r.bytes)), "rig" to str(fr.second))

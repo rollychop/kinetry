@@ -25,7 +25,7 @@ class BakedMove internal constructor(
     /** Each hand's profile at rest (the body's, baked with the move): where a held handle sits ([BodyDeformer.prepareGrip]). */
     val handL: List<Double>,
     val handR: List<Double>,
-    /** SHA-256 of the body mesh (LOD0 .kmesh) the move was baked for; it plays on that body only. */
+    /** SHA-256 of the body LOD's .kmesh the move was baked for (one file per body per LOD); it plays on that mesh only. */
     val rig: String,
     private val eventTimes: DoubleArray,
     private val eventBits: IntArray,
@@ -117,6 +117,8 @@ object KMove {
     const val MAX_KEYS = 64
     const val MAX_EVENTS = 64
     private const val MAX_TRACKS = 32
+    /** The largest pelvis offset or bell position a file may hold (m): every move plays in place, about the body. */
+    const val MAX_OFFSET_M = 5.0
 
     fun read(bytes: ByteArray, id: String): BakedMove {
         if (bytes.size < 10 || bytes.size > MAX_FILE) fail("size ${bytes.size}")
@@ -179,6 +181,8 @@ object KMove {
                     if (!lo.isFinite() || !step.isFinite() || abs(lo) > 100 || step < 0 || step > 1) fail("channel range")
                     val cp = DoubleArray(k) { lo + step * b.short }
                     if (target < Pose3d.N || target == BakedMove.T_BELL_ROT) for (c in cp) if (abs(c) > 3.0) fail("rotation too large")
+                    // the pelvis offset and a held bell stay near the body (P2 review: the int16 steps reach 33 km)
+                    else for (c in cp) if (abs(c) > MAX_OFFSET_M) fail("offset too large")
                     BakedMove.Channel(cp)
                 })
             }

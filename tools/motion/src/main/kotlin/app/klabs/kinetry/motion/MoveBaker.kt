@@ -50,7 +50,19 @@ object MoveBaker {
         val bell = DoubleArray(12 * n)
     }
 
-    fun bake(move: Move3d, frame: BodyFrame, rig: String): Result {
+    /**
+     * The solver glitches a bake may bridge, as "move/variant/joint" (variant: f, f_lod1, m, m_lod1; joint: a logical
+     * name). Empty: the generator has none (the female LOD1 push-up family's left arm, P2, was fixed at its source:
+     * PlankClip keeps each wrist within its own arm's reach). A glitch not listed fails the bake, so a wrong IK branch
+     * in a new move is never smoothed over silently; list one only after looking at it, with the reason here.
+     */
+    val ALLOWED_BRIDGES: Set<String> = emptySet()
+
+    /** Every glitch of [found] (joint, window) that [allowed] doesn't list for [moveId] on [variant], as "move/variant/joint". */
+    internal fun unlisted(moveId: String, variant: String, found: List<Pair<Int, IntRange>>, allowed: Set<String> = ALLOWED_BRIDGES): List<String> =
+        found.map { (j, _) -> "$moveId/$variant/${KMesh.LOGICAL[j]}" }.distinct().filter { it !in allowed }
+
+    fun bake(move: Move3d, frame: BodyFrame, rig: String, variant: String, allowed: Set<String> = ALLOWED_BRIDGES): Result {
         require(rig.matches(Regex("[0-9a-f]{64}"))) { "rig hash" }
         val mo = Motion3d(frame)
         val pose = Pose3d()
@@ -69,7 +81,9 @@ object MoveBaker {
         // a solver's singular instant (a joint spinning far faster than anywhere else in the move, e.g. an arm IK
         // passing through straight on one LOD) is bridged by the shortest turn between its edges: the bake plays it
         // smoothly, and the parity check leaves that window out ([glitches])
-        repair(move, s.rot, n)
+        val bridged = repair(move, s.rot, n)
+        val bad = unlisted(move.id, variant, bridged, allowed)
+        check(bad.isEmpty()) { "${move.id} $variant: solver glitch not on the allow-list (fix the solver, or look at it and list it): ${bad.joinToString()}" }
         // the tracks: every joint, the pelvis, and a held bell (its axes as a rotation, its middle)
         val rotTracks = ArrayList<Pair<Int, DoubleArray>>() // target -> 9n rotation samples
         for (j in 0 until Pose3d.N) rotTracks += j to s.rot[j]
@@ -109,11 +123,13 @@ object MoveBaker {
      * move's own bound (a singular instant, e.g. an arm's IK passing through straight on one LOD: a twitch of a few
      * milliseconds). Real motion stays under [Move3d.maxAccel]; [GLITCH_FACTOR] times it is a solver glitch.
      */
-    private fun glitches(move: Move3d, rot: Array<DoubleArray>, n: Int): List<Pair<Int, IntRange>> {
+    private fun glitches(move: Move3d, rot: Array<DoubleArray>, n: Int): List<Pair<Int, IntRange>> = glitches(move.id, move.period, move.maxAccel, rot, n)
+
+    internal fun glitches(id: String, period: Double, maxAccel: Double, rot: Array<DoubleArray>, n: Int): List<Pair<Int, IntRange>> {
         val out = ArrayList<Pair<Int, IntRange>>()
         val m = DoubleArray(9); val v = DoubleArray(3)
-        val dt = move.period / n
-        val cap = GLITCH_FACTOR * move.maxAccel
+        val dt = period / n
+        val cap = GLITCH_FACTOR * maxAccel
         for (j in 0 until Pose3d.N) {
             // world angular velocity of each step (deg/s), then its change per second
             val w = DoubleArray(3 * n)
@@ -133,7 +149,7 @@ object MoveBaker {
                 var e = i
                 while (e + 1 < n && flag[e + 1]) e++
                 val lo = i - 1 - GLITCH_PAD; val hi = e + GLITCH_PAD
-                check(lo >= 1 && hi <= n - 2) { "${move.id}: a glitch at the loop's wrap" }
+                check(lo >= 1 && hi <= n - 2) { "$id: a glitch at the loop's wrap" }
                 out += j to lo..hi
                 i = e + 1
             }
