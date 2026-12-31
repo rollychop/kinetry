@@ -78,6 +78,8 @@ class Human3dPacksEdgeTest {
             }
         }
         Human3dPacks.guardState = { NetGuard.State.INSTALLED }
+        // P1: Data Saver also makes a download wait for Wi-Fi; these tests are about the Wi-Fi only switch
+        Human3dPacks.dataSaver = { false }
         packs = Human3dPacks(context)
         Human3dPacks.setForTest(packs)
     }

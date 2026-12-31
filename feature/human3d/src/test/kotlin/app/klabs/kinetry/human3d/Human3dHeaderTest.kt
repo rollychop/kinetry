@@ -65,12 +65,15 @@ class Human3dHeaderTest {
         rule.onNodeWithText(s(R.string.h3d_setup_title)).assertIsDisplayed()
         assertTrue("no download before the tap", packs.downloads.isEmpty())
         rule.onNode(SemanticsMatcher("download button") { n ->
-            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(s(R.string.h3d_download) + " (") } == true
+            // P1: with automatic downloads on (the default) the one tap is "Get 3D (size)"; Wi-Fi only is off by default
+            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(getPrefix()) } == true
         }).performClick()
         rule.waitForIdle()
-        assertEquals(listOf(Triple(Body.FEMALE, true, false)), packs.downloads)
+        assertEquals(listOf(Triple(Body.FEMALE, false, false)), packs.downloads)
         assertEquals(Body.FEMALE, settings.state.value.body)
     }
+
+    private fun getPrefix(): String = s(R.string.h3d_get_3d_size, "\u0000").substringBefore("\u0000")
 
     @Test fun notNowGoesBackToTheDrawingAndRemembersIt() {
         val settings = FakeSettings()

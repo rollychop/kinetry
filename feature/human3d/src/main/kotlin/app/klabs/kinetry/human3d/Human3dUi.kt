@@ -112,8 +112,9 @@ import java.io.IOException
 /**
  * The detail screen's top tile for the squat family (M2): a Drawing | 3D switch over either the existing 2D
  * drawing ([drawing]) or the 3D view. The first time 3D is picked it shows the setup card (body, Female
- * preselected; the download's size; Wi-Fi only; Download / Not now). Nothing downloads before that tap. Exercises
- * without a 3D clip, phones without GLES 3 and builds without pinned packs show only the drawing.
+ * preselected; the download's size; Wi-Fi only; Get 3D / Not now). Nothing big downloads before that choice (D2);
+ * after it the files arrive and update by themselves (P1) and the card shows only progress, a wait reason or Try
+ * again. Exercises without a 3D clip, phones without GLES 3 and builds without pinned packs show only the drawing.
  */
 @Composable
 fun Human3dHeader(
@@ -163,7 +164,7 @@ fun Human3dHeader(
     LaunchedEffect(src) { if (src is Human3dPacks) withContext(Dispatchers.IO) { src.prime() } }
     val s = settings
     if (s == null) { drawing(modifier); return }
-    val tile = tileFor(s, picked, hasGl, failed, src.available(), src::installed, src::downloadBytes, progress, loadError)
+    val tile = tileFor(s, picked, hasGl, failed, src.available(), src::installed, src::downloadBytes, progress, loadError, src.dataSaverOn())
     if (tile is H3dTile.Unavailable && !tile.failed) { drawing(modifier); return }
     var show3d by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val glFailed = tile is H3dTile.Unavailable
@@ -197,7 +198,10 @@ fun Human3dHeader(
         } else when (tile) {
             is H3dTile.Unavailable -> drawing(Modifier)
             is H3dTile.Setup -> SetupCard(
-                tile, onPick = { picked = it },
+                tile,
+                // P1: the muscles pack follows the body by itself, so the one tap's size counts it too
+                extraBytes = if (tile.auto) src.musclesBytes(tile.body) ?: 0L else 0L,
+                onPick = { picked = it },
                 onDownload = { body, wifi ->
                     picked = body
                     loadError = null
@@ -217,6 +221,7 @@ fun Human3dHeader(
                     waiting = wait, body = tile.body, done = 0, total = tile.bytes ?: 0,
                     onMobileData = if (wait == H3dWait.WIFI) ({ src.download(tile.body, wifiOnly = true, mobileDataOnce = true) }) else null,
                     onCancel = { src.cancel() },
+                    dataSaver = tile.dataSaver,
                 )
             }
             is H3dTile.Downloading -> ProgressCard(waiting = null, body = tile.body, done = tile.done, total = tile.total, onMobileData = null, onCancel = { src.cancel() })
@@ -245,6 +250,7 @@ fun Human3dHeader(
 @Composable
 private fun SetupCard(
     tile: H3dTile.Setup,
+    extraBytes: Long,
     onPick: (Body) -> Unit,
     onDownload: (Body, Boolean) -> Unit,
     onWifi: (Boolean) -> Unit,
@@ -263,6 +269,15 @@ private fun SetupCard(
                 tile.body, onPick,
             )
             Text(stringResource(R.string.h3d_body_note), style = Kt.type.bodyS, color = c.inkMuted)
+            // P1: one choice, then the files arrive and update by themselves (no Download tap after this)
+            if (tile.auto) {
+                // U-S3: the body's own size (what the waiting card then says) and the muscles' that follow it
+                val note = if (tile.bytes != null && extraBytes > 0) stringResource(
+                    R.string.h3d_setup_auto_note_sizes,
+                    Formatter.formatShortFileSize(context, tile.bytes), Formatter.formatShortFileSize(context, extraBytes),
+                ) else stringResource(R.string.h3d_setup_auto_note)
+                Text(note, style = Kt.type.bodyS, color = c.inkMuted)
+            }
             KtRow(
                 stringResource(R.string.h3d_wifi_only), checked = wifi,
                 onCheckedChange = { wifi = it; onWifi(it) }, horizontalPadding = 0.dp,
@@ -274,10 +289,11 @@ private fun SetupCard(
                 )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val size = tile.bytes?.let { Formatter.formatShortFileSize(context, it) }
+                val size = tile.bytes?.let { Formatter.formatShortFileSize(context, it + extraBytes) }
                 KtButton(
                     when {
                         tile.error != null -> stringResource(R.string.h3d_try_again)
+                        tile.auto && size != null -> stringResource(R.string.h3d_get_3d_size, size)
                         size != null -> stringResource(R.string.h3d_download_size, size)
                         else -> stringResource(R.string.h3d_download)
                     },
@@ -308,7 +324,7 @@ internal fun errorText(e: H3dError): Int = when (e) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProgressCard(waiting: H3dWait?, body: Body, done: Long, total: Long, onMobileData: (() -> Unit)?, onCancel: () -> Unit) {
+private fun ProgressCard(waiting: H3dWait?, body: Body, done: Long, total: Long, onMobileData: (() -> Unit)?, onCancel: () -> Unit, dataSaver: Boolean = false) {
     val c = Kt.colors
     val context = LocalContext.current
     KtCard(Modifier.padding(horizontal = screenMargin()), padding = 20.dp) {
@@ -316,9 +332,10 @@ private fun ProgressCard(waiting: H3dWait?, body: Body, done: Long, total: Long,
             val name = stringResource(if (body == Body.FEMALE) R.string.h3d_body_female else R.string.h3d_body_male)
             val size = Formatter.formatShortFileSize(context, total)
             val text = when (waiting) {
-                H3dWait.WIFI -> stringResource(R.string.h3d_waiting_wifi, name, size)
+                H3dWait.WIFI -> stringResource(if (dataSaver) R.string.h3d_waiting_datasaver else R.string.h3d_waiting_wifi, name, size)
                 H3dWait.CONNECTION -> stringResource(R.string.h3d_waiting_connection, name, size)
                 H3dWait.SPACE -> stringResource(R.string.h3d_waiting_space, name, size)
+                H3dWait.BATTERY -> stringResource(R.string.h3d_waiting_battery, name, size)
                 null -> stringResource(R.string.h3d_downloading, Formatter.formatShortFileSize(context, done), size)
             }
             Text(text, style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })

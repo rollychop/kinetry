@@ -20,7 +20,8 @@ class TileTest {
 
     @Test fun firstOpenAsksWithFemalePreselectedAndTheSize() {
         val t = tile()
-        assertEquals(H3dTile.Setup(Body.FEMALE, 700_000L, wifiOnly = true, error = null), t)
+        // P1: Wi-Fi only is off by default, automatic downloads on
+        assertEquals(H3dTile.Setup(Body.FEMALE, 700_000L, wifiOnly = false, error = null, auto = true), t)
         assertEquals(Body.MALE, (tile(picked = Body.MALE) as H3dTile.Setup).body)
     }
 
@@ -32,7 +33,7 @@ class TileTest {
 
     @Test fun downloadingWaitingFailedAndReady() {
         val chosen = Human3dSettings(body = Body.MALE)
-        assertEquals(H3dTile.Waiting(Body.MALE, true, null, 700_000L), tile(chosen, progress = H3dProgress(H3dProgress.State.WAITING)))
+        assertEquals(H3dTile.Waiting(Body.MALE, false, null, 700_000L), tile(chosen, progress = H3dProgress(H3dProgress.State.WAITING)))
         assertEquals(H3dTile.Downloading(Body.MALE, 10, 20), tile(chosen, progress = H3dProgress(H3dProgress.State.RUNNING, 10, 20)))
         val failed = tile(chosen, progress = H3dProgress(H3dProgress.State.FAILED, error = H3dError.CHECK))
         assertEquals(H3dError.CHECK, (failed as H3dTile.Setup).error)

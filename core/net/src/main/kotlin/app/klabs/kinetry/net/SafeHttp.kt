@@ -92,6 +92,11 @@ class SafeHttp internal constructor(
         const val MAX_REDIRECTS = 5
         private val REDIRECTS = setOf(301, 302, 303, 307, 308)
 
+        /** The client with a plain `Kinetry` User-Agent: no app version (the automatic 3D downloads, P1). */
+        fun noVersion(): SafeHttp = SafeHttp(USER_AGENT_PLAIN, AllowedHosts.DOWNLOAD, {})
+
+        const val USER_AGENT_PLAIN = "Kinetry"
+
         /** Tests only: a client for [AllowedHosts.forTest] hosts, with test TLS settings. */
         internal fun forTest(allowed: AllowedHosts, configure: (OkHttpClient.Builder) -> Unit) =
             SafeHttp("Kinetry/test", allowed, configure)

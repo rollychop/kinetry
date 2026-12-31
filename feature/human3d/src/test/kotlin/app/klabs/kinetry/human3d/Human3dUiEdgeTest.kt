@@ -190,7 +190,8 @@ class Human3dUiEdgeTest {
         rule.onNodeWithText(s(R.string.h3d_body_male)).performClick()
         tester.emulateSavedInstanceStateRestore()
         rule.onNode(SemanticsMatcher("download button") { n ->
-            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(s(R.string.h3d_download) + " (") }
+            // P1: "Get 3D (size)" with automatic downloads on
+            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(s(R.string.h3d_get_3d_size, "\u0000").substringBefore("\u0000")) }
         }).performClick()
         rule.waitForIdle()
         assertEquals(Body.MALE, packs.downloads.single().first)
@@ -222,9 +223,22 @@ class Human3dUiEdgeTest {
         KinetryTheme(darkTheme = false) { Human3dSettingsScreen(onBack = {}, source = packs, store = settings) }
     }
 
-    @Test fun settingsBodyPickAsksBeforeDownloadingAndDownloadsOnlyOnTap() {
+    @Test fun settingsBodyPickWithAutomaticDownloadsOnDownloadsTheNewBodyAtOnce() {
+        // P1: the new body arrives by itself (the one in use stays until it's in)
         val packs = FakePacks(installedBodies = mutableSetOf(Body.FEMALE))
         val settings = FakeSettings(Human3dSettings(body = Body.FEMALE, wifiOnly = true))
+        settingsScreen(packs, settings)
+        rule.onNodeWithText(s(R.string.h3d_body_male)).performClick()
+        rule.waitForIdle()
+        assertEquals(Body.MALE, settings.state.value.body)
+        assertEquals(listOf(Triple(Body.MALE, true, false)), packs.downloads)
+        rule.onNodeWithText(s(R.string.h3d_body_downloads_auto)).assertIsDisplayed()
+    }
+
+    @Test fun settingsBodyPickAsksBeforeDownloadingAndDownloadsOnlyOnTap() {
+        // with automatic downloads off, a tap is still needed
+        val packs = FakePacks(installedBodies = mutableSetOf(Body.FEMALE))
+        val settings = FakeSettings(Human3dSettings(body = Body.FEMALE, wifiOnly = true, autoDownload = false))
         settingsScreen(packs, settings)
         rule.onNodeWithText(s(R.string.h3d_body_male)).performClick()
         rule.waitForIdle()
@@ -246,7 +260,8 @@ class Human3dUiEdgeTest {
         rule.waitForIdle()
         assertEquals(3, settings.state.value.skinTone)
         assertEquals(Quality.SAVER, settings.state.value.quality)
-        assertEquals(false, settings.state.value.wifiOnly)
+        // P1: Wi-Fi only is off by default, so the tap turns it on
+        assertEquals(true, settings.state.value.wifiOnly)
     }
 
     @Test fun settingsDeleteRemovesEveryFileAndSaysSo() {
@@ -287,7 +302,8 @@ class Human3dUiEdgeTest {
             val store = Human3dSettingsStore(ds)
             val s0 = store.settings.first()
             assertEquals(null, s0.body); assertEquals(3, s0.skinTone); assertEquals(Quality.AUTO, s0.quality)
-            assertEquals(true, s0.wifiOnly); assertEquals(true, s0.prefer3d)
+            // P1: Wi-Fi only off and automatic downloads on by default
+            assertEquals(false, s0.wifiOnly); assertEquals(true, s0.prefer3d); assertEquals(true, s0.autoDownload)
             store.update { it.copy(body = Body.MALE, skinTone = -4) }
             val s1 = store.settings.first()
             assertEquals(Body.MALE, s1.body); assertEquals(0, s1.skinTone)
