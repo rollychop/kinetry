@@ -98,16 +98,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
       - name: Every frozen reader reads the candidate index
         env:
           PAYLOAD: ${{ needs.build.outputs.payload }}
         run: |
           set -euo pipefail
           echo "$PAYLOAD" | base64 -d > "$RUNNER_TEMP/candidate.json"
+          # the runner image's JDK 17 (no setup action: every action here is pinned by commit)
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
           chmod +x gradlew
           KINETRY_CANDIDATE_INDEX="$RUNNER_TEMP/candidate.json" ./gradlew --no-daemon -q -p tools/motion test --tests '*OldReadersTest*'
 
