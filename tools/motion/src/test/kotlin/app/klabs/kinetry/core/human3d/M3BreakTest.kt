@@ -1,7 +1,7 @@
 package app.klabs.kinetry.core.human3d
 
 import app.klabs.kinetry.core.render3d.OrbitCamera
-import app.klabs.kinetry.core.render3d.PosedBody
+import app.klabs.kinetry.core.render3d.GenBody
 import app.klabs.kinetry.core.render3d.PropMesh
 import app.klabs.kinetry.core.render3d.ViewerController
 import kotlinx.serialization.json.Json
@@ -114,7 +114,7 @@ class M3BreakTest {
         val fails = ArrayList<String>()
         for (sx in sexes) {
             val mesh = H3dPacks.mesh(sx)
-            val body = PosedBody(mesh, sx)
+            val body = GenBody(mesh, sx)
             val skel = Skeleton.of(mesh)
             val reg = regions(mesh, body.frame)
             val handBones = setOf(skel.logicalBone[Motion3d.WRIST_L], skel.logicalBone[Motion3d.WRIST_R])
@@ -185,7 +185,7 @@ class M3BreakTest {
     @Test fun dumbbellsStayRigidlyInTheHandAtEveryFrame() {
         val fails = ArrayList<String>()
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             for (move in Moves3d.M3.filter { it.prop == Prop.DUMBBELLS }) {
                 val lo = DoubleArray(2) { 1e9 }; val hi = DoubleArray(2) { -1e9 }
                 for (i in 0 until 240) {
@@ -219,7 +219,7 @@ class M3BreakTest {
     @Test fun gobletBellStaysAtTheChestAllRep() {
         val fails = ArrayList<String>()
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             val move = SquatClips.GOBLET
             var worst = 0.0; var at = 0.0
             for (i in 0 until 120) {
@@ -242,7 +242,7 @@ class M3BreakTest {
         val steps = exercise("sumo_squat")["steps"]!!.jsonArray.joinToString(" ") { it.jsonPrimitive.content }
         assertTrue("hanging between your legs" in steps, steps)
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             body.update(SquatClips.SUMO, 0.0)
             val pelvisY = body.motion.joints[3 * Motion3d.PELVIS + 1]
             println("m3t sumo $sx: bell middle ${"%.2f".format(body.propM[13])} m, pelvis ${"%.2f".format(pelvisY)} m")
@@ -269,7 +269,7 @@ class M3BreakTest {
         val fails = ArrayList<String>()
         for (sx in sexes) {
             val mesh = H3dPacks.mesh(sx)
-            val body = PosedBody(mesh, sx)
+            val body = GenBody(mesh, sx)
             val head = Skeleton.of(mesh).logicalBone[Motion3d.HEAD]
             val hv = (0 until mesh.vertexCount).filter { dominant(mesh, it) == head }
             var gap = 1e9; var at = 0.0; var rise = -1e9
@@ -297,7 +297,7 @@ class M3BreakTest {
         val fails = ArrayList<String>()
         val ri = PropMesh.PLATE_RADIUS * 0.866
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             for (move in Moves3d.M3.filter { it.prop == Prop.DUMBBELLS }) {
                 var hits = 0; var at = 0.0
                 for (i in 0 until 120) {
@@ -462,25 +462,30 @@ class M3BreakTest {
     // ---- credit on every path that plays a gait clip
 
     /**
-     * Exactly the gait moves carry a credit; the one string the view shows for any credited move (h3d_credit_gait, EN
-     * and HI) carries its author, year, dataset and licence; full screen takes the flag from the clip; the 3D view is
-     * mounted only on the exercise screen (no other path plays a gait clip).
+     * Exactly the gait moves carry a credit; the credit the view shows for them (packs P2: the content index's credit,
+     * baked by tools/motion, EN and HI) carries its author, year, dataset and licence, and only they name it; full
+     * screen takes the credit from the move; the 3D view is mounted only on the exercise screen (no other path plays a
+     * gait move).
      */
     @Test fun theOnScreenCreditCarriesEveryCreditedMovesFacts() {
-        val root = File(System.getProperty("kinetry.res") ?: "../../app/src/main/res").absoluteFile.parentFile.parentFile.parentFile.parentFile
-        fun str(dir: String) = Regex("<string name=\"h3d_credit_gait\">(.*?)</string>")
-            .find(File(root, "feature/human3d/src/main/res/$dir/strings.xml").readText())!!.groupValues[1]
-        val shown = listOf(str("values"), str("values-hi"))
+        val root = File(System.getProperty("kinetry.root") ?: "../..").absoluteFile
+        val src = kotlinx.serialization.json.Json.parseToJsonElement(File(root, "tools/content/moves-src.json").readText()) as kotlinx.serialization.json.JsonObject
+        fun s(e: kotlinx.serialization.json.JsonElement?) = (e as kotlinx.serialization.json.JsonPrimitive).content
+        val credit = (src["credits"] as kotlinx.serialization.json.JsonArray).map { it as kotlinx.serialization.json.JsonObject }.single { s(it["id"]) == app.klabs.kinetry.motion.Bake.CREDIT_GAIT }
+        val shown = listOf(s(credit["en"]), s(credit["hi"]))
+        val creditOf = (src["moves"] as kotlinx.serialization.json.JsonArray).map { it as kotlinx.serialization.json.JsonObject }
+            .associate { s(it["id"]) to (it["credit"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { p -> p !is kotlinx.serialization.json.JsonNull }?.content }
         for (m in Moves3d.M3 + SquatClips.BY_ARCHETYPE.values) {
             assertEquals(m is GaitMove, m.credit != null, "${m.id} credit ${m.credit}")
+            assertEquals(if (m.credit != null) app.klabs.kinetry.motion.Bake.CREDIT_GAIT else null, creditOf[m.id], "${m.id}: the index names its credit")
             val c = m.credit ?: continue
             for (fact in listOf("Carter", "2024", "1341", "CC BY 4.0")) {
                 assertTrue(fact in c, "${m.id}'s own credit lacks $fact: $c")
-                for (s in shown) assertTrue(fact in s, "the shown credit lacks $fact: $s")
+                for (t in shown) assertTrue(fact in t, "the shown credit lacks $fact: $t")
             }
         }
         val ui = File(root, "feature/human3d/src/main/kotlin/app/klabs/kinetry/human3d/Human3dUi.kt").readText()
-        assertTrue("credit = clip.credit != null" in ui, "full screen takes the credit flag from the clip")
+        assertTrue("credit = creditText(ref)" in ui, "full screen takes the credit from the move")
         assertEquals(2, Regex("FullScreenViewer\\(").findAll(ui).count(), "one full-screen viewer, one call site")
         val callers = File(root, "app/src/main/java").walkTopDown().filter { it.extension == "kt" && "Human3dHeader(" in it.readText() }.map { it.name }.toList()
         assertEquals(listOf("ExerciseDetailScreen.kt"), callers, "the 3D view plays only on the exercise screen")

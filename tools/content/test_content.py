@@ -29,7 +29,8 @@ def load(p):
 def payload(**kw):
     return build_index.build(load(os.path.join(ROOT, "tools", "human3d", "human3d-manifest.json")),
                              load(os.path.join(ROOT, "tools", "human3d", "muscles3d-manifest.json")),
-                             load(os.path.join(HERE, "index-src.json")), **kw)
+                             load(os.path.join(HERE, "index-src.json")),
+                             moves=load(os.path.join(HERE, "moves-src.json")), **kw)
 
 
 class BuildIndexTest(unittest.TestCase):
@@ -159,7 +160,10 @@ class WorkflowTest(unittest.TestCase):
         self.assertIn("if: github.ref == 'refs/heads/main'", self.jobs["build"])
 
     def test_only_the_sign_job_sees_the_key(self):
-        self.assertEqual({"build", "sign", "record"}, set(self.jobs))
+        # readers (P2 fix round 1): the old-reader gate on the payload, before sign; no key, no write access
+        self.assertEqual({"build", "readers", "sign", "record"}, set(self.jobs))
+        self.assertIn("needs: [build, readers]", self.jobs["sign"])
+        self.assertNotIn("permissions:", self.jobs["readers"])
         for name, body in self.jobs.items():
             if name != "sign":
                 self.assertNotIn("secrets.", body, name)

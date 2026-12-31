@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.human3d
 
-import app.klabs.kinetry.core.render3d.PosedBody
+import app.klabs.kinetry.core.render3d.GenBody
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.max
@@ -56,7 +56,7 @@ class BellHoldTest {
         val fails = ArrayList<String>()
         for (sx in listOf("f", "m")) {
             val mesh = H3dPacks.mesh(sx)
-            val body = PosedBody(mesh, sx)
+            val body = GenBody(mesh, sx)
             val skel = Skeleton.of(mesh)
             val hands = setOf(skel.logicalBone[Motion3d.WRIST_L], skel.logicalBone[Motion3d.WRIST_R])
             val thighs = setOf(KMesh.SEGMENTS.indexOf("thigh_l"), KMesh.SEGMENTS.indexOf("thigh_r"))
@@ -120,7 +120,7 @@ class BellHoldTest {
     @Test fun twoDumbbellsKeepThreeCentimetresApart() {
         val fails = ArrayList<String>()
         for (sx in listOf("f", "m")) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             for (move in Moves3d.M3.filter { it.prop == Prop.DUMBBELLS }) {
                 var gap = 1e9; var at = 0.0
                 for (i in 0 until 120) {

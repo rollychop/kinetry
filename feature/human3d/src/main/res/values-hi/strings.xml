@@ -39,7 +39,6 @@
     <string name="h3d_full_screen">पूरी स्क्रीन</string>
     <string name="h3d_close">बंद करें</string>
     <string name="h3d_without_weight">वज़न के बिना दिखाया गया है।</string>
-    <string name="h3d_in_place">एक ही जगह पर दिखाया गया है, जैसे ट्रेडमिल पर।</string>
     <string name="h3d_hint_inline">घुमाने के लिए दाएँ-बाएँ खींचें। ज़ूम के लिए पूरी स्क्रीन खोलें।</string>
     <string name="h3d_hint_full">घुमाने के लिए खींचें। ज़ूम के लिए दो उँगलियों से फैलाएँ। किसी हिस्से को पास से देखने के लिए उस पर दो बार टैप करें, फिर से टैप करने पर वापस।</string>
     <string name="h3d_hot">फ़ोन ठंडा होने तक हलचल रुकी है।</string>
@@ -82,12 +81,11 @@
     <string name="h3d_none_installed">कोई नहीं</string>
     <string name="h3d_delete">3D फ़ाइलें मिटाएँ</string>
     <string name="h3d_deleted">3D फ़ाइलें मिटा दी गईं। अगली बार 3D खोलने पर ये फिर डाउनलोड होंगी।</string>
-    <string name="h3d_privacy">Kinetry खोलने पर दिन में ज़्यादा से ज़्यादा एक बार अपनी GitHub रिलीज़ में 3D अपडेट देखता है, और सिर्फ़ बदली हुई फ़ाइलें डाउनलोड करता है। हर फ़ाइल इस्तेमाल से पहले जाँची जाती है। आपके फ़ोन से कुछ भी अपलोड नहीं होता।</string>
+    <string name="h3d_privacy">3D फ़ाइलें (एक शरीर उसके मूव के साथ, फिर उसका मांसपेशी व्यू) Kinetry पहली बार खोलने के बाद अपने-आप डाउनलोड होती हैं, और Kinetry खोलने पर दिन में ज़्यादा से ज़्यादा एक बार अपनी GitHub रिलीज़ में 3D अपडेट देखता है, और सिर्फ़ बदली हुई फ़ाइलें डाउनलोड करता है। हर फ़ाइल इस्तेमाल से पहले जाँची जाती है। आपके फ़ोन से कुछ भी अपलोड नहीं होता।</string>
     <string name="h3d_credits">श्रेय</string>
     <string name="h3d_credit_gnm">शरीर: Google का GNM Body v4, Apache License 2.0, बदला हुआ।</string>
     <string name="h3d_credit_skin">त्वचा का विवरण, आँखें, भौंहें और बाल: MakeHuman सिस्टम एसेट, CC0।</string>
     <string name="h3d_credit_light">स्टूडियो रोशनी: Poly Haven, CC0।</string>
-    <string name="h3d_credit_gait">चलना/जॉग: Carter et al. 2024, Univ. of Bath डेटा 1341 का औसत, CC BY 4.0।</string>
 
     <!-- M4 मांसपेशियां -->
     <string name="h3d_mode_skin">त्वचा</string>
@@ -196,8 +194,6 @@
     <string name="h3d_muscles_not_downloaded">मांसपेशियां: अभी डाउनलोड नहीं हुईं</string>
 
     <!-- P1 automatic downloads. -->
-    <string name="h3d_get_3d_size">3D लें (%1$s)</string>
-    <string name="h3d_setup_auto_note">शरीर और उसका मांसपेशी व्यू अभी डाउनलोड होंगे और फिर अपने-आप अपडेट होंगे। इसे सेटिंग → 3D व्यू में बंद कर सकते हैं।</string>
     <string name="h3d_waiting_datasaver">%1$s शरीर, %2$s, वाई-फ़ाई का इंतज़ार कर रहा है क्योंकि डेटा सेवर चालू है।</string>
     <string name="h3d_body_downloads_auto">यह शरीर अपने-आप डाउनलोड होगा। इसके आते ही दूसरे शरीर की फ़ाइलें मिटा दी जाएँगी।</string>
     <string name="h3d_auto">3D फ़ाइलें अपने-आप डाउनलोड करें</string>
@@ -210,8 +206,20 @@
     <!-- P1 fix round 1. -->
     <string name="h3d_waiting_battery">%1$s शरीर, %2$s, बैटरी थोड़ी चार्ज होने का इंतज़ार कर रहा है।</string>
     <string name="h3d_muscles_waiting_battery">मांसपेशियां, %1$s, बैटरी चार्ज होने का इंतज़ार।</string>
-    <string name="h3d_setup_auto_note_sizes">शरीर (%1$s), फिर उसका मांसपेशी व्यू (%2$s), अभी डाउनलोड होंगे और अपने-आप अपडेट होंगे। इसे सेटिंग → 3D व्यू में बंद कर सकते हैं।</string>
     <string name="h3d_check_failed">जाँच नहीं हो सकी। बाद में फिर कोशिश करें।</string>
     <string name="h3d_check_waits_wifi">वाई-फ़ाई मिलने पर जाँच होगी।</string>
     <string name="h3d_check_waits_connection">इंटरनेट मिलने पर जाँच होगी।</string>
+    <!-- Packs P2 fix round 1: D2 (the first body downloads by itself) and moves still on their way (M1) -->
+    <string name="h3d_starting">%1$s शरीर, %2$s, अपने-आप डाउनलोड हो रहा है…</string>
+    <string name="h3d_auto_held">आपने यह डाउनलोड रोक दिया। यह तब तक रुका रहेगा जब तक आप डाउनलोड पर टैप नहीं करते।</string>
+    <string name="h3d_auto_then_muscles">इसका मांसपेशी व्यू (%1$s) अपने-आप आ जाएगा।</string>
+    <string name="h3d_moves_downloading">3D मूव आ रहे हैं… %2$s में से %1$s</string>
+    <string name="h3d_moves_getting">3D मूव (%1$s) आ रहे हैं। तब तक चित्र दिखेगा।</string>
+    <string name="h3d_moves_waiting_wifi">3D मूव (%1$s) वाई-फ़ाई का इंतज़ार कर रहे हैं। तब तक चित्र दिखेगा।</string>
+    <string name="h3d_moves_waiting_datasaver">3D मूव (%1$s) वाई-फ़ाई का इंतज़ार कर रहे हैं क्योंकि डेटा सेवर चालू है। तब तक चित्र दिखेगा।</string>
+    <string name="h3d_moves_waiting_connection">3D मूव (%1$s) कनेक्शन का इंतज़ार कर रहे हैं। तब तक चित्र दिखेगा।</string>
+    <string name="h3d_moves_waiting_space">3D मूव (%1$s) फ़ोन में खाली जगह का इंतज़ार कर रहे हैं। तब तक चित्र दिखेगा।</string>
+    <string name="h3d_moves_waiting_battery">3D मूव (%1$s) बैटरी थोड़ी चार्ज होने का इंतज़ार कर रहे हैं। तब तक चित्र दिखेगा।</string>
+    <string name="h3d_moves_missing">3D मूव (%1$s) अभी डाउनलोड नहीं हुए हैं। तब तक चित्र दिखेगा।</string>
+    <string name="h3d_move_no_body">इस मूव का %1$s शरीर के लिए अभी 3D नहीं है, इसलिए चित्र दिखाया गया है।</string>
 </resources>

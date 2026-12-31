@@ -4,13 +4,11 @@ import app.klabs.kinetry.core.human3d.KMesh
 import app.klabs.kinetry.core.human3d.KMuscles
 import app.klabs.kinetry.core.human3d.MuscleMap
 import app.klabs.kinetry.core.content.Muscle
-import app.klabs.kinetry.core.human3d.LungeClips
-import app.klabs.kinetry.core.human3d.PushClips
-import app.klabs.kinetry.core.human3d.ArmClips
-import app.klabs.kinetry.core.human3d.GaitMove
-import app.klabs.kinetry.core.human3d.Moves3d
+import app.klabs.kinetry.core.human3d.BakedMove
+import app.klabs.kinetry.core.human3d.KMove
+import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.Prop
-import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.render3d.KProp
 import app.klabs.kinetry.core.render3d.GL
 import app.klabs.kinetry.core.render3d.Gles
 import app.klabs.kinetry.core.render3d.HumanRenderer
@@ -27,6 +25,34 @@ import java.nio.ByteOrder
 import javax.imageio.ImageIO
 import kotlin.math.abs
 import kotlin.system.exitProcess
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * The baked moves (packs P2: tools/content/moves, listed in tools/content/moves-src.json), as the app downloads and
+ * plays them: each body and LOD plays its own file. Moves are named here by their LOD0 female file; [variant] gives
+ * the one a renderer's body and LOD plays.
+ */
+private object Baked {
+    private val root = File("tools/content")
+    private val src by lazy { Json.parseToJsonElement(File(root, "moves-src.json").readText()).jsonObject }
+    private val cache = HashMap<String, BakedMove>()
+    fun load(id: String, sex: String = "f", lod: Int = 0): BakedMove = cache.getOrPut("$id/$sex/$lod") {
+        val m = src["moves"]!!.jsonArray.map { it.jsonObject }.first { it["id"]!!.jsonPrimitive.content == id }
+        val key = if (lod == 0) sex else "${sex}_lod$lod"
+        KMove.read(File(root, "moves/" + m["files"]!!.jsonObject[key]!!.jsonObject["file"]!!.jsonPrimitive.content).readBytes(), id)
+    }
+    /** The moves M3 added (all but the M2 squat and chair), in the order of their goldens. */
+    val M3 by lazy { src["moves"]!!.jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content }.filter { it != "squat" && it != "chair_pose" }.map { load(it) } }
+    val prop: KProp by lazy { KProp.read(File(root, "moves/" + src["props"]!!.jsonArray[0].jsonObject["file"]!!.jsonPrimitive.content).readBytes()) }
+    val variantOf = HashMap<HumanRenderer, Pair<String, Int>>()
+    fun variant(m: Move3d, r: HumanRenderer): Move3d = variantOf[r]?.let { (sx, lod) -> load(m.id, sx, lod) } ?: m
+}
+
+/** Plays [m] as this renderer's body and LOD has it baked. */
+private fun HumanRenderer.play(m: Move3d) = setClip(Baked.variant(m, this))
 
 /**
  * Renders the 3D human with the app's own renderer on Mesa llvmpipe (R11b) and:
@@ -67,18 +93,20 @@ fun main(args: Array<String>) {
             normalMap = File(dir, "normal.ktx").takeIf { lod == 0 && it.isFile }?.let { Ktx1.read(it.readBytes()) },
             // as the app: the v4 baked occlusion on every tier, when the pack has one
             ao = File(dir, "ao.ktx").takeIf { it.isFile }?.let { Ktx1.read(it.readBytes()) },
+            // packs P2: our dumbbell, from its .kprop as the app downloads it
+            prop = Baked.prop,
         )
-        return HumanRenderer(gl).also { it.setup(assets) }
+        return HumanRenderer(gl).also { it.setup(assets); Baked.variantOf[it] = sex to lod }
     }
 
-    val clip = SquatClips.BODYWEIGHT
+    val clip = Baked.load("squat")
     val bottom = ViewerController.bottomTime(clip)
     val gw = 320; val gh = 240
     val goldenSet = LinkedHashMap<String, BufferedImage>()
 
     for (sex in listOf("f", "m")) {
         val r = renderer(sex, RenderTier.HIGH.lod)
-        r.setClip(clip)
+        r.play(clip)
         val target = Target(gl, gw, gh, RenderTier.HIGH.samples)
         for ((tName, t) in listOf("top" to 0.0, "bottom" to bottom)) {
             r.pose(t)
@@ -111,14 +139,14 @@ fun main(args: Array<String>) {
     for (sex in listOf("f", "m")) {
         val r = renderer(sex, RenderTier.HIGH.lod)
         val target = Target(gl, gw, gh, RenderTier.HIGH.samples)
-        for (m in Moves3d.M3) {
-            r.setClip(m); r.pose(ViewerController.bottomTime(m))
+        for (m in Baked.M3) {
+            r.play(m); r.pose(ViewerController.bottomTime(m))
             goldenSet["$sex-m3-${m.id}"] = target.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT)
         }
         // a second pose from the side for the moves whose other half matters: the push-up's top, the lunge's step
         // out, the walk's swing (a third of the stride on), so a hand, a foot or a swing leg that moves shows too
-        for ((m, t) in listOf(PushClips.PUSH_UP to 0.0, LungeClips.FORWARD to 0.35 * LungeClips.FORWARD.period, GaitMove.WALK to 0.33 * GaitMove.WALK.period)) {
-            r.setClip(m); r.pose(t)
+        for ((m, t) in listOf(Baked.load("push_up") to 0.0, Baked.load("lunge") to 0.35 * Baked.load("lunge").period, Baked.load("walk") to 0.33 * Baked.load("walk").period)) {
+            r.play(m); r.pose(t)
             val cam = OrbitCamera(); cam.preset(OrbitCamera.Preset.SIDE, instant = true)
             goldenSet["$sex-m3-${m.id}-side"] = target.render(r, cam, HumanRenderer.Look.LIGHT)
         }
@@ -128,7 +156,7 @@ fun main(args: Array<String>) {
     // low tier: LOD1, 2x MSAA
     run {
         val r = renderer("f", RenderTier.LOW.lod)
-        r.setClip(clip); r.pose(bottom)
+        r.play(clip); r.pose(bottom)
         val target = Target(gl, gw, gh, RenderTier.LOW.samples)
         goldenSet["f-low-three_quarter-bottom"] = target.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT)
         target.release(); r.release()
@@ -151,7 +179,7 @@ fun main(args: Array<String>) {
         for (sex in listOf("f", "m")) {
             val r = renderer(sex, RenderTier.HIGH.lod)
             setUp(r, muscles(sex, RenderTier.HIGH.lod))
-            r.setClip(clip)
+            r.play(clip)
             val target = Target(gl, gw, gh, RenderTier.HIGH.samples)
             for ((tName, t) in listOf("top" to 0.0, "bottom" to bottom)) {
                 r.pose(t)
@@ -190,7 +218,7 @@ fun main(args: Array<String>) {
             // (the middle of the shirt around the print) the two must match within a few levels
             run {
                 val flat = renderer(sex, RenderTier.HIGH.lod, albedo = solidEtc2(255, 0, 255))
-                setUp(flat, muscles(sex, RenderTier.HIGH.lod)); flat.setClip(clip)
+                setUp(flat, muscles(sex, RenderTier.HIGH.lod)); flat.play(clip)
                 r.pose(0.0); flat.pose(0.0)
                 for ((name, preset, lift) in logoShots(sex).filter { it.first == "logo-back" || (sex == "m" && it.first == "logo-chest") }) {
                     val j = r.body.joints
@@ -273,13 +301,13 @@ fun main(args: Array<String>) {
             }
             // S1: a dumbbell behind or inside the glass skin shows through it (the sumo bell between the legs from
             // behind, the goblet bell at the chest from the side), drawn opaque before the skin
-            for ((m, preset) in listOf(SquatClips.SUMO to OrbitCamera.Preset.BACK, SquatClips.GOBLET to OrbitCamera.Preset.SIDE)) {
-                r.setClip(m); r.pose(ViewerController.bottomTime(m))
+            for ((m, preset) in listOf(Baked.load("squat_sumo") to OrbitCamera.Preset.BACK, Baked.load("squat_goblet") to OrbitCamera.Preset.SIDE)) {
+                r.play(m); r.pose(ViewerController.bottomTime(m))
                 val cam = OrbitCamera(); cam.preset(preset, instant = true)
                 val k = "mus-$sex-${m.id}-${preset.name.lowercase()}"
                 goldenSet[k] = target.render(r, cam, HumanRenderer.Look.LIGHT); musclesNew += k
             }
-            r.setClip(clip); r.pose(bottom)
+            r.play(clip); r.pose(bottom)
             r.checkError("muscles $sex")
             if (sex == "f") {
                 // posters for the UI screenshots: inline 4:3 and full screen, light and dark
@@ -312,7 +340,7 @@ fun main(args: Array<String>) {
                     nanos += 33_333_333L
                 }
                 ot.release()
-                r.setClip(clip)
+                r.play(clip)
             }
             target.release(); r.release()
         }
@@ -320,7 +348,7 @@ fun main(args: Array<String>) {
         run {
             val r = renderer("f", RenderTier.LOW.lod)
             setUp(r, muscles("f", RenderTier.LOW.lod))
-            r.setClip(clip); r.pose(bottom)
+            r.play(clip); r.pose(bottom)
             val target = Target(gl, gw, gh, RenderTier.LOW.samples)
             goldenSet["mus-f-low-three_quarter-bottom"] = target.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT); musclesNew += "mus-f-low-three_quarter-bottom"
             val n = 120; val t0 = System.nanoTime()
@@ -365,7 +393,7 @@ fun main(args: Array<String>) {
     // posters for the UI screenshots (4:3 card, light and dark), and a bigger review sheet for the UI critic
     run {
         val r = renderer("f", 0)
-        r.setClip(clip); r.pose(0.0)
+        r.play(clip); r.pose(0.0)
         val big = Target(gl, 800, 600, 4)
         val pdir = File(out, "posters").apply { mkdirs() }
         ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(pdir, "h3d-poster-light.png"))
@@ -378,7 +406,7 @@ fun main(args: Array<String>) {
         tall.release()
         val review = File(out, "review").apply { mkdirs() }
         for (sex in listOf("f", "m")) {
-            val rr = if (sex == "f") r else renderer("m", 0).also { it.setClip(clip) }
+            val rr = if (sex == "f") r else renderer("m", 0).also { it.play(clip) }
             for ((tName, t) in listOf("top" to 0.0, "mid" to 1.0, "bottom" to bottom)) {
                 rr.pose(t)
                 for (p in OrbitCamera.Preset.entries) {
@@ -397,7 +425,7 @@ fun main(args: Array<String>) {
         val hi = Target(gl, 1600, 1200, 4)
         for (sex in listOf("f", "m")) {
             val rr = if (sex == "f") r else renderer("m", 0)
-            rr.setClip(clip)
+            rr.play(clip)
             val shots = listOf(
                 Triple("face", 0.0, Triple(OrbitCamera.Preset.FRONT, 5, 0.06f)),
                 Triple("face34", 0.0, Triple(OrbitCamera.Preset.THREE_QUARTER, 5, 0.06f)),
@@ -438,7 +466,7 @@ fun main(args: Array<String>) {
         // face), and a double-tap on the face from the default 1x view, run through the viewer clock until it settles
         val tallHi = Target(gl, 720, 1440, 4)
         run {
-            r.setClip(clip); r.pose(0.0)
+            r.play(clip); r.pose(0.0)
             val cam = OrbitCamera(); cam.preset(OrbitCamera.Preset.FRONT, true)
             cam.aspect = 0.5f; cam.setFit(r.fit); cam.setZoom(3f)
             val j = r.body.joints
@@ -486,18 +514,18 @@ fun main(args: Array<String>) {
         }
         tallHi.release()
         hi.release()
-        r.setClip(clip)
+        r.play(clip)
         // every squat-family clip, three-quarter at its bottom
-        for (c in SquatClips.ALL) {
-            r.setClip(c); r.pose(ViewerController.bottomTime(c))
+        for (c in listOf("squat", "squat_goblet", "squat_sumo", "chair_pose").map { Baked.load(it) }) {
+            r.play(c); r.pose(ViewerController.bottomTime(c))
             ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.LIGHT), "png", File(review, "f-clip-${c.id}-bottom.png"))
         }
         // M3: every move at its still pose and its start, three-quarter and side, both bodies; the dumbbell moves dark too
         val m3 = File(out, "review-m3").apply { mkdirs() }
         for (sex in listOf("f", "m")) {
             val rr = if (sex == "f") r else renderer("m", 0)
-            for (m in Moves3d.M3) {
-                rr.setClip(m)
+            for (m in Baked.M3) {
+                rr.play(m)
                 for ((tName, t) in listOf("still" to ViewerController.bottomTime(m), "start" to 0.0)) {
                     rr.pose(t)
                     for (p in listOf(OrbitCamera.Preset.THREE_QUARTER, OrbitCamera.Preset.SIDE)) {
@@ -514,8 +542,8 @@ fun main(args: Array<String>) {
         }
         // posters for the M3 UI screenshots: the curl (a dumbbell) and the walk (the credit), inline and full screen
         val tallM3 = Target(gl, 540, 1080, 4)
-        for (m in listOf(ArmClips.CURL, GaitMove.WALK)) {
-            r.setClip(m); r.pose(ViewerController.bottomTime(m))
+        for (m in listOf(Baked.load("curl"), Baked.load("walk"))) {
+            r.play(m); r.pose(ViewerController.bottomTime(m))
             for (look in listOf(HumanRenderer.Look.LIGHT, HumanRenderer.Look.DARK)) {
                 val l = if (look == HumanRenderer.Look.DARK) "dark" else "light"
                 ImageIO.write(big.render(r, OrbitCamera(), look), "png", File(pdir, "h3d-poster-${m.id}-$l.png"))
@@ -530,10 +558,10 @@ fun main(args: Array<String>) {
         val small = Target(gl, 360, 480, 4)
         for (sex in listOf("f", "m")) {
             val rr = if (sex == "f") r else renderer("m", 0)
-            for (m in Moves3d.M3) {
+            for (m in Baked.M3) {
                 if (sex == "m" && m.prop == Prop.NONE) continue
                 val cdir = File(out, "clips/$sex-${m.id}").apply { mkdirs() }
-                rr.setClip(m)
+                rr.play(m)
                 val frames = minOf((2 * m.period * 30).toInt(), 999)
                 for (i in 0 until frames) {
                     rr.pose(i / 30.0)
@@ -553,12 +581,12 @@ fun main(args: Array<String>) {
     run {
         val vdir = File(out, "vanish").apply { mkdirs() }
         val tall = Target(gl, 270, 585, 2)
-        val moves = listOf(PushClips.PUSH_UP, PushClips.KNEE_PUSH_UP, PushClips.HIGH_PLANK, PushClips.FOREARM_PLANK, SquatClips.BODYWEIGHT, LungeClips.FORWARD, ArmClips.FRONT_RAISE)
+        val moves = listOf(Baked.load("push_up"), Baked.load("push_up_knees"), Baked.load("plank_high"), Baked.load("plank"), Baked.load("squat"), Baked.load("lunge"), Baked.load("front_raise"))
         var worst = 1.0; var worstName = ""
         for (sex in listOf("f", "m")) {
             val r = renderer(sex, RenderTier.LOW.lod)
             for (m in moves) {
-                r.setClip(m); r.pose(ViewerController.bottomTime(m))
+                r.play(m); r.pose(ViewerController.bottomTime(m))
                 for ((tag, bottomInset) in listOf("full" to 0.27f, "big" to 0.44f)) {
                     for (p in listOf(OrbitCamera.Preset.FRONT, OrbitCamera.Preset.THREE_QUARTER, OrbitCamera.Preset.SIDE, OrbitCamera.Preset.BACK)) {
                         for (z in listOf(0.6f, 1f, 3f)) {
@@ -589,7 +617,7 @@ fun main(args: Array<String>) {
     // the orbit: one full turn in 6 s at 30 fps while the squat plays in real time (portrait, the full-screen viewer)
     run {
         val r = renderer("f", 0)
-        r.setClip(clip)
+        r.play(clip)
         val t = Target(gl, 540, 720, 4)
         val odir = File(out, "orbit").apply { mkdirs() }
         val ctl = ViewerController(clip, reduceMotion = false)

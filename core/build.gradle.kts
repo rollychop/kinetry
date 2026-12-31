@@ -16,6 +16,9 @@ kotlin {
     }
 }
 
+// Test helpers shared with the 3D move generator's tests (tools/motion): the published packs, pose keys, a fake GL.
+sourceSets { test { kotlin.srcDir("src/testShared/kotlin") } }
+
 dependencies {
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.kotlin.test)

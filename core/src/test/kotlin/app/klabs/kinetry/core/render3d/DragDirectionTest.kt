@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.render3d
 
-import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.human3d.TestMoves
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,7 +15,7 @@ import kotlin.math.sin
  * degPerPx as the inline card (0.45 / dp) and full screen (0.4 / dp) use them at density 2.75.
  */
 class DragDirectionTest {
-    private val clip = SquatClips.BODYWEIGHT
+    private val clip = TestMoves.SQUAT
     private val views = mapOf("inline card" to 0.45f / 2.75f, "full screen" to 0.4f / 2.75f)
     private val vp = FloatArray(16)
     private val eye = FloatArray(3)

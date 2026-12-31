@@ -277,17 +277,24 @@ class ContentSyncFixRound1Test {
         assertFalse(en, en.contains("stays"))
     }
 
-    private class WithMuscles : BodyPackSource by FakePacks() {
+    private class WithMuscles(private val base: FakePacks = FakePacks()) : BodyPackSource by base {
         override fun musclesAvailable(body: Body) = true
         override fun musclesBytes(body: Body): Long = 982_457L
+        override fun heldForTap(): Boolean = base.held
     }
 
-    @Test fun theSetupCardNamesTheBodySizeTheWaitingCardThenShows() {
-        val src = WithMuscles()
+    /**
+     * U-S3 with D2: the card names the body's own size (what then downloads, and what the waiting card says); after a
+     * Cancel the Download tap's size is the body's alone, with the muscles named as following by themselves.
+     */
+    @Test fun theCardsNameTheBodysOwnSizeAndTheMusclesThatFollow() {
+        val base = FakePacks()
+        val src = WithMuscles(base)
+        val settings = FakeSettings(Human3dSettings(body = Body.FEMALE))
         rule.setContent {
             KinetryTheme(darkTheme = false) {
                 androidx.compose.runtime.CompositionLocalProvider(LocalH3dPoster provides H3dPosters(poster, poster)) {
-                    Human3dHeader("Bodyweight squat", "squat", withoutWeight = false, source = src, store = FakeSettings(), gles3 = true) { m ->
+                    Human3dHeader("Bodyweight squat", "squat", withoutWeight = false, source = src, store = settings, gles3 = true) { m ->
                         Box(m.fillMaxWidth().height(200.dp)) { Text("DRAWING") }
                     }
                 }
@@ -296,8 +303,14 @@ class ContentSyncFixRound1Test {
         rule.onNodeWithText(s(R.string.h3d_tab_3d)).performClick()
         val body = android.text.format.Formatter.formatShortFileSize(context, 659_000L)
         val muscles = android.text.format.Formatter.formatShortFileSize(context, 982_457L)
-        rule.onNodeWithText(s(R.string.h3d_setup_auto_note_sizes, body, muscles)).assertExists()
+        rule.onNodeWithText(s(R.string.h3d_starting, s(R.string.h3d_body_female), body)).assertExists()
         // the waiting card's size for the same body is the same number
         assertTrue(s(R.string.h3d_waiting_wifi, s(R.string.h3d_body_female), body).contains(body))
+        // a Cancel: Download (the body's size) and the muscles that follow
+        base.held = true
+        settings.state.value = settings.state.value.copy(skinTone = 1)
+        rule.waitForIdle()
+        rule.onNodeWithText(s(R.string.h3d_auto_then_muscles, muscles)).assertExists()
+        rule.onNodeWithText(s(R.string.h3d_download_size, body)).assertExists()
     }
 }

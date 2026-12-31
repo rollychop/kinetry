@@ -1,0 +1,218 @@
+name: 3D moves (motion pack)
+
+# Packs P2 (reviews/3d-packs-plan.md §5, §7): the 3D moves are data. The generator (tools/motion: the solvers that
+# used to ship in the app) bakes every move for both bodies at each LOD into content-named .kmove files plus our
+# dumbbell (.kprop) in tools/content/moves, listed in tools/content/moves-src.json (which the bundled content index
+# carries, so an app trusts them through its own APK signature, before any signing key exists).
+# - test (every push that touches them): the generator's own checks and the pre-publish gates on the committed files,
+#   played through the app's player, deformer and renderer (parity <= 0.05 deg / 0.1 mm, the same deformed body,
+#   loop seams, contacts and floor, joint limits, file caps, muscles under the skin, the centre of mass over the
+#   support, every frozen old reader in tools/content/readers), and a fresh bake must give exactly the committed bytes.
+# - publish (manual, never on main): creates the content-files-<n> prerelease the bundled index names (index-src.json
+#   files_release, stamped on every move and prop as `release`) with every file that index needs. It never writes to
+#   a release that exists (content-files and every earlier set stay as they are): a new set of files gets a new tag.
+# - gc (manual): lists content-files assets no shipped app or published index names (tools/content/gc_files.py);
+#   deletes them only with gc_delete. Never touches any other release.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Create the new content-files-<n> prerelease the bundled index names, with every move and prop file (never on main)
+        type: boolean
+        default: false
+      gc:
+        description: List content-files assets nothing names
+        type: boolean
+        default: false
+      gc_delete:
+        description: With gc, delete them (keeps every file a release-N app or a published index names)
+        type: boolean
+        default: false
+  push:
+    branches: [main, 'wip/**']
+    paths:
+      - 'tools/motion/**'
+      - 'tools/content/moves/**'
+      - 'tools/content/moves-src.json'
+      - 'tools/content/gc_files.py'
+      - 'tools/content/readers/**'
+      - 'tools/content/index-payload.json'
+      - 'tools/content/index-src.json'
+      - 'tools/content/build_index.py'
+      - 'core/src/main/kotlin/app/klabs/kinetry/core/packs/**'
+      - 'core/src/main/kotlin/app/klabs/kinetry/core/human3d/**'
+      - 'core/src/main/kotlin/app/klabs/kinetry/core/render3d/**'
+      - 'core/src/testShared/**'
+      - 'tools/human3d/human3d-manifest.json'
+      - '.github/workflows/moves3d.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moves3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Published body packs
+        run: |
+          python -m pip install -q numpy==2.2.6
+          PYTHON=python bash tools/human3d/fetch_test_packs.sh build/h3d-test
+      - name: Generator checks and pre-publish gates
+        env:
+          KINETRY_H3D_REQUIRED: '1'
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon -p tools/motion test 2>&1 | tee motion-test.log
+      - name: A fresh bake gives the committed files
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon -q -p tools/motion run --args="build/h3d-test tools/content --check" 2>&1 | tee bake.log
+          python3 -I tools/content/build_index.py --check
+      - name: Bake output (on failure)
+        if: failure()
+        run: |
+          mkdir -p dist/content
+          ./gradlew --no-daemon -q -p tools/motion run --args="build/h3d-test dist/content" || true
+          ls -l dist/content/moves || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moves3d-test
+          path: |
+            motion-test.log
+            bake.log
+            dist/content
+            tools/motion/build/test-results/test/*.xml
+          retention-days: 7
+          if-no-files-found: ignore
+
+  publish:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Refuse main
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ] || [ "$GITHUB_REF_TYPE" != "branch" ]; then
+            echo "Publish runs on a wip/ branch; the pins it uploads are committed and reviewed like any change."; exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The release the bundled index names, and its files
+        id: plan
+        run: |
+          set -e
+          # every move and prop the bundled index pins names one content-files-<n> release (index-src.json
+          # files_release); the full set goes there, so one release holds every file that index needs
+          python3 -I - <<'PY'
+          import json, os, re
+          d = json.load(open("tools/content/index-payload.json"))
+          entries = list(d.get("moves") or []) + list(d.get("props") or [])
+          tags = {e.get("release") or "content-files" for e in entries}
+          if len(tags) != 1:
+              raise SystemExit(f"the index names {sorted(tags)}: publish writes one new release with every file")
+          tag = tags.pop()
+          if not re.fullmatch(r"content-files-[1-9][0-9]{0,3}", tag):
+              raise SystemExit(f"{tag}: publish only creates a new content-files-<n> release (set files_release in tools/content/index-src.json)")
+          files = sorted({f["file"] for m in d.get("moves") or [] for f in m["files"].values()} | {p["file"] for p in d.get("props") or []})
+          for f in files:
+              if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*", f) or not os.path.isfile("tools/content/moves/" + f):
+                  raise SystemExit(f"{f}: not a committed file in tools/content/moves")
+          open("/tmp/files.txt", "w").write("\n".join("tools/content/moves/" + f for f in files) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
+              o.write(f"tag={tag}\n")
+          print(tag, len(files), "files")
+          PY
+      - name: Refuse any release or tag that exists
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          # assets never change and a release that exists is never written to: a new set of files gets a new tag
+          for path in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
+            if out=$(gh api "repos/$GITHUB_REPOSITORY/$path" 2>&1); then
+              echo "$TAG already exists ($path): bump files_release in tools/content/index-src.json"; exit 1
+            fi
+            echo "$out" | grep -q "HTTP 404" || { echo "could not check $path: $out"; exit 1; }
+          done
+          # a draft holds no tag yet: refuse a draft of that name too
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if printf '%s\n' "$names" | grep -qx "$TAG"; then
+            echo "a release (draft) named $TAG exists"; exit 1
+          fi
+      - name: Create the release with every file
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          set -e
+          printf '%s\n\n%s\n' "Kinetry 3D content files: baked moves (.kmove) and prop meshes (.kprop), © Kitewise, except the walk and jog moves (walk-*, jog-*), adapted from Carter et al. 2024, University of Bath data 1341, CC BY 4.0 (credit in the app's content index)." \
+            "Content-named and never changed: each file's SHA-256 is pinned in the app's content index (tools/content), which names this release. Not app code; data only." > /tmp/notes.md
+          mapfile -t files < /tmp/files.txt
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "3D content files (moves, props), set ${TAG##*-}" --notes-file /tmp/notes.md "${files[@]}"
+          echo "${#files[@]} files on $TAG"
+      - name: Verify every pinned file is published as pinned
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          set -e
+          python3 -I - <<'PY'
+          import hashlib, json, os, time, urllib.request
+          tag = os.environ["TAG"]
+          d = json.load(open("tools/content/index-payload.json"))
+          files = [f for m in d["moves"] for f in m["files"].values()] + d["props"]
+          for f in files:
+              url = "https://github.com/rollychop/kinetry/releases/download/" + tag + "/" + f["file"]
+              for i in range(4):  # a just-made release's assets can take a moment to serve
+                  try:
+                      b = urllib.request.urlopen(url, timeout=120).read(); break
+                  except Exception:
+                      if i == 3: raise
+                      time.sleep(15)
+              assert len(b) == f["bytes"] and hashlib.sha256(b).hexdigest() == f["sha256"], f["file"]
+          print("ok", len(files), "files on", tag)
+          PY
+
+  gc:
+    if: github.event_name == 'workflow_dispatch' && inputs.gc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Unreferenced content-files assets
+        run: |
+          set -e
+          if [ "${{ inputs.gc_delete }}" = "true" ]; then
+            python3 -I tools/content/gc_files.py --delete
+          else
+            python3 -I tools/content/gc_files.py
+          fi

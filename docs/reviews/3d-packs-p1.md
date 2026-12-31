@@ -58,11 +58,15 @@ asset." / "Make wifi only off by default". Not merged; next: code reviewer + UI/
   Data Saver is on"** / connection / free space, with Use mobile data this time where it helps) or the error with
   **Try again** (manual retry). The Muscles card keeps its own Download button as a manual retry.
 
-## Owner decision D2 (pending for Rohit)
+## Owner decision D2: DECIDED (Rohit, Dec 31: "Download by itself")
 
-Picked the safer default: **the first body downloads only after the user first opens a 3D view and taps Get 3D**
-(nothing big for people who never open 3D). The alternative (fetch Female in the background on first app open so 3D
-is instant) is one line in `ensureAuto` if he wants it.
+Was built here as the safer default (the first body only after the first 3D open and a Get 3D tap). Rohit's decision:
+**on a new install the first body downloads automatically, with no Get 3D tap, using the body the app already
+preselects (Female); users can still change the body.** It follows the existing rules: Automatic 3D downloads on, Wi-Fi
+only off by default, Data Saver waits for Wi-Fi, low battery waits, Cancel holds. Built in P2 fix round 1 on
+`wip/3d-motion-pack` (`ContentSync.firstBody` on the first app open; the 3D card has no Get 3D step, only progress, a
+wait reason, Try again after a failure, Download after a Cancel, and the body to change; after a Delete in Settings
+the files come again on the next 3D open).
 
 ## Docs
 

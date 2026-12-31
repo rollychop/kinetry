@@ -88,6 +88,17 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :core:test :core:net:test :core:update:testDebugUnitTest :feature:diet:testDebugUnitTest :feature:human3d:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease 2>&1 | tee build.log
 
+      # Packs P2: the 3D moves are data; the generator (tools/motion, never in the APK) and the gates on the baked
+      # files run here too, and a fresh bake must give exactly the committed files the bundled index pins.
+      - name: 3D moves (generator, baked-file gates, bake check)
+        env:
+          KINETRY_H3D_REQUIRED: '1'
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon -p tools/motion test 2>&1 | tee motion.log
+          ./gradlew --no-daemon -q -p tools/motion run --args="build/h3d-test tools/content --check" 2>&1 | tee -a motion.log
+
       # The unit tests' results, kept before the screenshot step re-runs :app:testDebugUnitTest over them.
       - name: Keep the unit test results
         if: always()
@@ -113,11 +124,11 @@ jobs:
       - name: No update simulator in the release APK
         run: python3 -I tools/release/check_release_strip.py app/build/outputs/apk/release/app-release.apk app/build/outputs/mapping/release/mapping.txt
 
-      # The walk's and jog's gait data (Bath averages, CC BY 4.0) are Java resources of :core: the release APK must
-      # still carry both after shrinking, or those exercises fall back to the drawing.
-      - name: Gait data in the release APK
+      # Packs P2: the 3D moves (walk/jog gait data included, Bath averages, CC BY 4.0) left the app for the baked
+      # motion files on the content-files prerelease; the release APK and AAB must not carry the old gait JSON.
+      - name: No gait data in the release APK or AAB
         run: |
-          python3 -I -c "import sys, zipfile; n = set(zipfile.ZipFile(sys.argv[1]).namelist()); miss = [f for f in ('human3d/gait-walk.json', 'human3d/gait-jog.json') if f not in n]; sys.exit('missing in the release APK - %s' % miss if miss else 0)" app/build/outputs/apk/release/app-release.apk
+          python3 -I -c "import sys, zipfile; bad = [(a, f) for a in sys.argv[1:] for f in zipfile.ZipFile(a).namelist() if f.endswith(('gait-walk.json', 'gait-jog.json'))]; sys.exit('gait data still bundled - %s' % bad if bad else 0)" app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab
 
       # R16 (M4): the muscles pack is CC BY-SA 4.0 and download-only; no anatomy file, magic or structure name may be
       # in the APK or the AAB (tools/release/check_no_bysa.py).

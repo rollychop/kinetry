@@ -47,7 +47,10 @@ class Human3dPacksEdgeTest {
     private var respond: (String, Long?) -> FetchResult = { url, from -> full(url, from) }
     private lateinit var packs: Human3dPacks
 
-    private fun bytesOf(url: String): ByteArray = File(packDir, url.substringAfterLast('/')).readBytes()
+    /** The published packs, and (P2) the baked moves and prop as committed (the content-files release's assets). */
+    private fun bytesOf(url: String): ByteArray =
+        if (Regex("/content-files(-[0-9]+)?/").containsMatchIn(url)) File(root, "tools/content/moves/" + url.substringAfterLast('/')).readBytes()
+        else File(packDir, url.substringAfterLast('/')).readBytes()
 
     private fun full(url: String, rangeFrom: Long?, body: (ByteArray) -> InputStream = { ByteArrayInputStream(it) }): FetchResult {
         val all = bytesOf(url)
@@ -182,7 +185,7 @@ class Human3dPacksEdgeTest {
         assertTrue("load after Delete: $e", e is IOException)
         requests.clear()
         assertTrue(runWorker(Body.FEMALE) is ListenableWorker.Result.Success)
-        assertEquals("both files again after a Delete", 2, requests.size)
+        assertEquals("every file again after a Delete (body, light, 34 moves, the dumbbell)", 2 + 35, requests.size)
         assertTrue(runBlocking { packs.load(Body.FEMALE, 1) }.mesh.vertexCount > 0)
     }
 

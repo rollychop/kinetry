@@ -278,7 +278,7 @@
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_privacy_title">Privacy</string>
-    <string name="privacy_line">Camera frames are processed on this phone and never stored or sent by Kinetry. Motion replays, if you turn them on, keep body points, not pictures. Kinetry uses the internet only to download files from its own GitHub releases: food data when you tap Download, the 3D view\'s files by themselves (at most one check a day when you open it; turn this off in Settings → 3D view), and, in builds from GitHub, to check for a newer version when you tap Check. Nothing is uploaded; your data stays on the phone.</string>
+    <string name="privacy_line">Camera frames are processed on this phone and never stored or sent by Kinetry. Motion replays, if you turn them on, keep body points, not pictures. Kinetry uses the internet only to download files from its own GitHub releases: food data when you tap Download, the 3D view\'s files (a body, its moves and its muscle view) by themselves (at most one check a day when you open it; turn this off in Settings → 3D view), and, in builds from GitHub, to check for a newer version when you tap Check. Nothing is uploaded; your data stays on the phone.</string>
     <string name="settings_safety_title">A note on safety</string>
     <string name="safety_note">Kinetry gives general exercise guidance, not medical advice. Check with a doctor or physio before starting if you have an injury or health condition. Stop if you feel pain, dizziness or shortness of breath.</string>
     <string name="settings_licences_sub">Fonts, sounds, the pose model and libraries</string>
@@ -1038,6 +1038,6 @@
     <string name="update_restart_row">Update downloaded</string>
     <string name="update_restart_row_note">Restarting takes a few seconds.</string>
     <string name="settings_update_how">How updates work</string>
-    <string name="privacy_line_play">Camera frames are processed on this phone and never stored or sent by Kinetry. Motion replays, if you turn them on, keep body points, not pictures. Kinetry uses the internet only to download files from its own GitHub releases: food data when you tap Download, and the 3D view\'s files by themselves (at most one check a day when you open it; turn this off in Settings → 3D view). Nothing is uploaded; your data stays on the phone.</string>
+    <string name="privacy_line_play">Camera frames are processed on this phone and never stored or sent by Kinetry. Motion replays, if you turn them on, keep body points, not pictures. Kinetry uses the internet only to download files from its own GitHub releases: food data when you tap Download, and the 3D view\'s files (a body, its moves and its muscle view) by themselves (at most one check a day when you open it; turn this off in Settings → 3D view). Nothing is uploaded; your data stays on the phone.</string>
     <string name="forced_version">Version %1$s</string>
 </resources>

@@ -41,6 +41,8 @@ class HumanRenderer(private val gl: Gles) {
         val normalMap: Ktx1? = null,
         /** From human3d-v4: the skin's baked ambient occlusion (one channel, linear, rest pose); none = 1. */
         val ao: Ktx1? = null,
+        /** The held prop's mesh (packs P2: our dumbbell, downloaded with the moves); none: nothing is drawn in the hands. */
+        val prop: KProp? = null,
     )
 
     /** A rigid part of the body pack and its map: eyes (opaque, glossy) or hair cards (alpha, two-sided, matte). */
@@ -71,7 +73,7 @@ class HumanRenderer(private val gl: Gles) {
     private var progEye = 0; private var progHair = 0; private var progHairCut = 0
     private var vaoBody = 0; private var vaoFloor = 0; private var vaoEmpty = 0
     /** Our dumbbell (M3): VAO, its buffers, index counts, and the steel and rubber colours. */
-    private var vaoProp = 0; private var vboProp = 0; private var iboProp = 0; private var propHandle = 0; private var propAll = 0
+    private var vaoProp = 0; private var vboProp = 0; private var iboProp = 0; private var propMat = IntArray(0); private var propGroupSize = IntArray(0); private var propAll = 0
     private var texSteel = 0; private var texRubber = 0
     private var vboDyn = 0; private var vboUv = 0; private var ibo = 0; private var vboFloor = 0
     private var texAlbedo = 0; private var texEnv = 0; private var texMask = 0; private var texNormal = 0; private var texAo = 0
@@ -205,21 +207,26 @@ class HumanRenderer(private val gl: Gles) {
         gl.bindVertexArray(0)
         vaoEmpty = gl.genVertexArray()
 
-        // the dumbbell, built in code (M3 props); drawn only while the move holds one
-        val pmesh = PropMesh.dumbbell()
-        vaoProp = gl.genVertexArray(); gl.bindVertexArray(vaoProp)
-        val pv = ByteBuffer.allocateDirect(4 * pmesh.vertices.size).order(ByteOrder.nativeOrder()).asFloatBuffer()
-        pv.put(pmesh.vertices).flipped()
-        vboProp = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboProp)
-        gl.bufferData(GL.ARRAY_BUFFER, 4 * pmesh.vertices.size, pv, GL.STATIC_DRAW)
-        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, GL.FLOAT, false, 24, 0)
-        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, GL.FLOAT, false, 24, 12)
-        val pIdx = ByteBuffer.allocateDirect(2 * pmesh.indices.size).order(ByteOrder.nativeOrder()).asShortBuffer()
-        pIdx.put(pmesh.indices).flipped()
-        iboProp = gl.genBuffer(); gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, iboProp)
-        gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, 2 * pmesh.indices.size, pIdx, GL.STATIC_DRAW)
-        gl.bindVertexArray(0)
-        propHandle = pmesh.handleIndexCount; propAll = pmesh.indices.size
+        // the held prop (packs P2: our dumbbell as data, a .kprop); drawn only while the move holds one
+        a.prop?.let { pmesh ->
+            body.propReach = pmesh.reach
+            vaoProp = gl.genVertexArray(); gl.bindVertexArray(vaoProp)
+            val pv = ByteBuffer.allocateDirect(4 * pmesh.vertices.size).order(ByteOrder.nativeOrder()).asFloatBuffer()
+            pv.put(pmesh.vertices).flipped()
+            vboProp = gl.genBuffer(); gl.bindBuffer(GL.ARRAY_BUFFER, vboProp)
+            gl.bufferData(GL.ARRAY_BUFFER, 4 * pmesh.vertices.size, pv, GL.STATIC_DRAW)
+            gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, GL.FLOAT, false, 24, 0)
+            gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, GL.FLOAT, false, 24, 12)
+            val pIdx = ByteBuffer.allocateDirect(2 * pmesh.indices.size).order(ByteOrder.nativeOrder()).asShortBuffer()
+            pIdx.put(pmesh.indices).flipped()
+            iboProp = gl.genBuffer(); gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, iboProp)
+            gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, 2 * pmesh.indices.size, pIdx, GL.STATIC_DRAW)
+            gl.bindVertexArray(0)
+            // per frame: plain arrays, no list iterator (the animated path allocates nothing)
+            propMat = IntArray(pmesh.groups.size) { pmesh.groups[it].first.ordinal }
+            propGroupSize = IntArray(pmesh.groups.size) { pmesh.groups[it].second }
+            propAll = pmesh.indices.size
+        }
         texSteel = flatRgb(STEEL); texRubber = flatRgb(RUBBER)
 
         // albedo: ETC2 with its mips, decoded as sRGB by the GPU
@@ -398,7 +405,7 @@ class HumanRenderer(private val gl: Gles) {
             gl.drawElements(GL.TRIANGLES, partCount[i], GL.UNSIGNED_SHORT, 0)
         }
         // a held dumbbell casts too
-        for (n in 0 until body.propCount) {
+        if (propAll > 0) for (n in 0 until body.propCount) {
             gl.uniformMatrix4fv(uShModel, body.propM, 16 * n)
             gl.bindVertexArray(vaoProp)
             gl.drawElements(GL.TRIANGLES, propAll, GL.UNSIGNED_SHORT, 0)
@@ -623,7 +630,7 @@ class HumanRenderer(private val gl: Gles) {
 
     /** The dumbbell(s): the eye program's plain lit surface (steel handle, rubber heads), two-sided. */
     private fun drawProps() {
-        if (body.propCount > 0) {
+        if (body.propCount > 0 && propAll > 0) {
             val u = uPart[0]
             gl.useProgram(progEye)
             gl.disable(GL.CULL_FACE)
@@ -643,13 +650,18 @@ class HumanRenderer(private val gl: Gles) {
             gl.bindVertexArray(vaoProp)
             for (n in 0 until body.propCount) {
                 gl.uniformMatrix4fv(u[SurfaceU.MODEL], body.propM, 16 * n)
-                gl.activeTexture(GL.TEXTURE0); gl.bindTexture(GL.TEXTURE_2D, texSteel)
-                gl.uniform3f(u[SurfaceU.MAT], 0.32f, 1.0f, 1.0f)
-                gl.drawElements(GL.TRIANGLES, propHandle, GL.UNSIGNED_SHORT, 0)
-                gl.bindTexture(GL.TEXTURE_2D, texRubber)
-                // rubber with a little sheen, so the flat hex faces and their edges catch the key (UI critique 11)
-                gl.uniform3f(u[SurfaceU.MAT], 0.48f, 0.7f, 1.0f)
-                gl.drawElements(GL.TRIANGLES, propAll - propHandle, GL.UNSIGNED_SHORT, 2 * propHandle)
+                var first = 0
+                for (g in propMat.indices) {
+                    gl.activeTexture(GL.TEXTURE0)
+                    if (propMat[g] == KProp.Material.STEEL.ordinal) {
+                        gl.bindTexture(GL.TEXTURE_2D, texSteel); gl.uniform3f(u[SurfaceU.MAT], 0.32f, 1.0f, 1.0f)
+                    } else {
+                        // rubber with a little sheen, so the flat hex faces and their edges catch the key (UI critique 11)
+                        gl.bindTexture(GL.TEXTURE_2D, texRubber); gl.uniform3f(u[SurfaceU.MAT], 0.48f, 0.7f, 1.0f)
+                    }
+                    gl.drawElements(GL.TRIANGLES, propGroupSize[g], GL.UNSIGNED_SHORT, 2 * first)
+                    first += propGroupSize[g]
+                }
             }
         }
     }

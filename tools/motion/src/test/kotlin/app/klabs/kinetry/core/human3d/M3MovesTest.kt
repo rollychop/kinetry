@@ -60,7 +60,7 @@ class M3MovesTest {
         val fails = ArrayList<String>()
         for (sx in sexes) {
             val mesh = H3dPacks.mesh(sx)
-            val body = app.klabs.kinetry.core.render3d.PosedBody(mesh, sx)
+            val body = app.klabs.kinetry.core.render3d.GenBody(mesh, sx)
             val frame = body.frame
             val motion = body.motion
             val skel = Skeleton.of(mesh)
@@ -269,7 +269,7 @@ class M3MovesTest {
  */
 internal object Props {
     val whoInside = HashMap<Int, Double>()
-    fun inside(body: app.klabs.kinetry.core.render3d.PosedBody, mesh: KMesh, isHand: (Int) -> Boolean, counts: (Int) -> Boolean = { true }): Int {
+    fun inside(body: app.klabs.kinetry.core.render3d.GenBody, mesh: KMesh, isHand: (Int) -> Boolean, counts: (Int) -> Boolean = { true }): Int {
         var n = 0
         val p = body.deformer.positions
         for (k in 0 until body.propCount) {

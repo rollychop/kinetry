@@ -1,9 +1,7 @@
 package app.klabs.kinetry.human3d
 
 import androidx.compose.runtime.saveable.SaverScope
-import app.klabs.kinetry.core.human3d.LungeClips
 import app.klabs.kinetry.core.human3d.Move3d
-import app.klabs.kinetry.core.human3d.PushClips
 import app.klabs.kinetry.core.render3d.ViewerController
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -42,7 +40,7 @@ class SavedViewMidClipTest {
 
     /** Play/pause and ½× come back after process death mid-clip (the M2 S8 fields). */
     @Test fun pauseAndHalfSpeedSurviveProcessDeathMidClip() {
-        for (clip in listOf(LungeClips.FORWARD, PushClips.PUSH_UP)) {
+        for (clip in listOf(TestBaked.load("lunge"), TestBaked.load("push_up"))) {
             val (_, b) = killAndRestore(clip, 0.6 * clip.period, pause = true, half = true)
             assertEquals(clip.id, false, b.playing)
             assertEquals(clip.id, true, b.halfSpeed)
@@ -54,7 +52,7 @@ class SavedViewMidClipTest {
      * back after process death the view must show the same frame, not the standing start.
      */
     @Test fun aPausedClipKeepsItsFrameAcrossProcessDeath() {
-        val clip = LungeClips.FORWARD
+        val clip = TestBaked.load("lunge")
         val (a, b) = killAndRestore(clip, 3.4, pause = true, half = false)
         assertEquals("paused at ${a.time} s, restored at ${b.time} s", a.time, b.time, 1e-3)
     }

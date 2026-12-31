@@ -43,7 +43,6 @@
     <string name="h3d_full_screen">Full screen</string>
     <string name="h3d_close">Close</string>
     <string name="h3d_without_weight">Shown without the weight.</string>
-    <string name="h3d_in_place">Shown in place, as on a treadmill.</string>
     <string name="h3d_hint_inline">Drag sideways to turn. Open full screen to zoom.</string>
     <string name="h3d_hint_full">Drag to turn. Pinch to zoom. Double-tap a part to zoom in on it, again to zoom out.</string>
     <string name="h3d_hot">The motion is paused while the phone cools down.</string>
@@ -88,12 +87,11 @@
     <string name="h3d_none_installed">None</string>
     <string name="h3d_delete">Delete 3D files</string>
     <string name="h3d_deleted">3D files deleted. They download again when you next open 3D.</string>
-    <string name="h3d_privacy">Kinetry checks its own GitHub releases for 3D updates at most once a day when you open it, and downloads only files that changed. Every file is checked before use. Nothing is uploaded from your phone.</string>
+    <string name="h3d_privacy">The 3D files (a body with its moves, then its muscle view) download by themselves after you first open Kinetry, and Kinetry checks its own GitHub releases for 3D updates at most once a day when you open it, downloading only files that changed. Every file is checked before use. Nothing is uploaded from your phone.</string>
     <string name="h3d_credits">Credits</string>
     <string name="h3d_credit_gnm">Body: GNM Body v4 by Google, Apache License 2.0, modified.</string>
     <string name="h3d_credit_skin">Skin detail, eyes, brows and hair: MakeHuman system assets, CC0.</string>
     <string name="h3d_credit_light">Studio light: Poly Haven, CC0.</string>
-    <string name="h3d_credit_gait">Walk/jog: averaged from Carter et al. 2024, Univ. of Bath data 1341, CC BY 4.0.</string>
 
     <!-- M4 Muscles mode (the muscles pack, CC BY-SA 4.0, downloaded on its own tap). -->
     <string name="h3d_mode_skin">Skin</string>
@@ -206,8 +204,6 @@
     <string name="h3d_muscles_not_downloaded">Muscles: not downloaded yet</string>
 
     <!-- P1 automatic downloads. -->
-    <string name="h3d_get_3d_size">Get 3D (%1$s)</string>
-    <string name="h3d_setup_auto_note">The body and its muscle view download now and then update by themselves. You can turn this off in Settings → 3D view.</string>
     <string name="h3d_waiting_datasaver">%1$s body, %2$s, waits for Wi-Fi because Data Saver is on.</string>
     <string name="h3d_body_downloads_auto">This body downloads by itself. Your other body\'s files are deleted once it\'s in.</string>
     <string name="h3d_auto">Automatic 3D downloads</string>
@@ -220,8 +216,20 @@
     <!-- P1 fix round 1. -->
     <string name="h3d_waiting_battery">%1$s body, %2$s, waits until your battery isn\'t low.</string>
     <string name="h3d_muscles_waiting_battery">Muscles, %1$s, wait until your battery isn\'t low.</string>
-    <string name="h3d_setup_auto_note_sizes">The body (%1$s), then its muscle view (%2$s), download now and update by themselves. You can turn this off in Settings → 3D view.</string>
     <string name="h3d_check_failed">Couldn\'t check. Try again later.</string>
     <string name="h3d_check_waits_wifi">The check runs when you\'re on Wi-Fi.</string>
     <string name="h3d_check_waits_connection">The check runs when you\'re online.</string>
+    <!-- Packs P2 fix round 1: D2 (the first body downloads by itself) and moves still on their way (M1) -->
+    <string name="h3d_starting">%1$s body, %2$s, downloading by itself…</string>
+    <string name="h3d_auto_held">You stopped this download. It waits until you tap Download.</string>
+    <string name="h3d_auto_then_muscles">Its muscle view (%1$s) follows by itself.</string>
+    <string name="h3d_moves_downloading">Getting the 3D moves… %1$s of %2$s</string>
+    <string name="h3d_moves_getting">Getting the 3D moves (%1$s). The drawing shows until they\'re in.</string>
+    <string name="h3d_moves_waiting_wifi">The 3D moves (%1$s) wait for Wi-Fi. The drawing shows until they\'re in.</string>
+    <string name="h3d_moves_waiting_datasaver">The 3D moves (%1$s) wait for Wi-Fi because Data Saver is on. The drawing shows until they\'re in.</string>
+    <string name="h3d_moves_waiting_connection">The 3D moves (%1$s) wait for a connection. The drawing shows until they\'re in.</string>
+    <string name="h3d_moves_waiting_space">The 3D moves (%1$s) wait for free space on the phone. The drawing shows until they\'re in.</string>
+    <string name="h3d_moves_waiting_battery">The 3D moves (%1$s) wait until your battery isn\'t low. The drawing shows until they\'re in.</string>
+    <string name="h3d_moves_missing">The 3D moves (%1$s) aren\'t downloaded yet. The drawing shows until they\'re in.</string>
+    <string name="h3d_move_no_body">This move has no 3D for the %1$s body yet, so the drawing is shown.</string>
 </resources>

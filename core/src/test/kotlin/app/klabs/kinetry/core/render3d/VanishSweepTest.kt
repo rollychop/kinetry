@@ -2,8 +2,7 @@ package app.klabs.kinetry.core.render3d
 
 import app.klabs.kinetry.core.human3d.H3dPacks
 import app.klabs.kinetry.core.human3d.KMesh
-import app.klabs.kinetry.core.human3d.Moves3d
-import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.human3d.TestMoves
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -32,6 +31,7 @@ class VanishSweepTest {
                 HumanRenderer.Part(HumanRenderer.Part.Kind.HAIR, KMesh.read(bytes("body-$sex/body-$sex-hair.kmesh")), Ktx1.read(bytes("body-$sex/hair.ktx"))),
                 HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, KMesh.read(bytes("body-$sex/body-$sex-eyes.kmesh")), Ktx1.read(bytes("body-$sex/eyes.ktx"))),
             ),
+            prop = KProp.read(TestMoves.propFile().readBytes()),
         ))
     }
 
@@ -53,14 +53,16 @@ class VanishSweepTest {
 
     @Test fun noDragFlingOrZoomHidesAnyMoveOnEitherBody() {
         H3dPacks.require()
-        val moves = (SquatClips.ALL + Moves3d.M3).distinctBy { it.id }
+        val moves = TestMoves.ids
         assertTrue("every 3D move (${moves.size})", moves.size >= 17)
         val need = OrbitCamera.FLOOR_LEVEL + OrbitCamera.EYE_FLOOR_CLEAR - 1e-3f
         var views = 0
         for (sx in listOf("f", "m")) {
             val r = renderer(sx)
             val body = r.body
-            for (m in moves) {
+            for (id in moves) {
+                // the LOD this sweep draws plays its own bake
+                val m = TestMoves.load(id, sx, 1)
                 r.setClip(m)
                 for (t in listOf(0.0, m.period / 3, ViewerController.bottomTime(m))) {
                     r.pose(t)

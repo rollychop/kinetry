@@ -75,8 +75,8 @@ internal class PlankSolver(private val mo: Motion3d) {
         // a forearm plank breathes too: the depth's small swell lifts the line a few mm about the toes
         if (c.forearms) pose(c, thetaTop + d * FOREARM_BREATH)
         else {
-            val want = reach(TOP_ELBOW + d * (c.bottomElbow - TOP_ELBOW))
-            pose(c, solveTheta { th -> shoulderDist(th) - want })
+            val elbow = TOP_ELBOW + d * (c.bottomElbow - TOP_ELBOW)
+            pose(c, solveTheta { th -> overReach(th, elbow) })
         }
         mo.ikMiss = 0.0
         arms(c)
@@ -207,10 +207,11 @@ internal class PlankSolver(private val mo: Motion3d) {
         thetaTop = solveTheta { th -> shoulderToHandY(th) - straight }
         pose(c, thetaTop)
         for (sd in 0 until 2) { mo.fk(Motion3d.ARM_L + (if (sd == 0) 0 else 4)); wrist[3 * sd + 2] = joints[3 * (Motion3d.ARM_L + (if (sd == 0) 0 else 4)) + 2] }
-        // the top again with the wrists' real place (width and fore-aft)
-        thetaTop = solveTheta { th -> shoulderDist(th) - straight }
-        val bent = reach(c.bottomElbow)
-        thetaBottom = solveTheta { th -> shoulderDist(th) - bent }
+        // the top again with the wrists' real place (width and fore-aft): each arm within its own reach (a body's
+        // arms differ a little, most on the female LOD1: an average put her left wrist out of reach at the top, so
+        // the arm locked straight and then snapped bent as the body went down, P2 review)
+        thetaTop = solveTheta { th -> overReach(th, TOP_ELBOW) }
+        thetaBottom = solveTheta { th -> overReach(th, c.bottomElbow) }
         support(c)
     }
 
@@ -248,19 +249,30 @@ internal class PlankSolver(private val mo: Motion3d) {
         return sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * cos(elbow * H3.DEG))
     }
 
+    /** Arm [sd]'s shoulder-to-wrist distance with its elbow at [elbow] degrees. */
+    private fun reach(elbow: Double, sd: Int): Double {
+        val l1 = mo.lu[sd]; val l2 = mo.lf[sd]
+        return sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * cos(elbow * H3.DEG))
+    }
+
     private fun shoulderY(th: Double): Double { pose(prepared!!, th); mo.fk(Motion3d.ARM_L); return joints[3 * Motion3d.ARM_L + 1] }
     private fun shoulderToHandY(th: Double): Double = shoulderY(th) - wrist[1]
-    private fun shoulderDist(th: Double): Double {
+    /**
+     * At line angle [th]: how far the more stretched arm's wrist is past where its elbow would be at [elbow] degrees
+     * (m; increasing with the angle). 0: that arm has [elbow], the other one at least as much, so no wrist is ever
+     * out of reach.
+     */
+    private fun overReach(th: Double, elbow: Double): Double {
         pose(prepared!!, th)
-        var d = 0.0
+        var over = Double.NEGATIVE_INFINITY
         for (sd in 0 until 2) {
             val a = if (sd == 0) 0 else 4
             mo.fk(Motion3d.ARM_L + a)
             val dx = joints[3 * (Motion3d.ARM_L + a)] - wrist[3 * sd]; val dy = joints[3 * (Motion3d.ARM_L + a) + 1] - wrist[3 * sd + 1]
             val dz = joints[3 * (Motion3d.ARM_L + a) + 2] - wrist[3 * sd + 2]
-            d += sqrt(dx * dx + dy * dy + dz * dz) / 2
+            over = maxOf(over, sqrt(dx * dx + dy * dy + dz * dz) - reach(elbow, sd))
         }
-        return d
+        return over
     }
 
     /** The line angle in 2..60 deg where [g] (increasing with the angle) crosses 0, by bisection. */

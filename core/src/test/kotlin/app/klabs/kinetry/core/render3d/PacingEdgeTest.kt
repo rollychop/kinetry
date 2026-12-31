@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.render3d
 
-import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.human3d.TestMoves
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,7 +12,7 @@ import kotlin.math.abs
  * policy and its tier pick, a long background gap, wakes, and the clip loop over a long session. Pure.
  */
 class PacingEdgeTest {
-    private val clip = SquatClips.BODYWEIGHT
+    private val clip = TestMoves.SQUAT
 
     /** Runs [seconds] of vsyncs at [hz]; returns how many frames drew. */
     private fun draws(c: ViewerController, hz: Double, seconds: Double, start: Long = 1_000_000_000L): Int {
@@ -176,7 +176,7 @@ class PacingEdgeTest {
     }
 
     @Test fun theLoopTimeStaysInItsPeriodOverALongSession() {
-        val c = ViewerController(SquatClips.CHAIR, reduceMotion = false)
+        val c = ViewerController(TestMoves.load("chair_pose"), reduceMotion = false)
         c.setHalfSpeed(true)
         var t = 1_000_000_000L
         // two hours at 60 fps, in 10 s hops (dt is capped at 0.1 s, so step one vsync at a time in bursts)
@@ -185,10 +185,10 @@ class PacingEdgeTest {
         repeat(20_000) {
             t += 16_666_667L
             c.frame(t)
-            val step = (c.time - prev + SquatClips.CHAIR.period) % SquatClips.CHAIR.period
+            val step = (c.time - prev + TestMoves.load("chair_pose").period) % TestMoves.load("chair_pose").period
             maxStep = maxOf(maxStep, step)
             prev = c.time
-            assertTrue(c.time >= 0 && c.time < SquatClips.CHAIR.period)
+            assertTrue(c.time >= 0 && c.time < TestMoves.load("chair_pose").period)
         }
         assertTrue("half speed: at most half a vsync per frame ($maxStep)", maxStep <= 0.5 * 0.0167 + 1e-6)
     }
@@ -217,8 +217,10 @@ class PacingEdgeTest {
         val c = ViewerController(clip, reduceMotion = true)
         assertFalse(c.playing)
         assertEquals(ViewerController.bottomTime(clip), c.time, 0.0)
-        val k = clip.knee.at(c.time)
-        for (i in 0 until 400) assertTrue(clip.knee.at(clip.period * i / 400) <= k + 1e-9)
+        // the bottom: the pelvis at its lowest in the loop
+        fun pelvisY(t: Double) = app.klabs.kinetry.core.human3d.Pose3d().also { clip.evaluate(t, it, DoubleArray(12)) }.root[1]
+        val k = pelvisY(c.time)
+        for (i in 0 until 400) assertTrue(pelvisY(clip.period * i / 400) >= k - 1e-4)
         c.preset(OrbitCamera.Preset.BACK)
         c.frame(1_000_000_000L)
         assertEquals(180f, OrbitCamera.wrap180(c.camera.yaw).let { abs(it) }, 0.01f)

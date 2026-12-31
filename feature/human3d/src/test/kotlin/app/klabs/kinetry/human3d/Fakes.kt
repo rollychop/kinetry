@@ -1,5 +1,7 @@
 package app.klabs.kinetry.human3d
 
+import app.klabs.kinetry.core.human3d.Move3d
+import app.klabs.kinetry.core.packs.ContentIndex
 import app.klabs.kinetry.core.render3d.HumanRenderer
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +28,16 @@ class FakePacks(
     override suspend fun discard(body: Body) { discards += body; installedBodies.remove(body) }
     /** Screens with a poster never need the real files: this waits forever, like a slow disk. */
     override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets = awaitCancellation()
+    // P2: the moves the bundled index lists, baked files read from the repository
+    override fun moveFor(exerciseId: String?, archetype: String?): ContentIndex.MoveRef? = TestBaked.index.moveFor(exerciseId, archetype)
+    override suspend fun loadMove(body: Body, lod: Int, ref: ContentIndex.MoveRef): Move3d = TestBaked.load(ref.id, body.sex, lod)
+    override fun moveCredits(): List<ContentIndex.Credit> = TestBaked.index.credits.values.toList()
+    /** What the automatic set was asked for (D2: the 3D card queues the preselected body with no tap). */
+    val autos = ArrayList<Pair<Human3dSettings, Boolean>>()
+    override fun ensureAuto(s: Human3dSettings, manual: Boolean) { synchronized(autos) { autos += s to manual } }
+    /** A Cancel on a card holds the download until a tap. */
+    var held = false
+    override fun heldForTap(): Boolean = held
 }
 
 class FakeSettings(initial: Human3dSettings = Human3dSettings()) : H3dSettingsSource {

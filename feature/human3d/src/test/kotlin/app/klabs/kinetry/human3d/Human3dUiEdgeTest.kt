@@ -183,15 +183,15 @@ class Human3dUiEdgeTest {
 
     @Test fun theSetupCardKeepsThePickedBodyAcrossProcessDeath() {
         val packs = FakePacks()
-        val settings = FakeSettings()
+        // the setup card (a tap) shows with automatic downloads off; on, the body downloads by itself (D2)
+        val settings = FakeSettings(Human3dSettings(autoDownload = false))
         val tester = StateRestorationTester(rule)
         tester.setContent { Header(packs, settings) }
         rule.onNodeWithText(s(R.string.h3d_tab_3d)).performClick()
         rule.onNodeWithText(s(R.string.h3d_body_male)).performClick()
         tester.emulateSavedInstanceStateRestore()
         rule.onNode(SemanticsMatcher("download button") { n ->
-            // P1: "Get 3D (size)" with automatic downloads on
-            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(s(R.string.h3d_get_3d_size, "\u0000").substringBefore("\u0000")) }
+            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(s(R.string.h3d_download_size, "\u0000").substringBefore("\u0000")) }
         }).performClick()
         rule.waitForIdle()
         assertEquals(Body.MALE, packs.downloads.single().first)

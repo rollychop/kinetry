@@ -151,7 +151,7 @@ class CameraFloorTest {
             repeat(6) { c.zoomBy(1.25f) }
             assertEquals("view $v: target y", 0f, c.offY, 1e-4f)
             assertEquals(0f, c.offX, 1e-4f); assertEquals(0f, c.offZ, 1e-4f)
-            val ctl = ViewerController(app.klabs.kinetry.core.human3d.SquatClips.BODYWEIGHT, reduceMotion = true)
+            val ctl = ViewerController(app.klabs.kinetry.core.human3d.TestMoves.SQUAT, reduceMotion = true)
             ctl.camera.aspect = v.first; ctl.setInsets(v.second, v.third); ctl.camera.setFit(fit)
             var t = 1_000_000_000L
             ctl.frame(t)

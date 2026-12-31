@@ -85,7 +85,13 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         val checked: Long = 0,
         /** Fix round 1 (U-B2): a build with a trusted key (Check now shows); today's build has none. */
         val canCheck: Boolean = false,
+        /** P2 fix round 1: a Cancel held the download (it waits for a tap); the move files are on the phone. */
+        val held: Boolean = false,
+        val movesHere: Boolean = true,
     ) : BodyPackSource {
+        override fun heldForTap() = held
+        override fun moveInstalled(body: Body, lod: Int, ref: app.klabs.kinetry.core.packs.ContentIndex.MoveRef) = movesHere
+        override fun movesMissingBytes(body: Body): Long = if (movesHere) 0 else MOVES_BYTES
         override fun dataSaverOn() = saver
         override fun lastChecked() = checked
         override fun canCheck() = canCheck
@@ -109,11 +115,21 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         override suspend fun remove() {}
         override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets =
             if (failLoad) throw java.io.IOException("bent file") else awaitCancellation()
+        // P2: the moves the bundled index lists, their baked files read from the repository
+        override fun moveFor(exerciseId: String?, archetype: String?) = index.moveFor(exerciseId, archetype)
+        override suspend fun loadMove(body: Body, lod: Int, ref: app.klabs.kinetry.core.packs.ContentIndex.MoveRef): app.klabs.kinetry.core.human3d.Move3d {
+            if (!movesHere) throw app.klabs.kinetry.human3d.MoveUnavailable("not downloaded yet", missing = true)
+            val f = index.moves.getValue(ref.id).files.getValue(app.klabs.kinetry.core.packs.ContentIndex.variant(body.sex, lod))
+            return app.klabs.kinetry.core.human3d.KMove.read(java.io.File(repo, "tools/content/moves/${f.file}").readBytes(), ref.id)
+        }
+        override fun moveCredits() = index.credits.values.toList()
     }
 
     private companion object Pins {
         /** The pinned muscles-f.zip (muscles3d-v3): the size the button shows. */
         const val MUSCLES_BYTES = 982_457L
+        /** About the female body's 35 move and prop files (the bundled index's sizes, rounded). */
+        const val MOVES_BYTES = 197_000L
 
         fun tinyMuscles(): app.klabs.kinetry.core.human3d.KMuscles {
             val groups = listOf("rectus_femoris", "gluteus_maximus", "femur")
@@ -123,11 +139,13 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
                 intArrayOf(0, 1, 2), groups, listOf('m', 'm', 'b'), 3, "0".repeat(64), 1,
             )
         }
-        private val manifest: String by lazy {
+        val repo: java.io.File by lazy {
             var dir: java.io.File? = java.io.File("").absoluteFile
             while (dir != null && !java.io.File(dir, "tools/human3d/human3d-manifest.json").isFile) dir = dir.parentFile
-            java.io.File(dir, "tools/human3d/human3d-manifest.json").readText()
+            dir ?: java.io.File(".")
         }
+        private val manifest: String by lazy { java.io.File(repo, "tools/human3d/human3d-manifest.json").readText() }
+        val index by lazy { app.klabs.kinetry.core.packs.ContentIndex.parse(java.io.File(repo, "tools/content/index-payload.json").readBytes(), 1) }
         private val parsed by lazy { app.klabs.kinetry.core.human3d.Human3dManifest.parse(manifest) }
         fun pinnedBytes(b: Body): Long = parsed.bodies.getValue(b.sex).zip.bytes
         val probeBytes: Long get() = parsed.probe.bytes
@@ -236,6 +254,19 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         shot("84-h3d-failed-check", tap3d) { Squat() }
     }
     @Test fun ready() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("85-h3d-ready") { Squat() } }
+    // P2 fix round 1 (D2): a Cancel holds the download: Download (the body's own size), with the body to change
+    @Test fun heldAfterCancel() { hooks(Packs(held = true), Human3dSettings(body = Body.FEMALE)); shot("81c-h3d-held-after-cancel", tap3d) { Squat() } }
+    // P2 fix round 1 (M1): the body is in, its moves aren't yet (an upgrade): the drawing with one line, never the setup card
+    @Test fun movesOnTheirWay() { hooks(Packs(setOf(Body.FEMALE), movesHere = false), Human3dSettings(body = Body.FEMALE)); shot("85b-h3d-moves-getting") { Squat() } }
+    @Test fun movesDownloading() {
+        hooks(Packs(setOf(Body.FEMALE), p = H3dProgress(H3dProgress.State.RUNNING, 61_000, MOVES_BYTES, body = Body.FEMALE), movesHere = false), Human3dSettings(body = Body.FEMALE))
+        shot("85c-h3d-moves-downloading") { Squat() }
+    }
+    @Test fun movesWaiting() {
+        hooks(Packs(setOf(Body.FEMALE), p = H3dProgress(H3dProgress.State.WAITING, wait = H3dWait.CONNECTION, body = Body.FEMALE), movesHere = false), Human3dSettings(body = Body.FEMALE))
+        shot("85d-h3d-moves-waiting") { Squat() }
+    }
+    @Test fun movesAutoOff() { hooks(Packs(setOf(Body.FEMALE), movesHere = false), Human3dSettings(body = Body.FEMALE, autoDownload = false)); shot("85e-h3d-moves-auto-off") { Squat() } }
     @Test fun fullScreen() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("86-h3d-full-screen") { Squat(full = true) } }
     // M3: a dumbbell move (no "without the weight" note) and the walk (the Bath credit under the view and in full screen)
     @Test fun curl() { hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE)); shot("86b-h3d-curl", poster = "curl") { Detail("dumbbell_curl") } }

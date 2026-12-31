@@ -79,7 +79,7 @@ object ContentSync {
 
     /** The automatic set, gc, then the index check if due; returns the check's work id when one was queued. */
     private suspend fun open(app: Context, manual: Boolean): UUID? {
-        val s = Human3dSettingsStore.get(app).settings.first()
+        val s = firstBody(Human3dSettingsStore.get(app))
         val packs = Human3dPacks.get(app)
         val store = ContentIndexes.get(app)
         val state = Human3dPacks.syncState(app)
@@ -94,6 +94,23 @@ object ContentSync {
         WorkManager.getInstance(app).enqueueUniqueWork(WORK, if (manual) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
         return request.id
     }
+
+    /**
+     * D2 (Rohit, Dec 31: "Download by itself"): on a new install, with automatic downloads on, the body the app
+     * preselects ([Body.DEFAULT]) is chosen on the first app open, so it downloads under the automatic rules (Wi-Fi only,
+     * Data Saver, battery, Cancel) with no tap; the user can change it on the 3D card or in Settings. Never after a
+     * body was chosen once ([Human3dSettings.bodyChosenOnce]: a Delete in Settings waits for the next 3D open).
+     * Returns the settings to use.
+     */
+    internal suspend fun firstBody(store: H3dSettingsSource): Human3dSettings {
+        val s = store.settings.first()
+        if (!needsFirstBody(s)) return s
+        store.update { if (needsFirstBody(it)) it.copy(body = Body.DEFAULT) else it }
+        return store.settings.first()
+    }
+
+    /** No body chosen ever, and automatic downloads on: [firstBody] picks the preselected one. */
+    fun needsFirstBody(s: Human3dSettings): Boolean = s.body == null && !s.bodyChosenOnce && s.autoDownload
 
     /** The index may be fetched now: automatic downloads on (or a Check now tap), a trusted key, and the throttle. */
     fun shouldCheck(s: Human3dSettings, canUpdate: Boolean, state: ContentSyncState, now: Long, manual: Boolean): Boolean {
@@ -144,16 +161,30 @@ object ContentSync {
                 is ContentIndexStore.Peek.Newer -> {
                     val m = p.pins.human3d
                     val mm = p.pins.muscles
-                    val wanted = listOfNotNull(packs.probeEntry(m)) +
-                        Body.entries.flatMap { b -> listOfNotNull(packs.bodyEntry(b, m), packs.musclesEntry(b, mm, m)) }
-                    val changed = wanted.filter { packs.hasAnyVersion(it) && packs.installedFile(it, fresh = true) == null }
+                    val mv = p.pins.moves
+                    // what this phone has, at the new pins: the light and every pack with some version here; and (P2,
+                    // R-B1) every move and prop file of a body that is here, new ones too, so a newer index that lists
+                    // one more move commits only once it is in (they are tiny) and no exercise leaves 3D
+                    val changed = LinkedHashMap<String, app.klabs.kinetry.net.PackEntry>()
+                    fun want(e: app.klabs.kinetry.net.PackEntry?, always: Boolean = false) {
+                        e ?: return
+                        if ((always || packs.hasAnyVersion(e)) && packs.installedFile(e, fresh = true) == null) changed.putIfAbsent(e.id, e)
+                    }
+                    want(packs.probeEntry(m))
+                    for (b in Body.entries) {
+                        val be = packs.bodyEntry(b, m)
+                        val bodyHere = be != null && packs.hasAnyVersion(be)
+                        for (e in packs.moveEntries(b, mv, m)) want(e, always = bodyHere)
+                        want(be)
+                        want(packs.musclesEntry(b, mm, m))
+                    }
                     val downloader = PackDownloader(fetcher, packs.dir, packs.tmpDir, Human3dPacks.guardState, installed = packs.installedPacks)
                     var files = 0
                     // one lock from the first download to the commit: gc (which keeps only the pins in use) never
                     // sees a file installed for pins that aren't committed yet
                     packs.installLock.withLock {
                         if (packs.removals() != removalsAtStart) return finish(state, now, Outcome.Failed("removed"))
-                        for (e in changed) {
+                        for (e in changed.values) {
                             if (packs.removals() != removalsAtStart) return finish(state, now, Outcome.Failed("removed"))
                             if (!manual && e.size > state.budgetLeft(now())) return finish(state, now, Outcome.Failed("budget"))
                             if (!manual) state.spend(e.size, now())

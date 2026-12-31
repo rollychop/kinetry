@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -83,9 +84,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.klabs.kinetry.core.content.Muscle
-import app.klabs.kinetry.core.human3d.GaitMove
 import app.klabs.kinetry.core.human3d.Move3d
-import app.klabs.kinetry.core.human3d.Prop
+import app.klabs.kinetry.core.packs.ContentIndex
 import app.klabs.kinetry.core.human3d.Human3dPackException
 import app.klabs.kinetry.core.human3d.KMeshFormatException
 import app.klabs.kinetry.core.render3d.HumanRenderer
@@ -110,11 +110,12 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 /**
- * The detail screen's top tile for the squat family (M2): a Drawing | 3D switch over either the existing 2D
- * drawing ([drawing]) or the 3D view. The first time 3D is picked it shows the setup card (body, Female
- * preselected; the download's size; Wi-Fi only; Get 3D / Not now). Nothing big downloads before that choice (D2);
- * after it the files arrive and update by themselves (P1) and the card shows only progress, a wait reason or Try
- * again. Exercises without a 3D clip, phones without GLES 3 and builds without pinned packs show only the drawing.
+ * The detail screen's top tile (M2): a Drawing | 3D switch over either the existing 2D drawing ([drawing]) or the 3D
+ * view. With automatic downloads on (the default) the body the app preselects downloads by itself on a new install
+ * (D2, Rohit: no Get 3D tap), and the files arrive and update by themselves (P1): the 3D card shows only progress, a
+ * wait reason, Try again after a failure or Download after a Cancel, always with the body to change. With them off,
+ * the setup card asks for a Download tap. A move whose own file isn't here yet keeps the drawing with one line (M1).
+ * Exercises without a 3D move, phones without GLES 3 and builds without pinned packs show only the drawing.
  */
 @Composable
 fun Human3dHeader(
@@ -138,17 +139,12 @@ fun Human3dHeader(
     musclesOpen: Boolean = false,
     drawing: @Composable (Modifier) -> Unit,
 ) {
-    val ref = remember(exerciseId, archetype) { Human3d.clipFor(exerciseId, archetype) }
-    if (ref == null) { drawing(modifier); return }
-    // the move itself off the main thread (a walk or jog reads and parses its gait data); the drawing shows until it is
-    // ready, and stays if its data is missing (C4)
-    val loaded by produceState(ref.now, ref) {
-        if (value == null) value = withContext(Dispatchers.Default) { runCatching { ref.load() }.getOrNull() }
-    }
-    val clip = loaded
-    if (clip == null) { drawing(modifier); return }
     val context = LocalContext.current
     val src = source ?: Human3dTestHooks.source ?: remember { Human3dPacks.get(context) }
+    // packs P2: the move is data in the content index (its baked file is read when the view opens, for the body and
+    // LOD it shows); not listed: the drawing stays
+    val ref = remember(src, exerciseId, archetype) { src.moveFor(exerciseId, archetype) }
+    if (ref == null) { drawing(modifier); return }
     val st = store ?: Human3dTestHooks.settings ?: remember { Human3dSettingsStore.get(context) }
     val settingsFlow = remember(st) { st.settings }
     val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = (settingsFlow as? StateFlow<Human3dSettings>)?.value)
@@ -164,7 +160,19 @@ fun Human3dHeader(
     LaunchedEffect(src) { if (src is Human3dPacks) withContext(Dispatchers.IO) { src.prime() } }
     val s = settings
     if (s == null) { drawing(modifier); return }
-    val tile = tileFor(s, picked, hasGl, failed, src.available(), src::installed, src::downloadBytes, progress, loadError, src.dataSaverOn())
+    val tile = tileFor(s, picked, hasGl, failed, src.available(), src::installed, src::downloadBytes, progress, loadError, src.dataSaverOn(), src.heldForTap())
+    // D2: the body isn't here and nothing fetches it yet: choose the preselected one (if none was) and queue it now
+    LaunchedEffect(tile is H3dTile.Starting, (tile as? H3dTile.Starting)?.body) {
+        val t = tile as? H3dTile.Starting ?: return@LaunchedEffect
+        if (s.body == null) st.update { it.copy(body = it.body ?: t.body) }
+        withContext(Dispatchers.IO) { runCatching { src.ensureAuto(s.copy(body = s.body ?: t.body), manual = false) } }
+    }
+    // a body picked on a card is the body from now on: the new one downloads (the one in use stays until it is in)
+    val switchBody: (Body) -> Unit = { b ->
+        picked = b
+        scope.launch { st.update { it.copy(body = b) } }
+        src.download(b, s.wifiOnly, mobileDataOnce = false)
+    }
     if (tile is H3dTile.Unavailable && !tile.failed) { drawing(modifier); return }
     var show3d by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val glFailed = tile is H3dTile.Unavailable
@@ -199,9 +207,13 @@ fun Human3dHeader(
             is H3dTile.Unavailable -> drawing(Modifier)
             is H3dTile.Setup -> SetupCard(
                 tile,
-                // P1: the muscles pack follows the body by itself, so the one tap's size counts it too
-                extraBytes = if (tile.auto) src.musclesBytes(tile.body) ?: 0L else 0L,
-                onPick = { picked = it },
+                // P1: the muscles pack follows the body by itself, so its size is named too, unless it is here (R-S2)
+                extraBytes = if (tile.auto && !src.musclesInstalled(tile.body)) src.musclesBytes(tile.body) ?: 0L else 0L,
+                onPick = { b ->
+                    picked = b
+                    // a body already chosen: the pick is the body from now on (the tap below downloads it)
+                    if (s.body != null) scope.launch { st.update { it.copy(body = b) } }
+                },
                 onDownload = { body, wifi ->
                     picked = body
                     loadError = null
@@ -214,6 +226,10 @@ fun Human3dHeader(
                     scope.launch { st.update { it.copy(prefer3d = false) } }
                 },
             )
+            is H3dTile.Starting -> ProgressCard(
+                waiting = null, body = tile.body, done = 0, total = tile.bytes ?: 0, onMobileData = null, onCancel = { src.cancel() },
+                starting = true, onBody = switchBody,
+            )
             is H3dTile.Waiting -> {
                 // Wi-Fi only holds it: offer mobile data once; no network, a retry's backoff or low storage: no button
                 val wait = tile.wait ?: if (tile.wifiOnly) H3dWait.WIFI else H3dWait.CONNECTION
@@ -222,11 +238,15 @@ fun Human3dHeader(
                     onMobileData = if (wait == H3dWait.WIFI) ({ src.download(tile.body, wifiOnly = true, mobileDataOnce = true) }) else null,
                     onCancel = { src.cancel() },
                     dataSaver = tile.dataSaver,
+                    onBody = switchBody,
                 )
             }
-            is H3dTile.Downloading -> ProgressCard(waiting = null, body = tile.body, done = tile.done, total = tile.total, onMobileData = null, onCancel = { src.cancel() })
+            is H3dTile.Downloading -> ProgressCard(
+                waiting = null, body = tile.body, done = tile.done, total = tile.total, onMobileData = null, onCancel = { src.cancel() },
+                onBody = switchBody,
+            )
             is H3dTile.Ready -> Viewer3dCard(
-                exerciseName, clip, tile.body, s, src, withoutWeight && clip.prop == Prop.NONE, fullScreenOpen,
+                exerciseName, ref, tile.body, s, src, progress, withoutWeight && ref.props.isEmpty(), fullScreenOpen, drawing,
                 primaryMuscles, secondaryMuscles, musclesOpen,
                 onGlFailed = {
                     Human3d.failedThisSession = true
@@ -269,14 +289,14 @@ private fun SetupCard(
                 tile.body, onPick,
             )
             Text(stringResource(R.string.h3d_body_note), style = Kt.type.bodyS, color = c.inkMuted)
-            // P1: one choice, then the files arrive and update by themselves (no Download tap after this)
-            if (tile.auto) {
-                // U-S3: the body's own size (what the waiting card then says) and the muscles' that follow it
-                val note = if (tile.bytes != null && extraBytes > 0) stringResource(
-                    R.string.h3d_setup_auto_note_sizes,
-                    Formatter.formatShortFileSize(context, tile.bytes), Formatter.formatShortFileSize(context, extraBytes),
-                ) else stringResource(R.string.h3d_setup_auto_note)
-                Text(note, style = Kt.type.bodyS, color = c.inkMuted)
+            // D2: with automatic downloads on this card shows only after a failure (Try again) or a Cancel (Download)
+            if (tile.held) Text(stringResource(R.string.h3d_auto_held), style = Kt.type.bodyS, color = c.inkMuted)
+            if (tile.auto && extraBytes > 0 && tile.bytes != null) {
+                // U-S3: the body's own size, then the muscles' that follow it by themselves
+                Text(
+                    stringResource(R.string.h3d_auto_then_muscles, Formatter.formatShortFileSize(context, extraBytes)),
+                    style = Kt.type.bodyS, color = c.inkMuted,
+                )
             }
             KtRow(
                 stringResource(R.string.h3d_wifi_only), checked = wifi,
@@ -289,11 +309,11 @@ private fun SetupCard(
                 )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val size = tile.bytes?.let { Formatter.formatShortFileSize(context, it + extraBytes) }
+                // what this tap fetches now: only what isn't here (R-S2); the muscles follow by themselves
+                val size = tile.bytes?.let { Formatter.formatShortFileSize(context, it) }
                 KtButton(
                     when {
                         tile.error != null -> stringResource(R.string.h3d_try_again)
-                        tile.auto && size != null -> stringResource(R.string.h3d_get_3d_size, size)
                         size != null -> stringResource(R.string.h3d_download_size, size)
                         else -> stringResource(R.string.h3d_download)
                     },
@@ -305,6 +325,15 @@ private fun SetupCard(
         }
     }
 }
+
+/** Content-index text in the app's language (Hindi when the UI is in Hindi, else English): shown as plain text. */
+@Composable
+internal fun localText(t: ContentIndex.Text): String =
+    if (androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language == "hi") t.hi else t.en
+
+/** The move's data credit in the app's language, or null when its data needs none. */
+@Composable
+internal fun creditText(ref: ContentIndex.MoveRef): String? = ref.credit?.let { localText(it.text) }
 
 /**
  * True when a load failed because the files on the phone are bad (missing, a pin, zip, mesh or texture format error),
@@ -324,14 +353,20 @@ internal fun errorText(e: H3dError): Int = when (e) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProgressCard(waiting: H3dWait?, body: Body, done: Long, total: Long, onMobileData: (() -> Unit)?, onCancel: () -> Unit, dataSaver: Boolean = false) {
+private fun ProgressCard(
+    waiting: H3dWait?, body: Body, done: Long, total: Long, onMobileData: (() -> Unit)?, onCancel: () -> Unit, dataSaver: Boolean = false,
+    /** D2: queued just now, no progress yet. */
+    starting: Boolean = false,
+    /** The body can be changed here (D2): the other one downloads instead. */
+    onBody: ((Body) -> Unit)? = null,
+) {
     val c = Kt.colors
     val context = LocalContext.current
     KtCard(Modifier.padding(horizontal = screenMargin()), padding = 20.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val name = stringResource(if (body == Body.FEMALE) R.string.h3d_body_female else R.string.h3d_body_male)
             val size = Formatter.formatShortFileSize(context, total)
-            val text = when (waiting) {
+            val text = if (starting) stringResource(R.string.h3d_starting, name, size) else when (waiting) {
                 H3dWait.WIFI -> stringResource(if (dataSaver) R.string.h3d_waiting_datasaver else R.string.h3d_waiting_wifi, name, size)
                 H3dWait.CONNECTION -> stringResource(R.string.h3d_waiting_connection, name, size)
                 H3dWait.SPACE -> stringResource(R.string.h3d_waiting_space, name, size)
@@ -339,11 +374,18 @@ private fun ProgressCard(waiting: H3dWait?, body: Body, done: Long, total: Long,
                 null -> stringResource(R.string.h3d_downloading, Formatter.formatShortFileSize(context, done), size)
             }
             Text(text, style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            if (waiting == null) {
+            if (waiting == null && !starting) {
                 val f = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
                 Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(c.surfaceSunk)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(CircleShape).background(c.accent))
                 }
+            }
+            if (onBody != null) {
+                KtSegmented(
+                    listOf(Body.FEMALE to stringResource(R.string.h3d_body_female), Body.MALE to stringResource(R.string.h3d_body_male)),
+                    body, { b -> if (b != body) onBody(b) },
+                )
+                Text(stringResource(R.string.h3d_body_note), style = Kt.type.bodyS, color = c.inkMuted)
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (onMobileData != null) KtButton(stringResource(R.string.h3d_use_mobile), onMobileData, style = KtButtonStyle.Outlined)
@@ -363,12 +405,14 @@ internal fun backdropColor(): Color {
 @Composable
 private fun Viewer3dCard(
     exerciseName: String,
-    clip: Move3d,
+    ref: ContentIndex.MoveRef,
     body: Body,
     settings: Human3dSettings,
     src: BodyPackSource,
+    progress: H3dProgress,
     withoutWeight: Boolean,
     fullScreenOpen: Boolean,
+    drawing: @Composable (Modifier) -> Unit,
     primaryMuscles: List<Pair<Muscle, String>>,
     secondaryMuscles: List<Pair<Muscle, String>>,
     musclesOpen: Boolean,
@@ -379,6 +423,127 @@ private fun Viewer3dCard(
 ) {
     val context = LocalContext.current
     val tier = remember(settings.quality) { Human3d.tier(context, settings.quality) }
+    // the move's own file is here (R-B1/M1: a body in 3D whose move is still on its way keeps the drawing for that
+    // move only); asked again on every progress change, so the view opens once the file is in
+    val here = src.moveInstalled(body, tier.lod, ref)
+    var reloads by remember { mutableIntStateOf(0) }
+    // the baked move for this body and LOD, read off the main thread (a few KB; a small cache opens it at once)
+    val move by produceState(src.cachedMove(body, tier.lod, ref)?.let { Result.success(it) }, ref.id, body, tier.lod, here, reloads) {
+        if (value?.isSuccess == true) return@produceState
+        value = try { Result.success(src.loadMove(body, tier.lod, ref)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Result.failure(e) }
+    }
+    val err = move?.exceptionOrNull()
+    LaunchedEffect(err) {
+        val e = err ?: return@LaunchedEffect
+        when {
+            // not here yet, not for this body, not listed: nothing on the phone is wrong (R-S1)
+            e is MoveUnavailable -> {}
+            // this move's file (or its prop) failed its check: drop that move only, never the body, and fetch it again
+            // (twice at most: a file that can't be removed is no reason to spin)
+            isPackFileError(e) && reloads < 2 -> {
+                runCatching { src.discardMove(body, ref) }
+                reloads++
+            }
+            else -> onGlFailed()
+        }
+    }
+    // not downloaded yet (the load said so, or the file isn't here before the first load ends)
+    val missing = if (err is MoveUnavailable) err.missing else move == null && !here
+    // fetch a missing move under the automatic rules (a Cancel or a failed check waits for a tap)
+    LaunchedEffect(missing, settings.autoDownload) {
+        if (missing && settings.autoDownload && !src.heldForTap()) withContext(Dispatchers.IO) { runCatching { src.ensureAuto(settings.copy(body = body), manual = false) } }
+    }
+    val clip = move?.getOrNull()
+    when {
+        clip != null -> Viewer3dLoaded(exerciseName, clip, ref, body, settings, src, withoutWeight, fullScreenOpen, tier, primaryMuscles, secondaryMuscles, musclesOpen,
+            onGlFailed, onPackFailed)
+        missing -> {
+            drawing(Modifier)
+            MovesLine(body, src.movesMissingBytes(body), progress, settings, src)
+        }
+        err is MoveUnavailable -> {
+            // the index has this move, but not for this body: the drawing, and why
+            drawing(Modifier)
+            val name = stringResource(if (body == Body.FEMALE) R.string.h3d_body_female else R.string.h3d_body_male)
+            Text(
+                stringResource(R.string.h3d_move_no_body, name), style = Kt.type.bodyS, color = Kt.colors.inkMuted,
+                modifier = Modifier.padding(start = screenMargin(), end = screenMargin(), top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        // the file is here and being read: the 3D card's own frame, never the drawing first (no flash, no height jump)
+        else -> LoadingFrame()
+    }
+}
+
+/** The 3D card's frame with "Getting the 3D view ready…", while a move file is read. */
+@Composable
+private fun LoadingFrame() {
+    Box(
+        Modifier.padding(horizontal = screenMargin()).fillMaxWidth().aspectRatio(4f / 3f).clip(KtShape.card).background(backdropColor()),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(stringResource(R.string.h3d_loading), style = Kt.type.bodyS, color = Kt.colors.inkMuted, textAlign = TextAlign.Center, modifier = Modifier.padding(24.dp))
+    }
+}
+
+/**
+ * M1: the body is in but this move's files aren't yet (an upgrade, or a newer index that lists more moves): one line
+ * under the drawing with how they come (getting them, why they wait, or a tap when automatic downloads are off, after
+ * a Cancel or a failure), never the first-time card.
+ */
+@Composable
+private fun MovesLine(body: Body, missingBytes: Long, progress: H3dProgress, settings: Human3dSettings, src: BodyPackSource) {
+    val c = Kt.colors
+    val context = LocalContext.current
+    val size = Formatter.formatShortFileSize(context, missingBytes)
+    val mine = progress.body == null || progress.body == body
+    val tap = !settings.autoDownload || src.heldForTap() || (mine && progress.state == H3dProgress.State.FAILED)
+    val text = when {
+        mine && progress.state == H3dProgress.State.RUNNING -> stringResource(
+            R.string.h3d_moves_downloading, Formatter.formatShortFileSize(context, progress.done), Formatter.formatShortFileSize(context, progress.total),
+        )
+        mine && progress.state == H3dProgress.State.WAITING -> stringResource(
+            when (progress.wait ?: if (settings.wifiOnly) H3dWait.WIFI else H3dWait.CONNECTION) {
+                H3dWait.WIFI -> if (src.dataSaverOn() && !settings.wifiOnly) R.string.h3d_moves_waiting_datasaver else R.string.h3d_moves_waiting_wifi
+                H3dWait.CONNECTION -> R.string.h3d_moves_waiting_connection
+                H3dWait.SPACE -> R.string.h3d_moves_waiting_space
+                H3dWait.BATTERY -> R.string.h3d_moves_waiting_battery
+            },
+            size,
+        )
+        mine && progress.state == H3dProgress.State.FAILED -> stringResource(errorText(progress.error ?: H3dError.OTHER))
+        tap -> stringResource(R.string.h3d_moves_missing, size)
+        else -> stringResource(R.string.h3d_moves_getting, size)
+    }
+    Column(Modifier.padding(start = screenMargin(), end = screenMargin(), top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text, style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        if (tap && missingBytes > 0) {
+            KtButton(
+                if (mine && progress.state == H3dProgress.State.FAILED) stringResource(R.string.h3d_try_again) else stringResource(R.string.h3d_download_size, size),
+                { src.download(body, settings.wifiOnly, mobileDataOnce = false) },
+                style = KtButtonStyle.Outlined,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Viewer3dLoaded(
+    exerciseName: String,
+    clip: Move3d,
+    ref: ContentIndex.MoveRef,
+    body: Body,
+    settings: Human3dSettings,
+    src: BodyPackSource,
+    withoutWeight: Boolean,
+    fullScreenOpen: Boolean,
+    tier: app.klabs.kinetry.core.render3d.RenderTier,
+    primaryMuscles: List<Pair<Muscle, String>>,
+    secondaryMuscles: List<Pair<Muscle, String>>,
+    musclesOpen: Boolean,
+    onGlFailed: () -> Unit,
+    onPackFailed: () -> Unit,
+) {
     val assets by produceState<Result<HumanRenderer.Assets>?>(null, body, tier.lod) {
         value = try { Result.success(src.load(body, tier.lod)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Result.failure(e) }
     }
@@ -462,20 +627,20 @@ private fun Viewer3dCard(
         if (mus.available) MusclesPanel(mus, primaryMuscles, secondaryMuscles, Modifier.padding(horizontal = margin))
         val notes = buildList {
             if (withoutWeight) add(stringResource(R.string.h3d_without_weight))
-            // a walk or jog plays in place: the floor moves back under the feet, as on a treadmill
-            if (clip is GaitMove) add(stringResource(R.string.h3d_in_place))
+            // the move's own caption (a walk or jog plays in place, as on a treadmill), from the content index
+            ref.caption?.let { add(localText(it)) }
             add(stringResource(R.string.h3d_hint_inline))
             if (ui.hot) add(stringResource(R.string.h3d_hot))
         }
         Text(notes.joinToString(" "), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
-        // CC BY data (walk, jog): its credit shows wherever it plays, on its own line
-        if (clip.credit != null) {
-            Text(stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
+        // CC BY data (walk, jog): its credit (from the content index) shows wherever it plays, on its own line
+        creditText(ref)?.let { t ->
+            Text(t, style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
         }
     }
     val a = assets?.getOrNull()
     if (full && (a != null || LocalH3dPoster.current != null)) {
-        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, credit = clip.credit != null, onClose = { full = false }, onFailed = onGlFailed,
+        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, credit = creditText(ref), onClose = { full = false }, onFailed = onGlFailed,
             mus = mus, musclesDesc = musclesDesc, primaryMuscles = primaryMuscles, secondaryMuscles = secondaryMuscles)
     }
 }
@@ -635,8 +800,8 @@ private fun FullScreenViewer(
     look: HumanRenderer.Look,
     tone: Int,
     ui: ViewerUi,
-    /** Show the gait data's credit (CC BY) under the controls. */
-    credit: Boolean,
+    /** The move's data credit (CC BY: walk, jog) to show under the controls, or null. */
+    credit: String?,
     onClose: () -> Unit,
     onFailed: () -> Unit,
     mus: MusclesState? = null,
@@ -754,9 +919,9 @@ private fun FullScreenViewer(
                         modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp).alpha(hintAlpha),
                     )
                 }
-                if (credit) {
+                if (credit != null) {
                     Text(
-                        stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
+                        credit, style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp),
                     )
                 }
