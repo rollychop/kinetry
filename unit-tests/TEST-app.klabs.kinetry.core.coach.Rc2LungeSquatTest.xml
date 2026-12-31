@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-31T03:21:34.461Z" hostname="runnervmee2he" time="0.522">
+  <properties/>
+  <testcase name="walkingInPlaceIsNotALunge" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.1"/>
+  <testcase name="alternatingLungesTallyEachLeg" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.103"/>
+  <testcase name="aLungeCoachResetForgetsTheLastFrontLeg" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.021"/>
+  <testcase name="farLegHiddenAllSetAsTheFrontLegStillCountsAndTalliesTheFarLeg" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.024"/>
+  <testcase name="twoNoisyFarKneeFramesInARowAreStillNotBothKneesBent" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.018"/>
+  <testcase name="steppingDownFromABoxWithTheFarLegDimIsNotASquat" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.032"/>
+  <testcase name="ordinarySquatsStillCountAtFifteenAndThirtyFps" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.049"/>
+  <testcase name="fastHighKneesAreNotLunges" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.05"/>
+  <testcase name="sameLegRepeatedFromStandingTalliesThatLeg" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.058"/>
+  <testcase name="alternatingLungesWithOnePercentNoise" classname="app.klabs.kinetry.core.coach.Rc2LungeSquatTest" time="0.054"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

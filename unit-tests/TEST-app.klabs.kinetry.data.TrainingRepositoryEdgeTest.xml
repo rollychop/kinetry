@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-31T03:30:29.837Z" hostname="runnervmee2he" time="1.892">
+  <properties/>
+  <testcase name="editingTheSessionKeepsItsSets" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.103"/>
+  <testcase name="bigHistorySavesAndReadsInOrder" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="1.05"/>
+  <testcase name="deleteAllCascadesToSetsAndCameraResults" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.114"/>
+  <testcase name="fullRoundTripKeepsNotesRpeCameraSourceAndHindi" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.1"/>
+  <testcase name="customPlanLinksSurviveExportAndImport" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.082"/>
+  <testcase name="aFailedImportChangesNothing" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.064"/>
+  <testcase name="editingASetAfterItsRecordMovesTheRecord" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.085"/>
+  <testcase name="replaceKeepsTheWorkoutInProgress" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.064"/>
+  <testcase name="mergeKeepsWhatIsHereForADuplicateUidAndAddsTheRest" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.062"/>
+  <testcase name="mergingPlansByNameDoesNotDuplicate" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.07"/>
+  <testcase name="aBrokenPlanRowReadsAsNoDaysInsteadOfCrashing" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.036"/>
+  <testcase name="deletingOneSetTakesItsCameraResultOnly" classname="app.klabs.kinetry.data.TrainingRepositoryEdgeTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

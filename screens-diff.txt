@@ -1,0 +1,85 @@
+Compared 1102 screenshots (1102 base, 1122 new): 84 differences
+  added    81b-h3d-first-open-auto-off-big-text.png
+  added    81b-h3d-first-open-auto-off-dark.png
+  added    81b-h3d-first-open-auto-off-hindi.png
+  added    81b-h3d-first-open-auto-off-light.png
+  added    82c-h3d-waiting-data-saver-big-text.png
+  added    82c-h3d-waiting-data-saver-dark.png
+  added    82c-h3d-waiting-data-saver-hindi.png
+  added    82c-h3d-waiting-data-saver-light.png
+  added    82d-h3d-waiting-battery-big-text.png
+  added    82d-h3d-waiting-battery-dark.png
+  added    82d-h3d-waiting-battery-hindi.png
+  added    82d-h3d-waiting-battery-light.png
+  added    88c-h3d-settings-downloads-big-text.png
+  added    88c-h3d-settings-downloads-dark.png
+  added    88c-h3d-settings-downloads-hindi.png
+  added    88c-h3d-settings-downloads-light.png
+  added    88d-h3d-settings-downloads-no-key-big-text.png
+  added    88d-h3d-settings-downloads-no-key-dark.png
+  added    88d-h3d-settings-downloads-no-key-hindi.png
+  added    88d-h3d-settings-downloads-no-key-light.png
+  changed  09b-camera-permission-lower-big-text.png: 304606 pixels changed, box x60-1019 y168-1894
+  changed  09b-camera-permission-lower-dark.png: 14270 pixels changed, box x102-971 y1796-1897
+  changed  09b-camera-permission-lower-light.png: 14271 pixels changed, box x102-971 y1796-1897
+  changed  30-settings-about-big-text.png: 166587 pixels changed, box x120-1019 y1379-2399
+  changed  30-settings-about-dark.png: 480018 pixels changed, box x60-1019 y168-1389
+  changed  30-settings-about-light.png: 480623 pixels changed, box x60-1019 y168-1389
+  changed  30b-settings-food-and-body-big-text.png: 53051 pixels changed, box x121-955 y2009-2399
+  changed  30b-settings-food-and-body-dark.png: 184082 pixels changed, box x120-1019 y1323-2399
+  changed  30b-settings-food-and-body-light.png: 184954 pixels changed, box x120-1019 y1323-2399
+  changed  47-settings-data-dark.png: 5351 pixels changed, box x123-940 y2332-2399
+  changed  47-settings-data-light.png: 5372 pixels changed, box x123-940 y2332-2399
+  changed  47d-settings-health-connect-off-dark.png: 34198 pixels changed, box x120-956 y2200-2399
+  changed  47d-settings-health-connect-off-light.png: 34331 pixels changed, box x120-956 y2200-2399
+  changed  47e-settings-health-connect-on-dark.png: 22729 pixels changed, box x120-956 y2260-2399
+  changed  47e-settings-health-connect-on-hindi.png: 46809 pixels changed, box x120-949 y2149-2399
+  changed  47e-settings-health-connect-on-light.png: 22817 pixels changed, box x120-956 y2260-2399
+  changed  47f-settings-health-connect-install-dark.png: 44698 pixels changed, box x120-956 y2140-2399
+  changed  47f-settings-health-connect-install-light.png: 44891 pixels changed, box x120-956 y2140-2399
+  changed  47g-health-connect-privacy-dark.png: 90488 pixels changed, box x60-1004 y1819-2399
+  changed  47g-health-connect-privacy-hindi.png: 88688 pixels changed, box x60-1017 y1691-2173
+  changed  47g-health-connect-privacy-light.png: 90490 pixels changed, box x60-1004 y1819-2399
+  changed  81-h3d-first-open-big-text.png: 174051 pixels changed, box x60-959 y410-1988
+  changed  81-h3d-first-open-dark.png: 481329 pixels changed, box x60-1019 y575-2170
+  changed  81-h3d-first-open-hindi.png: 423483 pixels changed, box x60-1019 y577-2180
+  changed  81-h3d-first-open-light.png: 481563 pixels changed, box x60-1019 y575-2170
+  changed  84-h3d-failed-check-big-text.png: 107464 pixels changed, box x122-959 y852-1988
+  changed  84-h3d-failed-check-dark.png: 431939 pixels changed, box x60-1019 y575-2173
+  changed  84-h3d-failed-check-hindi.png: 406451 pixels changed, box x60-1019 y577-2180
+  changed  84-h3d-failed-check-light.png: 432198 pixels changed, box x60-1019 y575-2173
+  changed  84b-h3d-files-removed-big-text.png: 108083 pixels changed, box x122-959 y852-1988
+  changed  84b-h3d-files-removed-dark.png: 421096 pixels changed, box x60-1019 y575-2173
+  changed  84b-h3d-files-removed-hindi.png: 407160 pixels changed, box x60-1019 y577-2180
+  changed  84b-h3d-files-removed-light.png: 421322 pixels changed, box x60-1019 y575-2173
+  changed  86c-h3d-walk-hindi.png: 1131022 pixels changed, box x58-1019 y171-2180
+  changed  88-h3d-settings-big-text.png: 418968 pixels changed, box x60-1019 y711-2399
+  changed  88-h3d-settings-dark.png: 600921 pixels changed, box x60-1019 y423-2399
+  changed  88-h3d-settings-hindi.png: 296295 pixels changed, box x60-1019 y367-2399
+  changed  88-h3d-settings-light.png: 601406 pixels changed, box x60-1019 y423-2399
+  changed  88b-h3d-settings-credits-dark.png: 574997 pixels changed, box x60-1019 y168-2370
+  changed  88b-h3d-settings-credits-hindi.png: 631357 pixels changed, box x60-1019 y168-2381
+  changed  88b-h3d-settings-credits-light.png: 575345 pixels changed, box x60-1019 y168-2370
+  changed  89-h3d-settings-not-downloaded-big-text.png: 408952 pixels changed, box x60-1019 y711-2399
+  changed  89-h3d-settings-not-downloaded-dark.png: 572990 pixels changed, box x60-1019 y423-2399
+  changed  89-h3d-settings-not-downloaded-hindi.png: 274952 pixels changed, box x60-1019 y367-2399
+  changed  89-h3d-settings-not-downloaded-light.png: 573608 pixels changed, box x60-1019 y423-2399
+  changed  93-update-about-play-hindi.png: 3328 pixels changed, box x641-949 y2372-2399
+  changed  93b-update-about-play-latest-dark.png: 4416 pixels changed, box x631-940 y2355-2386
+  changed  93b-update-about-play-latest-hindi.png: 13483 pixels changed, box x121-949 y2312-2399
+  changed  93b-update-about-play-latest-light.png: 4434 pixels changed, box x631-940 y2355-2386
+  changed  93c-update-about-github-dark.png: 15958 pixels changed, box x120-940 y2304-2399
+  changed  93c-update-about-github-hindi.png: 37152 pixels changed, box x120-949 y2201-2399
+  changed  93c-update-about-github-light.png: 16027 pixels changed, box x120-940 y2304-2399
+  changed  93d-update-about-github-found-dark.png: 4416 pixels changed, box x631-940 y2355-2386
+  changed  93d-update-about-github-found-hindi.png: 13448 pixels changed, box x121-949 y2312-2399
+  changed  93d-update-about-github-found-light.png: 4434 pixels changed, box x631-940 y2355-2386
+  changed  93e-update-about-github-latest-dark.png: 39813 pixels changed, box x120-956 y2184-2399
+  changed  93e-update-about-github-latest-hindi.png: 49805 pixels changed, box x120-949 y2141-2399
+  changed  93e-update-about-github-latest-light.png: 39978 pixels changed, box x120-956 y2184-2399
+  changed  93f-update-about-github-build-age-dark.png: 39813 pixels changed, box x120-956 y2184-2399
+  changed  93f-update-about-github-build-age-hindi.png: 49805 pixels changed, box x120-949 y2141-2399
+  changed  93f-update-about-github-build-age-light.png: bytes differ (not decoded)
+  changed  97c-breath-developer-dark.png: bytes differ (not decoded)
+  changed  97c-breath-developer-hindi.png: bytes differ (not decoded)
+  changed  97c-breath-developer-light.png: bytes differ (not decoded)

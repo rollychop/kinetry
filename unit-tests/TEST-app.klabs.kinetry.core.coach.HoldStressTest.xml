@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.coach.HoldStressTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-31T03:21:28.850Z" hostname="runnervmee2he" time="1.833">
+  <properties/>
+  <testcase name="holdTimerNeverCountsMoreThanWallTime" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.014"/>
+  <testcase name="holdTimerIgnoresDuplicateTimestamps" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.0"/>
+  <testcase name="plankAccruesWithHeavyNoise" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.074"/>
+  <testcase name="turningRoundMidPlankKeepsTheTime" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.058"/>
+  <testcase name="slowSagStopsTheTimerAndCuesAfterPersistence" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.025"/>
+  <testcase name="suddenlyLeavingAPoseCuesWithinAboutHalfASecondAndSpeaksOnce" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.084"/>
+  <testcase name="oneSidedFrontPosesFollowTheWorkingLeg" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.066"/>
+  <testcase name="plankAccruesAtEveryFrameRateWithRealisticNoise" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.266"/>
+  <testcase name="driftingOutOfEachYogaPoseStopsTheTimerAndCuesAfterPersistence" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.415"/>
+  <testcase name="holdTimerAtDifferentFrameRatesCountsTheSame" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.001"/>
+  <testcase name="yogaHoldPausesWhileThePersonIsGone" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.028"/>
+  <testcase name="everyYogaHoldAccruesWithNoiseOnBothSidesAndFrameRates" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.769"/>
+  <testcase name="graceKeepsAShortSagAndDropsALongOne" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.013"/>
+  <testcase name="smallHipWobbleInsideTheBandKeepsCounting" classname="app.klabs.kinetry.core.coach.HoldStressTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
