@@ -150,6 +150,11 @@ jobs:
           gh release view content-index -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create content-index -R "$GITHUB_REPOSITORY" --prerelease --title "Content index" \
               --notes "Signed 3D content index (ES256). Apps verify it with the public key they ship; never delete this release."
+          # a copy that is never replaced, so the content-files GC keeps what this index names for a grace period after
+          # the next one replaces it (phones hold their stored index until their next check: gc_files.py GRACE_DAYS)
+          ch=stable; [ "$OUT" = index-beta.json ] && ch=beta
+          cp "$RUNNER_TEMP/$OUT" "$RUNNER_TEMP/history-$ch-$SEQ.json"
+          gh release upload content-index "$RUNNER_TEMP/history-$ch-$SEQ.json" -R "$GITHUB_REPOSITORY"
           gh release upload content-index "$RUNNER_TEMP/$OUT" -R "$GITHUB_REPOSITORY" --clobber
 
   record:

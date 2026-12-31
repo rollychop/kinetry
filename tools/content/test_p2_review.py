@@ -6,7 +6,6 @@ index names (P3 batches ship that way, never in a release-N bundle) and every ph
 Only "release or asset not found" may count as "no live index".
 """
 import os
-import subprocess
 import sys
 import unittest
 
@@ -21,12 +20,20 @@ class _Done:
 
 
 def _fake_run(download_err):
-    real = subprocess.run
-
+    """gh release download fails with [download_err]; git is a tiny repo (one release tag, no payloads), so the test
+    needs no tags in the checkout (CI clones shallow) and no network."""
     def run(cmd, *a, **k):
         if cmd[:3] == ["gh", "release", "download"]:
             return _Done(1, "", download_err)
-        return real(cmd, *a, **k)
+        if cmd[:2] == ["gh", "api"]:
+            return _Done(1, "", "unexpected API call in this test")
+        if cmd[:3] == ["git", "tag", "-l"]:
+            return _Done(0, "release-1\n", "")
+        if cmd[:2] == ["git", "rev-parse"]:
+            return _Done(0, "0" * 40 + "\n", "")
+        if cmd[:2] == ["git", "cat-file"]:
+            return _Done(1, "", "fatal: path does not exist")
+        return _Done(1, "", "unexpected command in this test: " + " ".join(cmd))
     return run
 
 
@@ -37,7 +44,6 @@ class GcFailsClosedTest(unittest.TestCase):
     def tearDown(self):
         gc_files.subprocess.run = self._run
 
-    @unittest.skip("P2 review G-B1: real bug, a failed read of the live index is treated as no index (fail open)")
     def test_a_failed_read_of_the_live_index_stops_the_gc(self):
         gc_files.subprocess.run = _fake_run("HTTP 502: Bad Gateway (https://api.github.com/...)")
         with self.assertRaises(SystemExit):
