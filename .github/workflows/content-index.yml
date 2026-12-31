@@ -2,7 +2,8 @@ name: Content index publish
 
 # Signs and publishes the 3D content index (reviews/3d-packs-plan.md §3, docs/release-checklist.md "Content index
 # signing key"). Run by hand from main only. Three jobs:
-#   build  - checks, picks the next seq, writes the payload bytes (no key here; Python + git only): built from main,
+#   build  - checks, picks the next seq, writes the payload bytes (no key here; Python + git only): built from main as
+#            the candidate (tools/content/build_index.py --candidate: the bundled index plus the content batches, packs P3),
 #            or with "promote", the live beta payload with only seq, channel and time changed (signature, canonical
 #            bytes and the diff checked by tools/content/promote.py), so stable is exactly the beta that was checked
 #   sign   - in the content-publish environment, the only job that sees the signing key: openssl + bash, nothing
@@ -46,8 +47,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: The bundled payload is up to date
-        run: python3 -I tools/content/build_index.py --check
+      - name: The bundled payload and the candidate are up to date
+        run: |
+          python3 -I tools/content/build_index.py --check
+          python3 -I tools/content/build_index.py --candidate --check
       - name: Content scripts
         run: python3 -I -m unittest discover -s tools/content -p 'test_*.py'
       - name: Every release a shipped app pins still exists
@@ -79,7 +82,7 @@ jobs:
             python3 -I tools/content/promote.py /tmp/pub/index-beta.json --keys tools/content/keys \
               --seq "$SEQ" --published "$stamp" --out /tmp/payload.json
           else
-            python3 -I tools/content/build_index.py --seq "$SEQ" --channel "$CHANNEL" \
+            python3 -I tools/content/build_index.py --candidate --seq "$SEQ" --channel "$CHANNEL" \
               --published "$stamp" --out /tmp/payload.json
           fi
           echo "sha=$(sha256sum /tmp/payload.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"

@@ -8,16 +8,19 @@ name: 3D moves (motion pack)
 #   played through the app's player, deformer and renderer (parity <= 0.05 deg / 0.1 mm, the same deformed body,
 #   loop seams, contacts and floor, joint limits, file caps, muscles under the skin, the centre of mass over the
 #   support, every frozen old reader in tools/content/readers), and a fresh bake must give exactly the committed bytes.
-# - publish (manual, never on main): creates the content-files-<n> prerelease the bundled index names (index-src.json
-#   files_release, stamped on every move and prop as `release`) with every file that index needs. It never writes to
-#   a release that exists (content-files and every earlier set stay as they are): a new set of files gets a new tag.
+# - publish (manual, never on main): creates the content-files-<n> prerelease the candidate signed index names
+#   (tools/content/index-candidate.json: the bundled index plus the content batches, packs P3; candidate-src.json
+#   files_release, stamped on every move and prop as `release`) with every file that index needs. It never writes to a
+#   release that exists (content-files and every earlier set stay as they are): a new set of files gets a new tag.
+#   The bundled index keeps naming its own set (content-files-2); the batches reach phones only through the signed
+#   index once it is published (content-index.yml signs the candidate).
 # - gc (manual): lists content-files assets no shipped app or published index names (tools/content/gc_files.py);
 #   deletes them only with gc_delete. Never touches any other release.
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Create the new content-files-<n> prerelease the bundled index names, with every move and prop file (never on main)
+        description: Create the new content-files-<n> prerelease the candidate index names, with every move and prop file (never on main)
         type: boolean
         default: false
       gc:
@@ -34,6 +37,9 @@ on:
       - 'tools/motion/**'
       - 'tools/content/moves/**'
       - 'tools/content/moves-src.json'
+      - 'tools/content/batches/**'
+      - 'tools/content/candidate-src.json'
+      - 'tools/content/index-candidate.json'
       - 'tools/content/gc_files.py'
       - 'tools/content/readers/**'
       - 'tools/content/index-payload.json'
@@ -85,6 +91,7 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon -q -p tools/motion run --args="build/h3d-test tools/content --check" 2>&1 | tee bake.log
           python3 -I tools/content/build_index.py --check
+          python3 -I tools/content/build_index.py --candidate --check
       - name: Bake output (on failure)
         if: failure()
         run: |
@@ -125,18 +132,19 @@ jobs:
         id: plan
         run: |
           set -e
-          # every move and prop the bundled index pins names one content-files-<n> release (index-src.json
+          # every move and prop the candidate signed index pins names one content-files-<n> release (candidate-src.json
           # files_release); the full set goes there, so one release holds every file that index needs
+          python3 -I tools/content/build_index.py --candidate --check
           python3 -I - <<'PY'
           import json, os, re
-          d = json.load(open("tools/content/index-payload.json"))
+          d = json.load(open("tools/content/index-candidate.json"))
           entries = list(d.get("moves") or []) + list(d.get("props") or [])
           tags = {e.get("release") or "content-files" for e in entries}
           if len(tags) != 1:
               raise SystemExit(f"the index names {sorted(tags)}: publish writes one new release with every file")
           tag = tags.pop()
           if not re.fullmatch(r"content-files-[1-9][0-9]{0,3}", tag):
-              raise SystemExit(f"{tag}: publish only creates a new content-files-<n> release (set files_release in tools/content/index-src.json)")
+              raise SystemExit(f"{tag}: publish only creates a new content-files-<n> release (set files_release in tools/content/candidate-src.json)")
           files = sorted({f["file"] for m in d.get("moves") or [] for f in m["files"].values()} | {p["file"] for p in d.get("props") or []})
           for f in files:
               if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*", f) or not os.path.isfile("tools/content/moves/" + f):
@@ -153,7 +161,7 @@ jobs:
           # assets never change and a release that exists is never written to: a new set of files gets a new tag
           for path in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
             if out=$(gh api "repos/$GITHUB_REPOSITORY/$path" 2>&1); then
-              echo "$TAG already exists ($path): bump files_release in tools/content/index-src.json"; exit 1
+              echo "$TAG already exists ($path): bump files_release in tools/content/candidate-src.json"; exit 1
             fi
             echo "$out" | grep -q "HTTP 404" || { echo "could not check $path: $out"; exit 1; }
           done
@@ -181,7 +189,7 @@ jobs:
           python3 -I - <<'PY'
           import hashlib, json, os, time, urllib.request
           tag = os.environ["TAG"]
-          d = json.load(open("tools/content/index-payload.json"))
+          d = json.load(open("tools/content/index-candidate.json"))
           files = [f for m in d["moves"] for f in m["files"].values()] + d["props"]
           for f in files:
               url = "https://github.com/rollychop/kinetry/releases/download/" + tag + "/" + f["file"]
