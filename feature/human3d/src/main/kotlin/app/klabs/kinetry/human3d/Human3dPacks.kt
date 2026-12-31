@@ -15,9 +15,13 @@ import androidx.work.workDataOf
 import app.klabs.kinetry.core.human3d.Human3dManifest
 import app.klabs.kinetry.core.human3d.Human3dPackException
 import app.klabs.kinetry.core.human3d.KMesh
+import app.klabs.kinetry.core.human3d.KMove
 import app.klabs.kinetry.core.human3d.KMuscles
+import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.MusclesManifest
+import app.klabs.kinetry.core.packs.ContentIndex
 import app.klabs.kinetry.core.render3d.HumanRenderer
+import app.klabs.kinetry.core.render3d.KProp
 import app.klabs.kinetry.core.render3d.Ktx1
 import app.klabs.kinetry.core.render3d.StudioProbe
 import app.klabs.kinetry.net.AllowedHosts
@@ -141,6 +145,14 @@ interface BodyPackSource {
     /** A view starts / stops using loaded muscles; the source may drop its copy when none does. */
     fun holdMuscles() {}
     fun releaseMuscles() {}
+
+    // Packs P2: the moves are data (baked .kmove files from the content index), downloaded with the body.
+    /** What [exerciseId] plays in 3D (by id, then the squat family by [archetype]), or null: the drawing stays. Cheap. */
+    fun moveFor(exerciseId: String?, archetype: String?): ContentIndex.MoveRef? = null
+    /** Reads [ref]'s baked move for [body] at [lod], checked against its pin and bound to that LOD's mesh. */
+    suspend fun loadMove(body: Body, lod: Int, ref: ContentIndex.MoveRef): Move3d = throw IOException("no moves")
+    /** The moves' data credits (Settings lists them with the body's). */
+    fun moveCredits(): List<ContentIndex.Credit> = emptyList()
 }
 
 /**
@@ -155,6 +167,8 @@ class Human3dPacks(
     context: Context,
     private val manifestSource: () -> Human3dManifest? = { ContentIndexes.get(context).human3d() },
     private val musclesSource: () -> MusclesManifest? = { ContentIndexes.get(context).muscles() },
+    /** The index whose baked moves pair with the body pins (packs P2). */
+    private val movesSource: () -> ContentIndex? = { ContentIndexes.get(context).moves() },
 ) : BodyPackSource {
     private val app = context.applicationContext
     val dir = File(app.noBackupFilesDir, "human3d/packs")
@@ -185,14 +199,17 @@ class Human3dPacks(
     @Volatile internal var beforeOpen: ((File) -> Unit)? = null
 
     /** The pins as last read from the content index; [refreshPins] reads them again (a newer index was committed). */
-    @Volatile private var pins: Pair<Human3dManifest?, MusclesManifest?>? = null
+    @Volatile private var pins: Triple<Human3dManifest?, MusclesManifest?, ContentIndex?>? = null
 
-    private fun pins(): Pair<Human3dManifest?, MusclesManifest?> =
-        pins ?: (runCatching { manifestSource() }.getOrNull() to runCatching { musclesSource() }.getOrNull()).also { pins = it }
+    private fun pins(): Triple<Human3dManifest?, MusclesManifest?, ContentIndex?> =
+        pins ?: Triple(runCatching { manifestSource() }.getOrNull(), runCatching { musclesSource() }.getOrNull(), runCatching { movesSource() }.getOrNull())
+            .also { pins = it }
 
     val manifest: Human3dManifest? get() = pins().first
     /** M4: the muscles packs' pins, when this build has them. */
     val muscles: MusclesManifest? get() = pins().second
+    /** P2: the index whose baked moves, props, maps, captions and credits pair with [manifest]. */
+    val moves: ContentIndex? get() = pins().third
 
     /**
      * A newer index is in use (P1 sync): read the pins again. Loaded assets stay with the views that hold them; the
@@ -240,6 +257,76 @@ class Human3dPacks(
         if (!mm.fits(body.sex, hb)) return null
         return keyed(PackEntry(id = "h3d-muscles-${body.sex}", version = mm.version, file = b.zip.file, size = b.zip.bytes,
             sha256 = b.zip.sha256, licence = "CC-BY-SA-4.0", urls = b.zip.urls))
+    }
+
+    /**
+     * The baked move files [body] plays (packs P2), one per move per LOD, and the prop meshes they hold: every move of
+     * [idx] that has a file for each of the body's LODs ([playable]). Smallest first in the download: they are tiny.
+     */
+    fun moveEntries(body: Body, idx: ContentIndex? = moves, m: Human3dManifest? = manifest): List<PackEntry> {
+        idx ?: return emptyList()
+        val out = ArrayList<PackEntry>()
+        val props = LinkedHashSet<String>()
+        for (mv in playable(body, idx, m)) {
+            for ((key, f) in mv.files.entries.sortedBy { it.key }) {
+                if (f.sex != body.sex) continue
+                out += keyed(PackEntry(id = "h3d-move-${mv.id}-$key", version = mv.format, file = f.file, size = f.bytes, sha256 = f.sha256,
+                    licence = "Kitewise", urls = listOf(f.url)))
+            }
+            props += mv.props
+        }
+        for (id in props) {
+            val p = idx.props[id] ?: continue
+            out += keyed(PackEntry(id = "h3d-prop-$id", version = p.format, file = p.file, size = p.bytes, sha256 = p.sha256, licence = "Kitewise", urls = listOf(p.url)))
+        }
+        return out
+    }
+
+    /** The moves of [idx] with a file for every LOD of [body] (and every prop they hold listed), in the index's order. */
+    internal fun playable(body: Body, idx: ContentIndex? = moves, m: Human3dManifest? = manifest): List<ContentIndex.Move> {
+        idx ?: return emptyList()
+        val lods = m?.bodies?.get(body.sex)?.lods?.size ?: return emptyList()
+        return idx.moves.values.filter { mv -> (0 until lods).all { ContentIndex.variant(body.sex, it) in mv.files } && mv.props.all { it in idx.props } }
+            .sortedBy { it.order }
+    }
+
+    override fun moveFor(exerciseId: String?, archetype: String?): ContentIndex.MoveRef? = runCatching { moves?.moveFor(exerciseId, archetype) }.getOrNull()
+
+    override fun moveCredits(): List<ContentIndex.Credit> = moves?.credits?.values?.toList().orEmpty()
+
+    override suspend fun loadMove(body: Body, lod: Int, ref: ContentIndex.MoveRef): Move3d = withContext(Dispatchers.IO) {
+        try { loadMoveOnce(body, lod, ref) } catch (_: Gone) { loadMoveOnce(body, lod, ref) }
+    }
+
+    private fun loadMoveOnce(body: Body, lod: Int, ref: ContentIndex.MoveRef): Move3d {
+        val idx = moves ?: throw IOException("no moves in this build")
+        val m = manifest ?: throw IOException("no body pins")
+        val mv = idx.moves[ref.id] ?: throw IOException("move ${ref.id} not listed")
+        val key = ContentIndex.variant(body.sex, lod)
+        val f = mv.files[key] ?: throw NoMoveForBody(ref.id, key)
+        val pin = m.bodies[body.sex]?.lods?.getOrNull(lod) ?: throw IOException("no LOD $lod")
+        val entry = moveEntries(body, idx, m).firstOrNull { baseId(it.id) == "h3d-move-${mv.id}-$key" } ?: throw NoMoveForBody(ref.id, key)
+        val file = installedFile(entry, fresh = true) ?: throw IOException("move ${ref.id} not installed")
+        val bytes = opening(file) { file.readBytes() }
+        if (bytes.size.toLong() != f.bytes || Human3dManifest.sha256Hex(bytes) != f.sha256) throw Human3dPackException("move ${ref.id}: file does not match its pin")
+        val baked = try { KMove.read(bytes, mv.id) } catch (e: app.klabs.kinetry.core.human3d.KMoveFormatException) { throw Human3dPackException(e.message ?: "kmove") }
+        // bound to this exact mesh: a move for another LOD or body version would bend wrong
+        if (baked.rig != pin.sha256 || f.rig != pin.sha256) throw Human3dPackException("move ${ref.id}: baked for another mesh")
+        return baked
+    }
+
+    /** The index lists the move but not for this body's LOD: no 3D for this exercise here (the drawing stays). */
+    class NoMoveForBody(id: String, key: String) : Exception("move $id has no file for $key")
+
+    /** [body]'s held-prop mesh (our dumbbell), when its moves hold one and it is installed. */
+    private fun propFor(body: Body): KProp? {
+        val idx = moves ?: return null
+        val e = moveEntries(body).firstOrNull { baseId(it.id).startsWith("h3d-prop-") } ?: return null
+        val pin = idx.props[baseId(e.id).removePrefix("h3d-prop-")] ?: return null
+        val file = installedFile(e, fresh = true) ?: throw IOException("prop not installed")
+        val bytes = opening(file) { file.readBytes() }
+        if (bytes.size.toLong() != pin.bytes || Human3dManifest.sha256Hex(bytes) != pin.sha256) throw Human3dPackException("prop: file does not match its pin")
+        return try { KProp.read(bytes) } catch (e: app.klabs.kinetry.core.render3d.RenderException) { throw Human3dPackException(e.message ?: "kprop") }
     }
 
     override fun musclesAvailable(body: Body): Boolean = musclesEntry(body) != null
@@ -370,7 +457,7 @@ class Human3dPacks(
     /** (pack id, SHA-256) pairs [gc] keeps. */
     internal fun keepSet(chosen: Body, chosenInstalled: Boolean): Set<Pair<String, String>> {
         val bodies = if (chosenInstalled) listOf(chosen) else Body.entries
-        return (listOfNotNull(probeEntry()) + bodies.flatMap { listOfNotNull(bodyEntry(it), musclesEntry(it)) })
+        return (listOfNotNull(probeEntry()) + bodies.flatMap { listOfNotNull(bodyEntry(it), musclesEntry(it)) + moveEntries(it) })
             .map { baseId(it.id) to it.sha256.lowercase() }.toSet()
     }
 
@@ -451,13 +538,16 @@ class Human3dPacks(
 
     override fun available(): Boolean = manifest != null
 
+    /** What a [download] of [body] still fetches: its pack, the studio light and its moves (P2), each only if missing. */
     override fun downloadBytes(body: Body): Long? {
         val b = bodyEntry(body) ?: return null
         val p = probeEntry() ?: return null
-        return b.size + (if (installedFile(p) == null) p.size else 0L)
+        return (listOf(b, p) + moveEntries(body)).filter { installedFile(it) == null }.sumOf { it.size }
     }
 
-    override fun installed(body: Body): Boolean = installedFile(bodyEntry(body)) != null && installedFile(probeEntry()) != null
+    /** The body, the studio light and every move file it plays (P2: moves come with the body) are in. */
+    override fun installed(body: Body): Boolean =
+        installedFile(bodyEntry(body)) != null && installedFile(probeEntry()) != null && moveEntries(body).all { installedFile(it) != null }
 
     override fun installedBytes(): Long = h3dEntries().sumOf { it.size }
 
@@ -516,8 +606,10 @@ class Human3dPacks(
 
     override suspend fun discard(body: Body) {
         val e = bodyEntry(body) ?: return
+        // its moves and prop too (P2): a bad move file is fetched again with the body
+        val moves = moveEntries(body)
         withContext(Dispatchers.IO) {
-            installLock.withLock { removeAllOf(e) }
+            installLock.withLock { removeAllOf(e); moves.forEach { removeAllOf(it) } }
             invalidate()
         }
         cache = null
@@ -555,11 +647,12 @@ class Human3dPacks(
         val probe = installedFile(probeEntry(), fresh = true) ?: throw IOException("studio light not installed")
         val b = m.bodies.getValue(body.sex)
         val pin = b.lods.getOrNull(lod) ?: b.lods.first()
-        return opening(zip, probe) { readAssets(body, lod, m, b, pin, zip, probe) }.also { cache = key to it }
+        val prop = propFor(body)
+        return opening(zip, probe) { readAssets(body, lod, m, b, pin, zip, probe, prop) }.also { cache = key to it }
     }
 
     private fun readAssets(
-        body: Body, lod: Int, m: Human3dManifest, b: Human3dManifest.Body, pin: Human3dManifest.Lod, zip: File, probe: File,
+        body: Body, lod: Int, m: Human3dManifest, b: Human3dManifest.Body, pin: Human3dManifest.Lod, zip: File, probe: File, prop: KProp?,
     ): HumanRenderer.Assets {
         val probeBytes = probe.readBytes()
         m.verify(m.probe, probeBytes)
@@ -583,6 +676,7 @@ class Human3dPacks(
             HumanRenderer.Assets(
                 KMesh.read(meshBytes), body.sex, tex(ALBEDO), StudioProbe.read(probeBytes),
                 skinMask = mask, skinSrgb = b.skinSrgb.takeIf { it.size == 3 }?.toIntArray(), parts = parts, normalMap = normal, ao = ao,
+                prop = prop,
             )
         }
         return assets
@@ -597,6 +691,13 @@ class Human3dPacks(
         val id = baseId(entry.id)
         if (id == PROBE_ID) return runCatching { StudioProbe.read(file.readBytes()) }.isSuccess
         if (id.startsWith("h3d-muscles-")) return validateMuscles(id, file, mm)
+        // P2: a baked move must read and be bound to its body LOD's mesh; a prop mesh must read
+        if (id.startsWith("h3d-move-")) return runCatching {
+            val mv = KMove.read(file.readBytes(), id)
+            val pins = m0?.bodies?.values?.flatMap { it.lods }?.map { it.sha256 }.orEmpty()
+            mv.rig in pins
+        }.getOrDefault(false)
+        if (id.startsWith("h3d-prop-")) return runCatching { KProp.read(file.readBytes()) }.isSuccess
         val m = m0 ?: return false
         val body = Body.entries.firstOrNull { "h3d-body-${it.sex}" == id } ?: return false
         return runCatching {
@@ -800,8 +901,12 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val body = inputData.getString(KEY_BODY)?.let { v -> Body.entries.firstOrNull { it.name == v } }
             ?: return Result.failure(workDataOf(KEY_ERROR to "no body"))
         val muscles = inputData.getString(KEY_KIND) == KIND_MUSCLES
-        val entries = if (muscles) listOfNotNull(packs.musclesEntry(body)) else listOfNotNull(packs.probeEntry(), packs.bodyEntry(body))
-        if (entries.size != (if (muscles) 1 else 2)) return Result.failure(workDataOf(KEY_ERROR to "no packs in this build"))
+        // P2: the body's baked moves (and the dumbbell) come first with the body: they are tiny, and the view needs them
+        val entries = if (muscles) listOfNotNull(packs.musclesEntry(body))
+            else packs.moveEntries(body) + listOfNotNull(packs.probeEntry(), packs.bodyEntry(body))
+        if (muscles && entries.size != 1 || !muscles && (packs.probeEntry() == null || packs.bodyEntry(body) == null)) {
+            return Result.failure(workDataOf(KEY_ERROR to "no packs in this build"))
+        }
         val total = entries.sumOf { it.size }
         val auto = inputData.getBoolean(KEY_AUTO, false)
         if (auto) {

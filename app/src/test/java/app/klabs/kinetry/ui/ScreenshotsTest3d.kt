@@ -109,6 +109,13 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         override suspend fun remove() {}
         override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets =
             if (failLoad) throw java.io.IOException("bent file") else awaitCancellation()
+        // P2: the moves the bundled index lists, their baked files read from the repository
+        override fun moveFor(exerciseId: String?, archetype: String?) = index.moveFor(exerciseId, archetype)
+        override suspend fun loadMove(body: Body, lod: Int, ref: app.klabs.kinetry.core.packs.ContentIndex.MoveRef): app.klabs.kinetry.core.human3d.Move3d {
+            val f = index.moves.getValue(ref.id).files.getValue(app.klabs.kinetry.core.packs.ContentIndex.variant(body.sex, lod))
+            return app.klabs.kinetry.core.human3d.KMove.read(java.io.File(repo, "tools/content/moves/${f.file}").readBytes(), ref.id)
+        }
+        override fun moveCredits() = index.credits.values.toList()
     }
 
     private companion object Pins {
@@ -123,11 +130,13 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
                 intArrayOf(0, 1, 2), groups, listOf('m', 'm', 'b'), 3, "0".repeat(64), 1,
             )
         }
-        private val manifest: String by lazy {
+        val repo: java.io.File by lazy {
             var dir: java.io.File? = java.io.File("").absoluteFile
             while (dir != null && !java.io.File(dir, "tools/human3d/human3d-manifest.json").isFile) dir = dir.parentFile
-            java.io.File(dir, "tools/human3d/human3d-manifest.json").readText()
+            dir ?: java.io.File(".")
         }
+        private val manifest: String by lazy { java.io.File(repo, "tools/human3d/human3d-manifest.json").readText() }
+        val index by lazy { app.klabs.kinetry.core.packs.ContentIndex.parse(java.io.File(repo, "tools/content/index-payload.json").readBytes(), 1) }
         private val parsed by lazy { app.klabs.kinetry.core.human3d.Human3dManifest.parse(manifest) }
         fun pinnedBytes(b: Body): Long = parsed.bodies.getValue(b.sex).zip.bytes
         val probeBytes: Long get() = parsed.probe.bytes

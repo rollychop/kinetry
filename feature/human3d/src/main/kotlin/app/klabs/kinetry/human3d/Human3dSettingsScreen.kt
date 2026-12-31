@@ -68,6 +68,7 @@ fun Human3dSettingsScreen(
 ) {
     val context = LocalContext.current
     val src = source ?: Human3dTestHooks.source ?: remember { Human3dPacks.get(context) }
+    val moveCredits = remember(src) { src.moveCredits() }
     val st = store ?: Human3dTestHooks.settings ?: remember { Human3dSettingsStore.get(context) }
     val flow = remember(st) { st.settings }
     val settings by flow.collectAsStateWithLifecycle(initialValue = (flow as? StateFlow<Human3dSettings>)?.value ?: Human3dSettings())
@@ -277,9 +278,12 @@ fun Human3dSettingsScreen(
             item {
                 RowGroup(Modifier.padding(horizontal = margin)) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for (r in listOf(R.string.h3d_credit_gnm, R.string.h3d_credit_skin, R.string.h3d_credit_light, R.string.h3d_credit_gait, R.string.h3d_credit_muscles)) {
+                        for (r in listOf(R.string.h3d_credit_gnm, R.string.h3d_credit_skin, R.string.h3d_credit_light)) {
                             Text(stringResource(r), style = Kt.type.bodyS, color = c.ink)
                         }
+                        // the moves' data credits (walk/jog: Bath, CC BY 4.0) come with the moves in the content index (P2)
+                        for (cr in moveCredits) Text(localText(cr.text), style = Kt.type.bodyS, color = c.ink)
+                        Text(stringResource(R.string.h3d_credit_muscles), style = Kt.type.bodyS, color = c.ink)
                     }
                 }
             }

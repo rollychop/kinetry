@@ -91,8 +91,11 @@ class ContentIndexStore(
      */
     fun human3d(): Human3dManifest? = bodySource()?.human3d
 
-    /** The pins an install reads from one index, as [human3d] and [muscles] would give them with that index in use. */
-    class Pins(val index: ContentIndex, val human3d: Human3dManifest?, val muscles: MusclesManifest?)
+    /**
+     * The pins an install reads from one index, as [human3d], [muscles] and [moves] would give them with that index in
+     * use; [moves] is the index whose baked moves pair with those bodies (packs P2: the same index as the bodies).
+     */
+    class Pins(val index: ContentIndex, val human3d: Human3dManifest?, val muscles: MusclesManifest?, val moves: ContentIndex? = null)
 
     /** What [offer] would do with an envelope, without writing anything (P1 sync: download first, then commit). */
     sealed interface Peek {
@@ -123,15 +126,21 @@ class ContentIndexStore(
     /** The pins in use now. */
     fun pins(): Pins? {
         val c = current() ?: return null
-        return Pins(c, human3d(), muscles())
+        return Pins(c, human3d(), muscles(), moves())
     }
 
     private fun pinsWith(idx: ContentIndex): Pins {
         val b = bundledIndex
         val cur = if (b == null || idx.seq > b.seq) idx else b
         val src = cur.takeIf { it.human3d != null } ?: b
-        return Pins(cur, src?.human3d, musclesFor(src, cur))
+        return Pins(cur, src?.human3d, musclesFor(src, cur), src)
     }
+
+    /**
+     * The index whose baked moves, props, maps, captions and credits the 3D view uses (packs P2): the one the body
+     * pins come from, since every move file is bound to its body mesh.
+     */
+    fun moves(): ContentIndex? = bodySource()
 
     /**
      * The muscles pins for the body in use: muscles are bound to one body pack's skins, so they come from the same

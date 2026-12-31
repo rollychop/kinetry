@@ -31,10 +31,6 @@ class BakedMove internal constructor(
     private val eventBits: IntArray,
     private val tracks: Array<Track>,
 ) : Move3d(id, period) {
-    /** The index's credit for this move (shown wherever it plays), set by the loader. */
-    override var credit: String? = null
-        internal set
-
     override val keyTimes: DoubleArray get() = keys.copyOf()
     override fun stillTime(): Double = still
 

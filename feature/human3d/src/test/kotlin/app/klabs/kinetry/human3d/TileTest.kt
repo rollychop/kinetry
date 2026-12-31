@@ -65,11 +65,15 @@ class TileTest {
     }
 
     @Test fun exercisesWithAMoveHaveA3dClip() {
-        for (a in listOf("squat", "squat_goblet", "squat_sumo", "chair")) assertTrue(a, Human3d.clipFor(null, a) != null)
-        for (a in listOf("squat_front", "pushup", "split_squat", null)) assertEquals(null, Human3d.clipFor(null, a))
+        // P2: from the bundled content index (the moves are data now)
+        val idx = TestBaked.index
+        for (a in listOf("squat", "squat_goblet", "squat_sumo", "chair")) assertTrue(a, Human3d.clipFor(idx, null, a) != null)
+        for (a in listOf("squat_front", "pushup", "split_squat", null)) assertEquals(null, Human3d.clipFor(idx, null, a))
         // M3: by exercise id; the ones without a move keep the drawing
-        for (id in listOf("lunge", "reverse_lunge", "split_squat", "push_up", "knee_push_up", "plank", "dumbbell_curl", "brisk_walk")) assertTrue(id, Human3d.clipFor(id, null) != null)
-        for (id in listOf("jump_lunge", "plank_jack", "sprint_intervals", "bulgarian_split_squat", "back_squat")) assertEquals(null, Human3d.clipFor(id, null))
+        for (id in listOf("lunge", "reverse_lunge", "split_squat", "push_up", "knee_push_up", "plank", "dumbbell_curl", "brisk_walk")) assertTrue(id, Human3d.clipFor(idx, id, null) != null)
+        for (id in listOf("jump_lunge", "plank_jack", "sprint_intervals", "bulgarian_split_squat", "back_squat")) assertEquals(null, Human3d.clipFor(idx, id, null))
+        assertEquals("close_grip_push_up", Human3d.clipFor(idx, "diamond_push_up", null)?.id)
+        assertEquals(null, Human3d.clipFor(null, "lunge", null))
     }
 
     @Test fun downloadErrorsMapToWhatTheCardSays() {

@@ -144,8 +144,10 @@ object ContentSync {
                 is ContentIndexStore.Peek.Newer -> {
                     val m = p.pins.human3d
                     val mm = p.pins.muscles
+                    val mv = p.pins.moves
+                    // P2: a body's baked moves update with it (a changed move file is fetched before the commit too)
                     val wanted = listOfNotNull(packs.probeEntry(m)) +
-                        Body.entries.flatMap { b -> listOfNotNull(packs.bodyEntry(b, m), packs.musclesEntry(b, mm, m)) }
+                        Body.entries.flatMap { b -> packs.moveEntries(b, mv, m) + listOfNotNull(packs.bodyEntry(b, m), packs.musclesEntry(b, mm, m)) }
                     val changed = wanted.filter { packs.hasAnyVersion(it) && packs.installedFile(it, fresh = true) == null }
                     val downloader = PackDownloader(fetcher, packs.dir, packs.tmpDir, Human3dPacks.guardState, installed = packs.installedPacks)
                     var files = 0

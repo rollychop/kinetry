@@ -63,6 +63,19 @@ class ContentIndex private constructor(
         val caption: Text?, val credit: String?, val musclesMain: List<String>, val musclesAlso: List<String>,
     )
 
+    /**
+     * What [exerciseId] plays in 3D (its id first, then the squat family by [archetype]), or null (the drawing stays).
+     * Cheap: index lookups only; the baked file is read when the view opens.
+     */
+    fun moveFor(exerciseId: String?, archetype: String?): MoveRef? {
+        val id = exerciseId?.let { exercises[it] } ?: archetype?.let { archetypes[it] } ?: return null
+        val m = moves[id] ?: return null
+        return MoveRef(m.id, m.props, m.caption, m.credit?.let { credits[it] })
+    }
+
+    /** A move as the 3D view shows it before its file is read: id, held props, caption and credit (plain text). */
+    class MoveRef(val id: String, val props: List<String>, val caption: Text?, val credit: Credit?)
+
     companion object {
         const val SCHEMA = 1
         val CHANNELS = setOf("stable", "beta")

@@ -2,17 +2,16 @@ package app.klabs.kinetry.human3d
 
 import android.app.ActivityManager
 import android.content.Context
-import app.klabs.kinetry.core.human3d.Move3dRef
-import app.klabs.kinetry.core.human3d.Moves3d
+import app.klabs.kinetry.core.packs.ContentIndex
 import app.klabs.kinetry.core.render3d.RenderTier
 
 /** Which exercises show in 3D, and whether this phone can. */
 object Human3d {
     /**
-     * The exercise's 3D move ([Moves3d.forExercise]: its id first, then the squat family by glyph archetype); null keeps
-     * the drawing. Cheap on the main thread; the move itself comes from [Move3dRef.load] off it (a gait move reads its data).
+     * The exercise's 3D move in [index] (packs P2: its id first, then the squat family by glyph archetype); null keeps
+     * the drawing. Cheap on the main thread; the baked file is read by [BodyPackSource.loadMove] off it.
      */
-    fun clipFor(exerciseId: String?, archetype: String?): Move3dRef? = Moves3d.forExercise(exerciseId, archetype)
+    fun clipFor(index: ContentIndex?, exerciseId: String?, archetype: String?): ContentIndex.MoveRef? = index?.moveFor(exerciseId, archetype)
 
     /** GLES 3.0 or newer (every API 28 phone should have it; without it the drawing stays). */
     fun gles3(context: Context): Boolean {

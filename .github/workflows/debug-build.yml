@@ -78,6 +78,17 @@ jobs:
           python -m pip install -q numpy==2.2.6
           PYTHON=python bash tools/human3d/fetch_test_packs.sh build/h3d-test
 
+      # Packs P2: the 3D moves are data; the generator (tools/motion, never in the APK) and the gates on the baked
+      # files run here too, and a fresh bake must give exactly the committed files the bundled index pins.
+      - name: 3D moves (generator, baked-file gates, bake check)
+        env:
+          KINETRY_H3D_REQUIRED: '1'
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon -p tools/motion test 2>&1 | tee motion.log
+          ./gradlew --no-daemon -q -p tools/motion run --args="build/h3d-test tools/content --check" 2>&1 | tee -a motion.log
+
       # bundleRelease (unsigned here) checks that the shrunk release build still compiles.
       # :core:net:test also runs NetGuardOkHttpTest in its own JVM (the real URL guard).
       - name: Unit tests, debug APK and release check

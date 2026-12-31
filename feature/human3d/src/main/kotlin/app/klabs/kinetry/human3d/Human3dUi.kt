@@ -83,9 +83,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.klabs.kinetry.core.content.Muscle
-import app.klabs.kinetry.core.human3d.GaitMove
 import app.klabs.kinetry.core.human3d.Move3d
-import app.klabs.kinetry.core.human3d.Prop
+import app.klabs.kinetry.core.packs.ContentIndex
 import app.klabs.kinetry.core.human3d.Human3dPackException
 import app.klabs.kinetry.core.human3d.KMeshFormatException
 import app.klabs.kinetry.core.render3d.HumanRenderer
@@ -138,17 +137,12 @@ fun Human3dHeader(
     musclesOpen: Boolean = false,
     drawing: @Composable (Modifier) -> Unit,
 ) {
-    val ref = remember(exerciseId, archetype) { Human3d.clipFor(exerciseId, archetype) }
-    if (ref == null) { drawing(modifier); return }
-    // the move itself off the main thread (a walk or jog reads and parses its gait data); the drawing shows until it is
-    // ready, and stays if its data is missing (C4)
-    val loaded by produceState(ref.now, ref) {
-        if (value == null) value = withContext(Dispatchers.Default) { runCatching { ref.load() }.getOrNull() }
-    }
-    val clip = loaded
-    if (clip == null) { drawing(modifier); return }
     val context = LocalContext.current
     val src = source ?: Human3dTestHooks.source ?: remember { Human3dPacks.get(context) }
+    // packs P2: the move is data in the content index (its baked file is read when the view opens, for the body and
+    // LOD it shows); not listed: the drawing stays
+    val ref = remember(src, exerciseId, archetype) { src.moveFor(exerciseId, archetype) }
+    if (ref == null) { drawing(modifier); return }
     val st = store ?: Human3dTestHooks.settings ?: remember { Human3dSettingsStore.get(context) }
     val settingsFlow = remember(st) { st.settings }
     val settings by settingsFlow.collectAsStateWithLifecycle(initialValue = (settingsFlow as? StateFlow<Human3dSettings>)?.value)
@@ -226,7 +220,7 @@ fun Human3dHeader(
             }
             is H3dTile.Downloading -> ProgressCard(waiting = null, body = tile.body, done = tile.done, total = tile.total, onMobileData = null, onCancel = { src.cancel() })
             is H3dTile.Ready -> Viewer3dCard(
-                exerciseName, clip, tile.body, s, src, withoutWeight && clip.prop == Prop.NONE, fullScreenOpen,
+                exerciseName, ref, tile.body, s, src, withoutWeight && ref.props.isEmpty(), fullScreenOpen, drawing,
                 primaryMuscles, secondaryMuscles, musclesOpen,
                 onGlFailed = {
                     Human3d.failedThisSession = true
@@ -306,6 +300,15 @@ private fun SetupCard(
     }
 }
 
+/** Content-index text in the app's language (Hindi when the UI is in Hindi, else English): shown as plain text. */
+@Composable
+internal fun localText(t: ContentIndex.Text): String =
+    if (androidx.compose.ui.platform.LocalConfiguration.current.locales[0]?.language == "hi") t.hi else t.en
+
+/** The move's data credit in the app's language, or null when its data needs none. */
+@Composable
+internal fun creditText(ref: ContentIndex.MoveRef): String? = ref.credit?.let { localText(it.text) }
+
 /**
  * True when a load failed because the files on the phone are bad (missing, a pin, zip, mesh or texture format error),
  * so removing them and downloading again can help (F2). False for anything else, such as an `OutOfMemoryError` on a
@@ -363,12 +366,13 @@ internal fun backdropColor(): Color {
 @Composable
 private fun Viewer3dCard(
     exerciseName: String,
-    clip: Move3d,
+    ref: ContentIndex.MoveRef,
     body: Body,
     settings: Human3dSettings,
     src: BodyPackSource,
     withoutWeight: Boolean,
     fullScreenOpen: Boolean,
+    drawing: @Composable (Modifier) -> Unit,
     primaryMuscles: List<Pair<Muscle, String>>,
     secondaryMuscles: List<Pair<Muscle, String>>,
     musclesOpen: Boolean,
@@ -379,6 +383,38 @@ private fun Viewer3dCard(
 ) {
     val context = LocalContext.current
     val tier = remember(settings.quality) { Human3d.tier(context, settings.quality) }
+    // the baked move for this body and LOD, read off the main thread (a few KB); the drawing shows meanwhile. A move
+    // the index has for another body only keeps the drawing; a bad file is removed with the body (F2)
+    val move by produceState<Result<Move3d>?>(null, ref.id, body, tier.lod) {
+        value = try { Result.success(src.loadMove(body, tier.lod, ref)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Result.failure(e) }
+    }
+    LaunchedEffect(move) {
+        val e = move?.exceptionOrNull() ?: return@LaunchedEffect
+        if (e !is Human3dPacks.NoMoveForBody && isPackFileError(e)) onPackFailed()
+    }
+    val clip = move?.getOrNull()
+    if (clip == null) { drawing(Modifier); return }
+    Viewer3dLoaded(exerciseName, clip, ref, body, settings, src, withoutWeight, fullScreenOpen, tier, primaryMuscles, secondaryMuscles, musclesOpen,
+        onGlFailed, onPackFailed)
+}
+
+@Composable
+private fun Viewer3dLoaded(
+    exerciseName: String,
+    clip: Move3d,
+    ref: ContentIndex.MoveRef,
+    body: Body,
+    settings: Human3dSettings,
+    src: BodyPackSource,
+    withoutWeight: Boolean,
+    fullScreenOpen: Boolean,
+    tier: app.klabs.kinetry.core.render3d.RenderTier,
+    primaryMuscles: List<Pair<Muscle, String>>,
+    secondaryMuscles: List<Pair<Muscle, String>>,
+    musclesOpen: Boolean,
+    onGlFailed: () -> Unit,
+    onPackFailed: () -> Unit,
+) {
     val assets by produceState<Result<HumanRenderer.Assets>?>(null, body, tier.lod) {
         value = try { Result.success(src.load(body, tier.lod)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { Result.failure(e) }
     }
@@ -462,20 +498,20 @@ private fun Viewer3dCard(
         if (mus.available) MusclesPanel(mus, primaryMuscles, secondaryMuscles, Modifier.padding(horizontal = margin))
         val notes = buildList {
             if (withoutWeight) add(stringResource(R.string.h3d_without_weight))
-            // a walk or jog plays in place: the floor moves back under the feet, as on a treadmill
-            if (clip is GaitMove) add(stringResource(R.string.h3d_in_place))
+            // the move's own caption (a walk or jog plays in place, as on a treadmill), from the content index
+            ref.caption?.let { add(localText(it)) }
             add(stringResource(R.string.h3d_hint_inline))
             if (ui.hot) add(stringResource(R.string.h3d_hot))
         }
         Text(notes.joinToString(" "), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
-        // CC BY data (walk, jog): its credit shows wherever it plays, on its own line
-        if (clip.credit != null) {
-            Text(stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
+        // CC BY data (walk, jog): its credit (from the content index) shows wherever it plays, on its own line
+        creditText(ref)?.let { t ->
+            Text(t, style = Kt.type.bodyS, color = c.inkMuted, modifier = Modifier.padding(horizontal = margin))
         }
     }
     val a = assets?.getOrNull()
     if (full && (a != null || LocalH3dPoster.current != null)) {
-        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, credit = clip.credit != null, onClose = { full = false }, onFailed = onGlFailed,
+        FullScreenViewer(exerciseName, a, controller, hub, tier, look, settings.skinTone, ui, credit = creditText(ref), onClose = { full = false }, onFailed = onGlFailed,
             mus = mus, musclesDesc = musclesDesc, primaryMuscles = primaryMuscles, secondaryMuscles = secondaryMuscles)
     }
 }
@@ -635,8 +671,8 @@ private fun FullScreenViewer(
     look: HumanRenderer.Look,
     tone: Int,
     ui: ViewerUi,
-    /** Show the gait data's credit (CC BY) under the controls. */
-    credit: Boolean,
+    /** The move's data credit (CC BY: walk, jog) to show under the controls, or null. */
+    credit: String?,
     onClose: () -> Unit,
     onFailed: () -> Unit,
     mus: MusclesState? = null,
@@ -754,9 +790,9 @@ private fun FullScreenViewer(
                         modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp).alpha(hintAlpha),
                     )
                 }
-                if (credit) {
+                if (credit != null) {
                     Text(
-                        stringResource(R.string.h3d_credit_gait), style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
+                        credit, style = Kt.type.bodyS, color = c.inkMuted, textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 12.dp),
                     )
                 }
