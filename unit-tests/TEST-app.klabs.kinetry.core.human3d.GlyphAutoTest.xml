@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.GlyphAutoTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:00:21.392Z" hostname="runnervmtxfie" time="0.074">
+  <properties/>
+  <testcase name="everyArchetypeIsTriedAndTheReportListsTheResult" classname="app.klabs.kinetry.core.human3d.GlyphAutoTest" time="0.074"/>
+  <system-out><![CDATA[glyph-auto: 12 of 186 archetypes pass the automatic 3D path
+glyph-auto pass: squat, hinge, good_morning, deadlift, rdl, rdl_db, kb_swing, row_barbell, row_db, triceps_ext, chair, shoulder_car
+glyph-auto fail [leaves the floor]: calf_raise, run, high_knees, butt_kicks, jump_rope, squat_jump, tuck_jump
+glyph-auto fail [legs differ (split/single leg)]: ankle_circles, farmer_carry, walk, march, boxing, curl, doorway, leg_swings, calf_stretch, knee_to_wall, warrior_3, warrior_3_chair, rdl_single, front_raise, face_pull, pushdown, hip_car
+glyph-auto fail [key 1]: squat_back (key 1: hip 111 deg in 3D vs 126 in the glyph), standing_backbend (key 1: hip -53 deg in 3D vs -27 in the glyph)
+glyph-auto fail [ankle dorsiflexion 47 deg]: squat_front (ankle dorsiflexion 47 deg; key 1: hip 96 deg in 3D vs 114 in the glyph)
+glyph-auto fail [ankle dorsiflexion 41 deg]: squat_goblet (ankle dorsiflexion 41 deg; key 1: hip 94 deg in 3D vs 115 in the glyph)
+glyph-auto fail [contacts/pins]: split_squat, split_squat_bench, lunge, lunge_reverse, step_up, stair_climb, overhead_triceps, wrist_stretch, quad_stretch, warrior_1, high_lunge, dancer, eagle, forward_fold, halfway_lift, wide_fold, pyramid, garland, wgs, pallof
+glyph-auto fail [ankle dorsiflexion 40 deg]: wall_sit (ankle dorsiflexion 40 deg; key 0: hip 42 deg in 3D vs 89 in the glyph; key 1: hip 42 deg in 3D vs 89 in the glyph)
+glyph-auto fail [front-view move]: mountain, jump_jack, step_jack, lateral_shuffle, skater, hip_circles, shoulder_rolls, overhead_press, overhead_press_db, lateral_raise, band_pull_apart, wall_slides, cross_body, neck_side, side_bend, tree, warrior_2, reverse_warrior, side_angle, triangle, goddess, half_moon, pull_up, squat_sumo, lunge_lateral, chest_fly, pass_through
+glyph-auto fail [floor move]: push_up, push_up_knees, push_up_incline, plank_high, chaturanga, plank, mountain_climber, burpee, pike_push_up, down_dog, dolphin, cobra, upward_dog, sphinx, locust, superman, bow, cat_cow, thread_needle, bird_dog, child, puppy, frog, knees_chest_chin, low_lunge, kneeling_lunge, camel, pigeon, staff, seated_fold, head_to_knee, seated_twist, boat, hip_90_90, chair_seated, chair_ext, chair_twist, savasana, bridge, bridge_single, pelvic_tilt, hip_thrust, bicycle_crunch, hollow, dead_bug, bench_press, bench_press_db, incline_press_db, lat_pulldown, cable_row, band_row, bench_dip, inverted_row, hanging_knee_raise, happy_baby, knees_to_chest, lying_strap, figure_four, supine_twist, open_book, legs_up_wall, fish, side_plank, side_plank_high, easy_pose, breath_belly, breath_nostril, breath_bhramari, bound_angle, crunch, reverse_crunch, v_up, russian_twist, flutter_kick, leg_raise, shoulder_tap, renegade_row, bear_crawl, inchworm, quad_rock, donkey_kick, lizard, couch_stretch, vajrasana, kapalabhati, reverse_table, wheel, crow, sun_salutation_a, sun_salutation_b, leg_press, leg_extension, leg_curl, skull_crusher, push_up_decline, bike, rower, side_leg_raise
+glyph-auto male: 13 pass: squat, squat_back, hinge, good_morning, deadlift, rdl, rdl_db, kb_swing, row_barbell, row_db, triceps_ext, chair, shoulder_car
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

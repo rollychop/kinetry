@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-31T16:49:57.586Z" hostname="runnervmtxfie" time="0.615">
+  <properties/>
+  <testcase name="aBodyIsInWithItsPackAndLightAndAMissingMoveQueuesTheBodySet" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.055"/>
+  <testcase name="whileTheMoveFileIsReadThe3dCardShowsItsOwnFrameNotTheDrawing" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.049"/>
+  <testcase name="d2ANewInstallChoosesThePreselectedBodyOnTheFirstAppOpen" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.049"/>
+  <testcase name="aNewerIndexsNewMoveForTheBodyHereIsFetchedBeforeTheCommit" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.092"/>
+  <testcase name="aMoveAlreadyReadOpensAtOnce" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.046"/>
+  <testcase name="aMoveWithNoFileForThisBodySaysWhyOverTheDrawing" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.052"/>
+  <testcase name="aBentMoveFileDropsThatMoveOnlyNeverTheBody" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.053"/>
+  <testcase name="theMovesLineSaysHowFarAndWhyItWaits" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.069"/>
+  <testcase name="d2NothingIsChosenWithAutomaticDownloadsOffOrAfterADelete" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.039"/>
+  <testcase name="anUpgradeWithTheBodyInButNoMovesShowsTheDrawingAndALineNeverTheSetupCard" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.053"/>
+  <testcase name="withAutomaticDownloadsOffTheMovesLineOffersTheirOwnSize" classname="app.klabs.kinetry.human3d.Human3dP2FixRound1Test" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

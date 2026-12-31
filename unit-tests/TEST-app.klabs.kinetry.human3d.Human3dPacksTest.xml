@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dPacksTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T16:49:58.933Z" hostname="runnervmtxfie" time="1.292">
+  <properties/>
+  <testcase name="nothingTouchesTheNetworkBeforeADownloadTap" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.019"/>
+  <testcase name="aZipWithAStrayPathOrAMissingLodFailsItsCheck" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.23"/>
+  <testcase name="aLoadWhoseFileIsReplacedMeanwhileLoadsTheNewOne" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.678"/>
+  <testcase name="aCutDownloadIsNotInstalledAndTheNextTryFinishes" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.096"/>
+  <testcase name="theBundledManifestPinsGitHubReleaseFilesOnly" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.017"/>
+  <testcase name="aFileThatFailsItsPinIsNeverKept" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.065"/>
+  <testcase name="aDownloadInstallsTheBodyAndLightAndWorksOffline" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.187"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

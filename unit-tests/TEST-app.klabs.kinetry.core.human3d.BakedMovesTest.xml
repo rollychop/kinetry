@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.BakedMovesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T16:57:34.225Z" hostname="runnervmtxfie" time="114.222">
+  <properties/>
+  <testcase name="everyMoveTheGeneratorPlaysIsBakedForBothBodiesAndMapped" classname="app.klabs.kinetry.core.human3d.BakedMovesTest" time="0.346"/>
+  <testcase name="theCommittedFilesAreExactlyWhatTheBakerMakes" classname="app.klabs.kinetry.core.human3d.BakedMovesTest" time="47.702"/>
+  <testcase name="plantedFeetStayOnTheFloor" classname="app.klabs.kinetry.core.human3d.BakedMovesTest" time="11.037"/>
+  <testcase name="bakedLoopsAreSmoothAndKeepTheirBounds" classname="app.klabs.kinetry.core.human3d.BakedMovesTest" time="1.518"/>
+  <testcase name="theAppDeformsTheBakedMovesAsTheGeneratorDoes" classname="app.klabs.kinetry.core.human3d.BakedMovesTest" time="34.679"/>
+  <testcase name="bakedMovesMatchTheGeneratorWithinTheParityTargets" classname="app.klabs.kinetry.core.human3d.BakedMovesTest" time="18.938"/>
+  <system-out><![CDATA[floor f0 split_squat: lowest foot vertex -0.08 mm, sole slide 0.00 mm
+floor f0 lunge: lowest foot vertex -0.07 mm, sole slide 0.00 mm
+floor f0 lunge_reverse: lowest foot vertex -0.06 mm, sole slide 0.00 mm
+floor f0 push_up: lowest foot vertex -0.19 mm, sole slide 0.00 mm
+floor f0 push_up_knees: lowest foot vertex 392.10 mm, sole slide 0.00 mm
+floor f0 close_grip_push_up: lowest foot vertex -0.23 mm, sole slide 0.00 mm
+floor f0 plank_high: lowest foot vertex -0.20 mm, sole slide 0.00 mm
+floor f0 plank: lowest foot vertex -0.09 mm, sole slide 0.00 mm
+floor f0 curl: lowest foot vertex -0.02 mm, sole slide 0.17 mm
+floor f0 front_raise: lowest foot vertex -0.02 mm, sole slide 0.18 mm
+floor f0 lateral_raise: lowest foot vertex -0.02 mm, sole slide 0.23 mm
+floor f0 squat_goblet: lowest foot vertex -0.05 mm, sole slide 0.07 mm
+floor f0 squat_sumo: lowest foot vertex -0.04 mm, sole slide 0.07 mm
+floor f0 walk: lowest foot vertex -0.19 mm, sole slide 0.00 mm
+floor f0 jog: lowest foot vertex -0.28 mm, sole slide 0.00 mm
+floor f0 squat: lowest foot vertex -0.05 mm, sole slide 0.06 mm
+floor f0 chair_pose: lowest foot vertex -0.06 mm, sole slide 0.07 mm
+floor f0 corpse_pose: lowest foot vertex 0.55 mm, sole slide 0.00 mm
+floor f0 child_pose: lowest foot vertex 0.48 mm, sole slide 0.00 mm
+floor f0 cat_cow: lowest foot vertex 24.84 mm, sole slide 0.00 mm
+floor f0 supine_twist: lowest foot vertex 0.41 mm, sole slide 0.00 mm
+floor f0 mountain_pose: lowest foot vertex -0.00 mm, sole slide 0.00 mm
+floor f0 seated_forward_fold: lowest foot vertex 0.59 mm, sole slide 0.01 mm
+floor f0 tree_pose: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor f0 downward_dog: lowest foot vertex -0.00 mm, sole slide 0.00 mm
+floor f0 triangle_pose: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor f0 warrior_2: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor f1 split_squat: lowest foot vertex -0.08 mm, sole slide 0.00 mm
+floor f1 lunge: lowest foot vertex -0.07 mm, sole slide 0.00 mm
+floor f1 lunge_reverse: lowest foot vertex -0.05 mm, sole slide 0.00 mm
+floor f1 push_up: lowest foot vertex -0.20 mm, sole slide 0.00 mm
+floor f1 push_up_knees: lowest foot vertex 392.66 mm, sole slide 0.00 mm
+floor f1 close_grip_push_up: lowest foot vertex -0.24 mm, sole slide 0.00 mm
+floor f1 plank_high: lowest foot vertex -0.21 mm, sole slide 0.00 mm
+floor f1 plank: lowest foot vertex -0.11 mm, sole slide 0.00 mm
+floor f1 curl: lowest foot vertex -0.02 mm, sole slide 0.17 mm
+floor f1 front_raise: lowest foot vertex -0.02 mm, sole slide 0.18 mm
+floor f1 lateral_raise: lowest foot vertex -0.02 mm, sole slide 0.23 mm
+floor f1 squat_goblet: lowest foot vertex -0.04 mm, sole slide 0.07 mm
+floor f1 squat_sumo: lowest foot vertex -0.04 mm, sole slide 0.07 mm
+floor f1 walk: lowest foot vertex -0.19 mm, sole slide 0.00 mm
+floor f1 jog: lowest foot vertex -0.24 mm, sole slide 0.00 mm
+floor f1 squat: lowest foot vertex -0.04 mm, sole slide 0.05 mm
+floor f1 chair_pose: lowest foot vertex -0.06 mm, sole slide 0.07 mm
+floor f1 corpse_pose: lowest foot vertex 0.54 mm, sole slide 0.00 mm
+floor f1 child_pose: lowest foot vertex 2.16 mm, sole slide 0.00 mm
+floor f1 cat_cow: lowest foot vertex 20.62 mm, sole slide 0.00 mm
+floor f1 supine_twist: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor f1 mountain_pose: lowest foot vertex 0.00 mm, sole slide 0.00 mm
+floor f1 seated_forward_fold: lowest foot vertex 0.34 mm, sole slide 0.01 mm
+floor f1 tree_pose: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor f1 downward_dog: lowest foot vertex -0.00 mm, sole slide 0.00 mm
+floor f1 triangle_pose: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor f1 warrior_2: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor m0 split_squat: lowest foot vertex -0.09 mm, sole slide 0.00 mm
+floor m0 lunge: lowest foot vertex -0.03 mm, sole slide 0.00 mm
+floor m0 lunge_reverse: lowest foot vertex -0.05 mm, sole slide 0.00 mm
+floor m0 push_up: lowest foot vertex -0.05 mm, sole slide 0.00 mm
+floor m0 push_up_knees: lowest foot vertex 404.95 mm, sole slide 0.00 mm
+floor m0 close_grip_push_up: lowest foot vertex -0.10 mm, sole slide 0.00 mm
+floor m0 plank_high: lowest foot vertex -0.16 mm, sole slide 0.00 mm
+floor m0 plank: lowest foot vertex 0.09 mm, sole slide 0.00 mm
+floor m0 curl: lowest foot vertex -0.02 mm, sole slide 0.18 mm
+floor m0 front_raise: lowest foot vertex -0.02 mm, sole slide 0.18 mm
+floor m0 lateral_raise: lowest foot vertex -0.03 mm, sole slide 0.24 mm
+floor m0 squat_goblet: lowest foot vertex -0.06 mm, sole slide 0.08 mm
+floor m0 squat_sumo: lowest foot vertex -0.06 mm, sole slide 0.05 mm
+floor m0 walk: lowest foot vertex -0.31 mm, sole slide 0.00 mm
+floor m0 jog: lowest foot vertex -0.32 mm, sole slide 0.00 mm
+floor m0 squat: lowest foot vertex -0.04 mm, sole slide 0.10 mm
+floor m0 chair_pose: lowest foot vertex -0.06 mm, sole slide 0.08 mm
+floor m0 corpse_pose: lowest foot vertex 0.37 mm, sole slide 0.00 mm
+floor m0 child_pose: lowest foot vertex 1.30 mm, sole slide 0.00 mm
+floor m0 cat_cow: lowest foot vertex 20.46 mm, sole slide 0.00 mm
+floor m0 supine_twist: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor m0 mountain_pose: lowest foot vertex -0.00 mm, sole slide 0.00 mm
+floor m0 seated_forward_fold: lowest foot vertex 0.65 mm, sole slide 0.01 mm
+floor m0 tree_pose: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor m0 downward_dog: lowest foot vertex -0.00 mm, sole slide 0.00 mm
+floor m0 triangle_pose: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor m0 warrior_2: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor m1 split_squat: lowest foot vertex -0.09 mm, sole slide 0.00 mm
+floor m1 lunge: lowest foot vertex -0.07 mm, sole slide 0.00 mm
+floor m1 lunge_reverse: lowest foot vertex -0.05 mm, sole slide 0.00 mm
+floor m1 push_up: lowest foot vertex -0.14 mm, sole slide 0.00 mm
+floor m1 push_up_knees: lowest foot vertex 417.53 mm, sole slide 0.00 mm
+floor m1 close_grip_push_up: lowest foot vertex -0.19 mm, sole slide 0.00 mm
+floor m1 plank_high: lowest foot vertex -0.26 mm, sole slide 0.00 mm
+floor m1 plank: lowest foot vertex -0.00 mm, sole slide 0.00 mm
+floor m1 curl: lowest foot vertex -0.02 mm, sole slide 0.18 mm
+floor m1 front_raise: lowest foot vertex -0.02 mm, sole slide 0.18 mm
+floor m1 lateral_raise: lowest foot vertex -0.03 mm, sole slide 0.24 mm
+floor m1 squat_goblet: lowest foot vertex -0.06 mm, sole slide 0.08 mm
+floor m1 squat_sumo: lowest foot vertex -0.07 mm, sole slide 0.05 mm
+floor m1 walk: lowest foot vertex -0.05 mm, sole slide 0.00 mm
+floor m1 jog: lowest foot vertex -0.06 mm, sole slide 0.00 mm
+floor m1 squat: lowest foot vertex -0.04 mm, sole slide 0.10 mm
+floor m1 chair_pose: lowest foot vertex -0.06 mm, sole slide 0.08 mm
+floor m1 corpse_pose: lowest foot vertex 0.38 mm, sole slide 0.00 mm
+floor m1 child_pose: lowest foot vertex 2.37 mm, sole slide 0.00 mm
+floor m1 cat_cow: lowest foot vertex 16.24 mm, sole slide 0.00 mm
+floor m1 supine_twist: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor m1 mountain_pose: lowest foot vertex -0.00 mm, sole slide 0.00 mm
+floor m1 seated_forward_fold: lowest foot vertex 0.52 mm, sole slide 0.01 mm
+floor m1 tree_pose: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor m1 downward_dog: lowest foot vertex -0.00 mm, sole slide 0.00 mm
+floor m1 triangle_pose: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+floor m1 warrior_2: lowest foot vertex 0.30 mm, sole slide 0.00 mm
+smooth f0 split_squat: pop 0.0000 mm, jump 0.15 deg/s, accel 227 (limit 800), knee 96.6
+smooth f0 lunge: pop 0.0000 mm, jump 0.14 deg/s, accel 2066 (limit 5000), knee 97.2
+smooth f0 lunge_reverse: pop 0.0000 mm, jump 0.13 deg/s, accel 4035 (limit 5000), knee 96.3
+smooth f0 push_up: pop 0.0000 mm, jump 0.05 deg/s, accel 383 (limit 800), knee 1.6
+smooth f0 push_up_knees: pop 0.0000 mm, jump 0.00 deg/s, accel 494 (limit 800), knee 92.0
+smooth f0 close_grip_push_up: pop 0.0000 mm, jump 0.03 deg/s, accel 273 (limit 800), knee 1.6
+smooth f0 plank_high: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 1.6
+smooth f0 plank: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 1.6
+smooth f0 curl: pop 0.0000 mm, jump 0.13 deg/s, accel 596 (limit 800), knee 6.0
+smooth f0 front_raise: pop 0.0000 mm, jump 0.12 deg/s, accel 288 (limit 800), knee 6.0
+smooth f0 lateral_raise: pop 0.0000 mm, jump 0.03 deg/s, accel 255 (limit 800), knee 6.0
+smooth f0 squat_goblet: pop 0.0000 mm, jump 0.11 deg/s, accel 428 (limit 800), knee 133.0
+smooth f0 squat_sumo: pop 0.0000 mm, jump 0.11 deg/s, accel 341 (limit 800), knee 119.0
+smooth f0 walk: pop 0.0001 mm, jump 0.17 deg/s, accel 21875 (limit 24272), knee 67.6
+smooth f0 jog: pop 0.0002 mm, jump 0.18 deg/s, accel 31622 (limit 35984), knee 91.3
+smooth f0 squat: pop 0.0000 mm, jump 0.09 deg/s, accel 423 (limit 800), knee 128.0
+smooth f0 chair_pose: pop 0.0000 mm, jump 0.12 deg/s, accel 286 (limit 800), knee 85.0
+smooth f0 corpse_pose: pop 0.0000 mm, jump 0.06 deg/s, accel 1 (limit 800), knee 3.0
+smooth f0 child_pose: pop 0.0000 mm, jump 0.00 deg/s, accel 2 (limit 800), knee 141.0
+smooth f0 cat_cow: pop 0.0000 mm, jump 0.10 deg/s, accel 35 (limit 800), knee 97.0
+smooth f0 supine_twist: pop 0.0000 mm, jump 0.03 deg/s, accel 1 (limit 800), knee 95.0
+smooth f0 mountain_pose: pop 0.0000 mm, jump 0.07 deg/s, accel 1 (limit 800), knee 5.2
+smooth f0 seated_forward_fold: pop 0.0000 mm, jump 0.18 deg/s, accel 7 (limit 800), knee 12.0
+smooth f0 tree_pose: pop 0.0000 mm, jump 0.03 deg/s, accel 1 (limit 800), knee 92.0
+smooth f0 downward_dog: pop 0.0000 mm, jump 0.13 deg/s, accel 8 (limit 800), knee 7.3
+smooth f0 triangle_pose: pop 0.0000 mm, jump 0.06 deg/s, accel 1 (limit 800), knee 3.0
+smooth f0 warrior_2: pop 0.0000 mm, jump 0.06 deg/s, accel 1 (limit 800), knee 80.3
+smooth f1 split_squat: pop 0.0000 mm, jump 0.15 deg/s, accel 227 (limit 800), knee 96.6
+smooth f1 lunge: pop 0.0000 mm, jump 0.14 deg/s, accel 2051 (limit 5000), knee 97.2
+smooth f1 lunge_reverse: pop 0.0000 mm, jump 0.13 deg/s, accel 4070 (limit 5000), knee 96.3
+smooth f1 push_up: pop 0.0000 mm, jump 0.00 deg/s, accel 382 (limit 800), knee 1.6
+smooth f1 push_up_knees: pop 0.0000 mm, jump 0.04 deg/s, accel 493 (limit 800), knee 92.0
+smooth f1 close_grip_push_up: pop 0.0000 mm, jump 0.03 deg/s, accel 272 (limit 800), knee 1.6
+smooth f1 plank_high: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 1.6
+smooth f1 plank: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 1.6
+smooth f1 curl: pop 0.0000 mm, jump 0.12 deg/s, accel 596 (limit 800), knee 6.0
+smooth f1 front_raise: pop 0.0000 mm, jump 0.12 deg/s, accel 288 (limit 800), knee 6.0
+smooth f1 lateral_raise: pop 0.0000 mm, jump 0.14 deg/s, accel 255 (limit 800), knee 6.0
+smooth f1 squat_goblet: pop 0.0000 mm, jump 0.17 deg/s, accel 426 (limit 800), knee 133.0
+smooth f1 squat_sumo: pop 0.0000 mm, jump 0.15 deg/s, accel 341 (limit 800), knee 119.0
+smooth f1 walk: pop 0.0001 mm, jump 0.17 deg/s, accel 22768 (limit 24272), knee 67.6
+smooth f1 jog: pop 0.0002 mm, jump 0.18 deg/s, accel 31417 (limit 35984), knee 91.3
+smooth f1 squat: pop 0.0000 mm, jump 0.13 deg/s, accel 423 (limit 800), knee 128.0
+smooth f1 chair_pose: pop 0.0000 mm, jump 0.12 deg/s, accel 286 (limit 800), knee 85.0
+smooth f1 corpse_pose: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 3.0
+smooth f1 child_pose: pop 0.0000 mm, jump 0.10 deg/s, accel 2 (limit 800), knee 141.7
+smooth f1 cat_cow: pop 0.0000 mm, jump 0.10 deg/s, accel 35 (limit 800), knee 97.0
+smooth f1 supine_twist: pop 0.0000 mm, jump 0.07 deg/s, accel 1 (limit 800), knee 95.0
+smooth f1 mountain_pose: pop 0.0000 mm, jump 0.07 deg/s, accel 1 (limit 800), knee 5.1
+smooth f1 seated_forward_fold: pop 0.0000 mm, jump 0.10 deg/s, accel 7 (limit 800), knee 12.0
+smooth f1 tree_pose: pop 0.0000 mm, jump 0.03 deg/s, accel 1 (limit 800), knee 91.9
+smooth f1 downward_dog: pop 0.0000 mm, jump 0.10 deg/s, accel 8 (limit 800), knee 7.3
+smooth f1 triangle_pose: pop 0.0000 mm, jump 0.06 deg/s, accel 1 (limit 800), knee 3.0
+smooth f1 warrior_2: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 80.3
+smooth m0 split_squat: pop 0.0000 mm, jump 0.15 deg/s, accel 223 (limit 800), knee 96.5
+smooth m0 lunge: pop 0.0000 mm, jump 0.14 deg/s, accel 2066 (limit 5000), knee 97.3
+smooth m0 lunge_reverse: pop 0.0000 mm, jump 0.13 deg/s, accel 4035 (limit 5000), knee 96.2
+smooth m0 push_up: pop 0.0000 mm, jump 0.04 deg/s, accel 399 (limit 800), knee 1.6
+smooth m0 push_up_knees: pop 0.0000 mm, jump 0.06 deg/s, accel 500 (limit 800), knee 92.0
+smooth m0 close_grip_push_up: pop 0.0000 mm, jump 0.05 deg/s, accel 280 (limit 800), knee 1.6
+smooth m0 plank_high: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 1.6
+smooth m0 plank: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 1.6
+smooth m0 curl: pop 0.0000 mm, jump 0.12 deg/s, accel 596 (limit 800), knee 6.0
+smooth m0 front_raise: pop 0.0000 mm, jump 0.12 deg/s, accel 288 (limit 800), knee 6.0
+smooth m0 lateral_raise: pop 0.0000 mm, jump 0.15 deg/s, accel 255 (limit 800), knee 6.0
+smooth m0 squat_goblet: pop 0.0000 mm, jump 0.09 deg/s, accel 534 (limit 800), knee 133.0
+smooth m0 squat_sumo: pop 0.0000 mm, jump 0.11 deg/s, accel 483 (limit 800), knee 119.0
+smooth m0 walk: pop 0.0001 mm, jump 0.16 deg/s, accel 22602 (limit 24272), knee 67.6
+smooth m0 jog: pop 0.0002 mm, jump 0.17 deg/s, accel 32469 (limit 35984), knee 91.3
+smooth m0 squat: pop 0.0000 mm, jump 0.13 deg/s, accel 499 (limit 800), knee 128.0
+smooth m0 chair_pose: pop 0.0000 mm, jump 0.17 deg/s, accel 286 (limit 800), knee 85.0
+smooth m0 corpse_pose: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 3.0
+smooth m0 child_pose: pop 0.0000 mm, jump 0.04 deg/s, accel 2 (limit 800), knee 142.2
+smooth m0 cat_cow: pop 0.0000 mm, jump 0.10 deg/s, accel 35 (limit 800), knee 97.0
+smooth m0 supine_twist: pop 0.0000 mm, jump 0.04 deg/s, accel 1 (limit 800), knee 95.0
+smooth m0 mountain_pose: pop 0.0000 mm, jump 0.07 deg/s, accel 1 (limit 800), knee 7.9
+smooth m0 seated_forward_fold: pop 0.0000 mm, jump 0.07 deg/s, accel 8 (limit 800), knee 12.0
+smooth m0 tree_pose: pop 0.0000 mm, jump 0.02 deg/s, accel 1 (limit 800), knee 91.9
+smooth m0 downward_dog: pop 0.0000 mm, jump 0.13 deg/s, accel 8 (limit 800), knee 9.6
+smooth m0 triangle_pose: pop 0.0000 mm, jump 0.06 deg/s, accel 1 (limit 800), knee 3.0
+smooth m0 warrior_2: pop 0.0000 mm, jump 0.07 deg/s, accel 1 (limit 800), knee 79.2
+smooth m1 split_squat: pop 0.0000 mm, jump 0.15 deg/s, accel 223 (limit 800), knee 96.5
+smooth m1 lunge: pop 0.0000 mm, jump 0.14 deg/s, accel 2050 (limit 5000), knee 97.3
+smooth m1 lunge_reverse: pop 0.0000 mm, jump 0.13 deg/s, accel 4068 (limit 5000), knee 96.2
+smooth m1 push_up: pop 0.0000 mm, jump 0.05 deg/s, accel 399 (limit 800), knee 1.6
+smooth m1 push_up_knees: pop 0.0000 mm, jump 0.06 deg/s, accel 496 (limit 800), knee 92.0
+smooth m1 close_grip_push_up: pop 0.0000 mm, jump 0.03 deg/s, accel 280 (limit 800), knee 1.6
+smooth m1 plank_high: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 1.6
+smooth m1 plank: pop 0.0000 mm, jump 0.00 deg/s, accel 1 (limit 800), knee 1.6
+smooth m1 curl: pop 0.0000 mm, jump 0.12 deg/s, accel 596 (limit 800), knee 6.0
+smooth m1 front_raise: pop 0.0000 mm, jump 0.00 deg/s, accel 288 (limit 800), knee 6.0
+smooth m1 lateral_raise: pop 0.0000 mm, jump 0.09 deg/s, accel 255 (limit 800), knee 6.0
+smooth m1 squat_goblet: pop 0.0000 mm, jump 0.07 deg/s, accel 534 (limit 800), knee 133.0
+smooth m1 squat_sumo: pop 0.0000 mm, jump 0.13 deg/s, accel 483 (limit 800), knee 119.0
+smooth m1 walk: pop 0.0001 mm, jump 0.15 deg/s, accel 24285 (limit 24272), knee 67.6
+smooth m1 jog: pop 0.0002 mm, jump 0.18 deg/s, accel 32201 (limit 35984), knee 91.3
+smooth m1 squat: pop 0.0000 mm, jump 0.10 deg/s, accel 498 (limit 800), knee 128.0
+smooth m1 chair_pose: pop 0.0000 mm, jump 0.02 deg/s, accel 286 (limit 800), knee 85.0
+smooth m1 corpse_pose: pop 0.0000 mm, jump 0.03 deg/s, accel 1 (limit 800), knee 3.0
+smooth m1 child_pose: pop 0.0000 mm, jump 0.00 deg/s, accel 2 (limit 800), knee 143.0
+smooth m1 cat_cow: pop 0.0000 mm, jump 0.10 deg/s, accel 35 (limit 800), knee 97.0
+smooth m1 supine_twist: pop 0.0000 mm, jump 0.05 deg/s, accel 1 (limit 800), knee 95.0
+smooth m1 mountain_pose: pop 0.0000 mm, jump 0.07 deg/s, accel 1 (limit 800), knee 7.3
+smooth m1 seated_forward_fold: pop 0.0000 mm, jump 0.11 deg/s, accel 8 (limit 800), knee 12.0
+smooth m1 tree_pose: pop 0.0000 mm, jump 0.02 deg/s, accel 1 (limit 800), knee 91.8
+smooth m1 downward_dog: pop 0.0000 mm, jump 0.10 deg/s, accel 8 (limit 800), knee 9.2
+smooth m1 triangle_pose: pop 0.0000 mm, jump 0.06 deg/s, accel 1 (limit 800), knee 3.1
+smooth m1 warrior_2: pop 0.0000 mm, jump 0.07 deg/s, accel 1 (limit 800), knee 79.3
+deform f0 split_squat: vertices 0.184 mm, props 0.000 mm
+deform f0 lunge: vertices 0.095 mm, props 0.000 mm
+deform f0 lunge_reverse: vertices 0.162 mm, props 0.000 mm
+deform f0 push_up: vertices 0.112 mm, props 0.000 mm
+deform f0 push_up_knees: vertices 0.114 mm, props 0.000 mm
+deform f0 close_grip_push_up: vertices 0.182 mm, props 0.000 mm
+deform f0 plank_high: vertices 0.160 mm, props 0.000 mm
+deform f0 plank: vertices 0.010 mm, props 0.000 mm
+deform f0 curl: vertices 0.149 mm, props 0.075 mm
+deform f0 front_raise: vertices 0.166 mm, props 0.114 mm
+deform f0 lateral_raise: vertices 0.191 mm, props 0.110 mm
+deform f0 squat_goblet: vertices 0.078 mm, props 0.020 mm
+deform f0 squat_sumo: vertices 0.141 mm, props 0.024 mm
+deform f0 walk: vertices 0.171 mm, props 0.000 mm
+deform f0 jog: vertices 0.119 mm, props 0.000 mm
+deform f0 squat: vertices 0.081 mm, props 0.000 mm
+deform f0 chair_pose: vertices 0.099 mm, props 0.000 mm
+deform f0 corpse_pose: vertices 0.063 mm, props 0.000 mm
+deform f0 child_pose: vertices 0.056 mm, props 0.000 mm
+deform f0 cat_cow: vertices 0.050 mm, props 0.000 mm
+deform f0 supine_twist: vertices 0.096 mm, props 0.000 mm
+deform f0 mountain_pose: vertices 0.085 mm, props 0.000 mm
+deform f0 seated_forward_fold: vertices 0.106 mm, props 0.000 mm
+deform f0 tree_pose: vertices 0.068 mm, props 0.000 mm
+deform f0 downward_dog: vertices 0.078 mm, props 0.000 mm
+deform f0 triangle_pose: vertices 0.095 mm, props 0.000 mm
+deform f0 warrior_2: vertices 0.127 mm, props 0.000 mm
+deform f1 split_squat: vertices 0.184 mm, props 0.000 mm
+deform f1 lunge: vertices 0.091 mm, props 0.000 mm
+deform f1 lunge_reverse: vertices 0.163 mm, props 0.000 mm
+deform f1 push_up: vertices 0.113 mm, props 0.000 mm
+deform f1 push_up_knees: vertices 0.111 mm, props 0.000 mm
+deform f1 close_grip_push_up: vertices 0.182 mm, props 0.000 mm
+deform f1 plank_high: vertices 0.161 mm, props 0.000 mm
+deform f1 plank: vertices 0.010 mm, props 0.000 mm
+deform f1 curl: vertices 0.149 mm, props 0.075 mm
+deform f1 front_raise: vertices 0.165 mm, props 0.114 mm
+deform f1 lateral_raise: vertices 0.190 mm, props 0.110 mm
+deform f1 squat_goblet: vertices 0.078 mm, props 0.019 mm
+deform f1 squat_sumo: vertices 0.141 mm, props 0.024 mm
+deform f1 walk: vertices 0.171 mm, props 0.000 mm
+deform f1 jog: vertices 0.119 mm, props 0.000 mm
+deform f1 squat: vertices 0.082 mm, props 0.000 mm
+deform f1 chair_pose: vertices 0.097 mm, props 0.000 mm
+deform f1 corpse_pose: vertices 0.063 mm, props 0.000 mm
+deform f1 child_pose: vertices 0.055 mm, props 0.000 mm
+deform f1 cat_cow: vertices 0.051 mm, props 0.000 mm
+deform f1 supine_twist: vertices 0.097 mm, props 0.000 mm
+deform f1 mountain_pose: vertices 0.085 mm, props 0.000 mm
+deform f1 seated_forward_fold: vertices 0.106 mm, props 0.000 mm
+deform f1 tree_pose: vertices 0.069 mm, props 0.000 mm
+deform f1 downward_dog: vertices 0.078 mm, props 0.000 mm
+deform f1 triangle_pose: vertices 0.095 mm, props 0.000 mm
+deform f1 warrior_2: vertices 0.127 mm, props 0.000 mm
+deform m0 split_squat: vertices 0.191 mm, props 0.000 mm
+deform m0 lunge: vertices 0.092 mm, props 0.000 mm
+deform m0 lunge_reverse: vertices 0.166 mm, props 0.000 mm
+deform m0 push_up: vertices 0.111 mm, props 0.000 mm
+deform m0 push_up_knees: vertices 0.181 mm, props 0.000 mm
+deform m0 close_grip_push_up: vertices 0.179 mm, props 0.000 mm
+deform m0 plank_high: vertices 0.159 mm, props 0.000 mm
+deform m0 plank: vertices 0.016 mm, props 0.000 mm
+deform m0 curl: vertices 0.154 mm, props 0.076 mm
+deform m0 front_raise: vertices 0.172 mm, props 0.115 mm
+deform m0 lateral_raise: vertices 0.198 mm, props 0.112 mm
+deform m0 squat_goblet: vertices 0.093 mm, props 0.029 mm
+deform m0 squat_sumo: vertices 0.100 mm, props 0.028 mm
+deform m0 walk: vertices 0.175 mm, props 0.000 mm
+deform m0 jog: vertices 0.121 mm, props 0.000 mm
+deform m0 squat: vertices 0.094 mm, props 0.000 mm
+deform m0 chair_pose: vertices 0.104 mm, props 0.000 mm
+deform m0 corpse_pose: vertices 0.067 mm, props 0.000 mm
+deform m0 child_pose: vertices 0.060 mm, props 0.000 mm
+deform m0 cat_cow: vertices 0.061 mm, props 0.000 mm
+deform m0 supine_twist: vertices 0.101 mm, props 0.000 mm
+deform m0 mountain_pose: vertices 0.089 mm, props 0.000 mm
+deform m0 seated_forward_fold: vertices 0.111 mm, props 0.000 mm
+deform m0 tree_pose: vertices 0.071 mm, props 0.000 mm
+deform m0 downward_dog: vertices 0.082 mm, props 0.000 mm
+deform m0 triangle_pose: vertices 0.099 mm, props 0.000 mm
+deform m0 warrior_2: vertices 0.134 mm, props 0.000 mm
+deform m1 split_squat: vertices 0.191 mm, props 0.000 mm
+deform m1 lunge: vertices 0.092 mm, props 0.000 mm
+deform m1 lunge_reverse: vertices 0.167 mm, props 0.000 mm
+deform m1 push_up: vertices 0.111 mm, props 0.000 mm
+deform m1 push_up_knees: vertices 0.177 mm, props 0.000 mm
+deform m1 close_grip_push_up: vertices 0.179 mm, props 0.000 mm
+deform m1 plank_high: vertices 0.159 mm, props 0.000 mm
+deform m1 plank: vertices 0.016 mm, props 0.000 mm
+deform m1 curl: vertices 0.154 mm, props 0.076 mm
+deform m1 front_raise: vertices 0.172 mm, props 0.115 mm
+deform m1 lateral_raise: vertices 0.198 mm, props 0.112 mm
+deform m1 squat_goblet: vertices 0.095 mm, props 0.027 mm
+deform m1 squat_sumo: vertices 0.100 mm, props 0.027 mm
+deform m1 walk: vertices 0.175 mm, props 0.000 mm
+deform m1 jog: vertices 0.121 mm, props 0.000 mm
+deform m1 squat: vertices 0.095 mm, props 0.000 mm
+deform m1 chair_pose: vertices 0.105 mm, props 0.000 mm
+deform m1 corpse_pose: vertices 0.067 mm, props 0.000 mm
+deform m1 child_pose: vertices 0.059 mm, props 0.000 mm
+deform m1 cat_cow: vertices 0.063 mm, props 0.000 mm
+deform m1 supine_twist: vertices 0.102 mm, props 0.000 mm
+deform m1 mountain_pose: vertices 0.089 mm, props 0.000 mm
+deform m1 seated_forward_fold: vertices 0.111 mm, props 0.000 mm
+deform m1 tree_pose: vertices 0.071 mm, props 0.000 mm
+deform m1 downward_dog: vertices 0.082 mm, props 0.000 mm
+deform m1 triangle_pose: vertices 0.098 mm, props 0.000 mm
+deform m1 warrior_2: vertices 0.134 mm, props 0.000 mm
+parity f0 split_squat: 0.0153 deg, 0.0219 mm
+parity f0 lunge: 0.0132 deg, 0.0283 mm
+parity f0 lunge_reverse: 0.0153 deg, 0.0281 mm
+parity f0 push_up: 0.0172 deg, 0.0247 mm
+parity f0 push_up_knees: 0.0131 deg, 0.0289 mm
+parity f0 close_grip_push_up: 0.0157 deg, 0.0267 mm
+parity f0 plank_high: 0.0105 deg, 0.0002 mm
+parity f0 plank: 0.0026 deg, 0.0000 mm
+parity f0 curl: 0.0158 deg, 0.0205 mm
+parity f0 front_raise: 0.0163 deg, 0.0238 mm
+parity f0 lateral_raise: 0.0174 deg, 0.0245 mm
+parity f0 squat_goblet: 0.0172 deg, 0.0222 mm
+parity f0 squat_sumo: 0.0189 deg, 0.0297 mm
+parity f0 walk: 0.0196 deg, 0.0158 mm
+parity f0 jog: 0.0153 deg, 0.0215 mm
+parity f0 squat: 0.0163 deg, 0.0250 mm
+parity f0 chair_pose: 0.0132 deg, 0.0188 mm
+parity f0 corpse_pose: 0.0142 deg, 0.0000 mm
+parity f0 child_pose: 0.0166 deg, 0.0000 mm
+parity f0 cat_cow: 0.0116 deg, 0.0282 mm
+parity f0 supine_twist: 0.0139 deg, 0.0000 mm
+parity f0 mountain_pose: 0.0112 deg, 0.0000 mm
+parity f0 seated_forward_fold: 0.0134 deg, 0.0083 mm
+parity f0 tree_pose: 0.0086 deg, 0.0000 mm
+parity f0 downward_dog: 0.0121 deg, 0.0000 mm
+parity f0 triangle_pose: 0.0138 deg, 0.0000 mm
+parity f0 warrior_2: 0.0150 deg, 0.0000 mm
+parity f1 split_squat: 0.0149 deg, 0.0215 mm
+parity f1 lunge: 0.0132 deg, 0.0266 mm
+parity f1 lunge_reverse: 0.0153 deg, 0.0271 mm
+parity f1 push_up: 0.0164 deg, 0.0243 mm
+parity f1 push_up_knees: 0.0156 deg, 0.0293 mm
+parity f1 close_grip_push_up: 0.0158 deg, 0.0266 mm
+parity f1 plank_high: 0.0105 deg, 0.0002 mm
+parity f1 plank: 0.0025 deg, 0.0000 mm
+parity f1 curl: 0.0157 deg, 0.0205 mm
+parity f1 front_raise: 0.0163 deg, 0.0240 mm
+parity f1 lateral_raise: 0.0174 deg, 0.0247 mm
+parity f1 squat_goblet: 0.0172 deg, 0.0250 mm
+parity f1 squat_sumo: 0.0189 deg, 0.0298 mm
+parity f1 walk: 0.0196 deg, 0.0158 mm
+parity f1 jog: 0.0153 deg, 0.0221 mm
+parity f1 squat: 0.0163 deg, 0.0245 mm
+parity f1 chair_pose: 0.0132 deg, 0.0191 mm
+parity f1 corpse_pose: 0.0142 deg, 0.0000 mm
+parity f1 child_pose: 0.0164 deg, 0.0000 mm
+parity f1 cat_cow: 0.0116 deg, 0.0282 mm
+parity f1 supine_twist: 0.0137 deg, 0.0000 mm
+parity f1 mountain_pose: 0.0112 deg, 0.0000 mm
+parity f1 seated_forward_fold: 0.0134 deg, 0.0083 mm
+parity f1 tree_pose: 0.0097 deg, 0.0000 mm
+parity f1 downward_dog: 0.0121 deg, 0.0000 mm
+parity f1 triangle_pose: 0.0139 deg, 0.0000 mm
+parity f1 warrior_2: 0.0150 deg, 0.0000 mm
+parity m0 split_squat: 0.0154 deg, 0.0228 mm
+parity m0 lunge: 0.0132 deg, 0.0267 mm
+parity m0 lunge_reverse: 0.0153 deg, 0.0268 mm
+parity m0 push_up: 0.0162 deg, 0.0291 mm
+parity m0 push_up_knees: 0.0161 deg, 0.0287 mm
+parity m0 close_grip_push_up: 0.0158 deg, 0.0269 mm
+parity m0 plank_high: 0.0101 deg, 0.0002 mm
+parity m0 plank: 0.0035 deg, 0.0000 mm
+parity m0 curl: 0.0153 deg, 0.0223 mm
+parity m0 front_raise: 0.0163 deg, 0.0270 mm
+parity m0 lateral_raise: 0.0179 deg, 0.0278 mm
+parity m0 squat_goblet: 0.0180 deg, 0.0288 mm
+parity m0 squat_sumo: 0.0162 deg, 0.0280 mm
+parity m0 walk: 0.0196 deg, 0.0161 mm
+parity m0 jog: 0.0153 deg, 0.0221 mm
+parity m0 squat: 0.0164 deg, 0.0259 mm
+parity m0 chair_pose: 0.0131 deg, 0.0202 mm
+parity m0 corpse_pose: 0.0149 deg, 0.0000 mm
+parity m0 child_pose: 0.0152 deg, 0.0000 mm
+parity m0 cat_cow: 0.0143 deg, 0.0256 mm
+parity m0 supine_twist: 0.0132 deg, 0.0000 mm
+parity m0 mountain_pose: 0.0112 deg, 0.0000 mm
+parity m0 seated_forward_fold: 0.0143 deg, 0.0076 mm
+parity m0 tree_pose: 0.0087 deg, 0.0000 mm
+parity m0 downward_dog: 0.0099 deg, 0.0000 mm
+parity m0 triangle_pose: 0.0158 deg, 0.0000 mm
+parity m0 warrior_2: 0.0150 deg, 0.0000 mm
+parity m1 split_squat: 0.0153 deg, 0.0227 mm
+parity m1 lunge: 0.0132 deg, 0.0276 mm
+parity m1 lunge_reverse: 0.0153 deg, 0.0273 mm
+parity m1 push_up: 0.0162 deg, 0.0291 mm
+parity m1 push_up_knees: 0.0157 deg, 0.0295 mm
+parity m1 close_grip_push_up: 0.0158 deg, 0.0269 mm
+parity m1 plank_high: 0.0101 deg, 0.0002 mm
+parity m1 plank: 0.0035 deg, 0.0000 mm
+parity m1 curl: 0.0153 deg, 0.0227 mm
+parity m1 front_raise: 0.0163 deg, 0.0276 mm
+parity m1 lateral_raise: 0.0179 deg, 0.0283 mm
+parity m1 squat_goblet: 0.0179 deg, 0.0275 mm
+parity m1 squat_sumo: 0.0159 deg, 0.0266 mm
+parity m1 walk: 0.0196 deg, 0.0160 mm
+parity m1 jog: 0.0153 deg, 0.0225 mm
+parity m1 squat: 0.0164 deg, 0.0263 mm
+parity m1 chair_pose: 0.0131 deg, 0.0210 mm
+parity m1 corpse_pose: 0.0149 deg, 0.0000 mm
+parity m1 child_pose: 0.0148 deg, 0.0000 mm
+parity m1 cat_cow: 0.0146 deg, 0.0256 mm
+parity m1 supine_twist: 0.0130 deg, 0.0000 mm
+parity m1 mountain_pose: 0.0112 deg, 0.0000 mm
+parity m1 seated_forward_fold: 0.0145 deg, 0.0076 mm
+parity m1 tree_pose: 0.0094 deg, 0.0000 mm
+parity m1 downward_dog: 0.0099 deg, 0.0000 mm
+parity m1 triangle_pose: 0.0163 deg, 0.0000 mm
+parity m1 warrior_2: 0.0150 deg, 0.0000 mm
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
