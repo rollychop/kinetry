@@ -682,12 +682,14 @@ fun main(args: Array<String>) {
                     r.setMuscles(mus)
                     r.setHighlight(FloatArray(mus.groups.size).also { MuscleMap.levelsFor(mus.groups, tags(id, "primaryMuscles"), tags(id, "secondaryMuscles"), it) })
                     r.showMuscles = true
+                    r.pose(m.stillTime())
                     for (p in listOf(OrbitCamera.Preset.THREE_QUARTER, OrbitCamera.Preset.BACK)) {
                         val cam = OrbitCamera(); cam.preset(p, instant = true); cam.aspect = 0.75f
                         ImageIO.write(sheet.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(dir, "$sex-muscles-${p.name.lowercase()}.png"))
                     }
                     r.showMuscles = false
                 }
+                r.pose(m.stillTime())
                 // a turn round the move while it plays (4 s, 120 frames)
                 val fdir = File(dir, "orbit-$sex").apply { mkdirs() }
                 val ctl = ViewerController(m, reduceMotion = false)
@@ -696,7 +698,7 @@ fun main(args: Array<String>) {
                 for (i in 0 until 120) {
                     ctl.drag(3f, 0f)
                     val d = ctl.frame(nanos)
-                    if (d.pose) r.pose(ctl.time)
+                    if (d.pose || i == 0) r.pose(ctl.time)
                     ImageIO.write(clipT.render(r, ctl.camera, HumanRenderer.Look.LIGHT), "png", File(fdir, "f%03d.png".format(i)))
                     nanos += 33_333_333L
                 }
