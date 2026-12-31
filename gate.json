@@ -1,0 +1,96 @@
+{
+ "files": [
+  {
+   "file": "makehuman_system_assets/skins/young_caucasian_female/young_lightskinned_female_diffuse.png",
+   "sha256": "b2a6ac8cd4f9febdb447368e29c76cd68410bb66e46d9dcfa2d5f75126eea8fc",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/skins/young_caucasian_male/young_lightskinned_male_diffuse.png",
+   "sha256": "862a26e335e958b70534cb5f0d7c47ef30ab148a56c42b3e9da969cf76f12963",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/eyes/high-poly/high-poly.obj",
+   "sha256": "da2493215b708a344c33dc72f2a9a5b8fa985dcc5a70ad3b208995cf871da8e1",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/eyes/materials/brown_eye.png",
+   "sha256": "4659691c7295ad6206c78b003e5fd0e5f91dcd53032fa914a229bb48cabe424b",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/eyes/materials/brownlight_eye.png",
+   "sha256": "3f43a4de70e446186dac1760cfa01dfe36d530ed7564208455395b0ebcdf788a",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/hair/ponytail01/ponytail01.obj",
+   "sha256": "d9f5fe96fbedbc8006220d87aad0e4a33d15286eb6b21f5929661cdc490ebf5a",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/hair/ponytail01/ponytail01_diffuse.png",
+   "sha256": "dcb364300cac06ce8bef91b2f7c0970baf310898bbdd06b0c6b884ee9306eb97",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/hair/short02/short02.obj",
+   "sha256": "48f979114adfa712165a69cc55c45a70831af1fb3cba8e2a89120f0c87407b64",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/hair/short02/short02_diffuse.png",
+   "sha256": "47fe33831a3929567c733356dd66243116e05df2ace1f884ddca0080b728229f",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/eyebrows/eyebrow010/eyebrow010.obj",
+   "sha256": "db7a9747ffdc534b10de584f2d140f2006cc528ffffb6eff5071fef2ed94dce9",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "makehuman_system_assets/eyebrows/eyebrow010/eyebrow010.png",
+   "sha256": "d0aca671c7d51008177a2a607dc8eba3d3e84935375c6fcac2f85841563e44f3",
+   "licence": "CC0-1.0",
+   "why": "packs json license"
+  },
+  {
+   "file": "GNM/LICENSE",
+   "sha256": "ba12fffb7f905c67daa3e0d9656e8638d3a0d0eee70862ec17da7db429be19f0",
+   "licence": "Apache-2.0",
+   "why": "pinned Apache 2.0 text"
+  },
+  {
+   "file": "gnm-v4 model card",
+   "sha256": "d10d5a701cd46638e3066633b4f93ccd29209210f825e69ee0c65a3cec79fceb",
+   "licence": "Apache-2.0",
+   "why": "Hugging Face front matter"
+  },
+  {
+   "file": "polyhaven/studio_small_09_1k.hdr",
+   "sha256": "e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45",
+   "licence": "CC0-1.0",
+   "why": "pinned SHA, polyhaven.com/license"
+  },
+  {
+   "file": "etc2comp/LICENSE",
+   "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+   "licence": "Apache-2.0",
+   "why": "tool at a pinned commit; its output only"
+  }
+ ],
+ "failed": [],
+ "ok": true
+}

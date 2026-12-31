@@ -1,0 +1,24 @@
+GNM: 37105 verts, 74000 tris, 64 control joints, 88 deformation joints; rig fields: ['collapsed_skinning_weights', 'control_joint_indices', 'from_flat_dict', 'has_helper_joints', 'identity', 'joint_names', 'num_control_joints', 'num_deformation_joints', 'skinning_weights', 'to_flat_dict', 'to_xnp', 'twist_driver_indices', 'twist_fractions', 'validate_for_model', 'without_twist']
+candidate 20: score f 3.168 m 2.723 leg/sole asymmetry 9.6 mm, height 1.718
+candidate 12: score f 2.985 m 2.524 leg/sole asymmetry 5.7 mm, height 1.655
+candidate 24: score f 2.706 m 2.386 leg/sole asymmetry 5.8 mm, height 1.699
+candidate 16: score f 2.682 m 2.394 leg/sole asymmetry 5.1 mm, height 1.665
+candidate 30: score f 2.679 m 2.252 leg/sole asymmetry 3.7 mm, height 1.688
+candidate  1: score f 2.678 m 2.238 leg/sole asymmetry 0.4 mm, height 1.719
+candidate 29: score f 2.659 m 2.289 leg/sole asymmetry 3.3 mm, height 1.632
+candidate 25: score f 2.530 m 1.949 leg/sole asymmetry 2.7 mm, height 1.709
+picked candidate 1 for f: {'height': 1.7187821187544614, 'female_score': 2.6778614459952133, 'male_score': 2.2380911371546586, 'asym_mm': 0.3552311100065708, 'hip_w': 0.37255094876845324, 'waist_w': 0.2860442880307647, 'chest_d': 0.2167316760852963, 'waist_d': 0.19006761240890052, 'shoulder_w': 0.33720967609746955, 'index': 1}
+FK check (rigmath parent*local vs GNM control transforms): max joint gap 0.000 mm
+gnm-f: 31750 verts, 63496 tris, 64 deformation joints, height 1.719 m, prune error 2.599 mm
+GNM: 37105 verts, 74000 tris, 64 control joints, 88 deformation joints; rig fields: ['collapsed_skinning_weights', 'control_joint_indices', 'from_flat_dict', 'has_helper_joints', 'identity', 'joint_names', 'num_control_joints', 'num_deformation_joints', 'skinning_weights', 'to_flat_dict', 'to_xnp', 'twist_driver_indices', 'twist_fractions', 'validate_for_model', 'without_twist']
+candidate 10: score f 2.374 m 2.570 leg/sole asymmetry 1.4 mm, height 1.770
+candidate 41: score f 2.847 m 2.540 leg/sole asymmetry 1.3 mm, height 1.745
+candidate  5: score f 2.731 m 2.465 leg/sole asymmetry 6.5 mm, height 1.763
+candidate 36: score f 2.378 m 2.427 leg/sole asymmetry 5.3 mm, height 1.742
+candidate 26: score f 2.617 m 2.328 leg/sole asymmetry 3.4 mm, height 1.829
+candidate 42: score f 2.249 m 2.323 leg/sole asymmetry 3.0 mm, height 1.736
+candidate 27: score f 2.503 m 2.283 leg/sole asymmetry 2.1 mm, height 1.742
+candidate 43: score f 2.625 m 2.265 leg/sole asymmetry 2.6 mm, height 1.749
+picked candidate 10 for m: {'height': 1.7701680471654981, 'female_score': 2.374478331628394, 'male_score': 2.5695572344861795, 'asym_mm': 1.4236419334436867, 'hip_w': 0.3414048706418203, 'waist_w': 0.2767651042376156, 'chest_d': 0.23322253629328915, 'waist_d': 0.2014093185085386, 'shoulder_w': 0.40114471293426346, 'index': 10}
+FK check (rigmath parent*local vs GNM control transforms): max joint gap 0.000 mm
+gnm-m: 31750 verts, 63496 tris, 64 deformation joints, height 1.770 m, prune error 2.571 mm

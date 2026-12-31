@@ -1,0 +1,39 @@
+{
+ "blender": {
+  "version": "4.5.18",
+  "file": "blender-4.5.18-linux-x64.tar.xz",
+  "url": "https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz",
+  "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
+  "newest": "4.5.18"
+ },
+ "gnmModel": {
+  "revision": "8d61589a34a9d2edbaf29a36bf280421f3aab632",
+  "url": "https://huggingface.co/google/gnm-v4/resolve/8d61589a34a9d2edbaf29a36bf280421f3aab632/v4_0/gnm_body.npz",
+  "card": "https://huggingface.co/google/gnm-v4/raw/8d61589a34a9d2edbaf29a36bf280421f3aab632/README.md",
+  "lfs_sha256": "262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353",
+  "cardData": {
+   "license": "apache-2.0",
+   "tags": [
+    "3d",
+    "computer-vision",
+    "human-head",
+    "human-body",
+    "mesh",
+    "3dmm",
+    "parametric-model",
+    "head-tracking",
+    "digital-humans"
+   ]
+  },
+  "files": [
+   ".gitattributes",
+   "README.md",
+   "v4_0/README.md",
+   "v4_0/checksums.sha256",
+   "v4_0/gnm_body.npz",
+   "v4_0/gnm_head.npz",
+   "v4_0/gnm_openxr_head.npz"
+  ]
+ },
+ "pinned": true
+}
