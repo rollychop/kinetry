@@ -277,6 +277,7 @@ private fun DownloadingCard(mus: MusclesState) {
             val text = when (p.wait.takeIf { p.state == H3dProgress.State.WAITING }) {
                 H3dWait.WIFI -> stringResource(R.string.h3d_muscles_waiting_wifi, total)
                 H3dWait.SPACE -> stringResource(R.string.h3d_muscles_waiting_space, total)
+                H3dWait.BATTERY -> stringResource(R.string.h3d_muscles_waiting_battery, total)
                 H3dWait.CONNECTION -> stringResource(R.string.h3d_muscles_waiting_connection, total)
                 null -> if (p.state == H3dProgress.State.WAITING) stringResource(R.string.h3d_muscles_waiting_connection, total)
                 else stringResource(R.string.h3d_downloading_mb, mb(p.done), mb(totalBytes))

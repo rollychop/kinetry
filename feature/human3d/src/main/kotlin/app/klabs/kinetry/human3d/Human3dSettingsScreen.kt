@@ -48,6 +48,7 @@ import app.klabs.kinetry.ui.kit.RowDivider
 import app.klabs.kinetry.ui.kit.RowGroup
 import app.klabs.kinetry.ui.kit.screenMargin
 import app.klabs.kinetry.ui.theme.Kt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -76,6 +77,7 @@ fun Human3dSettingsScreen(
     var refresh by remember { mutableIntStateOf(0) }
     var deleted by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
+    var checkResult by remember { mutableStateOf<CheckResult?>(null) }
     val installedBytes = remember(refresh, progress) { src.installedBytes() }
     val margin = screenMargin()
     val c = Kt.colors
@@ -136,14 +138,20 @@ fun Human3dSettingsScreen(
                         stringResource(R.string.h3d_auto), subtitle = stringResource(R.string.h3d_auto_sub),
                         checked = settings.autoDownload,
                         onCheckedChange = { v ->
-                            update { it.copy(autoDownload = v) }
-                            if (v) src.checkNow()
+                            // saved first, then it reaches queued work: off stops what the automatic set queued (C-B1)
+                            val n = settings.copy(autoDownload = v)
+                            scope.launch { st.update { it.copy(autoDownload = v) }; src.applySwitches(n) }
                         },
                     )
                     RowDivider()
                     KtRow(
                         stringResource(R.string.h3d_wifi_only), subtitle = stringResource(R.string.h3d_wifi_only_sub),
-                        checked = settings.wifiOnly, onCheckedChange = { v -> update { it.copy(wifiOnly = v) } },
+                        checked = settings.wifiOnly,
+                        onCheckedChange = { v ->
+                            // a download already waiting follows the new choice (C-S1)
+                            val n = settings.copy(wifiOnly = v)
+                            scope.launch { st.update { it.copy(wifiOnly = v) }; src.applySwitches(n) }
+                        },
                     )
                 }
             }
@@ -176,6 +184,7 @@ fun Human3dSettingsScreen(
                                                 H3dWait.WIFI -> R.string.h3d_waiting_wifi
                                                 H3dWait.CONNECTION -> R.string.h3d_waiting_connection
                                                 H3dWait.SPACE -> R.string.h3d_waiting_space
+                                                H3dWait.BATTERY -> R.string.h3d_waiting_battery
                                             },
                                             name, size,
                                         )
@@ -200,16 +209,35 @@ fun Human3dSettingsScreen(
                                 )
                             }
                         }
-                        if (settings.autoDownload) {
+                        // U-B2: only a build with a trusted key can check (no key: no index is ever fetched)
+                        if (settings.autoDownload && src.canCheck()) {
                             KtButton(
                                 stringResource(R.string.h3d_check_now),
-                                { checking = true; src.checkNow() },
+                                {
+                                    if (!checking) scope.launch {
+                                        checking = true
+                                        checkResult = try {
+                                            src.checkNow()
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            CheckResult.FAILED
+                                        }
+                                        // U-B1: "Checking…" only until the check ended; then its result or the new time
+                                        checking = false
+                                        refresh++
+                                    }
+                                },
                                 style = KtButtonStyle.Outlined,
                             )
                             val last = remember(refresh, progress) { src.lastChecked() }
                             Text(
                                 when {
                                     checking -> stringResource(R.string.h3d_checking)
+                                    checkResult == CheckResult.FAILED -> stringResource(R.string.h3d_check_failed)
+                                    checkResult == CheckResult.WAITING -> stringResource(
+                                        if (settings.wifiOnly || src.dataSaverOn()) R.string.h3d_check_waits_wifi else R.string.h3d_check_waits_connection,
+                                    )
                                     last > 0 -> stringResource(
                                         R.string.h3d_last_checked,
                                         android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString(),

@@ -6,7 +6,7 @@
 
     <!-- First open: setup card. -->
     <string name="h3d_setup_title">See this move in 3D</string>
-    <string name="h3d_setup_body">A 3D person does the move. Turn it all the way round, zoom in and slow it down. One download, then it works offline.</string>
+    <string name="h3d_setup_body">A 3D person does the move. Turn it all the way round, zoom in and slow it down. Works offline once it\'s downloaded.</string>
     <string name="h3d_body_title">Body</string>
     <string name="h3d_body_female">Female</string>
     <string name="h3d_body_male">Male</string>
@@ -87,7 +87,7 @@
     <string name="h3d_files">3D files on this phone</string>
     <string name="h3d_none_installed">None</string>
     <string name="h3d_delete">Delete 3D files</string>
-    <string name="h3d_deleted">3D files deleted.</string>
+    <string name="h3d_deleted">3D files deleted. They download again when you next open 3D.</string>
     <string name="h3d_privacy">Kinetry checks its own GitHub releases for 3D updates at most once a day when you open it, and downloads only files that changed. Every file is checked before use. Nothing is uploaded from your phone.</string>
     <string name="h3d_credits">Credits</string>
     <string name="h3d_credit_gnm">Body: GNM Body v4 by Google, Apache License 2.0, modified.</string>
@@ -209,11 +209,19 @@
     <string name="h3d_get_3d_size">Get 3D (%1$s)</string>
     <string name="h3d_setup_auto_note">The body and its muscle view download now and then update by themselves. You can turn this off in Settings → 3D view.</string>
     <string name="h3d_waiting_datasaver">%1$s body, %2$s, waits for Wi-Fi because Data Saver is on.</string>
-    <string name="h3d_body_downloads_auto">This body downloads by itself. The body you have stays until the new one is in.</string>
+    <string name="h3d_body_downloads_auto">This body downloads by itself. Your other body\'s files are deleted once it\'s in.</string>
     <string name="h3d_auto">Automatic 3D downloads</string>
     <string name="h3d_auto_sub">Gets the 3D files you use, and their updates, by itself. Off: only when you tap.</string>
     <string name="h3d_check_now">Check now</string>
     <string name="h3d_checking">Checking…</string>
     <string name="h3d_auto_note">Kinetry checks GitHub for new 3D files at most once a day when you open it.</string>
     <string name="h3d_last_checked">Last checked %1$s</string>
+
+    <!-- P1 fix round 1. -->
+    <string name="h3d_waiting_battery">%1$s body, %2$s, waits until your battery isn\'t low.</string>
+    <string name="h3d_muscles_waiting_battery">Muscles, %1$s, wait until your battery isn\'t low.</string>
+    <string name="h3d_setup_auto_note_sizes">The body (%1$s), then its muscle view (%2$s), download now and update by themselves. You can turn this off in Settings → 3D view.</string>
+    <string name="h3d_check_failed">Couldn\'t check. Try again later.</string>
+    <string name="h3d_check_waits_wifi">The check runs when you\'re on Wi-Fi.</string>
+    <string name="h3d_check_waits_connection">The check runs when you\'re online.</string>
 </resources>

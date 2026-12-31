@@ -4,7 +4,7 @@
     <string name="h3d_tab_3d">3D</string>
 
     <string name="h3d_setup_title">यह व्यायाम 3D में देखें</string>
-    <string name="h3d_setup_body">एक 3D व्यक्ति यह व्यायाम करता है। इसे पूरा घुमाकर देखें, ज़ूम करें और धीमा करें। एक बार डाउनलोड करें, फिर यह बिना इंटरनेट के चलता है।</string>
+    <string name="h3d_setup_body">एक 3D व्यक्ति यह व्यायाम करता है। इसे पूरा घुमाकर देखें, ज़ूम करें और धीमा करें। डाउनलोड होने के बाद यह बिना इंटरनेट के चलता है।</string>
     <string name="h3d_body_title">शरीर</string>
     <string name="h3d_body_female">महिला</string>
     <string name="h3d_body_male">पुरुष</string>
@@ -81,7 +81,7 @@
     <string name="h3d_files">इस फ़ोन पर 3D फ़ाइलें</string>
     <string name="h3d_none_installed">कोई नहीं</string>
     <string name="h3d_delete">3D फ़ाइलें मिटाएँ</string>
-    <string name="h3d_deleted">3D फ़ाइलें मिटा दी गईं।</string>
+    <string name="h3d_deleted">3D फ़ाइलें मिटा दी गईं। अगली बार 3D खोलने पर ये फिर डाउनलोड होंगी।</string>
     <string name="h3d_privacy">Kinetry खोलने पर दिन में ज़्यादा से ज़्यादा एक बार अपनी GitHub रिलीज़ में 3D अपडेट देखता है, और सिर्फ़ बदली हुई फ़ाइलें डाउनलोड करता है। हर फ़ाइल इस्तेमाल से पहले जाँची जाती है। आपके फ़ोन से कुछ भी अपलोड नहीं होता।</string>
     <string name="h3d_credits">श्रेय</string>
     <string name="h3d_credit_gnm">शरीर: Google का GNM Body v4, Apache License 2.0, बदला हुआ।</string>
@@ -199,11 +199,19 @@
     <string name="h3d_get_3d_size">3D लें (%1$s)</string>
     <string name="h3d_setup_auto_note">शरीर और उसका मांसपेशी व्यू अभी डाउनलोड होंगे और फिर अपने-आप अपडेट होंगे। इसे सेटिंग → 3D व्यू में बंद कर सकते हैं।</string>
     <string name="h3d_waiting_datasaver">%1$s शरीर, %2$s, वाई-फ़ाई का इंतज़ार कर रहा है क्योंकि डेटा सेवर चालू है।</string>
-    <string name="h3d_body_downloads_auto">यह शरीर अपने-आप डाउनलोड होगा। नया आने तक आपका मौजूदा शरीर बना रहेगा।</string>
+    <string name="h3d_body_downloads_auto">यह शरीर अपने-आप डाउनलोड होगा। इसके आते ही दूसरे शरीर की फ़ाइलें मिटा दी जाएँगी।</string>
     <string name="h3d_auto">3D फ़ाइलें अपने-आप डाउनलोड करें</string>
     <string name="h3d_auto_sub">आप जो 3D फ़ाइलें इस्तेमाल करते हैं, वे और उनके अपडेट अपने-आप आते हैं। बंद: सिर्फ़ टैप करने पर।</string>
     <string name="h3d_check_now">अभी जाँचें</string>
     <string name="h3d_checking">जाँच हो रही है…</string>
     <string name="h3d_auto_note">Kinetry खोलने पर दिन में ज़्यादा से ज़्यादा एक बार GitHub पर नई 3D फ़ाइलें देखता है।</string>
     <string name="h3d_last_checked">पिछली जाँच %1$s</string>
+
+    <!-- P1 fix round 1. -->
+    <string name="h3d_waiting_battery">%1$s शरीर, %2$s, बैटरी थोड़ी चार्ज होने का इंतज़ार कर रहा है।</string>
+    <string name="h3d_muscles_waiting_battery">मांसपेशियां, %1$s, बैटरी चार्ज होने का इंतज़ार।</string>
+    <string name="h3d_setup_auto_note_sizes">शरीर (%1$s), फिर उसका मांसपेशी व्यू (%2$s), अभी डाउनलोड होंगे और अपने-आप अपडेट होंगे। इसे सेटिंग → 3D व्यू में बंद कर सकते हैं।</string>
+    <string name="h3d_check_failed">जाँच नहीं हो सकी। बाद में फिर कोशिश करें।</string>
+    <string name="h3d_check_waits_wifi">वाई-फ़ाई मिलने पर जाँच होगी।</string>
+    <string name="h3d_check_waits_connection">इंटरनेट मिलने पर जाँच होगी।</string>
 </resources>

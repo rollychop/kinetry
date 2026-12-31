@@ -270,7 +270,14 @@ private fun SetupCard(
             )
             Text(stringResource(R.string.h3d_body_note), style = Kt.type.bodyS, color = c.inkMuted)
             // P1: one choice, then the files arrive and update by themselves (no Download tap after this)
-            if (tile.auto) Text(stringResource(R.string.h3d_setup_auto_note), style = Kt.type.bodyS, color = c.inkMuted)
+            if (tile.auto) {
+                // U-S3: the body's own size (what the waiting card then says) and the muscles' that follow it
+                val note = if (tile.bytes != null && extraBytes > 0) stringResource(
+                    R.string.h3d_setup_auto_note_sizes,
+                    Formatter.formatShortFileSize(context, tile.bytes), Formatter.formatShortFileSize(context, extraBytes),
+                ) else stringResource(R.string.h3d_setup_auto_note)
+                Text(note, style = Kt.type.bodyS, color = c.inkMuted)
+            }
             KtRow(
                 stringResource(R.string.h3d_wifi_only), checked = wifi,
                 onCheckedChange = { wifi = it; onWifi(it) }, horizontalPadding = 0.dp,
@@ -328,6 +335,7 @@ private fun ProgressCard(waiting: H3dWait?, body: Body, done: Long, total: Long,
                 H3dWait.WIFI -> stringResource(if (dataSaver) R.string.h3d_waiting_datasaver else R.string.h3d_waiting_wifi, name, size)
                 H3dWait.CONNECTION -> stringResource(R.string.h3d_waiting_connection, name, size)
                 H3dWait.SPACE -> stringResource(R.string.h3d_waiting_space, name, size)
+                H3dWait.BATTERY -> stringResource(R.string.h3d_waiting_battery, name, size)
                 null -> stringResource(R.string.h3d_downloading, Formatter.formatShortFileSize(context, done), size)
             }
             Text(text, style = Kt.type.titleS, color = c.ink, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
