@@ -267,6 +267,13 @@ void main() {
     vec3 edge = min(albedo + part * sp * (uTone - 1.0), whole);
     albedo = max(mix(edge, whole, smoothstep(0.8, 1.0, skin)), vec3(0.0));
     rough = mix(0.62, 0.52, skin);
+#ifdef XRAY
+    // Muscles mode: the glass takes no colour from the clothes. Their part of a texel is the toned skin paint, flat,
+    // so the logo print, the shorts' stripes and the garment edges don't show on the muscles as markings (logo review
+    // M1: the white print read as a pink tattoo on the trapezius through the 16 % glass); where the skin stays opaque
+    // (head, hands, feet) nothing changes
+    albedo = mix(mix(sp * uTone, albedo, skin), albedo, vOpaque);
+#endif
 #endif
     vec3 n = normalize(vNormal);
     vec3 v = normalize(uEye - vPos);

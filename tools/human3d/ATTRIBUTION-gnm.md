@@ -19,3 +19,6 @@ required; credited with thanks): the high-poly eyeball and its eye map (iris re-
 projected into our albedo. Studio lighting probe (studio-probe.kprb, a separate file of the release): made from Poly Haven
 "studio_small_09", CC0 1.0 (https://polyhaven.com/a/studio_small_09).
 The exact pins (source commits, file SHA-256s) are in human3d-manifest.json of the same release.
+
+The print on the tops (since human3d-v6) is the Kinetry logo, the app's own mark, © Kitewise, all rights reserved. It
+is not covered by the Apache License above or by any licence of the inputs, and may not be reused.

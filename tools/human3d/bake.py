@@ -16,7 +16,8 @@ What comes from where:
 - Clothes (our design, no source asset): female racerback sports top (v3: straps over the shoulders, round front
   scoop, J armholes, elastic under-bust band, 6 mm binding on every edge) + high-waist leggings, male tee + shorts;
   masks are rules on the rest-pose position and segment, so hems are straight on the body and continuous across
-  seams. Knit noise and a darker 4 mm hem band.
+  seams. Knit noise and a darker 4 mm hem band. v6: the Kinetry mark printed on both tops (logo.py), small on the
+  wearer's left chest and bigger on the upper back, placed by arc length on the rest-pose surface.
 - v2: hair is cards (parts.py); the albedo paints hair colour only on the scalp under them (scalp_alpha), brows from
   MakeHuman eyebrow010's alpha (CC0) projected front-on, soft lash lines from the eye spheres, feathered lips.
 - Skin mask (R6, --skin-mask): 1 where the shader may re-tint the skin, 0 on cloth, scalp and brows; the albedo's
@@ -48,10 +49,12 @@ DETAIL_TILE_M = 0.16    # metres covered by one tile of the skin detail block
 DETAIL_GAIN = 0.28      # high-pass luminance -> multiplicative skin detail (v4: halved, M2 UI critique #10: it read
                         # as stubble or dirt at 3x; the normal map carries the pores)
 SUPERSAMPLE = 2        # bake at 2x and box-filter down (anti-aliased mask edges)
+GUTTER_ZONE = 16       # fix round 1 (S1): output texels of gutter next to a logo print filled by dilation (mip 4 = 16)
 BLOCK = 256             # skin detail block (pixels of the 2048 source)
 BIND_M = 0.006          # v3: binding width along the female top's edges (m)
 # v3 normal map heights (m): skin relief per detail std, cloth above the skin, knit, binding, band seam, hem band
-HEIGHT_M = {"skin": 0.00003, "cloth": 0.0003, "knit": 0.00006, "binding": 0.0002, "seam": 0.00025, "hem": 0.00015}
+HEIGHT_M = {"skin": 0.00003, "cloth": 0.0003, "knit": 0.00006, "binding": 0.0002, "seam": 0.00025, "hem": 0.00015,
+            "print": 0.00012}   # v6: the logo print stands a little proud and smooth (no knit under it)
 
 
 def srgb_to_lin(c):
@@ -669,6 +672,38 @@ def tangent_normals(body, tri, filled, Hg, Nn):
     return nt / np.linalg.norm(nt, axis=1, keepdims=True)
 
 
+def print_logo(body, n, filled, P, Nn, seg, J, g, col, knit):
+    """v6: prints the Kinetry mark (logo.py) on the top. The texel size (m) is the median spacing of neighbouring top
+    texels in the rest pose. Stops the bake when a print would come within logo.MARGIN_M of a garment edge, hem,
+    band, binding or the band's seam (it would be cut or pulled over an edge)."""
+    import logo
+    grid = np.zeros((n, n), bool)
+    grid[filled] = g["top"]
+    Pg = np.zeros((n, n, 3))
+    Pg[filled] = P
+    both = grid[:, 1:] & grid[:, :-1]
+    texel_m = float(np.median(np.linalg.norm(Pg[:, 1:][both] - Pg[:, :-1][both], axis=1)))
+    cov, prints, near = logo.place(P, Nn, seg, J, body.sex, texel_m)
+    reach = BIND_M + logo.MARGIN_M + 0.002
+    dd = np.full((n, n), 1.0)
+    dd[grid] = edge_distance(Pg, grid, filled, reach)
+    edge_d = dd[filled]
+    keep = BIND_M + logo.MARGIN_M if body.sex == "f" else logo.MARGIN_M
+    open_fabric = g["top"] & ~g["band"] & ~g["hem"] & ~g["seam"] & (edge_d > keep)
+    bad = int((near & ~open_fabric).sum())
+    if bad:
+        raise SystemExit(f"logo: {bad} texels of a print within {logo.MARGIN_M * 1000:.0f} mm of a garment edge")
+    for k in cov:
+        cov[k] = cov[k] * g["top"]
+    col = col.copy()
+    col[g["top"]] = logo.composite(col[g["top"]], {k: v[g["top"]] for k, v in cov.items()}, knit[g["top"]],
+                                   srgb_to_lin)
+    ink = cov["figure"] + cov["accent"] + cov["ground"]
+    g["logo"] = ink > 0.5
+    return col, {"_ink": ink, "texel_mm": round(texel_m * 1000, 3), "margin_mm": logo.MARGIN_M * 1000, "prints": prints,
+                 "ink_srgb": logo.INK, "opacity": logo.OPACITY}
+
+
 def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None):
     """Bakes at ss x the size and box-filters down in linear light: every mask edge (hems, stripes, neckline, hair
     line) is anti-aliased instead of a texel staircase."""
@@ -740,20 +775,50 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
         col[g["band"]] *= 0.9
         col[g["seam"]] *= 0.72
         g["bind"] = bind > 0.5
+    # v6: the Kinetry mark printed on the top (logo.py): small on the wearer's left chest, bigger on the upper back
+    col_plain = col
+    col, logo_info = print_logo(body, n, filled, P, Nn, seg, J, g, col, knit)
     # skin mask (R6): where the shader may re-tint the skin tone (not cloth, scalp hair or brows)
     cloth = (g["top"] | g["bottom"] | g["stripe"]).astype(float)
     skin_m = (1 - cloth) * (1 - scalp) * (1 - 0.9 * brow)
 
     img = np.zeros((n, n, 3))
     img[filled] = col
+    raw = img.copy()
+    # the gutter is pushed and pulled from the colours before the print (fix round 1, S1): push-pull's coarse block
+    # averages took the ink into the gutter far from a print (up to 144/255 lighter than v5), and the mips pulled that
+    # into the spine seam as a light line; only the zone next to a print (below) takes the print's colours
+    img = np.zeros((n, n, 3))
+    img[filled] = col_plain
     img = push_pull(img, filled)
+    img[filled] = col
+    cg = np.zeros((n, n))
+    cg[filled] = (g["top"] | g["bottom"]).astype(float) + 2.0 * g["stripe"]
+    # v6: the back print crosses the UV seam at the spine. Near a print the gutter takes its own island's colours by
+    # dilation instead of push-pull's coarse block averages (a grey seam line through the print when the viewer
+    # filters across the island border), and its garment edge value too, so the edge softening below doesn't take the
+    # island border for a garment edge and blur the print there. Elsewhere the gutter is v5's. Fix round 1 (S1): the
+    # zone reaches GUTTER_ZONE output texels (was 6), past what mip 4's 16 x 16 blocks average, so no mip down to 4
+    # mixes a coarse gutter average into the print at the seam. (np.roll wraps at the atlas border: the wrapped part is
+    # gutter of the far side, filled by its own nearest island, harmless.)
+    lg = np.zeros((n, n), bool)
+    lg[filled] = g["logo"]
+    zone = lg.copy()
+    reach = GUTTER_ZONE * ss
+    for _ in range(reach // 4):   # rounds of a 9 x 9 box: within reach bake texels of a print
+        zone = sum(np.roll(np.roll(zone, dy, 0), dx, 1) for dy in range(-4, 5) for dx in range(-4, 5)) > 0
+    zone &= ~filled
+    if zone.any():
+        dimg, dfill = dilate(raw, filled, rounds=reach)
+        dcg, _ = dilate(cg[..., None], filled, rounds=reach)
+        repl = zone & dfill
+        img[repl] = dimg[repl]
+        cg[repl] = dcg[repl, 0]
     down = lambda a: a.reshape(n_out, ss, n_out, ss, *a.shape[2:]).mean((1, 3))
     lin = down(img)
     # v4 (M2 UI critique #9): hard cloth/skin colour edges (straps, racerback, waistband, neckline, hems, stripes)
     # softened over about 2 texels before ETC2, whose 4x4 blocks fringed them with pink/blue specks; the normal map
     # keeps the edge sharp
-    cg = np.zeros((n, n))
-    cg[filled] = (g["top"] | g["bottom"]).astype(float) + 2.0 * g["stripe"]
     cm = down(cg)
     k3 = lambda a: sum(np.roll(np.roll(a, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
     edge = np.clip(4 * np.abs(k3(cm) - cm) + 2 * (k3(cm ** 2) - k3(cm) ** 2), 0, 1)
@@ -790,7 +855,9 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
     cd = np.full((n, n), 1.0)
     cd[cg] = edge_distance(Pg, cg, filled, 0.004)
     rise = smooth(cd[filled], 0.0, 0.0025)
-    hgt = hgt + cloth * rise * (HEIGHT_M["cloth"] + HEIGHT_M["knit"] * value_noise(P, 0.0025, 11))
+    ink = np.clip(logo_info.pop("_ink"), 0, 1) if "_ink" in logo_info else np.zeros(len(P))
+    hgt = hgt + cloth * rise * (HEIGHT_M["cloth"] + HEIGHT_M["knit"] * value_noise(P, 0.0025, 11) * (1 - ink))
+    hgt = hgt + HEIGHT_M["print"] * ink
     if body.sex == "f":
         hgt = hgt + HEIGHT_M["binding"] * bind - HEIGHT_M["seam"] * g["seam"]
     hgt = hgt + HEIGHT_M["hem"] * g["hem"] * cloth
@@ -826,7 +893,7 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
             "skin_srgb": SKIN_SRGB[body.sex], "cloth_srgb": cl, "hair_srgb": HAIR_SRGB[body.sex],
             "skin_mask": {"size": MASK_SIZE, "mean": round(float(mask.mean() / 255), 4)},
             "texels": {k: int(np.asarray(v > 0.5).sum()) for k, v in g.items()},
-            "brow_texels": int((brow > 0.5).sum()), "scalp_texels": int((scalp > 0.5).sum())}
+            "brow_texels": int((brow > 0.5).sum()), "scalp_texels": int((scalp > 0.5).sum()), "logo": logo_info}
     if ao_info:
         info["ao"] = ao_info
     return out, masks, mask, info, nmap, aomap
