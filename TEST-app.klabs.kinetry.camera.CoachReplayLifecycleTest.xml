@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.camera.CoachReplayLifecycleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T05:44:35.279Z" hostname="runnervmee2he" time="0.746">
+  <properties/>
+  <testcase name="theReplayOutlivesTheAppBeingKilledWithTheSummaryUp" classname="app.klabs.kinetry.camera.CoachReplayLifecycleTest" time="0.185"/>
+  <testcase name="replaysOffRecordsNothing" classname="app.klabs.kinetry.camera.CoachReplayLifecycleTest" time="0.073"/>
+  <testcase name="aWorkoutsSetCarriesItsReplayAndSavesIt" classname="app.klabs.kinetry.camera.CoachReplayLifecycleTest" time="0.081"/>
+  <testcase name="saveKeepsTheReplayAndLinksIt" classname="app.klabs.kinetry.camera.CoachReplayLifecycleTest" time="0.215"/>
+  <testcase name="leavingMidSetDeletesTheReplay" classname="app.klabs.kinetry.camera.CoachReplayLifecycleTest" time="0.065"/>
+  <testcase name="discardDeletesTheReplay" classname="app.klabs.kinetry.camera.CoachReplayLifecycleTest" time="0.122"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

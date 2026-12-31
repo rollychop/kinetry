@@ -1,0 +1,14 @@
+Compared 1102 screenshots (1102 base, 1102 new): 13 differences
+  changed  82b-h3d-waiting-connection-big-text.png: 989 pixels changed, box x543-722 y436-500
+  changed  82b-h3d-waiting-connection-dark.png: 431 pixels changed, box x401-426 y422-458
+  changed  82b-h3d-waiting-connection-hindi.png: 431 pixels changed, box x346-371 y422-458
+  changed  82b-h3d-waiting-connection-light.png: 431 pixels changed, box x401-426 y422-458
+  changed  83-h3d-downloading-big-text.png: 52 pixels changed, box x358-367 y642-659
+  changed  83-h3d-downloading-dark.png: 52 pixels changed, box x358-367 y506-523
+  changed  83-h3d-downloading-hindi.png: 52 pixels changed, box x358-367 y514-531
+  changed  83-h3d-downloading-light.png: 52 pixels changed, box x358-367 y506-523
+  changed  86c-h3d-walk-hindi.png: 1131022 pixels changed, box x58-1019 y171-2180
+  changed  97e-breath-licences-big-text.png: 684 pixels changed, box x461-488 y1301-1344
+  changed  97e-breath-licences-dark.png: 308 pixels changed, box x339-356 y855-882
+  changed  97e-breath-licences-hindi.png: 309 pixels changed, box x339-356 y855-882
+  changed  97e-breath-licences-light.png: 309 pixels changed, box x339-356 y855-882

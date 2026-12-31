@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.PlayerFixesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T05:45:17.903Z" hostname="runnervmee2he" time="0.77">
+  <properties/>
+  <testcase name="holdsAndSideSwitchesShowATimerNotification" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.035"/>
+  <testcase name="aRestThatRunsOutSaysSoAndSkippingDoesNot" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.035"/>
+  <testcase name="aFailedSaveKeepsTheWorkoutAndDoesNotThrow" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.034"/>
+  <testcase name="summaryIsWorkedOutOffTheMainThreadWhenDone" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.099"/>
+  <testcase name="discardingTheUnfinishedOneLetsTheNewOneBeSaved" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.061"/>
+  <testcase name="aNewWorkoutAsksAboutTheUnfinishedOneAndResumeTakesItUp" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.243"/>
+  <testcase name="twoSavesAtOnceStoreOneSession" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.035"/>
+  <testcase name="openingAndLeavingWithoutASetWritesNoDraft" classname="app.klabs.kinetry.ui.player.PlayerFixesTest" time="0.225"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

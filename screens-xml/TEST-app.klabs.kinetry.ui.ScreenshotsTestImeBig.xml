@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTestImeBig" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-31T06:01:13.729Z" hostname="runnervmee2he" time="21.0">
+  <properties/>
+  <testcase name="plateName" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="12.415"/>
+  <testcase name="measureNeck" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="1.132"/>
+  <testcase name="customFood" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.879"/>
+  <testcase name="targets" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.821"/>
+  <testcase name="quickAdd" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.469"/>
+  <testcase name="measureScale" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.515"/>
+  <testcase name="measureWaist" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.69"/>
+  <testcase name="profile" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.941"/>
+  <testcase name="library" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="1.06"/>
+  <testcase name="setupAbout" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.403"/>
+  <testcase name="weighIn" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.461"/>
+  <testcase name="videoLink" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.648"/>
+  <testcase name="planBuilder" classname="app.klabs.kinetry.ui.ScreenshotsTestImeBig" time="0.562"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

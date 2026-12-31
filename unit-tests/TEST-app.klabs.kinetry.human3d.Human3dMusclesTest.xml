@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dMusclesTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-31T05:40:17.234Z" hostname="runnervmee2he" time="3.719">
+  <properties/>
+  <testcase name="anotherBodysMusclesDownloadIsNotShownAsThisBodys" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.184"/>
+  <testcase name="aMusclesFileThatFailsToLoadIsRemovedAndTheUserIsToldWhy" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.42"/>
+  <testcase name="theApkCarriesMusclePinsForBothBodiesOnTheAppsOwnRelease" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.164"/>
+  <testcase name="skinOrMusclesIsKeptAcrossProcessDeathBothWays" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.58"/>
+  <testcase name="aMusclesLoadThatRunsOutOfMemoryKeepsTheFiles" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.288"/>
+  <testcase name="aMusclesDownloadFetchesOnlyThatPackAndReadsOfflineAtBothLods" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.369"/>
+  <testcase name="theCreditShowsOnTheOfferTheViewAndFullScreenAndTheIllustrativeLineWhereverMusclesShow" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.248"/>
+  <testcase name="aMusclesZipNeedsItsLicenceAttributionPlainNamesAndPinnedLods" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.627"/>
+  <testcase name="nothingDownloadsBeforeTheTapAndTheTapKeepsTheWifiSetting" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.2"/>
+  <testcase name="talkBackHearsTheMainAndAlsoMusclesByName" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.104"/>
+  <testcase name="deleteOrADiscardWhileTheMusclesAreLoadedTakesThemAwayAndKeepsTheBody" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.146"/>
+  <testcase name="theViewAndFullScreenCarryTheCreditAndTheIllustrativeLine" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.194"/>
+  <testcase name="aMoveThatLightsNothingSaysSoInTheLegendAndToTalkBack" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.096"/>
+  <testcase name="aCutOrBentMusclesDownloadIsNotInstalledAndTheNextTryFinishes" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.092"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

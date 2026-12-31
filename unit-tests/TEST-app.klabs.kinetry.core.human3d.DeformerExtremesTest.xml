@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.DeformerExtremesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T05:37:49.320Z" hostname="runnervmee2he" time="0.779">
+  <properties/>
+  <testcase name="clipTimesFarOutsideTheLoopGiveTheWrappedPose" classname="app.klabs.kinetry.core.human3d.DeformerExtremesTest" time="0.051"/>
+  <testcase name="feetStayPlantedOnTheMeshThroughEveryLoop" classname="app.klabs.kinetry.core.human3d.DeformerExtremesTest" time="0.408"/>
+  <testcase name="extremePosesStayFiniteWithUnitNormalsAndNothingFliesOff" classname="app.klabs.kinetry.core.human3d.DeformerExtremesTest" time="0.255"/>
+  <testcase name="theLoopWrapHasNoPopOnTheMesh" classname="app.klabs.kinetry.core.human3d.DeformerExtremesTest" time="0.064"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
