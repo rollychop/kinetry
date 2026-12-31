@@ -49,6 +49,7 @@ DETAIL_TILE_M = 0.16    # metres covered by one tile of the skin detail block
 DETAIL_GAIN = 0.28      # high-pass luminance -> multiplicative skin detail (v4: halved, M2 UI critique #10: it read
                         # as stubble or dirt at 3x; the normal map carries the pores)
 SUPERSAMPLE = 2        # bake at 2x and box-filter down (anti-aliased mask edges)
+GUTTER_ZONE = 16       # fix round 1 (S1): output texels of gutter next to a logo print filled by dilation (mip 4 = 16)
 BLOCK = 256             # skin detail block (pixels of the 2048 source)
 BIND_M = 0.006          # v3: binding width along the female top's edges (m)
 # v3 normal map heights (m): skin relief per detail std, cloth above the skin, knit, binding, band seam, hem band
@@ -775,6 +776,7 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
         col[g["seam"]] *= 0.72
         g["bind"] = bind > 0.5
     # v6: the Kinetry mark printed on the top (logo.py): small on the wearer's left chest, bigger on the upper back
+    col_plain = col
     col, logo_info = print_logo(body, n, filled, P, Nn, seg, J, g, col, knit)
     # skin mask (R6): where the shader may re-tint the skin tone (not cloth, scalp hair or brows)
     cloth = (g["top"] | g["bottom"] | g["stripe"]).astype(float)
@@ -783,22 +785,32 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
     img = np.zeros((n, n, 3))
     img[filled] = col
     raw = img.copy()
+    # the gutter is pushed and pulled from the colours before the print (fix round 1, S1): push-pull's coarse block
+    # averages took the ink into the gutter far from a print (up to 144/255 lighter than v5), and the mips pulled that
+    # into the spine seam as a light line; only the zone next to a print (below) takes the print's colours
+    img = np.zeros((n, n, 3))
+    img[filled] = col_plain
     img = push_pull(img, filled)
+    img[filled] = col
     cg = np.zeros((n, n))
     cg[filled] = (g["top"] | g["bottom"]).astype(float) + 2.0 * g["stripe"]
     # v6: the back print crosses the UV seam at the spine. Near a print the gutter takes its own island's colours by
-    # dilation (12 texels) instead of push-pull's coarse block averages (a grey seam line through the print when the
-    # viewer filters across the island border), and its garment edge value too, so the edge softening below doesn't
-    # take the island border for a garment edge and blur the print there. Elsewhere the gutter is v5's.
+    # dilation instead of push-pull's coarse block averages (a grey seam line through the print when the viewer
+    # filters across the island border), and its garment edge value too, so the edge softening below doesn't take the
+    # island border for a garment edge and blur the print there. Elsewhere the gutter is v5's. Fix round 1 (S1): the
+    # zone reaches GUTTER_ZONE output texels (was 6), past what mip 4's 16 x 16 blocks average, so no mip down to 4
+    # mixes a coarse gutter average into the print at the seam. (np.roll wraps at the atlas border: the wrapped part is
+    # gutter of the far side, filled by its own nearest island, harmless.)
     lg = np.zeros((n, n), bool)
     lg[filled] = g["logo"]
     zone = lg.copy()
-    for _ in range(4):   # 4 rounds of a 7 x 7 box: within 12 texels of a print
-        zone = sum(np.roll(np.roll(zone, dy, 0), dx, 1) for dy in range(-3, 4) for dx in range(-3, 4)) > 0
+    reach = GUTTER_ZONE * ss
+    for _ in range(reach // 4):   # rounds of a 9 x 9 box: within reach bake texels of a print
+        zone = sum(np.roll(np.roll(zone, dy, 0), dx, 1) for dy in range(-4, 5) for dx in range(-4, 5)) > 0
     zone &= ~filled
     if zone.any():
-        dimg, dfill = dilate(raw, filled, rounds=12)
-        dcg, _ = dilate(cg[..., None], filled, rounds=12)
+        dimg, dfill = dilate(raw, filled, rounds=reach)
+        dcg, _ = dilate(cg[..., None], filled, rounds=reach)
         repl = zone & dfill
         img[repl] = dimg[repl]
         cg[repl] = dcg[repl, 0]
