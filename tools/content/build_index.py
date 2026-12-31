@@ -8,7 +8,9 @@
 Inputs: tools/human3d/human3d-manifest.json and tools/human3d/muscles3d-manifest.json (written by the pack
 publish jobs), tools/content/moves-src.json (the baked moves, our dumbbell, the exercise and archetype maps,
 captions and credits: written by the move baker, tools/motion, packs P2) and tools/content/index-src.json (the
-index's own seq; any moves, props, maps or credits there are added after the baked ones). Only the keys the app reads go in, values copied as they are. No URL is written:
+index's own seq, `files_release`: the content-files release the baked moves and props are published on, stamped on
+each of them as `release`; any moves, props, maps or credits there are added after the baked ones, with their own
+release). Only the keys the app reads go in, values copied as they are. No URL is written:
 the app builds every URL itself from the release tag and the file name (ContentUrls). The output is canonical
 (sorted keys, no spaces) so the same inputs always give the same bytes, which the publish job signs as they are.
 Standard library only.
@@ -26,6 +28,8 @@ REPO = "rollychop/kinetry"
 MUSCLES_FORMAT = 1
 CHANNELS = ("stable", "beta")
 STAMP = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
+# ContentUrls.isFilesTag: the first release of move and prop files, or a later full set under a new tag
+FILES_RELEASE = re.compile(r"content-files(-[1-9][0-9]{0,3})?")
 FILE = ("file", "sha256", "bytes")
 
 
@@ -60,11 +64,18 @@ def muscles_section(m):
 
 
 def merged(src, moves):
-    """The baked pieces (moves-src.json) first, then any listed in index-src.json."""
+    """The baked pieces (moves-src.json) first, each stamped with index-src.json's files_release, then any listed in
+    index-src.json."""
     moves = moves or {}
+    rel = src.get("files_release")
+    if rel is not None and not (isinstance(rel, str) and FILES_RELEASE.fullmatch(rel)):
+        raise SystemExit(f"files_release {rel!r}: content-files or content-files-<n>")
     out = {}
     for k in ("props", "moves", "credits"):
-        out[k] = list(moves.get(k, [])) + list(src.get(k, []))
+        baked = list(moves.get(k, []))
+        if rel is not None and k != "credits":
+            baked = [dict(e, release=rel) for e in baked]
+        out[k] = baked + list(src.get(k, []))
     for k in ("exercises", "archetypes"):
         d = dict(moves.get(k, {}))
         d.update(src.get(k, {}))

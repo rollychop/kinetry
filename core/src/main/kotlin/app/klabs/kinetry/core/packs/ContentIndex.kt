@@ -265,6 +265,14 @@ class ContentIndex private constructor(
             return best.mapValues { it.value.second }
         }
 
+        /** The release an entry's move or prop files are on: its `release` (a content-files tag), else the first one. */
+        fun filesRelease(o: JsonObject, what: String): String {
+            val r = o["release"]?.takeIf { it !is JsonNull } ?: return ContentUrls.FILES_TAG
+            val s = (r as? JsonPrimitive)?.takeIf { it.isString }?.content ?: fail("$what release")
+            if (!ContentUrls.isFilesTag(s)) fail("$what release")
+            return s
+        }
+
         fun prop(o: JsonObject, format: Int): Prop {
             val id = idOf(o)
             val kind = o.str("kind")
@@ -274,13 +282,14 @@ class ContentIndex private constructor(
             val bytes = o.long("bytes")
             if (bytes !in 1..MAX_PROP_FILE) fail("prop $id bytes")
             val sha = hex(o, "sha256", "prop $id")
-            return Prop(id, format, kind, file, bytes, sha, ContentUrls.asset(ContentUrls.FILES_TAG, file))
+            return Prop(id, format, kind, file, bytes, sha, ContentUrls.asset(filesRelease(o, "prop $id"), file))
         }
 
         fun move(o: JsonObject, format: Int, propIds: Set<String>, creditIds: Set<String>, rigs: Map<String, String>): Move {
             val id = idOf(o)
             val order = o.int("order")
             if (order !in 0..100_000) fail("move $id order")
+            val release = filesRelease(o, "move $id")
             val files = LinkedHashMap<String, MoveFile>()
             val all = o.obj("files")
             if (all.size > 8) fail("move $id: files")
@@ -292,7 +301,7 @@ class ContentIndex private constructor(
                 val bytes = f.long("bytes")
                 if (bytes !in 1..MAX_MOVE_FILE) fail("move $id bytes")
                 files[key] = MoveFile(vm.groupValues[1], vm.groupValues[2].ifEmpty { "0" }.toInt(), name, bytes, hex(f, "sha256", "move $id"),
-                    hex(f, "rig", "move $id"), ContentUrls.asset(ContentUrls.FILES_TAG, name))
+                    hex(f, "rig", "move $id"), ContentUrls.asset(release, name))
             }
             if (files.isEmpty()) fail("move $id: no files")
             val props = o.optArr("props", 4).map { p ->

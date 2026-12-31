@@ -70,7 +70,7 @@ class Human3dPacksTest {
 
     /** The published packs, and (P2) the baked moves and prop as committed (the content-files release's assets). */
     private fun bytesOf(url: String): ByteArray =
-        if ("/content-files/" in url) File(root, "tools/content/moves/" + url.substringAfterLast('/')).readBytes()
+        if (Regex("/content-files(-[0-9]+)?/").containsMatchIn(url)) File(root, "tools/content/moves/" + url.substringAfterLast('/')).readBytes()
         else File(packDir, url.substringAfterLast('/')).readBytes()
 
     /** Bytes of [body]'s move and prop files not installed yet (P2: they come with the body). */
@@ -86,7 +86,7 @@ class Human3dPacksTest {
         }
         // the first download fetches the body, the studio light and (P2) the body's moves and the dumbbell
         assertEquals(35, packs.moveEntries(Body.FEMALE).size)
-        assertTrue(packs.moveEntries(Body.FEMALE).all { it.urls.single().startsWith("https://github.com/rollychop/kinetry/releases/download/content-files/") })
+        assertTrue(packs.moveEntries(Body.FEMALE).all { it.urls.single().startsWith("https://github.com/rollychop/kinetry/releases/download/content-files-2/") })
         assertEquals(packs.bodyEntry(Body.FEMALE)!!.size + packs.probeEntry()!!.size + movesBytes(Body.FEMALE), packs.downloadBytes(Body.FEMALE))
     }
 

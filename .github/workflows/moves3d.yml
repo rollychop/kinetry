@@ -8,15 +8,16 @@ name: 3D moves (motion pack)
 #   played through the app's player, deformer and renderer (parity <= 0.05 deg / 0.1 mm, the same deformed body,
 #   loop seams, contacts and floor, joint limits, file caps, muscles under the skin, the centre of mass over the
 #   support, every frozen old reader in tools/content/readers), and a fresh bake must give exactly the committed bytes.
-# - publish (manual, never on main): uploads the committed files to the content-files prerelease. Assets are content
-#   named and never change: a name that is there with other bytes stops the job.
+# - publish (manual, never on main): creates the content-files-<n> prerelease the bundled index names (index-src.json
+#   files_release, stamped on every move and prop as `release`) with every file that index needs. It never writes to
+#   a release that exists (content-files and every earlier set stay as they are): a new set of files gets a new tag.
 # - gc (manual): lists content-files assets no shipped app or published index names (tools/content/gc_files.py);
 #   deletes them only with gc_delete. Never touches any other release.
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Upload the committed move and prop files to the content-files prerelease (never on main)
+        description: Create the new content-files-<n> prerelease the bundled index names, with every move and prop file (never on main)
         type: boolean
         default: false
       gc:
@@ -36,6 +37,8 @@ on:
       - 'tools/content/gc_files.py'
       - 'tools/content/readers/**'
       - 'tools/content/index-payload.json'
+      - 'tools/content/index-src.json'
+      - 'tools/content/build_index.py'
       - 'core/src/main/kotlin/app/klabs/kinetry/core/packs/**'
       - 'core/src/main/kotlin/app/klabs/kinetry/core/human3d/**'
       - 'core/src/main/kotlin/app/klabs/kinetry/core/render3d/**'
@@ -118,41 +121,78 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Upload new files to content-files
+      - name: The release the bundled index names, and its files
+        id: plan
         run: |
           set -e
-          TAG=content-files
-          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            printf '%s\n\n%s\n' "Kinetry 3D content files: baked moves (.kmove) and prop meshes (.kprop), © Kitewise, except the walk and jog moves (walk-*, jog-*), adapted from Carter et al. 2024, University of Bath data 1341, CC BY 4.0 (credit in the app's content index)." \
-              "Content-named and never changed: each file's SHA-256 is pinned in the app's content index (tools/content). Not app code; data only." > /tmp/notes.md
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" \
-              --title "3D content files (moves, props)" --notes-file /tmp/notes.md
-          fi
-          have=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name')
-          n=0
-          for f in tools/content/moves/*; do
-            name=$(basename "$f")
-            if echo "$have" | grep -qx "$name"; then
-              rm -rf /tmp/have; gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$name" -D /tmp/have
-              cmp -s "$f" "/tmp/have/$name" && { echo "same  $name"; continue; }
-              echo "$name is already published with other bytes (assets never change: bake under a new name)."; exit 1
+          # every move and prop the bundled index pins names one content-files-<n> release (index-src.json
+          # files_release); the full set goes there, so one release holds every file that index needs
+          python3 -I - <<'PY'
+          import json, os, re
+          d = json.load(open("tools/content/index-payload.json"))
+          entries = list(d.get("moves") or []) + list(d.get("props") or [])
+          tags = {e.get("release") or "content-files" for e in entries}
+          if len(tags) != 1:
+              raise SystemExit(f"the index names {sorted(tags)}: publish writes one new release with every file")
+          tag = tags.pop()
+          if not re.fullmatch(r"content-files-[1-9][0-9]{0,3}", tag):
+              raise SystemExit(f"{tag}: publish only creates a new content-files-<n> release (set files_release in tools/content/index-src.json)")
+          files = sorted({f["file"] for m in d.get("moves") or [] for f in m["files"].values()} | {p["file"] for p in d.get("props") or []})
+          for f in files:
+              if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*", f) or not os.path.isfile("tools/content/moves/" + f):
+                  raise SystemExit(f"{f}: not a committed file in tools/content/moves")
+          open("/tmp/files.txt", "w").write("\n".join("tools/content/moves/" + f for f in files) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
+              o.write(f"tag={tag}\n")
+          print(tag, len(files), "files")
+          PY
+      - name: Refuse any release or tag that exists
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          # assets never change and a release that exists is never written to: a new set of files gets a new tag
+          for path in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
+            if out=$(gh api "repos/$GITHUB_REPOSITORY/$path" 2>&1); then
+              echo "$TAG already exists ($path): bump files_release in tools/content/index-src.json"; exit 1
             fi
-            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$f"
-            echo "up    $name"; n=$((n + 1))
+            echo "$out" | grep -q "HTTP 404" || { echo "could not check $path: $out"; exit 1; }
           done
-          echo "$n new files"
+          # a draft holds no tag yet: refuse a draft of that name too
+          names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if printf '%s\n' "$names" | grep -qx "$TAG"; then
+            echo "a release (draft) named $TAG exists"; exit 1
+          fi
+      - name: Create the release with every file
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          set -e
+          printf '%s\n\n%s\n' "Kinetry 3D content files: baked moves (.kmove) and prop meshes (.kprop), © Kitewise, except the walk and jog moves (walk-*, jog-*), adapted from Carter et al. 2024, University of Bath data 1341, CC BY 4.0 (credit in the app's content index)." \
+            "Content-named and never changed: each file's SHA-256 is pinned in the app's content index (tools/content), which names this release. Not app code; data only." > /tmp/notes.md
+          mapfile -t files < /tmp/files.txt
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "3D content files (moves, props), set ${TAG##*-}" --notes-file /tmp/notes.md "${files[@]}"
+          echo "${#files[@]} files on $TAG"
       - name: Verify every pinned file is published as pinned
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
         run: |
           set -e
           python3 -I - <<'PY'
-          import hashlib, json, urllib.request
-          src = json.load(open("tools/content/moves-src.json"))
-          files = [f for m in src["moves"] for f in m["files"].values()] + src["props"]
+          import hashlib, json, os, time, urllib.request
+          tag = os.environ["TAG"]
+          d = json.load(open("tools/content/index-payload.json"))
+          files = [f for m in d["moves"] for f in m["files"].values()] + d["props"]
           for f in files:
-              url = "https://github.com/rollychop/kinetry/releases/download/content-files/" + f["file"]
-              d = urllib.request.urlopen(url, timeout=120).read()
-              assert len(d) == f["bytes"] and hashlib.sha256(d).hexdigest() == f["sha256"], f["file"]
-          print("ok", len(files), "files")
+              url = "https://github.com/rollychop/kinetry/releases/download/" + tag + "/" + f["file"]
+              for i in range(4):  # a just-made release's assets can take a moment to serve
+                  try:
+                      b = urllib.request.urlopen(url, timeout=120).read(); break
+                  except Exception:
+                      if i == 3: raise
+                      time.sleep(15)
+              assert len(b) == f["bytes"] and hashlib.sha256(b).hexdigest() == f["sha256"], f["file"]
+          print("ok", len(files), "files on", tag)
           PY
 
   gc:

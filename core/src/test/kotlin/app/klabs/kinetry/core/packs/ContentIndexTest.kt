@@ -10,6 +10,7 @@ import app.klabs.kinetry.core.packs.ContentTestKit.payload
 import app.klabs.kinetry.core.packs.ContentTestKit.store
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Rule
@@ -352,6 +353,35 @@ class ContentIndexTest {
         assertEquals("squat", idx.archetypes["squat"])
         assertEquals("CC-BY-4.0", idx.credits.getValue("bath_gait").licence)
         assertEquals("https://github.com/rollychop/kinetry/releases/download/content-files/dumbbell-1a2b3c4d.kprop", idx.props.getValue("dumbbell").url)
+    }
+
+    /** A later full set of move and prop files is on a new release (content-files-<n>): the entry names it. */
+    @Test fun aMoveAndPropOnALaterFilesReleaseAreFetchedFromThere() {
+        val prop = JsonObject(mapOf("id" to JsonPrimitive("dumbbell"), "format" to JsonPrimitive(1), "kind" to JsonPrimitive("rigid"),
+            "file" to JsonPrimitive("dumbbell-1a2b3c4d.kprop"), "bytes" to JsonPrimitive(9000), "sha256" to JsonPrimitive("c".repeat(64)),
+            "release" to JsonPrimitive("content-files-2")))
+        val idx = parseMoves { m ->
+            m["props"] = JsonArray(listOf(prop))
+            m["moves"] = JsonArray(listOf(move(extra = mapOf("release" to JsonPrimitive("content-files-2"))), move("lunge", extra = mapOf("release" to JsonNull))))
+        }
+        assertEquals("https://github.com/rollychop/kinetry/releases/download/content-files-2/squat-f-1a2b3c4d.kmove", idx.moves.getValue("squat").files.getValue("f").url)
+        assertEquals("https://github.com/rollychop/kinetry/releases/download/content-files/lunge-f-1a2b3c4d.kmove", idx.moves.getValue("lunge").files.getValue("f").url)
+        assertEquals("https://github.com/rollychop/kinetry/releases/download/content-files-2/dumbbell-1a2b3c4d.kprop", idx.props.getValue("dumbbell").url)
+    }
+
+    /** Only a content-files release holds moves and props: a body release, the index's own, or an odd tag is refused. */
+    @Test fun aMoveOrPropOnAnyOtherReleaseIsRefused() {
+        for (bad in listOf("human3d-v7", "muscles3d-v3", "content-index", "content-files-0", "content-files-01", "content-files-10000",
+                "content-files-2/..", "../content-files", "Content-files-2", "content-files-2 ", "evil.example")) {
+            assertFailsWith<ContentIndexException>(bad) { parseMoves { m -> m["moves"] = JsonArray(listOf(move(extra = mapOf("release" to JsonPrimitive(bad))))) } }
+            val prop = JsonObject(mapOf("id" to JsonPrimitive("dumbbell"), "format" to JsonPrimitive(1), "kind" to JsonPrimitive("rigid"),
+                "file" to JsonPrimitive("dumbbell-1a2b3c4d.kprop"), "bytes" to JsonPrimitive(9000), "sha256" to JsonPrimitive("c".repeat(64)),
+                "release" to JsonPrimitive(bad)))
+            assertFailsWith<ContentIndexException>(bad) { parseMoves { m -> m["props"] = JsonArray(listOf(prop)) } }
+        }
+        for (bad in listOf(JsonPrimitive(2), JsonPrimitive(true), JsonArray(listOf(JsonPrimitive("content-files-2"))))) {
+            assertFailsWith<ContentIndexException>("$bad") { parseMoves { m -> m["moves"] = JsonArray(listOf(move(extra = mapOf("release" to bad)))) } }
+        }
     }
 
     @Test fun aMoveBakedForAnotherRigIsNotPlayed() {

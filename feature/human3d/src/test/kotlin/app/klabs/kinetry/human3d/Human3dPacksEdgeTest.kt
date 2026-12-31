@@ -49,7 +49,7 @@ class Human3dPacksEdgeTest {
 
     /** The published packs, and (P2) the baked moves and prop as committed (the content-files release's assets). */
     private fun bytesOf(url: String): ByteArray =
-        if ("/content-files/" in url) File(root, "tools/content/moves/" + url.substringAfterLast('/')).readBytes()
+        if (Regex("/content-files(-[0-9]+)?/").containsMatchIn(url)) File(root, "tools/content/moves/" + url.substringAfterLast('/')).readBytes()
         else File(packDir, url.substringAfterLast('/')).readBytes()
 
     private fun full(url: String, rangeFrom: Long?, body: (ByteArray) -> InputStream = { ByteArrayInputStream(it) }): FetchResult {

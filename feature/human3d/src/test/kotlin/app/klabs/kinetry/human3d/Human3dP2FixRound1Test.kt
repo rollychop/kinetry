@@ -308,7 +308,7 @@ class Human3dP2FixRound1Test {
         val o = runBlocking { ContentSync.check(indexUrl, fetcher, store, packs, state, manual = false) { 1_800_000_000_000L } }
         assertEquals(ContentSync.Outcome.Updated(store.bundledIndex!!.seq + 1, 2), o)
         assertEquals("the index, then the new move's two female files only", 3, requests.size)
-        assertTrue(requests.drop(1).all { "/content-files/squat_review-f" in it })
+        assertTrue(requests.drop(1).all { "/content-files-2/squat_review-f" in it })
         val ref = ContentIndex.MoveRef("squat_review", emptyList(), null, null)
         assertTrue(packs.installed(Body.FEMALE))
         assertTrue(packs.moveInstalled(Body.FEMALE, 0, ref) && packs.moveInstalled(Body.FEMALE, 1, ref))
