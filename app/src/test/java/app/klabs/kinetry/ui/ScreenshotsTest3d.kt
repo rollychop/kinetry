@@ -83,9 +83,12 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         /** P1: Android's Data Saver is on (a wait for Wi-Fi says why), and when the index was last checked. */
         val saver: Boolean = false,
         val checked: Long = 0,
+        /** Fix round 1 (U-B2): a build with a trusted key (Check now shows); today's build has none. */
+        val canCheck: Boolean = false,
     ) : BodyPackSource {
         override fun dataSaverOn() = saver
         override fun lastChecked() = checked
+        override fun canCheck() = canCheck
         override fun musclesAvailable(body: Body) = true
         override fun musclesBytes(body: Body): Long = MUSCLES_BYTES
         override fun musclesInstalled(body: Body) = body in muscles
@@ -209,6 +212,11 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
         hooks(Packs(p = H3dProgress(H3dProgress.State.WAITING, wait = H3dWait.WIFI, body = Body.FEMALE), saver = true), Human3dSettings(body = Body.FEMALE))
         shot("82c-h3d-waiting-data-saver", tap3d) { Squat() }
     }
+    // fix round 1 (C-S2): an automatic download held by a low battery says so
+    @Test fun waitingForBattery() {
+        hooks(Packs(p = H3dProgress(H3dProgress.State.WAITING, wait = H3dWait.BATTERY, body = Body.FEMALE)), Human3dSettings(body = Body.FEMALE))
+        shot("82d-h3d-waiting-battery", tap3d) { Squat() }
+    }
     // P1: automatic downloads off: the card keeps a plain Download button
     @Test fun firstOpenAutoOff() { hooks(Packs(), Human3dSettings(autoDownload = false)); shot("81b-h3d-first-open-auto-off", tap3d) { Squat() } }
     @Test fun waitingForAConnection() {
@@ -277,14 +285,27 @@ abstract class H3dShots(private val look: Look, private val lang: String) {
             rule.mainClock.autoAdvance = false
         }) { Human3dSettingsScreen(onBack = {}) }
     }
-    // P1: Automatic 3D downloads, Wi-Fi only (off), Check now and when it last checked, scrolled into view
+    // P1: Automatic 3D downloads, Wi-Fi only (off), Check now and when it last checked, scrolled into view (a build
+    // with the signing key)
     @Test fun settingsDownloads() {
-        hooks(Packs(setOf(Body.FEMALE), checked = System.currentTimeMillis() - 3 * 3_600_000L), Human3dSettings(body = Body.FEMALE))
+        hooks(Packs(setOf(Body.FEMALE), checked = System.currentTimeMillis() - 3 * 3_600_000L, canCheck = true), Human3dSettings(body = Body.FEMALE))
         shot("88c-h3d-settings-downloads", {
             val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
             rule.mainClock.autoAdvance = true
             rule.onNode(androidx.compose.ui.test.hasScrollAction())
                 .performScrollToNode(androidx.compose.ui.test.hasText(ctx.getString(app.klabs.kinetry.human3d.R.string.h3d_check_now)))
+            rule.waitForIdle()
+            rule.mainClock.autoAdvance = false
+        }) { Human3dSettingsScreen(onBack = {}) }
+    }
+    // fix round 1 (U-B2): today's build has no signing key, so no Check now and no once-a-day line
+    @Test fun settingsDownloadsNoKey() {
+        hooks(Packs(setOf(Body.FEMALE)), Human3dSettings(body = Body.FEMALE))
+        shot("88d-h3d-settings-downloads-no-key", {
+            val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+            rule.mainClock.autoAdvance = true
+            rule.onNode(androidx.compose.ui.test.hasScrollAction())
+                .performScrollToNode(androidx.compose.ui.test.hasText(ctx.getString(app.klabs.kinetry.human3d.R.string.h3d_privacy)))
             rule.waitForIdle()
             rule.mainClock.autoAdvance = false
         }) { Human3dSettingsScreen(onBack = {}) }
