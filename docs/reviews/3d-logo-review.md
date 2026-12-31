@@ -92,6 +92,6 @@ d5739b60 (write run 52908162024). All commits Rohit/Rohit.
 | S5 | Recorded in the packs plan (L, "Fix round 1") and HANDOFF: the first signed index lists `human3d-v5` (format 5, release-17..21) beside the newest (format 7); never delete v5 (f065ffc5). | — |
 
 Tests: python tools/human3d 56/0 (L-S2 and the new ratio test run); core 1413/0 (56 skipped, no local packs). CI: bodies
-dry build 52892547196 green (verify identical), publish 52897608526 green, render goldens write 52908162024 green.
+dry build 52892547196 green (verify identical), publish 52897608526 green, render goldens write 52908162024 green; on d5739b60: Debug build 52909336189 and render goldens 52909336207 green.
 Screens/3d-logo re-shot (renders, muscles, orbit videos, v7 look sheets, decoded atlas crop); every image looked at.
 Open: ETC2 fringe on the female back's red arc is reduced, not gone; v6 prerelease now unused (keep; nothing pins it).
