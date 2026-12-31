@@ -60,7 +60,7 @@ class Human3dPacksTest {
         Human3dPacks.setForTest(packs)
     }
 
-    @After fun tearDown() { Human3dPacks.setForTest(null) }
+    @After fun tearDown() { packs.beforeOpen = null; Human3dPacks.setForTest(null) }
 
     private fun needPacks() {
         val ok = File(packDir, "body-f.zip").isFile && File(packDir, "studio-probe.kprb").isFile
@@ -117,6 +117,35 @@ class Human3dPacksTest {
         runBlocking { packs.remove() }
         assertFalse(packs.installed(Body.FEMALE))
         assertEquals(0L, packs.installedBytes())
+    }
+
+    /**
+     * Fix round 1 (C-S4): a view resolves its body file, then the sync puts a newer version in and gc deletes the one
+     * it resolved before it is opened. The load resolves again and opens the file now in use; it is not taken for a
+     * bad pack (which would delete every version).
+     */
+    @Test fun aLoadWhoseFileIsReplacedMeanwhileLoadsTheNewOne() {
+        needPacks()
+        serve = ::bytesOf
+        assertTrue(runWorker(Body.FEMALE) is ListenableWorker.Result.Success)
+        serve = { error("offline") }
+        val e = packs.bodyEntry(Body.FEMALE)!!
+        var swaps = 0
+        packs.beforeOpen = { f ->
+            if (swaps == 0 && f.name == e.file) {
+                swaps++
+                val moved = File(packs.dir, "new-${e.file}")
+                f.copyTo(moved)
+                packs.installedPacks.remove(e.id)
+                packs.installedPacks.put(app.klabs.kinetry.net.InstalledPacks.Entry(e.id, Human3dManifest.VERSION, moved.name, moved.length(), e.sha256), 0)
+                f.delete()
+                packs.invalidate()
+            }
+        }
+        val a = runBlocking { packs.load(Body.FEMALE, 1) }
+        assertEquals(1, swaps)
+        assertEquals("f", a.sex)
+        assertTrue("the body is still installed", packs.installed(Body.FEMALE))
     }
 
     @Test fun aFileThatFailsItsPinIsNeverKept() {

@@ -56,6 +56,8 @@ class ContentSyncTest {
     private val requests = ArrayList<String>()
     /** The served index (null: 404). */
     private var index: ByteArray? = null
+    /** Runs while the index is being fetched (a Delete in the middle of a check). */
+    private var onIndex: (suspend () -> Unit)? = null
     private val url = "https://github.com/rollychop/kinetry/releases/download/content-index/index.json"
     private val t0 = 1_800_000_000_000L
     private lateinit var store: ContentIndexStore
@@ -65,6 +67,7 @@ class ContentSyncTest {
     private val fetcher = object : Fetcher {
         override suspend fun get(url: String, rangeFrom: Long?): FetchResult {
             synchronized(requests) { requests += url }
+            if (url == this@ContentSyncTest.url) onIndex?.invoke()
             val bytes = if (url == this@ContentSyncTest.url) index else File(packDir, url.substringAfterLast('/')).takeIf { it.isFile }?.readBytes()
             bytes ?: return FetchResult(404, 0, null, ByteArrayInputStream(ByteArray(0)))
             return FetchResult(200, bytes.size.toLong(), null, ByteArrayInputStream(bytes))
@@ -207,6 +210,19 @@ class ContentSyncTest {
         requests.clear()
         assertEquals(ContentSync.Outcome.Same, sync(now = t0 + 25 * 3_600_000L))
         assertEquals(listOf(url), requests)
+    }
+
+    /** Fix round 1 (C-S3): Delete while a check runs: the check installs nothing and commits nothing. */
+    @Test fun aDeleteDuringACheckInstallsNothing() {
+        needProbe()
+        plant(Human3dPacks.PROBE_ID, "0".repeat(64), "old-probe.kprb")
+        index = envelope(bent(bundledSeq + 1))
+        onIndex = { packs.remove() }
+        val o = sync()
+        assertEquals(ContentSync.Outcome.Failed("removed"), o)
+        assertEquals("only the index was fetched", listOf(url), requests)
+        assertTrue("nothing came back after Delete", packs.installedPacks.entries().none { it.id.startsWith("h3d-") })
+        assertEquals("the index in use stays", bundledSeq, store.current()!!.seq)
     }
 
     @Test fun aFailedDownloadKeepsTheOldFileAndTheOldIndex() {

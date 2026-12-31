@@ -32,7 +32,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,7 +101,6 @@ class ContentSyncReviewTest {
      * the automatic set queued (waiting for Wi-Fi, or for a battery that isn't low) still runs after the user turns
      * automatic downloads off: Human3dWorker never reads the switch, and nothing cancels the queued work.
      */
-    @Ignore("C-B1: a queued automatic download runs after Automatic 3D downloads is turned off")
     @Test fun anAutomaticDownloadQueuedBeforeAutoWasTurnedOffMakesNoRequest() {
         val dir = createTempDirectory("h3d-settings").toFile()
         val ds = PreferenceDataStoreFactory.create(scope = scope, produceFile = { File(dir, "h3d.preferences_pb") })
@@ -123,7 +121,6 @@ class ContentSyncReviewTest {
      * The automatic set queues with KEEP, so a body that waits for Wi-Fi keeps waiting after the user turns Wi-Fi only
      * off (and the card keeps saying "waits for Wi-Fi"); the next app open doesn't fix it either.
      */
-    @Ignore("C-S1: Wi-Fi only turned off doesn't reach an automatic download already waiting for Wi-Fi")
     @Test fun turningWifiOnlyOffLetsAQueuedAutomaticDownloadUseAnyNetwork() {
         initWork()
         packs.ensureAuto(Human3dSettings(body = Body.FEMALE, wifiOnly = true), manual = false, now = t0)
@@ -142,7 +139,6 @@ class ContentSyncReviewTest {
      * The 3D card's Cancel on a queued automatic download cancels it, but the next app open queues it again with no
      * word to the user. A Cancel should hold until a tap (Get 3D / Try again), as a failed safety check does.
      */
-    @Ignore("U-S1: Cancel on the 3D card is undone silently at the next app open")
     @Test fun cancelOnTheCardHoldsUntilATap() {
         initWork()
         packs.ensureAuto(Human3dSettings(body = Body.FEMALE), manual = false, now = t0)
@@ -162,7 +158,9 @@ class ContentSyncReviewTest {
     private class CheckPacks(private val inner: FakePacks, private val at: Long) : BodyPackSource by inner {
         var checks = 0
         var last = 0L
-        override fun checkNow() { checks++; last = at }
+        // fix round 1: Check now shows only in a build that can check, and returns when the check ended
+        override fun canCheck(): Boolean = true
+        override suspend fun checkNow(): CheckResult { checks++; last = at; return CheckResult.OK }
         override fun lastChecked(): Long = last
     }
 
@@ -170,7 +168,6 @@ class ContentSyncReviewTest {
      * "Checking…" is set on the tap and never cleared (`checking` is never reset, and lastChecked() is re-read only
      * when the body download's progress changes), so it stays on screen after the check ended.
      */
-    @Ignore("U-B1: Settings keeps showing Checking… after the check ended")
     @Test fun checkNowShowsCheckingOnlyUntilTheCheckEnds() {
         val src = CheckPacks(FakePacks(installedBodies = mutableSetOf(Body.FEMALE)), at = System.currentTimeMillis())
         val settings = FakeSettings(Human3dSettings(body = Body.FEMALE))
@@ -189,7 +186,6 @@ class ContentSyncReviewTest {
      * With no trusted key in this build (ContentKeys.K1 empty, as today) no index is ever fetched, yet Settings shows
      * Check now (which does nothing visible but "Checking…") and says Kinetry checks GitHub once a day.
      */
-    @Ignore("U-B2: Check now shows while this build can't check for updates (no key)")
     @Test fun noCheckNowWhileThisBuildCannotCheck() {
         assumeTrue("only while the build has no trusted key", !ContentIndexes.get(context).canUpdate)
         val settings = FakeSettings(Human3dSettings(body = Body.FEMALE))
