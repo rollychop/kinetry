@@ -52,7 +52,8 @@ SUPERSAMPLE = 2        # bake at 2x and box-filter down (anti-aliased mask edges
 BLOCK = 256             # skin detail block (pixels of the 2048 source)
 BIND_M = 0.006          # v3: binding width along the female top's edges (m)
 # v3 normal map heights (m): skin relief per detail std, cloth above the skin, knit, binding, band seam, hem band
-HEIGHT_M = {"skin": 0.00003, "cloth": 0.0003, "knit": 0.00006, "binding": 0.0002, "seam": 0.00025, "hem": 0.00015}
+HEIGHT_M = {"skin": 0.00003, "cloth": 0.0003, "knit": 0.00006, "binding": 0.0002, "seam": 0.00025, "hem": 0.00015,
+            "print": 0.00012}   # v6: the logo print stands a little proud and smooth (no knit under it)
 
 
 def srgb_to_lin(c):
@@ -696,8 +697,9 @@ def print_logo(body, n, filled, P, Nn, seg, J, g, col, knit):
     col = col.copy()
     col[g["top"]] = logo.composite(col[g["top"]], {k: v[g["top"]] for k, v in cov.items()}, knit[g["top"]],
                                    srgb_to_lin)
-    g["logo"] = (cov["figure"] + cov["accent"] + cov["ground"]) > 0.5
-    return col, {"texel_mm": round(texel_m * 1000, 3), "margin_mm": logo.MARGIN_M * 1000, "prints": prints,
+    ink = cov["figure"] + cov["accent"] + cov["ground"]
+    g["logo"] = ink > 0.5
+    return col, {"_ink": ink, "texel_mm": round(texel_m * 1000, 3), "margin_mm": logo.MARGIN_M * 1000, "prints": prints,
                  "ink_srgb": logo.INK, "opacity": logo.OPACITY}
 
 
@@ -841,7 +843,9 @@ def bake(body, skin_png, n, ss=SUPERSAMPLE, mh=None, hair_V=None, ao_meshes=None
     cd = np.full((n, n), 1.0)
     cd[cg] = edge_distance(Pg, cg, filled, 0.004)
     rise = smooth(cd[filled], 0.0, 0.0025)
-    hgt = hgt + cloth * rise * (HEIGHT_M["cloth"] + HEIGHT_M["knit"] * value_noise(P, 0.0025, 11))
+    ink = np.clip(logo_info.pop("_ink"), 0, 1) if "_ink" in logo_info else np.zeros(len(P))
+    hgt = hgt + cloth * rise * (HEIGHT_M["cloth"] + HEIGHT_M["knit"] * value_noise(P, 0.0025, 11) * (1 - ink))
+    hgt = hgt + HEIGHT_M["print"] * ink
     if body.sex == "f":
         hgt = hgt + HEIGHT_M["binding"] * bind - HEIGHT_M["seam"] * g["seam"]
     hgt = hgt + HEIGHT_M["hem"] * g["hem"] * cloth

@@ -127,7 +127,7 @@ class Placement(unittest.TestCase):
         ink = (cov["figure"] + cov["accent"] + cov["ground"]) > 0
         self.assertTrue(np.all(near[ink]))
         d = np.linalg.norm(self.P[near][:, None] - self.P[ink][None, ::7], axis=-1).min(1)
-        self.assertLessEqual(float(d.max()), logo.MARGIN_M + 0.0025)
+        self.assertLessEqual(float(d.max()), logo.MARGIN_M + 0.004)   # ink points sampled 1 in 7
 
 
 if __name__ == "__main__":

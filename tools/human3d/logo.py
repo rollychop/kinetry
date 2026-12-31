@@ -29,17 +29,20 @@ GROUND_W_PRINT = 2.5     # the ground line printed a little wider than the icon'
 # 83.25 (the printed ground line's lower edge)
 BOX = (34.0, 22.0, 76.0, 83.25)
 INK = {"figure": (241, 237, 228), "accent": (255, 106, 61), "ground": (173, 167, 153)}   # app dark theme
-OPACITY = 0.86           # a print: the knit shows through a little (subtle, not a sticker)
+OPACITY = 0.80           # a print: the knit shows through a little (subtle, not a sticker)
 MARGIN_M = 0.008         # every print keeps >= 8 mm from any garment edge, hem, band, binding or seam line
 
 # prints (rest pose, metres): x = centre's x (body's left is +x), y = centre height relative to a joint, h = height
-# of the mark's box. Chest: on the wearer's left chest. Back: male upper back under the collar; the female top has
-# only its back panel under the racerback V there (straps above), so its back print sits on that panel.
+# of the mark's box (its width is 0.69 h); ground False drops the thin ground line (small chest prints, where it
+# would be under two texels). Plan reviews/3d-packs-plan.md "L". Male tee: chest small on the wearer's left, upper back
+# centred with its top about 6 cm under the back collar. Female racerback: chest centred between the front scoop and
+# the under-bust band; back on the panel under the strap junction, as big as the panel allows (the edge gate in
+# bake.py holds it 8 mm off the binding and the band seam).
 PRINTS = {
-    "m": [{"name": "chest", "side": 1, "x": 0.088, "joint": "neck", "dy": -0.118, "h": 0.050},
-          {"name": "back", "side": -1, "x": 0.0, "joint": "neck", "dy": -0.105, "h": 0.110}],
-    "f": [{"name": "chest", "side": 1, "x": 0.058, "joint": "neck", "dy": -0.128, "h": 0.036},
-          {"name": "back", "side": -1, "x": 0.0, "joint": "spine3", "dy": 0.007, "h": 0.070}],
+    "m": [{"name": "chest", "side": 1, "x": 0.085, "joint": "neck", "dy": -0.125, "h": 0.065, "ground": False},
+          {"name": "back", "side": -1, "x": 0.0, "joint": "neck", "dy": -0.14, "h": 0.150, "ground": True}],
+    "f": [{"name": "chest", "side": 1, "x": 0.0, "joint": "neck", "dy": -0.178, "h": 0.050, "ground": False},
+          {"name": "back", "side": -1, "x": 0.0, "joint": "spine3", "dy": 0.007, "h": 0.078, "ground": True}],
 }
 
 
@@ -102,10 +105,12 @@ def mark_sdf(X, Y):
     return {"figure": np.minimum(ring, body), "accent": accent, "ground": ground}
 
 
-def coverage(X, Y, px):
+def coverage(X, Y, px, ground=True):
     """Per-layer coverage in [0, 1] of logo points (X, Y), anti-aliased over px units (one texel); the accent is
-    drawn over the figure (the icon draws the arc after the body), the ground under both."""
+    drawn over the figure (the icon draws the arc after the body), the ground under both (or not at all)."""
     d = mark_sdf(X, Y)
+    if not ground:
+        d["ground"] = np.full(np.shape(X), np.inf)
     cov = {k: np.clip(0.5 - v / np.maximum(px, 1e-9), 0, 1) for k, v in d.items()}
     cov["figure"] = cov["figure"] * (1 - cov["accent"])
     cov["ground"] = cov["ground"] * (1 - cov["accent"]) * (1 - cov["figure"])
@@ -162,14 +167,14 @@ def place(P, N, seg, J, sex, texel_m):
         cxl, cyl = (BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2
         X = cxl + side * u * s                            # front: logo x with +x (seen from the front); back: -x
         Y = cyl - v * s                                   # logo y runs down
-        cov, near = coverage(X, Y, texel_m * s)
+        cov, near = coverage(X, Y, texel_m * s, pr["ground"])
         for k in out:
             out[k][idx] = np.maximum(out[k][idx], cov[k])
         near_all[idx] |= near < MARGIN_M * s
         # stretch check: the surface arc length across the box vs its width in logo units (1 = no stretch)
         w_m = (BOX[2] - BOX[0]) / s
         info.append({"name": pr["name"], "centre_m": [round(float(x0), 4), round(float(y0), 4)],
-                     "height_m": h_m, "width_m": round(float(w_m), 4),
+                     "height_m": h_m, "width_m": round(float(w_m), 4), "ground": pr["ground"],
                      "depth_span_mm": round(float(1000 * (np.ptp(np.interp([x0 - w_m / 2, x0 + w_m / 2], bx, hx)))), 1),
                      "texels": int((cov["figure"] + cov["accent"] + cov["ground"] > 0.5).sum())})
     return out, info, near_all
