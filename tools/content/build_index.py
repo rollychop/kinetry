@@ -4,6 +4,15 @@
     python3 -I tools/content/build_index.py            # writes tools/content/index-payload.json (bundled in the APK)
     python3 -I tools/content/build_index.py --check    # fails if the committed payload is stale (CI)
     python3 -I tools/content/build_index.py --seq 8 --channel beta --published 2027-01-10T08:00:00Z --out p.json
+    python3 -I tools/content/build_index.py --candidate          # writes tools/content/index-candidate.json (unsigned)
+    python3 -I tools/content/build_index.py --candidate --check  # fails if the committed candidate is stale (CI)
+    python3 -I tools/content/build_index.py --candidate --seq 8 --channel beta --published ... --out p.json  # the signer
+
+--candidate (packs P3): the index the next signed publish will carry, unsigned, committed for review. It is the bundled
+payload plus every content batch listed in tools/content/candidate-src.json (tools/content/batches/<b>.json: moves
+baked like motion pack v1's, kept out of the bundled index so the app needs no update), with every move and prop
+stamped with candidate-src.json's files_release (one new content-files-<n> release holds every file it names; the
+moves3d publish job makes it). The bundled payload itself is never changed by a batch.
 
 Inputs: tools/human3d/human3d-manifest.json and tools/human3d/muscles3d-manifest.json (written by the pack
 publish jobs), tools/content/moves-src.json (the baked moves, our dumbbell, the exercise and archetype maps,
@@ -83,6 +92,29 @@ def merged(src, moves):
     return out
 
 
+def with_batches(moves, cand, batches):
+    """The baked pieces plus each batch (in candidate-src.json's order), every move and prop on the candidate's
+    files_release; a move or exercise listed twice is refused."""
+    rel = cand.get("files_release")
+    if not (isinstance(rel, str) and FILES_RELEASE.fullmatch(rel)):
+        raise SystemExit(f"candidate-src.json files_release {rel!r}: content-files or content-files-<n>")
+    out = {k: list((moves or {}).get(k, [])) for k in ("props", "moves", "credits")}
+    out.update({k: dict((moves or {}).get(k, {})) for k in ("exercises", "archetypes")})
+    for b in batches:
+        for k in ("props", "moves", "credits"):
+            have = {e["id"] for e in out[k]}
+            for e in b.get(k, []):
+                if e["id"] in have:
+                    raise SystemExit(f"{k[:-1]} {e['id']} listed twice")
+                out[k].append(e)
+        for k in ("exercises", "archetypes"):
+            for key, v in b.get(k, {}).items():
+                if key in out[k]:
+                    raise SystemExit(f"{k[:-1]} {key} mapped twice")
+                out[k][key] = v
+    return out
+
+
 def build(human3d, muscles, src, seq=None, channel="stable", published=None, moves=None):
     if channel not in CHANNELS:
         raise SystemExit(f"channel {channel!r}")
@@ -122,16 +154,27 @@ def main(argv=None):
     ap.add_argument("--channel", default="stable")
     ap.add_argument("--published")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--candidate", action="store_true")
+    ap.add_argument("--candidate-src", default=os.path.join(HERE, "candidate-src.json"))
     a = ap.parse_args(argv)
     muscles = load(a.muscles) if os.path.isfile(a.muscles) else None
     moves = load(a.moves) if os.path.isfile(a.moves) else None
-    data = build(load(a.human3d), muscles, load(a.src), a.seq, a.channel, a.published, moves)
+    src = load(a.src)
+    if a.candidate:
+        cand = load(a.candidate_src)
+        batches = [load(os.path.join(HERE, "batches", f"{b}.json")) for b in cand.get("batches", [])]
+        moves = with_batches(moves, cand, batches)
+        # every baked move and prop goes on the candidate's release; index-src's own extras keep theirs
+        src = dict(src, files_release=cand["files_release"])
+        if a.out == os.path.join(HERE, "index-payload.json"):
+            a.out = os.path.join(HERE, "index-candidate.json")
+    data = build(load(a.human3d), muscles, src, a.seq, a.channel, a.published, moves)
     if a.check:
         have = open(a.out, "rb").read() if os.path.isfile(a.out) else b""
         if have != data:
-            print(f"FAIL: {os.path.relpath(a.out, ROOT)} is stale: run python3 -I tools/content/build_index.py")
+            print(f"FAIL: {os.path.relpath(a.out, ROOT)} is stale: run python3 -I tools/content/build_index.py{' --candidate' if a.candidate else ''}")
             return 1
-        print("Content index payload is up to date.")
+        print(f"Content index {'candidate' if a.candidate else 'payload'} is up to date.")
         return 0
     with open(a.out, "wb") as f:
         f.write(data)
