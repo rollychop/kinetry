@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.audio.CueEngineStressTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-31T10:10:20.865Z" hostname="runnervmee2he" time="9.051">
+  <properties/>
+  <testcase name="hindiLinesReachTheVoiceUnchanged" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="7.824"/>
+  <testcase name="duringACallPlannedCuesAreFeltButTakeNoFocus" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.278"/>
+  <testcase name="badStoredSoundValuesFallBackSafely" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.373"/>
+  <testcase name="settingsChangesReachTheSchedulerAtOnce" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.049"/>
+  <testcase name="settingsSavedBeforeSoundsExistedKeepTheVoiceChoiceAndGetTheNewDefaults" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.042"/>
+  <testcase name="soundsOffAndVoiceOffTakeNoFocusAtAll" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.046"/>
+  <testcase name="cueVolumeZeroDoesNotDuckMusic" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.075"/>
+  <testcase name="settingsSavedBeforeSoundsExistedWithVoiceOnGetSoundsOn" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.097"/>
+  <testcase name="losingFocusMidLineStopsTheLine" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.057"/>
+  <testcase name="focusIsGivenBackWhenTheScreenGoesAway" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.065"/>
+  <testcase name="everyVoiceDetailRoundTripsAndSavingKeepsOtherSettings" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.094"/>
+  <testcase name="aTransientLossStillEndsWithTheRequestAbandoned" classname="app.klabs.kinetry.audio.CueEngineStressTest" time="0.044"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

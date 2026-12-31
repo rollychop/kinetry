@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.render3d.CameraFloorTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T10:06:25.491Z" hostname="runnervmee2he" time="0.804">
+  <properties/>
+  <testcase name="zoomingOutAtTheLowestPitchLiftsTheEye" classname="app.klabs.kinetry.core.render3d.CameraFloorTest" time="0.035"/>
+  <testcase name="theZoomButtonsZoomAboutTheFramedMiddleNotTheViewsCentre" classname="app.klabs.kinetry.core.render3d.CameraFloorTest" time="0.005"/>
+  <testcase name="aDragDownFromEveryPresetKeepsTheEyeAboveTheFloor" classname="app.klabs.kinetry.core.render3d.CameraFloorTest" time="0.474"/>
+  <testcase name="theFloorPitchIsTheLowestSafeOne" classname="app.klabs.kinetry.core.render3d.CameraFloorTest" time="0.014"/>
+  <testcase name="switchingFromAStandingToALyingMoveLiftsTheEye" classname="app.klabs.kinetry.core.render3d.CameraFloorTest" time="0.001"/>
+  <testcase name="flingsPresetsZoomAndBadInputNeverHideTheBodyAndResetBringsItBack" classname="app.klabs.kinetry.core.render3d.CameraFloorTest" time="0.275"/>
+  <testcase name="standingMovesStillReachTheLowestPitch" classname="app.klabs.kinetry.core.render3d.CameraFloorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

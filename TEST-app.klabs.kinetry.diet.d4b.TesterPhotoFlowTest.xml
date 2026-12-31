@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-31T10:09:51.446Z" hostname="runnervmee2he" time="0.301">
+  <properties/>
+  <testcase name="allZeroModelOutputShowsNoRows" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.02"/>
+  <testcase name="afterAFailureTheNextPhotoStillWorks" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.017"/>
+  <testcase name="retakeOnlyLeavesTheResult" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.017"/>
+  <testcase name="aNewViewModelAfterProcessDeathHoldsNoPhotoOrSuggestion" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.017"/>
+  <testcase name="onlyAddOnTheServingSheetLogsAPhotoPick" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.017"/>
+  <testcase name="noFileIsWrittenAnywhereAcrossAWholeSession" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.024"/>
+  <testcase name="theServingSheetFromAPhotoKeepsHideCaloriesAndUnder18" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.013"/>
+  <testcase name="modelOutputWithTheWrongDimsShowsFailedNotACrash" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.014"/>
+  <testcase name="anAlreadyRecycledFrameIsAFailureNotACrash" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.014"/>
+  <testcase name="nanModelOutputShowsNoRows" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.05"/>
+  <testcase name="deletingTheModelWhileLookingDoesNotCrash" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.018"/>
+  <testcase name="everyRotationAndOddFrameGivesTheModelOneSquareAndRecyclesAll" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.03"/>
+  <testcase name="aPhotoAfterTheScreenClosedIsRecycledAndNotLooked" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.014"/>
+  <testcase name="aSecondPhotoWhileLookingIsDroppedAndRecycled" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.013"/>
+  <testcase name="photoSuggestionsAreOffByDefault" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.01"/>
+  <testcase name="whenTheModelThrowsTheSquareIsRecycledToo" classname="app.klabs.kinetry.diet.d4b.TesterPhotoFlowTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

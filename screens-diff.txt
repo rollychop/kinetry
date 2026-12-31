@@ -1,0 +1,5 @@
+Compared 1122 screenshots (1122 base, 1122 new): 4 differences
+  changed  86-h3d-full-screen-big-text.png: 275024 pixels changed, box x0-1079 y0-2399
+  changed  86-h3d-full-screen-dark.png: 262775 pixels changed, box x0-1079 y0-2399
+  changed  86-h3d-full-screen-hindi.png: 277532 pixels changed, box x0-1079 y0-2399
+  changed  86-h3d-full-screen-light.png: 267315 pixels changed, box x0-1079 y0-2399

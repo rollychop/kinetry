@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dMovesReviewTest" tests="3" skipped="3" failures="0" errors="0" timestamp="2026-12-31T10:07:23.846Z" hostname="runnervmee2he" time="0.0">
+  <properties/>
+  <testcase name="aMoveTheIndexNoLongerListsIsNoReasonToDeleteTheBody" classname="app.klabs.kinetry.human3d.Human3dMovesReviewTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="theSetupCardsSizeLeavesOutMusclesThatAreAlreadyHere" classname="app.klabs.kinetry.human3d.Human3dMovesReviewTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <testcase name="aMoveANewerIndexAddsDoesNotTakeTheInstalledBodyOutOf3d" classname="app.klabs.kinetry.human3d.Human3dMovesReviewTest" time="0.0">
+    <skipped/>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

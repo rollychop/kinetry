@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-31T10:19:30.706Z" hostname="runnervmee2he" time="13.84">
+  <properties/>
+  <testcase name="musclesDownloading" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="6.969"/>
+  <testcase name="glFailed" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.401"/>
+  <testcase name="downloading" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.559"/>
+  <testcase name="fullScreen" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.453"/>
+  <testcase name="settingsDownloads" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.452"/>
+  <testcase name="waitingForBattery" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.292"/>
+  <testcase name="musclesOffer" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.288"/>
+  <testcase name="waitingForAConnection" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.231"/>
+  <testcase name="waitingForWifi" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.299"/>
+  <testcase name="settingsNothingDownloaded" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.209"/>
+  <testcase name="musclesFullScreen" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.411"/>
+  <testcase name="filesRemoved" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.206"/>
+  <testcase name="curl" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.21"/>
+  <testcase name="walk" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.204"/>
+  <testcase name="settingsCredits" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.21"/>
+  <testcase name="ready" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.25"/>
+  <testcase name="failedCheck" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.283"/>
+  <testcase name="waitingForDataSaver" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.249"/>
+  <testcase name="settingsDownloadsNoKey" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.245"/>
+  <testcase name="walkFullScreen" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.378"/>
+  <testcase name="firstOpenAutoOff" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.208"/>
+  <testcase name="drawingWithTheSwitch" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.162"/>
+  <testcase name="firstOpenCard" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.23"/>
+  <testcase name="muscles" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.272"/>
+  <testcase name="settings" classname="app.klabs.kinetry.ui.ScreenshotsTest3dHindi" time="0.168"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

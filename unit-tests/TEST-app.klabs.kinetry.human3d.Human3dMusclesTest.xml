@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dMusclesTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-31T10:07:24.022Z" hostname="runnervmee2he" time="1.403">
+  <properties/>
+  <testcase name="anotherBodysMusclesDownloadIsNotShownAsThisBodys" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.068"/>
+  <testcase name="aMusclesFileThatFailsToLoadIsRemovedAndTheUserIsToldWhy" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.08"/>
+  <testcase name="theApkCarriesMusclePinsForBothBodiesOnTheAppsOwnRelease" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.052"/>
+  <testcase name="skinOrMusclesIsKeptAcrossProcessDeathBothWays" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.188"/>
+  <testcase name="aMusclesLoadThatRunsOutOfMemoryKeepsTheFiles" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.079"/>
+  <testcase name="aMusclesDownloadFetchesOnlyThatPackAndReadsOfflineAtBothLods" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.078"/>
+  <testcase name="theCreditShowsOnTheOfferTheViewAndFullScreenAndTheIllustrativeLineWhereverMusclesShow" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.058"/>
+  <testcase name="aMusclesZipNeedsItsLicenceAttributionPlainNamesAndPinnedLods" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.309"/>
+  <testcase name="nothingDownloadsBeforeTheTapAndTheTapKeepsTheWifiSetting" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.11"/>
+  <testcase name="talkBackHearsTheMainAndAlsoMusclesByName" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.06"/>
+  <testcase name="deleteOrADiscardWhileTheMusclesAreLoadedTakesThemAwayAndKeepsTheBody" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.093"/>
+  <testcase name="theViewAndFullScreenCarryTheCreditAndTheIllustrativeLine" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.114"/>
+  <testcase name="aMoveThatLightsNothingSaysSoInTheLegendAndToTalkBack" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.057"/>
+  <testcase name="aCutOrBentMusclesDownloadIsNotInstalledAndTheNextTryFinishes" classname="app.klabs.kinetry.human3d.Human3dMusclesTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

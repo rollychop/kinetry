@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dPacksTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T10:07:26.220Z" hostname="runnervmee2he" time="0.654">
+  <properties/>
+  <testcase name="nothingTouchesTheNetworkBeforeADownloadTap" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.016"/>
+  <testcase name="aZipWithAStrayPathOrAMissingLodFailsItsCheck" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.219"/>
+  <testcase name="aLoadWhoseFileIsReplacedMeanwhileLoadsTheNewOne" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.108"/>
+  <testcase name="aCutDownloadIsNotInstalledAndTheNextTryFinishes" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.086"/>
+  <testcase name="theBundledManifestPinsGitHubReleaseFilesOnly" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.014"/>
+  <testcase name="aFileThatFailsItsPinIsNeverKept" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.06"/>
+  <testcase name="aDownloadInstallsTheBodyAndLightAndWorksOffline" classname="app.klabs.kinetry.human3d.Human3dPacksTest" time="0.149"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
