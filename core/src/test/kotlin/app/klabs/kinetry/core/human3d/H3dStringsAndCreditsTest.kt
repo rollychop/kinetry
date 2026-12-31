@@ -58,53 +58,31 @@ class H3dStringsAndCreditsTest {
         assertTrue("Apache" in credits && "CC0" in credits)
     }
 
-    @Test fun everyGaitClipCarriesItsCcByCredit() {
-        for (id in listOf("walk", "jog")) {
-            val g = GaitClip.load(id)
-            assertTrue(g.credit.startsWith(GaitClip.CREDIT_PREFIX) && "CC BY 4.0" in g.credit, g.credit)
-        }
-        val walk = GaitClip::class.java.getResourceAsStream("/human3d/gait-walk.json")!!.use { it.readBytes().decodeToString() }
-        assertFailsWith<IllegalArgumentException> { GaitClip.parse(walk.replace(GaitClip.CREDIT_PREFIX, "Someone")) }
-        assertFailsWith<IllegalArgumentException> { GaitClip.parse(walk.replace("CC BY 4.0", "CC0")) }
-    }
-
-    /** A gait clip read without one of its events, or with an event outside the stride, is refused like the rest. */
-    @Test fun aGaitClipWithBrokenEventsIsRefusedAsAFormatError() {
-        val walk = GaitClip::class.java.getResourceAsStream("/human3d/gait-walk.json")!!.use { it.readBytes().decodeToString() }
-        val noEvent = Regex("\"to_r\"\\s*:\\s*[0-9.eE+-]+\\s*,?").replace(walk, "")
-        assertTrue(noEvent != walk)
-        val e = runCatching { GaitClip.parse(noEvent) }.exceptionOrNull()
-        assertTrue(e is IllegalArgumentException, "a missing event: ${e?.javaClass?.simpleName}")
-        val outside = Regex("\"to_r\"\\s*:\\s*[0-9.eE+-]+").replace(walk, "\"to_r\": 1.7")
-        assertTrue(outside != walk)
-        assertFailsWith<IllegalArgumentException>("toe-off at 1.7 strides") { GaitClip.parse(outside) }
-    }
-
     /**
-     * The app's 3D view plays only moves whose credit it shows: a walk or jog (Carter et al. 2024, CC BY 4.0) needs the
-     * gait credit in both languages, in the view (Human3dUi shows it under the view and in full screen) and on the
-     * Licences screen.
+     * The app's 3D view plays only moves whose credit it shows (packs P2: the credit comes with the move in the
+     * content index): a walk or jog (Carter et al. 2024, CC BY 4.0) carries the gait credit in both languages; the
+     * view shows the index's credit under the view and in full screen, and the Licences screen lists the data.
      */
-    @Test fun noGaitClipPlaysWithoutItsCreditOnScreen() {
+    @Test fun noGaitMovePlaysWithoutItsCreditOnScreen() {
         val exercises = File(root, "app/src/main/assets/content/exercises.json").readText()
         val ids = Regex("\"id\"\\s*:\\s*\"([a-z0-9_]+)\"").findAll(exercises).map { it.groupValues[1] }.toSet()
-        val archetypes = Regex("\"archetype\"\\s*:\\s*\"([a-z0-9_]+)\"").findAll(exercises).map { it.groupValues[1] }.toSet()
-        assertTrue(archetypes.size > 20 && ids.size > 150)
-        for (id in Moves3d.EXERCISE_IDS) assertTrue(id in ids, "$id is an exercise")
-        val gait = { m: String -> "Carter" in m && "CC BY 4.0" in m }
-        assertTrue(strings("values")["h3d_credit_gait"]?.let(gait) == true, "English gait credit")
-        assertTrue(strings("values-hi")["h3d_credit_gait"]?.let(gait) == true, "Hindi gait credit")
+        assertTrue(ids.size > 150)
+        for (id in TestMoves.exercises.keys) assertTrue(id in ids, "$id is an exercise")
+        val src = kotlinx.serialization.json.Json.parseToJsonElement(File(root, "tools/content/moves-src.json").readText()) as kotlinx.serialization.json.JsonObject
+        val credits = (src["credits"] as kotlinx.serialization.json.JsonArray).map { it as kotlinx.serialization.json.JsonObject }
+        val gait = credits.single { (it["licence"] as kotlinx.serialization.json.JsonPrimitive).content == "CC-BY-4.0" }
+        for (lang in listOf("en", "hi")) {
+            val t = (gait[lang] as kotlinx.serialization.json.JsonPrimitive).content
+            assertTrue("Carter" in t && "CC BY 4.0" in t, "$lang gait credit: $t")
+        }
+        val gid = (gait["id"] as kotlinx.serialization.json.JsonPrimitive).content
+        val credited = (src["moves"] as kotlinx.serialization.json.JsonArray).map { it as kotlinx.serialization.json.JsonObject }
+            .filter { (it["credit"] as? kotlinx.serialization.json.JsonPrimitive)?.content == gid }
+            .map { (it["id"] as kotlinx.serialization.json.JsonPrimitive).content }
+        assertEquals(listOf("walk", "jog"), credited, "walk and jog carry the credit")
         val ui = File(root, "feature/human3d/src/main/kotlin/app/klabs/kinetry/human3d/Human3dUi.kt").readText()
-        assertTrue(Regex("R\\.string\\.h3d_credit_gait").findAll(ui).count() >= 2, "the credit shows in the view and in full screen")
+        assertTrue(Regex("creditText\\(").findAll(ui).count() >= 2, "the credit shows in the view and in full screen")
         val licences = File(root, "app/src/main/java/app/klabs/kinetry/ui/Licences.kt").readText()
         assertTrue("Carter J" in licences && "CC_BY_4" in licences, "Licences screen row")
-        var credited = 0
-        for (id in Moves3d.EXERCISE_IDS) {
-            val m = Moves3d.forExercise(id, null) ?: continue
-            val c = m.credit ?: continue
-            assertTrue(gait(c), "$id plays ${m.id} with credit $c")
-            credited++
-        }
-        assertTrue(credited == 2, "walk and jog carry the credit")
     }
 }

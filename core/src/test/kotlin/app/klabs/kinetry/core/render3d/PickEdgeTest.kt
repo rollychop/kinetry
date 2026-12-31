@@ -2,7 +2,7 @@ package app.klabs.kinetry.core.render3d
 
 import app.klabs.kinetry.core.human3d.H3dPacks
 import app.klabs.kinetry.core.human3d.KMesh
-import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.human3d.TestMoves
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,8 +26,9 @@ class PickEdgeTest {
     )
 
     private class Rig(sex: String, lod: Int = 0, outer: PickEdgeTest) {
-        val r = HumanRenderer(FakeGles()).also { it.setup(outer.assets(sex, lod)); it.setClip(SquatClips.BODYWEIGHT) }
-        val ctl = ViewerController(SquatClips.BODYWEIGHT, reduceMotion = false)
+        val squat = TestMoves.load("squat", sex, lod)
+        val r = HumanRenderer(FakeGles()).also { it.setup(outer.assets(sex, lod)); it.setClip(squat) }
+        val ctl = ViewerController(squat, reduceMotion = false)
         var t = 1_000_000_000L
         val w = 540; val h = 1080
 
@@ -109,7 +110,7 @@ class PickEdgeTest {
         var frames = 0
         var maxOff = 0f
         // a full loop and a half, playing
-        repeat((SquatClips.BODYWEIGHT.period * 1.5 * 60).toInt()) {
+        repeat((TestMoves.SQUAT.period * 1.5 * 60).toInt()) {
             rig.run(false, max = 1)
             frames++
             val e = FloatArray(3); cam.eye(e)
@@ -125,8 +126,8 @@ class PickEdgeTest {
 
     /** R1-b: in an inline/full-screen hand-over, only the clock owner writes the shared camera. */
     @Test fun onlyTheClockOwnerAimsTheSharedCamera() {
-        val r = HumanRenderer(FakeGles()).also { it.setup(assets("f", 1)); it.setClip(SquatClips.BODYWEIGHT); it.pose(0.0) }
-        val ctl = ViewerController(SquatClips.BODYWEIGHT, reduceMotion = false)
+        val r = HumanRenderer(FakeGles()).also { it.setup(assets("f", 1)); it.setClip(TestMoves.load("squat", "f", 1)); it.pose(0.0) }
+        val ctl = ViewerController(TestMoves.SQUAT, reduceMotion = false)
         val inline = Any(); val full = Any()
         ctl.claim(inline)
         assertTrue(ctl.aim(inline, r, 400, 300))
@@ -140,8 +141,8 @@ class PickEdgeTest {
     }
 
     @Test fun reduceMotionPicksJumpInOneFrame() {
-        val r = HumanRenderer(FakeGles()).also { it.setup(assets("f", 1)); it.setClip(SquatClips.BODYWEIGHT) }
-        val ctl = ViewerController(SquatClips.BODYWEIGHT, reduceMotion = true)
+        val r = HumanRenderer(FakeGles()).also { it.setup(assets("f", 1)); it.setClip(TestMoves.load("squat", "f", 1)) }
+        val ctl = ViewerController(TestMoves.SQUAT, reduceMotion = true)
         var t = 1_000_000_000L
         fun tick() { t += 16_666_667L; val d = ctl.frame(t); if (d.pose) r.pose(ctl.time); if (d.draw) r.draw(0, 540, 1080, ctl.camera, HumanRenderer.Look.LIGHT) }
         tick()

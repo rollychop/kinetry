@@ -166,14 +166,15 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
     /**
      * The fist on a handle (M3 props; the pack has no finger bones): each hand's vertices past the knuckle line are
      * wrapped round the handle's axis (across the fingers, on their palm side) in the rest pose, arc length kept, so
-     * the fingers close round the bar; [grip] blends it in. Axes from [frame] ([BodyFrame.handL], [gripAxes]).
+     * the fingers close round the bar; [grip] blends it in. Axes from each hand's profile at rest ([BakedMove.handL],
+     * [gripAxes]).
      */
-    fun prepareGrip(frame: BodyFrame) {
-        if (frame.handL.size < 8 || frame.handR.size < 8) return
+    fun prepareGrip(handL: List<Double>, handR: List<Double>) {
+        if (handL.size < 8 || handR.size < 8) return
         val d = DoubleArray(3 * v)
         val p = mesh.positions
         val g = DoubleArray(13)
-        for ((sd, h) in listOf(frame.handL, frame.handR).withIndex()) {
+        for ((sd, h) in listOf(handL, handR).withIndex()) {
             val hb = mesh.logicalBone(if (sd == 0) "wrist_l" else "wrist_r")
             val wb = mesh.bones[hb]
             gripAxes(h, g)
@@ -521,6 +522,8 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
         const val GRIP_KNUCKLE = 0.52
         /** A dumbbell handle's radius (m, the mesh's own); its axis lies this far out from the palm's surface. */
         const val GRIP_HANDLE_R = Dumbbell.HANDLE_RADIUS
+        /** Where along the hand (share of its length from the wrist) its profile's palm values are measured. */
+        const val PALM_AT = 0.45
         /** The fingers wrap at most this far round the handle (radians). */
         const val GRIP_MAX = 3.6
         /** The thumb turns this far toward the palm side in a full grip (radians), blended in over its first 15 mm. */
@@ -532,7 +535,7 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
          * file's frame A and the largest twist fraction; for a swing shape, frame A itself (runtime.py does the same).
          */
         /**
-         * A hand's grip axes from its profile ([BodyFrame.handL]) into [out] (13): the fingers' real direction (3; the
+         * A hand's grip axes from its profile ([BakedMove.handL]) into [out] (13): the fingers' real direction (3; the
          * centreline's, not the whole hand's long axis), the palm normal (3), across = direction x normal (3, the
          * handle's axis), the centreline's base point from the wrist joint (3) and the knuckle line's distance along
          * the direction from it (1). An old 8-value profile has no centreline: the long axis through the wrist.
@@ -545,7 +548,7 @@ class BodyDeformer(val mesh: KMesh, val appRules: Boolean = false) {
             out[3] = h[3]; out[4] = h[4]; out[5] = h[5]
             out[6] = out[1] * h[5] - out[2] * h[4]; out[7] = out[2] * h[3] - out[0] * h[5]; out[8] = out[0] * h[4] - out[1] * h[3]
             // the centreline: wrist + s a + (off + slope (s - PALM_AT len)) c = base + (s k) direction
-            val base = off - slope * Motion3d.PALM_AT * h[7]
+            val base = off - slope * PALM_AT * h[7]
             out[9] = base * cx; out[10] = base * cy; out[11] = base * cz
             out[12] = GRIP_KNUCKLE * h[7] * k
         }

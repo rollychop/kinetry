@@ -704,7 +704,7 @@ class Motion3d(val frame: BodyFrame) {
         /** Knees never fully lock (a straight leg is the IK's singular point). */
         const val MIN_KNEE = 4.0
         /** The palm's middle on the hand's axis, as a fraction of its length from the wrist (where a bell rests). */
-        const val PALM_AT = 0.45
+        const val PALM_AT = BodyDeformer.PALM_AT
         /** Goblet cup: the palms' surface this far above the head's underside (m; negative: the skin pressed on it). */
         const val CUP_GAP = -0.003
         /** Goblet cup: the fingers turned in from straight ahead, the palm tilted in from facing up (radians). */

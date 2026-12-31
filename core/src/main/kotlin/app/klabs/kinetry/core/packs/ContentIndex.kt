@@ -2,7 +2,9 @@ package app.klabs.kinetry.core.packs
 
 import app.klabs.kinetry.core.human3d.Human3dManifest
 import app.klabs.kinetry.core.human3d.Human3dPackException
+import app.klabs.kinetry.core.human3d.KMove
 import app.klabs.kinetry.core.human3d.MusclesManifest
+import app.klabs.kinetry.core.render3d.KProp
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -14,12 +16,12 @@ import java.text.Normalizer
 /**
  * The readers this build has, per kind of content (plan §2 "Format versions"). An index entry whose `format` isn't
  * here, or whose `minApp` is above this build's versionCode, is ignored: the exercise keeps its drawing and the
- * bundled content stays. P0 reads body packs v1-v5 and muscles v1; move and prop readers come with P2, so every
- * move and prop in an index is ignored by this build.
+ * bundled content stays. This build reads body packs v1-v7, muscles v1, and (packs P2) baked moves ([KMove] format 1)
+ * and prop meshes ([KProp] format 1). Apps from before P2 (release-21, 22) read no moves or props and ignore them.
  */
 class ContentFormats(val human3d: Set<Int>, val muscles: Set<Int>, val moves: Set<Int>, val props: Set<Int>) {
     companion object {
-        val APP = ContentFormats(Human3dManifest.VERSIONS, setOf(1), moves = emptySet(), props = emptySet())
+        val APP = ContentFormats(Human3dManifest.VERSIONS, setOf(1), moves = setOf(KMove.FORMAT), props = setOf(KProp.FORMAT))
     }
 }
 
@@ -51,7 +53,11 @@ class ContentIndex private constructor(
     class Text(val en: String, val hi: String)
     class Credit(val id: String, val text: Text, val licence: String)
     class Prop(val id: String, val format: Int, val kind: String, val file: String, val bytes: Long, val sha256: String, val url: String)
-    class MoveFile(val file: String, val bytes: Long, val sha256: String, val rig: String, val url: String)
+    /**
+     * One baked file of a move: for body [sex] at [lod] (index key "f", "m" for LOD0, "f_lod1" ... for the others),
+     * bound to that LOD's mesh ([rig] = its .kmesh SHA-256, as the body section pins it).
+     */
+    class MoveFile(val sex: String, val lod: Int, val file: String, val bytes: Long, val sha256: String, val rig: String, val url: String)
     class Move(
         val id: String, val format: Int, val order: Int, val files: Map<String, MoveFile>, val props: List<String>,
         val caption: Text?, val credit: String?, val musclesMain: List<String>, val musclesAlso: List<String>,
@@ -60,8 +66,8 @@ class ContentIndex private constructor(
     companion object {
         const val SCHEMA = 1
         val CHANNELS = setOf("stable", "beta")
-        const val MAX_MOVE_FILE = 64L * 1024
-        const val MAX_PROP_FILE = 512L * 1024
+        const val MAX_MOVE_FILE = KMove.MAX_FILE.toLong()
+        const val MAX_PROP_FILE = KProp.MAX_FILE.toLong()
         const val MAX_TEXT = 160
         const val MAX_CREDIT = 400
         const val MAX_BODY_CREDITS = 16
@@ -71,7 +77,11 @@ class ContentIndex private constructor(
         private val HEX = Regex("[0-9a-f]{64}")
         private val LICENCE = Regex("[A-Za-z0-9.+-]{1,40}")
         private val STAMP = Regex("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ")
-        private val SEXES = setOf("f", "m")
+        /** A move file's body key: the body, then its LOD when not 0. */
+        private val VARIANT = Regex("([fm])(?:_lod([1-9]))?")
+
+        /** The index key of body [sex] at [lod]. */
+        fun variant(sex: String, lod: Int): String = if (lod == 0) sex else "${sex}_lod$lod"
 
         /**
          * Parses verified payload bytes (from [ContentEnvelope.open], or the APK's own bundled payload, which the
@@ -151,15 +161,16 @@ class ContentIndex private constructor(
             return best?.second
         }
 
-        /** The body packs, and each body's rig hash when the section names one (moves bind to it). */
+        /**
+         * The body packs, and the rig of each body LOD ([variant] -> its .kmesh SHA-256): a baked move binds to the
+         * exact mesh it was baked on.
+         */
         fun human3d(o: JsonObject, format: Int): Pair<Human3dManifest, Map<String, String>> {
             val release = o.str("release")
             if (!release.startsWith("human3d-v") || !ContentUrls.isTag(release)) fail("human3d release")
             val bodies = o.obj("bodies")
-            val rigs = LinkedHashMap<String, String>()
-            val withUrls = JsonObject(bodies.mapValues { (sex, b) ->
+            val withUrls = JsonObject(bodies.mapValues { (_, b) ->
                 val bo = b.asObj("body")
-                if (bo["rig"] != null) rigs[sex] = hex(bo, "rig", "body $sex")
                 JsonObject(bo + ("zip" to fileWithUrl(bo.obj("zip"), release)))
             })
             // shown on the Licences screen: the same plain-text checks as every other text (plan §4)
@@ -173,11 +184,14 @@ class ContentIndex private constructor(
                 "human3dVersion" to JsonPrimitive(format), "pinned" to JsonPrimitive(true), "release" to JsonPrimitive(release),
                 "bodies" to withUrls, "probe" to fileWithUrl(o.obj("probe"), release), "licence" to licence,
             ))
-            return try {
-                Human3dManifest.parse(composed.toString()) to rigs
+            val m = try {
+                Human3dManifest.parse(composed.toString())
             } catch (e: Human3dPackException) {
                 fail(e.message ?: "human3d")
             }
+            val rigs = LinkedHashMap<String, String>()
+            for ((sex, b) in m.bodies) for ((lod, l) in b.lods.withIndex()) rigs[variant(sex, lod)] = l.sha256
+            return m to rigs
         }
 
         fun muscles(o: JsonObject, @Suppress("UNUSED_PARAMETER") format: Int): MusclesManifest {
@@ -255,15 +269,17 @@ class ContentIndex private constructor(
             val order = o.int("order")
             if (order !in 0..100_000) fail("move $id order")
             val files = LinkedHashMap<String, MoveFile>()
-            for ((sex, v) in o.obj("files")) {
-                if (sex !in SEXES) fail("move $id body $sex")
+            val all = o.obj("files")
+            if (all.size > 8) fail("move $id: files")
+            for ((key, v) in all) {
+                val vm = VARIANT.matchEntire(key) ?: fail("move $id body ${key.take(12)}")
                 val f = v.asObj("move file")
                 val name = f.str("file")
                 if (!name.endsWith(".kmove")) fail("move $id file")
                 val bytes = f.long("bytes")
                 if (bytes !in 1..MAX_MOVE_FILE) fail("move $id bytes")
-                files[sex] = MoveFile(name, bytes, hex(f, "sha256", "move $id"), hex(f, "rig", "move $id"),
-                    ContentUrls.asset(ContentUrls.FILES_TAG, name))
+                files[key] = MoveFile(vm.groupValues[1], vm.groupValues[2].ifEmpty { "0" }.toInt(), name, bytes, hex(f, "sha256", "move $id"),
+                    hex(f, "rig", "move $id"), ContentUrls.asset(ContentUrls.FILES_TAG, name))
             }
             if (files.isEmpty()) fail("move $id: no files")
             val props = o.optArr("props", 4).map { p ->
@@ -284,8 +300,8 @@ class ContentIndex private constructor(
                 if (!GROUP.matches(s)) fail("move $id muscle group")
                 s
             } ?: emptyList()
-            // a file baked for another rig than the body pack's would bend wrong: only files whose rig is the body's play
-            val playable = files.filter { (sex, f) -> rigs[sex] == f.rig }
+            // a file baked for another mesh than the body pack's would bend wrong: only files whose rig is that LOD's play
+            val playable = files.filter { (key, f) -> rigs[key] == f.rig }
             return Move(id, format, order, playable, props, caption, credit, groups("main"), groups("also"))
         }
 

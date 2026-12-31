@@ -5,8 +5,7 @@ import app.klabs.kinetry.core.human3d.H3dPacks
 import app.klabs.kinetry.core.human3d.KMesh
 import app.klabs.kinetry.core.human3d.KMuscles
 import app.klabs.kinetry.core.human3d.MuscleMap
-import app.klabs.kinetry.core.human3d.Motion3d
-import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.human3d.TestMoves
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -65,7 +64,7 @@ class MusclePickTest {
         val body = PosedBody(mesh, "f")
         body.attachMuscles(stacked(mesh, aOffset, aLayer, bLayer))
         body.musclesOn = true
-        body.update(SquatClips.BODYWEIGHT, 0.0)
+        body.update(TestMoves.load("squat", "f", 1), 0.0)
         val p = body.muscleVertices
         // the posed patches' centre and normal (rigid: both moved together)
         fun at(i: Int) = floatArrayOf(p[6 * i], p[6 * i + 1], p[6 * i + 2])
@@ -108,11 +107,11 @@ class MusclePickTest {
         val mesh = H3dPacks.mesh("f", 1)
         val body = PosedBody(mesh, "f")
         val out = FloatArray(3)
-        body.update(SquatClips.BODYWEIGHT, 0.0)
+        body.update(TestMoves.load("squat", "f", 1), 0.0)
         assertFalse(body.raycastMuscles(floatArrayOf(0f, 1.3f, 2f), floatArrayOf(0f, 0f, -1f), out))
         body.attachMuscles(stacked(mesh, 0.001, 0, 0))
         // attached but not posed yet (musclesOn off): the vertices are zeros, nothing to hit
-        body.update(SquatClips.BODYWEIGHT, 0.0)
+        body.update(TestMoves.load("squat", "f", 1), 0.0)
         assertFalse(body.raycastMuscles(floatArrayOf(0f, 1.3f, 2f), floatArrayOf(0f, 0f, -1f), out))
         body.attachMuscles(null)
         assertFalse(body.raycastMuscles(floatArrayOf(0f, 1.3f, 2f), floatArrayOf(0f, 0f, -1f), out))
@@ -131,7 +130,7 @@ class MusclePickTest {
                     HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, KMesh.read(outer.bytes("body-$sex/body-$sex-eyes.kmesh")), Ktx1.read(outer.bytes("body-$sex/eyes.ktx"))),
                 ),
             ))
-            it.setClip(SquatClips.BODYWEIGHT)
+            it.setClip(TestMoves.load("squat", sex, lod))
             it.setMuscles(mu)
             val lv = FloatArray(mu.groups.size)
             MuscleMap.levelsFor(mu.groups, listOf(Muscle.QUADS, Muscle.GLUTES), listOf(Muscle.HAMSTRINGS), lv)
@@ -142,7 +141,7 @@ class MusclePickTest {
             HumanRenderer.Part(HumanRenderer.Part.Kind.HAIR, KMesh.read(outer.bytes("body-$sex/body-$sex-hair.kmesh")), Ktx1.read(outer.bytes("body-$sex/hair.ktx"))),
             HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, KMesh.read(outer.bytes("body-$sex/body-$sex-eyes.kmesh")), Ktx1.read(outer.bytes("body-$sex/eyes.ktx"))),
         )
-        val ctl = ViewerController(SquatClips.BODYWEIGHT, reduceMotion = true)
+        val ctl = ViewerController(TestMoves.SQUAT, reduceMotion = true)
         var t = 1_000_000_000L
         var named: Pair<Int, Int>? = null
         var calls = 0
@@ -253,7 +252,7 @@ class MusclePickTest {
             val thigh = setOf("rectus_femoris", "vastus_lateralis", "vastus_medialis", "vastus_intermedius", "sartorius", "adductor_longus", "adductor_magnus", "gracilis", "tensor_fasciae_latae", "biceps_femoris",
                 // the greater trochanter is under the skin at the side of the hip (the low tier's male thigh names it there)
                 "femur")
-            for ((hip, knee, side) in listOf(Triple(Motion3d.HIP_L, Motion3d.KNEE_L, 1), Triple(Motion3d.HIP_L + 4, Motion3d.KNEE_L + 4, 2))) {
+            for ((hip, knee, side) in listOf(Triple(J_HIP_L, J_KNEE_L, 1), Triple(J_HIP_L + 4, J_KNEE_L + 4, 2))) {
                 val n = rig.tap(mid(rig.joint(hip), rig.joint(knee), 0.45f))
                 assertTrue("$sx LOD$lod: tap on the thigh named nothing", n != null && n.first >= 0)
                 val g = rig.mu.groups[n!!.first]
@@ -270,7 +269,7 @@ class MusclePickTest {
         assertEquals(-1 to 0, rig.named)
         rig.r.showMuscles = false
         val calls = rig.calls
-        rig.tap(mid(rig.joint(Motion3d.HIP_L), rig.joint(Motion3d.KNEE_L)))
+        rig.tap(mid(rig.joint(J_HIP_L), rig.joint(J_KNEE_L)))
         assertEquals("no answer while the muscles are hidden", calls, rig.calls)
     }
 
@@ -280,12 +279,12 @@ class MusclePickTest {
             val rig = Rig(sx, 0, this)
             rig.ctl.preset(OrbitCamera.Preset.FRONT); rig.run()
             // the face: a little in front of the head joint, at eye height
-            val head = rig.joint(Motion3d.HEAD)
+            val head = rig.joint(J_HEAD)
             val face = rig.tap(floatArrayOf(head[0], head[1] + 0.05f, head[2] + 0.06f))
             assertTrue("$sx face named ${face?.let { rig.mu.groups.getOrNull(it.first) }}", face == null || face.first < 0)
             // the back of the hand from the side (the hand hangs by the thigh in the squat's first frame)
             rig.ctl.preset(OrbitCamera.Preset.SIDE); rig.run()
-            val w = rig.joint(Motion3d.WRIST_L); val e = rig.joint(Motion3d.ELBOW_L)
+            val w = rig.joint(J_WRIST_L); val e = rig.joint(J_ELBOW_L)
             val hand = rig.tap(FloatArray(3) { w[it] + 0.5f * (w[it] - e[it]) * 0.25f })
             assertTrue("$sx hand named ${hand?.let { rig.mu.groups.getOrNull(it.first) }}", hand == null || hand.first < 0)
         }
@@ -312,3 +311,10 @@ class MusclePickTest {
         assertTrue("found a hair point over a muscle", tried > 0)
     }
 }
+
+// logical joints (Pose3d order, KMesh.LOGICAL)
+private const val J_HEAD = 5
+private const val J_ELBOW_L = 8
+private const val J_WRIST_L = 9
+private const val J_HIP_L = 14
+private const val J_KNEE_L = 15

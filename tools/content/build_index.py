@@ -6,8 +6,9 @@
     python3 -I tools/content/build_index.py --seq 8 --channel beta --published 2027-01-10T08:00:00Z --out p.json
 
 Inputs: tools/human3d/human3d-manifest.json and tools/human3d/muscles3d-manifest.json (written by the pack
-publish jobs), and tools/content/index-src.json (the index's own seq, and later the moves, props, exercise and
-archetype maps and credits). Only the keys the app reads go in, values copied as they are. No URL is written:
+publish jobs), tools/content/moves-src.json (the baked moves, our dumbbell, the exercise and archetype maps,
+captions and credits: written by the move baker, tools/motion, packs P2) and tools/content/index-src.json (the
+index's own seq; any moves, props, maps or credits there are added after the baked ones). Only the keys the app reads go in, values copied as they are. No URL is written:
 the app builds every URL itself from the release tag and the file name (ContentUrls). The output is canonical
 (sorted keys, no spaces) so the same inputs always give the same bytes, which the publish job signs as they are.
 Standard library only.
@@ -58,7 +59,20 @@ def muscles_section(m):
     return {"format": MUSCLES_FORMAT, "minApp": 1, "release": m["release"], "bodies": bodies}
 
 
-def build(human3d, muscles, src, seq=None, channel="stable", published=None):
+def merged(src, moves):
+    """The baked pieces (moves-src.json) first, then any listed in index-src.json."""
+    moves = moves or {}
+    out = {}
+    for k in ("props", "moves", "credits"):
+        out[k] = list(moves.get(k, [])) + list(src.get(k, []))
+    for k in ("exercises", "archetypes"):
+        d = dict(moves.get(k, {}))
+        d.update(src.get(k, {}))
+        out[k] = d
+    return out
+
+
+def build(human3d, muscles, src, seq=None, channel="stable", published=None, moves=None):
     if channel not in CHANNELS:
         raise SystemExit(f"channel {channel!r}")
     if published is not None and not STAMP.fullmatch(published):
@@ -67,9 +81,8 @@ def build(human3d, muscles, src, seq=None, channel="stable", published=None):
         "schema": SCHEMA, "seq": int(src["seq"] if seq is None else seq), "channel": channel, "repo": REPO,
         "human3d": [human3d_section(human3d)],
         "muscles": [muscles_section(muscles)] if muscles is not None else [],
-        "props": src.get("props", []), "moves": src.get("moves", []),
-        "exercises": src.get("exercises", {}), "archetypes": src.get("archetypes", {}), "credits": src.get("credits", []),
     }
+    p.update(merged(src, moves))
     if p["seq"] < 1:
         raise SystemExit("seq must be >= 1")
     if published:
@@ -92,6 +105,7 @@ def main(argv=None):
     ap.add_argument("--human3d", default=os.path.join(ROOT, "tools", "human3d", "human3d-manifest.json"))
     ap.add_argument("--muscles", default=os.path.join(ROOT, "tools", "human3d", "muscles3d-manifest.json"))
     ap.add_argument("--src", default=os.path.join(HERE, "index-src.json"))
+    ap.add_argument("--moves", default=os.path.join(HERE, "moves-src.json"))
     ap.add_argument("--out", default=os.path.join(HERE, "index-payload.json"))
     ap.add_argument("--seq", type=int)
     ap.add_argument("--channel", default="stable")
@@ -99,7 +113,8 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     muscles = load(a.muscles) if os.path.isfile(a.muscles) else None
-    data = build(load(a.human3d), muscles, load(a.src), a.seq, a.channel, a.published)
+    moves = load(a.moves) if os.path.isfile(a.moves) else None
+    data = build(load(a.human3d), muscles, load(a.src), a.seq, a.channel, a.published, moves)
     if a.check:
         have = open(a.out, "rb").read() if os.path.isfile(a.out) else b""
         if have != data:

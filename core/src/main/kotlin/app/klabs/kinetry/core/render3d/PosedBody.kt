@@ -1,20 +1,20 @@
 package app.klabs.kinetry.core.render3d
 
+import app.klabs.kinetry.core.human3d.BakedMove
 import app.klabs.kinetry.core.human3d.BodyDeformer
-import app.klabs.kinetry.core.human3d.BodyFrame
 import app.klabs.kinetry.core.human3d.Move3d
 import app.klabs.kinetry.core.human3d.KMesh
 import app.klabs.kinetry.core.human3d.KMuscles
 import app.klabs.kinetry.core.human3d.MuscleDeformer
-import app.klabs.kinetry.core.human3d.Motion3d
 import app.klabs.kinetry.core.human3d.Pose3d
 import app.klabs.kinetry.core.human3d.Prop
 import kotlin.math.sqrt
 
 /**
  * One body on the CPU, per frame (the M1 carry: skinning on the CPU, so the picture is exactly [BodyDeformer], the
- * reference `runtime.py` reproduces to 0.0001 mm): clip + time → [Motion3d] → [BodyDeformer] (LBS, correctives,
- * contact) → float vertices for upload, 6 per vertex (position, normal).
+ * reference `runtime.py` reproduces to 0.0001 mm): move + time → pose ([BakedMove], packs P2: the generator runs in
+ * tools/motion, never in the app) → [BodyDeformer] (LBS, correctives, contact) → float vertices for upload, 6 per
+ * vertex (position, normal).
  *
  * Normals: the pack's normals carry the full-resolution detail, so each frame's normal is the posed geometric normal
  * (area-weighted, welded across UV seams so no seam shows) plus the pack's rest detail (pack normal minus the rest
@@ -25,11 +25,13 @@ import kotlin.math.sqrt
  * head), so they are drawn from static buffers with that bone's skinning matrix ([partMatrix]); nothing of them is
  * uploaded per frame. They count in the framing ([clipBounds]): the ponytail swings with the head.
  */
-class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList()) {
-    val frame: BodyFrame = BodyFrame.of(mesh, sex)
-    val motion = Motion3d(frame)
+open class PosedBody(val mesh: KMesh, val sex: String, val parts: List<KMesh> = emptyList()) {
     val deformer = BodyDeformer(mesh, appRules = true)
     private val pose = Pose3d()
+    /** A dumbbell held in both hands ([Prop.GOBLET]) after [update]: its axes in the world (x, y, z; 3 each) and its middle. */
+    val bell = DoubleArray(12)
+    /** How far a held prop reaches from its middle (its mesh's, [KProp.reach]), for the framing. */
+    var propReach = DEFAULT_PROP_REACH
     private val boneM = DoubleArray(12 * mesh.bones.size)
     private val v = mesh.vertexCount
     /** Interleaved position + normal, 6 floats per vertex, after [update]. */
@@ -73,10 +75,21 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
 
     /** Poses the body for [clip] at [time] seconds and fills [vertices] (and the props' matrices, [propM]). */
     fun update(clip: Move3d, time: Double) {
-        motion.evaluate(clip, time, pose)
+        pose(clip, time, pose, bell)
         deformer.grip = clip.grip
         update(pose)
         props(clip.prop)
+    }
+
+    /**
+     * The pose of [move] at [time] into [out], and a held bell into [bell]. The app plays baked moves only (packs P2);
+     * the generator's own body (tools/motion) plays the solvers' moves here too. The first move with hand profiles
+     * prepares the grips ([prepareHands]).
+     */
+    protected open fun pose(move: Move3d, time: Double, out: Pose3d, bell: DoubleArray) {
+        val m = move as? BakedMove ?: throw RenderException("not a baked move: ${move.id}")
+        if (!handsReady && m.handL.size >= 8) prepareHands(m.handL, m.handR)
+        m.evaluate(time, out, bell)
     }
 
     /** Model matrices (column-major mat4 each) of the props after [update]: [propCount] of them. */
@@ -90,10 +103,16 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
     private val pq = DoubleArray(24)
     private val ga = DoubleArray(13)
 
-    init {
-        deformer.prepareGrip(frame)
+    /** The grips are ready (the hand profiles came with the first move that has them, or from the generator). */
+    protected var handsReady = false
+        private set
+
+    /** Each hand's grip frame from its profile at rest (the body's; [BakedMove.handL]) and the closed-fist shape. */
+    protected fun prepareHands(handL: List<Double>, handR: List<Double>) {
+        handsReady = true
+        deformer.prepareGrip(handL, handR)
         for (sd in 0 until 2) {
-            val h = if (sd == 0) frame.handL else frame.handR
+            val h = if (sd == 0) handL else handR
             handBone[sd] = mesh.logicalBone(if (sd == 0) "wrist_l" else "wrist_r")
             if (h.size < 8) continue
             val b = mesh.bones[handBone[sd]]
@@ -111,7 +130,7 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
         }
     }
 
-    /** The props' model matrices for this pose: a dumbbell in each closed hand, or one held upright in both ([Motion3d.bell]). */
+    /** The props' model matrices for this pose: a dumbbell in each closed hand, or one held upright in both ([bell]). */
     private fun props(prop: Prop) {
         val m = boneM
         when (prop) {
@@ -129,8 +148,8 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
             }
             Prop.GOBLET -> {
                 propCount = 1
-                // one bell in both hands: the motion layer placed it and the palms on it (Motion3d.bell)
-                val b = motion.bell
+                // one bell in both hands: the move placed it and the palms on it ([bell])
+                val b = bell
                 for (r in 0 until 3) {
                     pq[3 * r] = b[r]; pq[3 * r + 1] = b[3 + r]; pq[3 * r + 2] = b[6 + r]
                     pq[9 + r] = b[9 + r]
@@ -297,7 +316,7 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
         var x0 = Double.MAX_VALUE; var y0 = Double.MAX_VALUE; var z0 = Double.MAX_VALUE
         var x1 = -Double.MAX_VALUE; var y1 = -Double.MAX_VALUE; var z1 = -Double.MAX_VALUE
         for (s in 0 until samples) {
-            motion.evaluate(clip, clip.period * s / samples, pose)
+            pose(clip, clip.period * s / samples, pose, bell)
             deformer.grip = clip.grip
             deformer.deform(pose, boneM)
             val p = deformer.positions
@@ -310,7 +329,7 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
             // a prop's reach round its middle
             props(clip.prop)
             for (n in 0 until propCount) {
-                val r = PropMesh.REACH
+                val r = propReach
                 val px = propM[16 * n + 12].toDouble(); val py = propM[16 * n + 13].toDouble(); val pz = propM[16 * n + 14].toDouble()
                 if (px - r < x0) x0 = px - r; if (px + r > x1) x1 = px + r
                 if (py - r < y0) y0 = py - r; if (py + r > y1) y1 = py + r
@@ -333,7 +352,7 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
         var r2 = 0.0
         var rxz2 = 0.0
         for (s in 0 until samples) {
-            motion.evaluate(clip, clip.period * s / samples, pose)
+            pose(clip, clip.period * s / samples, pose, bell)
             deformer.deform(pose, boneM)
             val p = deformer.positions
             for (i in 0 until v) {
@@ -346,9 +365,9 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
             props(clip.prop)
             for (n in 0 until propCount) {
                 val dx = propM[16 * n + 12] - cx; val dy = propM[16 * n + 13] - cy; val dz = propM[16 * n + 14] - cz
-                val d = sqrt(dx * dx + dy * dy + dz * dz) + PropMesh.REACH
+                val d = sqrt(dx * dx + dy * dy + dz * dz) + propReach
                 if (d * d > r2) r2 = d * d
-                val h = sqrt(dx * dx + dz * dz) + PropMesh.REACH
+                val h = sqrt(dx * dx + dz * dz) + propReach
                 if (h * h > rxz2) rxz2 = h * h
             }
             for (n in parts.indices) {
@@ -527,6 +546,9 @@ class PosedBody(val mesh: KMesh, sex: String, val parts: List<KMesh> = emptyList
 
         /** How far past its edges (barycentric) a part's triangle still takes a tap. */
         const val EDGE = 0.05f
+
+        /** Our dumbbell's reach from its middle (its .kprop says the same), until a prop mesh says otherwise. */
+        const val DEFAULT_PROP_REACH = 0.14
 
         /** A segment end that stands for the head's middle (0.65 of the neck-to-head bone past the head joint). */
         const val HEAD_CENTRE = -1

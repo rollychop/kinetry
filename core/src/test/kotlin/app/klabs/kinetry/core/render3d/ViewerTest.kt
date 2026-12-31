@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.render3d
 
-import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.human3d.TestMoves
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,7 +9,7 @@ import kotlin.math.abs
 
 /** The orbit camera's limits and the viewer clock's frame decisions (pure, no GL). */
 class ViewerTest {
-    private val clip = SquatClips.BODYWEIGHT
+    private val clip = TestMoves.SQUAT
 
     @Test fun pitchAndZoomStayInTheirRanges() {
         val c = OrbitCamera()
@@ -121,7 +121,8 @@ class ViewerTest {
         val still = ViewerController(clip, reduceMotion = true)
         assertFalse(still.playing)
         assertEquals(ViewerController.bottomTime(clip), still.time, 1e-9)
-        assertTrue(clip.knee.at(still.time) > 120.0)
+        // the bottom of the squat: the pelvis well down
+        assertTrue(app.klabs.kinetry.core.human3d.Pose3d().also { clip.evaluate(still.time, it, DoubleArray(12)) }.root[1] < -0.2)
         still.preset(OrbitCamera.Preset.SIDE)
         still.frame(t)
         assertEquals("Reduce motion jumps, no glide", 90f, still.camera.yaw)

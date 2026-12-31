@@ -1,7 +1,7 @@
 package app.klabs.kinetry.core.human3d
 
 import app.klabs.kinetry.core.render3d.OrbitCamera
-import app.klabs.kinetry.core.render3d.PosedBody
+import app.klabs.kinetry.core.render3d.GenBody
 import app.klabs.kinetry.core.render3d.PropMesh
 import app.klabs.kinetry.core.render3d.ViewerController
 import kotlinx.serialization.json.Json
@@ -114,7 +114,7 @@ class M3BreakTest {
         val fails = ArrayList<String>()
         for (sx in sexes) {
             val mesh = H3dPacks.mesh(sx)
-            val body = PosedBody(mesh, sx)
+            val body = GenBody(mesh, sx)
             val skel = Skeleton.of(mesh)
             val reg = regions(mesh, body.frame)
             val handBones = setOf(skel.logicalBone[Motion3d.WRIST_L], skel.logicalBone[Motion3d.WRIST_R])
@@ -185,7 +185,7 @@ class M3BreakTest {
     @Test fun dumbbellsStayRigidlyInTheHandAtEveryFrame() {
         val fails = ArrayList<String>()
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             for (move in Moves3d.M3.filter { it.prop == Prop.DUMBBELLS }) {
                 val lo = DoubleArray(2) { 1e9 }; val hi = DoubleArray(2) { -1e9 }
                 for (i in 0 until 240) {
@@ -219,7 +219,7 @@ class M3BreakTest {
     @Test fun gobletBellStaysAtTheChestAllRep() {
         val fails = ArrayList<String>()
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             val move = SquatClips.GOBLET
             var worst = 0.0; var at = 0.0
             for (i in 0 until 120) {
@@ -242,7 +242,7 @@ class M3BreakTest {
         val steps = exercise("sumo_squat")["steps"]!!.jsonArray.joinToString(" ") { it.jsonPrimitive.content }
         assertTrue("hanging between your legs" in steps, steps)
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             body.update(SquatClips.SUMO, 0.0)
             val pelvisY = body.motion.joints[3 * Motion3d.PELVIS + 1]
             println("m3t sumo $sx: bell middle ${"%.2f".format(body.propM[13])} m, pelvis ${"%.2f".format(pelvisY)} m")
@@ -269,7 +269,7 @@ class M3BreakTest {
         val fails = ArrayList<String>()
         for (sx in sexes) {
             val mesh = H3dPacks.mesh(sx)
-            val body = PosedBody(mesh, sx)
+            val body = GenBody(mesh, sx)
             val head = Skeleton.of(mesh).logicalBone[Motion3d.HEAD]
             val hv = (0 until mesh.vertexCount).filter { dominant(mesh, it) == head }
             var gap = 1e9; var at = 0.0; var rise = -1e9
@@ -297,7 +297,7 @@ class M3BreakTest {
         val fails = ArrayList<String>()
         val ri = PropMesh.PLATE_RADIUS * 0.866
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx), sx)
+            val body = GenBody(H3dPacks.mesh(sx), sx)
             for (move in Moves3d.M3.filter { it.prop == Prop.DUMBBELLS }) {
                 var hits = 0; var at = 0.0
                 for (i in 0 until 120) {

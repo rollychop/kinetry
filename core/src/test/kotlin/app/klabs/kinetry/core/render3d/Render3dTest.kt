@@ -2,7 +2,7 @@ package app.klabs.kinetry.core.render3d
 
 import app.klabs.kinetry.core.human3d.H3dPacks
 import app.klabs.kinetry.core.human3d.KMesh
-import app.klabs.kinetry.core.human3d.SquatClips
+import app.klabs.kinetry.core.human3d.TestMoves
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,7 +52,7 @@ class Render3dTest {
     @Test fun posedBodyIsTheReferenceDeformationWithUnitNormals() {
         val body = PosedBody(H3dPacks.mesh("f"), "f")
         assertTrue("GNM triangles face outward counter-clockwise", body.ccw)
-        val clip = SquatClips.BODYWEIGHT
+        val clip = TestMoves.SQUAT
         for (t in doubleArrayOf(0.0, 1.0, 2.1, 3.3)) {
             body.update(clip, t)
             val p = body.deformer.positions
@@ -94,7 +94,7 @@ class Render3dTest {
 
     @Test fun clipBoundsHoldEveryVertexOfEveryFrame() {
         val body = PosedBody(H3dPacks.mesh("m"), "m")
-        for (clip in SquatClips.ALL) {
+        for (clip in listOf("squat", "squat_goblet", "squat_sumo", "chair_pose").map { TestMoves.load(it, "m") }) {
             val s = FloatArray(7)
             body.clipBounds(clip, 24, s)
             assertTrue(s[3] in 0.8f..1.3f)
@@ -123,6 +123,7 @@ class Render3dTest {
                 HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, KMesh.read(bytes("body-$sex/body-$sex-eyes.kmesh")), Ktx1.read(bytes("body-$sex/eyes.ktx"))),
             ),
             normalMap = if (normal) Ktx1.read(bytes("body-$sex/normal.ktx")) else null,
+            prop = KProp.read(app.klabs.kinetry.core.human3d.TestMoves.propFile().readBytes()),
         )
     }
 
@@ -160,7 +161,7 @@ class Render3dTest {
             val hair = a.parts.first { it.kind == HumanRenderer.Part.Kind.HAIR }.mesh
             assertTrue("eyes are closed shapes facing out", PosedBody.signedVolume(eyes) > 0)
             val m = FloatArray(16)
-            val clip = SquatClips.BODYWEIGHT
+            val clip = TestMoves.SQUAT
             val s = FloatArray(7)
             body.clipBounds(clip, 24, s)
             val restHead = run { body.update(app.klabs.kinetry.core.human3d.Pose3d()); body.joints.copyOfRange(15, 18) }
@@ -210,7 +211,7 @@ class Render3dTest {
                 val gl = FakeGles()
                 val r = renderer(gl, sex)
                 r.setTone(tone)
-                r.setClip(SquatClips.BODYWEIGHT); r.pose(0.0)
+                r.setClip(TestMoves.SQUAT); r.pose(0.0)
                 r.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT)
                 val t = gl.uniform3["uTone".length]!!
                 for (k in 0 until 3) assertEquals("$sex tone $tone ch $k", want[k], t[k] * HumanRenderer.srgbToLinear(srgb[k] / 255f), 1e-4f)
@@ -221,7 +222,7 @@ class Render3dTest {
     @Test fun rendererDrawsBackdropFloorBodyAndShadowPasses() {
         val gl = FakeGles()
         val r = renderer(gl)
-        r.setClip(SquatClips.BODYWEIGHT)
+        r.setClip(TestMoves.SQUAT)
         try { r.draw(0, 800, 600, OrbitCamera(), HumanRenderer.Look.LIGHT); fail("draw before pose") } catch (_: RenderException) {}
         gl.draws = 0
         r.pose(0.0)
@@ -243,7 +244,7 @@ class Render3dTest {
     @Test fun withoutMsaaTheHairIsCutNotCovered() {
         val gl = FakeGles().apply { samples = 0 }
         val r = renderer(gl)
-        r.setClip(SquatClips.BODYWEIGHT); r.pose(0.0)
+        r.setClip(TestMoves.SQUAT); r.pose(0.0)
         r.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT)
         assertEquals(0, gl.a2cDraws)
         assertTrue(gl.programSources(gl.lastDrawProgram).contains("discard"))
@@ -257,8 +258,8 @@ class Render3dTest {
     @Test fun animatedFramesAllocateNothing() {
         val gl = FakeGles()
         val r = renderer(gl)
-        r.setClip(SquatClips.GOBLET)
-        val ctl = ViewerController(SquatClips.GOBLET, reduceMotion = false)
+        r.setClip(TestMoves.load("squat_goblet"))
+        val ctl = ViewerController(TestMoves.load("squat_goblet"), reduceMotion = false)
         var t = 1_000_000_000L
         // measured while the camera follows a part (a double-tap on the body, then the squat plays)
         ctl.doubleTap(0f, 0.2f)
@@ -298,14 +299,14 @@ class Render3dTest {
         }
         val gl = FakeGles()
         val r = renderer(gl, normal = true)
-        r.setClip(SquatClips.BODYWEIGHT); r.pose(0.0)
+        r.setClip(TestMoves.SQUAT); r.pose(0.0)
         r.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT)
         val bodyProgram = gl.programs.first { gl.programSources(it).contains("#define SKIN 1") }
         assertTrue("the skin samples the map", gl.programSources(bodyProgram).contains("#define NORMAL_MAP 1"))
         assertTrue("uploaded linear, never as sRGB", GL.COMPRESSED_RGB8_ETC2 in gl.compressedFormats && GL.COMPRESSED_SRGB8_ETC2 in gl.compressedFormats)
         // without a map (the low tier, or a v2 pack) the skin program has no map at all
         val plain = FakeGles()
-        renderer(plain).also { it.setClip(SquatClips.BODYWEIGHT); it.pose(0.0); it.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT) }
+        renderer(plain).also { it.setClip(TestMoves.SQUAT); it.pose(0.0); it.draw(0, 320, 240, OrbitCamera(), HumanRenderer.Look.LIGHT) }
         assertFalse(plain.programs.any { plain.programSources(it).contains("#define NORMAL_MAP") })
         assertTrue(Shaders.BODY_NORMAL_FS.contains("#define NORMAL_MAP 1") && !Shaders.BODY_FS.contains("#define NORMAL_MAP"))
         assertFalse("no discard", Shaders.BODY_NORMAL_FS.contains("discard"))
@@ -334,7 +335,7 @@ class Render3dTest {
     @Test fun aDoubleTapOnTheFaceZoomsToItFollowsItAndASecondOneComesBack() {
         val gl = FakeGles()
         val r = renderer(gl)
-        val ctl = ViewerController(SquatClips.BODYWEIGHT, reduceMotion = false)
+        val ctl = ViewerController(TestMoves.SQUAT, reduceMotion = false)
         ctl.camera.preset(OrbitCamera.Preset.FRONT, instant = true)
         var t = 1_000_000_000L
         fun run(play: Boolean): Int {
@@ -348,7 +349,7 @@ class Render3dTest {
             } while ((ctl.camera.moving || ctl.camera.pickPending || play) && n < 240)
             return n
         }
-        r.setClip(SquatClips.BODYWEIGHT)
+        r.setClip(TestMoves.SQUAT)
         ctl.setPlaying(false)
         run(false)
         val j = r.body.joints
@@ -393,7 +394,7 @@ class Render3dTest {
     @Test fun theRaycastHitsTheNearestSideOfTheBody() {
         val a = assets("f")
         val body = PosedBody(a.mesh, "f")
-        body.update(SquatClips.BODYWEIGHT, 0.0)
+        body.update(TestMoves.SQUAT, 0.0)
         val hit = FloatArray(4)
         val j = body.joints
         // from 2 m in front of the pelvis straight back: hits the front at the belly, not the back

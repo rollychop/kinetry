@@ -1,6 +1,6 @@
 package app.klabs.kinetry.core.human3d
 
-import app.klabs.kinetry.core.render3d.PosedBody
+import app.klabs.kinetry.core.render3d.GenBody
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -80,7 +80,7 @@ class DeformerExtremesTest {
         val fails = ArrayList<String>()
         for (sx in sexes) for (lod in 0..1) {
             val mesh = H3dPacks.mesh(sx, lod)
-            val body = PosedBody(mesh, sx)
+            val body = GenBody(mesh, sx)
             val skel = Skeleton.of(mesh)
             for ((name, p) in extremes(skel)) {
                 body.update(p)
@@ -130,7 +130,7 @@ class DeformerExtremesTest {
     @Test fun theLoopWrapHasNoPopOnTheMesh() {
         val fails = ArrayList<String>()
         for (sx in sexes) {
-            val body = PosedBody(H3dPacks.mesh(sx, 1), sx)
+            val body = GenBody(H3dPacks.mesh(sx, 1), sx)
             for (clip in SquatClips.ALL) {
                 val h = 1.0 / 60
                 body.update(clip, clip.period - h)
@@ -157,7 +157,7 @@ class DeformerExtremesTest {
         val fails = ArrayList<String>()
         for (sx in sexes) {
             val mesh = H3dPacks.mesh(sx, 1)
-            val body = PosedBody(mesh, sx)
+            val body = GenBody(mesh, sx)
             // the sole: the lowest 2 % of the rest mesh, under each foot
             val y = (0 until mesh.vertexCount).map { mesh.positions[3 * it + 1] }
             val y0 = y.minOrNull()!!

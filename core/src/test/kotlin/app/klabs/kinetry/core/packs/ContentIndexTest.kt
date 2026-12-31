@@ -296,17 +296,23 @@ class ContentIndexTest {
         }
         s.offer(envelope(two))
         assertEquals("human3d-v${Human3dManifest.VERSION}", s.current()!!.human3d!!.release)
-        // P0 has no move reader: every move is ignored, its exercise keeps the drawing
+        // a move baked for another mesh than the body's is not played: its exercise keeps the drawing
         val withMove = payload(5) { m -> m["moves"] = JsonArray(listOf(move())); m["exercises"] = JsonObject(mapOf("squat" to JsonObject(mapOf("move" to JsonPrimitive("squat"))))) }
         assertEquals(ContentIndexStore.Offer.Accepted(5), s.offer(envelope(withMove)))
         assertTrue(s.current()!!.moves.isEmpty())
         assertTrue(s.current()!!.exercises.isEmpty())
     }
 
-    // ---- moves, props, maps, captions, credits (read with a move/prop reader switched on, as P2 will) ----
+    // ---- moves, props, maps, captions, credits (P2: this build reads moves and props) ----
 
-    private val withMoves = ContentFormats(Human3dManifest.VERSIONS, setOf(1), moves = setOf(1), props = setOf(1))
-    private val rig = "a".repeat(64)
+    private val withMoves = ContentFormats.APP
+    /** The female body's LOD0 mesh pin in the bundled payload: what a move for "f" binds to. */
+    private val rig: String by lazy { lodSha("f", 0) }
+    private fun lodSha(sex: String, lod: Int): String {
+        val h = (ContentTestKit.obj()["human3d"] as JsonArray)[0] as JsonObject
+        val b = (h["bodies"] as JsonObject)[sex] as JsonObject
+        return (((b["lods"] as JsonArray)[lod] as JsonObject)["sha256"] as JsonPrimitive).content
+    }
 
     private fun move(id: String = "squat", rig: String = this.rig, extra: Map<String, JsonElement> = emptyMap()): JsonObject = JsonObject(mapOf(
         "id" to JsonPrimitive(id), "format" to JsonPrimitive(1), "minApp" to JsonPrimitive(1), "order" to JsonPrimitive(1),
@@ -316,10 +322,8 @@ class ContentIndexTest {
         "muscles" to JsonObject(mapOf("main" to JsonArray(listOf(JsonPrimitive("quads"))), "also" to JsonArray(emptyList()))),
     ) + extra)
 
-    private fun withRig(m: MutableMap<String, JsonElement>) = section(m) { o -> body(o) { b -> b["rig"] = JsonPrimitive(rig) } }
-
     private fun parseMoves(edit: (MutableMap<String, JsonElement>) -> Unit): ContentIndex =
-        ContentIndex.parse(payload(3) { withRig(it); edit(it) }, APP, withMoves)
+        ContentIndex.parse(payload(3) { it["moves"] = JsonArray(emptyList()); it["exercises"] = JsonObject(emptyMap()); it["archetypes"] = JsonObject(emptyMap()); it["props"] = JsonArray(emptyList()); it["credits"] = JsonArray(emptyList()); edit(it) }, APP, withMoves)
 
     @Test fun aMoveWithItsPropsCaptionCreditAndMapsIsRead() {
         val prop = JsonObject(mapOf("id" to JsonPrimitive("dumbbell"), "format" to JsonPrimitive(1), "kind" to JsonPrimitive("rigid"),
@@ -347,6 +351,34 @@ class ContentIndexTest {
         val idx = parseMoves { m -> m["moves"] = JsonArray(listOf(move(rig = "d".repeat(64)))) }
         assertTrue(idx.moves.isEmpty())
         assertEquals(1, idx.ignored)
+    }
+
+    /** Each LOD plays its own bake: a file keyed f_lod1 binds to the female LOD1 mesh; unknown keys refuse the index. */
+    @Test fun moveFilesBindPerBodyLod() {
+        val lod1 = JsonObject(mapOf("file" to JsonPrimitive("squat-f1-1a2b3c4d.kmove"), "bytes" to JsonPrimitive(2800),
+            "sha256" to JsonPrimitive("e".repeat(64)), "rig" to JsonPrimitive(lodSha("f", 1))))
+        val both = parseMoves { m ->
+            val mv = move().toMutableMap()
+            mv["files"] = JsonObject((mv["files"] as JsonObject) + ("f_lod1" to lod1))
+            m["moves"] = JsonArray(listOf(JsonObject(mv)))
+        }
+        val files = both.moves.getValue("squat").files
+        assertEquals(setOf("f", "f_lod1"), files.keys)
+        assertEquals(1, files.getValue("f_lod1").lod); assertEquals("f", files.getValue("f_lod1").sex)
+        // the LOD1 file bound to the LOD0 mesh: not played, the LOD0 one still is
+        val wrong = parseMoves { m ->
+            val mv = move().toMutableMap()
+            mv["files"] = JsonObject((mv["files"] as JsonObject) + ("f_lod1" to JsonObject(lod1 + ("rig" to JsonPrimitive(rig)))))
+            m["moves"] = JsonArray(listOf(JsonObject(mv)))
+        }
+        assertEquals(setOf("f"), wrong.moves.getValue("squat").files.keys)
+        for (k in listOf("x", "f_lod0", "f_lod10", "F", "f1")) assertFailsWith<ContentIndexException>(k) {
+            parseMoves { m ->
+                val mv = move().toMutableMap()
+                mv["files"] = JsonObject(mapOf(k to lod1))
+                m["moves"] = JsonArray(listOf(JsonObject(mv)))
+            }
+        }
     }
 
     @Test fun theHighestMoveFormatThisBuildReadsWins() {

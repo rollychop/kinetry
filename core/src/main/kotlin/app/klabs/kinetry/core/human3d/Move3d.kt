@@ -1,9 +1,9 @@
 package app.klabs.kinetry.core.human3d
 
 /**
- * Anything the 3D view plays (M3): a looping move the motion layer ([Motion3d]) turns into a pose for any time.
- * Kinds: [Clip3d] (both feet planted: the squat family, curls, raises), [SplitClip] (the lunge family),
- * [PlankClip] (the push-up family and planks) and [GaitMove] (walk and jog from the Bath averages).
+ * Anything the 3D view plays (M3): a looping move that has a pose for any time. The app plays [BakedMove]s (packs P2:
+ * downloaded data); the generator that bakes them (tools/motion: the squat family, lunges, push-ups and planks, curls
+ * and raises, walk and jog) has its own kinds.
  */
 abstract class Move3d(val id: String, val period: Double) {
     /** Times (seconds) of every key, for the continuity checks. */
@@ -54,7 +54,7 @@ object Dumbbell {
     const val PLATE_APOTHEM = PLATE_RADIUS * 0.8660254037844386
 }
 
-/** Props the renderer draws with our own mesh (never a downloaded file). */
+/** How a move holds its prop (the mesh is our own, downloaded with the moves as a .kprop). */
 enum class Prop {
     NONE,
     /** One dumbbell in each hand, the handle across the palm. */

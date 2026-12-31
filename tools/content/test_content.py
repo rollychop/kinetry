@@ -29,7 +29,8 @@ def load(p):
 def payload(**kw):
     return build_index.build(load(os.path.join(ROOT, "tools", "human3d", "human3d-manifest.json")),
                              load(os.path.join(ROOT, "tools", "human3d", "muscles3d-manifest.json")),
-                             load(os.path.join(HERE, "index-src.json")), **kw)
+                             load(os.path.join(HERE, "index-src.json")),
+                             moves=load(os.path.join(HERE, "moves-src.json")), **kw)
 
 
 class BuildIndexTest(unittest.TestCase):

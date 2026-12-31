@@ -15,7 +15,7 @@ import kotlin.math.sqrt
 object M3Preview {
     fun sheet(mesh: KMesh, sex: String, move: Move3d, times: DoubleArray, extra: ((Motion3d, BodyDeformer) -> List<DoubleArray>)? = null, name: String = move.id,
         focus: ((Motion3d) -> DoubleArray)? = null, zoom: Double = 1.0, yawList: DoubleArray? = null) {
-        val body = app.klabs.kinetry.core.render3d.PosedBody(mesh, sex)
+        val body = app.klabs.kinetry.core.render3d.GenBody(mesh, sex)
         val mo = body.motion
         val def = body.deformer
         val pm = app.klabs.kinetry.core.render3d.PropMesh.dumbbell()
