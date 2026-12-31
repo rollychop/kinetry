@@ -31,6 +31,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -64,13 +65,26 @@ enum class H3dError { CHECK, NETWORK, SPACE, OTHER, FILES }
 
 /**
  * Why a queued download waits (S3): for Wi-Fi (Wi-Fi only is on: the card offers mobile data once), for any
- * connection (none now, or a retry after a dropped one), or for free space (Android's low-storage hold).
+ * connection (none now, or a retry after a dropped one), for free space (Android's low-storage hold), or for a
+ * battery that isn't low (automatic downloads only, P1).
  */
-enum class H3dWait { WIFI, CONNECTION, SPACE }
+enum class H3dWait { WIFI, CONNECTION, SPACE, BATTERY }
+
+/** What a Check now tap came to (P1, Settings → 3D view). */
+enum class CheckResult {
+    /** The index was checked (newer or the same). */
+    OK,
+    /** The check failed; nothing changed. */
+    FAILED,
+    /** Queued, but it waits for a connection (or Wi-Fi). */
+    WAITING,
+    /** Nothing was checked (no trusted key in this build, or a check moments ago). */
+    NOT_RUN,
+}
 
 /**
- * What the 3D view needs from its downloaded files; screens see only this, so tests use a fake. Nothing here
- * touches the network except [download], which only a Download tap (with the size on it) calls.
+ * What the 3D view needs from its downloaded files; screens see only this, so tests use a fake. Downloads start from
+ * a tap ([download], [downloadMuscles]) or from the automatic set ([ensureAuto], P1).
  */
 interface BodyPackSource {
     /** A manifest with pinned packs is in this build. */
@@ -88,6 +102,21 @@ interface BodyPackSource {
     fun progress(): Flow<H3dProgress>
     fun download(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean)
     fun cancel()
+    /** Android's Data Saver is on (automatic downloads wait for Wi-Fi; the card says why). */
+    fun dataSaverOn(): Boolean = false
+    /** Queues what the automatic set is missing for [s] (P1); [manual]: a Try again / Check now tap. */
+    fun ensureAuto(s: Human3dSettings, manual: Boolean) {}
+    /**
+     * Settings changed Automatic 3D downloads or Wi-Fi only to [s] (already saved): off stops what the automatic set
+     * queued (and the index check); a changed Wi-Fi only reaches a download that is still waiting; on queues the rest.
+     */
+    suspend fun applySwitches(s: Human3dSettings) {}
+    /** This build can check for updates (it has a trusted key): Settings shows Check now only then (P1). */
+    fun canCheck(): Boolean = false
+    /** Settings → Check now (P1): runs one check and returns when it ended (or waits for a connection). */
+    suspend fun checkNow(): CheckResult = CheckResult.NOT_RUN
+    /** When the index was last checked successfully (0: never). */
+    fun lastChecked(): Long = 0
     /** Deletes every 3D file (both bodies and the studio light) and any part-downloaded file. */
     suspend fun remove()
     /**
@@ -134,9 +163,47 @@ class Human3dPacks(
     internal val installLock = Mutex()
     private val removals = AtomicInteger()
 
-    val manifest: Human3dManifest? by lazy { runCatching { manifestSource() }.getOrNull() }
+    /**
+     * Which automatic downloads the user cancelled on a card (U-S1): "body" and/or "muscles". The automatic set
+     * leaves them alone, also across app opens, until a tap (Get 3D, Try again, Download, Check now) or Delete.
+     */
+    private val heldFile = File(app.noBackupFilesDir, "human3d/held")
+
+    internal fun held(kind: String): Boolean = runCatching { heldFile.readLines().contains(kind) }.getOrDefault(false)
+
+    private fun setHeld(kind: String, on: Boolean) {
+        runCatching {
+            val now = runCatching { heldFile.readLines().filter { it.isNotBlank() }.toMutableSet() }.getOrDefault(mutableSetOf())
+            if (on) now += kind else now -= kind
+            if (now.isEmpty()) heldFile.delete() else { heldFile.parentFile?.mkdirs(); heldFile.writeText(now.joinToString("\n")) }
+        }
+    }
+
+    private fun clearHeld() { runCatching { heldFile.delete() } }
+
+    /** Tests (C-S4): runs after load resolved its files, before it opens them. */
+    @Volatile internal var beforeOpen: ((File) -> Unit)? = null
+
+    /** The pins as last read from the content index; [refreshPins] reads them again (a newer index was committed). */
+    @Volatile private var pins: Pair<Human3dManifest?, MusclesManifest?>? = null
+
+    private fun pins(): Pair<Human3dManifest?, MusclesManifest?> =
+        pins ?: (runCatching { manifestSource() }.getOrNull() to runCatching { musclesSource() }.getOrNull()).also { pins = it }
+
+    val manifest: Human3dManifest? get() = pins().first
     /** M4: the muscles packs' pins, when this build has them. */
-    val muscles: MusclesManifest? by lazy { runCatching { musclesSource() }.getOrNull() }
+    val muscles: MusclesManifest? get() = pins().second
+
+    /**
+     * A newer index is in use (P1 sync): read the pins again. Loaded assets stay with the views that hold them; the
+     * next load reads the new files.
+     */
+    fun refreshPins() {
+        pins = null
+        cache = null
+        musclesCache = null
+        invalidate()
+    }
 
     /**
      * The 3D entries of installed.json as last read (S5: screens ask on every recomposition, so they read this,
@@ -153,22 +220,26 @@ class Human3dPacks(
     /** Reads installed.json now, so the first screen to ask finds it read (call off the main thread). */
     fun prime() { h3dEntries() }
 
-    /** The pack entry (for [PackDownloader]) of [body]'s zip. */
-    fun bodyEntry(body: Body): PackEntry? {
-        val m = manifest ?: return null
+    /**
+     * The pack entry (for [PackDownloader]) of [body]'s zip under the pins [m]. Every entry's id and file name carry
+     * the first 12 hex digits of its SHA-256 (P1), so a newer version installs next to the one in use and the old
+     * one is deleted only by [gc]; [installedFile] also finds a file installed before P1 under its plain id.
+     */
+    fun bodyEntry(body: Body, m: Human3dManifest? = manifest): PackEntry? {
+        m ?: return null
         val b = m.bodies[body.sex] ?: return null
-        return PackEntry(id = "h3d-body-${body.sex}", version = Human3dManifest.VERSION, file = b.zip.file, size = b.zip.bytes,
-            sha256 = b.zip.sha256, licence = "Apache-2.0", urls = b.zip.urls)
+        return keyed(PackEntry(id = "h3d-body-${body.sex}", version = Human3dManifest.VERSION, file = b.zip.file, size = b.zip.bytes,
+            sha256 = b.zip.sha256, licence = "Apache-2.0", urls = b.zip.urls))
     }
 
     /** The pack entry of [body]'s muscles zip (CC BY-SA 4.0), only when it was bound to the pinned body. */
-    fun musclesEntry(body: Body): PackEntry? {
-        val mm = muscles ?: return null
+    fun musclesEntry(body: Body, mm: MusclesManifest? = muscles, m: Human3dManifest? = manifest): PackEntry? {
+        mm ?: return null
         val b = mm.bodies[body.sex] ?: return null
-        val hb = manifest?.bodies?.get(body.sex) ?: return null
+        val hb = m?.bodies?.get(body.sex) ?: return null
         if (!mm.fits(body.sex, hb)) return null
-        return PackEntry(id = "h3d-muscles-${body.sex}", version = mm.version, file = b.zip.file, size = b.zip.bytes,
-            sha256 = b.zip.sha256, licence = "CC-BY-SA-4.0", urls = b.zip.urls)
+        return keyed(PackEntry(id = "h3d-muscles-${body.sex}", version = mm.version, file = b.zip.file, size = b.zip.bytes,
+            sha256 = b.zip.sha256, licence = "CC-BY-SA-4.0", urls = b.zip.urls))
     }
 
     override fun musclesAvailable(body: Body): Boolean = musclesEntry(body) != null
@@ -176,22 +247,136 @@ class Human3dPacks(
     override fun musclesInstalled(body: Body): Boolean = installedFile(musclesEntry(body)) != null
 
     override fun musclesProgress(): Flow<H3dProgress> =
-        runCatching { progressOf(WorkManager.getInstance(app), WORK_MUSCLES) { storageLow(dir) } }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
+        runCatching { progressOf(WorkManager.getInstance(app), WORK_MUSCLES, { storageLow(dir) }, { batteryLow(app) }) }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
             .catch { emit(H3dProgress(H3dProgress.State.IDLE)) }
 
     override fun downloadMuscles(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {
         if (musclesEntry(body) == null) return
-        val network = if (wifiOnly && !mobileDataOnce) NetworkType.UNMETERED else NetworkType.CONNECTED
-        val request = OneTimeWorkRequestBuilder<Human3dWorker>()
-            .setInputData(workDataOf(Human3dWorker.KEY_BODY to body.name, Human3dWorker.KEY_KIND to Human3dWorker.KIND_MUSCLES))
-            .addTag(TAG_BODY + body.name)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(network).setRequiresStorageNotLow(true).build())
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
-            .build()
-        WorkManager.getInstance(app).enqueueUniqueWork(WORK_MUSCLES, ExistingWorkPolicy.REPLACE, request)
+        setHeld(HELD_MUSCLES, false)
+        enqueue(WORK_MUSCLES, body, muscles = true, wifiOnly, mobileDataOnce, auto = false, ExistingWorkPolicy.REPLACE)
     }
 
+    /**
+     * Queues [body]'s body (with the light) or muscles download. It waits for Wi-Fi when Wi-Fi only is on or Android's
+     * Data Saver is on, unless [mobileDataOnce] (the card's "Use mobile data this time"). [auto]: started by the
+     * automatic set (counts against the daily budget, and also waits for a battery that isn't low).
+     */
+    internal fun enqueue(work: String, body: Body, muscles: Boolean, wifiOnly: Boolean, mobileDataOnce: Boolean, auto: Boolean, policy: ExistingWorkPolicy) {
+        val request = OneTimeWorkRequestBuilder<Human3dWorker>()
+            .setInputData(workDataOf(
+                Human3dWorker.KEY_BODY to body.name,
+                Human3dWorker.KEY_KIND to (if (muscles) Human3dWorker.KIND_MUSCLES else null),
+                Human3dWorker.KEY_AUTO to auto,
+            ))
+            .addTag(TAG_BODY + body.name)
+            .apply { if (auto) addTag(TAG_AUTO) }
+            .setConstraints(constraints(wifiOnly, dataSaver(app), mobileDataOnce, auto))
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(app).enqueueUniqueWork(work, policy, request)
+    }
+
+    /**
+     * The automatic set for [s] (P1, plan §6.1): once a body was chosen (D2: on the first open of a 3D view), its
+     * body pack and light, then its muscles pack, each queued only when missing and not already queued. Nothing when
+     * automatic downloads are off or no body was chosen yet. After a failed safety check (a file that didn't match its
+     * pin) it waits for a tap ([manual]) instead of fetching the same bad bytes on every app open, and it stays inside
+     * the daily budget. A download the user cancelled on a card waits for a tap too (U-S1). First the switches reach
+     * work already queued ([applyToQueued]). Call off the main thread.
+     */
+    override fun ensureAuto(s: Human3dSettings, manual: Boolean) = ensureAuto(s, manual, System.currentTimeMillis())
+
+    fun ensureAuto(s: Human3dSettings, manual: Boolean, now: Long) {
+        val wm = runCatching { WorkManager.getInstance(app) }.getOrNull()
+        if (wm != null) applyToQueued(wm, s)
+        if (!s.autoDownload && !manual) return
+        val body = s.body ?: return
+        if (manual) clearHeld()
+        invalidate()
+        wm ?: return
+        fun lastOf(work: String): WorkInfo? = runCatching { wm.getWorkInfosForUniqueWork(work).get().lastOrNull() }.getOrNull()
+        fun pending(i: WorkInfo?) = i != null && !i.state.isFinished
+        fun badCheck(i: WorkInfo?) = i?.state == WorkInfo.State.FAILED && i.outputData.getString(Human3dWorker.KEY_ERROR)?.startsWith("bad") == true
+        val budget = Human3dPacks.syncState(app).budgetLeft(now)
+        if (!installed(body)) {
+            val i = lastOf(WORK)
+            val bytes = downloadBytes(body) ?: return
+            if (pending(i) || (!manual && (badCheck(i) || held(HELD_BODY) || bytes > budget))) return
+            enqueue(WORK, body, muscles = false, s.wifiOnly, mobileDataOnce = false, auto = !manual, ExistingWorkPolicy.KEEP)
+        } else if (musclesAvailable(body) && !musclesInstalled(body)) {
+            val i = lastOf(WORK_MUSCLES)
+            val bytes = musclesBytes(body) ?: return
+            if (pending(i) || (!manual && (badCheck(i) || held(HELD_MUSCLES) || bytes > budget))) return
+            enqueue(WORK_MUSCLES, body, muscles = true, s.wifiOnly, mobileDataOnce = false, auto = !manual, ExistingWorkPolicy.KEEP)
+        }
+    }
+
+    /**
+     * The download switches reach work already queued: with Automatic 3D downloads off, what the automatic set queued
+     * is cancelled (C-B1: no automatic connection at all); a download still waiting for a network that Wi-Fi only (or
+     * Data Saver) no longer asks for is queued again with the network asked for now (C-S1). A tapped download is only
+     * ever let go sooner (its "Use mobile data this time" stays), never held back more. Running work keeps going.
+     */
+    internal fun applyToQueued(wm: WorkManager, s: Human3dSettings) {
+        val saver = dataSaver(app)
+        for (work in listOf(WORK, WORK_MUSCLES)) {
+            val i = runCatching { wm.getWorkInfosForUniqueWork(work).get().lastOrNull() }.getOrNull() ?: continue
+            if (i.state.isFinished) continue
+            val auto = TAG_AUTO in i.tags
+            if (auto && !s.autoDownload) {
+                runCatching { wm.cancelUniqueWork(work) }
+                continue
+            }
+            if (i.state != WorkInfo.State.ENQUEUED) continue
+            val body = bodyOf(i) ?: continue
+            val want = constraints(s.wifiOnly, saver, mobileDataOnce = false, auto = auto).requiredNetworkType
+            val have = i.constraints.requiredNetworkType
+            if (want != have && (auto || want == NetworkType.CONNECTED)) {
+                enqueue(work, body, muscles = work == WORK_MUSCLES, s.wifiOnly, mobileDataOnce = false, auto = auto, ExistingWorkPolicy.REPLACE)
+            }
+        }
+    }
+
+    override suspend fun applySwitches(s: Human3dSettings) = withContext(Dispatchers.IO) {
+        val wm = runCatching { WorkManager.getInstance(app) }.getOrNull() ?: return@withContext
+        // the index check is automatic too (Check now is hidden while automatic downloads are off)
+        if (!s.autoDownload) runCatching { wm.cancelUniqueWork(ContentSync.WORK) }
+        ensureAuto(s, manual = false)
+        // on: the index check too, when it is due (as on an app open)
+        if (s.autoDownload) ContentSync.onAppOpen(app)
+    }
+
+    /**
+     * Deletes 3D files no longer needed (P1, plan §6.4): every installed version that isn't the current pin of the
+     * light, the chosen body or its muscles (a superseded file once its replacement is in, the other body after a
+     * switch). While the chosen body isn't installed yet, the other body's current files stay (it keeps working until
+     * the new one is in); with no body chosen nothing is deleted. Then any file in the folder that no entry names. It
+     * runs under the install lock, so never during an install; loaded views hold their data in memory.
+     */
+    suspend fun gc(s: Human3dSettings) = withContext(Dispatchers.IO) {
+        val chosen = s.body ?: return@withContext
+        installLock.withLock {
+            val keep = keepSet(chosen, installedFile(bodyEntry(chosen), fresh = true) != null)
+            for (e in installedPacks.entries().filter { it.id.startsWith("h3d-") }) {
+                if ((baseId(e.id) to e.sha256.lowercase()) !in keep) installedPacks.remove(e.id)
+            }
+            val named = installedPacks.entries().map { it.file }.toSet()
+            dir.listFiles().orEmpty().filter { it.isFile && it.name != InstalledPacks.FILE && !it.name.endsWith(".tmp") && it.name !in named }
+                .forEach { it.delete() }
+        }
+        invalidate()
+    }
+
+    /** (pack id, SHA-256) pairs [gc] keeps. */
+    internal fun keepSet(chosen: Body, chosenInstalled: Boolean): Set<Pair<String, String>> {
+        val bodies = if (chosenInstalled) listOf(chosen) else Body.entries
+        return (listOfNotNull(probeEntry()) + bodies.flatMap { listOfNotNull(bodyEntry(it), musclesEntry(it)) })
+            .map { baseId(it.id) to it.sha256.lowercase() }.toSet()
+    }
+
+    /** The card's Cancel: stops the muscles download, and the automatic set leaves it until a tap (U-S1). */
     override fun cancelMuscles() {
+        setHeld(HELD_MUSCLES, true)
         runCatching { WorkManager.getInstance(app).cancelUniqueWork(WORK_MUSCLES) }
     }
 
@@ -199,9 +384,15 @@ class Human3dPacks(
         musclesCache = null; musclesUsers = 0
         val e = musclesEntry(body) ?: return
         withContext(Dispatchers.IO) {
-            installLock.withLock { installedPacks.remove(e.id) }
+            installLock.withLock { removeAllOf(e) }
             invalidate()
         }
+    }
+
+    /** Forgets every installed version of [e]'s pack and deletes its files. */
+    private fun removeAllOf(e: PackEntry) {
+        val base = baseId(e.id)
+        installedPacks.entries().filter { baseId(it.id) == base }.forEach { installedPacks.remove(it.id) }
     }
 
     /**
@@ -222,8 +413,12 @@ class Human3dPacks(
     }
 
     override suspend fun loadMuscles(body: Body, lod: Int): KMuscles = withContext(Dispatchers.IO) {
+        try { loadMusclesOnce(body, lod) } catch (_: Gone) { loadMusclesOnce(body, lod) }
+    }
+
+    private fun loadMusclesOnce(body: Body, lod: Int): KMuscles {
         val key = "${body.sex}$lod"
-        musclesCache?.takeIf { it.first == key }?.second?.get()?.let { return@withContext it }
+        musclesCache?.takeIf { it.first == key }?.second?.get()?.let { return it }
         val mm = muscles ?: throw IOException("no muscles packs in this build")
         val hb = manifest?.bodies?.get(body.sex) ?: throw IOException("no body pins")
         if (!mm.fits(body.sex, hb)) throw IOException("muscles not bound to this body")
@@ -231,23 +426,28 @@ class Human3dPacks(
         val b = mm.bodies.getValue(body.sex)
         // fits() ties every body LOD to its own muscles LOD: never hand a LOD0 pack to a LOD1 body (S8)
         val pin = b.lods.getOrNull(lod) ?: throw IOException("no muscles for LOD $lod")
-        val bytes = ZipFile(zip).use { z -> z.bytes(pin.file) }
+        val bytes = opening(zip) { ZipFile(zip).use { z -> z.bytes(pin.file) } }
         mm.verify(pin, bytes)
-        KMuscles.read(bytes).also { musclesCache = key to SoftReference(it) }
+        return KMuscles.read(bytes).also { musclesCache = key to SoftReference(it) }
     }
 
-    fun probeEntry(): PackEntry? {
-        val m = manifest ?: return null
-        return PackEntry(id = PROBE_ID, version = Human3dManifest.VERSION, file = m.probe.file, size = m.probe.bytes,
-            sha256 = m.probe.sha256, licence = "CC0-1.0", urls = m.probe.urls)
+    fun probeEntry(m: Human3dManifest? = manifest): PackEntry? {
+        m ?: return null
+        return keyed(PackEntry(id = PROBE_ID, version = Human3dManifest.VERSION, file = m.probe.file, size = m.probe.bytes,
+            sha256 = m.probe.sha256, licence = "CC0-1.0", urls = m.probe.urls))
     }
 
-    private fun installedFile(e: PackEntry?, fresh: Boolean = false): File? {
+    /** The installed file of [e]: an entry of the same pack (its id, or its pre-P1 plain id) with [e]'s SHA-256. */
+    internal fun installedFile(e: PackEntry?, fresh: Boolean = false): File? {
         e ?: return null
-        val have = (if (fresh) installedPacks.entry(e.id) else h3dEntries().firstOrNull { it.id == e.id }) ?: return null
-        if (!have.sha256.equals(e.sha256, ignoreCase = true)) return null
+        val base = baseId(e.id)
+        val list = if (fresh) installedPacks.entries().filter { it.id.startsWith("h3d-") } else h3dEntries()
+        val have = list.firstOrNull { baseId(it.id) == base && it.sha256.equals(e.sha256, ignoreCase = true) } ?: return null
         return File(dir, have.file).takeIf { it.isFile }
     }
+
+    /** Some version of [e]'s pack is installed (an older one counts: the sync updates it). */
+    internal fun hasAnyVersion(e: PackEntry): Boolean = installedPacks.entries().any { baseId(it.id) == baseId(e.id) }
 
     override fun available(): Boolean = manifest != null
 
@@ -262,28 +462,42 @@ class Human3dPacks(
     override fun installedBytes(): Long = h3dEntries().sumOf { it.size }
 
     override fun progress(): Flow<H3dProgress> =
-        runCatching { progressOf(WorkManager.getInstance(app), WORK) { storageLow(dir) } }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
+        runCatching { progressOf(WorkManager.getInstance(app), WORK, { storageLow(dir) }, { batteryLow(app) }) }.getOrElse { flowOf(H3dProgress(H3dProgress.State.IDLE)) }
             .catch { emit(H3dProgress(H3dProgress.State.IDLE)) }
 
     override fun download(body: Body, wifiOnly: Boolean, mobileDataOnce: Boolean) {
         if (bodyEntry(body) == null) return
-        val network = if (wifiOnly && !mobileDataOnce) NetworkType.UNMETERED else NetworkType.CONNECTED
-        val request = OneTimeWorkRequestBuilder<Human3dWorker>()
-            .setInputData(workDataOf(Human3dWorker.KEY_BODY to body.name))
-            .addTag(TAG_BODY + body.name)
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(network).setRequiresStorageNotLow(true).build())
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
-            .build()
-        WorkManager.getInstance(app).enqueueUniqueWork(WORK, ExistingWorkPolicy.REPLACE, request)
+        setHeld(HELD_BODY, false)
+        enqueue(WORK, body, muscles = false, wifiOnly, mobileDataOnce, auto = false, ExistingWorkPolicy.REPLACE)
     }
 
+    /** Android's Data Saver is on for this app (automatic downloads then wait for Wi-Fi). */
+    override fun dataSaverOn(): Boolean = dataSaver(app)
+
+    override fun canCheck(): Boolean = runCatching { ContentIndexes.get(app).canUpdate }.getOrDefault(false)
+
+    override suspend fun checkNow(): CheckResult = ContentSync.checkNowAndWait(app)
+
+    override fun lastChecked(): Long = syncState(app).read().lastOk
+
+    /** The card's Cancel: stops the body download, and the automatic set leaves it until a tap (U-S1). */
     override fun cancel() {
+        setHeld(HELD_BODY, true)
         // WorkManager isn't set up in some test processes; nothing can be running there
         runCatching { WorkManager.getInstance(app).cancelUniqueWork(WORK) }
     }
 
-    /** Cancels both downloads (Delete in Settings). */
-    private fun cancelAll() { cancel(); cancelMuscles() }
+    /**
+     * Delete in Settings: cancels both downloads and the index check (C-S3: a check that already passed its start sees
+     * the removal under the install lock and installs nothing). No hold: the body is asked again on the next 3D open.
+     */
+    private fun cancelAll() {
+        runCatching {
+            val wm = WorkManager.getInstance(app)
+            wm.cancelUniqueWork(WORK); wm.cancelUniqueWork(WORK_MUSCLES); wm.cancelUniqueWork(ContentSync.WORK)
+        }
+        clearHeld()
+    }
 
     override suspend fun remove() {
         cancelAll()
@@ -303,7 +517,7 @@ class Human3dPacks(
     override suspend fun discard(body: Body) {
         val e = bodyEntry(body) ?: return
         withContext(Dispatchers.IO) {
-            installLock.withLock { installedPacks.remove(e.id) }
+            installLock.withLock { removeAllOf(e) }
             invalidate()
         }
         cache = null
@@ -313,14 +527,40 @@ class Human3dPacks(
 
     @Volatile private var cache: Pair<String, HumanRenderer.Assets>? = null
 
+    /**
+     * A file this load resolved was deleted before it was opened: the sync committed newer pins and [gc] removed the
+     * old version meanwhile (C-S4). Not a bad pack: the load resolves again.
+     */
+    private class Gone(cause: IOException) : IOException("file replaced while loading", cause)
+
+    /** Runs [open] on [files]; a failure after one of them vanished is [Gone]. */
+    private inline fun <T> opening(vararg files: File, open: () -> T): T {
+        beforeOpen?.let { hook -> files.forEach(hook) }
+        return try {
+            open()
+        } catch (e: IOException) {
+            if (files.any { !it.isFile }) throw Gone(e) else throw e
+        }
+    }
+
     override suspend fun load(body: Body, lod: Int): HumanRenderer.Assets = withContext(Dispatchers.IO) {
+        try { loadOnce(body, lod) } catch (_: Gone) { loadOnce(body, lod) }
+    }
+
+    private fun loadOnce(body: Body, lod: Int): HumanRenderer.Assets {
         val key = "${body.sex}$lod"
-        cache?.takeIf { it.first == key }?.let { return@withContext it.second }
+        cache?.takeIf { it.first == key }?.let { return it.second }
         val m = manifest ?: throw IOException("no 3D packs in this build")
         val zip = installedFile(bodyEntry(body), fresh = true) ?: throw IOException("body not installed")
         val probe = installedFile(probeEntry(), fresh = true) ?: throw IOException("studio light not installed")
         val b = m.bodies.getValue(body.sex)
         val pin = b.lods.getOrNull(lod) ?: b.lods.first()
+        return opening(zip, probe) { readAssets(body, lod, m, b, pin, zip, probe) }.also { cache = key to it }
+    }
+
+    private fun readAssets(
+        body: Body, lod: Int, m: Human3dManifest, b: Human3dManifest.Body, pin: Human3dManifest.Lod, zip: File, probe: File,
+    ): HumanRenderer.Assets {
         val probeBytes = probe.readBytes()
         m.verify(m.probe, probeBytes)
         val assets = ZipFile(zip).use { z ->
@@ -345,8 +585,7 @@ class Human3dPacks(
                 skinMask = mask, skinSrgb = b.skinSrgb.takeIf { it.size == 3 }?.toIntArray(), parts = parts, normalMap = normal, ao = ao,
             )
         }
-        cache = key to assets
-        assets
+        return assets
     }
 
     /**
@@ -354,11 +593,12 @@ class Human3dPacks(
      * and map (albedo, skin mask, eyes, hair) the manifest pins present with its SHA-256 and readable. A probe file
      * must parse.
      */
-    fun validate(entry: PackEntry, file: File): Boolean {
-        if (entry.id == PROBE_ID) return runCatching { StudioProbe.read(file.readBytes()) }.isSuccess
-        if (entry.id.startsWith("h3d-muscles-")) return validateMuscles(entry, file)
-        val m = manifest ?: return false
-        val body = Body.entries.firstOrNull { "h3d-body-${it.sex}" == entry.id } ?: return false
+    fun validate(entry: PackEntry, file: File, m0: Human3dManifest? = manifest, mm: MusclesManifest? = muscles): Boolean {
+        val id = baseId(entry.id)
+        if (id == PROBE_ID) return runCatching { StudioProbe.read(file.readBytes()) }.isSuccess
+        if (id.startsWith("h3d-muscles-")) return validateMuscles(id, file, mm)
+        val m = m0 ?: return false
+        val body = Body.entries.firstOrNull { "h3d-body-${it.sex}" == id } ?: return false
         return runCatching {
             ZipFile(file).use { z ->
                 for (e in z.entries()) if (!PackDownloader.isPlainName(e.name) || e.isDirectory) return false
@@ -380,9 +620,9 @@ class Human3dPacks(
      * A muscles zip before it is installed: plain names, the licence text and ATTRIBUTION.md present (R16), every
      * .kmus LOD against its pin and readable.
      */
-    private fun validateMuscles(entry: PackEntry, file: File): Boolean {
-        val mm = muscles ?: return false
-        val body = Body.entries.firstOrNull { "h3d-muscles-${it.sex}" == entry.id } ?: return false
+    private fun validateMuscles(id: String, file: File, mm: MusclesManifest?): Boolean {
+        mm ?: return false
+        val body = Body.entries.firstOrNull { "h3d-muscles-${it.sex}" == id } ?: return false
         return runCatching {
             ZipFile(file).use { z ->
                 for (e in z.entries()) if (!PackDownloader.isPlainName(e.name) || e.isDirectory) return false
@@ -409,6 +649,55 @@ class Human3dPacks(
         const val AO_MAP = "ao.ktx"
         /** The work's tag that names its body: this plus [Body.name]. */
         const val TAG_BODY = "h3d-body:"
+        /** The tag of work the automatic set queued (P1): the switches reach it ([applyToQueued]). */
+        const val TAG_AUTO = "h3d-auto"
+        internal const val HELD_BODY = "body"
+        internal const val HELD_MUSCLES = "muscles"
+
+        /** The body a queued download fetches, from its tag. */
+        internal fun bodyOf(info: WorkInfo): Body? =
+            info.tags.firstNotNullOfOrNull { t -> if (t.startsWith(TAG_BODY)) Body.entries.firstOrNull { it.name == t.removePrefix(TAG_BODY) } else null }
+
+        private val SHA_SUFFIX = Regex("-[0-9a-f]{12}$")
+
+        /** A pack's id without its version suffix ("h3d-body-f-0123456789ab" -> "h3d-body-f"). */
+        internal fun baseId(id: String): String = id.replace(SHA_SUFFIX, "")
+
+        /** [e] with its SHA-256's first 12 hex digits in its id and installed file name (P1). */
+        internal fun keyed(e: PackEntry): PackEntry {
+            val h = e.sha256.lowercase().take(12)
+            return e.copy(id = "${e.id}-$h", file = "$h-${e.file}")
+        }
+
+        /**
+         * The network a download waits for: Wi-Fi (unmetered) when Wi-Fi only is on or Data Saver is on, unless the
+         * user chose mobile data this once; always storage that isn't low; automatic runs also a battery that isn't low.
+         */
+        internal fun constraints(wifiOnly: Boolean, dataSaver: Boolean, mobileDataOnce: Boolean, auto: Boolean): Constraints =
+            Constraints.Builder()
+                .setRequiredNetworkType(if ((wifiOnly || dataSaver) && !mobileDataOnce) NetworkType.UNMETERED else NetworkType.CONNECTED)
+                .setRequiresStorageNotLow(true)
+                .setRequiresBatteryNotLow(auto)
+                .build()
+
+        /** Data Saver on for this app (RESTRICT_BACKGROUND_STATUS_ENABLED); tests replace it. */
+        @Volatile var dataSaver: (Context) -> Boolean = { ctx ->
+            runCatching {
+                val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+                cm.restrictBackgroundStatus == android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
+            }.getOrDefault(false)
+        }
+
+        @Volatile private var state: app.klabs.kinetry.core.packs.ContentSyncState? = null
+
+        /** The sync's throttle and byte budget (`noBackupFilesDir/content/sync`). */
+        fun syncState(context: Context): app.klabs.kinetry.core.packs.ContentSyncState =
+            state ?: synchronized(this) {
+                state ?: app.klabs.kinetry.core.packs.ContentSyncState(File(context.applicationContext.noBackupFilesDir, "content/sync")).also { state = it }
+            }
+
+        /** Tests: a fresh throttle file. */
+        fun setSyncStateForTest(s: app.klabs.kinetry.core.packs.ContentSyncState?) { state = s }
 
         @Volatile private var instance: Human3dPacks? = null
 
@@ -421,27 +710,29 @@ class Human3dPacks(
         /** The URL guard's state; the downloader refuses unless INSTALLED. Tests replace it. */
         @Volatile var guardState: () -> NetGuard.State = { NetGuard.state }
 
-        /** The download client; tests replace it. */
-        @Volatile var fetcherFactory: (Context) -> Fetcher = { ctx ->
-            SafeHttp(runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "0")
-        }
+        /** The download client (User-Agent `Kinetry`, no app version: plan §6.6); tests replace it. */
+        @Volatile var fetcherFactory: (Context) -> Fetcher = { SafeHttp.noVersion() }
 
-        internal fun progressOf(wm: WorkManager, work: String = WORK, storageLow: () -> Boolean = { false }): Flow<H3dProgress> =
+        internal fun progressOf(
+            wm: WorkManager, work: String = WORK, storageLow: () -> Boolean = { false }, batteryLow: () -> Boolean = { false },
+        ): Flow<H3dProgress> =
             wm.getWorkInfosForUniqueWorkFlow(work).map { infos ->
                 val info = infos.lastOrNull() ?: return@map H3dProgress(H3dProgress.State.IDLE)
-                progressOf(info, storageLow())
+                progressOf(info, storageLow(), batteryLow = info.state == WorkInfo.State.ENQUEUED && info.constraints.requiresBatteryNotLow() && batteryLow())
             }
 
-        internal fun progressOf(info: WorkInfo, storageLow: Boolean): H3dProgress {
+        internal fun progressOf(info: WorkInfo, storageLow: Boolean, batteryLow: Boolean = false): H3dProgress {
             val done = info.progress.getLong(Human3dWorker.KEY_DONE, 0)
             val total = info.progress.getLong(Human3dWorker.KEY_TOTAL, 0)
-            val body = info.tags.firstNotNullOfOrNull { t -> if (t.startsWith(TAG_BODY)) Body.entries.firstOrNull { it.name == t.removePrefix(TAG_BODY) } else null }
+            val body = bodyOf(info)
             return when (info.state) {
                 WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> {
-                    // why it waits: the storage hold first (it holds whatever the network), then Wi-Fi only, else any
-                    // connection (none now, or the backoff after a dropped one)
+                    // why it waits: the storage hold first (it holds whatever the network), then the battery hold of
+                    // an automatic download (C-S2), then Wi-Fi only, else any connection (none now, or the backoff
+                    // after a dropped one)
                     val wait = when {
                         storageLow -> H3dWait.SPACE
+                        batteryLow && info.constraints.requiresBatteryNotLow() -> H3dWait.BATTERY
                         info.constraints.requiredNetworkType == NetworkType.UNMETERED && info.runAttemptCount == 0 -> H3dWait.WIFI
                         else -> H3dWait.CONNECTION
                     }
@@ -451,8 +742,9 @@ class Human3dPacks(
                 WorkInfo.State.SUCCEEDED -> H3dProgress(H3dProgress.State.DONE, total, total, body = body)
                 WorkInfo.State.FAILED -> {
                     val e = info.outputData.getString(Human3dWorker.KEY_ERROR)
-                    // Delete during a download: nothing failed, the card starts over
-                    if (e != null && e.startsWith("removed")) H3dProgress(H3dProgress.State.IDLE)
+                    // Delete during a download, or an automatic download stopped by the switch or a Cancel: nothing
+                    // failed, the card starts over
+                    if (e != null && (e.startsWith("removed") || e.startsWith(Human3dWorker.ERROR_OFF))) H3dProgress(H3dProgress.State.IDLE)
                     else H3dProgress(H3dProgress.State.FAILED, error = errorOf(e), body = body)
                 }
                 WorkInfo.State.CANCELLED -> H3dProgress(H3dProgress.State.IDLE)
@@ -467,6 +759,20 @@ class Human3dPacks(
          * Android's low-storage line (the hold WorkManager's storage-not-low waits on): free space under 10 % of the
          * volume, at most 500 MB.
          */
+        /**
+         * The battery is low as WorkManager's battery-not-low hold sees it (charge at most 15 %, status known); tests
+         * replace it.
+         */
+        @Volatile var batteryLow: (Context) -> Boolean = { ctx ->
+            runCatching {
+                val i = ctx.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)) ?: return@runCatching false
+                val status = i.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1)
+                val level = i.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+                val scale = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
+                status != android.os.BatteryManager.BATTERY_STATUS_UNKNOWN && level >= 0 && scale > 0 && level.toFloat() / scale <= 0.15f
+            }.getOrDefault(false)
+        }
+
         fun storageLow(dir: File): Boolean = runCatching {
             val d = generateSequence(dir) { it.parentFile }.firstOrNull { it.exists() } ?: return false
             d.usableSpace < minOf(d.totalSpace / 10, 500L shl 20)
@@ -483,8 +789,10 @@ class Human3dPacks(
 }
 
 /**
- * Downloads the studio light (if missing) and one body pack. Started only by [Human3dPacks.download]; nothing at app
- * start, no periodic work.
+ * Downloads the studio light (if missing) and one body pack, or one muscles pack. Started by a tap
+ * ([Human3dPacks.download]) or by the automatic set ([Human3dPacks.ensureAuto], P1). After an install it queues the
+ * rest of the automatic set (the muscles after the body) and deletes files no longer needed ([Human3dPacks.gc]).
+ * No periodic work.
  */
 class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -495,6 +803,15 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val entries = if (muscles) listOfNotNull(packs.musclesEntry(body)) else listOfNotNull(packs.probeEntry(), packs.bodyEntry(body))
         if (entries.size != (if (muscles) 1 else 2)) return Result.failure(workDataOf(KEY_ERROR to "no packs in this build"))
         val total = entries.sumOf { it.size }
+        val auto = inputData.getBoolean(KEY_AUTO, false)
+        if (auto) {
+            // C-B1: queued by the automatic set, which the user has since turned off (or cancelled on the card): no
+            // connection at all
+            val on = runCatching { Human3dSettingsStore.get(applicationContext).settings.first().autoDownload }.getOrDefault(false)
+            if (!on || packs.held(if (muscles) Human3dPacks.HELD_MUSCLES else Human3dPacks.HELD_BODY)) {
+                return Result.failure(workDataOf(KEY_ERROR to ERROR_OFF))
+            }
+        }
         val removalsAtStart = packs.removals()
         val downloader = PackDownloader(
             Human3dPacks.fetcherFactory(applicationContext), packs.dir, packs.tmpDir, Human3dPacks.guardState, installed = packs.installedPacks,
@@ -505,8 +822,8 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             packs.installLock.withLock {
                 for (e in entries) {
                     if (packs.removals() != removalsAtStart) return@withLock Result.failure(workDataOf(KEY_ERROR to "removed"))
-                    val have = packs.installedPacks.entry(e.id)
-                    if (have == null || !have.sha256.equals(e.sha256, ignoreCase = true) || !File(packs.dir, have.file).isFile) {
+                    if (packs.installedFile(e, fresh = true) == null) {
+                        if (auto) Human3dPacks.syncState(applicationContext).spend(e.size, System.currentTimeMillis())
                         downloader.install(
                             e, Human3dManifest.VERSION,
                             validate = { packs.validate(e, it) },
@@ -524,7 +841,7 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 setProgressAsync(workDataOf(KEY_DONE to total, KEY_TOTAL to total))
                 packs.invalidate()
                 Result.success()
-            }
+            }.also { if (it is Result.Success) afterInstall(packs) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: AllowedHosts.Refused) {
@@ -552,7 +869,18 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         }
     }
 
+    /** The rest of the automatic set (the muscles after the body), then the files no longer needed. */
+    private suspend fun afterInstall(packs: Human3dPacks) {
+        runCatching {
+            val s = Human3dSettingsStore.get(applicationContext).settings.first()
+            packs.ensureAuto(s, manual = false)
+            packs.gc(s)
+        }
+    }
+
     companion object {
+        /** True: queued by the automatic set (its bytes count against the daily budget). */
+        const val KEY_AUTO = "auto"
         const val KEY_BODY = "body"
         /** "muscles": the body's muscles pack (M4); none: the body pack and the studio light. */
         const val KEY_KIND = "kind"
@@ -560,6 +888,8 @@ class Human3dWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         const val KEY_DONE = "done"
         const val KEY_TOTAL = "total"
         const val KEY_ERROR = "error"
+        /** The automatic download was stopped before it connected (switch off, or a Cancel): the card starts over. */
+        const val ERROR_OFF = "off"
         const val MAX_ATTEMPTS = 10
     }
 }

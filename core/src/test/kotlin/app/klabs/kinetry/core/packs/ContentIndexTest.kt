@@ -267,7 +267,7 @@ class ContentIndexTest {
         val s = store(dir())
         s.offer(envelope(payload(3) { m -> section(m) { o -> body(o) { b -> zipField(b, "urls", JsonArray(listOf(JsonPrimitive("https://evil.example/x.zip")))) } } }))
         val f = s.human3d()!!.bodies.getValue("f").zip
-        assertEquals(listOf("https://github.com/rollychop/kinetry/releases/download/human3d-v5/body-f.zip"), f.urls)
+        assertEquals(listOf("https://github.com/rollychop/kinetry/releases/download/human3d-v${Human3dManifest.VERSION}/body-f.zip"), f.urls)
     }
 
     @Test fun unsupportedFormatsAndNewerMinAppAreIgnoredNotFatal() {
@@ -295,7 +295,7 @@ class ContentIndexTest {
             m["human3d"] = JsonArray(listOf(v4, v5))
         }
         s.offer(envelope(two))
-        assertEquals("human3d-v5", s.current()!!.human3d!!.release)
+        assertEquals("human3d-v${Human3dManifest.VERSION}", s.current()!!.human3d!!.release)
         // P0 has no move reader: every move is ignored, its exercise keeps the drawing
         val withMove = payload(5) { m -> m["moves"] = JsonArray(listOf(move())); m["exercises"] = JsonObject(mapOf("squat" to JsonObject(mapOf("move" to JsonPrimitive("squat"))))) }
         assertEquals(ContentIndexStore.Offer.Accepted(5), s.offer(envelope(withMove)))

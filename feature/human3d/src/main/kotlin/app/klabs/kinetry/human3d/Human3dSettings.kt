@@ -22,15 +22,21 @@ enum class Quality { AUTO, HIGH, SAVER }
 
 /**
  * The 3D view's settings (DataStore file `human3d_settings`). [body] is null until the user picks one on the first
- * open (the setup card preselects Female). Nothing is downloaded until a Download tap.
+ * open of a 3D view (the setup card preselects Female): nothing big downloads before that (D2). After it, the 3D
+ * files download and update by themselves while [autoDownload] is on (P1).
  */
 data class Human3dSettings(
     val body: Body? = null,
     /** 0..3: Light, Medium, Brown, Deep ([app.klabs.kinetry.core.render3d.HumanRenderer.SKIN_TONES]). */
     val skinTone: Int = 0,
     val quality: Quality = Quality.AUTO,
-    /** Downloads wait for Wi-Fi (on by default, as for the photo model). */
-    val wifiOnly: Boolean = true,
+    /**
+     * Downloads wait for Wi-Fi. Off by default (Rohit, P1); Android's Data Saver also makes automatic downloads wait
+     * for Wi-Fi whatever this says.
+     */
+    val wifiOnly: Boolean = false,
+    /** The 3D files download and update by themselves (P1); off: no automatic connection at all, taps still work. */
+    val autoDownload: Boolean = true,
     /** The detail screen last showed the 3D view (not the drawing). */
     val prefer3d: Boolean = true,
 )
@@ -59,11 +65,15 @@ class Human3dSettingsStore(private val store: DataStore<Preferences>) : H3dSetti
 
     override suspend fun update(change: (Human3dSettings) -> Human3dSettings) {
         store.edit { p ->
-            val n = change(read(p))
+            val old = read(p)
+            val n = change(old)
             if (n.body == null) p.remove(BODY) else p[BODY] = n.body.name
             p[TONE] = n.skinTone.coerceIn(0, 3)
             p[QUALITY] = n.quality.name
-            p[WIFI] = n.wifiOnly
+            // the two download switches are written only when they change, so a stored value is always a real
+            // choice and a later change of default reaches everyone who never touched them (plan §6.3)
+            if (n.wifiOnly != old.wifiOnly) p[WIFI_CHOICE] = n.wifiOnly
+            if (n.autoDownload != old.autoDownload) p[AUTO] = n.autoDownload
             p[PREFER_3D] = n.prefer3d
         }
     }
@@ -72,7 +82,8 @@ class Human3dSettingsStore(private val store: DataStore<Preferences>) : H3dSetti
         body = p[BODY]?.let { v -> Body.entries.firstOrNull { it.name == v } },
         skinTone = (p[TONE] ?: 0).coerceIn(0, 3),
         quality = p[QUALITY]?.let { v -> Quality.entries.firstOrNull { it.name == v } } ?: Quality.AUTO,
-        wifiOnly = p[WIFI] ?: true,
+        wifiOnly = wifiOnlyOf(p),
+        autoDownload = p[AUTO] ?: true,
         prefer3d = p[PREFER_3D] ?: true,
     )
 
@@ -81,7 +92,15 @@ class Human3dSettingsStore(private val store: DataStore<Preferences>) : H3dSetti
         private val BODY = stringPreferencesKey("body")
         private val TONE = intPreferencesKey("skin_tone")
         private val QUALITY = stringPreferencesKey("quality")
-        private val WIFI = booleanPreferencesKey("wifi_only")
+        // Release-17..21 kept "wifi_only", written on every save (body, tone, quality), so its stored true can't be
+        // told from the old default (true): it isn't read. Its stored false was a real choice and equals the new
+        // default, so every old user starts with Wi-Fi only off (plan §6.3); the old key is left alone.
+        /** P1's key: written only when the Wi-Fi only switch itself changes. */
+        private val WIFI_CHOICE = booleanPreferencesKey("wifi_only_choice")
+        private val AUTO = booleanPreferencesKey("auto_download")
+
+        /** Wi-Fi only: the switch's own choice, else off (an old stored true isn't carried over, plan §6.3). */
+        internal fun wifiOnlyOf(p: Preferences): Boolean = p[WIFI_CHOICE] ?: false
         private val PREFER_3D = booleanPreferencesKey("prefer_3d")
 
         @Volatile private var instance: Human3dSettingsStore? = null

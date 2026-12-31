@@ -8,7 +8,7 @@ Kinetry is made by Kitewise. This policy explains what the app does with your in
 
 ## In short
 
-Kinetry has no account, no ads and no analytics. Kinetry itself uses the internet only when you tap: to download food data from GitHub, and, in copies installed from GitHub, to check GitHub for a newer version. Copies from Google Play ask the Play Store app about updates (see Updates below). Nothing you log is uploaded: workouts, meals, food photos and camera frames stay on your phone (see the MediaPipe note below).
+Kinetry has no account, no ads and no analytics. Kinetry itself uses the internet only to download its own files from GitHub: food data when you tap Download, the 3D view's files by themselves (see Downloads (3D view) below; you can turn this off), and, in copies installed from GitHub, to check GitHub for a newer version when you tap. Copies from Google Play ask the Play Store app about updates (see Updates below). Nothing you log is uploaded: workouts, meals, food photos and camera frames stay on your phone (see the MediaPipe note below).
 
 ## What we collect
 
@@ -33,6 +33,14 @@ Spoken cues (the camera coach's counts and the spoken yoga timer) use your phone
 ## YouTube videos (off unless you turn them on)
 
 If you turn on Settings → Form videos, you can add a YouTube link of your own to any exercise. Kinetry keeps only the video's 11-character ID (and which exercise it belongs to) in its settings on your phone; like other settings, it is included in Android backup. When you tap the video, it opens in your browser (as a sheet over Kinetry, if your browser supports it, as Chrome does) or in the YouTube app, not inside Kinetry. YouTube (Google) then sees that you watched it, may show ads, and may know who you are if you are signed in there; YouTube's Terms of Service (https://www.youtube.com/t/terms) and Google's Privacy Policy (https://policies.google.com/privacy) apply there, and third parties may serve ads and collect data on YouTube under those terms. Kinetry itself sends nothing: the browser or the YouTube app makes the connection, and Kinetry shows no thumbnails and contains no web view. By opening a video you use YouTube under its terms.
+
+## Downloads (3D view)
+
+The 3D view draws a person from files that Kinetry downloads from its own GitHub releases (github.com and its download servers): a body, a studio light and, for Muscles mode, a muscle file (together about 2.6 MB). Nothing large downloads until you first open a 3D view, pick a body and tap Get 3D. After that, by default, Kinetry downloads these files by itself and keeps them up to date: each time you open the app it checks GitHub at most once a day by fetching one small signed list of files, and downloads only files that changed. Every file is checked against that list before use; a file that fails stays unused and the previous one keeps working. Files no longer needed (for example the other body after you switch) are deleted.
+
+- **When:** on any network unless you turn on Wi-Fi only, or Android's Data Saver is on (then it waits for Wi-Fi); automatic downloads also wait while the battery is low. You can turn the automatic downloads off in Settings → 3D view; Kinetry then makes no connection by itself (anything it had queued is cancelled), and downloads only when you tap. Cancel on a download card holds that download until you tap again.
+- **What GitHub sees:** your IP address and the file requested, under GitHub's privacy policy. The request carries a plain `Kinetry` User-Agent, with no app version and no identifiers. Kinetry does not use or store your IP address.
+- **Nothing is uploaded.** Settings → 3D view shows the files' size and deletes them.
 
 ## Downloads (food data)
 
@@ -97,8 +105,8 @@ Settings → Data → Delete all data removes every session, set and plan you bu
 | Camera | Only for the camera form coach and the barcode scan, and only when you open one of them. You can use every other part of the app without it (a barcode can be typed). |
 | Notifications | Shows the rest countdown while the app is in the background, and the "rest over" alert. |
 | Health Connect: write exercise | Only if you turn on Settings → Health Connect: writes each finished workout as an exercise session. No read permission is asked for. |
-| Internet | Only to download food data from GitHub after you tap Download. Nothing is uploaded. |
-| Network state | Lets a download wait for Wi-Fi when you choose Wi-Fi only. |
+| Internet | Only to download Kinetry's own files from GitHub: food data after you tap Download, and the 3D view's files by themselves (at most one check a day when you open the app; off in Settings → 3D view). Nothing is uploaded. |
+| Network state | Lets a download wait for Wi-Fi when you choose Wi-Fi only, or when Android's Data Saver is on. |
 
 Kinetry also sets an alarm at the end of a rest so the alert arrives on time; this needs no extra permission and sends nothing. It can open Kitewise's other apps in the Play Store app from the More apps screen; the Play Store app does that, not Kinetry.
 

@@ -158,6 +158,16 @@ Owner decisions: **O1 yes** (CC BY-SA Écorché muscles pack, download-only, cre
 - [ ] **Owner decisions D1–D5** (plan §9). D1 recovery key: rotation records not built until he says.
 - [ ] **P0 follow-ups for P1/P2**: Licences shows `BuildConfig.H3D_RELEASE` (the APK's pins), not the index in use; `Human3dPacks.manifest` is read once per process (P1 sync must swap it); content-files GC (P2, when files exist); per-body `rig` hash in the body section (P2 baker writes it; moves bind to it).
 - [ ] **P1** automatic downloads, **P2** moves as data, **P3** batches, **L** logo (plan §7).
+- [ ] **L logo on the tops** (`wip/3d-logo`, report [3d-logo.md](reviews/3d-logo.md), review [3d-logo-review.md](reviews/3d-logo-review.md)): fix round 1 done, `human3d-v7` published (M1 Muscles glass flat cloth, S1 gutter, S2 one-ink female chest, S4 female back 8.8 cm, S5 noted); needs recheck 1, then merge. Open: female back ETC2 fringe reduced, not gone.
+- [ ] First signed index (content-index.yml): list `human3d-v5` (format 5, for release-17..21) beside the newest body release (logo review S5); never delete v5.
+
+### P1 automatic downloads (branch `wip/3d-auto`, report [3d-packs-p1.md](reviews/3d-packs-p1.md))
+- [ ] Review loop (code + UI/UX + tester), then merge. Review FAIL (3 must, 6 should) → fix round 1 done (81a195ca; tables in [3d-packs-p1-review.md](reviews/3d-packs-p1-review.md)); next recheck 1.
+- [ ] Fix round 1 nits left: typed `Peek.Refused` for seq (a signed index failing parse with seq 0 counts as Same); auto retries spend the budget per attempt without re-checking it; `dataSaverOn()` is a binder call per header recomposition; a quick double body switch doesn't cancel the first download.
+- [ ] Owner D2: first body only after the first 3D open (built) or Female in the background on first app open.
+- [ ] Owner D3: one Wi-Fi only switch for food data too (Settings → Downloads screen).
+- [ ] Muscles card in auto mode: say "Try again" rather than "Download (size)" when nothing is fetching.
+- [ ] Real-phone checks 85–89b now; 90 once the index key exists.
 
 ## Ideas (owner to say go)
 - [ ] **3D skeleton view** (feasible: world landmarks in .krec v2 + Compose Canvas stick figure, ~50 KB; see [research-more/3d-skeleton.md](research-more/3d-skeleton.md)) — superseded by the 3D human plan above (replays are M5).
