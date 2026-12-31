@@ -49,7 +49,7 @@ fun main(args: Array<String>) {
     val failures = ArrayList<String>()
     val report = StringBuilder()
 
-    fun renderer(sex: String, lod: Int): HumanRenderer {
+    fun renderer(sex: String, lod: Int, albedo: Ktx1? = null): HumanRenderer {
         val dir = File(packs, "body-$sex")
         fun ktx(n: String) = Ktx1.read(File(dir, n).readBytes())
         fun kmesh(n: String) = KMesh.read(File(dir, n).readBytes())
@@ -57,7 +57,7 @@ fun main(args: Array<String>) {
         val skin = Regex("\"albedo_skin_srgb\"\\s*:\\s*\\[\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)")
             .find(File(dir, "body.json").readText())?.groupValues?.drop(1)?.map { it.toInt() }?.toIntArray()
         val assets = HumanRenderer.Assets(
-            kmesh("body-$sex-lod$lod.kmesh"), sex, ktx("albedo.ktx"), probe,
+            kmesh("body-$sex-lod$lod.kmesh"), sex, albedo ?: ktx("albedo.ktx"), probe,
             skinMask = ktx("skinmask.ktx"), skinSrgb = skin,
             parts = listOf(
                 HumanRenderer.Part(HumanRenderer.Part.Kind.EYES, kmesh("body-$sex-eyes.kmesh"), ktx("eyes.ktx")),
@@ -185,6 +185,33 @@ fun main(args: Array<String>) {
                 ImageIO.write(big.render(r, cam, HumanRenderer.Look.LIGHT), "png", File(mreview, "closeup-$sex-$name.png"))
             }
             ImageIO.write(big.render(r, OrbitCamera(), HumanRenderer.Look.DARK), "png", File(mreview, "$sex-three_quarter-bottom-dark.png"))
+            // logo review M1: the glass skin takes no colour from the clothes (the print showed on the muscles as a
+            // tattoo). The same close-ups on the logo prints with the albedo swapped for flat magenta: on the cloth
+            // (the middle of the shirt around the print) the two must match within a few levels
+            run {
+                val flat = renderer(sex, RenderTier.HIGH.lod, albedo = solidEtc2(255, 0, 255))
+                setUp(flat, muscles(sex, RenderTier.HIGH.lod)); flat.setClip(clip)
+                r.pose(0.0); flat.pose(0.0)
+                for ((name, preset, lift) in logoShots(sex).filter { it.first == "logo-back" || (sex == "m" && it.first == "logo-chest") }) {
+                    val j = r.body.joints
+                    val cam = OrbitCamera(); cam.preset(preset, instant = true); cam.aspect = 4f / 3f; cam.setFit(r.fit); cam.setZoom(3f)
+                    cam.setTarget(j[3 * 4].toFloat(), j[3 * 4 + 1].toFloat() + lift, j[3 * 4 + 2].toFloat(), instant = true)
+                    val a = big.render(r, cam, HumanRenderer.Look.LIGHT)
+                    val b = big.render(flat, cam, HumanRenderer.Look.LIGHT)
+                    ImageIO.write(a, "png", File(mreview, "closeup-$sex-$name.png"))
+                    var over = 0; var n = 0; var maxd = 0
+                    val (x0, x1) = (a.width * 0.42).toInt() to (a.width * 0.58).toInt()
+                    val (y0, y1) = (a.height * 0.40).toInt() to (a.height * 0.60).toInt()
+                    for (y in y0 until y1) for (x in x0 until x1) {
+                        val d = rgbDist(a.getRGB(x, y), b.getRGB(x, y)); n++
+                        if (d > 3) over++
+                        if (d > maxd) maxd = d
+                    }
+                    report.append("Muscles glass vs clothes, $sex $name: $over of $n px over 3/255 (max $maxd)\n")
+                    if (over > n / 200) failures += "Muscles mode shows the clothes' colour on the $sex $name: $over of $n px over 3/255"
+                }
+                flat.release(); r.pose(bottom)
+            }
             // tap to name: a tap on the left thigh at the bottom names a thigh muscle (left side)
             run {
                 val ctl = ViewerController(clip, reduceMotion = true)
@@ -380,13 +407,7 @@ fun main(args: Array<String>) {
                 Triple("shoulder", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 7, 0f)),
                 Triple("armpit", bottom, Triple(OrbitCamera.Preset.SIDE, 7, -0.05f)),
                 Triple("back", bottom, Triple(OrbitCamera.Preset.BACK, 3, 0f)),
-                // v6: the Kinetry mark on the top (target: the print's centre under the neck joint), standing and at the
-                // squat's bottom (folds)
-                Triple("logo-chest", 0.0, Triple(OrbitCamera.Preset.FRONT, 4, if (sex == "m") -0.118f else -0.128f)),
-                Triple("logo-back", 0.0, Triple(OrbitCamera.Preset.BACK, 4, if (sex == "m") -0.105f else -0.194f)),
-                Triple("logo-chest34", bottom, Triple(OrbitCamera.Preset.THREE_QUARTER, 4, if (sex == "m") -0.118f else -0.128f)),
-                Triple("logo-back-bottom", bottom, Triple(OrbitCamera.Preset.BACK, 4, if (sex == "m") -0.105f else -0.194f)),
-            )
+            ) + logoShots(sex).map { (name, preset, lift) -> Triple(name, if (name.endsWith("34") || name.endsWith("bottom")) bottom else 0.0, Triple(preset, 4, lift)) }
             // the Deep tone (the darkest, where the baked occlusion and the lower exposure show most) on the face and
             // the back at the squat's bottom, next to the Light ones
             val deep = setOf("face34", "back", "shoulder", "logo-back")
@@ -662,6 +683,31 @@ class Target(private val gl: Gles, val w: Int, val h: Int, samples: Int) {
 }
 
 /** Share of pixels that are clearly not studio grey (the body: skin and clothes have colour or are much darker). */
+/**
+ * v6: the close-ups on the Kinetry mark on the top (camera target: joint 4 lifted to the print's centre), standing and
+ * at the squat's bottom (folds). Fix round 1: the female back print is 8.8 cm, 5 mm lower.
+ */
+fun logoShots(sex: String): List<Triple<String, OrbitCamera.Preset, Float>> = listOf(
+    Triple("logo-chest", OrbitCamera.Preset.FRONT, if (sex == "m") -0.118f else -0.128f),
+    Triple("logo-back", OrbitCamera.Preset.BACK, if (sex == "m") -0.105f else -0.199f),
+    Triple("logo-chest34", OrbitCamera.Preset.THREE_QUARTER, if (sex == "m") -0.118f else -0.128f),
+    Triple("logo-back-bottom", OrbitCamera.Preset.BACK, if (sex == "m") -0.105f else -0.199f),
+)
+
+/** A 4 x 4 albedo of one colour (ETC2 differential blocks, every texel at base + 2), full mip chain (4, 2, 1). */
+fun solidEtc2(r: Int, g: Int, b: Int): Ktx1 {
+    val q = { c: Int -> maxOf(0, minOf(31, (c - 2) shr 3)) }
+    // R5 dR3 G5 dG3 B5 dB3 table1 table2 diff flip, then 32 index bits (all 0: modifier +2 of table 0)
+    val hi = (q(r).toLong() shl 27) or (q(g).toLong() shl 19) or (q(b).toLong() shl 11) or (1L shl 1)
+    val block = ByteBuffer.allocate(8).order(ByteOrder.BIG_ENDIAN).putInt(hi.toInt()).putInt(0).array()
+    val bb = ByteBuffer.allocate(64 + 3 * 12).order(ByteOrder.LITTLE_ENDIAN)
+    bb.put(byteArrayOf(0xAB.toByte(), 'K'.code.toByte(), 'T'.code.toByte(), 'X'.code.toByte(), ' '.code.toByte(), '1'.code.toByte(),
+        '1'.code.toByte(), 0xBB.toByte(), '\r'.code.toByte(), '\n'.code.toByte(), 0x1A, '\n'.code.toByte()))
+    for (v in intArrayOf(0x04030201, 0, 1, 0, GL.COMPRESSED_RGB8_ETC2, 0x1907, 4, 4, 0, 0, 1, 3, 0)) bb.putInt(v)
+    repeat(3) { bb.putInt(8); bb.put(block) }
+    return Ktx1.read(bb.array())
+}
+
 fun bodyFraction(img: BufferedImage): Double {
     var n = 0
     for (y in 0 until img.height) for (x in 0 until img.width) {
