@@ -43,11 +43,15 @@ fun main(args: Array<String>) {
     val out = Bake.bake(packs, manifest)
     val dir = File(content, "moves")
     val src = File(content, "moves-src.json")
+    val batchDir = File(content, "batches")
     if (check) {
         val bad = ArrayList<String>()
         for ((name, bytes) in out.files) if (!File(dir, name).isFile || !File(dir, name).readBytes().contentEquals(bytes)) bad += name
         val extra = dir.listFiles().orEmpty().map { it.name }.filter { it !in out.files }
         if (!src.isFile || src.readText() != out.src) bad += src.name
+        for ((b, text) in out.batches) { val f = File(batchDir, "$b.json"); if (!f.isFile || f.readText() != text) bad += "batches/$b.json" }
+        val extraBatches = batchDir.listFiles().orEmpty().map { it.name.removeSuffix(".json") }.filter { it !in out.batches }
+        if (extraBatches.isNotEmpty()) bad += extraBatches.map { "batches/$it.json (not baked)" }
         if (bad.isNotEmpty() || extra.isNotEmpty()) {
             System.err.println("FAIL: the baked moves differ from the committed ones: ${bad.joinToString()}${if (extra.isNotEmpty()) " (not baked: ${extra.joinToString()})" else ""}")
             System.err.println("Bake again: gradle -p tools/motion run --args=\"build/h3d-test tools/content\"")
@@ -59,7 +63,10 @@ fun main(args: Array<String>) {
         dir.listFiles().orEmpty().filter { it.name !in out.files }.forEach { it.delete() }
         for ((name, bytes) in out.files) File(dir, name).writeBytes(bytes)
         src.writeText(out.src)
-        println("wrote ${out.files.size} files to $dir and ${src.name}")
+        batchDir.mkdirs()
+        batchDir.listFiles().orEmpty().filter { it.name.removeSuffix(".json") !in out.batches }.forEach { it.delete() }
+        for ((b, text) in out.batches) File(batchDir, "$b.json").writeText(text)
+        println("wrote ${out.files.size} files to $dir, ${src.name} and ${out.batches.size} batch lists")
     }
     for (l in out.report) println(l)
 }
@@ -74,7 +81,33 @@ object Bake {
     private val IN_PLACE = "Shown in place, as on a treadmill." to "एक ही जगह पर दिखाया गया है, जैसे ट्रेडमिल पर।"
     const val DUMBBELL = "dumbbell"
 
-    class Output(val files: Map<String, ByteArray>, val src: String, val report: List<String>)
+    class Output(val files: Map<String, ByteArray>, val src: String, val report: List<String>, val batches: Map<String, String> = emptyMap())
+
+    /**
+     * A content batch (packs P3): moves baked like motion pack v1's, listed in tools/content/batches/<name>.json instead
+     * of moves-src.json, so the bundled index stays as it is; the candidate signed index (tools/content/build_index.py
+     * --candidate) adds them. [captions] by move id (EN, HI), shown under the 3D view.
+     */
+    class Batch(val name: String, val moves: List<Move3d>, val exercises: Map<String, String>, val captions: Map<String, Pair<String, String>>)
+
+    private val HOLD = "A held pose, shown with slow breaths." to "रुकी हुई मुद्रा, धीमी साँसों के साथ दिखाई गई है।"
+    private val HOLD_SIDE = "Shown on the right side with slow breaths; repeat on the left." to
+        "दाईं ओर, धीमी साँसों के साथ दिखाया गया है; फिर बाईं ओर दोहराएँ।"
+    private val CAT_COW = "Inhale into cow, exhale into cat; shown slowly." to "साँस लेते हुए काउ, छोड़ते हुए कैट; धीरे-धीरे दिखाया गया है।"
+
+    /** Every move baked: motion pack v1's, then the batches'. */
+    fun allMoves(): List<Move3d> = moves().first + batches().flatMap { it.moves }
+
+    /** The batches after motion pack v1, in order. */
+    fun batches(): List<Batch> {
+        val b1 = app.klabs.kinetry.core.human3d.YogaClips.ALL
+        val sided = setOf("supine_twist", "tree_pose", "triangle_pose", "warrior_2")
+        return listOf(
+            Batch("b1", b1, b1.associate { it.id to it.id }, b1.associate { m ->
+                m.id to when { m.id == "cat_cow" -> CAT_COW; m.id in sided -> HOLD_SIDE; else -> HOLD }
+            }),
+        )
+    }
 
     /** Every move the app plays, in order, with the exercises and squat archetypes that play it. */
     fun moves(): Triple<List<Move3d>, Map<String, String>, Map<String, String>> {
@@ -129,8 +162,38 @@ object Bake {
             "archetypes" to JsonObject(archetypes.mapValues { obj("move" to str(it.value)) }),
             "credits" to JsonArray(CREDITS.map { (id, t, lic) -> JsonObject(text(t) + mapOf("id" to str(id), "licence" to str(lic))) }),
         )
+        // the batches: same files, own lists; their order continues after every move before them
+        val batchText = LinkedHashMap<String, String>()
+        var next = moves.size
+        val seen = moves.map { it.id }.toMutableSet()
+        for (b in batches()) {
+            val list = ArrayList<JsonElement>()
+            for (mv in b.moves) {
+                check(seen.add(mv.id)) { "move ${mv.id} baked twice" }
+                val perBody = LinkedHashMap<String, JsonElement>()
+                for ((key, fr) in bodies) {
+                    val r = MoveBaker.bake(mv, fr.first, fr.second, key)
+                    val name = "${mv.id}-${key.replace("_lod", "")}-${sha(r.bytes).take(8)}.kmove"
+                    files[name] = r.bytes
+                    perBody[key] = obj("file" to str(name), "bytes" to num(r.bytes.size), "sha256" to str(sha(r.bytes)), "rig" to str(fr.second))
+                    report += "%-20s %-6s %6d B  %4d cp  max %.4f deg  %.4f mm".format(mv.id, key, r.bytes.size, r.controlPoints, r.maxRotDeg, r.maxPosM * 1000) +
+                        MoveBaker.glitchReport(mv, fr.first).let { if (it.isEmpty()) "" else "  solver glitch bridged: ${it.joinToString()}" }
+                }
+                list += obj(
+                    "id" to str(mv.id), "format" to num(KMove.FORMAT), "minApp" to num(1), "order" to num(next++),
+                    "files" to JsonObject(perBody), "props" to JsonArray(emptyList()),
+                    "caption" to (b.captions[mv.id]?.let { text(it) } ?: JsonNull), "credit" to JsonNull,
+                )
+            }
+            val bsrc = obj(
+                "props" to JsonArray(emptyList()), "moves" to JsonArray(list),
+                "exercises" to JsonObject(b.exercises.mapValues { obj("move" to str(it.value)) }),
+                "archetypes" to JsonObject(emptyMap()), "credits" to JsonArray(emptyList()),
+            )
+            batchText[b.name] = PRETTY.encodeToString(JsonElement.serializer(), sortKeys(bsrc)) + "\n"
+        }
         report += "total ${files.values.sumOf { it.size }} B in ${files.size} files"
-        return Output(files, PRETTY.encodeToString(JsonElement.serializer(), sortKeys(src)) + "\n", report)
+        return Output(files, PRETTY.encodeToString(JsonElement.serializer(), sortKeys(src)) + "\n", report, batchText)
     }
 
     /** Our dumbbell ([PropMesh]) as a .kprop: the steel handle first, then the rubber heads. */

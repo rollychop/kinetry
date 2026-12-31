@@ -1,0 +1,419 @@
+{
+    "archetypes": {},
+    "credits": [],
+    "exercises": {
+        "cat_cow": {
+            "move": "cat_cow"
+        },
+        "child_pose": {
+            "move": "child_pose"
+        },
+        "corpse_pose": {
+            "move": "corpse_pose"
+        },
+        "downward_dog": {
+            "move": "downward_dog"
+        },
+        "mountain_pose": {
+            "move": "mountain_pose"
+        },
+        "seated_forward_fold": {
+            "move": "seated_forward_fold"
+        },
+        "supine_twist": {
+            "move": "supine_twist"
+        },
+        "tree_pose": {
+            "move": "tree_pose"
+        },
+        "triangle_pose": {
+            "move": "triangle_pose"
+        },
+        "warrior_2": {
+            "move": "warrior_2"
+        }
+    },
+    "moves": [
+        {
+            "caption": {
+                "en": "A held pose, shown with slow breaths.",
+                "hi": "रुकी हुई मुद्रा, धीमी साँसों के साथ दिखाई गई है।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1647,
+                    "file": "corpse_pose-f-32eeff7b.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "32eeff7b2cb78d436b23dc51dd9be4c85b9916951a44fc1bb54a7c62632136bf"
+                },
+                "f_lod1": {
+                    "bytes": 1647,
+                    "file": "corpse_pose-f1-7f5a6f44.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "7f5a6f440dfc7e691305b35026fc8874106a9a85d9fece7c2a2f31b490b19270"
+                },
+                "m": {
+                    "bytes": 1655,
+                    "file": "corpse_pose-m-a151fc1d.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "a151fc1dda8223ce699595275d9b07d78ca58c73327c31c818d439cad6698fba"
+                },
+                "m_lod1": {
+                    "bytes": 1655,
+                    "file": "corpse_pose-m1-73029f75.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "73029f7534cad610dfa459545be979f791dc4d617264f1af270cd0075e901184"
+                }
+            },
+            "format": 1,
+            "id": "corpse_pose",
+            "minApp": 1,
+            "order": 17,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "A held pose, shown with slow breaths.",
+                "hi": "रुकी हुई मुद्रा, धीमी साँसों के साथ दिखाई गई है।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1595,
+                    "file": "child_pose-f-5d12fed5.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "5d12fed5b5e865306c0f24fbe2a090025fcc661618975fc9729a830a7032520a"
+                },
+                "f_lod1": {
+                    "bytes": 1595,
+                    "file": "child_pose-f1-25511705.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "25511705fc6b8a41274c451a6d41cf7161da9279cb39c5b9ec811a723e76e64e"
+                },
+                "m": {
+                    "bytes": 1603,
+                    "file": "child_pose-m-52f005c9.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "52f005c9f02040dd98ce415688b209f7491a575ec0f4a2fa61f7eb7c2215610f"
+                },
+                "m_lod1": {
+                    "bytes": 1603,
+                    "file": "child_pose-m1-efd447bd.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "efd447bd235790bc2291e56e2c754b40b6ef3742f625c2d0eb795d519f812025"
+                }
+            },
+            "format": 1,
+            "id": "child_pose",
+            "minApp": 1,
+            "order": 18,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "Inhale into cow, exhale into cat; shown slowly.",
+                "hi": "साँस लेते हुए काउ, छोड़ते हुए कैट; धीरे-धीरे दिखाया गया है।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 2969,
+                    "file": "cat_cow-f-82fe4371.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "82fe4371ad58eb66ec2f9f788031ce4aeb32b964bc8d9a7e78ce9ce7adc57fa2"
+                },
+                "f_lod1": {
+                    "bytes": 2969,
+                    "file": "cat_cow-f1-ad376d50.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "ad376d50cddf906aa3365897e0026073a09a11ac5e18a21e827eb45bdd2aa35f"
+                },
+                "m": {
+                    "bytes": 2513,
+                    "file": "cat_cow-m-cf3e9faf.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "cf3e9fafbdf80253a6bd71ce116f9c0f44183a3d377bc019096a8f39a564e33d"
+                },
+                "m_lod1": {
+                    "bytes": 2513,
+                    "file": "cat_cow-m1-20bd8f2a.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "20bd8f2aa158fcb59d8ae6a7de71e5b32844a068dcab0a9bb2aaa0493ea3d458"
+                }
+            },
+            "format": 1,
+            "id": "cat_cow",
+            "minApp": 1,
+            "order": 19,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "Shown on the right side with slow breaths; repeat on the left.",
+                "hi": "दाईं ओर, धीमी साँसों के साथ दिखाया गया है; फिर बाईं ओर दोहराएँ।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1669,
+                    "file": "supine_twist-f-a6365551.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "a636555139daff15ed7af9570ffe62f539aa6a8e2110e79ac13791010d3c4228"
+                },
+                "f_lod1": {
+                    "bytes": 1669,
+                    "file": "supine_twist-f1-85df7f7d.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "85df7f7d8f0ff35b0c56e5b5203720a005f211448de8cc77d39ff561d85f98cb"
+                },
+                "m": {
+                    "bytes": 1685,
+                    "file": "supine_twist-m-0852ad5f.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "0852ad5fced6eeb1ec7d821b5d9228adf2d13f27b06bb42fdbc3c775aed678c6"
+                },
+                "m_lod1": {
+                    "bytes": 1681,
+                    "file": "supine_twist-m1-f5a1d9fd.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "f5a1d9fd1e5864366f3c2cb6b0e142d351cdedf65e82b737a3f2c9c9bbceff08"
+                }
+            },
+            "format": 1,
+            "id": "supine_twist",
+            "minApp": 1,
+            "order": 20,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "A held pose, shown with slow breaths.",
+                "hi": "रुकी हुई मुद्रा, धीमी साँसों के साथ दिखाई गई है।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1703,
+                    "file": "mountain_pose-f-f8621b76.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "f8621b76dab63c8d7c15f06de71c96bc88e82a25b99f794329fc968577232bb9"
+                },
+                "f_lod1": {
+                    "bytes": 1703,
+                    "file": "mountain_pose-f1-f984c437.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "f984c437acb5646259da9245e2586eb3aeb8df97cc75977a704d9ede4faa01ed"
+                },
+                "m": {
+                    "bytes": 1703,
+                    "file": "mountain_pose-m-b7a75d6b.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "b7a75d6b34b391b07df80b311afcca49d40bae30cbb1df2c437533dab267f9ac"
+                },
+                "m_lod1": {
+                    "bytes": 1703,
+                    "file": "mountain_pose-m1-7f1c7f0c.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "7f1c7f0c486a227b294b6eb190bb7176489f021fe32e59d0556902f95220a83a"
+                }
+            },
+            "format": 1,
+            "id": "mountain_pose",
+            "minApp": 1,
+            "order": 21,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "A held pose, shown with slow breaths.",
+                "hi": "रुकी हुई मुद्रा, धीमी साँसों के साथ दिखाई गई है।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1831,
+                    "file": "seated_forward_fold-f-be3148be.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "be3148be831c6b9aae5cc22cc99f8173229fee261a7be83913857e1ea5212d5c"
+                },
+                "f_lod1": {
+                    "bytes": 1831,
+                    "file": "seated_forward_fold-f1-a3bd2db6.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "a3bd2db6837b76381f0edfa80f6d2992d8d434f1d609278d241689c806294f16"
+                },
+                "m": {
+                    "bytes": 1831,
+                    "file": "seated_forward_fold-m-bfdf372a.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "bfdf372aeeca1342d566910c7b05f30b0518fa16e01b05911740e0dd1099926d"
+                },
+                "m_lod1": {
+                    "bytes": 1831,
+                    "file": "seated_forward_fold-m1-87d38ae5.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "87d38ae5bcd0bad27cdbc33ac9a6604cf162391036c977dd20e751d15c4bbfb1"
+                }
+            },
+            "format": 1,
+            "id": "seated_forward_fold",
+            "minApp": 1,
+            "order": 22,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "Shown on the right side with slow breaths; repeat on the left.",
+                "hi": "दाईं ओर, धीमी साँसों के साथ दिखाया गया है; फिर बाईं ओर दोहराएँ।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1659,
+                    "file": "tree_pose-f-feade971.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "feade97154e1539a3bd46db0ff64d736c2c64110e8635ab2e9882dbc27ff3f6f"
+                },
+                "f_lod1": {
+                    "bytes": 1659,
+                    "file": "tree_pose-f1-8d426741.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "8d42674165cdc0c70fb0fe44ea8a1b2e4a136dffe701037dd32c418fbaf3e04d"
+                },
+                "m": {
+                    "bytes": 1659,
+                    "file": "tree_pose-m-3c49651f.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "3c49651fd604c2d77f00a86aedd1c043a9a40909ee416d4ec5bb7d25cb55b6e1"
+                },
+                "m_lod1": {
+                    "bytes": 1659,
+                    "file": "tree_pose-m1-bf16f306.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "bf16f306b0624cc7f59a67d608fe1bc77a76778d1def519d2972b2184bcf43a0"
+                }
+            },
+            "format": 1,
+            "id": "tree_pose",
+            "minApp": 1,
+            "order": 23,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "A held pose, shown with slow breaths.",
+                "hi": "रुकी हुई मुद्रा, धीमी साँसों के साथ दिखाई गई है।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1809,
+                    "file": "downward_dog-f-e50ec9b1.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "e50ec9b1f109a3691300272a06757290796a8b1d19a89342e35d0651a6439631"
+                },
+                "f_lod1": {
+                    "bytes": 1809,
+                    "file": "downward_dog-f1-01cb81ed.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "01cb81ed706d49605e07b7897c10d1031e947f8efa609c706441deebdc3626fe"
+                },
+                "m": {
+                    "bytes": 1817,
+                    "file": "downward_dog-m-129e076d.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "129e076d9f5017b7bd16356cadf49c1122452958d7bf4cb19e3ba5d7ec2b47f7"
+                },
+                "m_lod1": {
+                    "bytes": 1817,
+                    "file": "downward_dog-m1-32b0e8ca.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "32b0e8ca5be93e62fbb9eec7bfda66d506d8097af5ddda7fc403364180a436c2"
+                }
+            },
+            "format": 1,
+            "id": "downward_dog",
+            "minApp": 1,
+            "order": 24,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "Shown on the right side with slow breaths; repeat on the left.",
+                "hi": "दाईं ओर, धीमी साँसों के साथ दिखाया गया है; फिर बाईं ओर दोहराएँ।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1653,
+                    "file": "triangle_pose-f-1d46b3ec.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "1d46b3ec465eeebefc356dac9171989b676d8115e292cc5894fcb7c4763d9a01"
+                },
+                "f_lod1": {
+                    "bytes": 1653,
+                    "file": "triangle_pose-f1-b1aba32a.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "b1aba32a65b1e7aeb6aed90267839b0330dc0e382352121bd0ffb8c8fdbddecd"
+                },
+                "m": {
+                    "bytes": 1653,
+                    "file": "triangle_pose-m-24d21b1b.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "24d21b1b738c5c80c367439751ff9f46538d16a04611e6ee2713f7190a040bdc"
+                },
+                "m_lod1": {
+                    "bytes": 1653,
+                    "file": "triangle_pose-m1-dd9e03c8.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "dd9e03c83f37d827d5e676fddbe61e0e484976de2c6f2c733aa8993e1e1a82ca"
+                }
+            },
+            "format": 1,
+            "id": "triangle_pose",
+            "minApp": 1,
+            "order": 25,
+            "props": []
+        },
+        {
+            "caption": {
+                "en": "Shown on the right side with slow breaths; repeat on the left.",
+                "hi": "दाईं ओर, धीमी साँसों के साथ दिखाया गया है; फिर बाईं ओर दोहराएँ।"
+            },
+            "credit": null,
+            "files": {
+                "f": {
+                    "bytes": 1751,
+                    "file": "warrior_2-f-536f8326.kmove",
+                    "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
+                    "sha256": "536f83267f148d916a31f78db1a63d943d61dad148b05d03ecc1711fdf78a23a"
+                },
+                "f_lod1": {
+                    "bytes": 1751,
+                    "file": "warrior_2-f1-5aff6adf.kmove",
+                    "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
+                    "sha256": "5aff6adf8b966e24824634c2f463bf592733e8d1ccd52e1ebb4e09f48e2c58cc"
+                },
+                "m": {
+                    "bytes": 1751,
+                    "file": "warrior_2-m-ee746de0.kmove",
+                    "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
+                    "sha256": "ee746de058d1610c5e86c7638df4def10662c52dc3afb9a0ce682ab104bd4105"
+                },
+                "m_lod1": {
+                    "bytes": 1751,
+                    "file": "warrior_2-m1-75589096.kmove",
+                    "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
+                    "sha256": "755890969ef29859cd7dda841226dcb83c414591a67a560d2c8655a7cdb9897a"
+                }
+            },
+            "format": 1,
+            "id": "warrior_2",
+            "minApp": 1,
+            "order": 26,
+            "props": []
+        }
+    ],
+    "props": []
+}
