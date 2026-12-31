@@ -32,6 +32,12 @@ class FakePacks(
     override fun moveFor(exerciseId: String?, archetype: String?): ContentIndex.MoveRef? = TestBaked.index.moveFor(exerciseId, archetype)
     override suspend fun loadMove(body: Body, lod: Int, ref: ContentIndex.MoveRef): Move3d = TestBaked.load(ref.id, body.sex, lod)
     override fun moveCredits(): List<ContentIndex.Credit> = TestBaked.index.credits.values.toList()
+    /** What the automatic set was asked for (D2: the 3D card queues the preselected body with no tap). */
+    val autos = ArrayList<Pair<Human3dSettings, Boolean>>()
+    override fun ensureAuto(s: Human3dSettings, manual: Boolean) { synchronized(autos) { autos += s to manual } }
+    /** A Cancel on a card holds the download until a tap. */
+    var held = false
+    override fun heldForTap(): Boolean = held
 }
 
 class FakeSettings(initial: Human3dSettings = Human3dSettings()) : H3dSettingsSource {

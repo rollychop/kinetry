@@ -23,7 +23,8 @@ import java.io.File
 /**
  * Packs P2: the 3D moves are data from the content index, downloaded with the body. The bundled index maps every
  * exercise the app played in 3D before to its move; each body LOD plays its own baked file, read only after its
- * pin and its mesh check; a file bent on the phone is refused (the card removes and fetches it again). No network.
+ * pin and its mesh check; a file bent on the phone is refused (the card removes that move and fetches it again, R-S1).
+ * The body is in with its pack and the light (R-B1); each move plays once its own file is in. No network.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -53,6 +54,15 @@ class Human3dMovesTest {
         packs.invalidate()
     }
 
+    /** Records the body and the light as installed (placeholder bytes: only the records and the files' presence are read). */
+    private fun plantBodyAndLight() {
+        for (e in listOf(packs.bodyEntry(Body.FEMALE)!!, packs.probeEntry()!!)) {
+            File(packs.dir, e.file).writeBytes(ByteArray(16))
+            packs.installedPacks.put(InstalledPacks.Entry(e.id, e.version, e.file, 16, e.sha256), 0)
+        }
+        packs.invalidate()
+    }
+
     @Test fun everyExerciseThatPlayedIn3dStillHasItsMove() {
         val ex = mapOf(
             "split_squat" to "split_squat", "lunge" to "lunge", "reverse_lunge" to "lunge_reverse", "push_up" to "push_up",
@@ -76,21 +86,28 @@ class Human3dMovesTest {
         assertEquals(1, packs.moveCredits().size)
     }
 
-    @Test fun eachBodyLodPlaysItsOwnBakeAndTheBodyIsInOnlyWithItsMoves() {
+    @Test fun eachBodyLodPlaysItsOwnBakeAndEachMoveOnceItsOwnFileIsIn() {
         val f = packs.moveEntries(Body.FEMALE)
         assertEquals("17 moves at two LODs and the dumbbell", 35, f.size)
         assertEquals(35, f.map { Human3dPacks.baseId(it.id) }.toSet().size)
         assertFalse(packs.installed(Body.FEMALE))
+        assertEquals(f.sumOf { it.size }, packs.movesMissingBytes(Body.FEMALE))
+        assertFalse(packs.moveInstalled(Body.FEMALE, 0, packs.moveFor("lunge", null)!!))
         plantMoves(Body.FEMALE)
+        assertEquals(0L, packs.movesMissingBytes(Body.FEMALE))
+        assertTrue(packs.moveInstalled(Body.FEMALE, 1, packs.moveFor("lunge", null)!!))
         val ref = packs.moveFor("lunge", null)!!
         for (lod in 0..1) {
             val m = runBlocking { packs.loadMove(Body.FEMALE, lod, ref) } as BakedMove
             assertEquals(packs.manifest!!.bodies.getValue("f").lods[lod].sha256, m.rig)
             assertTrue(m.period > 1.0)
         }
-        // the male moves aren't here: no 3D yet for that body (its download fetches them)
+        // the male moves aren't here: no 3D yet for that body (its download fetches them); nothing on the phone is bad
         val e = runCatching { runBlocking { packs.loadMove(Body.MALE, 0, ref) } }.exceptionOrNull()
-        assertTrue("$e", e is java.io.IOException)
+        assertTrue("$e", e is MoveUnavailable && e.missing)
+        assertFalse(isPackFileError(e!!))
+        // a LOD the body doesn't have plays LOD0's file, as the body itself does (no body wipe)
+        assertEquals((runBlocking { packs.loadMove(Body.FEMALE, 0, ref) } as BakedMove).rig, (runBlocking { packs.loadMove(Body.FEMALE, 5, ref) } as BakedMove).rig)
         assertTrue(packs.downloadBytes(Body.MALE)!! >= packs.moveEntries(Body.MALE).filter { !it.id.startsWith("h3d-prop") }.sumOf { it.size })
     }
 
@@ -98,9 +115,17 @@ class Human3dMovesTest {
         plantMoves(Body.FEMALE) { it.startsWith("h3d-move-squat-f-") }
         val e = runCatching { runBlocking { packs.loadMove(Body.FEMALE, 0, packs.moveFor(null, "squat")!!) } }.exceptionOrNull()
         assertTrue("$e", e is Human3dPackException)
-        assertTrue("a pack file error: the card removes it and fetches it again", isPackFileError(e!!))
+        assertTrue("a pack file error of that move: the card removes the move and fetches it again", isPackFileError(e!!))
         // the other moves still play
         assertNotNull(runBlocking { packs.loadMove(Body.FEMALE, 0, packs.moveFor("lunge", null)!!) })
+        // R-S1: dropping the bent move leaves the body, the light and the other moves; only that move is missing
+        plantBodyAndLight()
+        runBlocking { packs.discardMove(Body.FEMALE, packs.moveFor(null, "squat")!!) }
+        assertTrue(packs.installed(Body.FEMALE))
+        assertFalse(packs.moveInstalled(Body.FEMALE, 0, packs.moveFor(null, "squat")!!))
+        assertTrue(packs.moveInstalled(Body.FEMALE, 0, packs.moveFor("lunge", null)!!))
+        val gone = packs.moveEntries(Body.FEMALE).filter { it.id.startsWith("h3d-move-squat-f") }.sumOf { it.size }
+        assertEquals(gone, packs.movesMissingBytes(Body.FEMALE))
     }
 
     @Test fun aMoveFileThatFailsItsChecksIsNeverInstalled() {

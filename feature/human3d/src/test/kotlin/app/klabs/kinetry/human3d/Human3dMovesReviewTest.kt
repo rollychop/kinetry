@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -27,7 +28,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,7 +96,6 @@ class Human3dMovesReviewTest {
      * fetched (ContentSync fetches only moves the phone has some version of; the rest waits for ensureAuto, which
      * never runs with automatic downloads off, over budget or offline). The moves already here must keep playing.
      */
-    @Ignore("P2 review R-B1: real bug, a newly listed move takes the installed body out of 3D")
     @Test fun aMoveANewerIndexAddsDoesNotTakeTheInstalledBodyOutOf3d() {
         plantFemaleSet(packs)
         assertTrue("sanity: body, light and the bundled moves are in", packs.installed(Body.FEMALE))
@@ -112,7 +111,6 @@ class Human3dMovesReviewTest {
      * a newer index was committed while the view was open) counts as a pack file error, so the card deletes the
      * whole body (1.2-1.4 MB) and asks to download it again.
      */
-    @Ignore("P2 review R-S1: real bug, a move the index no longer lists wipes the body")
     @Test fun aMoveTheIndexNoLongerListsIsNoReasonToDeleteTheBody() {
         plantFemaleSet(packs)
         val e = runCatching { runBlocking { packs.loadMove(Body.FEMALE, 0, ContentIndex.MoveRef("no_such_move", emptyList(), null, null)) } }.exceptionOrNull()
@@ -123,8 +121,9 @@ class Human3dMovesReviewTest {
     /**
      * R-S2: after the upgrade from release-22 the phone has the body, the light and the muscles, but no moves; the
      * setup card's one tap still adds the muscles' size ("Get 3D (1.2 MB)") though only the moves (~0.2 MB) download.
+     * Fix round 1 (with D2 there is no Get 3D tap): the card names only what downloads (200 kB), on the card that
+     * queues it by itself and on the Download tap after a Cancel, and never the muscles that are here.
      */
-    @Ignore("P2 review R-S2: real bug, the setup card counts muscles that are already installed")
     @Test fun theSetupCardsSizeLeavesOutMusclesThatAreAlreadyHere() {
         val base = FakePacks()
         val src = object : BodyPackSource by base {
@@ -132,19 +131,28 @@ class Human3dMovesReviewTest {
             override fun musclesAvailable(body: Body) = true
             override fun musclesBytes(body: Body): Long? = 980_000L
             override fun musclesInstalled(body: Body) = true
+            override fun heldForTap(): Boolean = base.held
         }
+        val settings = FakeSettings(Human3dSettings(body = Body.FEMALE))
         val poster = BitmapPainter(Bitmap.createBitmap(8, 6, Bitmap.Config.ARGB_8888).asImageBitmap())
         rule.setContent {
             KinetryTheme(darkTheme = false) {
                 CompositionLocalProvider(LocalH3dPoster provides H3dPosters(poster, poster)) {
                     Human3dHeader("Bodyweight squat", "squat", withoutWeight = false, source = src,
-                        store = FakeSettings(Human3dSettings(body = Body.FEMALE)), gles3 = true) { m ->
+                        store = settings, gles3 = true) { m ->
                         Box(m.fillMaxWidth().height(200.dp)) { Text("DRAWING") }
                     }
                 }
             }
         }
         rule.onNodeWithText(context.getString(R.string.h3d_tab_3d)).performClick()
-        rule.onNodeWithText(context.getString(R.string.h3d_get_3d_size, Formatter.formatShortFileSize(context, 200_000L))).assertExists()
+        val size = Formatter.formatShortFileSize(context, 200_000L)
+        rule.onNodeWithText(context.getString(R.string.h3d_starting, context.getString(R.string.h3d_body_female), size)).assertExists()
+        // after a Cancel: Download (200 kB), and no "muscle view follows" line for muscles that are here
+        base.held = true
+        settings.state.value = settings.state.value.copy(skinTone = 2)
+        rule.waitForIdle()
+        rule.onNodeWithText(context.getString(R.string.h3d_download_size, size)).assertExists()
+        assertTrue(rule.onAllNodesWithText(context.getString(R.string.h3d_auto_then_muscles, Formatter.formatShortFileSize(context, 980_000L))).fetchSemanticsNodes().isEmpty())
     }
 }

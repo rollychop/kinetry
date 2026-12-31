@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The detail screen's 3D tile: the switch, the first-open card, tap-only download, the view and its TalkBack. */
+/** The detail screen's 3D tile: the switch, the first body by itself (D2) or on a tap, the view and its TalkBack. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w360dp-h800dp")
 class Human3dHeaderTest {
@@ -57,26 +57,61 @@ class Human3dHeaderTest {
         assertEquals(0, rule.onAllNodesWithText(s(R.string.h3d_tab_3d)).fetchSemanticsNodes().size)
     }
 
-    @Test fun firstOpenShowsTheDrawingThenAsksWithFemalePreselectedAndDownloadsOnlyOnTap() {
+    @Test fun firstOpenShowsTheDrawingThenDownloadsTheFemaleBodyByItselfWithNoTap() {
+        // D2 (Rohit, Dec 31: "Download by itself"): no Get 3D step; the preselected body is chosen and queued under the
+        // automatic rules as the 3D card shows, and the body can still be changed there
         val packs = FakePacks(); val settings = FakeSettings()
         show(packs, settings)
         rule.onNodeWithText("DRAWING").assertIsDisplayed()
         rule.onNodeWithText(s(R.string.h3d_tab_3d)).performClick()
+        rule.waitForIdle()
+        val size = android.text.format.Formatter.formatShortFileSize(ctx, 659_000L)
+        rule.onNodeWithText(s(R.string.h3d_starting, s(R.string.h3d_body_female), size)).assertIsDisplayed()
+        assertEquals(0, rule.onAllNodesWithText(s(R.string.h3d_setup_title)).fetchSemanticsNodes().size)
+        rule.waitUntil(5_000) { synchronized(packs.autos) { packs.autos.isNotEmpty() } }
+        assertEquals(Body.FEMALE, settings.state.value.body)
+        val (auto, manual) = synchronized(packs.autos) { packs.autos.last() }
+        assertEquals(Body.FEMALE, auto.body); assertEquals(false, manual)
+        assertTrue("no tap download", packs.downloads.isEmpty())
+        // the body can be changed on the card: the other one downloads instead
+        rule.onNodeWithText(s(R.string.h3d_body_male)).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(Triple(Body.MALE, false, false)), packs.downloads)
+        assertEquals(Body.MALE, settings.state.value.body)
+    }
+
+    @Test fun withAutomaticDownloadsOffTheSetupCardAsksAndDownloadsOnlyOnTap() {
+        val packs = FakePacks(); val settings = FakeSettings(Human3dSettings(autoDownload = false))
+        show(packs, settings)
+        rule.onNodeWithText(s(R.string.h3d_tab_3d)).performClick()
         rule.onNodeWithText(s(R.string.h3d_setup_title)).assertIsDisplayed()
         assertTrue("no download before the tap", packs.downloads.isEmpty())
         rule.onNode(SemanticsMatcher("download button") { n ->
-            // P1: with automatic downloads on (the default) the one tap is "Get 3D (size)"; Wi-Fi only is off by default
-            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(getPrefix()) } == true
+            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(downloadPrefix()) } == true
         }).performClick()
         rule.waitForIdle()
         assertEquals(listOf(Triple(Body.FEMALE, false, false)), packs.downloads)
         assertEquals(Body.FEMALE, settings.state.value.body)
+        assertTrue("nothing automatic with the switch off", synchronized(packs.autos) { packs.autos.isEmpty() })
     }
 
-    private fun getPrefix(): String = s(R.string.h3d_get_3d_size, "\u0000").substringBefore("\u0000")
+    @Test fun aCancelledDownloadWaitsForADownloadTap() {
+        val packs = FakePacks().apply { held = true }
+        show(packs, FakeSettings(Human3dSettings(body = Body.FEMALE)))
+        rule.onNodeWithText(s(R.string.h3d_tab_3d)).performClick()
+        rule.onNodeWithText(s(R.string.h3d_auto_held)).assertIsDisplayed()
+        assertTrue(synchronized(packs.autos) { packs.autos.isEmpty() })
+        rule.onNode(SemanticsMatcher("download button") { n ->
+            n.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.startsWith(downloadPrefix()) } == true
+        }).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(Triple(Body.FEMALE, false, false)), packs.downloads)
+    }
+
+    private fun downloadPrefix(): String = s(R.string.h3d_download_size, "\u0000").substringBefore("\u0000")
 
     @Test fun notNowGoesBackToTheDrawingAndRemembersIt() {
-        val settings = FakeSettings()
+        val settings = FakeSettings(Human3dSettings(autoDownload = false))
         show(FakePacks(), settings)
         rule.onNodeWithText(s(R.string.h3d_tab_3d)).performClick()
         rule.onNodeWithText(s(R.string.h3d_not_now)).performClick()

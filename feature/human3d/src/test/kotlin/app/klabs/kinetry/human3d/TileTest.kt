@@ -16,13 +16,18 @@ class TileTest {
         installed: Set<Body> = emptySet(),
         progress: H3dProgress = idle,
         loadError: H3dError? = null,
-    ) = tileFor(s, picked, gl, failed, available, { it in installed }, { 700_000L }, progress, loadError)
+        held: Boolean = false,
+    ) = tileFor(s, picked, gl, failed, available, { it in installed }, { 700_000L }, progress, loadError, held = held)
 
-    @Test fun firstOpenAsksWithFemalePreselectedAndTheSize() {
-        val t = tile()
-        // P1: Wi-Fi only is off by default, automatic downloads on
-        assertEquals(H3dTile.Setup(Body.FEMALE, 700_000L, wifiOnly = false, error = null, auto = true), t)
-        assertEquals(Body.MALE, (tile(picked = Body.MALE) as H3dTile.Setup).body)
+    @Test fun firstOpenStartsTheFemaleBodyWithNoTapAndTheSize() {
+        // D2 (Rohit: "Download by itself"): automatic downloads on (the default): no Get 3D step, the preselected body
+        // is queued as the card shows; the body can still be changed
+        assertEquals(H3dTile.Starting(Body.FEMALE, 700_000L), tile())
+        assertEquals(Body.MALE, (tile(picked = Body.MALE) as H3dTile.Starting).body)
+        // automatic downloads off: the setup card asks for a Download tap (Wi-Fi only off by default)
+        assertEquals(H3dTile.Setup(Body.FEMALE, 700_000L, wifiOnly = false, error = null, auto = false), tile(Human3dSettings(autoDownload = false)))
+        // a Cancel holds it until a tap: the card offers Download, with the body to change
+        assertEquals(H3dTile.Setup(Body.FEMALE, 700_000L, wifiOnly = false, error = null, auto = true, held = true), tile(Human3dSettings(body = Body.FEMALE), held = true))
     }
 
     @Test fun noGlesOrNoPacksIsTheDrawingOnly() {
@@ -38,8 +43,9 @@ class TileTest {
         val failed = tile(chosen, progress = H3dProgress(H3dProgress.State.FAILED, error = H3dError.CHECK))
         assertEquals(H3dError.CHECK, (failed as H3dTile.Setup).error)
         assertEquals(H3dTile.Ready(Body.MALE), tile(chosen, installed = setOf(Body.MALE)))
-        // switching body in Settings to one not downloaded asks again (only the chosen body is fetched)
-        assertTrue(tile(Human3dSettings(body = Body.FEMALE), installed = setOf(Body.MALE)) is H3dTile.Setup)
+        // switching body in Settings to one not downloaded fetches it by itself (only the chosen body is fetched)
+        assertTrue(tile(Human3dSettings(body = Body.FEMALE), installed = setOf(Body.MALE)) is H3dTile.Starting)
+        assertTrue(tile(Human3dSettings(body = Body.FEMALE, autoDownload = false), installed = setOf(Body.MALE)) is H3dTile.Setup)
     }
 
     @Test fun fixRound1WaitReasonsTheFetchedBodyAndRemovedFiles() {
