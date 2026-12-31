@@ -197,7 +197,7 @@
 
     <!-- P1 automatic downloads. -->
     <string name="h3d_get_3d_size">3D लें (%1$s)</string>
-    <string name="h3d_setup_auto_note">यह अभी डाउनलोड होगा और फिर अपने-आप अपडेट होगा। इसे सेटिंग → 3D व्यू में बंद कर सकते हैं।</string>
+    <string name="h3d_setup_auto_note">शरीर और उसका मांसपेशी व्यू अभी डाउनलोड होंगे और फिर अपने-आप अपडेट होंगे। इसे सेटिंग → 3D व्यू में बंद कर सकते हैं।</string>
     <string name="h3d_waiting_datasaver">%1$s शरीर, %2$s, वाई-फ़ाई का इंतज़ार कर रहा है क्योंकि डेटा सेवर चालू है।</string>
     <string name="h3d_body_downloads_auto">यह शरीर अपने-आप डाउनलोड होगा। नया आने तक आपका मौजूदा शरीर बना रहेगा।</string>
     <string name="h3d_auto">3D फ़ाइलें अपने-आप डाउनलोड करें</string>

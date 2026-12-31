@@ -207,7 +207,7 @@
 
     <!-- P1 automatic downloads. -->
     <string name="h3d_get_3d_size">Get 3D (%1$s)</string>
-    <string name="h3d_setup_auto_note">It downloads now and then updates by itself. You can turn this off in Settings → 3D view.</string>
+    <string name="h3d_setup_auto_note">The body and its muscle view download now and then update by themselves. You can turn this off in Settings → 3D view.</string>
     <string name="h3d_waiting_datasaver">%1$s body, %2$s, waits for Wi-Fi because Data Saver is on.</string>
     <string name="h3d_body_downloads_auto">This body downloads by itself. The body you have stays until the new one is in.</string>
     <string name="h3d_auto">Automatic 3D downloads</string>

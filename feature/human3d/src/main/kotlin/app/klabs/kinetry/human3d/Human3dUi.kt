@@ -198,7 +198,10 @@ fun Human3dHeader(
         } else when (tile) {
             is H3dTile.Unavailable -> drawing(Modifier)
             is H3dTile.Setup -> SetupCard(
-                tile, onPick = { picked = it },
+                tile,
+                // P1: the muscles pack follows the body by itself, so the one tap's size counts it too
+                extraBytes = if (tile.auto) src.musclesBytes(tile.body) ?: 0L else 0L,
+                onPick = { picked = it },
                 onDownload = { body, wifi ->
                     picked = body
                     loadError = null
@@ -247,6 +250,7 @@ fun Human3dHeader(
 @Composable
 private fun SetupCard(
     tile: H3dTile.Setup,
+    extraBytes: Long,
     onPick: (Body) -> Unit,
     onDownload: (Body, Boolean) -> Unit,
     onWifi: (Boolean) -> Unit,
@@ -278,7 +282,7 @@ private fun SetupCard(
                 )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val size = tile.bytes?.let { Formatter.formatShortFileSize(context, it) }
+                val size = tile.bytes?.let { Formatter.formatShortFileSize(context, it + extraBytes) }
                 KtButton(
                     when {
                         tile.error != null -> stringResource(R.string.h3d_try_again)
