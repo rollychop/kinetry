@@ -80,10 +80,10 @@ class Human3dManifest private constructor(
     )
 
     companion object {
-        /** human3d-v6 (v5's format and meshes; the Kinetry mark printed on both tops in the albedo). */
-        const val VERSION = 6
-        /** Manifest versions [parse] accepts (v3 to v6 are v2's format with one or two more textures). */
-        val VERSIONS = setOf(1, 2, 3, 4, 5, 6)
+        /** human3d-v7 (v5's format and meshes; the Kinetry mark on both tops in the albedo, logo fix round 1). */
+        const val VERSION = 7
+        /** Manifest versions [parse] accepts (v3 to v7 are v2's format with one or two more textures). */
+        val VERSIONS = setOf(1, 2, 3, 4, 5, 6, 7)
         /** The only place packs come from (GitHub release assets of the app's own repository). */
         const val URL_PREFIX = "https://github.com/rollychop/kinetry/releases/download/"
         /** R5: a body pack stays at or under 2.5 MB. */
