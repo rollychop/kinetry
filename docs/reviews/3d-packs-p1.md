@@ -82,14 +82,15 @@ is instant) is one line in `ensureAuto` if he wants it.
   under Data Saver queues UNMETERED once; budget holds the automatic set but not a tap; fetch 404),
   `AutoDownloadSettingsTest` 4 (never set, old true not carried, old false, choices kept and other saves don't write
   the switches). Existing 3D tests updated for the new defaults (Wi-Fi only off, Get 3D, body switch downloads).
-- CI Debug build 52863987945 green on b9384c3 (all unit tests, release check, size gate, screenshots).
+- CI Debug build 52863987945 green on b9384c3 and 52868970856 green on 251443f4 (all unit tests, release check, size
+  gate, screenshots).
 - Screenshots: screens/3d-auto/ (81 first open EN/HI/big, 81b auto off, 82 Wi-Fi only, 82c Data Saver EN/HI/big, 84
   failed check, 88 settings EN/dark/HI/big, 88c downloads section EN/dark/HI/big, 89, 93c About privacy). Looked at
   each: text fits in big text and Hindi; switches read Wi-Fi only off, automatic on.
 
 ## Size
 
-b9384c3 vs release-21: APK +40,444 B, AAB −1,078 B (budget 600,000). AAB +2,914,781 B over release-6 (~85 KB left of
+251443f4 vs release-21: APK +40,544 B, AAB −111 B (budget 600,000). AAB +2,915,748 B over release-6 (~84 KB left of
 the 3 MB cap; release-21 itself was already +2,915,859).
 
 ## Not done / for the reviewers
