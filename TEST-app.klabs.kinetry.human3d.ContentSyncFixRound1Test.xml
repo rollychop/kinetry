@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-31T06:15:51.765Z" hostname="runnervmee2he" time="19.607">
+  <properties/>
+  <testcase name="turningAutomaticDownloadsOffCancelsQueuedAutomaticWorkButNotATap" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="14.097"/>
+  <testcase name="wifiOnlyTurnedOnMakesAQueuedAutomaticDownloadWaitForWifi" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.328"/>
+  <testcase name="aTappedDownloadIsOnlyEverLetGoSooner" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.324"/>
+  <testcase name="aFailedCheckSaysSoAndCheckingEnds" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="2.921"/>
+  <testcase name="automaticDownloadsOffHideCheckNow" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.398"/>
+  <testcase name="aCancelledAutomaticDownloadThatStillRunsMakesNoRequestButATapDoes" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.289"/>
+  <testcase name="theBodySwitchDoesNotPromiseTheOldBodyStays" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.177"/>
+  <testcase name="cancelledMusclesWaitForATapAndDeleteClearsEveryHold" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.111"/>
+  <testcase name="aCheckThatWaitsForWifiSaysSo" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.319"/>
+  <testcase name="deleteAlsoCancelsTheIndexCheck" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.1"/>
+  <testcase name="anAutomaticDownloadHeldByALowBatterySaysSo" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.079"/>
+  <testcase name="theCardsSayTheBatteryWait" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.225"/>
+  <testcase name="theSetupCardNamesTheBodySizeTheWaitingCardThenShows" classname="app.klabs.kinetry.human3d.ContentSyncFixRound1Test" time="0.231"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

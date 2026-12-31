@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.ContentSyncReviewTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T06:16:11.386Z" hostname="runnervmee2he" time="0.872">
+  <properties/>
+  <testcase name="noCheckNowWhileThisBuildCannotCheck" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.195"/>
+  <testcase name="aTapUnderDataSaverWaitsForWifiAndOffersMobileDataOnce" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.074"/>
+  <testcase name="checkNowShowsCheckingOnlyUntilTheCheckEnds" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.274"/>
+  <testcase name="noBodyChosenQueuesNothingAndMakesNoRequest" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.083"/>
+  <testcase name="cancelOnTheCardHoldsUntilATap" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.098"/>
+  <testcase name="anAutomaticDownloadQueuedBeforeAutoWasTurnedOffMakesNoRequest" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.061"/>
+  <testcase name="turningWifiOnlyOffLetsAQueuedAutomaticDownloadUseAnyNetwork" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.087"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

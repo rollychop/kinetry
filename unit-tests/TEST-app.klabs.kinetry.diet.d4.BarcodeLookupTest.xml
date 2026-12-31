@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.BarcodeLookupTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-31T06:18:35.691Z" hostname="runnervmee2he" time="1.82">
+  <properties/>
+  <testcase name="aBarcodeMovesToTheNewestFood" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.186"/>
+  <testcase name="notFoundWithThePack" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.181"/>
+  <testcase name="removeBarcodePackLeavesTheBasePack" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.178"/>
+  <testcase name="productFoundUnderEverySpelling" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.189"/>
+  <testcase name="notFoundWithoutThePack" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.181"/>
+  <testcase name="barcodeDownloadOnlyOnTap" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.221"/>
+  <testcase name="loggingAProductKeepsItsBarcodeAndSource" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.31"/>
+  <testcase name="addAsMyFoodIsFoundByTheNextScanAndWinsOverThePack" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.188"/>
+  <testcase name="anInvalidBarcodeIsNotSaved" classname="app.klabs.kinetry.diet.d4.BarcodeLookupTest" time="0.184"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

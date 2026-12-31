@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.packs.ContentSyncStateTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T06:14:48.888Z" hostname="runnervmee2he" time="0.151">
+  <properties/>
+  <testcase name="theBudgetIs30MbPer24h" classname="app.klabs.kinetry.core.packs.ContentSyncStateTest" time="0.005"/>
+  <testcase name="aCheckThatStartedButDidNotFinishIsNotDueAgainAtOnce" classname="app.klabs.kinetry.core.packs.ContentSyncStateTest" time="0.001"/>
+  <testcase name="neverCheckedIsDue" classname="app.klabs.kinetry.core.packs.ContentSyncStateTest" time="0.0"/>
+  <testcase name="aClockThatWentBackIsDue" classname="app.klabs.kinetry.core.packs.ContentSyncStateTest" time="0.001"/>
+  <testcase name="theStateSurvivesARestartAndABrokenFileReadsAsNever" classname="app.klabs.kinetry.core.packs.ContentSyncStateTest" time="0.001"/>
+  <testcase name="checkNowNotTwiceIn30Seconds" classname="app.klabs.kinetry.core.packs.ContentSyncStateTest" time="0.0"/>
+  <testcase name="aGoodCheckWaitsADay" classname="app.klabs.kinetry.core.packs.ContentSyncStateTest" time="0.001"/>
+  <testcase name="failuresBackOffAnHourDoublingUpToADay" classname="app.klabs.kinetry.core.packs.ContentSyncStateTest" time="0.141"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

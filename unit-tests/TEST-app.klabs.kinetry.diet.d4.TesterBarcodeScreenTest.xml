@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-31T06:18:50.781Z" hostname="runnervmee2he" time="8.99">
+  <properties/>
+  <testcase name="readingPausesWhileTheNumberSheetIsOpen" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.408"/>
+  <testcase name="customFoodSaysWhenTheBarcodeIsOnAnotherFood" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.356"/>
+  <testcase name="notFoundWithoutCameraOffersTypingAgain" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.368"/>
+  <testcase name="cameraThatCannotStartOffersTyping" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.817"/>
+  <testcase name="typedUpcEIsLookedUp" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.363"/>
+  <testcase name="theGuideBoxIsReportedInsideTheScreen" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.232"/>
+  <testcase name="eightAndFourteenDigitNumbersAreLookedUp" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.519"/>
+  <testcase name="notFoundDoesNotSayTheDataIsMissingOnceItIsThere" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.225"/>
+  <testcase name="routeWithoutPermissionNeverStartsTheCameraOrADownload" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.313"/>
+  <testcase name="theGuideBoxDoesNotMoveBetweenStates" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.223"/>
+  <testcase name="dontAskAgainOffersSettingsAndTyping" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.214"/>
+  <testcase name="aWrongNumberIsAnnouncedAsAnError" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.31"/>
+  <testcase name="tooManyDigitsAreCutAt14" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.519"/>
+  <testcase name="underEighteenSeesNoNumbersOnAScannedProduct" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.505"/>
+  <testcase name="notFoundIsLookedUpAgainOnceTheDataArrives" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.633"/>
+  <testcase name="firstAskShowsAllowAndNoDeniedLine" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.229"/>
+  <testcase name="deniedOnceStillOffersAllow" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.202"/>
+  <testcase name="packRemovedThenTypedNumberOffersTheDownloadAgain" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.494"/>
+  <testcase name="keyboardActionLooksUp" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.314"/>
+  <testcase name="customFoodWithAWrongBarcodeShowsAnError" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.263"/>
+  <testcase name="customFoodFromAScanSaysWhyTheNumberIsThere" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.246"/>
+  <testcase name="lookUpIsOffUntilSomethingIsTypedAndFieldKeepsDigitsOnly" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.304"/>
+  <testcase name="addAsMyFoodThenLookUpAgainFindsIt" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.721"/>
+  <testcase name="notFoundWhileDownloadingShowsProgressNotASecondButton" classname="app.klabs.kinetry.diet.d4.TesterBarcodeScreenTest" time="0.207"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
