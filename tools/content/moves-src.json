@@ -179,28 +179,28 @@
             "credit": null,
             "files": {
                 "f": {
-                    "bytes": 4239,
-                    "file": "push_up-f-dd634682.kmove",
+                    "bytes": 4079,
+                    "file": "push_up-f-a8c86227.kmove",
                     "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
-                    "sha256": "dd63468223f1d4d1d4c28b6089beafa8aaa6d5637a22325c788c81d8eeafe72a"
+                    "sha256": "a8c86227ef451a0d454c1cefb76ee64999372118446a4d3a8a4a973dcdc3f7c1"
                 },
                 "f_lod1": {
-                    "bytes": 4143,
-                    "file": "push_up-f1-153d3ebe.kmove",
+                    "bytes": 4047,
+                    "file": "push_up-f1-4d8043c8.kmove",
                     "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
-                    "sha256": "153d3ebe288a3a57a9c95b8017c20cfaaf8bc17ca6f5cee73923d87d3b60c10c"
+                    "sha256": "4d8043c838080ddf468c3325a695172c5050efd53eb68d9fbd70af92d684ff4e"
                 },
                 "m": {
-                    "bytes": 4095,
-                    "file": "push_up-m-6d0f91db.kmove",
+                    "bytes": 4031,
+                    "file": "push_up-m-14381e18.kmove",
                     "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
-                    "sha256": "6d0f91db9dd17323cf9275268543fd8c0fe0ed67b8647da3442073c89f99daa7"
+                    "sha256": "14381e1893cf5b64ede06307d5681dbfc6e7f1cf4d7224a503c0339faf46becc"
                 },
                 "m_lod1": {
-                    "bytes": 4095,
-                    "file": "push_up-m1-50d58163.kmove",
+                    "bytes": 4063,
+                    "file": "push_up-m1-b4d30b3d.kmove",
                     "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
-                    "sha256": "50d58163c4191c4d31ac3a13f915032dfd47298dedd9e7bcd3f3d1d6c3328bcb"
+                    "sha256": "b4d30b3d8850aacb88bbca61e6fd690074a63d4cfe09106ab0826f70f01fa421"
                 }
             },
             "format": 1,
@@ -215,27 +215,27 @@
             "files": {
                 "f": {
                     "bytes": 5719,
-                    "file": "push_up_knees-f-d5c015f9.kmove",
+                    "file": "push_up_knees-f-5eaff059.kmove",
                     "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
-                    "sha256": "d5c015f9ced8986e9412376b10e8664c9d4820398bccec587f03fc4e3b8e8a50"
+                    "sha256": "5eaff059c345ede5982cc13a45c5da66c94f5152f051ae1d8d2240ccdf759b26"
                 },
                 "f_lod1": {
-                    "bytes": 5783,
-                    "file": "push_up_knees-f1-8754fc07.kmove",
+                    "bytes": 5543,
+                    "file": "push_up_knees-f1-0353d41f.kmove",
                     "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
-                    "sha256": "8754fc078a9735b14851fac54e7a974b017405124e6eb0474fc8bf839e3cc8bc"
+                    "sha256": "0353d41fa215f5dd47727cb7be0f4e1f522ae448f2dd19617800f109a60c456a"
                 },
                 "m": {
-                    "bytes": 4919,
-                    "file": "push_up_knees-m-bfb1a666.kmove",
+                    "bytes": 4887,
+                    "file": "push_up_knees-m-94ba23a5.kmove",
                     "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
-                    "sha256": "bfb1a666d6c080956105d212d2b08bed8138907d71cb3606b86f14b996ec0285"
+                    "sha256": "94ba23a569455c0553a0eddc0c280506f9774727ba3e72421c6e16b7a7e4473b"
                 },
                 "m_lod1": {
-                    "bytes": 4919,
-                    "file": "push_up_knees-m1-73661e75.kmove",
+                    "bytes": 4887,
+                    "file": "push_up_knees-m1-522b8951.kmove",
                     "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
-                    "sha256": "73661e750a0be7b21262a201c058885531739f4450b3dd1f2879d7bb97348d63"
+                    "sha256": "522b89514776c02233ed4c2057d2ed423838b0ea801e65c369eec89822edebc4"
                 }
             },
             "format": 1,
@@ -250,27 +250,27 @@
             "files": {
                 "f": {
                     "bytes": 3711,
-                    "file": "close_grip_push_up-f-4b5a7866.kmove",
+                    "file": "close_grip_push_up-f-eedbb41a.kmove",
                     "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
-                    "sha256": "4b5a7866bda4e9d55fdddba080ae6d2f85bc6c2617458d428fdc0e04640ac6ab"
+                    "sha256": "eedbb41aff76bfe72fbddb9194acb77406ae0185ce74988b35245d9c6645146f"
                 },
                 "f_lod1": {
-                    "bytes": 3871,
-                    "file": "close_grip_push_up-f1-33d0ecff.kmove",
+                    "bytes": 3679,
+                    "file": "close_grip_push_up-f1-c8e0d75d.kmove",
                     "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
-                    "sha256": "33d0ecff83b3026085e10aa03ab634997c77f9efc89320ad51186279a6739407"
+                    "sha256": "c8e0d75de303cb1cd3c70a012d9fc2ce9564ec72900db2f038f9255f881d1458"
                 },
                 "m": {
-                    "bytes": 3711,
-                    "file": "close_grip_push_up-m-92983d82.kmove",
+                    "bytes": 3695,
+                    "file": "close_grip_push_up-m-bf269e9a.kmove",
                     "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
-                    "sha256": "92983d8288160b0287ed4033a33d78f7ae2537d1e3c93cdf9448b2ed38e3d605"
+                    "sha256": "bf269e9a6efd96d556fd2a580363eef3812dbc98bbbf8574b93cba377f437f82"
                 },
                 "m_lod1": {
                     "bytes": 3711,
-                    "file": "close_grip_push_up-m1-85cb4293.kmove",
+                    "file": "close_grip_push_up-m1-f6d28aaf.kmove",
                     "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
-                    "sha256": "85cb42935eb803acf41c112dbdf8e44c7400fd05396cfd173c1be7a87a9900fb"
+                    "sha256": "f6d28aaf8c9fe3309f985229b1df7a333e835fd6cb567560c1961b513480d3ee"
                 }
             },
             "format": 1,
@@ -285,27 +285,27 @@
             "files": {
                 "f": {
                     "bytes": 1531,
-                    "file": "plank_high-f-d9dff8dd.kmove",
+                    "file": "plank_high-f-da0a941d.kmove",
                     "rig": "cd70424c827751b08e2783fa4ec109fcce1af2b92fafde075a5cfb83e0b67895",
-                    "sha256": "d9dff8ddf7d9cad6816493fb4984666f5f4cda87d3410be0214fc2e41f78aca1"
+                    "sha256": "da0a941ddacd1dc9d07d77a243c181d360e1f93eb491404f52543e45cbbf6fb6"
                 },
                 "f_lod1": {
-                    "bytes": 1507,
-                    "file": "plank_high-f1-cdbabe82.kmove",
+                    "bytes": 1531,
+                    "file": "plank_high-f1-92434856.kmove",
                     "rig": "270f2e0b050235d516ab901499a9d0cd8e652a646bfa4e14af712b59c41b670d",
-                    "sha256": "cdbabe82ca91140a41b9a5ec28901b80eb3f3137ab912b40c3df5c18b3b3fb63"
+                    "sha256": "9243485670ed3f56cbc047c532837852b112dae2b86fee401fc268ff010c63ea"
                 },
                 "m": {
                     "bytes": 1531,
-                    "file": "plank_high-m-c5236be8.kmove",
+                    "file": "plank_high-m-80dcae61.kmove",
                     "rig": "4aa4905bb02d2ac39ed6871a9b1c3332135c47089ac98be8e783f1141dffa92b",
-                    "sha256": "c5236be8f7fb26ffabf3b4981978ef03e229bb9714ce819ea0ea7107ec6a6b81"
+                    "sha256": "80dcae61969f00a0af39deb50a70b51ba334c8ecb34be30193c2a8104f4b2706"
                 },
                 "m_lod1": {
                     "bytes": 1531,
-                    "file": "plank_high-m1-e6ea879e.kmove",
+                    "file": "plank_high-m1-458efd46.kmove",
                     "rig": "e346c535994399b6da55db341622fcf03933e0c7e2adeb8ed90546fd96b0f495",
-                    "sha256": "e6ea879ecbb41f333037f2acecf8c10f5fe85af2463c09766c784612ab8eedc8"
+                    "sha256": "458efd46356d4020bf2cf62dcef9439eb85274e03c0ffc0a52837d14566cc8fc"
                 }
             },
             "format": 1,
