@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.BodyFrameTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:52:46.533Z" hostname="runnervmtxfie" time="0.063">
+  <properties/>
+  <testcase name="fixturesMatchThePacks" classname="app.klabs.kinetry.core.human3d.BodyFrameTest" time="0.063"/>
+  <system-out><![CDATA[sole f: 26 points, 0.243 x 0.090 m
+sole f: 26 points, 0.240 x 0.088 m
+sole m: 25 points, 0.255 x 0.091 m
+sole m: 24 points, 0.252 x 0.091 m
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

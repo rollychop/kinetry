@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d3.TesterBodyScreensD3Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:39:34.845Z" hostname="runnervmtxfie" time="3.931">
+  <properties/>
+  <testcase name="hideWeightTodayCardInPoundsLeavesNoWeight" classname="app.klabs.kinetry.diet.d3.TesterBodyScreensD3Test" time="2.454"/>
+  <testcase name="hideBodyFatLeavesNoPercentOnTheBodyTab" classname="app.klabs.kinetry.diet.d3.TesterBodyScreensD3Test" time="0.556"/>
+  <testcase name="hideWeightInPoundsWithEveryFlagLeavesNoWeight" classname="app.klabs.kinetry.diet.d3.TesterBodyScreensD3Test" time="0.27"/>
+  <testcase name="hiddenWeighInAfterSaveSurvivesProcessDeathWithoutTheValue" classname="app.klabs.kinetry.diet.d3.TesterBodyScreensD3Test" time="0.482"/>
+  <testcase name="aMinorAskingForTheBodyTabSeesNoNumbers" classname="app.klabs.kinetry.diet.d3.TesterBodyScreensD3Test" time="0.168"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

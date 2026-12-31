@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.FoodSearchHindiTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:38:13.882Z" hostname="runnervmtxfie" time="0.717">
+  <properties/>
+  <testcase name="anusvaraFindsCandrabindu" classname="app.klabs.kinetry.diet.FoodSearchHindiTest" time="0.11"/>
+  <testcase name="prefixOfAHindiWordDoesNotMatchOtherWords" classname="app.klabs.kinetry.diet.FoodSearchHindiTest" time="0.112"/>
+  <testcase name="dalInBothScriptsFindsDalTadka" classname="app.klabs.kinetry.diet.FoodSearchHindiTest" time="0.061"/>
+  <testcase name="riceInHindiAndEnglishPutsCookedRiceInTheTopThree" classname="app.klabs.kinetry.diet.FoodSearchHindiTest" time="0.115"/>
+  <testcase name="tadkaMatchesWithEitherNuktaEncoding" classname="app.klabs.kinetry.diet.FoodSearchHindiTest" time="0.166"/>
+  <testcase name="portionsComeWithTheHits" classname="app.klabs.kinetry.diet.FoodSearchHindiTest" time="0.147"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

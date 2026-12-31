@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:35:23.012Z" hostname="runnervmtxfie" time="0.182">
+  <properties/>
+  <testcase name="airPlusToneHasItsToneAtLeast8dBUnderTheNoise" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.073"/>
+  <testcase name="autoLeadInsAfterAHoldNeverOverlapAndNameTheNextMoveOnce" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.031"/>
+  <testcase name="theFinishSheetListsHandsFreeSetsInOrderAfterDeleteAndUndo" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.002"/>
+  <testcase name="aRepSetLeadInAndTheRestAfterItStayClear" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.02"/>
+  <testcase name="minusFifteenToZeroOnARestBeforeAHoldInAutoGivesALeadIn" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.001"/>
+  <testcase name="manualWorkoutsPlanExactlyWhatTheyPlannedBeforeTheGuide" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.005"/>
+  <testcase name="switchingAutoToAskDuringALeadInDropsThePendingStart" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.002"/>
+  <testcase name="theMixerFadesOnStopPauseJumpBedChangeAndClose" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.035"/>
+  <testcase name="askFlowLinesNeverOverlapBeforeOrAfterDone" classname="app.klabs.kinetry.core.cue.GuidedFixRoundOneTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

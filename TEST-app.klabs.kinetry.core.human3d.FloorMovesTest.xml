@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.FloorMovesTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:52:48.862Z" hostname="runnervmtxfie" time="82.805">
+  <properties/>
+  <testcase name="noSkinUnderTheFloorAndPlantedEndsStayPut" classname="app.klabs.kinetry.core.human3d.FloorMovesTest" time="21.331"/>
+  <testcase name="theSkinDoesNotPassThroughItself" classname="app.klabs.kinetry.core.human3d.FloorMovesTest" time="61.266"/>
+  <testcase name="everyBatchMoveHasItsCaptionInBothLanguages" classname="app.klabs.kinetry.core.human3d.FloorMovesTest" time="0.001"/>
+  <testcase name="jointsStayInsideTheirLimits" classname="app.klabs.kinetry.core.human3d.FloorMovesTest" time="0.207"/>
+  <system-out><![CDATA[floor f0 corpse_pose: lowest skin 0.31 mm (at 2.63 s), planted ends move 0.05 mm, IK miss 0.00 mm
+floor f0 child_pose: lowest skin 0.31 mm (at 2.69 s), planted ends move 0.04 mm, IK miss 0.00 mm
+floor f0 cat_cow: lowest skin 0.27 mm (at 0.75 s), planted ends move 0.07 mm, IK miss 0.00 mm
+floor f0 supine_twist: lowest skin 0.32 mm (at 2.69 s), planted ends move 0.06 mm, IK miss 0.00 mm
+floor f0 mountain_pose: lowest skin -0.00 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f0 seated_forward_fold: lowest skin 0.30 mm (at 2.56 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f0 tree_pose: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f0 downward_dog: lowest skin -0.00 mm (at 0.00 s), planted ends move 0.05 mm, IK miss 0.00 mm
+floor f0 triangle_pose: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f0 warrior_2: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f1 corpse_pose: lowest skin 0.31 mm (at 2.63 s), planted ends move 0.05 mm, IK miss 0.00 mm
+floor f1 child_pose: lowest skin 0.31 mm (at 2.69 s), planted ends move 0.04 mm, IK miss 0.00 mm
+floor f1 cat_cow: lowest skin 0.27 mm (at 0.75 s), planted ends move 0.07 mm, IK miss 0.00 mm
+floor f1 supine_twist: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.06 mm, IK miss 0.00 mm
+floor f1 mountain_pose: lowest skin 0.00 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f1 seated_forward_fold: lowest skin 0.30 mm (at 2.06 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f1 tree_pose: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f1 downward_dog: lowest skin -0.00 mm (at 0.00 s), planted ends move 0.05 mm, IK miss 0.00 mm
+floor f1 triangle_pose: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor f1 warrior_2: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m0 corpse_pose: lowest skin 0.31 mm (at 2.63 s), planted ends move 0.04 mm, IK miss 0.00 mm
+floor m0 child_pose: lowest skin 0.31 mm (at 2.69 s), planted ends move 0.04 mm, IK miss 0.00 mm
+floor m0 cat_cow: lowest skin 0.28 mm (at 0.75 s), planted ends move 0.08 mm, IK miss 0.00 mm
+floor m0 supine_twist: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.06 mm, IK miss 0.00 mm
+floor m0 mountain_pose: lowest skin -0.00 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m0 seated_forward_fold: lowest skin 0.30 mm (at 2.63 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m0 tree_pose: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m0 downward_dog: lowest skin -0.00 mm (at 0.00 s), planted ends move 0.03 mm, IK miss 0.00 mm
+floor m0 triangle_pose: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m0 warrior_2: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m1 corpse_pose: lowest skin 0.32 mm (at 2.63 s), planted ends move 0.04 mm, IK miss 0.00 mm
+floor m1 child_pose: lowest skin 0.31 mm (at 2.69 s), planted ends move 0.04 mm, IK miss 0.00 mm
+floor m1 cat_cow: lowest skin 0.28 mm (at 0.75 s), planted ends move 0.08 mm, IK miss 0.00 mm
+floor m1 supine_twist: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.06 mm, IK miss 0.00 mm
+floor m1 mountain_pose: lowest skin -0.00 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m1 seated_forward_fold: lowest skin 0.30 mm (at 2.56 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m1 tree_pose: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m1 downward_dog: lowest skin -0.00 mm (at 0.00 s), planted ends move 0.03 mm, IK miss 0.00 mm
+floor m1 triangle_pose: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+floor m1 warrior_2: lowest skin 0.30 mm (at 0.00 s), planted ends move 0.00 mm, IK miss 0.00 mm
+self f1 corpse_pose: 0.000 % of the skin inside another part (at 0.00 s) 
+self f1 child_pose: 0.000 % of the skin inside another part (at 0.00 s) 
+self f1 cat_cow: 0.000 % of the skin inside another part (at 0.00 s) 
+self f1 supine_twist: 0.324 % of the skin inside another part (at 0.19 s) {thigh_l=1, torso=1, thigh_r=1}
+self f1 mountain_pose: 0.000 % of the skin inside another part (at 0.00 s) 
+self f1 seated_forward_fold: 0.000 % of the skin inside another part (at 0.00 s) 
+self f1 tree_pose: 0.108 % of the skin inside another part (at 0.19 s) {thigh_l=1}
+self f1 downward_dog: 0.000 % of the skin inside another part (at 0.00 s) 
+self f1 triangle_pose: 0.540 % of the skin inside another part (at 2.44 s) {=2, thigh_l=1, torso=2}
+self f1 warrior_2: 0.000 % of the skin inside another part (at 0.00 s) 
+self m1 corpse_pose: 0.000 % of the skin inside another part (at 0.00 s) 
+self m1 child_pose: 0.000 % of the skin inside another part (at 0.00 s) 
+self m1 cat_cow: 0.000 % of the skin inside another part (at 0.00 s) 
+self m1 supine_twist: 0.324 % of the skin inside another part (at 0.19 s) {thigh_l=2, torso=1}
+self m1 mountain_pose: 0.216 % of the skin inside another part (at 0.19 s) {upperarm_r=2}
+self m1 seated_forward_fold: 0.108 % of the skin inside another part (at 0.19 s) {=1}
+self m1 tree_pose: 0.108 % of the skin inside another part (at 0.19 s) {torso=1}
+self m1 downward_dog: 0.000 % of the skin inside another part (at 0.00 s) 
+self m1 triangle_pose: 0.108 % of the skin inside another part (at 0.19 s) {thigh_l=1}
+self m1 warrior_2: 0.000 % of the skin inside another part (at 0.00 s) 
+limits f0 corpse_pose: knee 3.0, elbow 14.0, hip flexion 10.8, dorsiflexion -, knee radius 1000000000.000, elbow radius 1000000000.000
+limits f0 child_pose: knee 141.0, elbow 10.0, hip flexion 126.4, dorsiflexion -, knee radius 0.928, elbow radius 1000000000.000
+limits f0 cat_cow: knee 97.0, elbow 12.2, hip flexion 105.0, dorsiflexion -, knee radius 0.974, elbow radius 1000000000.000
+limits f0 supine_twist: knee 95.0, elbow 12.0, hip flexion 81.0, dorsiflexion -, knee radius 0.976, elbow radius 1000000000.000
+limits f0 mountain_pose: knee 5.2, elbow 9.0, hip flexion 0.6, dorsiflexion -0.6, knee radius 1000000000.000, elbow radius 1000000000.000
+limits f0 seated_forward_fold: knee 12.0, elbow 66.3, hip flexion 121.1, dorsiflexion -, knee radius 1000000000.000, elbow radius 0.976
+limits f0 tree_pose: knee 92.0, elbow 4.0, hip flexion 43.8, dorsiflexion -, knee radius 0.962, elbow radius 1000000000.000
+limits f0 downward_dog: knee 7.3, elbow 16.1, hip flexion 100.6, dorsiflexion 25.8, knee radius 1000000000.000, elbow radius 1000000000.000
+limits f0 triangle_pose: knee 3.0, elbow 46.1, hip flexion 98.8, dorsiflexion -, knee radius 1000000000.000, elbow radius 1000000000.000
+limits f0 warrior_2: knee 80.3, elbow 3.0, hip flexion 76.3, dorsiflexion -, knee radius 0.984, elbow radius 1000000000.000
+limits f1 corpse_pose: knee 3.0, elbow 14.0, hip flexion 10.8, dorsiflexion -, knee radius 1000000000.000, elbow radius 1000000000.000
+limits f1 child_pose: knee 141.7, elbow 10.0, hip flexion 126.4, dorsiflexion -, knee radius 0.861, elbow radius 1000000000.000
+limits f1 cat_cow: knee 97.0, elbow 12.3, hip flexion 105.0, dorsiflexion -, knee radius 0.937, elbow radius 1000000000.000
+limits f1 supine_twist: knee 95.0, elbow 12.0, hip flexion 81.0, dorsiflexion -, knee radius 0.948, elbow radius 1000000000.000
+limits f1 mountain_pose: knee 5.1, elbow 9.0, hip flexion 0.5, dorsiflexion -0.7, knee radius 1000000000.000, elbow radius 1000000000.000
+limits f1 seated_forward_fold: knee 12.0, elbow 66.5, hip flexion 121.3, dorsiflexion -, knee radius 1000000000.000, elbow radius 0.976
+limits f1 tree_pose: knee 91.9, elbow 4.0, hip flexion 43.6, dorsiflexion -, knee radius 0.877, elbow radius 1000000000.000
+limits f1 downward_dog: knee 7.3, elbow 16.2, hip flexion 100.6, dorsiflexion 25.9, knee radius 1000000000.000, elbow radius 1000000000.000
+limits f1 triangle_pose: knee 3.0, elbow 45.6, hip flexion 98.8, dorsiflexion -, knee radius 1000000000.000, elbow radius 1000000000.000
+limits f1 warrior_2: knee 80.3, elbow 3.0, hip flexion 76.3, dorsiflexion -, knee radius 0.877, elbow radius 1000000000.000
+limits m0 corpse_pose: knee 3.0, elbow 14.0, hip flexion 9.0, dorsiflexion -, knee radius 1000000000.000, elbow radius 1000000000.000
+limits m0 child_pose: knee 142.2, elbow 10.0, hip flexion 126.4, dorsiflexion -, knee radius 0.925, elbow radius 1000000000.000
+limits m0 cat_cow: knee 97.0, elbow 14.7, hip flexion 105.0, dorsiflexion -, knee radius 0.964, elbow radius 1000000000.000
+limits m0 supine_twist: knee 95.0, elbow 12.0, hip flexion 81.0, dorsiflexion -, knee radius 0.987, elbow radius 1000000000.000
+limits m0 mountain_pose: knee 7.9, elbow 9.0, hip flexion 1.9, dorsiflexion 0.7, knee radius 1000000000.000, elbow radius 1000000000.000
+limits m0 seated_forward_fold: knee 12.0, elbow 66.5, hip flexion 122.8, dorsiflexion -, knee radius 1000000000.000, elbow radius 0.970
+limits m0 tree_pose: knee 91.9, elbow 4.0, hip flexion 45.3, dorsiflexion -, knee radius 0.933, elbow radius 1000000000.000
+limits m0 downward_dog: knee 9.6, elbow 16.1, hip flexion 101.7, dorsiflexion 27.1, knee radius 1000000000.000, elbow radius 1000000000.000
+limits m0 triangle_pose: knee 3.0, elbow 57.4, hip flexion 97.1, dorsiflexion -, knee radius 1000000000.000, elbow radius 1000000000.000
+limits m0 warrior_2: knee 79.2, elbow 3.0, hip flexion 76.6, dorsiflexion -, knee radius 0.951, elbow radius 1000000000.000
+limits m1 corpse_pose: knee 3.0, elbow 14.0, hip flexion 9.0, dorsiflexion -, knee radius 1000000000.000, elbow radius 1000000000.000
+limits m1 child_pose: knee 143.0, elbow 10.0, hip flexion 126.4, dorsiflexion -, knee radius 0.845, elbow radius 1000000000.000
+limits m1 cat_cow: knee 97.0, elbow 14.8, hip flexion 105.0, dorsiflexion -, knee radius 0.947, elbow radius 1000000000.000
+limits m1 supine_twist: knee 95.0, elbow 12.0, hip flexion 81.0, dorsiflexion -, knee radius 0.966, elbow radius 1000000000.000
+limits m1 mountain_pose: knee 7.3, elbow 9.0, hip flexion 1.6, dorsiflexion 0.4, knee radius 1000000000.000, elbow radius 1000000000.000
+limits m1 seated_forward_fold: knee 12.0, elbow 64.9, hip flexion 122.9, dorsiflexion -, knee radius 1000000000.000, elbow radius 0.970
+limits m1 tree_pose: knee 91.8, elbow 4.0, hip flexion 45.0, dorsiflexion -, knee radius 0.889, elbow radius 1000000000.000
+limits m1 downward_dog: knee 9.2, elbow 16.1, hip flexion 101.5, dorsiflexion 26.9, knee radius 1000000000.000, elbow radius 1000000000.000
+limits m1 triangle_pose: knee 3.1, elbow 57.2, hip flexion 97.9, dorsiflexion -, knee radius 1000000000.000, elbow radius 1000000000.000
+limits m1 warrior_2: knee 79.3, elbow 3.0, hip flexion 76.6, dorsiflexion -, knee radius 0.917, elbow radius 1000000000.000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

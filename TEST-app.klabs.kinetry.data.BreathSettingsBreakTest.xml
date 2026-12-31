@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.data.BreathSettingsBreakTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:41:48.570Z" hostname="runnervmtxfie" time="0.104">
+  <properties/>
+  <testcase name="brokenStoredValuesReadAsDefaults" classname="app.klabs.kinetry.data.BreathSettingsBreakTest" time="0.067"/>
+  <testcase name="aPaceOutsideTheLimitsIsClampedOnRead" classname="app.klabs.kinetry.data.BreathSettingsBreakTest" time="0.005"/>
+  <testcase name="anAutoUserFromRelease13StillHearsAirUntilRealBreathIsApproved" classname="app.klabs.kinetry.data.BreathSettingsBreakTest" time="0.007"/>
+  <testcase name="anAirUserFromRelease13KeepsTheirChoiceAndGetsTheNewDefaults" classname="app.klabs.kinetry.data.BreathSettingsBreakTest" time="0.01"/>
+  <testcase name="aSaveAfterUpdatingKeepsTheOldChoice" classname="app.klabs.kinetry.data.BreathSettingsBreakTest" time="0.01"/>
+  <testcase name="aPreGuidedModeInstallStillGetsBellOrOff" classname="app.klabs.kinetry.data.BreathSettingsBreakTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

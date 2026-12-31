@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.DeformationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:52:46.599Z" hostname="runnervmtxfie" time="1.439">
+  <properties/>
+  <testcase name="elbowKeepsR13VolumeOnLod0" classname="app.klabs.kinetry.core.human3d.DeformationTest" time="0.103"/>
+  <testcase name="kneeAndElbowKeepTheirVolumeAt145" classname="app.klabs.kinetry.core.human3d.DeformationTest" time="0.069"/>
+  <testcase name="squatClipsOnTheMesh" classname="app.klabs.kinetry.core.human3d.DeformationTest" time="1.266"/>
+  <system-out><![CDATA[R13 f l: knee 145 outer radius 0.937 (55.8 / 59.6 mm), elbow 145 0.996
+R13 f r: knee 145 outer radius 0.951 (56.3 / 59.3 mm), elbow 145 0.980
+R13 m l: knee 145 outer radius 0.981 (58.1 / 59.2 mm), elbow 145 0.988
+R13 m r: knee 145 outer radius 0.976 (58.6 / 60.1 mm), elbow 145 0.990
+R13 f l: knee 145 outer radius 0.937 (55.8 / 59.6 mm), elbow 145 0.996
+R13 f r: knee 145 outer radius 0.951 (56.3 / 59.3 mm), elbow 145 0.980
+R13 m l: knee 145 outer radius 0.981 (58.1 / 59.2 mm), elbow 145 0.988
+R13 m r: knee 145 outer radius 0.976 (58.6 / 60.1 mm), elbow 145 0.990
+mesh f squat: sole slide 0.000 mm (380 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.947
+mesh f squat_box: sole slide 0.000 mm (380 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.953
+mesh f squat_goblet: sole slide 0.000 mm (380 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.939
+mesh f squat_sumo: sole slide 0.000 mm (380 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.950
+mesh f chair_pose: sole slide 0.000 mm (380 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.986
+mesh m squat: sole slide 0.000 mm (373 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.956
+mesh m squat_box: sole slide 0.000 mm (373 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.971
+mesh m squat_goblet: sole slide 0.000 mm (373 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.954
+mesh m squat_sumo: sole slide 0.000 mm (373 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.964
+mesh m chair_pose: sole slide 0.000 mm (373 verts), lowest point -0.00 mm, sole lowest 0.00 mm max, knee outer radius at the bottom 0.985
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

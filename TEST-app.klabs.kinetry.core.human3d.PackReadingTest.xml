@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.PackReadingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:35:51.918Z" hostname="runnervmtxfie" time="1.117">
+  <properties/>
+  <testcase name="kmeshReaderOnlyEverThrowsItsFormatError" classname="app.klabs.kinetry.core.human3d.PackReadingTest" time="0.917"/>
+  <testcase name="manifestParsesAndPinsTheDownloadedPacks" classname="app.klabs.kinetry.core.human3d.PackReadingTest" time="0.102"/>
+  <testcase name="manifestRejectsForeignUrlsAndBadPins" classname="app.klabs.kinetry.core.human3d.PackReadingTest" time="0.098"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

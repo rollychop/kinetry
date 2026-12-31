@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.MoveGatesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:55:14.455Z" hostname="runnervmtxfie" time="40.859">
+  <properties/>
+  <testcase name="movesThatStayOnTheirSupportsKeepTheCentreOfMassOverThem" classname="app.klabs.kinetry.core.human3d.MoveGatesTest" time="7.024"/>
+  <testcase name="theGatesMeasuresTellInsideFromOutside" classname="app.klabs.kinetry.core.human3d.MoveGatesTest" time="0.009"/>
+  <testcase name="theMusclesStayUnderTheSkinInEveryMove" classname="app.klabs.kinetry.core.human3d.MoveGatesTest" time="33.825"/>
+  <system-out><![CDATA[balance f0 split_squat: centre of mass 29.9 mm inside its support at worst
+balance f0 push_up: centre of mass 181.0 mm inside its support at worst
+balance f0 push_up_knees: centre of mass 152.9 mm inside its support at worst
+balance f0 close_grip_push_up: centre of mass 122.5 mm inside its support at worst
+balance f0 plank_high: centre of mass 183.2 mm inside its support at worst
+balance f0 plank: centre of mass 185.0 mm inside its support at worst
+balance f0 curl: centre of mass 73.3 mm inside its support at worst
+balance f0 front_raise: centre of mass 68.1 mm inside its support at worst
+balance f0 lateral_raise: centre of mass 95.0 mm inside its support at worst
+balance f0 squat_goblet: centre of mass 69.1 mm inside its support at worst
+balance f0 squat_sumo: centre of mass 61.0 mm inside its support at worst
+balance f0 squat: centre of mass 78.7 mm inside its support at worst
+balance f0 chair_pose: centre of mass 87.5 mm inside its support at worst
+balance f0 corpse_pose: centre of mass 55.2 mm inside its support at worst
+balance f0 child_pose: centre of mass 233.2 mm inside its support at worst
+balance f0 cat_cow: centre of mass 175.9 mm inside its support at worst
+balance f0 supine_twist: centre of mass 25.6 mm inside its support at worst
+balance f0 mountain_pose: centre of mass 58.9 mm inside its support at worst
+balance f0 seated_forward_fold: centre of mass 80.8 mm inside its support at worst
+balance f0 tree_pose: centre of mass 32.3 mm inside its support at worst
+balance f0 downward_dog: centre of mass 191.4 mm inside its support at worst
+balance f0 triangle_pose: centre of mass 43.4 mm inside its support at worst
+balance f0 warrior_2: centre of mass 58.7 mm inside its support at worst
+balance f1 split_squat: centre of mass 33.8 mm inside its support at worst
+balance f1 push_up: centre of mass 177.6 mm inside its support at worst
+balance f1 push_up_knees: centre of mass 148.4 mm inside its support at worst
+balance f1 close_grip_push_up: centre of mass 119.0 mm inside its support at worst
+balance f1 plank_high: centre of mass 179.5 mm inside its support at worst
+balance f1 plank: centre of mass 138.7 mm inside its support at worst
+balance f1 curl: centre of mass 73.8 mm inside its support at worst
+balance f1 front_raise: centre of mass 68.5 mm inside its support at worst
+balance f1 lateral_raise: centre of mass 95.5 mm inside its support at worst
+balance f1 squat_goblet: centre of mass 68.0 mm inside its support at worst
+balance f1 squat_sumo: centre of mass 56.3 mm inside its support at worst
+balance f1 squat: centre of mass 78.5 mm inside its support at worst
+balance f1 chair_pose: centre of mass 87.8 mm inside its support at worst
+balance f1 corpse_pose: centre of mass 53.3 mm inside its support at worst
+balance f1 child_pose: centre of mass 229.8 mm inside its support at worst
+balance f1 cat_cow: centre of mass 186.6 mm inside its support at worst
+balance f1 supine_twist: centre of mass 18.2 mm inside its support at worst
+balance f1 mountain_pose: centre of mass 59.1 mm inside its support at worst
+balance f1 seated_forward_fold: centre of mass 78.9 mm inside its support at worst
+balance f1 tree_pose: centre of mass 31.3 mm inside its support at worst
+balance f1 downward_dog: centre of mass 190.6 mm inside its support at worst
+balance f1 triangle_pose: centre of mass 43.1 mm inside its support at worst
+balance f1 warrior_2: centre of mass 58.7 mm inside its support at worst
+balance m0 split_squat: centre of mass 29.0 mm inside its support at worst
+balance m0 push_up: centre of mass 199.7 mm inside its support at worst
+balance m0 push_up_knees: centre of mass 161.3 mm inside its support at worst
+balance m0 close_grip_push_up: centre of mass 128.0 mm inside its support at worst
+balance m0 plank_high: centre of mass 200.7 mm inside its support at worst
+balance m0 plank: centre of mass 214.1 mm inside its support at worst
+balance m0 curl: centre of mass 83.2 mm inside its support at worst
+balance m0 front_raise: centre of mass 76.9 mm inside its support at worst
+balance m0 lateral_raise: centre of mass 105.7 mm inside its support at worst
+balance m0 squat_goblet: centre of mass 85.6 mm inside its support at worst
+balance m0 squat_sumo: centre of mass 72.8 mm inside its support at worst
+balance m0 squat: centre of mass 100.3 mm inside its support at worst
+balance m0 chair_pose: centre of mass 104.5 mm inside its support at worst
+balance m0 corpse_pose: centre of mass 32.4 mm inside its support at worst
+balance m0 child_pose: centre of mass 246.2 mm inside its support at worst
+balance m0 cat_cow: centre of mass 181.3 mm inside its support at worst
+balance m0 supine_twist: centre of mass 322.6 mm inside its support at worst
+balance m0 mountain_pose: centre of mass 62.9 mm inside its support at worst
+balance m0 seated_forward_fold: centre of mass 78.7 mm inside its support at worst
+balance m0 tree_pose: centre of mass 30.2 mm inside its support at worst
+balance m0 downward_dog: centre of mass 203.5 mm inside its support at worst
+balance m0 triangle_pose: centre of mass 39.6 mm inside its support at worst
+balance m0 warrior_2: centre of mass 59.6 mm inside its support at worst
+balance m1 split_squat: centre of mass 22.9 mm inside its support at worst
+balance m1 push_up: centre of mass 199.6 mm inside its support at worst
+balance m1 push_up_knees: centre of mass 162.6 mm inside its support at worst
+balance m1 close_grip_push_up: centre of mass 127.5 mm inside its support at worst
+balance m1 plank_high: centre of mass 200.6 mm inside its support at worst
+balance m1 plank: centre of mass 211.4 mm inside its support at worst
+balance m1 curl: centre of mass 81.1 mm inside its support at worst
+balance m1 front_raise: centre of mass 74.6 mm inside its support at worst
+balance m1 lateral_raise: centre of mass 103.6 mm inside its support at worst
+balance m1 squat_goblet: centre of mass 82.5 mm inside its support at worst
+balance m1 squat_sumo: centre of mass 71.0 mm inside its support at worst
+balance m1 squat: centre of mass 97.1 mm inside its support at worst
+balance m1 chair_pose: centre of mass 102.8 mm inside its support at worst
+balance m1 corpse_pose: centre of mass 24.5 mm inside its support at worst
+balance m1 child_pose: centre of mass 242.9 mm inside its support at worst
+balance m1 cat_cow: centre of mass 181.3 mm inside its support at worst
+balance m1 supine_twist: centre of mass 308.7 mm inside its support at worst
+balance m1 mountain_pose: centre of mass 60.4 mm inside its support at worst
+balance m1 seated_forward_fold: centre of mass 65.2 mm inside its support at worst
+balance m1 tree_pose: centre of mass 28.5 mm inside its support at worst
+balance m1 downward_dog: centre of mass 200.5 mm inside its support at worst
+balance m1 triangle_pose: centre of mass 38.3 mm inside its support at worst
+balance m1 warrior_2: centre of mass 58.4 mm inside its support at worst
+muscles f0 split_squat: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f0 lunge: outside the skin 0.006 % muscles, 0.000 % bones (worst at 0.85 s)
+muscles f0 lunge_reverse: outside the skin 0.006 % muscles, 0.000 % bones (worst at 0.85 s)
+muscles f0 push_up: outside the skin 0.000 % muscles, 0.080 % bones (worst at 0.00 s)
+muscles f0 push_up_knees: outside the skin 0.012 % muscles, 0.053 % bones (worst at 0.76 s)
+muscles f0 close_grip_push_up: outside the skin 0.000 % muscles, 0.027 % bones (worst at 0.00 s)
+muscles f0 plank_high: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f0 plank: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f0 curl: outside the skin 0.012 % muscles, 0.000 % bones (worst at 1.20 s)
+muscles f0 front_raise: outside the skin 0.012 % muscles, 0.053 % bones (worst at 0.95 s)
+muscles f0 lateral_raise: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f0 squat_goblet: outside the skin 0.000 % muscles, 0.689 % bones (worst at 0.00 s) bones: ribcage 92, pelvis_bone 5, shin_bones 4
+muscles f0 squat_sumo: outside the skin 0.006 % muscles, 0.663 % bones (worst at 1.87 s) bones: ribcage 168, pelvis_bone 54
+muscles f0 walk: outside the skin 0.006 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f0 jog: outside the skin 0.006 % muscles, 0.239 % bones (worst at 0.39 s)
+muscles f0 squat: outside the skin 0.012 % muscles, 0.769 % bones (worst at 1.87 s) bones: ribcage 111, shin_bones 4
+muscles f0 chair_pose: outside the skin 0.012 % muscles, 0.636 % bones (worst at 1.51 s) bones: ribcage 127
+muscles f0 corpse_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f0 child_pose: outside the skin 0.000 % muscles, 0.928 % bones (worst at 0.00 s) bones: ribcage 220, pelvis_bone 98, shin_bones 20, femur 10
+muscles f0 cat_cow: outside the skin 0.000 % muscles, 0.928 % bones (worst at 0.00 s) bones: ribcage 91, shin_bones 40, pelvis_bone 29, forearm_bones 13
+muscles f0 supine_twist: outside the skin 0.006 % muscles, 0.981 % bones (worst at 0.00 s) bones: ribcage 272, pelvis_bone 80, clavicle 10
+muscles f0 mountain_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f0 seated_forward_fold: outside the skin 0.000 % muscles, 0.583 % bones (worst at 0.00 s) bones: ribcage 134, pelvis_bone 59
+muscles f0 tree_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f0 downward_dog: outside the skin 0.018 % muscles, 0.080 % bones (worst at 0.00 s)
+muscles f0 triangle_pose: outside the skin 0.000 % muscles, 0.318 % bones (worst at 0.00 s)
+muscles f0 warrior_2: outside the skin 0.000 % muscles, 0.106 % bones (worst at 0.00 s)
+muscles f1 split_squat: outside the skin 0.103 % muscles, 0.000 % bones (worst at 1.48 s)
+muscles f1 lunge: outside the skin 0.092 % muscles, 0.000 % bones (worst at 3.30 s)
+muscles f1 lunge_reverse: outside the skin 0.010 % muscles, 0.000 % bones (worst at 1.60 s)
+muscles f1 push_up: outside the skin 0.000 % muscles, 0.130 % bones (worst at 0.00 s)
+muscles f1 push_up_knees: outside the skin 0.010 % muscles, 0.087 % bones (worst at 1.08 s)
+muscles f1 close_grip_push_up: outside the skin 0.031 % muscles, 0.000 % bones (worst at 1.90 s)
+muscles f1 plank_high: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f1 plank: outside the skin 0.021 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f1 curl: outside the skin 0.072 % muscles, 0.043 % bones (worst at 2.26 s)
+muscles f1 front_raise: outside the skin 0.021 % muscles, 0.000 % bones (worst at 1.30 s)
+muscles f1 lateral_raise: outside the skin 0.000 % muscles, 0.043 % bones (worst at 0.00 s)
+muscles f1 squat_goblet: outside the skin 0.000 % muscles, 1.305 % bones (worst at 0.00 s) bones: ribcage 104, pelvis_bone 5, femur 4
+muscles f1 squat_sumo: outside the skin 0.000 % muscles, 1.000 % bones (worst at 0.00 s) bones: ribcage 161, pelvis_bone 32, femur 4
+muscles f1 walk: outside the skin 0.000 % muscles, 0.043 % bones (worst at 0.00 s)
+muscles f1 jog: outside the skin 0.041 % muscles, 0.391 % bones (worst at 0.17 s)
+muscles f1 squat: outside the skin 0.051 % muscles, 1.566 % bones (worst at 2.00 s) bones: ribcage 140, femur 4
+muscles f1 chair_pose: outside the skin 0.113 % muscles, 1.261 % bones (worst at 2.17 s) bones: ribcage 132, pelvis_bone 5
+muscles f1 corpse_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f1 child_pose: outside the skin 0.051 % muscles, 1.783 % bones (worst at 0.00 s) bones: ribcage 286, pelvis_bone 80, shin_bones 20, femur 10
+muscles f1 cat_cow: outside the skin 0.103 % muscles, 1.261 % bones (worst at 0.00 s) bones: ribcage 95, shin_bones 20, pelvis_bone 17
+muscles f1 supine_twist: outside the skin 0.072 % muscles, 1.609 % bones (worst at 0.00 s) bones: ribcage 297, pelvis_bone 40, femur 20, clavicle 10
+muscles f1 mountain_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles f1 seated_forward_fold: outside the skin 0.031 % muscles, 0.913 % bones (worst at 2.60 s) bones: ribcage 162, pelvis_bone 26
+muscles f1 tree_pose: outside the skin 0.010 % muscles, 0.043 % bones (worst at 0.00 s)
+muscles f1 downward_dog: outside the skin 0.144 % muscles, 0.217 % bones (worst at 0.00 s)
+muscles f1 triangle_pose: outside the skin 0.010 % muscles, 0.304 % bones (worst at 0.00 s)
+muscles f1 warrior_2: outside the skin 0.021 % muscles, 0.087 % bones (worst at 0.00 s)
+muscles m0 split_squat: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m0 lunge: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m0 lunge_reverse: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m0 push_up: outside the skin 0.000 % muscles, 0.080 % bones (worst at 0.00 s)
+muscles m0 push_up_knees: outside the skin 0.000 % muscles, 0.080 % bones (worst at 0.00 s)
+muscles m0 close_grip_push_up: outside the skin 0.000 % muscles, 0.053 % bones (worst at 0.00 s)
+muscles m0 plank_high: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m0 plank: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m0 curl: outside the skin 0.006 % muscles, 0.027 % bones (worst at 0.00 s)
+muscles m0 front_raise: outside the skin 0.012 % muscles, 0.027 % bones (worst at 0.55 s)
+muscles m0 lateral_raise: outside the skin 0.000 % muscles, 0.027 % bones (worst at 0.00 s)
+muscles m0 squat_goblet: outside the skin 0.023 % muscles, 0.583 % bones (worst at 2.30 s) bones: ribcage 64, humerus 40, shin_bones 6
+muscles m0 squat_sumo: outside the skin 0.129 % muscles, 0.742 % bones (worst at 1.87 s) bones: ribcage 163, shin_bones 8, pelvis_bone 8, scapula 4
+muscles m0 walk: outside the skin 0.018 % muscles, 0.080 % bones (worst at 0.67 s)
+muscles m0 jog: outside the skin 0.006 % muscles, 0.212 % bones (worst at 0.32 s)
+muscles m0 squat: outside the skin 0.000 % muscles, 0.848 % bones (worst at 0.00 s) bones: ribcage 80, pelvis_bone 41
+muscles m0 chair_pose: outside the skin 0.041 % muscles, 0.477 % bones (worst at 1.51 s)
+muscles m0 corpse_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m0 child_pose: outside the skin 0.000 % muscles, 1.060 % bones (worst at 0.00 s) bones: pelvis_bone 200, ribcage 136, shin_bones 50, humerus 10
+muscles m0 cat_cow: outside the skin 0.012 % muscles, 0.822 % bones (worst at 0.00 s) bones: ribcage 83, shin_bones 50, forearm_bones 19, pelvis_bone 8
+muscles m0 supine_twist: outside the skin 0.000 % muscles, 0.689 % bones (worst at 0.00 s) bones: ribcage 166, pelvis_bone 70, femur 10, clavicle 10
+muscles m0 mountain_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m0 seated_forward_fold: outside the skin 0.029 % muscles, 0.133 % bones (worst at 2.60 s)
+muscles m0 tree_pose: outside the skin 0.006 % muscles, 0.080 % bones (worst at 0.00 s)
+muscles m0 downward_dog: outside the skin 0.047 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m0 triangle_pose: outside the skin 0.006 % muscles, 0.398 % bones (worst at 0.00 s)
+muscles m0 warrior_2: outside the skin 0.000 % muscles, 0.159 % bones (worst at 0.00 s)
+muscles m1 split_squat: outside the skin 0.041 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m1 lunge: outside the skin 0.010 % muscles, 0.043 % bones (worst at 3.30 s)
+muscles m1 lunge_reverse: outside the skin 0.031 % muscles, 0.000 % bones (worst at 1.60 s)
+muscles m1 push_up: outside the skin 0.031 % muscles, 0.000 % bones (worst at 0.40 s)
+muscles m1 push_up_knees: outside the skin 0.010 % muscles, 0.000 % bones (worst at 0.40 s)
+muscles m1 close_grip_push_up: outside the skin 0.021 % muscles, 0.000 % bones (worst at 0.81 s)
+muscles m1 plank_high: outside the skin 0.041 % muscles, 0.000 % bones (worst at 0.95 s)
+muscles m1 plank: outside the skin 0.031 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m1 curl: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m1 front_raise: outside the skin 0.021 % muscles, 0.000 % bones (worst at 1.30 s)
+muscles m1 lateral_raise: outside the skin 0.010 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m1 squat_goblet: outside the skin 0.021 % muscles, 1.042 % bones (worst at 0.00 s) bones: ribcage 84, humerus 10, shin_bones 4, pelvis_bone 4
+muscles m1 squat_sumo: outside the skin 0.051 % muscles, 0.694 % bones (worst at 1.87 s) bones: ribcage 126, pelvis_bone 8
+muscles m1 walk: outside the skin 0.021 % muscles, 0.130 % bones (worst at 0.00 s)
+muscles m1 jog: outside the skin 0.041 % muscles, 0.347 % bones (worst at 0.10 s)
+muscles m1 squat: outside the skin 0.144 % muscles, 1.302 % bones (worst at 2.00 s) bones: ribcage 95, pelvis_bone 18
+muscles m1 chair_pose: outside the skin 0.021 % muscles, 0.911 % bones (worst at 2.17 s) bones: ribcage 100
+muscles m1 corpse_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m1 child_pose: outside the skin 0.010 % muscles, 1.345 % bones (worst at 0.00 s) bones: ribcage 182, pelvis_bone 100, shin_bones 20
+muscles m1 cat_cow: outside the skin 0.031 % muscles, 1.172 % bones (worst at 1.90 s) bones: ribcage 97, shin_bones 20
+muscles m1 supine_twist: outside the skin 0.010 % muscles, 1.128 % bones (worst at 0.00 s) bones: ribcage 188, pelvis_bone 40, femur 20, clavicle 10
+muscles m1 mountain_pose: outside the skin 0.000 % muscles, 0.000 % bones (worst at 0.00 s)
+muscles m1 seated_forward_fold: outside the skin 0.010 % muscles, 0.651 % bones (worst at 2.60 s) bones: ribcage 117, pelvis_bone 7
+muscles m1 tree_pose: outside the skin 0.010 % muscles, 0.087 % bones (worst at 0.00 s)
+muscles m1 downward_dog: outside the skin 0.123 % muscles, 0.130 % bones (worst at 0.00 s)
+muscles m1 triangle_pose: outside the skin 0.021 % muscles, 0.608 % bones (worst at 0.00 s) bones: ribcage 71, clavicle 20, pelvis_bone 20, femur 10
+muscles m1 warrior_2: outside the skin 0.000 % muscles, 0.130 % bones (worst at 0.00 s)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

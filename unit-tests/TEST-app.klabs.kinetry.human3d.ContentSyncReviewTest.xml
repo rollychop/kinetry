@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.ContentSyncReviewTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-31T17:37:16.421Z" hostname="runnervmtxfie" time="0.867">
+  <properties/>
+  <testcase name="noCheckNowWhileThisBuildCannotCheck" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.213"/>
+  <testcase name="aTapUnderDataSaverWaitsForWifiAndOffersMobileDataOnce" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.084"/>
+  <testcase name="checkNowShowsCheckingOnlyUntilTheCheckEnds" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.263"/>
+  <testcase name="noBodyChosenQueuesNothingAndMakesNoRequest" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.081"/>
+  <testcase name="cancelOnTheCardHoldsUntilATap" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.089"/>
+  <testcase name="anAutomaticDownloadQueuedBeforeAutoWasTurnedOffMakesNoRequest" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.055"/>
+  <testcase name="turningWifiOnlyOffLetsAQueuedAutomaticDownloadUseAnyNetwork" classname="app.klabs.kinetry.human3d.ContentSyncReviewTest" time="0.081"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
