@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dDragTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T12:31:12.431Z" hostname="runnervmee2he" time="0.435">
+  <properties/>
+  <testcase name="inlineCardSwipesTurnTheFrontWithTheFinger" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="0.135"/>
+  <testcase name="talkBackTurnRightAndLeftMoveTheFrontRightAndLeft" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="0.064"/>
+  <testcase name="fullScreenSwipesTurnTheFrontWithTheFinger" classname="app.klabs.kinetry.human3d.Human3dDragTest" time="0.236"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

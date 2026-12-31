@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.diet.d2.FixRoundOneTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T12:32:14.961Z" hostname="runnervmee2he" time="2.435">
+  <properties/>
+  <testcase name="numbersParseInAnyScriptAndWithADecimalComma" classname="app.klabs.kinetry.diet.d2.FixRoundOneTest" time="0.782"/>
+  <testcase name="theBirthdayCardIsDueAtEighteenUntilAnswered" classname="app.klabs.kinetry.diet.d2.FixRoundOneTest" time="0.053"/>
+  <testcase name="quickAddCopiesEditAsQuickAdds" classname="app.klabs.kinetry.diet.d2.FixRoundOneTest" time="0.049"/>
+  <testcase name="noValidBirthYearShowsNoNumbers" classname="app.klabs.kinetry.diet.d2.FixRoundOneTest" time="0.053"/>
+  <testcase name="underEighteenCustomFoodAsksForNoNumbers" classname="app.klabs.kinetry.diet.d2.FixRoundOneTest" time="1.113"/>
+  <testcase name="skipOnBodyKeepsNoUntouchedHeight" classname="app.klabs.kinetry.diet.d2.FixRoundOneTest" time="0.175"/>
+  <testcase name="skipOnGoalWithoutAGoalIsJustTrack" classname="app.klabs.kinetry.diet.d2.FixRoundOneTest" time="0.104"/>
+  <testcase name="setupSavesNoBirthYearWhenNoneWasTyped" classname="app.klabs.kinetry.diet.d2.FixRoundOneTest" time="0.105"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.render3d.MusclePickTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T12:30:14.142Z" hostname="runnervmee2he" time="3.495">
+  <properties/>
+  <testcase name="aTapOnEachThighNamesAThighMuscleOnTheBodysOwnSide" classname="app.klabs.kinetry.core.render3d.MusclePickTest" time="0.452"/>
+  <testcase name="aTapOnAnOpaqueHandOrTheFaceNamesNothing" classname="app.klabs.kinetry.core.render3d.MusclePickTest" time="0.147"/>
+  <testcase name="nothingAttachedOrMusclesOffNamesNothing" classname="app.klabs.kinetry.core.render3d.MusclePickTest" time="0.008"/>
+  <testcase name="overlappingMusclesNameTheOneDrawnOnTop" classname="app.klabs.kinetry.core.render3d.MusclePickTest" time="0.042"/>
+  <testcase name="aTapOffTheBodyNamesNothingAndATapWithMusclesHiddenIsIgnored" classname="app.klabs.kinetry.core.render3d.MusclePickTest" time="0.053"/>
+  <testcase name="aTapOnTheHairNamesNothing" classname="app.klabs.kinetry.core.render3d.MusclePickTest" time="2.792"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

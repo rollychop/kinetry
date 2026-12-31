@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.packs.ContentIndexTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-31T12:30:12.093Z" hostname="runnervmee2he" time="0.502">
+  <properties/>
+  <testcase name="captionTextIsPlainLatinOrDevanagariOnly" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.001"/>
+  <testcase name="theOtherChannelIsRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.019"/>
+  <testcase name="anUnknownAlgorithmOrEnvelopeVersionIsRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.051"/>
+  <testcase name="theBundledPayloadIsTheIndexOfANewInstall" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.002"/>
+  <testcase name="aMoveAndPropOnALaterFilesReleaseAreFetchedFromThere" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.001"/>
+  <testcase name="badMovesRejectTheIndex" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.019"/>
+  <testcase name="theHighestMoveFormatThisBuildReadsWins" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.001"/>
+  <testcase name="aSignatureNotInMinimalDerIsRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.011"/>
+  <testcase name="aMoveOrPropOnAnyOtherReleaseIsRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.01"/>
+  <testcase name="anotherKeyOrAnotherKidIsRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.028"/>
+  <testcase name="anotherRepoOrANonGitHubOrUnknownTagIsRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.067"/>
+  <testcase name="theSeqSurvivesARestartAndTheBundledSeqIsTheFloorAfterAClear" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.028"/>
+  <testcase name="aLowerOrEqualSeqIsRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.016"/>
+  <testcase name="pathNamesAndOversizeEntriesAreRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.107"/>
+  <testcase name="signaturesFromOpenSslStyleDerAndJavaAgree" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.002"/>
+  <testcase name="noPinnedKeyMeansNoDownloadedIndexEver" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.003"/>
+  <testcase name="unsupportedFormatsAndNewerMinAppAreIgnoredNotFatal" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.012"/>
+  <testcase name="aMoveWithItsPropsCaptionCreditAndMapsIsRead" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.001"/>
+  <testcase name="aMoveBakedForAnotherRigIsNotPlayed" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.001"/>
+  <testcase name="aUrlInTheIndexIsNeverUsed" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.006"/>
+  <testcase name="truncatedHugeOrMalformedEnvelopesAreRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.074"/>
+  <testcase name="moveFilesBindPerBodyLod" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.004"/>
+  <testcase name="aTamperedPayloadIsRefused" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.012"/>
+  <testcase name="aSignedNewerIndexIsAcceptedAndUsed" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.01"/>
+  <testcase name="theBundledPayloadIsWhatTheGeneratorWrites" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.002"/>
+  <testcase name="anIndexAtOrBelowTheBundledSeqNeverWins" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.008"/>
+  <testcase name="aStoredEnvelopeThatNoLongerVerifiesIsNotUsedButNotDeleted" classname="app.klabs.kinetry.core.packs.ContentIndexTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
