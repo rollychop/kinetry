@@ -172,6 +172,8 @@ class Human3dP2FixRound1Test {
             override fun moveInstalled(body: Body, lod: Int, ref: ContentIndex.MoveRef) = discardedMoves.isEmpty()
             override suspend fun loadMove(body: Body, lod: Int, ref: ContentIndex.MoveRef): Move3d {
                 loads++
+                // as the real source: bent until removed, then not downloaded
+                if (discardedMoves.isNotEmpty()) throw MoveUnavailable("not downloaded yet", missing = true)
                 throw Human3dPackException("move ${ref.id}: file does not match its pin")
             }
         }
