@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:51:57.342Z" hostname="runnervmee2he" time="0.443">
+  <properties/>
+  <testcase name="aQueuedDownloadSaysWhyItWaits" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.025"/>
+  <testcase name="aDiskThatFillsMidDownloadSaysNotEnoughSpace" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.023"/>
+  <testcase name="aPinMismatchOnEveryTryEndsAsACheckErrorAndKeepsNothing" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.038"/>
+  <testcase name="deleteWhileTheViewHasTheBodyLoadedThenLoadingAgainFailsUntilARedownload" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.185"/>
+  <testcase name="aDroppedConnectionResumesWithARangeFromWhereItStopped" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.056"/>
+  <testcase name="withTheUrlGuardOffNothingIsFetched" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.021"/>
+  <testcase name="wifiOnlyIsAnUnmeteredConstraintAndMobileDataOnceLiftsIt" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.046"/>
+  <testcase name="noNetworkBeforeTheTapEvenWhenTheScreensAsk" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.023"/>
+  <testcase name="deleteWhileADownloadRunsStopsItAndLeavesNoFile" classname="app.klabs.kinetry.human3d.Human3dPacksEdgeTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

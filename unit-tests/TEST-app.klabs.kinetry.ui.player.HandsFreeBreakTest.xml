@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.ui.player.HandsFreeBreakTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:55:16.690Z" hostname="runnervmee2he" time="0.691">
+  <properties/>
+  <testcase name="thePickerAsksFirstAndRemembersTheAnswer" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.111"/>
+  <testcase name="pocketHasNoExitButtonAndNoDoubleTapHint" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.049"/>
+  <testcase name="thePickerWithNoAnswerYetHasNoGestureLayer" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.042"/>
+  <testcase name="pocketTalkBackHasOneUnlockAction" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.041"/>
+  <testcase name="floorAskHoldWaitingSaysDoubleTapToStart" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.04"/>
+  <testcase name="floorASlidingPalmIsNotAPause" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.053"/>
+  <testcase name="floorTwoTapsFarApartAreNotADoubleTap" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.041"/>
+  <testcase name="pocketShortOrDownwardTwoFingerSwipesAndOneFingerSwipesDoNotUnlock" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.08"/>
+  <testcase name="floorTripleTapIsOneDone" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.039"/>
+  <testcase name="floorLeadInCountsDownAndSaysHoldToPause" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.037"/>
+  <testcase name="floorHeldSaysHowToResume" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.04"/>
+  <testcase name="floorStatusFollowsThePhase" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.039"/>
+  <testcase name="floorSingleTapDoesNothing" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.04"/>
+  <testcase name="floorTalkBackNodeReadsTheStatus" classname="app.klabs.kinetry.ui.player.HandsFreeBreakTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

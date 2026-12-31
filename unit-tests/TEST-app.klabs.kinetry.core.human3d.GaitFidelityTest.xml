@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.GaitFidelityTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:50:19.745Z" hostname="runnervmee2he" time="0.285">
+  <properties/>
+  <testcase name="playedGaitFollowsItsData" classname="app.klabs.kinetry.core.human3d.GaitFidelityTest" time="0.285"/>
+  <system-out><![CDATA[  f walk knee L: bias -0.2, rms after bias 2.0, played 9..67, data 7..69
+  f walk knee R: bias 0.4, rms after bias 1.8, played 9..68, data 7..69
+  f walk hip L: bias -0.6, rms after bias 0.9, played -11..37, data -9..37
+  f walk hip R: bias -0.3, rms after bias 0.6, played -8..38, data -8..37
+gait fidelity f walk: knee RMS 2.04 deg, hip RMS 1.11 deg, belt 4.52 km/h
+  f walk swing knee L: peak 67 at 0.26, data 69 at 0.25
+  f walk swing knee R: peak 68 at 0.75, data 69 at 0.75
+  f jog knee L: bias -0.2, rms after bias 0.7, played 11..90, data 14..91
+  f jog knee R: bias -0.2, rms after bias 1.0, played 10..91, data 14..91
+  f jog hip L: bias 0.0, rms after bias 0.3, played -3..46, data -3..46
+  f jog hip R: bias 0.1, rms after bias 0.4, played -2..46, data -2..46
+gait fidelity f jog: knee RMS 1.00 deg, hip RMS 0.42 deg, belt 8.90 km/h
+  f jog swing knee L: peak 90 at 0.14, data 91 at 0.14
+  f jog swing knee R: peak 91 at 0.64, data 91 at 0.64
+  m walk knee L: bias -0.2, rms after bias 2.1, played 9..67, data 7..69
+  m walk knee R: bias 0.3, rms after bias 1.8, played 9..68, data 7..69
+  m walk hip L: bias -0.6, rms after bias 0.9, played -11..37, data -9..37
+  m walk hip R: bias -0.3, rms after bias 0.6, played -8..37, data -8..37
+gait fidelity m walk: knee RMS 2.10 deg, hip RMS 1.12 deg, belt 4.60 km/h
+  m walk swing knee L: peak 67 at 0.26, data 69 at 0.25
+  m walk swing knee R: peak 68 at 0.75, data 69 at 0.75
+  m jog knee L: bias -0.2, rms after bias 0.9, played 10..90, data 14..91
+  m jog knee R: bias -0.1, rms after bias 1.2, played 9..91, data 14..91
+  m jog hip L: bias -0.0, rms after bias 0.4, played -3..46, data -3..46
+  m jog hip R: bias 0.0, rms after bias 0.5, played -2..46, data -2..46
+gait fidelity m jog: knee RMS 1.20 deg, hip RMS 0.54 deg, belt 9.07 km/h
+  m jog swing knee L: peak 90 at 0.14, data 91 at 0.14
+  m jog swing knee R: peak 91 at 0.64, data 91 at 0.64
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

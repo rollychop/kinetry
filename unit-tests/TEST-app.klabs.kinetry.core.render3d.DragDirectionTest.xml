@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.render3d.DragDirectionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:50:59.094Z" hostname="runnervmee2he" time="0.003">
+  <properties/>
+  <testcase name="aDragToTheRightMovesTheFrontOfTheBodyRightInBothViews" classname="app.klabs.kinetry.core.render3d.DragDirectionTest" time="0.0"/>
+  <testcase name="fingerDownTipsTheTopTowardTheViewer" classname="app.klabs.kinetry.core.render3d.DragDirectionTest" time="0.001"/>
+  <testcase name="talkBackTurnLeftAndRightMatchALeftAndARightDrag" classname="app.klabs.kinetry.core.render3d.DragDirectionTest" time="0.0"/>
+  <testcase name="theBodysOwnFrontFollowsTheFingerFromTheFrontAndThreeQuarter" classname="app.klabs.kinetry.core.render3d.DragDirectionTest" time="0.0"/>
+  <testcase name="aFlingCarriesOnTheWayTheFingerWent" classname="app.klabs.kinetry.core.render3d.DragDirectionTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

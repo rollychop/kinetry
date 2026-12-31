@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.render3d.HairSagTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:50:59.097Z" hostname="runnervmee2he" time="0.001">
+  <properties/>
+  <testcase name="upright_noBend_prone_tailHangs" classname="app.klabs.kinetry.core.render3d.HairSagTest" time="0.001"/>
+  <system-out><![CDATA[hair sag: tip 0.180 m -> 0.030 m (from the head's centre)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

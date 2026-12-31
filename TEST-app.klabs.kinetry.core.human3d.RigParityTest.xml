@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.klabs.kinetry.core.human3d.RigParityTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-31T02:50:55.777Z" hostname="runnervmee2he" time="0.129">
+  <properties/>
+  <testcase name="fullRuntimeMatchesTheReferenceRuntimeWithin1mm" classname="app.klabs.kinetry.core.human3d.RigParityTest" time="0.066"/>
+  <testcase name="boneMatricesFromLogicalPosesMatchThePipeline" classname="app.klabs.kinetry.core.human3d.RigParityTest" time="0.008"/>
+  <testcase name="cpuSkinningMatchesThePipelineWithinThePruningBudget" classname="app.klabs.kinetry.core.human3d.RigParityTest" time="0.055"/>
+  <system-out><![CDATA[runtime parity f knee145: max 0.0001 mm, shape weights 1.2e-08
+runtime parity f hipflex125: max 0.0001 mm, shape weights 2.7e-09
+runtime parity f hipabd45: max 0.0001 mm, shape weights 2.1e-08
+runtime parity f elbow145: max 0.0001 mm, shape weights 1.9e-08
+runtime parity f shabd170: max 0.0001 mm, shape weights 1.9e-15
+runtime parity f shflex170: max 0.0001 mm, shape weights 2.6e-08
+runtime parity f pron90: max 0.0001 mm, shape weights 2.2e-15
+runtime parity f squat: max 0.0001 mm, shape weights 1.4e-08
+runtime parity m knee145: max 0.0001 mm, shape weights 9.4e-09
+runtime parity m hipflex125: max 0.0001 mm, shape weights 2.2e-08
+runtime parity m hipabd45: max 0.0001 mm, shape weights 1.4e-08
+runtime parity m elbow145: max 0.0001 mm, shape weights 2.4e-08
+runtime parity m shabd170: max 0.0001 mm, shape weights 4.8e-15
+runtime parity m shflex170: max 0.0001 mm, shape weights 2.5e-08
+runtime parity m pron90: max 0.0001 mm, shape weights 1.3e-15
+runtime parity m squat: max 0.0001 mm, shape weights 1.7e-08
+rig parity f knee145: rotation 1.65e-07, translation 0.0001 mm
+rig parity f hipflex125: rotation 2.48e-07, translation 0.0001 mm
+rig parity f hipabd45: rotation 1.80e-07, translation 0.0001 mm
+rig parity f elbow145: rotation 3.78e-07, translation 0.0003 mm
+rig parity f shabd170: rotation 3.49e-07, translation 0.0003 mm
+rig parity f shflex170: rotation 5.15e-07, translation 0.0007 mm
+rig parity f pron90: rotation 7.11e-07, translation 0.0005 mm
+rig parity f squat: rotation 1.48e-06, translation 0.0021 mm
+rig parity m knee145: rotation 1.63e-07, translation 0.0001 mm
+rig parity m hipflex125: rotation 2.09e-07, translation 0.0001 mm
+rig parity m hipabd45: rotation 1.80e-07, translation 0.0001 mm
+rig parity m elbow145: rotation 3.33e-07, translation 0.0002 mm
+rig parity m shabd170: rotation 2.01e-07, translation 0.0003 mm
+rig parity m shflex170: rotation 5.54e-07, translation 0.0006 mm
+rig parity m pron90: rotation 7.08e-07, translation 0.0005 mm
+rig parity m squat: rotation 1.74e-06, translation 0.0026 mm
+skinning parity f: max 2.567 mm (pipeline 2.57 mm)
+skinning parity m: max 2.540 mm (pipeline 2.542 mm)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
