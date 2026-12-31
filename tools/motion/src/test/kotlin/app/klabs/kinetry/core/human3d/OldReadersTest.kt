@@ -22,8 +22,14 @@ class OldReadersTest {
     private val jars: List<File> by lazy {
         dir.listFiles().orEmpty().filter { JAR.matches(it.name) }.sortedBy { JAR.find(it.name)!!.groupValues[1].toInt() }
     }
-    private val payload: ByteArray by lazy {
-        (System.getenv("KINETRY_CANDIDATE_INDEX")?.let(::File) ?: File(TestMoves.root, "tools/content/index-payload.json")).readBytes()
+    /**
+     * The candidates: what the publish job hands in, else the bundled payload and the unsigned candidate signed index
+     * (tools/content/index-candidate.json: the bundled one plus the content batches, packs P3).
+     */
+    private val payloads: List<Pair<String, ByteArray>> by lazy {
+        System.getenv("KINETRY_CANDIDATE_INDEX")?.let { listOf(it to File(it).readBytes()) }
+            ?: listOf("index-payload.json", "index-candidate.json").map { File(TestMoves.root, "tools/content/$it") }.filter { it.isFile }
+                .map { it.name to it.readBytes() }
     }
     private val files: File by lazy { System.getenv("KINETRY_CANDIDATE_FILES")?.let(::File) ?: TestMoves.dir }
 
@@ -73,7 +79,8 @@ class OldReadersTest {
     }
 
     @Test fun everyFrozenReaderReadsTheCandidateIndexAndEveryFileItUses() {
-        for (jar in jars) {
+        assertTrue(payloads.isNotEmpty())
+        for ((what, payload) in payloads) for (jar in jars) {
             val release = JAR.find(jar.name)!!.groupValues[1].toInt()
             val f = Frozen(loader(jar))
             // the app's version code for release-N (app/build.gradle.kts: 1000 + N)
@@ -93,7 +100,7 @@ class OldReadersTest {
                 }
             }
             for ((id, p) in props) { call("${jar.name}: prop $id") { f.readProp(File(files, get(p, "file") as String).readBytes()) }; read++ }
-            println("${jar.name}: ${moves.size} moves, ${props.size} props, ${exercises.size} exercises, $read files read")
+            println("${jar.name} on $what: ${moves.size} moves, ${props.size} props, ${exercises.size} exercises, $read files read")
         }
     }
 

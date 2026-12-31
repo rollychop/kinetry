@@ -40,10 +40,14 @@ class BakedMovesTest {
         assertEquals(moves.map { it.id }, TestMoves.ids)
         assertEquals(ex, TestMoves.exercises)
         assertEquals(ar, TestMoves.archetypes)
-        for ((sx, lod) in variants) for (id in TestMoves.ids) {
-            val f = TestMoves.file(id, sx, lod)
+        // the batches (packs P3): every move baked for both bodies, each mapped from its exercise
+        val batch = Bake.batches().flatMap { it.moves }.map { it.id }
+        assertEquals(batch, GateMoves.batchIds)
+        assertEquals(Bake.batches().flatMap { it.exercises.entries }.associate { it.key to it.value }, GateMoves.batchExercises)
+        for ((sx, lod) in variants) for (id in GateMoves.ids) {
+            val f = GateMoves.file(id, sx, lod)
             assertTrue(f.length() in 1..KMove.MAX_FILE.toLong(), "$id $sx size")
-            val m = TestMoves.load(id, sx, lod)
+            val m = GateMoves.load(id, sx, lod)
             assertEquals(manifest.bodies.getValue(sx).lods[lod].sha256, m.rig, "$id $sx$lod rig")
         }
         val prop = KProp.read(TestMoves.propFile().readBytes())
@@ -57,6 +61,7 @@ class BakedMovesTest {
         assertEquals(out.files.keys, committed.keys)
         for ((n, b) in out.files) assertTrue(b.contentEquals(committed.getValue(n)), "$n differs from the bake")
         assertEquals(out.src, File(TestMoves.root, "tools/content/moves-src.json").readText())
+        for ((b, text) in out.batches) assertEquals(text, File(TestMoves.root, "tools/content/batches/$b.json").readText(), "batches/$b.json")
     }
 
     @Test fun bakedMovesMatchTheGeneratorWithinTheParityTargets() {
@@ -64,14 +69,14 @@ class BakedMovesTest {
         val fails = ArrayList<String>()
         for ((sx, lod) in variants) {
             val frame = BodyFrame.of(H3dPacks.mesh(sx, lod), sx)
-            val (moves, _, _) = Bake.moves()
+            val moves = Bake.allMoves()
             for (mv in moves) {
-                val p = MoveBaker.parity(mv, frame, TestMoves.load(mv.id, sx, lod), extra = 400)
+                val p = MoveBaker.parity(mv, frame, GateMoves.load(mv.id, sx, lod), extra = 400)
                 val r = p.worstRot.max(); val q = p.worstPos.max()
                 println("parity $sx$lod ${mv.id}: ${"%.4f".format(r)} deg, ${"%.4f".format(q * 1000)} mm")
                 if (r > MoveBaker.ROT_TOL_DEG || q > MoveBaker.POS_TOL_M) fails += "$sx$lod ${mv.id}: $r deg, ${q * 1000} mm"
                 val ev = MoveBaker.contactEvents(mv)
-                val baked = TestMoves.load(mv.id, sx, lod)
+                val baked = GateMoves.load(mv.id, sx, lod)
                 for (i in 0 until 997) {
                     val t = mv.period * (i + 0.5) / 997
                     // away from a change (the stored time is a float)
@@ -89,12 +94,12 @@ class BakedMovesTest {
         for ((sx, lod) in variants) {
             val mesh = H3dPacks.mesh(sx, lod)
             val app = PosedBody(mesh, sx)
-            val (moves, _, _) = Bake.moves()
+            val moves = Bake.allMoves()
             for (mv in moves) {
                 // a fresh generator per move, as the baker uses (P2 review: one reused across moves compared against
                 // another state than the one baked)
                 val gen = GenBody(mesh, sx)
-                val baked = TestMoves.load(mv.id, sx, lod)
+                val baked = GateMoves.load(mv.id, sx, lod)
                 // where the bake bridged a solver glitch it plays the bridge, not the generator's twitch
                 val skip = MoveBaker.glitchTimes(mv, BodyFrame.of(mesh, sx))
                 var worst = 0.0; var propWorst = 0.0; var planted = 0.0
@@ -129,8 +134,8 @@ class BakedMovesTest {
         for ((sx, lod) in variants) {
             val mesh = H3dPacks.mesh(sx, lod)
             val skel = Skeleton(mesh.bones, KMesh.LOGICAL.map { it to mesh.logicalBone(it) })
-            for (id in TestMoves.ids) {
-                val mv = TestMoves.load(id, sx, lod)
+            for (id in GateMoves.ids) {
+                val mv = GateMoves.load(id, sx, lod)
                 val pose = Pose3d(); val bell = DoubleArray(12)
                 val m = DoubleArray(12 * skel.boneCount); val j = DoubleArray(3 * Pose3d.N)
                 fun at(t: Double) { mv.evaluate(t, pose, bell); skel.pose(pose, m, j) }
@@ -194,8 +199,8 @@ class BakedMovesTest {
             val app = PosedBody(mesh, sx)
             val ankle = intArrayOf(mesh.logicalBone("ankle_l"), mesh.logicalBone("toe_l"), mesh.logicalBone("ankle_r"), mesh.logicalBone("toe_r"))
             val foot = (0 until mesh.vertexCount).filter { v -> (0 until 4).any { k -> mesh.weights[4 * v + k] > 0.5 && mesh.joints[4 * v + k] in ankle } }
-            for (id in TestMoves.ids) {
-                val mv = TestMoves.load(id, sx, lod)
+            for (id in GateMoves.ids) {
+                val mv = GateMoves.load(id, sx, lod)
                 var low = Double.MAX_VALUE
                 var slide = 0.0
                 var first: FloatArray? = null
