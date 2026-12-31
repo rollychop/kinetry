@@ -6,6 +6,7 @@ import androidx.work.BackoffPolicy
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -22,8 +23,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /**
@@ -50,27 +54,45 @@ object ContentSync {
         scope.launch { runCatching { open(app, manual = false) } }
     }
 
-    /** Settings → 3D view → Check now: skips the daily wait (not twice in 30 s) and retries after a failed check. */
-    fun checkNow(context: Context) {
+    /** How long Check now shows "Checking…" before it says the check waits for a connection. */
+    internal const val CHECK_WAIT_MS = 30_000L
+
+    /**
+     * Settings → 3D view → Check now: skips the daily wait (not twice in 30 s) and retries after a failed check; also
+     * queues the automatic set as a tap would (a body cancelled on the card is fetched again). Returns once the check
+     * ended, or [CheckResult.WAITING] when it still waits for a network after [CHECK_WAIT_MS].
+     */
+    suspend fun checkNowAndWait(context: Context): CheckResult = withContext(Dispatchers.IO) {
         val app = context.applicationContext
-        scope.launch { runCatching { open(app, manual = true) } }
+        val id = runCatching { open(app, manual = true) }.getOrNull() ?: return@withContext CheckResult.NOT_RUN
+        var timedOut = true
+        val info = withTimeoutOrNull(CHECK_WAIT_MS) {
+            WorkManager.getInstance(app).getWorkInfoByIdFlow(id).first { it == null || it.state.isFinished }.also { timedOut = false }
+        }
+        if (timedOut) return@withContext CheckResult.WAITING
+        when (info?.state) {
+            WorkInfo.State.SUCCEEDED -> CheckResult.OK
+            WorkInfo.State.FAILED -> CheckResult.FAILED
+            else -> CheckResult.NOT_RUN
+        }
     }
 
-    private suspend fun open(app: Context, manual: Boolean) {
+    /** The automatic set, gc, then the index check if due; returns the check's work id when one was queued. */
+    private suspend fun open(app: Context, manual: Boolean): UUID? {
         val s = Human3dSettingsStore.get(app).settings.first()
         val packs = Human3dPacks.get(app)
         val store = ContentIndexes.get(app)
         val state = Human3dPacks.syncState(app)
         packs.ensureAuto(s, manual)
         packs.gc(s)
-        if (shouldCheck(s, store.canUpdate, state, System.currentTimeMillis(), manual)) {
-            val request = OneTimeWorkRequestBuilder<ContentSyncWorker>()
-                .setInputData(workDataOf(KEY_MANUAL to manual))
-                .setConstraints(Human3dPacks.constraints(s.wifiOnly, Human3dPacks.dataSaver(app), mobileDataOnce = false, auto = !manual))
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
-                .build()
-            WorkManager.getInstance(app).enqueueUniqueWork(WORK, if (manual) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
-        }
+        if (!shouldCheck(s, store.canUpdate, state, System.currentTimeMillis(), manual)) return null
+        val request = OneTimeWorkRequestBuilder<ContentSyncWorker>()
+            .setInputData(workDataOf(KEY_MANUAL to manual))
+            .setConstraints(Human3dPacks.constraints(s.wifiOnly, Human3dPacks.dataSaver(app), mobileDataOnce = false, auto = !manual))
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
+            .build()
+        WorkManager.getInstance(app).enqueueUniqueWork(WORK, if (manual) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, request)
+        return request.id
     }
 
     /** The index may be fetched now: automatic downloads on (or a Check now tap), a trusted key, and the throttle. */
@@ -110,6 +132,8 @@ object ContentSync {
         now: () -> Long = System::currentTimeMillis,
     ): Outcome {
         state.started(now())
+        // C-S3: a Delete from here on wins; checked again under the install lock before any file goes in
+        val removalsAtStart = packs.removals()
         val outcome = try {
             val envelope = fetchCapped(fetcher, url)
             when (val p = store.peek(envelope)) {
@@ -128,7 +152,9 @@ object ContentSync {
                     // one lock from the first download to the commit: gc (which keeps only the pins in use) never
                     // sees a file installed for pins that aren't committed yet
                     packs.installLock.withLock {
+                        if (packs.removals() != removalsAtStart) return finish(state, now, Outcome.Failed("removed"))
                         for (e in changed) {
+                            if (packs.removals() != removalsAtStart) return finish(state, now, Outcome.Failed("removed"))
                             if (!manual && e.size > state.budgetLeft(now())) return finish(state, now, Outcome.Failed("budget"))
                             if (!manual) state.spend(e.size, now())
                             downloader.install(e, e.version, validate = { packs.validate(e, it, m, mm) })
