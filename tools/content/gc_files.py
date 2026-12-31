@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
-"""Garbage collection of the content-files release (reviews/3d-packs-plan.md §3.5, packs P2).
+"""Garbage collection of the move and prop file releases (content-files, content-files-<n>; reviews/3d-packs-plan.md
+§3.5, packs P2; per release since P3).
 
     python3 -I tools/content/gc_files.py            # lists assets nothing names (needs gh + GH_TOKEN)
     python3 -I tools/content/gc_files.py --delete   # deletes them
-    python3 -I tools/content/gc_files.py --names x  # tests: the asset names in file x instead of asking GitHub
+    python3 -I tools/content/gc_files.py --names x  # tests: "<release> <asset>" lines in file x instead of asking GitHub
 
-A content-files asset (a baked move or a prop mesh, content named, never changed) is kept while anything could still
-fetch it: the bundled content index of every shipped app (tools/content/index-payload.json at each git tag
-release-N, and at each debug-N tag: test phones run those builds), the one at HEAD and on main, the baked list at
-HEAD (tools/content/moves-src.json), the signed indexes that are live on the content-index release (index.json,
-index-beta.json), and for GRACE_DAYS after it was replaced each earlier signed index (the history-<channel>-<seq>.json
-copies the publish job keeps: a phone holds its stored index until its next check). Everything else is unreferenced.
+Every index entry names the release its file is on (`release`: content-files or content-files-<n>; none means
+content-files), and an app fetches it from that release only, so a file is kept per release: an asset of release R is
+kept while anything could still fetch it from R: the bundled content index of every shipped app
+(tools/content/index-payload.json at each git tag release-N, and at each debug-N tag: test phones run those builds),
+the one at HEAD and on main, the baked list there (tools/content/moves-src.json, on the files_release of that ref's
+index-src.json), the unsigned candidate index there (tools/content/index-candidate.json: what the next signed index
+will name, batches included), the signed indexes
+that are live on the content-index release (index.json, index-beta.json), and for GRACE_DAYS after it was replaced each
+earlier signed index (the history-<channel>-<seq>.json copies the publish job keeps: a phone holds its stored index
+until its next check). Everything else is unreferenced. A files release that nothing names at all is left as it is
+(reported, never emptied): deleting a whole release is the owner's call.
 
 It fails closed (P2 review G-B1): any failure to read what keeps a file (git, the GitHub API, a download, a bad
 JSON) stops the run before anything is deleted; only "the content-index release, or that asset, does not exist"
-counts as nothing to keep. Only content-files is ever touched; a release a shipped app pins is never deleted
-(pinned_releases.py). Warns at 800 assets (GitHub allows 1,000 per release). Standard library only.
+counts as nothing to keep. Only content-files and content-files-<n> releases are ever touched, and only their
+assets; a release a shipped app pins is never deleted (pinned_releases.py). Warns at 800 assets per release (GitHub
+allows 1,000). Standard library only.
 """
 import base64
 import json
@@ -26,6 +33,7 @@ import sys
 import tempfile
 
 TAG = "content-files"
+FILES_TAG = re.compile(r"content-files(-[1-9][0-9]{0,3})?")
 REPO = os.environ.get("GITHUB_REPOSITORY", "rollychop/kinetry")
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)*")
 WARN_AT = 800
@@ -36,13 +44,23 @@ def git(*a):
 
 
 def files_of(payload):
-    """Every content-files name a payload (dict) lists: its moves' files and its props."""
+    """Every file name a payload (dict) lists: its moves' files and its props."""
+    return {n for _, n in entries_of(payload)}
+
+
+def entries_of(payload, release=None):
+    """(release, name) of every move and prop file a payload (dict) lists: each on the release its entry names, else
+    on [release] (a baked list carries none: its ref's files_release), else on content-files."""
     out = set()
     for m in payload.get("moves") or []:
+        rel = m.get("release") or release or TAG
         for f in (m.get("files") or {}).values():
-            out.add(f["file"])
+            out.add((rel, f["file"]))
     for p in payload.get("props") or []:
-        out.add(p["file"])
+        out.add((p.get("release") or release or TAG, p["file"]))
+    for rel, _ in out:
+        if not FILES_TAG.fullmatch(rel):
+            raise SystemExit(f"FAIL: odd files release {rel!r}")
     return out
 
 
@@ -121,19 +139,28 @@ def referenced(now=None):
     if not releases:
         raise SystemExit("FAIL: no release-N tags in this checkout (fetch the tags first)")
     keep = {}
+
+    def read(ref, path):
+        # an older app had no such file: None; any other git failure stops the run
+        if git("cat-file", "-e", f"{ref}:{path}").returncode != 0:
+            return None
+        raw = _git_ok("show", f"{ref}:{path}")
+        try:
+            return json.loads(raw)
+        except ValueError as e:
+            raise SystemExit(f"FAIL: {ref}:{path}: {e}")
+
     for ref in releases + debug + ["HEAD", "origin/main"]:
         _git_ok("rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
-        for path in ("tools/content/index-payload.json", "tools/content/moves-src.json"):
-            # an older app had no such file: nothing to keep from it; any other git failure stops the run
-            if git("cat-file", "-e", f"{ref}:{path}").returncode != 0:
+        src = read(ref, "tools/content/index-src.json") or {}
+        rel = src.get("files_release")
+        for path, on in (("tools/content/index-payload.json", None), ("tools/content/moves-src.json", rel),
+                         ("tools/content/index-candidate.json", None)):
+            payload = read(ref, path)
+            if payload is None:
                 continue
-            raw = _git_ok("show", f"{ref}:{path}")
-            try:
-                payload = json.loads(raw)
-            except ValueError as e:
-                raise SystemExit(f"FAIL: {ref}:{path}: {e}")
-            for f in files_of(payload):
-                keep.setdefault(f, ref)
+            for e in entries_of(payload, on):
+                keep.setdefault(e, ref)
     # the live signed indexes, and the ones they replaced less than GRACE_DAYS ago (read as data, the signature is the
     # app's business)
     with tempfile.TemporaryDirectory() as d:
@@ -143,8 +170,8 @@ def referenced(now=None):
             missing = missing or gone
             if raw is None:
                 continue
-            for f in files_of(_payload(raw, name)):
-                keep.setdefault(f, f"{INDEX_TAG}/{name}")
+            for e in entries_of(_payload(raw, name)):
+                keep.setdefault(e, f"{INDEX_TAG}/{name}")
         # no content-index release at all: no signed index was ever published, so there is no history either
         listed = [] if missing else _index_assets()
         by_channel = {}
@@ -161,21 +188,26 @@ def referenced(now=None):
                 raw, _ = _download(n, d)
                 if raw is None:
                     raise SystemExit(f"FAIL: {INDEX_TAG}/{n} is listed but could not be downloaded")
-                for f in files_of(_payload(raw, n)):
-                    keep.setdefault(f, f"{INDEX_TAG}/{n}")
+                for e in entries_of(_payload(raw, n)):
+                    keep.setdefault(e, f"{INDEX_TAG}/{n}")
     return keep
 
 
-def assets(names_file=None):
-    """(name, id) of every content-files asset."""
-    if names_file:
-        return [(n.strip(), 0) for n in open(names_file, encoding="utf-8") if n.strip()]
-    r = subprocess.run(["gh", "api", "--paginate", f"repos/{REPO}/releases/tags/{TAG}", "--jq", ".assets[] | \"\\(.name) \\(.id)\""],
+def files_releases():
+    """Tags of every content-files / content-files-<n> release (drafts too: a draft holds assets)."""
+    r = subprocess.run(["gh", "api", "--paginate", f"repos/{REPO}/releases", "--jq", ".[] | .tag_name"],
                        capture_output=True, text=True)
     if r.returncode != 0:
-        if "Not Found" in r.stderr or "404" in r.stderr:
-            return []
-        raise SystemExit(f"FAIL: could not list {TAG}: {r.stderr.strip()[:200]}")
+        raise SystemExit(f"FAIL: could not list the releases: {r.stderr.strip()[:200]}")
+    return sorted(t for t in r.stdout.split() if FILES_TAG.fullmatch(t))
+
+
+def assets_of(tag):
+    """(name, id) of every asset of release [tag]."""
+    r = subprocess.run(["gh", "api", "--paginate", f"repos/{REPO}/releases/tags/{tag}", "--jq", ".assets[] | \"\\(.name) \\(.id)\""],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"FAIL: could not list {tag}: {r.stderr.strip()[:200]}")
     out = []
     for line in r.stdout.split("\n"):
         if line.strip():
@@ -184,32 +216,59 @@ def assets(names_file=None):
     return out
 
 
-def plan(all_assets, keep):
-    """The assets to delete: not named by anything in keep, and plain names only (anything odd is left alone)."""
-    return [(n, i) for n, i in all_assets if n not in keep and NAME.fullmatch(n)]
+def assets(names_file=None):
+    """{release: [(name, id)]} of every files release: from GitHub, or for tests from [names_file] ("<release> <name>"
+    lines; a bare name is on content-files)."""
+    if names_file:
+        out = {}
+        for line in open(names_file, encoding="utf-8"):
+            parts = line.split()
+            if not parts:
+                continue
+            rel, n = (parts[0], parts[1]) if len(parts) > 1 else (TAG, parts[0])
+            out.setdefault(rel, []).append((n, 0))
+        return out
+    return {t: assets_of(t) for t in files_releases()}
+
+
+def plan(release, have, keep):
+    """The assets of [release] to delete: not named on that release by anything in keep, and plain names only
+    (anything odd is left alone). A release nothing names at all is left alone too (None)."""
+    if not any(r == release for r, _ in keep):
+        return None
+    return [(n, i) for n, i in have if (release, n) not in keep and NAME.fullmatch(n)]
 
 
 def main(argv):
     names = argv[argv.index("--names") + 1] if "--names" in argv else None
     keep = referenced()
-    have = assets(names)
-    if len(have) >= WARN_AT:
-        print(f"::warning::{TAG} has {len(have)} assets (GitHub allows 1,000 per release)")
-    missing = sorted(f for f in keep if f not in {n for n, _ in have})
-    gone = plan(have, keep)
-    print(f"{TAG}: {len(have)} assets, {len(keep)} named, {len(gone)} unreferenced, {len(missing)} named but not published")
-    for f in missing:
-        print(f"  missing  {f}  (named by {keep[f]})")
-    for n, _ in gone:
-        print(f"  unused   {n}")
-    if "--delete" in argv and gone:
+    by_release = assets(names)
+    gone_all = []
+    for rel in sorted(set(by_release) | {r for r, _ in keep}):
+        have = by_release.get(rel, [])
+        if len(have) >= WARN_AT:
+            print(f"::warning::{rel} has {len(have)} assets (GitHub allows 1,000 per release)")
+        on = {n for n, _ in have}
+        missing = sorted(n for r, n in keep if r == rel and n not in on)
+        gone = plan(rel, have, keep)
+        if gone is None:
+            print(f"{rel}: {len(have)} assets, nothing names this release: left as it is (deleting a release is the owner's call)")
+            continue
+        named = sum(1 for r, _ in keep if r == rel)
+        print(f"{rel}: {len(have)} assets, {named} named, {len(gone)} unreferenced, {len(missing)} named but not published")
+        for f in missing:
+            print(f"  missing  {f}  (named by {keep[(rel, f)]})")
+        for n, _ in gone:
+            print(f"  unused   {n}")
+        gone_all += [(rel, n, i) for n, i in gone]
+    if "--delete" in argv and gone_all:
         if names:
             raise SystemExit("--delete needs the real asset list")
-        for n, i in gone:
+        for rel, n, i in gone_all:
             r = subprocess.run(["gh", "api", "-X", "DELETE", f"repos/{REPO}/releases/assets/{i}"], capture_output=True, text=True)
             if r.returncode != 0:
-                raise SystemExit(f"FAIL: deleting {n}: {r.stderr.strip()[:200]}")
-            print(f"  deleted  {n}")
+                raise SystemExit(f"FAIL: deleting {rel}/{n}: {r.stderr.strip()[:200]}")
+            print(f"  deleted  {rel}/{n}")
     return 0
 
 

@@ -79,8 +79,8 @@ class GcFixRound1Test(unittest.TestCase):
     def test_debug_builds_keep_their_files(self):
         self.use(Fake(["release-23", "debug-460"], {("release-23", self.PAY): _payload("a.kmove"), ("debug-460", self.PAY): _payload("dbg.kmove")}, release=False))
         keep = gc_files.referenced(NOW)
-        self.assertEqual("debug-460", keep["dbg.kmove"])
-        self.assertIn("a.kmove", keep)
+        self.assertEqual("debug-460", keep[("content-files", "dbg.kmove")])
+        self.assertIn(("content-files", "a.kmove"), keep)
 
     def test_no_release_tags_is_a_shallow_checkout_and_stops(self):
         self.use(Fake([], {}, release=False))
@@ -120,10 +120,23 @@ class GcFixRound1Test(unittest.TestCase):
         }
         self.use(Fake(["release-23"], {}, assets))
         keep = gc_files.referenced(NOW)
-        self.assertIn("new.kmove", keep)
+        self.assertIn(("content-files", "new.kmove"), keep)
         # seq 4 was replaced 4 days ago: kept; seq 3 was replaced 40 days ago: not
-        self.assertIn("old.kmove", keep)
-        self.assertNotIn("oldest.kmove", keep)
+        self.assertIn(("content-files", "old.kmove"), keep)
+        self.assertNotIn(("content-files", "oldest.kmove"), keep)
+
+    def test_files_are_kept_on_the_release_each_ref_names(self):
+        # release-23 bundles content-files-2; HEAD's baked list is on its index-src files_release, its candidate on
+        # each entry's own release
+        cand = {"moves": [{"release": "content-files-3", "files": {"f": {"file": "tree.kmove"}}}], "props": []}
+        self.use(Fake(["release-23"], {
+            ("release-23", self.PAY): {"moves": [{"release": "content-files-2", "files": {"f": {"file": "a.kmove"}}}], "props": []},
+            ("HEAD", "tools/content/index-src.json"): {"files_release": "content-files-2"},
+            ("HEAD", "tools/content/moves-src.json"): _payload("a.kmove"),
+            ("HEAD", "tools/content/index-candidate.json"): cand,
+        }, release=False))
+        keep = gc_files.referenced(NOW)
+        self.assertEqual({("content-files-2", "a.kmove"), ("content-files-3", "tree.kmove")}, set(keep))
 
     def test_a_listed_history_file_that_cannot_be_read_stops(self):
         assets = {
